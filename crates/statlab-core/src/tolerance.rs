@@ -75,7 +75,11 @@ pub fn two_sided_coverage(k: f64, n: f64, q: f64, at_least: bool) -> f64 {
         let x = nu * (r / k) * (r / k);
         crate::incomplete::gamma_inc(nu / 2.0, x / 2.0, at_least) * (-0.5 * u * u).exp()
     };
-    let total = adaptive(&mut g, 0.0, 13.0, 16, 1e-15);
+    // 1e-13: the chi-square's tail holds about that much of itself far from its middle at
+    // millions of degrees of freedom, and asking for 1e-15 there split the integral into 4,000
+    // pieces (2 s for each of the dozen probabilities a factor's root takes at 10⁷ values). k
+    // moves by far less than its last digit for it, the coverage's slope in k being so steep.
+    let total = adaptive(&mut g, 0.0, 13.0, 16, 1e-13);
     (total * std::f64::consts::FRAC_2_PI.sqrt()).clamp(0.0, 1.0)
 }
 
@@ -92,7 +96,11 @@ pub fn two_sided_factor(n: f64, q: f64, a: f64) -> f64 {
     let nu = n - 1.0;
     let chi = 2.0 * crate::incomplete::gamma_inc_inv(a, nu / 2.0, false);
     let guess = (upper_z(q / 2.0) * (nu * (1.0 + 1.0 / n) / chi).sqrt()).ln();
-    bracketed(gap, guess, 0.25, true).unwrap_or(f64::NAN).exp()
+    // Howe's k is off by about 1/n, and s, which k scales, spreads by about 1/√(2ν) of itself: a
+    // first step of that size keeps the probabilities Brent's method sees away from 1e-300, where
+    // each took a second at a million values (15 s at ten million and a = 10⁻⁶).
+    let step = 0.25f64.min(2.0 / (2.0 * nu).sqrt());
+    bracketed(gap, guess, step, true).unwrap_or(f64::NAN).exp()
 }
 
 /// The root of `gap`, falling (`falling`) or rising, found by stepping out from `guess` by `step`,

@@ -39,12 +39,18 @@ pub const RANGE_CONSTANTS: &str = r#"def range_constants(n, _cache={}):
     return _cache[n]"#;
 
 pub const C4: &str = r#"def c4(n):
-    """E[S]/σ for samples of n values from a normal distribution."""
+    """E[S]/σ for samples of n values from a normal distribution. Past 1,000 values the two
+    log-gammas would cancel, so Γ(a + ½)/Γ(a), a = (n − 1)/2, is taken from its asymptotic series."""
+    if n > 1000:
+        a = (n - 1) / 2
+        w = 1 / (a * a)
+        series = (-1 / 8 + w * (1 / 192 + w * (-1 / 640 + w * (17 / 14336 + w * (-31 / 18432 + w * (691 / 180224)))))) / a
+        return math.sqrt(1 / a) * math.exp(0.5 * math.log(a) + series)
     return math.sqrt(2 / (n - 1)) * math.exp(math.lgamma(n / 2) - math.lgamma((n - 1) / 2))"#;
 
 pub const WITHIN_SIGMA: &str = r#"def within_sigma(groups, method):
     """σ within subgroups from the subgroups with 2 or more values, each subgroup weighted as in
-    Minitab's methods for unequal sizes: Rbar (weights d2²/d3²), Sbar (weights c4²/(1 − c4²)) or
+    common quality software's methods for unequal sizes: Rbar (weights d2²/d3²), Sbar (weights c4²/(1 − c4²)) or
     the pooled standard deviation divided by c4(d + 1), d its degrees of freedom."""
     groups = [g for g in groups if g.size >= 2]
     if not groups:
@@ -244,7 +250,7 @@ charts = {
 ${data}
 }
 # Tests for special causes, with their K: test 1 flags a point more than K standard deviations
-# from the center line, test 2 K points in a row on one side, and so on (Minitab's numbering).
+# from the center line, test 2 K points in a row on one side, and so on (the usual numbering).
 tests = ${tests}
 ${sigma_method}${historicalComment}
 historical = {"mean": ${mean}${sigma_entry}}

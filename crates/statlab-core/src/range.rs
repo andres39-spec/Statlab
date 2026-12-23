@@ -344,6 +344,12 @@ pub fn studentized_range_cdf(q: f64, k: f64, nu: f64) -> f64 {
     if k == 2.0 {
         return 1.0 - 2.0 * t_sf(q / std::f64::consts::SQRT_2, nu);
     }
+    if q > 10.0 {
+        // Far out the integral of the distribution function loses its tail (at a width of 10⁹
+        // it gave 4.6e-43 where the answer is 1); 1 less the upper tail, which keeps its digits,
+        // does not.
+        return 1.0 - studentized_range_sf(q, k, nu);
+    }
     log_studentized(q, k, nu, false).exp()
 }
 

@@ -186,15 +186,18 @@ fn gives_v1s_d2_d3_and_c4() {
     assert_eq!(checked, 52, "the exact sizes from 2 to 100");
     // d2(2) = 2/√π exactly; the grid gives it to 15 digits.
     assert!((range_constants(2).0 * std::f64::consts::PI.sqrt() / 2.0 - 1.0).abs() < 1e-14);
-    for pair in REFERENCES["c4"].as_array().unwrap() {
-        let (n, expected) = (pair[0].as_f64().unwrap(), pair[1].as_f64().unwrap());
-        assert!(agrees(c4(n), expected), "c4({n}) = {} against v1's {expected}", c4(n));
-    }
     // Against the exact c4, v1's formula is right to its own bound: the two log-gammas, about
     // (n/2)·ln(n/2) each, cancel, so a unit in their last place is ε·(n/2)·ln(n/2) of c4. That is
     // also how far the app's WebAssembly and Pyodide can part, since their ln differs by an ulp at
-    // a few percent of arguments: 12 digits up to n ≈ 2,000, 1e-11 at 10⁴, 1e-8 at 10⁷.
+    // a few percent of arguments: 12 digits up to n ≈ 2,000, 1e-11 at 10⁴, 1e-8 at 10⁷. Past 1,000
+    // values c4 now takes the ratio's own series, exact to a few units in the last place, so v1's
+    // values are held there only to v1's bound.
     let bound = |n: f64| 4.0 * f64::EPSILON * (1.0 + n / 2.0 * (n / 2.0).ln());
+    for pair in REFERENCES["c4"].as_array().unwrap() {
+        let (n, expected) = (pair[0].as_f64().unwrap(), pair[1].as_f64().unwrap());
+        let near = n > 1000.0 && (c4(n) / expected - 1.0).abs() <= bound(n);
+        assert!(agrees(c4(n), expected) || near, "c4({n}) = {} against v1's {expected}", c4(n));
+    }
     let mut sizes = 0;
     for (n, e) in exact.as_object().unwrap() {
         let n: f64 = n.parse().unwrap();

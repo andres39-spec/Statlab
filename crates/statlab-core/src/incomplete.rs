@@ -311,7 +311,19 @@ pub fn beta_inc(a: f64, b: f64, x: f64, y: f64, upper: bool) -> f64 {
     if y == 0.0 {
         return if upper { 0.0 } else { 1.0 };
     }
-    let large = a > 1.0 && b > 1.0;
+    // A shape of exactly 1 has a closed form: I_x(1, b) = 1 − y^b and I_x(a, 1) = x^a, each power
+    // taken from the logarithm of whichever of x and y is exact (Clopper and Pearson's bounds for
+    // 0 or n events of n are these).
+    if a == 1.0 || b == 1.0 {
+        let (ln_x, ln_y) = if x <= y { (x.ln(), (-x).ln_1p()) } else { ((-y).ln_1p(), y.ln()) };
+        let (lower, complement) =
+            if a == 1.0 { (-(b * ln_y).exp_m1(), (b * ln_y).exp()) } else { ((a * ln_x).exp(), -(a * ln_x).exp_m1()) };
+        return if upper { complement } else { lower };
+    }
+    // Didonato and Morris's fraction with λ from the exact side for a, b > 1, and also where one
+    // shape is at most 1 and the other large, where the plain fraction's 1 − (a + b)x/(a + 1)
+    // loses the digits of x that rounding 1 − x dropped (2e-9 of an F tail at 10⁸ degrees of freedom).
+    let large = (a > 1.0 && b > 1.0) || a + b > 1e3;
     if x < (a + 1.0) / (a + b + 2.0) {
         let front = beta_front(a, b, x, y);
         let lower = if front == 0.0 {
@@ -321,6 +333,7 @@ pub fn beta_inc(a: f64, b: f64, x: f64, y: f64, upper: bool) -> f64 {
         } else {
             front * beta_fraction(a, b, x)
         };
+        let lower = lower.clamp(0.0, 1.0);
         return if upper { 1.0 - lower } else { lower };
     }
     let front = beta_front(b, a, y, x);
@@ -331,14 +344,20 @@ pub fn beta_inc(a: f64, b: f64, x: f64, y: f64, upper: bool) -> f64 {
     } else {
         front * beta_fraction(b, a, y)
     };
+    let complement = complement.clamp(0.0, 1.0);
     if upper { complement } else { 1.0 - complement }
 }
 
 /// The x = e^t, t in [lo, hi], where `rising`(x) = 0: Newton steps on t kept inside the bracket,
-/// with bisection when a step would leave it, then a few Newton steps on x itself, since t holds x
-/// only to its own last digit (about 10⁻¹⁴ of x at x = 10⁹); `slope` is the derivative in ln x.
+/// with bisection when a step would leave it or when the last one did not halve |f| (far in a
+/// tail Newton's steps on t shrink by only about 1/x each, and 400 of them stopped 12% short of a
+/// gamma's root at a tail of 10⁻²⁰⁰), then a few Newton steps on x itself, since t holds x only to
+/// its own last digit (about 10⁻¹⁴ of x at x = 10⁹); `slope` is the derivative in ln x. NaN if
+/// the bracket has not closed after 400 steps.
 fn solve_log(rising: impl Fn(f64) -> f64, slope: impl Fn(f64) -> f64, mut lo: f64, mut hi: f64, guess: f64) -> f64 {
     let mut t = if guess > lo && guess < hi { guess } else { (lo + hi) / 2.0 };
+    let mut last = f64::INFINITY;
+    let mut closed = false;
     for _ in 0..400 {
         let f = rising(t.exp());
         if f == 0.0 {
@@ -353,16 +372,21 @@ fn solve_log(rising: impl Fn(f64) -> f64, slope: impl Fn(f64) -> f64, mut lo: f6
             hi = t;
         }
         let d = slope(t.exp());
-        let mut next = if d > 0.0 && d.is_finite() { t - f / d } else { f64::NAN };
+        let mut next = if d > 0.0 && d.is_finite() && f.abs() <= 0.5 * last { t - f / d } else { f64::NAN };
+        last = f.abs();
         if !(next > lo && next < hi) {
             next = (lo + hi) / 2.0;
         }
         let close = 2.0 * f64::EPSILON * next.abs().max(1.0);
         if (next - t).abs() <= close || hi - lo <= close {
             t = next;
+            closed = true;
             break;
         }
         t = next;
+    }
+    if !closed {
+        return f64::NAN;
     }
     let mut x = t.exp();
     for _ in 0..3 {
@@ -379,6 +403,31 @@ fn solve_log(rising: impl Fn(f64) -> f64, slope: impl Fn(f64) -> f64, mut lo: f6
     x
 }
 
+/// The function an inverse solves, rising with ln x, and its slope in ln x, for the tail `tail`(x)
+/// that should be p (`rises` when it grows with x; `slope` its derivative's size in ln x). For
+/// p below ½ both are taken in logarithms, ±(ln tail − ln p), on which Newton's steps stay fast
+/// far into a tail, where p − tail creeps by about 1/x a step; else p − tail as it is.
+fn in_logs(
+    p: f64,
+    tail: impl Fn(f64) -> f64 + Copy,
+    rises: bool,
+    slope: impl Fn(f64) -> f64 + Copy,
+) -> (impl Fn(f64) -> f64, impl Fn(f64) -> f64) {
+    let logs = p < 0.5;
+    let ln_p = p.ln();
+    let rising = move |x: f64| {
+        let t = tail(x);
+        match (logs, rises) {
+            (true, true) => t.ln() - ln_p,
+            (true, false) => ln_p - t.ln(),
+            (false, true) => t - p,
+            (false, false) => p - t,
+        }
+    };
+    let rate = move |x: f64| if logs { slope(x) / tail(x) } else { slope(x) };
+    (rising, rate)
+}
+
 /// ln of the smallest positive double and of the largest: where the inverses look for ln x.
 const LN_SMALLEST: f64 = -744.440_071_921_381_3;
 const LN_LARGEST: f64 = 709.782_712_893_384;
@@ -388,16 +437,14 @@ pub fn gamma_inc_inv(p: f64, a: f64, upper: bool) -> f64 {
     if p.is_nan() || a.is_nan() || a <= 0.0 || a.is_infinite() || !(0.0..=1.0).contains(&p) {
         return f64::NAN;
     }
-    // The tail that is p, as a function rising with ln x.
-    let rising = |x: f64| if upper { p - gamma_inc(a, x, true) } else { gamma_inc(a, x, false) - p };
+    // The tail that is p, as a function rising with ln x; d/d(ln x) of P(a, x) is x^a e^−x / Γ(a).
+    let (rising, slope) = in_logs(p, |x| gamma_inc(a, x, upper), !upper, |x| a * gamma_front(a, x));
     if (p == 0.0 && !upper) || (p == 1.0 && upper) || rising(LN_SMALLEST.exp()) >= 0.0 {
         return 0.0;
     }
     if (p == 1.0 && !upper) || (p == 0.0 && upper) || rising(LN_LARGEST.exp()) <= 0.0 {
         return f64::INFINITY;
     }
-    // d/d(ln x) of P(a, x) is x^a e^−x / Γ(a).
-    let slope = |x: f64| a * gamma_front(a, x);
     let lower = if upper { 1.0 - p } else { p };
     let guess = if a < 1.0 || lower < 1e-3 {
         // Near 0, P(a, x) ≈ x^a / Γ(a + 1).
@@ -429,13 +476,11 @@ pub fn beta_inc_inv(p: f64, a: f64, b: f64, upper: bool) -> (f64, f64) {
     let low_half = if upper { p >= half } else { p <= half };
     let ln_half = -std::f64::consts::LN_2;
     if low_half {
-        // Solve for ln x; I_x(a, b) rises with it.
-        let rising = |x: f64| if upper { p - beta_inc(a, b, x, 1.0 - x, true) } else { beta_inc(a, b, x, 1.0 - x, false) - p };
+        // Solve for ln x; I_x(a, b) rises with it, and d/d(ln x) of it is x^a y^(b−1)/B(a, b).
+        let (rising, slope) = in_logs(p, |x| beta_inc(a, b, x, 1.0 - x, upper), !upper, |x| a * beta_front(a, b, x, 1.0 - x) / (1.0 - x));
         if rising(LN_SMALLEST.exp()) >= 0.0 {
             return (0.0, 1.0);
         }
-        // d/d(ln x) of I_x(a, b) is x^a y^(b−1)/B(a, b).
-        let slope = |x: f64| a * beta_front(a, b, x, 1.0 - x) / (1.0 - x);
         // Near 0, I_x(a, b) ≈ x^a / (a·B(a, b)).
         let lower = if upper { 1.0 - p } else { p };
         let guess = (lower.ln() + a.ln() + lgamma(a) + lgamma(b) - lgamma(a + b)) / a;
@@ -443,11 +488,10 @@ pub fn beta_inc_inv(p: f64, a: f64, b: f64, upper: bool) -> (f64, f64) {
         return (x, 1.0 - x);
     }
     // Solve for ln y; 1 − I_x(a, b) = I_y(b, a) rises with it.
-    let rising = |y: f64| if upper { beta_inc(b, a, y, 1.0 - y, false) - p } else { p - beta_inc(b, a, y, 1.0 - y, true) };
+    let (rising, slope) = in_logs(p, |y| beta_inc(b, a, y, 1.0 - y, !upper), upper, |y| b * beta_front(b, a, y, 1.0 - y) / (1.0 - y));
     if rising(LN_SMALLEST.exp()) >= 0.0 {
         return (1.0, 0.0);
     }
-    let slope = |y: f64| b * beta_front(b, a, y, 1.0 - y) / (1.0 - y);
     let upper_p = if upper { p } else { 1.0 - p };
     let guess = (upper_p.ln() + b.ln() + lgamma(a) + lgamma(b) - lgamma(a + b)) / b;
     let y = solve_log(rising, slope, LN_SMALLEST, ln_half, guess);
