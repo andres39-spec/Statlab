@@ -108,10 +108,7 @@ fn descriptive_runs(site: &Site) -> Result<()> {
     let rust = page.css_one(Some(entry), "[aria-label='Rust code']")?.ok_or("no Rust code")?;
     let program = page.text(rust)?;
     assert!(program.contains("const COMMAND: &str = \"stat.basic.descriptive\";"), "{program}");
-    assert!(
-        program.contains(r##"const INPUT: &str = r#"{"columns":[{"name":"Diameter","values":[10.2,9.8,null,10.0]}]}"#;"##),
-        "{program}"
-    );
+    assert!(program.contains(r##"const INPUT: &str = r#"{"columns":[{"name":"Diameter","values":[10.2,9.8,null,10]}]}"#;"##), "{program}");
     assert!(program.contains("statlab_engine::run(COMMAND, INPUT)"), "{program}");
     assert!(page.query(Some(entry), "button", Name::Is("Download notebook"))?.is_none());
     press_button(&mut page, Some(entry), "Copy code")?;
