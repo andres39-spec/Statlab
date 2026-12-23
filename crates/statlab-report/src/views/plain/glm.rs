@@ -311,7 +311,10 @@ pub fn glm_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
                 };
                 // A level is told from the first only by its own test, not by its factor's.
                 if !f(&c["p"]).is_some_and(|p_value| p_value < ALPHA) {
-                    directions.push(m("plainFitLevelSame", &values(Value::Null)));
+                    directions.push(m(
+                        "plainFitLevelSame",
+                        &[("level", factor_meta["levels"][level as usize].clone()), ("reference", factor_meta["levels"][0].clone())],
+                    ));
                     continue;
                 }
                 if link == "normit" || link == "gompit" {
@@ -549,5 +552,7 @@ mod tests {
         let text = serde_json::to_string(&glm_story(&meta, &value).0).unwrap();
         assert!(text.contains("plainGlmLevelRate") && text.contains("plainFitLevelSame"), "{text}");
         assert_eq!(text.matches("plainGlmLevelRate").count(), 1, "{text}");
+        // A saved result refuses a message with an empty value.
+        assert!(!text.contains("null"), "{text}");
     }
 }
