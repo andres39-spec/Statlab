@@ -37,7 +37,7 @@ Para cada punto, registra el responsable, el estado (abierto, en proceso, termin
 
 ## Cómo hacerlo en StatLab
 
-Abre el espacio de trabajo del proyecto y elige **Proyecto › Mejorar y entregar › Lista de entrega**. La herramienta empieza con los puntos de arriba y guarda, para cada uno, su responsable, su estado, su evidencia y su fecha, con la aceptación del dueño del proceso y la firma del patrocinador al final. StatLab cuenta los puntos terminados y abiertos, y el reporte storyboard incluye la lista con los resultados finales del proyecto, para que la revisión de cierre tenga todo en una página.
+Abre el espacio de trabajo del proyecto y elige **Proyecto › Mejorar y entregar › Lista de entrega**. Agrega los puntos en orden, como los de arriba, cada uno con su responsable, una marca cuando está hecho, su fecha y notas. Cuando el proyecto tiene un [plan de acción](learn:action-plan), una lista nueva empieza con sus acciones todavía no hechas, cada una con su responsable y fecha compromiso; si no, empieza con cinco filas vacías. StatLab cuenta los **puntos hechos** y da la **parte hecha**. Debajo de la lista firma el dueño del proceso: su nombre, una marca de que acepta el proceso como se entregó, la fecha y comentarios. El patrocinador cierra el proyecto en la revisión de la última fase (**Proyecto › Revisión de fase…**), y el reporte storyboard incluye la lista con los resultados finales del proyecto, para que la revisión de cierre tenga todo en un lugar.
 
 ## Ejemplo: cerrar un proyecto de reducción de fugas
 
@@ -58,10 +58,10 @@ El proyecto de la línea de bombas del [plan piloto](learn:pilot-plan) extendió
 | Beneficios financieros validados | Terminado | Memorando de finanzas, 148,000 al año |
 | Acciones abiertas transferidas | Abierto | Mejora de la herramienta de torque en la línea 3, con responsable y fecha |
 | Lecciones aprendidas registradas | Terminado | En el archivo del proyecto |
-| Firma del dueño del proceso y del patrocinador | Pendiente | Después de los dos puntos abiertos |
+| Revisión de cierre del patrocinador | Pendiente | Después de los dos puntos abiertos y la firma del dueño del proceso |
 
 ```formula
-puntos terminados = 11 de 14; abiertos = 2; firma pendiente = 1
+puntos terminados = 11 de 14, 78.6%; abiertos = 2; revisión de cierre pendiente = 1
 ```
 
 ## Cómo interpretar los resultados

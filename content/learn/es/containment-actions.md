@@ -35,7 +35,7 @@ Cuando un cliente encuentra piezas malas, el primer trabajo no es averiguar por 
 
 ## Cómo hacerlo en StatLab
 
-Abre el espacio de trabajo del proyecto y elige **Proyecto › Mejorar y entregar › Acciones de contención**. La herramienta guarda una descripción del problema y de la población sospechosa, y una tabla con un renglón por ubicación: qué se encontró ahí, cuántas piezas se seleccionaron, cuántas se rechazaron, quién lo hizo y cuándo, y la acción tomada. StatLab suma las piezas seleccionadas y rechazadas y calcula la tasa de rechazo de cada ubicación y en total, para que el equipo vea dónde se concentran las piezas malas. Ponla en la primera fase de una hoja de ruta 8D, o en Definir o Medir de un proyecto DMAIC que nace de una queja.
+Abre el espacio de trabajo del proyecto y elige **Proyecto › Mejorar y entregar › Acciones de contención**. Describe el producto sospechoso (qué piezas, lotes o fechas pueden estar afectados, y por qué esos) y marca si ya se informó al cliente. Luego agrega una fila por acción: qué se hizo, dónde (con el cliente, en tránsito, en almacén, en la línea), la cantidad revisada, la cantidad mala, el responsable, la fecha y una marca cuando la acción está verificada. StatLab calcula la **parte mala** de cada fila y, debajo de la tabla, las piezas revisadas y malas en total, la parte mala general y cuántas acciones están verificadas, para que el equipo vea dónde se concentran las piezas malas. Ponla en la primera fase de una hoja de ruta 8D, o en Definir o Medir de un proyecto DMAIC que empieza por una queja.
 
 ## Ejemplo: soportes de montaje agrietados
 

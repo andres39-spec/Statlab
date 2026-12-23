@@ -35,7 +35,7 @@ Para una tasa de defectos, una [prueba de 2 proporciones](learn:two-proportions-
 
 ## Cómo hacerlo en StatLab
 
-Abre el espacio de trabajo del proyecto y elige **Proyecto › Mejorar y entregar › Plan piloto**. La herramienta guarda el alcance del piloto, sus fechas, la medida, la línea base, la meta y los criterios de éxito, una tabla de riesgos con sus salvaguardas y responsables, y una tabla de tareas para la preparación. Haz la comparación en el menú Estadísticas (por ejemplo **Estadísticas › Estadística básica › 2 proporciones**) y adjunta el resultado a la misma fase Mejorar, para que la revisión de fase muestre juntos el plan y su evidencia.
+Abre el espacio de trabajo del proyecto y elige **Proyecto › Mejorar y entregar › Plan piloto**. La herramienta guarda el alcance del piloto, qué cambia y sus fechas (StatLab cuenta los días); la métrica con su unidad, los criterios de éxito, la línea base, la meta y, cuando el piloto ya corrió, su resultado; una tabla de riesgos con cómo se limita cada uno y su responsable; y la decisión (adelante, ajustar y repetir el piloto, o parar), quién la tomó, cuándo y por qué. Cuando el proyecto tiene un [acta](learn:project-charter), un plan piloto nuevo empieza con su métrica, unidad, línea base y meta. Con el resultado StatLab calcula el **cambio** respecto a la línea base, el cambio como **porcentaje de la línea base** y el **camino a la meta**, la parte de la distancia entre la línea base y la meta que cerró el piloto (100% cuando llegó a la meta). Son cuentas simples, no una prueba: haz la comparación misma en el menú Estadísticas (por ejemplo **Estadísticas › Estadística básica › 2 proporciones**) y agrega el resultado a la misma fase Mejorar, para que la revisión de fase muestre juntos el plan y su evidencia.
 
 ## Ejemplo: una nueva secuencia de apriete
 
@@ -58,6 +58,8 @@ línea base = 300 / 12,500 = 2.40%
 piloto = 19 / 3,200 = 0.59%
 diferencia = 1.81 puntos porcentuales, IC del 95% de 1.43 a 2.18
 ```
+
+En el plan piloto, con una línea base de 2.4, una meta de 1.0 y un resultado de 0.59, StatLab muestra un cambio de −1.81 puntos, −75.4% de la línea base, y un camino a la meta de 129%: el piloto la rebasó. El intervalo viene de **Estadísticas › Estadística básica › 2 proporciones**, agregado a la fase.
 
 ```chart
 {"type": "bar", "title": "Tasa de fugas antes y durante el piloto", "categories": ["Línea base (12,500 bombas)", "Piloto (3,200 bombas)"], "values": [2.4, 0.59], "yLabel": "Fugas (%)"}

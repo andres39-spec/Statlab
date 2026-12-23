@@ -37,7 +37,7 @@ For each item, record the owner, the status (open, in progress, done), the evide
 
 ## How to do it in StatLab
 
-Open the project workspace and choose **Project › Improve and Hand Off › Handoff checklist**. The tool starts with the items above and holds, for each, its owner, status, evidence and date, with the process owner's acceptance and the sponsor's sign-off at the end. StatLab counts the items done and open, and the storyboard report includes the checklist with the project's final results, so the closing tollgate has everything on one page.
+Open the project workspace and choose **Project › Improve and Hand Off › Handoff checklist**. Add the items in order, such as the ones above, each with its owner, a tick when it is done, its date and notes. When the project has an [action plan](learn:action-plan), a new checklist starts with its actions not yet done, each with its owner and due date; otherwise it starts with five empty rows. StatLab counts the **items done** and gives the **share done**. Below the list, the process owner signs: their name, a tick that they accept the process as handed over, the date and comments. The sponsor closes the project at the last phase's tollgate review (**Project › Tollgate review…**), and the storyboard report includes the checklist with the project's final results, so the closing review has everything in one place.
 
 ## Example: closing a leak reduction project
 
@@ -58,10 +58,10 @@ The pump line project of the [pilot plan](learn:pilot-plan) rolled out its new t
 | Financial benefits validated | Done | Finance memo, 148,000 a year |
 | Open actions transferred | Open | Torque tool upgrade on line 3, owner and date set |
 | Lessons learned recorded | Done | In the project file |
-| Process owner and sponsor sign-off | Pending | After the two open items |
+| Sponsor's closing tollgate review | Pending | After the two open items and the process owner's sign-off |
 
 ```formula
-items done = 11 of 14; open = 2; sign-off pending = 1
+items done = 11 of 14, 78.6%; open = 2; closing review pending = 1
 ```
 
 ## How to read the results
