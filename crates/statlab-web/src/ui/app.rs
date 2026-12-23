@@ -279,6 +279,10 @@ pub(crate) struct App {
     pub project: RwSignal<Option<Project>, LocalStorage>,
     /// Whether the super calculator is open; the count brings focus back to it when asked again.
     pub pad: RwSignal<(bool, u32)>,
+    /// Whether the project workspace's pane is open (P4).
+    pub ws_open: RwSignal<bool>,
+    /// The phase the workspace's pane shows, when not the current one.
+    pub ws_phase: RwSignal<Option<String>>,
     /// Bumped to show the Output pane from its first entry.
     pub from_top: RwSignal<u32>,
     /// What the worksheet's header says about the last edit (a conversion, a duplicate name).
@@ -498,7 +502,6 @@ impl App {
     }
 
     /// Replace the project workspace (an edit to it is a change the project saves).
-    #[allow(dead_code, reason = "the workspace pane (P4b) edits it")]
     pub fn set_workspace(self, workspace: Js) {
         self.set_output(true, |output| output.workspace = Arc::new(workspace));
     }
@@ -512,7 +515,16 @@ impl App {
             output.workspace = Arc::new(workspace);
             output.removed.clear();
         });
+        self.show_workspace();
         self.output.with_untracked(|output| output.revision)
+    }
+
+    /// Open the workspace's pane at the current phase when the project has a workspace, and close
+    /// it when it has none.
+    pub fn show_workspace(self) {
+        let Some(has) = self.output.try_with_untracked(|output| !statlab_data::workspace::is_empty(&output.workspace)) else { return };
+        self.ws_phase.set(None);
+        self.ws_open.set(has);
     }
 
     /// What the project saves now: its details, its entries and its report settings.
@@ -704,6 +716,14 @@ impl App {
             ("status", fields(vec![("state", text("running"))])),
             ("source", run.source.clone()),
         ]);
+        // A result run while the project's workspace has a current phase belongs to that phase.
+        let workspace = self.workspace();
+        if !statlab_data::workspace::is_empty(&workspace) {
+            let phase = super::workspace::current(&workspace);
+            if !phase.is_empty() {
+                self.set_workspace(statlab_data::workspace::link_entry(&workspace, &entry, Some(&phase)));
+            }
+        }
         let engine = self.env.with_value(|env| env.engine.clone());
         let (command, input) = (run.command.clone(), run.input.clone());
         engine.run_rust(&command, &input, move |outcome| {
@@ -745,6 +765,7 @@ impl App {
                 let path = if self.lang.get_untracked() == Lang::Es { "/es/aprende/" } else { "/learn/" };
                 _ = window().open_with_url_and_target_and_features(path, "_blank", "noopener");
             }
+            _ if id.starts_with("project.") && super::workspace::command(self, id) => {}
             _ => {
                 if !super::tools::open(self, id) {
                     self.planned(id);
@@ -968,6 +989,8 @@ pub(crate) fn start(shell: Shell, parent: web_sys::HtmlElement, options: Options
         selection: StoredValue::new(Range { top: 0, left: 0, bottom: 0, right: 0 }),
         project: RwSignal::new_local(None),
         pad: RwSignal::new((false, 0)),
+        ws_open: RwSignal::new(false),
+        ws_phase: RwSignal::new(None),
         from_top: RwSignal::new(0),
         notice: RwSignal::new(String::new()),
         env: StoredValue::new_local(env),
@@ -994,6 +1017,7 @@ pub(crate) fn start(shell: Shell, parent: web_sys::HtmlElement, options: Options
                 current.report = Arc::new(report);
                 current.workspace = Arc::new(workspace);
             });
+            app.show_workspace();
         }
     });
     let mounted = owner.with(|| super::layout::mount(app, parent));

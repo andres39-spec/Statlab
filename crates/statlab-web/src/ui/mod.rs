@@ -63,6 +63,8 @@ mod tolerance_sampling_dialogs;
 mod tools;
 mod updates;
 mod vda5_acceptance_dialogs;
+mod workspace;
+mod workspace_tool;
 
 use std::any::Any;
 use std::cell::RefCell;

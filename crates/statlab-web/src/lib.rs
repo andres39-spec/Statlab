@@ -44,6 +44,9 @@ mod grid;
 #[cfg(any(feature = "ui", test))]
 mod shell;
 
+#[cfg(any(feature = "ui", test))]
+mod phases;
+
 #[cfg(feature = "ui")]
 mod ui;
 
