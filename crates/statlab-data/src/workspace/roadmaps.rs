@@ -567,7 +567,7 @@ static PDCA: Roadmap = Roadmap {
 
 static KAIZEN: Roadmap = Roadmap {
     id: "kaizen",
-    name: w("Kaizen event", "Evento kaizen"),
+    name: w("Improvement event (kaizen)", "Evento de mejora (kaizen)"),
     purpose: w(
         "Improve an area in a few focused days: prepare, map the current state, design and try the future state, and follow up.",
         "Mejorar un área en pocos días de trabajo enfocado: preparar, mapear el estado actual, diseñar y probar el estado futuro, y dar seguimiento.",

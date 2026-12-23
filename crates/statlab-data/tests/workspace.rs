@@ -465,3 +465,17 @@ fn the_risk_tools_compute_and_read_back() {
     assert_eq!(json::text(inputs[0].get("distribution")), Some("normal"));
     assert_eq!(read_workspace(Some(&workspace)), workspace);
 }
+
+#[test]
+fn every_roadmap_names_only_tools_and_analyses_that_exist() {
+    for map in roadmaps() {
+        for phase in map.phases {
+            for kind in phase.tools {
+                assert!(tool(kind).is_some(), "{} names the tool {kind}, which the library lacks", map.id);
+            }
+            for id in phase.analyses {
+                assert!(MENU_LEAVES.iter().any(|(leaf, _)| leaf == id), "{} names the analysis {id}, which no menu has", map.id);
+            }
+        }
+    }
+}
