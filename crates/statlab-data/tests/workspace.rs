@@ -8,8 +8,8 @@ use statlab_data::json::{self, Js};
 use statlab_data::menu_leaves::MENU_LEAVES;
 use statlab_data::worksheet::Worksheet;
 use statlab_data::workspace::{
-    FieldKind, Section, Words, add_tool, entry_phase, is_id, link_entry, new_workspace, next_tool_id, read_workspace, remove_tool, roadmap,
-    roadmaps, tool, tools, update_phase, update_tool, with_field, workspace_tools,
+    FieldKind, Section, Words, add_tool, entry_phase, is_id, link_entry, new_workspace, next_tool_id, read_workspace, remove_tool,
+    restore_tool, restore_tool_at, roadmap, roadmaps, tool, tools, update_phase, update_tool, with_field, workspace_tools,
 };
 
 fn js(text: &str) -> Js {
@@ -152,8 +152,43 @@ fn tools_are_added_edited_and_removed() {
     assert_eq!(json::text(workspace_tools(&workspace)[0].get("title")), Some("Charter v2"));
     let workspace = remove_tool(&workspace, "t1");
     assert_eq!(workspace_tools(&workspace).len(), 1);
-    assert_eq!(next_tool_id(&workspace), "t1", "a removed tool's id is free again");
+    assert_eq!(next_tool_id(&workspace), "t3", "a removed tool's id is not given again while a later one is there");
     assert!(tool("charter").is_some() && tool("sipoc").is_some());
+}
+
+#[test]
+fn undo_puts_a_removed_tool_back_under_an_id_no_other_tool_has() {
+    let workspace = new_workspace("dmaic").unwrap();
+    let (workspace, _) = add_tool(&workspace, "charter", "define", "Charter", "").unwrap();
+    let (workspace, _) = add_tool(&workspace, "sipoc", "define", "SIPOC", "").unwrap();
+    let removed = workspace_tools(&workspace)[1].clone();
+    let without = remove_tool(&workspace, "t2");
+    // Back in the same workspace, the tool keeps its id.
+    let (back, id) = restore_tool(&without, &removed);
+    assert_eq!(id, "t2");
+    assert_eq!(back, workspace);
+    // Once another tool has taken t2, the restored one gets a fresh id, so no two tools share one.
+    let (taken, new_id) = add_tool(&without, "fishbone", "analyze", "", "").unwrap();
+    assert_eq!(new_id, "t2");
+    let (back, id) = restore_tool(&taken, &removed);
+    assert_eq!(id, "t3");
+    let ids: Vec<_> = workspace_tools(&back).iter().map(|tool| json::text(tool.get("id")).unwrap()).collect();
+    assert_eq!(ids, ["t1", "t2", "t3"]);
+    assert_eq!(json::text(workspace_tools(&back)[2].get("kind")), Some("sipoc"));
+    // Editing t2 now changes only the fishbone.
+    let edited = update_tool(&back, "t2", |tool| with_field(tool, "title", Js::String("Causes".into())));
+    assert_eq!(json::text(workspace_tools(&edited)[2].get("title")), Some("SIPOC"));
+    // At a place, and refused for a tool this roadmap cannot hold.
+    let (first, _) = restore_tool_at(&taken, &removed, 0);
+    assert_eq!(json::text(workspace_tools(&first)[0].get("kind")), Some("sipoc"));
+    let (same, id) = restore_tool(&taken, &js(r#"{"id":"t9","kind":"sipoc","phase":"d4"}"#));
+    assert_eq!((same, id.as_str()), (taken.clone(), ""));
+    let (_, id) = restore_tool(&taken, &js(r#"{"id":"bad id","kind":"sipoc","phase":"define"}"#));
+    assert_eq!(id, "t3");
+    // A damaged workspace with two tools of one id: an edit changes only the first.
+    let twice = with_field(&taken, "tools", Js::Array(vec![removed.clone(), removed.clone()]));
+    let edited = update_tool(&twice, "t2", |tool| with_field(tool, "title", Js::String("Once".into())));
+    assert_eq!(json::text(workspace_tools(&edited)[1].get("title")), Some("SIPOC"));
 }
 
 #[test]

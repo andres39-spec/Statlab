@@ -268,10 +268,44 @@ pub fn workspace_tools(workspace: &Js) -> &[Js] {
     array(workspace.get("tools")).unwrap_or_default()
 }
 
-/// A fresh identifier for a tool: `t` and the first number no tool has.
+/// A fresh identifier for a tool: `t` and one more than the largest number any tool has, so an id
+/// is not given again while a tool with a larger one is there (undo puts a removed tool back
+/// through [`restore_tool`], which renames it if its id has been taken meanwhile).
 pub fn next_tool_id(workspace: &Js) -> String {
-    let taken: Vec<&str> = workspace_tools(workspace).iter().filter_map(|tool| text(tool.get("id"))).collect();
-    (1..).map(|n| format!("t{n}")).find(|id| !taken.contains(&id.as_str())).unwrap_or_default()
+    let largest = workspace_tools(workspace)
+        .iter()
+        .filter_map(|tool| text(tool.get("id")))
+        .filter_map(|id| id.strip_prefix('t').and_then(|n| n.parse::<u64>().ok()))
+        .max()
+        .unwrap_or(0);
+    format!("t{}", largest.saturating_add(1))
+}
+
+/// A workspace with a removed tool put back at the end (as undo does), checked as a saved tool is,
+/// and the id it has there: its own, or a fresh one when another tool has taken it since. A tool the
+/// workspace cannot hold (an unknown kind, or a phase its roadmap lacks) leaves the workspace as it
+/// was and gives "".
+pub fn restore_tool(workspace: &Js, tool: &Js) -> (Js, String) {
+    restore_tool_at(workspace, tool, usize::MAX)
+}
+
+/// [`restore_tool`] at a place in the list of tools (past the end puts it last).
+pub fn restore_tool_at(workspace: &Js, tool: &Js, index: usize) -> (Js, String) {
+    let Some(map) = workspace_roadmap(workspace) else { return (workspace.clone(), String::new()) };
+    let has_phase = |id: &str| map.phases.iter().any(|phase| phase.id == id);
+    // A tool whose id is missing or damaged is still put back, under a fresh id.
+    let mut candidate = tool.clone();
+    if short(tool.get("id"), 100).filter(|id| is_id(id)).is_none() {
+        candidate = with_field(&candidate, "id", string("t0"));
+    }
+    let Some(read) = read_tool(&candidate, &has_phase) else { return (workspace.clone(), String::new()) };
+    let own = text(read.get("id")).unwrap_or_default().to_owned();
+    let taken = own == "t0" || workspace_tools(workspace).iter().any(|item| text(item.get("id")) == Some(own.as_str()));
+    let id = if taken { next_tool_id(workspace) } else { own };
+    let read = with_field(&read, "id", Js::String(id.clone()));
+    let mut tools = workspace_tools(workspace).to_vec();
+    tools.insert(index.min(tools.len()), read);
+    (with_field(workspace, "tools", Js::Array(tools)), id)
 }
 
 /// A workspace with a field replaced.
@@ -316,10 +350,21 @@ pub fn add_tool(workspace: &Js, kind: &str, phase: &str, title: &str, now: &str)
     Some((with_field(workspace, "tools", Js::Array(tools)), id))
 }
 
-/// A workspace with one tool replaced by `update` of it.
+/// A workspace with one tool replaced by `update` of it: the first with that id, should a damaged
+/// workspace hold two.
 pub fn update_tool(workspace: &Js, id: &str, update: impl Fn(&Js) -> Js) -> Js {
-    let tools =
-        workspace_tools(workspace).iter().map(|item| if text(item.get("id")) == Some(id) { update(item) } else { item.clone() }).collect();
+    let mut done = false;
+    let tools = workspace_tools(workspace)
+        .iter()
+        .map(|item| {
+            if !done && text(item.get("id")) == Some(id) {
+                done = true;
+                update(item)
+            } else {
+                item.clone()
+            }
+        })
+        .collect();
     with_field(workspace, "tools", Js::Array(tools))
 }
 
