@@ -210,14 +210,33 @@ fn ce_grand_total(data: &Js, _: &Js) -> Option<f64> {
     (!ranked.is_empty()).then(|| ranked.iter().map(|(_, _, total)| total).sum())
 }
 
-/// The mean of the inputs' totals: the inputs at or above it are the ones to carry into the FMEA.
+/// The mean total of the scored inputs (those with a name and at least one score; an input not yet
+/// scored is not counted): the inputs at or above it are the ones to carry into the FMEA. The one
+/// mean the matrix shows and the PFMEA's seed uses.
 pub fn ce_mean_total(data: &Js, _: &Js) -> Option<f64> {
     let ranked = ce_ranked(data);
     (!ranked.is_empty()).then(|| ranked.iter().map(|(_, _, total)| total).sum::<f64>() / ranked.len() as f64)
 }
 
-/// A new matrix's rows: every cause on the workspace's fishbones as an input, its category as the
-/// step, each pair once; three outputs to weigh.
+/// The scored inputs at or above the mean total, highest first (ties in the table's order): each
+/// its step, its input and its total. "At or above" is total · n ≥ Σ totals, exact for whole-number
+/// scores and weights, so an input exactly at the mean is kept.
+pub fn ce_top_inputs(data: &Js) -> Vec<(String, String, f64)> {
+    let ranked = ce_ranked(data);
+    let sum: f64 = ranked.iter().map(|(_, _, total)| total).sum();
+    let n = ranked.len() as f64;
+    ranked.into_iter().filter(|(_, _, total)| total * n >= sum).collect()
+}
+
+/// A fishbone cause as the matrix takes it: the cause with its category after it, as "Worn die
+/// (Machines)", since a category is not a process step; the cause alone when it has none.
+pub fn cause_with_category(category: &str, cause: &str) -> String {
+    if category.trim().is_empty() { cause.trim().to_owned() } else { format!("{} ({})", cause.trim(), category.trim()) }
+}
+
+/// A new matrix's rows: every cause on the workspace's fishbones as an input, written with its
+/// category ([`cause_with_category`]), its process step left for the team, each pair once; three
+/// outputs to weigh.
 fn ce_seed(workspace: &Js) -> Js {
     let mut inputs: Vec<Js> = Vec::new();
     let mut seen: Vec<(String, String)> = Vec::new();
@@ -227,7 +246,7 @@ fn ce_seed(workspace: &Js) -> Js {
                 let pair = (key(&category), key(&cause));
                 if !seen.contains(&pair) {
                     seen.push(pair);
-                    inputs.push(row(&[("step", &category), ("input", &cause)]));
+                    inputs.push(row(&[("input", &cause_with_category(&category, &cause))]));
                 }
             }
         }
@@ -584,6 +603,10 @@ mod tests {
         assert_eq!(ce_mean_total(&data, &data), Some(51.25));
         let empty = js(r#"{"outputs":[],"inputs":[]}"#);
         assert_eq!(ce_mean_total(&empty, &empty), None);
+        // The inputs to carry on: at or above 51.25, Worn die and Setup; the unscored input counts
+        // neither in the mean nor among them.
+        let top: Vec<String> = ce_top_inputs(&data).into_iter().map(|(_, input, _)| input).collect();
+        assert_eq!(top, ["Worn die", "Setup"]);
     }
 
     #[test]
@@ -594,7 +617,11 @@ mod tests {
             {"kind":"fishbone","data":{"causes":[{"category":"machines","cause":"worn die"},{"category":"Materials","cause":"Resin lot"}]}}]}"#);
         let seed = ce_seed(&workspace);
         let inputs: Vec<(&str, &str)> = rows(&seed, "inputs").iter().map(|item| (txt(item, "step"), txt(item, "input"))).collect();
-        assert_eq!(inputs, [("Machines", "Worn die"), ("Methods", "Setup"), ("", "Humidity"), ("Materials", "Resin lot")]);
+        assert_eq!(
+            inputs,
+            [("", "Worn die (Machines)"), ("", "Setup (Methods)"), ("", "Humidity"), ("", "Resin lot (Materials)")],
+            "a category is not a process step"
+        );
         assert_eq!(rows(&seed, "outputs").len(), 3);
         let none = ce_seed(&js(r#"{"tools":[]}"#));
         assert_eq!(rows(&none, "inputs").len(), 5, "with no fishbone, five empty inputs");

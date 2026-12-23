@@ -16,8 +16,11 @@ fn gap_percent(data: &Js, _: &Js) -> Option<f64> {
     (baseline != 0.0).then(|| 100.0 * (goal - baseline) / baseline.abs())
 }
 
+/// The team rows with something typed in them; `None` (left out) when there are none, so a new
+/// charter's three empty rows count no one.
 fn team_size(data: &Js, _: &Js) -> Option<f64> {
-    Some(rows(data, "team").len() as f64)
+    let filled = rows(data, "team").iter().filter(|row| ["name", "role", "area"].iter().any(|key| !txt(row, key).trim().is_empty())).count();
+    (filled > 0).then_some(filled as f64)
 }
 
 /// An object of the given fields, for seeds.
@@ -199,11 +202,12 @@ fn task_days(row: &Js, _: &Js) -> Option<f64> {
 }
 
 /// The plan's share done, each task weighed by its days: Σ days · done / Σ days, over the tasks
-/// with dates and a percent done.
+/// with dates; a dated task with no percent done counts as 0% done.
 fn plan_done(data: &Js, _: &Js) -> Option<f64> {
     let (mut weighed, mut days) = (0.0, 0.0);
     for row in rows(data, "tasks") {
-        if let (Some(length), Some(done)) = (task_days(row, data), num(row, "done")) {
+        if let Some(length) = task_days(row, data) {
+            let done = num(row, "done").unwrap_or(0.0);
             weighed += length * done.clamp(0.0, 100.0);
             days += length;
         }
@@ -812,6 +816,16 @@ mod tests {
     }
 
     #[test]
+    fn a_charter_counts_only_the_team_rows_with_someone_in_them() {
+        // A new charter's three empty rows count no one, so the field is left out.
+        let empty = crate::workspace::empty_data(crate::workspace::tool("charter").unwrap());
+        assert_eq!(team_size(&empty, &empty), None);
+        // Ana, a row with only a role, and two blank rows (one of spaces): 2.
+        let data = js(r#"{"team":[{"name":"Ana"},{"name":"","role":"Operator"},{"name":"","role":"","area":""},{"name":"  "}]}"#);
+        assert_eq!(team_size(&data, &data), Some(2.0));
+    }
+
+    #[test]
     fn a_plan_counts_days_and_weighs_its_progress_by_them() {
         let data = js(r#"{"tasks":[
             {"task":"Charter","start":"2027-01-04","end":"2027-01-15","done":100},
@@ -824,8 +838,9 @@ mod tests {
         assert_eq!(task_days(&tasks[0], &data), Some(12.0));
         assert_eq!(task_days(&tasks[1], &data), Some(19.0));
         assert_eq!(task_days(&tasks[3], &data), None);
-        // (12 · 100 + 19 · 40) / (12 + 19) = 1960 / 31; the task with no percent is left out.
-        assert_eq!(plan_done(&data, &data), Some(1960.0 / 31.0));
+        // Analyze, 8 to 19 February, 12 days, has no percent yet: it counts as 0% done, not as left
+        // out. (12 · 100 + 19 · 40 + 12 · 0) / (12 + 19 + 12) = 1960 / 43.
+        assert_eq!(plan_done(&data, &data), Some(1960.0 / 43.0));
         // 4 January to 19 February: 28 + 19 = 47 days; the backwards task does not count.
         assert_eq!(plan_span(&data, &data), Some(47.0));
         let none = js(r#"{"tasks":[{"task":"x","start":"","end":"","done":5}]}"#);

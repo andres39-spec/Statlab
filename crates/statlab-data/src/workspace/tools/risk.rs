@@ -13,6 +13,7 @@
 
 use super::super::simulate::{self, Distribution};
 use super::super::{Words, data_of, num, row, rows, seeded, txt};
+use super::ideas;
 use super::{Column, FieldKind, Section, TableDef, ToolDef, field, hinted};
 use crate::json::Js;
 
@@ -189,36 +190,16 @@ const FMEA_HEADER: &[super::FieldDef] = &[
 /// The most causes a PFMEA takes from the cause-and-effect matrix.
 pub const SEEDED_CAUSES: usize = 15;
 
-/// A C&E matrix input's total: Σ weight_k · score_k over the outputs 1 to 6, a blank counting 0.
-pub fn ce_total(input: &Js, matrix: &Js) -> f64 {
-    let outputs = rows(matrix, "outputs");
-    (1..=6)
-        .map(|k| outputs.get(k - 1).and_then(|output| num(output, "weight")).unwrap_or(0.0) * num(input, &format!("s{k}")).unwrap_or(0.0))
-        .sum()
-}
-
-/// A new PFMEA's rows: the last cause-and-effect matrix's inputs whose totals are at or above the
-/// mean total, highest first, at most [`SEEDED_CAUSES`], each a cause with its step; three empty
-/// rows when the workspace has no matrix with inputs.
+/// A new PFMEA's rows: the last cause-and-effect matrix's scored inputs at or above the mean total
+/// of the scored inputs ([`ideas::ce_top_inputs`], the same mean the matrix shows), highest first,
+/// at most [`SEEDED_CAUSES`], each a cause with its step; an input not yet scored is not counted and
+/// not seeded. Three empty rows when the workspace has no matrix with a scored input.
 pub fn seed_pfmea(workspace: &Js) -> Js {
-    let mut causes: Vec<(f64, &str, &str)> = Vec::new();
-    if let Some(matrix) = data_of(workspace, "ce-matrix").last().copied() {
-        for input in rows(matrix, "inputs") {
-            let name = txt(input, "input").trim();
-            if !name.is_empty() {
-                causes.push((ce_total(input, matrix), txt(input, "step").trim(), name));
-            }
-        }
-    }
-    if causes.is_empty() {
+    let top = data_of(workspace, "ce-matrix").last().map(|matrix| ideas::ce_top_inputs(matrix)).unwrap_or_default();
+    if top.is_empty() {
         return seeded("rows", vec![row(&[]), row(&[]), row(&[])]);
     }
-    // At or above the mean: total·n ≥ Σ totals, exact for whole-number scores.
-    let sum: f64 = causes.iter().map(|(total, ..)| total).sum();
-    let n = causes.len() as f64;
-    let mut kept: Vec<(f64, &str, &str)> = causes.into_iter().filter(|(total, ..)| total * n >= sum).collect();
-    kept.sort_by(|a, b| b.0.total_cmp(&a.0));
-    let rows = kept.into_iter().take(SEEDED_CAUSES).map(|(_, step, cause)| row(&[("step", step), ("cause", cause)])).collect();
+    let rows = top.iter().take(SEEDED_CAUSES).map(|(step, cause, _)| row(&[("step", step), ("cause", cause)])).collect();
     seeded("rows", rows)
 }
 
@@ -725,15 +706,6 @@ mod tests {
         assert_eq!(highest_rpn(&js(r#"{"rows":[]}"#), &js("{}")), None);
     }
 
-    #[test]
-    fn the_ce_total_weighs_each_score() {
-        // Weights 10, 7, 3; scores 9, 3, 1: 10·9 + 7·3 + 3·1 = 90 + 21 + 3 = 114; s4 has no output, 0.
-        let matrix = js(r#"{"outputs":[{"output":"Fit","weight":10},{"output":"Look","weight":7},{"output":"Cost","weight":3}]}"#);
-        let input = js(r#"{"s1":9,"s2":3,"s3":1,"s4":9}"#);
-        assert_eq!(ce_total(&input, &matrix), 114.0);
-        assert_eq!(ce_total(&js("{}"), &matrix), 0.0);
-    }
-
     fn workspace(tools: &str) -> Js {
         js(&format!(r#"{{"roadmap":"dmaic","current":"define","phases":[],"tools":[{tools}],"links":[]}}"#))
     }
@@ -741,7 +713,8 @@ mod tests {
     #[test]
     fn a_pfmea_starts_from_the_matrix_s_top_inputs() {
         // Weights 10 and 5. Totals: Temperature 10·9 + 5·3 = 105, Pressure 10·3 + 5·9 = 75, Operator
-        // 10·1 + 5·1 = 15, Humidity 0; mean (105 + 75 + 15 + 0)/4 = 48.75: Temperature and Pressure.
+        // 10·1 + 5·1 = 15; Humidity is not scored, so it counts neither in the mean nor among the
+        // causes: mean (105 + 75 + 15)/3 = 65, Temperature and Pressure.
         let ws = workspace(
             r#"{"id":"t1","kind":"ce-matrix","phase":"analyze","title":"","data":{
                 "outputs":[{"output":"Strength","weight":10},{"output":"Look","weight":5}],
@@ -755,6 +728,18 @@ mod tests {
         assert_eq!(text(rows[1].get("cause")), Some("Pressure"));
         // No matrix: three empty rows.
         assert_eq!(array(seed_pfmea(&workspace("")).get("rows")).unwrap().len(), 3);
+        // The matrix and the seed use one mean: an input at 50 among 100, 50 and 0 (mean 50) is
+        // seeded, and blank rows do not drag the mean down to let more in.
+        let ws = workspace(
+            r#"{"id":"t1","kind":"ce-matrix","phase":"analyze","title":"","data":{
+                "outputs":[{"output":"Fit","weight":10}],
+                "inputs":[{"input":"A","s1":10},{"input":"B","s1":5},{"input":"C","s1":0},{"input":"D"},{"input":"E"},{"input":"F"}]}}"#,
+        );
+        let matrix = &data_of(&ws, "ce-matrix")[0];
+        assert_eq!(ideas::ce_mean_total(matrix, matrix), Some(50.0));
+        let seed = seed_pfmea(&ws);
+        let causes: Vec<_> = array(seed.get("rows")).unwrap().iter().map(|row| text(row.get("cause")).unwrap()).collect();
+        assert_eq!(causes, ["A", "B"]);
     }
 
     #[test]

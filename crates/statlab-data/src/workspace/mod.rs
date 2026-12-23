@@ -18,7 +18,7 @@ use crate::js;
 use crate::json::{Js, array, get, is_object, number, text};
 
 pub use roadmaps::{PhaseDef, Roadmap, roadmap, roadmaps};
-pub use tools::{Column, Family, FieldDef, FieldKind, Section, TableDef, ToolDef, tool, tools};
+pub use tools::{Check, Column, Family, FieldDef, FieldKind, Section, TableDef, ToolDef, tool, tools};
 
 /// A phrase in both languages.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -410,6 +410,34 @@ pub fn computed(kind: &FieldKind, row: &Js, data: &Js) -> Option<f64> {
         FieldKind::Computed(f) => f(row, data).filter(|x| x.is_finite()),
         _ => None,
     }
+}
+
+/// A number typed in a tool that its field does not take ([`FieldDef::is_invalid`]): the field, and
+/// for a table's cell the table and the row (counted from 0).
+#[derive(Clone, Copy)]
+pub struct Invalid {
+    pub field: &'static FieldDef,
+    pub table: Option<(&'static TableDef, usize)>,
+}
+
+/// Every number typed in a tool's data that its field does not take, in the order of the form.
+pub fn invalid_entries(def: &'static ToolDef, data: &Js) -> Vec<Invalid> {
+    let mut found = Vec::new();
+    for section in def.sections {
+        match section {
+            Section::Fields { fields, .. } => {
+                found.extend(fields.iter().filter(|field| field.is_invalid(data)).map(|field| Invalid { field, table: None }));
+            }
+            Section::Table(table) => {
+                for (at, item) in rows(data, table.key).iter().enumerate() {
+                    for column in table.columns.iter().filter(|column| column.is_invalid(item)) {
+                        found.push(Invalid { field: column, table: Some((table, at)) });
+                    }
+                }
+            }
+        }
+    }
+    found
 }
 
 /// A number in a row or the data, if one is there.

@@ -266,25 +266,50 @@ const SCALE: Words = Words::new(
     "0 nada, 1 poco, 2 en parte, 3 casi siempre, 4 por completo y siempre.",
 );
 
+/// A 5S answer: a whole number from 0 to 4.
+pub fn score_0_to_4(x: f64, _: &Js) -> bool {
+    x.fract() == 0.0 && (0.0..=4.0).contains(&x)
+}
+
 const fn question(key: &'static str, en: &'static str, es: &'static str) -> super::FieldDef {
-    hinted(key, en, es, FieldKind::Number, SCALE)
+    hinted(key, en, es, FieldKind::Number, SCALE).checked(score_0_to_4)
 }
 
-/// One S's score in percent: its answered questions' scores over 4 each. A score outside 0 to 4
-/// is not an answer.
+/// One S's answered questions: their points and how many, or `None` when an answer is not a whole
+/// number from 0 to 4, which is flagged as invalid rather than read as unanswered.
+fn s_points(data: &Js, prefix: &str) -> Option<(f64, usize)> {
+    let mut points = 0.0;
+    let mut answered = 0;
+    for k in 1..=4 {
+        if let Some(score) = num(data, &format!("{prefix}{k}")) {
+            if !score_0_to_4(score, data) {
+                return None;
+            }
+            points += score;
+            answered += 1;
+        }
+    }
+    Some((points, answered))
+}
+
+/// One S's score in percent: its answered questions' points over the largest possible, 4 each.
+/// `None` when none is answered, or when an answer is invalid.
 pub fn s_score(data: &Js, prefix: &str) -> Option<f64> {
-    let scores: Vec<f64> = (1..=4).filter_map(|k| num(data, &format!("{prefix}{k}"))).filter(|score| (0.0..=4.0).contains(score)).collect();
-    (!scores.is_empty()).then(|| 100.0 * scores.iter().sum::<f64>() / (4.0 * scores.len() as f64))
+    let (points, answered) = s_points(data, prefix)?;
+    (answered > 0).then(|| 100.0 * points / (4.0 * answered as f64))
 }
 
-/// The audit's overall score: the mean of the five S that have one, each weighing the same.
+/// The audit's overall score in percent: every answered question's points over the largest possible
+/// (4 for each answered question), so with all twenty answered it is the total of 80. `None` when
+/// nothing is answered or an answer is invalid.
 pub fn overall_score(data: &Js) -> Option<f64> {
-    mean_some(FIVE_S.iter().map(|(prefix, _, _)| s_score(data, prefix)))
-}
-
-fn mean_some(values: impl Iterator<Item = Option<f64>>) -> Option<f64> {
-    let values: Vec<f64> = values.flatten().collect();
-    (!values.is_empty()).then(|| values.iter().sum::<f64>() / values.len() as f64)
+    let (mut points, mut answered) = (0.0, 0);
+    for (prefix, _, _) in FIVE_S {
+        let (p, n) = s_points(data, prefix)?;
+        points += p;
+        answered += n;
+    }
+    (answered > 0).then(|| 100.0 * points / (4.0 * answered as f64))
 }
 
 fn sort_score(data: &Js, _: &Js) -> Option<f64> {
@@ -311,9 +336,14 @@ fn overall(data: &Js, _: &Js) -> Option<f64> {
     overall_score(data)
 }
 
-/// A round's overall score: the mean of its five S that were recorded.
+/// A round's overall score: the mean of its five S that were recorded, each S worth the same, as
+/// each has four questions; `None` when a percentage is outside 0 to 100 (flagged as invalid).
 fn round_overall(row: &Js, _: &Js) -> Option<f64> {
-    mean_some(FIVE_S.iter().map(|(_, column, _)| num(row, column)))
+    let values: Vec<f64> = FIVE_S.iter().filter_map(|(_, column, _)| num(row, column)).collect();
+    if values.iter().any(|x| !super::percent_0_to_100(*x, row)) {
+        return None;
+    }
+    (!values.is_empty()).then(|| values.iter().sum::<f64>() / values.len() as f64)
 }
 
 /// A new audit starts from the last one: its area, its rounds and, as one more round, its own scores.
@@ -819,11 +849,11 @@ pub static TOOLS: &[ToolDef] = &[
                 columns: &[
                     field("date", "Date", "Fecha", FieldKind::Date),
                     field("auditor", "Auditor", "Auditor", FieldKind::Text),
-                    field("sort", "Sort, %", "Clasificar, %", FieldKind::Number),
-                    field("order", "Set in order, %", "Ordenar, %", FieldKind::Number),
-                    field("shine", "Shine, %", "Limpiar, %", FieldKind::Number),
-                    field("standardize", "Standardize, %", "Estandarizar, %", FieldKind::Number),
-                    field("sustain", "Sustain, %", "Mantener, %", FieldKind::Number),
+                    field("sort", "Sort, %", "Clasificar, %", FieldKind::Number).checked(super::percent_0_to_100),
+                    field("order", "Set in order, %", "Ordenar, %", FieldKind::Number).checked(super::percent_0_to_100),
+                    field("shine", "Shine, %", "Limpiar, %", FieldKind::Number).checked(super::percent_0_to_100),
+                    field("standardize", "Standardize, %", "Estandarizar, %", FieldKind::Number).checked(super::percent_0_to_100),
+                    field("sustain", "Sustain, %", "Mantener, %", FieldKind::Number).checked(super::percent_0_to_100),
                     field("overall", "Overall, %", "General, %", FieldKind::Computed(round_overall)),
                 ],
                 start_rows: 0,
@@ -982,7 +1012,7 @@ pub static TOOLS: &[ToolDef] = &[
 mod tests {
     use super::*;
     use crate::json;
-    use crate::workspace::{computed, tool};
+    use crate::workspace::{computed, tool, with_field};
 
     fn js(text: &str) -> Js {
         json::parse(text).unwrap()
@@ -1146,14 +1176,37 @@ mod tests {
         assert!(close(value("five-s", "orderScore", &data), 500.0 / 12.0));
         // Shine: 16 / 16 = 100%.
         assert_eq!(value("five-s", "shineScore", &data), Some(100.0));
-        // Standardize: 7 is not a score, (0 + 1 + 0) / (4 · 3) = 8.333…%.
-        assert!(close(value("five-s", "standardizeScore", &data), 100.0 / 12.0));
+        // Standardize: 7 is not a score from 0 to 4, so it is flagged and Standardize has no score.
+        assert_eq!(value("five-s", "standardizeScore", &data), None);
+        let def = tool("five-s").unwrap();
+        let flagged: Vec<&str> = crate::workspace::invalid_entries(def, &data).iter().map(|entry| entry.field.key).collect();
+        assert_eq!(flagged, ["standardize4"]);
         // Sustain: nothing scored.
         assert_eq!(value("five-s", "sustainScore", &data), None);
-        // Overall: the four S scored, (75 + 41.667 + 100 + 8.333) / 4 = 225 / 4 = 56.25%.
-        assert!(close(value("five-s", "overall", &data), 56.25));
+        // Overall: none while an answer is invalid.
+        assert_eq!(value("five-s", "overall", &data), None);
         // The earlier round: (50 + 25 + 75 + 0) / 4 = 37.5%.
         assert_eq!(column("five-s", "rounds", "overall", &data), [Some(37.5)]);
+        // Without the 7: Standardize (0 + 1 + 0) / (4 · 3) = 8.333…%, and overall the points over
+        // the largest possible, (12 + 5 + 16 + 1) / (4 · 14) = 34 / 56 = 60.714…%, not the mean of
+        // the S percentages (56.25%).
+        let fixed = with_field(&data, "standardize4", Js::Null);
+        assert!(close(value("five-s", "standardizeScore", &fixed), 100.0 / 12.0));
+        assert!(close(value("five-s", "overall", &fixed), 100.0 * 34.0 / 56.0));
+        assert!(crate::workspace::invalid_entries(def, &fixed).is_empty());
+        // The article's workshop: 12 + 9 + 13 + 6 + 5 = 45 of 80 is 56.25%.
+        let mut cells = Vec::new();
+        for (prefix, points) in [("sort", [3.0, 3.0, 3.0, 3.0]), ("order", [3.0, 2.0, 2.0, 2.0]), ("shine", [4.0, 3.0, 3.0, 3.0]), ("standardize", [2.0, 2.0, 1.0, 1.0]), ("sustain", [2.0, 1.0, 1.0, 1.0])] {
+            for (k, score) in points.iter().enumerate() {
+                cells.push((format!("{prefix}{}", k + 1), Js::Number(*score)));
+            }
+        }
+        assert_eq!(value("five-s", "overall", &Js::Object(cells)), Some(56.25));
+        // A score that is not whole is invalid too, and a round's percentage outside 0 to 100.
+        assert_eq!(value("five-s", "sortScore", &with_field(&fixed, "sort1", Js::Number(2.5))), None);
+        let rounds = js(r#"{"rounds":[{"sort":150,"order":50},{"sort":-1},{"sort":40,"order":60}]}"#);
+        assert_eq!(column("five-s", "rounds", "overall", &rounds), [None, None, Some(50.0)]);
+        assert_eq!(crate::workspace::invalid_entries(def, &rounds).len(), 2);
     }
 
     #[test]
