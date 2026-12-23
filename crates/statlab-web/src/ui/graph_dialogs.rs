@@ -163,7 +163,9 @@ pub(crate) fn interval_plot(tool: Tool) -> Form {
                 "columns": chosen.get_untracked(),
                 "group": group.get_untracked(),
                 "bars": bars.get_untracked(),
-                "level": level.get_untracked().unwrap_or(95.0),
+                // With standard-error bars the level is hidden and unchecked: send the default, which
+                // the recipe rules accept, rather than whatever the hidden field holds (M4 review).
+                "level": if bars.get_untracked() == "se" { 95.0 } else { level.get_untracked().unwrap_or(95.0) },
                 "pooled": pooled.get_untracked(),
                 "showData": show_data.get_untracked(),
             }))

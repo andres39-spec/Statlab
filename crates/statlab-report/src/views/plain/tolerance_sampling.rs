@@ -27,6 +27,7 @@ words! {
     tlAdCaption: "Test of normality", "Prueba de normalidad";
     tlAd: "Anderson-Darling A²", "A² de Anderson-Darling";
     tlAdP: "P-value", "Valor p";
+    tlAdPValue: "{p}", "{p}";
     tlHistogram: "Histogram of {name} with its tolerance interval", "Histograma de {name} con su intervalo de tolerancia";
     tlHistogramKey: "Each bar counts the values in its range; the lines mark the interval by the normal and the nonparametric method.", "Cada barra cuenta los valores en su rango; las líneas marcan el intervalo por el método normal y por el no paramétrico.";
     tlNormalLine: "Normal method", "Método normal";

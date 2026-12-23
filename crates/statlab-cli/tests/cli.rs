@@ -285,6 +285,28 @@ fn a_step_refused_for_its_data_fails_alone_and_the_report_says_why() {
     assert!(report.contains("51"), "{report}");
 }
 
+#[test]
+fn tolerance_intervals_read_on_clearly_skewed_data() {
+    // An Anderson-Darling p-value below 0.005 made the result unreadable (M4 review).
+    let mut data = String::from("Life\n");
+    for i in 1..=60 {
+        data.push_str(&format!("{}\n", (i as f64 / 61.0).powi(6) * 1000.0));
+    }
+    let steps = r#"{"command":"stat.quality.tolerance-intervals","settings":{"columns":["Life"],"coverage":90,"confidence":95}}"#;
+    let mut io = FakeIo::new(&[("r.json", &recipe(steps, "Life")), ("life.csv", &data)]);
+    assert_eq!(io.run(&["run", "r.json", "life.csv", "-o", "life.md"]), 0, "{:?} {:?}", io.stdout, io.stderr);
+    assert!(io.text("life.md").contains("< 0.005"), "{}", io.text("life.md"));
+}
+
+#[test]
+fn a_vda_5_budget_without_readings_is_ready_and_runs() {
+    // The dialog's default, a budget with no readings of a reference, was refused by the recipe
+    // rules (M4 review).
+    let steps = r#"{"command":"stat.quality.gage.vda-5","settings":{"components":[{"name":"Calibration","stage":"ms","kind":"expanded","value":0.002,"k":2},{"name":"Temperature","stage":"mp","kind":"standard","value":0.001,"k":null}],"lsl":24.95,"usl":25.05,"tolerance":null,"k":2,"qMsLimit":15,"qMpLimit":30,"resolutionLimit":5}}"#;
+    let mut io = FakeIo::new(&[("r.json", &recipe(steps, "Micrometer")), ("d.csv", CSV)]);
+    assert_eq!(io.run(&["run", "r.json", "d.csv", "-o", "vda.md"]), 0, "{:?} {:?}", io.stdout, io.stderr);
+}
+
 const OWN_DATA: &str = r#"{"columns":[{"name":"Diameter","type":"numeric","values":[25.012,24.998,25.004,25.021,24.99]}]}"#;
 const NOTE: &str = r#"{"note":"First, the numbers that describe the diameters."}"#;
 

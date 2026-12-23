@@ -10,6 +10,7 @@ pub const TESTS: &[Test] = &[
     ("tests of means: a 2-sample t from two columns, refusing the same column twice", two_sample_runs),
     ("tests of means: a 1-sample t from summarized data, refusing a level of 100", summarized_runs),
     ("tests of means: a 2-sample t from one column split by a column of groups", stacked_runs),
+    ("tests of means: a 2-sample t split by three groups keeps its dialog open and says why", stacked_refused),
 ];
 
 fn two_sample_runs(site: &Site) -> Result<()> {
@@ -91,6 +92,29 @@ fn stacked_runs(site: &Site) -> Result<()> {
     for expected in ["A", "B", "0.61"] {
         assert!(text.contains(expected), "{expected} in {text}");
     }
+    page.no_errors()
+}
+
+/// A refusal of the settings before the analysis can start stays in the dialog, which keeps them to
+/// fix, where the dialog closed and the message went only to the console (M4 review).
+fn stacked_refused(site: &Site) -> Result<()> {
+    let mut page = site.open(mx().worksheet(json!([
+        { "name": "Before", "type": "numeric", "values": [1, 2, 3, 4, 5, 6] },
+        { "name": "Shift", "type": "text", "values": ["B", "A", "C", "A", "B", "C"] },
+    ])))?;
+    page.wait_eq("1".to_owned(), |page| cell(page, 0, 0))?;
+    let dialog = open_dialog(&mut page, &["Stat", "Basic Statistics", "2-sample t"], "2-sample t")?;
+    let stacked = page.find(Some(dialog), "radio", Name::Is("Both samples in one column"))?;
+    page.click(stacked)?;
+    press_button(&mut page, Some(dialog), "OK")?;
+    page.wait_for("the refusal", |page| Ok(page.css_one(Some(dialog), "[role='alert']")?.is_some()))?;
+    let alert = page.css_one(Some(dialog), "[role='alert']")?.expect("the refusal");
+    let text = page.text(alert)?;
+    assert!(text.contains("exactly 2 groups"), "{text}");
+    // Still open, with its settings, and nothing in the Output pane.
+    let groups = page.find(Some(dialog), "combobox", Name::Is("Groups"))?;
+    assert_eq!(page.prop(groups, "value")?, "1");
+    assert!(page.css_one(None, ".output__entry")?.is_none());
     page.no_errors()
 }
 

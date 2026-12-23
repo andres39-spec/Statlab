@@ -54,6 +54,10 @@ De arriba abajo:
 
 Cuando la [supercalculadora](#super-calculator) está abierta, queda a la derecha de Resultados y de la hoja de trabajo (arriba de ellas en un teléfono).
 
+En una ventana de menos de unos 1360 píxeles de ancho (1100 en inglés, cuyas palabras son más cortas) o de menos de 760 de alto, los submenús de un menú se abren dentro de él, con sangría, en lugar de a su lado, y un menú largo se desplaza, para que ningún comando quede fuera de la pantalla.
+
+Cuando pulsas **Aceptar** en un cuadro de diálogo y su configuración no se puede usar con tus datos (por ejemplo, una columna de grupos con tres grupos cuando una t de 2 muestras necesita dos), el cuadro sigue abierto y dice por qué en rojo encima de sus botones, para que cambies lo que pide y lo intentes de nuevo.
+
 ### Idioma y formato de números {#language}
 
 Elige **English** o **Español** en la esquina superior derecha. StatLab recuerda tu elección.

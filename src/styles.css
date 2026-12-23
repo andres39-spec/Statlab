@@ -1380,6 +1380,11 @@ select {
   color: var(--danger);
 }
 
+.tool__refusal {
+  margin: 12px 0 0;
+  color: var(--danger);
+}
+
 .recipe__section {
   display: flex;
   flex-direction: column;
@@ -2074,6 +2079,50 @@ select {
   .appbar {
     position: sticky;
     top: 0;
+  }
+}
+
+/* ---- Medium and short windows --------------------------------------------- */
+
+/* A submenu that flies out to the side can open past the window's right edge, and a long one past
+   its foot (M4 review: on a tablet about 70 commands looked missing). Below these sizes submenus
+   open inline, indented, and a menu scrolls when it is taller than the window. Spanish labels are
+   longer, so Spanish switches at a wider window. */
+@media (max-width: 1100px), (max-height: 760px) {
+  .menu {
+    max-height: calc(100dvh - 70px);
+    overflow-y: auto;
+  }
+
+  .menu .menu {
+    position: static;
+    margin: 2px 0 4px 14px;
+    padding: 0 0 0 4px;
+    max-height: none;
+    overflow: visible;
+    border: 0;
+    border-left: 2px solid var(--border);
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+@media (min-width: 701px) and (max-width: 1360px) {
+  :lang(es) .menu {
+    max-height: calc(100dvh - 70px);
+    overflow-y: auto;
+  }
+
+  :lang(es) .menu .menu {
+    position: static;
+    margin: 2px 0 4px 14px;
+    padding: 0 0 0 4px;
+    max-height: none;
+    overflow: visible;
+    border: 0;
+    border-left: 2px solid var(--border);
+    border-radius: 0;
+    box-shadow: none;
   }
 }
 

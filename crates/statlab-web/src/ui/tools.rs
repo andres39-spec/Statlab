@@ -14,6 +14,7 @@ use statlab_data::formula::{FormulaError, FormulaErrorCode};
 use statlab_data::regional::Regional;
 use statlab_data::worksheet::{ColumnType, Worksheet, used_column_count};
 use statlab_report::examples::menus::command_title;
+use statlab_report::i18n::engine_errors::engine_error;
 use statlab_report::i18n::{Lang, Localized, strings as ui, translate};
 use statlab_report::scripts::analyses::analysis_run;
 use wasm_bindgen::JsValue;
@@ -46,6 +47,8 @@ pub(crate) struct Tool {
     sheet: StoredValue<Rc<Sheet>, LocalStorage>,
     id: StoredValue<&'static str>,
     serial: StoredValue<(String, u32)>,
+    /// Why the analysis could not start with these settings, shown in the dialog, which stays open.
+    refusal: RwSignal<Option<String>>,
 }
 
 impl Tool {
@@ -107,10 +110,14 @@ impl Tool {
         let id = self.id.get_value();
         let natural = super::sheet::natural_order();
         match analysis_run(id, &self.app.worksheet(), &settings, self.regional, &natural) {
-            Ok(run) => self.app.run_analysis(id, run),
-            Err(error) => web_sys::console::error_1(&error.into()),
+            Ok(run) => {
+                self.app.run_analysis(id, run);
+                self.close();
+            }
+            // Refused before it could start (a factor of 3 settings with no planned levels): say why
+            // and keep the dialog open to fix it, where it closed and said nothing (M4 review).
+            Err(error) => self.refusal.set(Some(engine_error(&error, self.lang.get_untracked()))),
         }
-        self.close();
     }
 
     pub fn close(self) {
@@ -859,6 +866,7 @@ pub(crate) fn open_labelled(app: App, id: &'static str, build: BuildLabelled) {
         sheet: StoredValue::new_local(Rc::new(Sheet { worksheet: app.worksheet() })),
         id: StoredValue::new(id),
         serial: StoredValue::new((base.clone(), 0)),
+        refusal: RwSignal::new(None),
     });
     let (form, words) = owner.with(|| build(tool));
     let form_id = format!("{base}-form");
@@ -888,11 +896,13 @@ pub(crate) fn open_labelled(app: App, id: &'static str, build: BuildLabelled) {
                 on:submit=move |event| {
                     event.prevent_default();
                     if can_submit.get_untracked() {
+                        tool.refusal.set(None);
                         submit();
                     }
                 }
             >
                 {body()}
+                {move || tool.refusal.get().map(|why| view! { <p class="tool__refusal" role="alert">{why}</p> })}
             </form>
         }
         .into_any()

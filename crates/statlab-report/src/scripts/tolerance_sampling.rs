@@ -611,10 +611,13 @@ pub fn read_tolerance_intervals(meta: &statlab_data::json::Js, value: Option<&st
             .iter()
             .map(|row| {
                 let below = row["adP"]["bound"].as_str() == Some("<");
-                vec![name(row), row["ad"].clone(), if below { p("detailsCmPBelow") } else { row["adP"]["value"].clone() }]
+                // A text cell, "< 0.005" or the p-value in its format: a "p" cell takes only a number,
+                // so clearly non-normal data made the whole result unreadable (M4 review).
+                let shown = if below { p("detailsCmPBelow") } else { m("tlAdPValue", &[("p", num("p", &row["adP"]["value"]))]) };
+                vec![name(row), row["ad"].clone(), shown]
             })
             .collect();
-        tables.push(table(p("tlAdCaption"), &[(p("tlVariable"), "text"), (p("tlAd"), "sig4"), (p("tlAdP"), "p")], rows));
+        tables.push(table(p("tlAdCaption"), &[(p("tlVariable"), "text"), (p("tlAd"), "sig4"), (p("tlAdP"), "text")], rows));
     }
     let mut histograms = Vec::new();
     for row in samples.iter().filter(|row| !row["name"].is_null()) {

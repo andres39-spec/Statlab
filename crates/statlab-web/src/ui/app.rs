@@ -412,6 +412,13 @@ impl App {
         let Some(index) =
             self.output.with_untracked(|output| output.entries.iter().position(|entry| json::text(entry.get("id")) == Some(id)))
         else {
+            // Removed while it ran: change the copy Undo would put back, so a result removed and
+            // restored is not left "Calculating…" for ever (M4 review).
+            self.output.update_untracked(|output| {
+                if let Some((entry, _)) = output.removed.iter_mut().find(|(entry, _)| json::text(entry.get("id")) == Some(id)) {
+                    *entry = Arc::new(change(entry));
+                }
+            });
             return;
         };
         let (saved, next) = self.output.with_untracked(|output| {

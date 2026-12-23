@@ -15,6 +15,7 @@ pub const TESTS: &[Test] = &[
     ("descriptive: runs in the engine and shows the statistics and the Python", descriptive_runs),
     ("descriptive: says what the results mean and links to the lesson", descriptive_reads),
     ("descriptive: starts from the selected columns", descriptive_from_selection),
+    ("descriptive: a result removed while it runs and put back with Undo shows its result", descriptive_removed_while_running),
     ("descriptive: says what went wrong when the engine reports an error", descriptive_error),
     ("control charts: offer the tests, with test 1 chosen, and check the known values", imr_dialog),
     ("control charts: run the chart and show the limits and the graph", imr_runs),
@@ -60,6 +61,29 @@ fn descriptive_opens(site: &Site) -> Result<()> {
             ["Formulas (opens in a new tab)", "/learn/formulas/#descriptive-statistics", "_blank"],
         ]
     );
+    page.no_errors()
+}
+
+/// The result arrived while the entry was removed; Undo puts back the finished result, where it put
+/// back "Calculating…" for good (M4 review).
+fn descriptive_removed_while_running(site: &Site) -> Result<()> {
+    let (mut page, dialog) = open_descriptive(site)?;
+    let list = page.find(Some(dialog), "listbox", Name::Is("Variables"))?;
+    page.pick_options(list, &["C1 Diameter"], true)?;
+    page.eval("e2e.hold = true")?;
+    press_button(&mut page, Some(dialog), "OK")?;
+    page.wait_for("the dialog to close", |page| Ok(page.query(None, "dialog", Name::Any)?.is_none()))?;
+    let entry = page.wait_eq(1, |page| Ok(entries(page)?.len())).and_then(|()| Ok(entries(&mut page)?[0]))?;
+    let remove = page.find(Some(entry), "button", Name::Starts("Remove"))?;
+    page.click(remove)?;
+    page.wait_eq(0, |page| Ok(entries(page)?.len()))?;
+    page.eval("e2e.release()")?;
+    page.wait_eq(1, |page| Ok(requests(page)?.len()))?;
+    // Time for the engine to load and answer while the entry is gone.
+    std::thread::sleep(std::time::Duration::from_millis(2000));
+    press_button(&mut page, None, "Undo")?;
+    let entry = finished_entry(&mut page)?;
+    page.find(Some(entry), "table", Name::Any)?;
     page.no_errors()
 }
 
