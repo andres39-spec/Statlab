@@ -283,6 +283,13 @@ pub(crate) struct App {
     pub ws_open: RwSignal<bool>,
     /// The phase the workspace's pane shows, when not the current one.
     pub ws_phase: RwSignal<Option<String>>,
+    /// A tool removed from the workspace's pane, and where it was, while Undo can put it back; cleared
+    /// whenever the workspace is replaced, so Undo never brings one project's tool into another. A
+    /// tool added meanwhile may take its id, so Undo gives it a new one then (`workspace::restore_tool`).
+    pub ws_removed: RwSignal<Option<(Js, usize)>>,
+    /// An analysis started from a phase's suggestions, and that phase: the result it runs is
+    /// attached there rather than to the current phase. Any other command clears it.
+    pub ws_attach: StoredValue<Option<(String, String)>>,
     /// Bumped to show the Output pane from its first entry.
     pub from_top: RwSignal<u32>,
     /// What the worksheet's header says about the last edit (a conversion, a duplicate name).
@@ -524,6 +531,7 @@ impl App {
     pub fn show_workspace(self) {
         let Some(has) = self.output.try_with_untracked(|output| !statlab_data::workspace::is_empty(&output.workspace)) else { return };
         self.ws_phase.set(None);
+        self.ws_removed.set(None);
         self.ws_open.set(has);
     }
 
@@ -634,6 +642,10 @@ impl App {
     /// Close the dialog of this kind. It goes once the event that closes it is handled, since that
     /// may run inside the dialog itself.
     pub fn close(self, kind: &'static str) {
+        if kind == "tool" {
+            // An analysis's dialog closed: a suggestion's phase no longer waits for its result.
+            self.ws_attach.set_value(None);
+        }
         let previous = self
             .env
             .try_update_value(|env| env.dialogs.iter().position(|(each, _)| *each == kind).map(|index| env.dialogs.remove(index).1));
@@ -716,10 +728,14 @@ impl App {
             ("status", fields(vec![("state", text("running"))])),
             ("source", run.source.clone()),
         ]);
-        // A result run while the project's workspace has a current phase belongs to that phase.
+        // A result run while the project's workspace has a current phase belongs to that phase, or
+        // to the phase whose suggestions started it.
         let workspace = self.workspace();
+        let asked = self.ws_attach.try_update_value(Option::take).flatten().filter(|(command, _)| command == id).map(|(_, phase)| phase);
         if !statlab_data::workspace::is_empty(&workspace) {
-            let phase = super::workspace::current(&workspace);
+            let phase = asked
+                .filter(|phase| super::workspace::has_phase(&workspace, phase))
+                .unwrap_or_else(|| super::workspace::current(&workspace));
             if !phase.is_empty() {
                 self.set_workspace(statlab_data::workspace::link_entry(&workspace, &entry, Some(&phase)));
             }
@@ -737,6 +753,9 @@ impl App {
 
     /// A menu command, chosen from the menus or by its shortcut.
     pub fn command(self, id: &str) {
+        // An analysis chosen from a phase's suggestions is marked again after this; one chosen from
+        // the menus or a shortcut goes to the current phase.
+        self.ws_attach.set_value(None);
         match id {
             "file.new" => super::project::new_project(self),
             "file.open" => super::project::open(self),
@@ -821,6 +840,12 @@ fn close_later(dialog: Option<Box<dyn Any>>) {
 /// Run `then` once the current task and its microtasks are done.
 fn request_animation_frame_or_soon(then: impl FnOnce() + 'static) {
     wasm_bindgen_futures::spawn_local(async move { then() });
+}
+
+/// The build phase that delivers a command not built yet (as the menus badge it), or `None` for one
+/// that works.
+pub(crate) fn command_phase(id: &str) -> Option<&'static str> {
+    menu_trail(id)?.last()?.2
 }
 
 /// `menuTrail`: the menus that lead to a command, with their labels and the leaf's phase.
@@ -991,6 +1016,8 @@ pub(crate) fn start(shell: Shell, parent: web_sys::HtmlElement, options: Options
         pad: RwSignal::new((false, 0)),
         ws_open: RwSignal::new(false),
         ws_phase: RwSignal::new(None),
+        ws_removed: RwSignal::new(None),
+        ws_attach: StoredValue::new(None),
         from_top: RwSignal::new(0),
         notice: RwSignal::new(String::new()),
         env: StoredValue::new_local(env),

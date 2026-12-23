@@ -23,7 +23,7 @@ use statlab_report::i18n::workspace as words;
 use statlab_report::i18n::{Lang, Localized, plural, strings as ui, translate};
 use wasm_bindgen::JsCast;
 
-use super::app::{App, now_iso};
+use super::app::{App, command_phase, now_iso};
 use super::dialog::{Content, show};
 use super::tools::shows;
 
@@ -80,6 +80,11 @@ fn phase_state<'a>(workspace: &'a Js, id: &str) -> Option<&'a Js> {
 /// The current phase's id.
 pub(crate) fn current(workspace: &Js) -> String {
     json::text(workspace.get("current")).unwrap_or_default().to_owned()
+}
+
+/// Whether the workspace's roadmap has a phase of this id.
+pub(crate) fn has_phase(workspace: &Js, id: &str) -> bool {
+    wsp::workspace_roadmap(workspace).is_some_and(|map| map.phases.iter().any(|phase| phase.id == id))
 }
 
 fn is_passed(workspace: &Js, id: &str) -> bool {
@@ -170,17 +175,30 @@ pub(crate) fn focus_later(id: String) {
     );
 }
 
-/// Move focus to the pane's chosen phase once it is drawn.
-fn focus_selected_phase() {
+/// Move focus to the first element `selector` finds, once the pane is drawn again.
+fn focus_selector_later(selector: String) {
     leptos::prelude::set_timeout(
         move || {
-            let found = document().query_selector(".projectpane .stepper__step[aria-selected='true']").ok().flatten();
-            if let Some(tab) = found.and_then(|tab| tab.dyn_into::<web_sys::HtmlElement>().ok()) {
-                _ = tab.focus();
+            let found = document().query_selector(&selector).ok().flatten();
+            if let Some(element) = found.and_then(|element| element.dyn_into::<web_sys::HtmlElement>().ok()) {
+                _ = element.focus();
             }
         },
         std::time::Duration::from_millis(30),
     );
+}
+
+/// Move focus to the pane's chosen phase once it is drawn.
+fn focus_selected_phase() {
+    focus_selector_later(".projectpane .stepper__step[aria-selected='true']".to_owned());
+}
+
+/// Move focus to a tool's open button in the pane once it is drawn. Tool ids are letters, digits,
+/// `-` and `_` (`is_id`), so they need no escaping in the selector.
+fn focus_tool_later(tool_id: &str) {
+    if wsp::is_id(tool_id) {
+        focus_selector_later(format!(".projectpane .projectpane__open[data-tool='{tool_id}']"));
+    }
 }
 
 // ---- Project › New workspace ----------------------------------------------------------------
@@ -209,6 +227,7 @@ pub(crate) fn new_dialog(app: App, then: Option<&'static str>) {
             let Some(next) = new_workspace(roadmap_id) else { return };
             app.set_workspace(next);
             app.ws_phase.set(None);
+            app.ws_removed.set(None);
             app.ws_open.set(true);
             if let Some(kind) = then
                 && let Some(first) = roadmap(roadmap_id).and_then(|map| map.phases.first())
@@ -548,7 +567,7 @@ fn pane(app: App) -> impl IntoView {
         workspace.with(|shared| viewed(app, &shared.0).map(|phase| phase.id))
     });
     // A tool removed from the pane, and where it was, while Undo can put it back.
-    let removed: RwSignal<Option<(Js, usize)>> = RwSignal::new(None);
+    let removed = app.ws_removed;
     let undo_ref = NodeRef::<html::Button>::new();
     Effect::new(move |previous: Option<Option<web_sys::HtmlButtonElement>>| {
         let button = undo_ref.get();
@@ -587,11 +606,18 @@ fn pane(app: App) -> impl IntoView {
                                     type="button"
                                     class="link-button"
                                     on:click=move |_| {
-                                        if let Some((item, at)) = removed.get_untracked() {
-                                            let workspace = app.workspace();
-                                            let mut items = workspace_tools(&workspace).to_vec();
-                                            items.insert(at.min(items.len()), item);
-                                            app.set_workspace(with_field(&workspace, "tools", Js::Array(items)));
+                                        let workspace = app.workspace();
+                                        if let Some((item, at)) = removed.get_untracked()
+                                            && !wsp::is_empty(&workspace)
+                                        {
+                                            // Another tool may have taken its id meanwhile: then it gets a new one.
+                                            let (next, id) = crate::phases::restore_tool(&workspace, &item, at);
+                                            let phase = field_text(Some(&item), "phase");
+                                            app.set_workspace(next);
+                                            if has_phase(&workspace, &phase) {
+                                                app.ws_phase.set(Some(phase));
+                                            }
+                                            focus_tool_later(&id);
                                         }
                                         removed.set(None);
                                     }
@@ -822,12 +848,46 @@ fn phase_panel(
                     .iter()
                     .map(|command| {
                         let title = command_title(command);
-                        view! {
-                            <li class="projectpane__item">
-                                <button type="button" class="link-button projectpane__open" on:click=move |_| app.command(command)>
-                                    {move || if lang.get() == Lang::Es { title.es.clone() } else { title.en.clone() }}
-                                </button>
-                            </li>
+                        let name = move || if lang.get() == Lang::Es { title.es.clone() } else { title.en.clone() };
+                        match command_phase(command) {
+                            // Not built yet: named with the phase that brings it, as the menus show it,
+                            // not offered as a button.
+                            Some(planned) => view! {
+                                <li class="projectpane__item projectpane__planned">
+                                    <span class="projectpane__planned-name">{name}</span>
+                                    <span class="menu__phase" aria-hidden="true">
+                                        {move || if planned == "Later" { ui::laterBadge.get(lang.get()).to_owned() } else { planned.to_owned() }}
+                                    </span>
+                                    <span class="sr-only">
+                                        ", "
+                                        {move || {
+                                            if planned == "Later" {
+                                                ui::laterComing.get(lang.get()).to_owned()
+                                            } else {
+                                                translate(&ui::phaseComing, lang.get(), &[("phase", planned)])
+                                            }
+                                        }}
+                                    </span>
+                                </li>
+                            }
+                            .into_any(),
+                            // Its result is attached to this phase, the one whose suggestion started it,
+                            // even when another phase is current.
+                            None => view! {
+                                <li class="projectpane__item">
+                                    <button
+                                        type="button"
+                                        class="link-button projectpane__open"
+                                        on:click=move |_| {
+                                            app.command(command);
+                                            app.ws_attach.set_value(Some(((*command).to_owned(), id.to_owned())));
+                                        }
+                                    >
+                                        {name}
+                                    </button>
+                                </li>
+                            }
+                            .into_any(),
                         }
                     })
                     .collect_view();
@@ -857,7 +917,12 @@ fn tool_item(app: App, workspace: Memo<Shared>, removed: RwSignal<Option<(Js, us
     let (open_id, remove_id) = (tool_id.clone(), tool_id);
     view! {
         <li class="projectpane__item projectpane__tool">
-            <button type="button" class="link-button projectpane__open" on:click=move |_| super::workspace_tool::open(app, &open_id)>
+            <button
+                type="button"
+                class="link-button projectpane__open"
+                data-tool=open_id.clone()
+                on:click=move |_| super::workspace_tool::open(app, &open_id)
+            >
                 {title}
             </button>
             <span class="projectpane__kind">{move || (kind_name() != title()).then(kind_name)}</span>
@@ -892,10 +957,12 @@ fn add_tool_view(app: App, phase: &'static PhaseDef, id: String) -> impl IntoVie
         let options = usual.iter().map(|def| option(def)).collect_view();
         view! { <optgroup label=move || words::usualTools.get(lang.get())>{options}</optgroup> }
     });
+    // Each tool once: the phase's usual tools first, then the rest by family.
     let families = Family::ALL
         .iter()
         .filter_map(|family| {
-            let members: Vec<&'static ToolDef> = tools().filter(|def| def.family == *family).collect();
+            let members: Vec<&'static ToolDef> =
+                tools().filter(|def| def.family == *family && !usual.iter().any(|usual| usual.kind == def.kind)).collect();
             (!members.is_empty()).then(|| {
                 let options = members.into_iter().map(option).collect_view();
                 let family = *family;
