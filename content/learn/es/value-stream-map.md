@@ -39,7 +39,7 @@ tiempo de valor agregado = suma de los tiempos de ciclo
 
 ## Cómo llenarlo en StatLab
 
-Elige **Proyecto › Mapas › Mapa de flujo de valor…**. Escribe la demanda diaria del cliente y el tiempo de trabajo disponible por día; StatLab calcula el **takt time**. Luego agrega un renglón por proceso con su tiempo de ciclo, operadores, cambio y tiempo en operación, y el inventario que espera antes de él en piezas. StatLab convierte cada inventario en días de demanda, suma el **tiempo de entrega** y el **tiempo de valor agregado**, y marca cada proceso cuyo tiempo de ciclo está por encima del takt time. Dibuja el mapa con la línea de tiempo abajo. Guarda el estado actual y el estado futuro como dos mapas en la misma fase para que el reporte storyboard muestre los dos.
+Elige **Proyecto › Mapas › Mapa de flujo de valor…**. Escribe la familia de productos, el cliente, la demanda en unidades al día y el tiempo de trabajo disponible en segundos al día; StatLab calcula el **takt time**. Elige si el inventario se cuenta en unidades o en días de demanda, y escribe el producto terminado en espera de envío. Luego agrega un renglón por proceso, en orden, con el inventario que espera antes de él, su tiempo de ciclo en segundos, cambio de modelo, tiempo en operación y operadores. StatLab convierte cada inventario en días de demanda y da cada tiempo de ciclo como porcentaje del takt. Debajo de la tabla suma los **días de inventario**, antes de cada proceso y en producto terminado, y el **tiempo de proceso**, la suma de los tiempos de ciclo; el **tiempo de entrega** son los días de inventario más el tiempo de proceso contado en días de trabajo del tiempo disponible, y la **eficiencia del ciclo del proceso** es la parte del tiempo de entrega que es tiempo de proceso, en tiempo de trabajo. Dibuja el mapa con la línea de tiempo abajo, con cada proceso por encima del takt marcado. Guarda el estado actual y el estado futuro como dos mapas en la misma fase para que el reporte storyboard muestre los dos.
 
 ## Ejemplo: una línea de soportes
 
@@ -60,22 +60,25 @@ Una planta fabrica una familia de soportes de acero soldados. El cliente se llev
 {"type": "bar", "title": "Tiempo de ciclo de cada proceso contra el takt time (117.4 s)", "categories": ["Corte", "Soldadura", "Pintura", "Ensamble", "Empaque"], "values": [40, 105, 60, 125, 30], "yLabel": "Tiempo de ciclo (s)"}
 ```
 
-- **Tiempo de entrega:** 5.0 + 3.0 + 2.0 + 2.5 + 1.0 + 4.0 = **17.5 días**.
-- **Tiempo de valor agregado:** 40 + 105 + 60 + 125 + 30 = 360 segundos, **6 minutos**.
-- **Proporción de valor agregado:** 6 minutos en 17.5 días naturales (25,200 minutos) es cerca de **0.024%**.
+En StatLab, con el inventario contado en unidades, el acero en bruto entra como primer renglón con 2,300 piezas (5 días de demanda) y sin tiempo de ciclo, y los 1,840 soportes terminados como producto terminado.
+
+- **Días de inventario:** 5.0 + 3.0 + 2.0 + 2.5 + 1.0 + 4.0 = 17.5 días.
+- **Tiempo de valor agregado:** 40 + 105 + 60 + 125 + 30 = 360 segundos, **6 minutos**, el tiempo de proceso.
+- **Tiempo de entrega:** 17.5 días más 360 ÷ 54,000 = 0.0067 días de proceso, **17.5067 días de trabajo**.
+- **Proporción de valor agregado:** 360 segundos de 17.5067 × 54,000 = 945,360 segundos de trabajo es cerca de **0.0381%**, la eficiencia del ciclo del proceso de StatLab. Contada sobre tiempo natural, 6 minutos en 17.5 días de 24 horas, sería 0.024%.
 - **Ensamble** tarda 125 s contra un takt time de 117.4 s: no alcanza la demanda en el tiempo disponible, así que trabaja tiempo extra o la planta embarca tarde.
 
 ## Cómo interpretar los resultados
 
 ### En palabras sencillas
 
-Un soporte pasa unos diecisiete días y medio en la planta, y alguien trabaja en él solo seis minutos de ese tiempo. Casi toda su vida la pasa esperando en pilas entre máquinas, y las pilas más grandes son el acero en bruto y los soportes terminados. La demanda del cliente le da a la planta poco menos de dos minutos por soporte, y ensamble necesita un poco más de dos, así que ensamble es el paso que frena toda la línea. Lo primero que hay que trabajar es el tiempo de ensamble, para que quepa en el ritmo del cliente, y el tamaño de las pilas, que sobre todo esconden problemas en lugar de resolverlos.
+Un soporte pasa unos diecisiete días y medio de trabajo en la planta, y alguien trabaja en él solo seis minutos de ese tiempo. Casi toda su vida la pasa esperando en pilas entre máquinas, y las pilas más grandes son el acero en bruto y los soportes terminados. La demanda del cliente le da a la planta poco menos de dos minutos por soporte, y ensamble necesita un poco más de dos, así que ensamble es el paso que frena toda la línea. Lo primero que hay que trabajar es el tiempo de ensamble, para que quepa en el ritmo del cliente, y el tamaño de las pilas, que sobre todo esconden problemas en lugar de resolverlos.
 
 ### Los detalles
 
 - **Takt time** de 117.4 s; el tiempo de ciclo de ensamble, 125 s, lo rebasa por 7.6 s (6.5%), así que con un operador produce como máximo 54,000 ÷ 125 = 432 soportes al día contra una demanda de 460.
-- **Tiempo de entrega** de 17.5 días, dominado por la materia prima (5.0 días) y el producto terminado (4.0 días); el inventario en proceso entre corte y ensamble suma otros 8.5 días.
-- **Proporción de valor agregado** de 0.024% (sobre tiempo natural), típica de un flujo por lotes y colas; el mapa del estado futuro debe buscar reducir el tiempo de entrega, no los tiempos de ciclo, que ya son pequeños.
+- **Tiempo de entrega** de 17.5067 días de trabajo, dominado por la materia prima (5.0 días) y el producto terminado (4.0 días); el inventario en proceso entre corte y ensamble suma otros 8.5 días.
+- **Eficiencia del ciclo del proceso** de 0.0381% (sobre tiempo de trabajo), típica de un flujo por lotes y colas; el mapa del estado futuro debe buscar reducir el tiempo de entrega, no los tiempos de ciclo, que ya son pequeños.
 - Un estado futuro podría rebalancear el trabajo de ensamble por debajo del takt time, como hace el ejemplo del [evento kaizen](learn:kaizen-event), cambiar las pilas entre soldadura, pintura y ensamble por un supermercado pequeño, y jalar desde embarques.
 
 ## Errores comunes
