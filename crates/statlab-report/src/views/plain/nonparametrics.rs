@@ -165,6 +165,7 @@ pub fn nonparametric_story(command: &str, meta: &Value, value: &Value) -> (Vec<V
                     nothing: m("plainNpIfMiddle", &[("h", num("number", hypothesized.unwrap_or(f64::NAN)))]),
                     lower: end("data", &chosen["lower"]),
                     upper: end("data", &chosen["upper"]),
+                    leans: hypothesized.and_then(|h| sample["median"].as_f64().map(|median| median - h)),
                 });
                 plain.extend(story);
                 if off_level(&chosen["confidence"], level) {
@@ -251,6 +252,7 @@ pub fn nonparametric_story(command: &str, meta: &Value, value: &Value) -> (Vec<V
                 nothing: m("plainNpIfGap", &[("h", num("number", h))]),
                 lower: end("data", &value["lower"]),
                 upper: end("data", &value["upper"]),
+                leans: value["estimate"].as_f64().map(|estimate| estimate - h),
             });
             plain.extend(story);
             if off_level(&value["confidence"], level) {

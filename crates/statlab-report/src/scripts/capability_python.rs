@@ -215,7 +215,7 @@ print(f"  Anderson-Darling: A² {a2:.4f}, P-value {'*' if math.isnan(p_value) el
 
 /// Placeholders: `estimate`, `chart_name`, `sigma_line`, `tests`.
 pub const CHART_SETTINGS: &str = r#"# The summary's control charts estimate σ ${estimate}, as
-# an ${chart_name} chart would; tests for special causes, with their K (Minitab's numbering).
+# an ${chart_name} chart would; tests for special causes, with their K (the usual numbering).
 ${sigma_line}tests = ${tests}
 "#;
 

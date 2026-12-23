@@ -309,7 +309,7 @@ fn selection_story(meta: &Value, value: &Value, names: &[String], terms: &[Vec<u
         .filter_map(|step| {
             let t = step["term"].as_u64()? as usize;
             let key = if step["action"].as_str() == Some("remove") { "detailsFitPathOut" } else { "detailsFitPathIn" };
-            Some(m(key, &[("term", name(t)), ("p", num("p", f(&step["p"]).unwrap_or(f64::NAN)))]))
+            Some(m(key, &[("term", name(t)), ("p", super::p_shown(f(&step["p"]).unwrap_or(f64::NAN)))]))
         })
         .collect();
     if !path.is_empty() {
@@ -649,7 +649,12 @@ pub fn fit_regression_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Val
         if let (Some(f_value), Some(p_value)) = (f(&value["regression"]["f"]), model_p) {
             details.push(m(
                 "detailsFitF",
-                &[("f", num("fixed2", f_value)), ("d", count(rank.saturating_sub(1))), ("df", num("count", df)), ("p", num("p", p_value))],
+                &[
+                    ("f", num("fixed2", f_value)),
+                    ("d", count(rank.saturating_sub(1))),
+                    ("df", num("count", df)),
+                    ("p", super::p_shown(p_value)),
+                ],
             ));
         }
         match (f(&value["aicc"]), f(&value["bic"])) {
@@ -675,7 +680,7 @@ pub fn fit_regression_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Val
             details.push(match (f(&lack["f"]), f(&lack["p"])) {
                 (Some(f_value), Some(p_value)) => {
                     let mut values = shared.to_vec();
-                    values.extend([("f", num("fixed2", f_value)), ("p", num("p", p_value))]);
+                    values.extend([("f", num("fixed2", f_value)), ("p", super::p_shown(p_value))]);
                     m("detailsFitLack", &values)
                 }
                 _ => m("detailsFitLackExact", &shared),

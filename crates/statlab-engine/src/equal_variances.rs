@@ -1,15 +1,15 @@
 //! Stat › ANOVA › Test for equal variances: whether the levels of a factor share one standard
-//! deviation, by the methods Minitab 22.6's help describes.
+//! deviation, by the methods common quality software's help describes.
 //!
 //! - Each level's standard deviation with a Bonferroni confidence interval, each at level 1 − α/k:
 //!   Bonett's (2006), or for normal data the chi-square interval.
-//! - The multiple comparisons test of Banga and Fox (Minitab's white paper "Multiple comparisons
+//! - The multiple comparisons test of Banga and Fox (a white paper of common quality software "Multiple comparisons
 //!   method"), from Bonett's test of two standard deviations: for each pair of levels the pooled
 //!   kurtosis γ̂ᵢⱼ about the trimmed means and bᵢⱼ = √((γ̂ᵢⱼ − rᵢ)/(nᵢ − 1) + (γ̂ᵢⱼ − rⱼ)/(nⱼ − 1)),
 //!   rᵢ = (nᵢ − 3)/nᵢ, the standard error of ln(Sᵢ²/Sⱼ²); the Vᵢ that best fit Vᵢ + Vⱼ ≈ bᵢⱼ
 //!   (Hochberg, Weiss and Hart, 1982); and each level's interval Sᵢ√cᵢ·exp(±z·Vᵢ/2), z = q/√2 with
 //!   q the upper α point of the range of k standard normal values and cᵢ = nᵢ/(nᵢ − z), so two
-//!   intervals fail to overlap exactly when that pair differs at α. The white paper and Minitab's
+//!   intervals fail to overlap exactly when that pair differs at α. The white paper and common quality software's
 //!   help print exp(±z·Vᵢ), the width on the scale of the variance; their numbers are these. Its
 //!   p-value is the smallest over the pairs of P(Q > z√2), z the root of Bonett's equation
 //!   (`basic_tests::bonett_root`) and Q the range of k standard normal values. With two levels, z is the

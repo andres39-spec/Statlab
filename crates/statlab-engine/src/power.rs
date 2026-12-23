@@ -3,7 +3,7 @@
 //! sizes, effects (differences, comparison proportions, ratios or the largest difference between
 //! means) and power values, and works out the third for every pair of the two given:
 //!
-//! - power: the chance the test rejects at that size and effect, by the methods Minitab 22.6's help
+//! - power: the chance the test rejects at that size and effect, by the methods common quality software's help
 //!   describes: the normal distribution for Z and for proportions, noncentral t for the t tests,
 //!   chi-square and F for variances (or Levene's test's normal approximation), and noncentral F with
 //!   λ = n·D²/(2σ²) for one-way ANOVA, the least favourable means for a largest difference D;

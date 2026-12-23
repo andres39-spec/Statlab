@@ -1,13 +1,13 @@
 //! Stat › Nonparametrics: the 1-sample sign test, 1-sample Wilcoxon, Mann-Whitney, Kruskal-Wallis,
 //! Mood's median test, Friedman test and runs test.
 //!
-//! Each reports the p-value Minitab 22.6's help describes, a normal approximation with a continuity
+//! Each reports the p-value common quality software's help describes, a normal approximation with a continuity
 //! correction of 0.5 or a chi-square approximation, so that results can be compared, and where the
 //! sizes allow the exact p-value too, which the readings take:
 //!
 //! - 1-sample sign test: of the values other than the hypothesized median h, s lie above it; the
-//!   exact p-value is the binomial(n, ½) tail for any n (Minitab's from n = 51 on is the normal
-//!   approximation). The interval is Minitab's three: the exact intervals just below and above the
+//!   exact p-value is the binomial(n, ½) tail for any n (common quality software's from n = 51 on is the normal
+//!   approximation). The interval is common quality software's three: the exact intervals just below and above the
 //!   level, and Hettmansperger and Sheather's (1986) nonlinear interpolation between them.
 //! - 1-sample Wilcoxon: W, the ranks of |x − h| summed over the values above h (the Walsh averages
 //!   above h, and half those equal to it); its exact distribution given the ties for up to 400
@@ -15,7 +15,7 @@
 //!   order statistics of the Walsh averages whose achieved confidence, from the signed-rank
 //!   statistic's exact distribution up to 400 values (beyond, the normal approximation), is the
 //!   least at or above the level.
-//! - Mann-Whitney: W, the first sample's rank sum (less the hypothesized difference); Minitab's
+//! - Mann-Whitney: W, the first sample's rank sum (less the hypothesized difference); common quality software's
 //!   p-value and, with ties, its tie-adjusted one; the exact distribution given the ties for up to
 //!   100 values in all. The estimate is the median of the differences xᵢ − yⱼ, and the interval
 //!   their order statistics, as Wilcoxon's.
@@ -246,7 +246,7 @@ fn exact_p(counts: &[f64], observed: usize, alternative: Alternative) -> f64 {
     }
 }
 
-/// Minitab's normal approximation with a continuity correction of 0.5, for a statistic w whose
+/// common quality software's normal approximation with a continuity correction of 0.5, for a statistic w whose
 /// mean and variance under the null hypothesis are given; for ≠ it takes the smaller of w and
 /// total − w.
 fn normal_p(w: f64, mean: f64, variance: f64, alternative: Alternative, total: f64) -> Option<f64> {

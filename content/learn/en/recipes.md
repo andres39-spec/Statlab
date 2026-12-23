@@ -117,7 +117,7 @@ The next lot arrives as a CSV file. She imports it with **File › Import data�
 
 A month later a lot file calls the column `Dia`. Every step now shows *"The worksheet has no column named “Diameter”."* She renames the column in the worksheet and runs the recipe again.
 
-Her supervisor asks whether the night shift's shafts differ from the day shift's. The engineer downloads the file for AI assistants and asks an assistant. It answers with a recipe of a boxplot and an interval plot of `Diameter` grouped by `Shift`, and says that a 2-sample t-test is planned for a later version of StatLab. She pastes the answer, runs both steps and reads the graphs herself.
+Her supervisor asks whether the night shift's shafts differ from the day shift's. The engineer downloads the file for AI assistants and asks an assistant. It answers with a recipe of a boxplot of `Diameter` grouped by `Shift` and a 2-sample t-test of `Diameter` between the two shifts. She pastes the answer, runs both steps and reads the graph and the test herself.
 
 ## How to read the results
 

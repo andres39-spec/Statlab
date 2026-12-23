@@ -28,7 +28,7 @@ Questions to ask:
 - Are the checks automated, so that a later change cannot quietly break an answer?
 - Are textbook and published examples reproduced, not just the easy cases?
 
-**How StatLab approaches it.** Its build plan says no analysis ships until it reproduces published reference answers, with automated tests that run on every code change. Today the calculator's formula language is checked against the NIST StRD NumAcc1 to NumAcc4 datasets, the probability functions against reference values to at least 12 significant digits, and the means and standard deviations of descriptive statistics against NIST's certified values.
+**How StatLab approaches it.** Its build plan says no analysis ships until it reproduces published reference answers, with automated tests that run on every code change. Every analysis is held to reference answers: NIST StRD's certified values (univariate statistics, one-way ANOVA and every linear regression set), worked examples from textbooks and the NIST/SEMATECH e-Handbook, and values worked out independently at 30 or more digits; the calculator's formula language is checked against the NumAcc1 to NumAcc4 datasets and the probability functions to at least 12 significant digits.
 
 ## Worked example: a three-number accuracy test
 
@@ -61,7 +61,7 @@ Questions to ask:
 - Does the documentation state the formula and the estimator behind each result?
 - Can you see, or export, the calculation itself?
 
-**How StatLab approaches it.** Its user guide states the definitions it uses, such as quartiles at rank (n + 1)p, the definition of the NIST/SEMATECH e-Handbook. Its build plan fixes the estimators for later tools in advance, following widely used engineering defaults: σ as MR̄/1.128 for individuals charts and the pooled standard deviation for within-subgroup capability. Under every analysis result, **Show code** opens Python code that reproduces it, with your data written in, which you can copy or download as a `.py` file and run with Python 3 and NumPy. The source code of the whole app is public.
+**How StatLab approaches it.** Its user guide states the definitions it uses, such as quartiles at rank (n + 1)p, the definition of the NIST/SEMATECH e-Handbook. Its estimators follow widely used engineering defaults, and each dialog lets you choose another: σ as MR̄/1.128 for individuals charts and the pooled standard deviation for within-subgroup capability. Under every analysis result, **Show code** opens Python code that reproduces it, with your data written in, which you can copy or download as a `.py` file and run with Python 3, NumPy and SciPy, and the Rust code that computed it. The source code of the whole app is public.
 
 ## 3. Data privacy
 
@@ -79,7 +79,7 @@ Questions to ask:
 
 Plants have shop floors without Wi-Fi, locked-down laptops and audit rooms with no internet. A tool that needs an installer with administrator rights, or a constant connection, may simply not be available where the data are.
 
-**How StatLab approaches it.** It runs in a web browser with nothing to install. After the first visit, the browser keeps a copy of the app, its analysis engine included (about 180 KB compressed, written in Rust), so it opens and works with no connection. In browsers that support it, StatLab can also be installed as an app with its own window.
+**How StatLab approaches it.** It runs in a web browser with nothing to install. After the first visit, the browser keeps a copy of the app, its analysis engine included (under 1 MB compressed, written in Rust), so it opens and works with no connection. In browsers that support it, StatLab can also be installed as an app with its own window.
 
 ## 5. Getting data in and out
 
@@ -103,7 +103,7 @@ Teams work across countries. A tool used in a Spanish-speaking plant should spea
 
 | Criterion | What to check | StatLab |
 | --- | --- | --- |
-| Validated results | Reference datasets, automated checks | NIST StRD and other reference values, checked on every change, for the analyses available today |
+| Validated results | Reference datasets, automated checks | NIST StRD and other reference values, checked on every change, for every analysis |
 | Transparent methods | Stated formulas and defaults, visible calculation | Stated defaults, Show code under each result, public source |
 | Data privacy | Local processing, no account, no tracking | Runs in the browser; nothing uploaded |
 | Offline use | Works without a connection, no installer | Works offline after the first visit |
@@ -127,4 +127,4 @@ Run a case with a known answer, such as the three-number test above or a textboo
 
 ### Which analyses does StatLab have today?
 
-The worksheet, file import and export, the Data and Calc tools and [descriptive statistics](learn:descriptive-statistics) work now; graphs, control charts, capability and the other analyses follow a published build plan. Each article on this site shows whether its tool is available yet. For an overview of the methods themselves, see [statistics for engineers](learn:statistics-for-engineers).
+Besides the worksheet, file import and export and the Data and Calc tools, StatLab has [descriptive statistics](learn:descriptive-statistics), graphs, hypothesis tests, ANOVA, tables, nonparametric and equivalence tests, power and sample size, resampling, measurement system studies, regression, design of experiments, control charts and capability analysis. Others, such as reliability and time series, follow a published build plan; each article on this site shows whether its tool is available yet. For an overview of the methods themselves, see [statistics for engineers](learn:statistics-for-engineers).

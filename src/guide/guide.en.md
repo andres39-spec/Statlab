@@ -1,25 +1,26 @@
 ## Welcome to StatLab {#welcome}
 
-StatLab is a free, open-source statistics app for engineers. It runs in your web browser: there is nothing to install and no account to create. It is becoming a fully Rust app: its statistics engine, its interface and its command line are being rewritten in Rust, one part at a time, so it starts faster and runs well on phones (see [What's coming](#coming)).
+StatLab is a free, open-source statistics app for engineers. It runs in your web browser: there is nothing to install and no account to create. It is written in Rust from end to end, so it starts fast, runs well on phones and works offline after the first visit.
 
 **Your data never leaves your computer.** Everything you type, paste or import stays in this browser on this computer. StatLab never uploads your data. Whether you may use confidential data is still up to your company's rules.
 
-StatLab is being built in phases. Today you can:
+With StatLab you can:
 
-- enter, paste and edit data in the worksheet;
-- import CSV, text and Excel files, and export to CSV and Excel;
-- save your work as a StatLab project file and open it again later;
-- sort, filter, stack, recode and convert your data with the **Data** menu;
-- calculate new columns with formulas, make patterned data, and work out quick answers (probabilities included) in the super calculator, with the **Calc** menu;
-- describe your data with **Stat › Basic Statistics**: descriptive statistics, a graphical summary and normality tests, each with the Python code behind the result;
-- draw histograms, dotplots, boxplots, individual value, interval, time series, probability and distribution plots, scatterplots, matrix and bubble plots, and bar and pie charts with the **Graph** menu;
-- check whether a process is stable with control charts (**Stat › Control Charts**): 12 charts, including I-MR, Xbar-R, Xbar-S, P, NP, C and U, with the tests for special causes;
-- measure how well a process meets its specification with **Stat › Quality Tools › Capability analysis**: Cp, Cpk, Pp, Ppk, Cpm and parts per million, alone or in a capability summary with control charts;
-- look for patterns with a run chart, rank problems with a Pareto chart, collect possible causes in a cause-and-effect diagram, and check that measurements are fine enough with the chunky-data check (**Stat › Quality Tools**);
-- put your results together in a report (PDF, web page or Markdown) with **File › Report**;
-- save the analyses you ran as a [recipe](#recipes) and run them again on new data, or have an AI assistant write one for you.
+- enter, paste and edit data in the worksheet; import CSV, text and Excel files and export to CSV and Excel; and save your work as a StatLab project file;
+- sort, filter, stack, recode and convert your data with the **Data** menu, and calculate new columns, make patterned or random data and work out quick answers in the super calculator with the **Calc** menu;
+- describe your data and test it with **Stat › Basic Statistics**: descriptive statistics, a graphical summary, normality tests, tests of means, proportions, Poisson rates and variances, correlation, covariance and outlier tests;
+- compare groups with **Stat › ANOVA** (one-way ANOVA with Tukey's, Fisher's and Games-Howell's comparisons, analysis of means, the test for equal variances, the general linear model, main effects and interaction plots), **Stat › Tables**, **Stat › Nonparametrics** and **Stat › Equivalence Tests**;
+- plan a study with **Stat › Power and Sample Size**, and draw conclusions without assuming a shape with **Stat › Resampling**;
+- check a measurement system with gage R&R, gage linearity and bias, type 1, attribute gage and attribute agreement studies, Wheeler's EMP and a VDA 5 study (**Stat › Quality Tools › Gage study**);
+- fit lines and models with **Stat › Regression**: the fitted line plot, regression with categorical terms, stepwise selection and best subsets, binary logistic and Poisson regression, prediction and the response optimizer;
+- design and analyze experiments with **Stat › DOE**: two-level factorial, Plackett-Burman, general factorial, response surface, mixture and Taguchi designs, with effects plots and power for designs;
+- check whether a process is stable with **Stat › Control Charts**: the Shewhart charts with the tests for special causes, time-weighted, Laney, Z-MR, zone, rare-event, multivariate and acceptance control charts;
+- measure how well a process meets its specification with **Stat › Quality Tools**: normal, nonnormal, nonparametric, between/within, batch, binomial and Poisson capability, the Box-Cox transformation, tolerance intervals and acceptance sampling, besides the run chart, Pareto chart, cause-and-effect diagram and chunky-data check;
+- draw histograms, boxplots and the other graphs of the **Graph** menu, 3D plots among them;
+- read every result twice, **In plain words** and **The details**, and see the Python and Rust code behind it with **Show code**;
+- put your results together in a report (PDF, web page or Markdown) with **File › Report**, and save the analyses you ran as a [recipe](#recipes) to run again on new data, or have an AI assistant write one for you.
 
-The other statistics (more graphs, hypothesis tests and more) arrive phase by phase. The **Stat** and **Graph** menus already list everything that is planned; see [What's coming](#coming).
+The **Stat** and **Graph** menus also list what is still to come, with the phase that brings it; see [What's coming](#coming).
 
 To see all of it at work, open [Help › Examples](#examples).
 
@@ -29,13 +30,13 @@ To see all of it at work, open [Help › Examples](#examples).
 
 **Help › Examples** offers five finished projects that together use every tool StatLab has today:
 
-- **Shaft diameters on a CNC lathe:** descriptive statistics, normality, a 1-sample t test, graphs over time, variables control charts, a run chart, the chunky-data check, a paired t test, a paired equivalence test, a sign test, a runs test and capability analysis.
-- **Defects in an injection-molding cell:** attributes control charts, Pareto charts by count and by cost, bar and pie charts, a cause-and-effect diagram, Xbar-S charts, a dotplot, 1 and 2 proportions tests, 1- and 2-sample Poisson rate tests, a goodness-of-fit test for Poisson, a tally, a chi-square goodness-of-fit test and a cross tabulation with chi-square.
-- **Choosing a resin supplier in the lab:** a column made with the calculator, interval, scatter, matrix and bubble plots, a distribution plot, a Weibull probability plot, charts for individuals, correlation and covariance, one-way ANOVA with Tukey's comparisons, analysis of means, a test for equal variances, Kruskal-Wallis and Mood's median test.
-- **Fill weights on a two-head filler:** descriptive statistics, a boxplot, an outlier test, a 1-sample Z test, a 2-sample t test, 1 and 2 variances tests, Wilcoxon and Mann-Whitney tests, 1- and 2-sample equivalence tests, 1- and 2-sample bootstraps and a randomization test.
-- **Settings for a spot weld:** a main effects plot and an interaction plot of a two-level experiment, a general linear model of its full factorial, a Friedman test and a 2×2 crossover equivalence test.
+- **Shaft diameters on a CNC lathe:** descriptive statistics, normality, tests of means, control charts for subgroups and individuals, a run chart, the chunky-data check, gage studies (gage R&R, run chart, type 1, linearity and bias, an attribute gage, EMP and a VDA 5 budget), capability within and between subgroups and beyond the normal, the Box-Cox transformation and an acceptance control chart, among others.
+- **Defects in an injection-molding cell:** attributes and Laney charts, rare-event charts, Pareto charts, a cause-and-effect diagram, tests of proportions and Poisson rates, tables and chi-square tests, attribute agreement, binary logistic and Poisson regression, binomial and Poisson capability and acceptance sampling, among others.
+- **Choosing a resin supplier in the lab:** graphs of relations, a probability plot, one-way ANOVA, analysis of means, equal variances, nonparametric tests, regression with stepwise selection and best subsets, the response optimizer, a mixture design, multivariate charts and batch capability, among others.
+- **Fill weights on a two-head filler:** tests of means and variances, outlier tests, nonparametric and equivalence tests, resampling, time-weighted charts and tolerance intervals, among others.
+- **Settings for a spot weld:** main effects and interaction plots, a two-level factorial and its binary response, a general linear model, a response surface design with contour and 3D plots, a Taguchi design, power for designs, a nested gage R&R, a Friedman test and a 2×2 crossover, among others.
 
-Each one tells a factory story. Notes between the results explain why each analysis comes next, what its result shows and what the team decides, and the last note lists the findings and actions.
+Each one tells a factory story. Notes between the results explain each analysis (why it was run, what its result shows and what the team decides), and the last note lists the findings and actions.
 
 - **Open in StatLab** opens the project with its worksheet and results, as if you had made it: read it from the top, open **Show code** under any result, change a value and watch the results run again, or add your own analyses. If you have unsaved work, StatLab asks first whether to save it. To keep your changes, save the project under a name of your own.
 - **Report (PDF)** downloads the project's report, and **Report (web page)** opens it in a new tab.
@@ -770,7 +771,7 @@ To compare the levels of several factors at once, with the data unbalanced (some
 - **Covariates**: optional numeric columns that change from row to row, such as a material's glass content; their effect is taken out before the levels are compared (analysis of covariance).
 - **Terms**: **Main effects** (each factor and covariate alone), **Two-way interactions** (every pair of factors too) or **Full factorial** (every interaction of up to four factors, the default).
 - **Fitted means** and **Tukey's comparisons**: each factor's and each interaction's fitted means with their intervals, and each factor's levels compared in pairs.
-- **Confidence level**, **Residual plots** and **Predict the rows that have every factor and covariate but no response**, as in [Fit regression model](#fit-regression).
+- **Confidence level**, **Residual plots** and **Predict the rows that have every predictor but no response**, as in [Fit regression model](#fit-regression).
 
 Each factor is coded (1, 0, −1), so a coefficient is a level's departure from the average of its factor's levels. The analysis of variance gives each term's **adjusted** sum of squares, what it adds after every other term, with its F test: the test to read, since it does not depend on the order of the terms. A second table gives the **sequential** sums of squares, in the order covariates, factors, interactions. The **fitted means** weigh every level of the other factors alike and hold each covariate at its mean, so an unbalanced design or an uneven covariate does not tilt them: they answer what each level would give if everything else were the same. **Tukey's comparisons** test every pair of a factor's fitted means with intervals that hold all together, and group the levels by letters: levels that share no letter differ. When a combination of levels was never run, its interaction can't be estimated, and the result gives neither the fitted means nor the comparisons. StatLab solves the fit in double-double arithmetic and the studentized range by its own integral; its numbers are checked against Montgomery's worked examples and the [Learn article](https://statlab.cc/learn/general-linear-model/), and [Help › Examples](#examples) fits the spot welding experiment's full factorial.
 
@@ -913,8 +914,8 @@ The tests look for patterns that are unlikely when only common causes are at wor
 | --- | --- |
 | 1 | 1 point more than 3 standard deviations from the center line |
 | 2 | 9 points in a row on the same side of the center line |
-| 3 | 6 points in a row, each higher (or each lower) than the one before, over 7 points |
-| 4 | 14 points in a row, each moving the other way from the one before, over 15 points |
+| 3 | 7 points in a row, all rising or all falling (6 steps the same way) |
+| 4 | 15 points in a row, alternating up and down (14 steps) |
 | 5 | 2 out of 3 points more than 2 standard deviations from the center line (same side) |
 | 6 | 4 out of 5 points more than 1 standard deviation from the center line (same side) |
 | 7 | 15 points in a row within 1 standard deviation of the center line (either side) |
@@ -1398,7 +1399,7 @@ Reports always use each result as it is in the Output pane.
 
 ### The analysis engine {#engine}
 
-Every Stat and Graph analysis runs in StatLab's own engine, written in Rust and compiled to WebAssembly. It replaced the Python engine of earlier versions one command at a time, and each command moved only once it gave the same results as before, to 12 significant digits, on published reference data and on thousands of random datasets. The engine is part of the app itself (about 180 KB compressed): it starts in a moment, even on a phone, and works offline from your first visit, with nothing more to download. The probability functions and random numbers behind [Probability distributions](#probability-distributions) and [Random data](#random-data) have been rewritten in Rust too, checked against the earlier ones at over 150,000 points, and those dialogs use them.
+Every Stat and Graph analysis runs in StatLab's own engine, written in Rust and compiled to WebAssembly. It replaced the Python engine of earlier versions one command at a time, and each command moved only once it gave the same results as before, to 12 significant digits, on published reference data and on thousands of random datasets. The engine is part of the app itself (under 1 MB compressed): it starts in a moment, even on a phone, and works offline from your first visit, with nothing more to download. The probability functions and random numbers behind [Probability distributions](#probability-distributions) and [Random data](#random-data) have been rewritten in Rust too, checked against the earlier ones at over 150,000 points, and those dialogs use them.
 
 **Show code** still shows Python for every result, and that Python gives the same numbers, so you can check any result with code StatLab did not write; its **Rust** shows the engine's own code. The engine comes from statlab.cc, like the rest of the app: no data is sent anywhere.
 
@@ -1504,7 +1505,7 @@ A pie suits a few large shares of a meaningful whole. To compare similar shares,
 - **3D surface plot…** shows Z as a landscape seen from above at an angle, shaded by the same bands.
 - **3D wireframe plot…** shows the same landscape as a net of lines, so you can see through it to the back.
 
-When the rows cover every pairing of the values of X and Y, as a factorial or a table of trials does, each point of the plot is the mean of its rows, with nothing guessed. Otherwise StatLab fills a mesh between the rows (**Mesh nodes along each side**, 25 to start, from 2 to 100), each node an average of the rows weighted toward the nearest ones; the surface passes through every row and never goes above the highest or below the lowest, and the contour plot marks the rows with dots. **Contour levels** at 0 picks round levels by itself; 1 to 6 spaces that many evenly between the lowest and highest Z. The tables give how the plot was drawn, the highest and lowest points with whether each lies on the edge of the region tried, and the contour levels. Between the rows the picture is a smooth guess, not a fitted model: to fit one and find its peak, use [Analyze response surface design](#doe-response-surface-analyze). The [Learn article](https://statlab.cc/learn/contour-plot/) explains how to read them.
+When the rows cover every pairing of the values of X and Y, as a factorial or a table of trials does, each point of the plot is the mean of its rows, with nothing guessed. Otherwise StatLab fills a mesh between the rows (**Mesh nodes along each axis**, 25 to start, from 2 to 100), each node an average of the rows weighted toward the nearest ones; the surface passes through every row and never goes above the highest or below the lowest, and the contour plot marks the rows with dots. **Contour levels** at 0 picks round levels by itself; 1 to 6 spaces that many evenly between the lowest and highest Z. The tables give how the plot was drawn, the highest and lowest points with whether each lies on the edge of the region tried, and the contour levels. Between the rows the picture is a smooth guess, not a fitted model: to fit one and find its peak, use [Analyze response surface design](#doe-response-surface-analyze). The [Learn article](https://statlab.cc/learn/contour-plot/) explains how to read them.
 
 ### Time series plot {#time-series-plot}
 
@@ -1541,7 +1542,7 @@ Use the menus with the mouse or the keyboard. With the mouse (or a finger), clic
 3. Use <kbd>↑</kbd> and <kbd>↓</kbd> to choose an item, <kbd>→</kbd> to open a submenu, and <kbd>Enter</kbd> to run it. Typing a letter jumps to the next item that starts with it.
 4. <kbd>Esc</kbd> closes a menu.
 
-Menu items that work show their keyboard shortcut. Items with a phase badge (such as **P2**) are planned: choosing one tells you in the output which phase brings it, with a link to its Learn article.
+Menu items that work show their keyboard shortcut. Items with a phase badge (such as **P9**) are planned: choosing one tells you in the output which phase brings it, with a link to its Learn article.
 
 ## Keyboard shortcuts {#shortcuts}
 
@@ -1570,7 +1571,7 @@ Menu items that work show their keyboard shortcut. Items with a phase badge (suc
 - **Nothing is uploaded.** Your data is processed inside your browser. Files you open, import, save and export go between StatLab and your own computer only.
 - **No account, no tracking.** StatLab has no accounts, adds no analytics or advertising of its own, and sets no cookies. StatLab is served by Cloudflare, which processes your IP address, your browser type and the files requested in order to deliver and protect the site, as any web host does. It never receives your data.
 - **What your browser keeps.** To save your work automatically, remember your language, your name and the calculator's history, and work offline, StatLab stores data in this browser (IndexedDB, localStorage and the service worker's cache). Nobody else can see it. Clearing this site's data in your browser deletes it.
-- **Offline.** After your first visit, StatLab opens and works with no internet connection: your browser keeps a copy of the app, its analysis engine included. The [examples](#examples) under **Help › Examples** download when you ask for one, so they need a connection.
+- **Offline.** After your first visit, StatLab opens and works with no internet connection: your browser keeps a copy of the app, its analysis engine included. The [examples](#examples) under **Help › Examples** download when you ask for one, and the Learn articles behind every **Learn more** link are web pages, so both need a connection.
 
 ### Updates {#updates}
 
@@ -1670,7 +1671,7 @@ Every analysis shows the Python and Rust code behind its result, and every tool 
 
 ## About StatLab {#about}
 
-StatLab is free and open-source software under the MIT license, made and run by Jose Andres Ledezma Sanchez. It is becoming a fully Rust app, compiled to WebAssembly for the browser. Its code, build plan and progress are public at [github.com/andres39-spec/Statlab](https://github.com/andres39-spec/Statlab).
+StatLab is free and open-source software under the MIT license, made and run by Jose Andres Ledezma Sanchez. It is written in Rust, compiled to WebAssembly for the browser. Its code, build plan and progress are public at [github.com/andres39-spec/Statlab](https://github.com/andres39-spec/Statlab).
 
 The build number at the bottom right of the screen identifies exactly which version you are using.
 

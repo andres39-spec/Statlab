@@ -1,5 +1,5 @@
 //! Stat › Tables › Tally individual variables, Cross tabulation and chi-square, and Chi-square
-//! goodness-of-fit test, by the methods Minitab 22.6's help describes:
+//! goodness-of-fit test, by the methods common quality software's help describes:
 //!
 //! - Tally: each level's count and cumulative count, and the percents 100·c/N and 100·Σc/N, where
 //!   N counts the rows with a value.

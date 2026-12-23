@@ -188,3 +188,26 @@ fn the_plugin_keeps_trademarks_out() {
         }
     }
 }
+
+/// Show code shows the Python templates and the engine's own Rust sources, so none of them may name
+/// another product: CLAUDE.md keeps "Minitab" out of everything a user sees.
+#[test]
+fn show_code_names_no_other_product() {
+    let mut found = Vec::new();
+    for folder in ["crates/statlab-report/src/scripts", "crates/statlab-engine/src", "crates/statlab-core/src"] {
+        let mut stack = vec![root().join(folder)];
+        while let Some(path) = stack.pop() {
+            if path.is_dir() {
+                stack.extend(std::fs::read_dir(&path).unwrap().map(|entry| entry.unwrap().path()));
+            } else if path.extension().is_some_and(|extension| extension == "rs") {
+                let text = std::fs::read_to_string(&path).unwrap();
+                for (number, line) in text.lines().enumerate() {
+                    if line.contains("Minitab") {
+                        found.push(format!("{}:{}", path.display(), number + 1));
+                    }
+                }
+            }
+        }
+    }
+    assert!(found.is_empty(), "{}", found.join("\n"));
+}

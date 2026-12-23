@@ -39,8 +39,8 @@ Aplican las ocho [pruebas de causas especiales](learn:special-cause-tests), con 
 | --- | --- |
 | 1 | 1 punto más allá de 3σ |
 | 2 | 9 puntos seguidos del mismo lado de la línea central |
-| 3 | 6 puntos seguidos, cada uno más alto (o más bajo) que el anterior: 6 subidas o bajadas en 7 puntos |
-| 4 | 14 puntos seguidos, cada uno moviéndose al revés que el anterior: 14 pasos en 15 puntos |
+| 3 | 7 puntos seguidos, todos subiendo o todos bajando (6 pasos en el mismo sentido) |
+| 4 | 15 puntos seguidos, alternando arriba y abajo (14 pasos) |
 | 5 | 2 de 3 puntos más allá de 2σ del mismo lado |
 | 6 | 4 de 5 puntos más allá de 1σ del mismo lado |
 | 7 | 15 puntos seguidos dentro de 1σ |
@@ -58,7 +58,7 @@ Un laboratorio de hospital corre cada mañana una muestra de control de glucosa 
 
 Todos los valores en mg/dL. La media es x̄ = 100.45 mg/dL. Los 19 rangos móviles suman 37.4, así que MR̄ = 1.968 mg/dL y σ̂ = 1.968 / 1.128 = 1.745 mg/dL.
 
-- LCS = 100.45 + 3 × 1.745 = 105.69 mg/dL; LCI = 95.21 mg/dL.
+- LCS = 100.45 + 3 × 1.745 = 105.69 mg/dL; LCI = 95.21 mg/dL (StatLab, que parte de la media y σ sin redondear, da 105.683 y 95.217).
 - La zona de 1σ va de 98.70 a 102.20 mg/dL; la de 2σ, de 96.96 a 103.94 mg/dL.
 
 El día 21 se carga un lote nuevo de reactivo. Los cuatro resultados siguientes son 103.4, 103.5, 102.6 y 104.9 mg/dL.

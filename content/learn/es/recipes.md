@@ -117,7 +117,7 @@ El siguiente lote llega como archivo CSV. Lo importa con **Archivo › Importar 
 
 Un mes después, un archivo de lote llama a la columna `Diam`. Ahora cada paso muestra *"La hoja no tiene una columna llamada “Diámetro”."* Cambia el nombre de la columna en la hoja y vuelve a ejecutar la receta.
 
-Su supervisor pregunta si los ejes del turno de noche son distintos de los del turno de día. La ingeniera descarga el archivo para asistentes de IA y le pregunta a un asistente. Este responde con una receta de una gráfica de caja y una gráfica de intervalos de `Diámetro` agrupado por `Turno`, y dice que la prueba t de 2 muestras llegará en una versión posterior de StatLab. Ella pega la respuesta, ejecuta los dos pasos y lee las gráficas por su cuenta.
+Su supervisor pregunta si los ejes del turno de noche son distintos de los del turno de día. La ingeniera descarga el archivo para asistentes de IA y le pregunta a un asistente. Este responde con una receta de una gráfica de caja de `Diámetro` agrupado por `Turno` y una prueba t de 2 muestras de `Diámetro` entre los dos turnos. Ella pega la respuesta, ejecuta los dos pasos y lee la gráfica y la prueba por su cuenta.
 
 ## Cómo interpretar los resultados
 

@@ -31,7 +31,7 @@ pub const MCP_VERSIONS: [&str; 4] = ["2025-11-25", "2025-06-18", "2025-03-26", "
 const MAX_REPORT: usize = 60_000;
 
 const INSTRUCTIONS: &str = "StatLab SPC is a free statistics app for quality work (control charts, capability, graphs, Pareto charts and more; https://statlab.cc). These tools run its analyses on this computer.
-Call get_guide first and follow it: it says how to interview the person, which analyses fit which questions, and the recipe format. Then check the recipe with check_recipe and run it with run_recipe, which writes the report and a .statlab project file that the person opens in StatLab (File › Open) to see, change and add to every result. Every number comes from StatLab: quote only numbers a run_recipe result shows.";
+Call get_guide first and follow it: it says how to interview the person, which analyses fit which questions, and the recipe format. Then check the recipe with check_recipe and run it with run_recipe, which writes the report and a .statlab project file that the person opens in StatLab (File › Open project…) to see, change and add to every result. Every number comes from StatLab: quote only numbers a run_recipe result shows.";
 
 /// The tools, as tools/list gives them, with `@WHERE@` for where relative paths start.
 const TOOLS: &str = r#"[

@@ -211,7 +211,7 @@ pub fn story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     ));
     let df = count(f(&test["df"]).unwrap_or(f64::NAN));
     let t = num("fixed3", f(&test["t"]).unwrap_or(f64::NAN));
-    let pv = num("p", test_p.unwrap_or(f64::NAN));
+    let pv = super::p_shown(test_p.unwrap_or(f64::NAN));
     details.push(match (test["method"].as_str(), meta["method"].as_str()) {
         (Some("aiag"), _) => m("detailsAgAiag", &[("t", t), ("df", df), ("p", pv)]),
         (Some(_), _) => m(

@@ -86,7 +86,7 @@ words! {
 
     // In plain words.
     plainGlmWhatEvent: "the chance that {response} is {event}", "la probabilidad de que {response} sea {event}";
-    plainGlmWhatTrials: "the chance that one of {trials} ends up in {response}", "la probabilidad de que una de {trials} acabe en {response}";
+    plainGlmWhatTrials: "the chance of {response} among {trials}", "la probabilidad de {response} entre {trials}";
     plainGlmWhatCount: "the count {response}", "el conteo {response}";
     plainGlmAsk: "You asked how {what} depends on {predictors}, from {n} rows where every one of them was recorded.", "Preguntaste cómo depende {what} de {predictors}, a partir de {n} filas donde se registraron todos.";
     plainGlmCurveBinary: "StatLab fitted a curve that keeps every chance between 0 and 1, choosing it so that the outcomes seen are as likely as they can be.", "StatLab ajustó una curva que mantiene cada probabilidad entre 0 y 1, eligiéndola para que los resultados vistos sean lo más probables posible.";
@@ -125,6 +125,7 @@ words! {
     detailsGlmCriteria: "ln L = {ll}, with the binomial coefficients (ln yᵢ! for counts): AIC = −2 ln L + 2p = {aic}, AICc = AIC + 2p(p + 1)/(n − p − 1) = {aicc} and BIC = −2 ln L + p ln n = {bic}; between models of the same response, smaller is better.", "ln L = {ll}, con los coeficientes binomiales (ln yᵢ! para conteos): AIC = −2 ln L + 2p = {aic}, AICc = AIC + 2p(p + 1)/(n − p − 1) = {aicc} y BIC = −2 ln L + p ln n = {bic}; entre modelos de la misma respuesta, menor es mejor.";
     detailsGlmCriteriaNoAicc: "ln L = {ll}, with the binomial coefficients (ln yᵢ! for counts): AIC = −2 ln L + 2p = {aic} and BIC = −2 ln L + p ln n = {bic}; AICc needs n − p − 1 > 0.", "ln L = {ll}, con los coeficientes binomiales (ln yᵢ! para conteos): AIC = −2 ln L + 2p = {aic} y BIC = −2 ln L + p ln n = {bic}; AICc necesita n − p − 1 > 0.";
     detailsGlmTests: "The regression's likelihood-ratio χ² = D₀ − D = {lr} on {d} degrees of freedom, p = {p}; Wald's χ² = b′V⁻¹b = {wald}, p = {pw}. Each term's likelihood-ratio χ² is the rise in D when its columns are dropped and the model refitted, and its Wald χ² is b′V⁻¹b over its coefficients; each coefficient's z = b/SE(b), SE(b) = √[(XᵀWX)⁻¹]ⱼⱼ at the fit.", "La χ² de razón de verosimilitud de la regresión = D₀ − D = {lr} con {d} grados de libertad, p = {p}; la χ² de Wald = b′V⁻¹b = {wald}, p = {pw}. La χ² de razón de verosimilitud de cada término es el aumento de D al quitar sus columnas y reajustar el modelo, y su χ² de Wald es b′V⁻¹b sobre sus coeficientes; la z de cada coeficiente = b/EE(b), EE(b) = √[(XᵀWX)⁻¹]ⱼⱼ en el ajuste.";
+    detailsGlmTestsOne: "The regression's likelihood-ratio χ² = D₀ − D = {lr} on 1 degree of freedom, p = {p}; Wald's χ² = b′V⁻¹b = {wald}, p = {pw}. Each term's likelihood-ratio χ² is the rise in D when its columns are dropped and the model refitted, and its Wald χ² is b′V⁻¹b over its coefficients; each coefficient's z = b/SE(b), SE(b) = √[(XᵀWX)⁻¹]ⱼⱼ at the fit.", "La χ² de razón de verosimilitud de la regresión = D₀ − D = {lr} con 1 grado de libertad, p = {p}; la χ² de Wald = b′V⁻¹b = {wald}, p = {pw}. La χ² de razón de verosimilitud de cada término es el aumento de D al quitar sus columnas y reajustar el modelo, y su χ² de Wald es b′V⁻¹b sobre sus coeficientes; la z de cada coeficiente = b/EE(b), EE(b) = √[(XᵀWX)⁻¹]ⱼⱼ en el ajuste.";
     detailsGlmGoodness: "On the {k} patterns: deviance {d} and Pearson's χ² = Σ(yᵢ − ŷᵢ)²/V̂ᵢ = {chi}, each on k − p = {df} degrees of freedom (p = {pd} and {pp}); both need several trials or a fair count in each pattern to follow χ².", "Sobre los {k} patrones: devianza {d} y χ² de Pearson = Σ(yᵢ − ŷᵢ)²/V̂ᵢ = {chi}, cada una con k − p = {df} grados de libertad (p = {pd} y {pp}); ambas necesitan varios ensayos o un conteo razonable en cada patrón para seguir una χ².";
     detailsGlmHosmer: "Hosmer and Lemeshow's test: the patterns sorted by fitted probability into {g} groups of about a tenth of the trials each, χ² = Σ(Oₖ − Eₖ)²/(Eₖ(1 − Eₖ/mₖ)) = {chi} on g − 2 = {df} degrees of freedom, p = {p}.", "Prueba de Hosmer y Lemeshow: los patrones ordenados por probabilidad ajustada en {g} grupos de cerca de una décima de los ensayos cada uno, χ² = Σ(Oₖ − Eₖ)²/(Eₖ(1 − Eₖ/mₖ)) = {chi} con g − 2 = {df} grados de libertad, p = {p}.";
     detailsGlmAuc: "Area under the ROC curve: the share of event and nonevent pairs the fitted probabilities order correctly, ties counted half, {auc} ({pct}%).", "Área bajo la curva ROC: la parte de los pares de evento y no evento que las probabilidades ajustadas ordenan bien, contando los empates como medio, {auc} ({pct}%).";
@@ -441,13 +442,13 @@ pub fn glm_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     let regression = &value["regression"];
     if let (Some(lr), Some(lr_p)) = (f(&regression["lr"]), model_p) {
         details.push(m(
-            "detailsGlmTests",
+            if regression["df"].as_u64() == Some(1) { "detailsGlmTestsOne" } else { "detailsGlmTests" },
             &[
                 ("lr", num("fixed2", lr)),
                 ("d", count(regression["df"].as_u64().unwrap_or(0) as usize)),
-                ("p", num("p", lr_p)),
+                ("p", super::p_shown(lr_p)),
                 ("wald", num("fixed2", f(&regression["wald"]).unwrap_or(f64::NAN))),
-                ("pw", num("p", f(&regression["waldP"]).unwrap_or(f64::NAN))),
+                ("pw", super::p_shown(f(&regression["waldP"]).unwrap_or(f64::NAN))),
             ],
         ));
     }
@@ -461,8 +462,8 @@ pub fn glm_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
                 ("d", num("fixed2", d)),
                 ("chi", num("fixed2", chi)),
                 ("df", count(deviance["df"].as_u64().unwrap_or(0) as usize)),
-                ("pd", num("p", f(&deviance["p"]).unwrap_or(f64::NAN))),
-                ("pp", num("p", f(&pearson["p"]).unwrap_or(f64::NAN))),
+                ("pd", super::p_shown(f(&deviance["p"]).unwrap_or(f64::NAN))),
+                ("pp", super::p_shown(f(&pearson["p"]).unwrap_or(f64::NAN))),
             ],
         ));
     }
@@ -474,7 +475,7 @@ pub fn glm_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
                 ("g", count(hl["groups"].as_array().map_or(0, Vec::len))),
                 ("chi", num("fixed2", chi)),
                 ("df", count(hl["df"].as_u64().unwrap_or(0) as usize)),
-                ("p", num("p", hl_p)),
+                ("p", super::p_shown(hl_p)),
             ],
         ));
     }

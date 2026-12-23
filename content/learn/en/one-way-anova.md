@@ -49,6 +49,8 @@ The F test only says that at least one mean differs. Four common methods then co
 
 The family error rate is the chance of at least one false difference among all the comparisons. Tukey, Dunnett and MCB hold it at α; Fisher holds only each single comparison at α. For equal group sizes n, the half-width of each interval for a difference of two means is the critical value times S√(2/n), except Tukey's, which is q·S/√n.
 
+StatLab's One-way ANOVA gives Tukey's, Fisher's and Games-Howell's comparisons (Games-Howell's when the groups' variances are not assumed equal). Dunnett's and Hsu's MCB come in a later phase (P11); the example works them by hand so you can see what each answers.
+
 ## Example
 
 A packaging plant tests heat seals on a pouch made with film from its current supplier, A, and three candidates, B, C and D. Six pouches per supplier are pulled on a tensile tester; peel strength in N/15 mm (larger is better):
@@ -76,7 +78,7 @@ S = 2.710, R² = 46.0%, R²(adj) = 37.9%. The means are not all equal (p = 0.006
 
 | Difference | Estimate | Tukey 95% CI | Tukey adj. P | Fisher P |
 | --- | --- | --- | --- | --- |
-| B − A | 3.55 | −0.83 to 7.93 | 0.139 | 0.035 |
+| B − A | 3.55 | −0.83 to 7.93 | 0.139 | 0.034 |
 | C − A | −1.65 | −6.03 to 2.73 | 0.720 | 0.304 |
 | D − A | 3.63 | −0.75 to 8.01 | 0.126 | 0.031 |
 | C − B | −5.20 | −9.58 to −0.82 | 0.016 | 0.003 |

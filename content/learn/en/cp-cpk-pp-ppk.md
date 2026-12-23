@@ -82,7 +82,7 @@ Pp  = 0.60 / (6 × 0.0790) = 1.27
 Ppk = 0.2495 / (3 × 0.0790) = 1.05
 ```
 
-If you divide the pooled standard deviation by c₄ for 31 degrees of freedom (0.9917), σ_within becomes 0.0515 and Cp and Cpk become 1.94 and 1.61. The conclusions do not change.
+If you divide the pooled standard deviation by c₄(31), for its 30 degrees of freedom (0.9917), σ_within becomes 0.0515 and Cp and Cpk become 1.94 and 1.61. StatLab does this by default (**Use unbiasing constants (c4)**), so it prints 1.94 and 1.61; turn the option off to get 1.96 and 1.63. The conclusions do not change.
 
 The expected fraction out of specification tells the same story in parts per million. Using σ_within, the process would make about 0.5 PPM. Using σ_overall, which is what the customer actually received, it makes about 800 PPM, nearly all above the USL.
 

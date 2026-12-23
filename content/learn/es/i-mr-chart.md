@@ -59,7 +59,7 @@ Una planta de pinturas produce lotes de 2,000 L de pintura vinílica para interi
 La media es x̄ = 94.804 KU. Los 24 rangos móviles suman 46.1, así que MR̄ = 1.921 KU y σ̂ = 1.921 / 1.128 = 1.703 KU.
 
 - Gráfica I: LCS = 94.804 + 3 × 1.703 = 99.91 KU; LCI = 89.70 KU.
-- Gráfica MR: LCS = 3.267 × 1.921 = 6.28 KU.
+- Gráfica MR: LCS = 3.267 × 1.921 = 6.28 KU (StatLab, que parte de MR̄ sin redondear, da 6.274).
 
 ```chart
 {"type": "control", "title": "Gráfica de individuos de la viscosidad de la pintura", "y": [94.1, 95.9, 96.6, 96.5, 97.7, 94.4, 95.8, 94.5, 92.9, 93.9, 95.2, 93.6, 94.7, 96.7, 95.9, 95.9, 89.0, 94.7, 92.2, 96.5, 92.7, 95.3, 94.8, 95.2, 95.4], "center": 94.8, "ucl": 99.91, "lcl": 89.7, "xLabel": "Lote", "yLabel": "Viscosidad (KU)"}

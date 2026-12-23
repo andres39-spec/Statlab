@@ -1,5 +1,5 @@
 //! Stat › Basic Statistics › Correlation, Covariance, Outlier Test and Goodness-of-Fit Test for
-//! Poisson, by the methods Minitab 22.6's help describes:
+//! Poisson, by the methods common quality software's help describes:
 //!
 //! - Correlation: Pearson's r, or Spearman's (Pearson's on the ranks, ties given their average
 //!   rank), over the rows where both columns have a value; the interval from Fisher's z,
@@ -452,7 +452,7 @@ pub struct PoissonFitOutput {
 /// The largest count the test takes, so the integers between categories stay few.
 const MOST: f64 = 1e7;
 
-/// The categories (kind, low, high), as Minitab's help describes them.
+/// The categories (kind, low, high), as common quality software's help describes them.
 fn categories(distinct: &[u64], n: f64, lambda: f64) -> Vec<(CategoryKind, u64, u64)> {
     let le = |k: u64| gamma_inc(k as f64 + 1.0, lambda, true);
     let ge = |k: u64| if k == 0 { 1.0 } else { gamma_inc(k as f64, lambda, false) };

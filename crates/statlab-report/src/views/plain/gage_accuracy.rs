@@ -151,7 +151,7 @@ fn f(value: &Value) -> Option<f64> {
 
 /// The p-value's format, as the tables show it.
 fn pv(x: f64) -> Value {
-    num("p", x)
+    super::p_shown(x)
 }
 
 /// The most reference values In plain words names.

@@ -88,6 +88,7 @@ Six of 250 packs leaked, 2.4%. If the lot really met the 1% promise, about 2 or 
 - **The test answers the supplier question.** At the 5% level, the lot does not meet the 1% promise. The evidence is not overwhelming (p = 0.041), so a reasonable next step is a larger sample or a review with the supplier, not an immediate rejection of every lot.
 - **The interval says how bad it could be.** The true rate is plausibly anywhere from about 1% to 5%. Six defectives in 250 cannot pin a rate down closely.
 - **One-sided test, two-sided interval.** The two-sided 95% exact interval starts at 0.89%, just below 1%, while the one-sided test rejects. There is no conflict: the two-sided interval puts 2.5% in each tail, the one-sided test puts 5% in one tail. The matching one-sided bound (1.05%) agrees with the test.
+- **What StatLab prints.** Stat › Basic Statistics › 1 proportion with 6 of 250 and the Exact method gives p = 0.041 for the test above 1%, and with a two-sided alternative its exact interval is the adjusted Blaker interval, 1.05% to 5.04%, which is never wider than Clopper and Pearson's 0.89% to 5.15% and here leaves 1% out. For a bound (a one-sided test) it gives Clopper and Pearson's, 1.05%. Wilson's and Agresti and Coull's intervals are the ones in the table.
 - **Low rates need big samples.** To tell 1% from 2% reliably, you need many hundreds of units. See [sample size for 1 proportion](learn:sample-size-1-proportion).
 
 ## Common mistakes

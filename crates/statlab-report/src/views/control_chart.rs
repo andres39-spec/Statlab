@@ -333,7 +333,11 @@ pub fn control_chart_view(result: &ControlChartResult, regional: Regional, lang:
             let mark =
                 |text: String, given: bool| if given && text != "*" { t.v(results::ccHistorical, &[("value", &text)]) } else { text };
             let mean = mark(statistic(stage.mean, mean_decimals - 2.0, regional), is_known(&result.historical.mean));
-            let count = end as f64 - stage.start as f64;
+            // The points this stage plots: the subgroups with a value on the first panel, so empty
+            // cells and empty subgroups, which the chart leaves out, are not counted.
+            let count = row.panels.first().map_or(end - stage.start, |panel| {
+                panel.values.get(stage.start..end.min(panel.values.len())).map_or(0, |values| values.iter().filter(|v| v.is_some()).count())
+            }) as f64;
             let mut cells = vec![row.name.clone(), stage_name(k), number(count), mean];
             let mut values: Vec<Option<f64>> = vec![None, None, Some(count), stage.mean];
             if family != Family::Attributes {

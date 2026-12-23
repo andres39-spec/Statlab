@@ -1253,7 +1253,12 @@ fn glm_tables(meta: &Value, value: &Value, tables: &mut Vec<Value>, readings: &m
         if significant > 0 {
             values.extend([("count", json!(significant.to_string())), ("pairs", json!(pairs.len().to_string()))]);
         }
-        readings.push(m(if significant == 0 { "glmTukeyNone" } else { "glmTukeyDiffer" }, &values));
+        let key = match (significant, pairs.len()) {
+            (0, _) => "glmTukeyNone",
+            (_, 1) => "glmTukeyDifferOne",
+            _ => "glmTukeyDiffer",
+        };
+        readings.push(m(key, &values));
         grouped |= comparison["grouping"].is_array();
     }
     if grouped {

@@ -179,7 +179,7 @@ pub fn equation(response: &Value, predictor: &Value, coefficients: &[Value]) -> 
 
 /// The p-value's format, as the tables show it.
 fn pv(x: f64) -> Value {
-    num("p", x)
+    super::p_shown(x)
 }
 
 /// The fitted line plot.

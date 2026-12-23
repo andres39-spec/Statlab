@@ -1,4 +1,4 @@
-//! Stat › ANOVA › One-way ANOVA, by the methods Minitab 22.6's help describes:
+//! Stat › ANOVA › One-way ANOVA, by the methods common quality software's help describes:
 //!
 //! - The analysis of variance: each level's N, mean and standard deviation; the sums of squares
 //!   between levels Σnᵢ(ȳᵢ − ȳ)², within them Σ(y − ȳᵢ)² and in all Σ(y − ȳ)², on k − 1, N − k and

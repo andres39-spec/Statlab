@@ -171,7 +171,7 @@ pub(crate) fn std_ddof1(values: &[f64]) -> f64 {
 }
 
 /// σ within subgroups from the subgroups with 2 or more values, each subgroup weighted as in
-/// Minitab's methods for unequal sizes: Rbar (weights d2²/d3²), Sbar (weights c4²/(1 − c4²)) or
+/// common quality software's methods for unequal sizes: Rbar (weights d2²/d3²), Sbar (weights c4²/(1 − c4²)) or
 /// the pooled standard deviation divided by c4(d + 1), d its degrees of freedom.
 pub(crate) fn within_sigma(groups: &[Vec<f64>], method: &str) -> Result<f64, EngineError> {
     let (mut terms, mut weights) = (Vec::new(), Vec::new());

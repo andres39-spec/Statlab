@@ -1,5 +1,5 @@
 //! Stat › Basic Statistics › 1 Proportion, 2 Proportions, 1-Sample Poisson Rate, 2-Sample Poisson
-//! Rate, 1 Variance and 2 Variances, by the methods Minitab 22.6's help describes:
+//! Rate, 1 Variance and 2 Variances, by the methods common quality software's help describes:
 //!
 //! - 1 Proportion's exact method is the adjusted Blaker interval and test (Klaschka and Reiczigel,
 //!   2021) for a two-sided alternative, and Clopper-Pearson's bound with the exact tail for a
@@ -14,7 +14,7 @@
 //!   absolute deviations from the medians, or the F test for normal data.
 //!
 //! Where another tail's outcome is as probable as the observed one (within 1e-12), it is not
-//! counted in that tail, as Klaschka and Reiczigel's algorithm and Minitab's Fisher test do. The
+//! counted in that tail, as Klaschka and Reiczigel's algorithm and common quality software's Fisher test do. The
 //! Show-code Python (statlab-report's `scripts/basic_tests.rs`) computes the same with SciPy, and
 //! scripts/references/basicTests.py holds both to mpmath and the published examples.
 
@@ -134,7 +134,7 @@ pub(crate) fn solve(mut f: impl FnMut(f64) -> f64, a: f64, b: f64) -> f64 {
 }
 
 /// The smallest root of Bonett's L(z) = ln(na/nb) + ln((nb − z)/(na − z)) − z·se + log_ratio for
-/// z below both sizes (Minitab's white paper on 2 variances): with equal sizes a line, whose root is
+/// z below both sizes (a white paper of common quality software on 2 variances): with equal sizes a line, whose root is
 /// log_ratio/se however far out; with na < nb convex, its smallest root left of its minimum z_m, or
 /// none when L(z_m) > 0; with na > nb falling from +∞ to −∞, its one root below nb. That last one
 /// is solved in u = ln(nb − z), in which L rises, so a root a hair below nb (one variance 10²⁰
@@ -449,7 +449,7 @@ pub struct TwoProportionsOutput {
     pub fisher: Option<f64>,
 }
 
-/// Fisher's exact test of x1 events in n1 trials against x2 in n2, as Minitab's help describes
+/// Fisher's exact test of x1 events in n1 trials against x2 in n2, as common quality software's help describes
 /// it: the hypergeometric distribution of x1 given the events' total, whose two-sided p-value adds
 /// the other side of the mode from the first count no more probable than x1 (ties counted, as R,
 /// SAS and SciPy count them). Each tail is summed outward from its first count until the terms
@@ -1062,7 +1062,7 @@ fn bonett_two(x1: &[f64], x2: &[f64], rho0: f64, level: f64, alternative: Altern
         (f64::NAN, f64::NAN)
     };
     let se0 = se(rho0);
-    // α_L for the ratio of a to b: P(Z > z_L), z_L the smallest root of Minitab's L. With equal
+    // α_L for the ratio of a to b: P(Z > z_L), z_L the smallest root of common quality software's L. With equal
     // sizes L is a line, whose root is Bonett's Z itself, however far out.
     let tail = |na: f64, nb: f64, va: f64, vb: f64, rho: f64| {
         if na == nb {

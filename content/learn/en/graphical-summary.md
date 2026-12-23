@@ -41,7 +41,7 @@ x̄ ± t(0.975, n − 1) · s / √n
 s · √((n − 1) / χ²(0.975, n − 1))  ≤  σ  ≤  s · √((n − 1) / χ²(0.025, n − 1))
 ```
 
-- **Confidence interval for the median**, from the sorted data. The interval runs from the k-th smallest to the k-th largest value, where k is chosen from the binomial distribution with p = 0.5. Because ranks are whole numbers, the exact confidence is usually a little above 95%; this article reports that achieved confidence. Some programs interpolate between neighboring values to hit 95% exactly, which gives slightly narrower limits.
+- **Confidence interval for the median**, from the sorted data. The interval runs from the k-th smallest to the k-th largest value, where k is chosen from the binomial distribution with p = 0.5. Because ranks are whole numbers, the exact confidence is usually a little above 95%; this article reports that achieved confidence. Some programs interpolate between neighboring values to hit 95% exactly, which gives slightly narrower limits; StatLab's graphical summary is one of them, by Hettmansperger and Sheather's interpolation, and prints 502.34 to 503.76 for this example.
 
 ## Example
 

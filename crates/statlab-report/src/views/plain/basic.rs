@@ -4,7 +4,7 @@
 
 use serde_json::{Value, json};
 
-use super::{TestStory, alpha_of, join, m, num, p, p_detail, p_value, test_story};
+use super::{TestStory, alpha_of, join, m, num, p, p_detail, p_value, small_bell, test_story};
 
 words! {
     plainBasicSubjectShare: "the true share of {event} in {name}", "la proporción verdadera de {event} en {name}";
@@ -205,6 +205,7 @@ pub fn basic_story(test: &str, meta: &Value, value: &Value) -> (Vec<Value>, Vec<
                     nothing,
                     lower: end(format, &row["lower"]),
                     upper: end(format, &row["upper"]),
+                    leans: hypothesized.and_then(|h| row[if proportion { "proportion" } else { "rate" }].as_f64().map(|seen| seen - h)),
                 });
                 plain.extend(story);
                 if found == Some(true) {
@@ -330,6 +331,7 @@ pub fn basic_story(test: &str, meta: &Value, value: &Value) -> (Vec<Value>, Vec<
                 nothing,
                 lower: end(format, &value["lower"]),
                 upper: end(format, &value["upper"]),
+                leans: value["difference"].as_f64().map(|gap| gap - h),
             });
             plain.extend(story);
             let mut leans = Vec::new();
@@ -406,6 +408,7 @@ pub fn basic_story(test: &str, meta: &Value, value: &Value) -> (Vec<Value>, Vec<
                     nothing: m("plainBasicIfSpread", &[("h", num("number", hypothesized.unwrap_or(f64::NAN)))]),
                     lower: end("stat", &ends["lower"]),
                     upper: end("stat", &ends["upper"]),
+                    leans: None,
                 });
                 plain.extend(story);
                 if found == Some(true) {
@@ -443,7 +446,7 @@ pub fn basic_story(test: &str, meta: &Value, value: &Value) -> (Vec<Value>, Vec<
             if !bonett {
                 leans.push(p("plainBasicSpreadBell"));
             } else if smallest < 30.0 {
-                leans.push(m("plainSmallBell", &[("n", num("count", smallest))]));
+                leans.push(small_bell(smallest));
             }
             leans.push(p("plainFairSample"));
             let cause = match subjects.first() {
@@ -481,6 +484,8 @@ pub fn basic_story(test: &str, meta: &Value, value: &Value) -> (Vec<Value>, Vec<
                 nothing: if h == 1.0 { p("plainBasicIfSameSpread") } else { m("plainBasicIfRatio", &[("h", num("number", h))]) },
                 lower: end("sig6", &main["lower"]),
                 upper: end("sig6", &main["upper"]),
+                // A ratio of spreads is above 1 exactly when its square is, whichever the value names.
+                leans: if h == 1.0 { value["ratio"].as_f64().map(|ratio| ratio - 1.0) } else { None },
             });
             plain.extend(story);
             let smallest = first["N"].as_f64().unwrap_or(f64::NAN).min(second["N"].as_f64().unwrap_or(f64::NAN));
@@ -488,7 +493,7 @@ pub fn basic_story(test: &str, meta: &Value, value: &Value) -> (Vec<Value>, Vec<
             if normal {
                 leans.push(p("plainBasicSpreadBell"));
             } else if smallest < 30.0 {
-                leans.push(m("plainSmallBell", &[("n", num("count", smallest))]));
+                leans.push(small_bell(smallest));
             }
             leans.push(p("plainFairSample"));
             finish(&mut plain, leans, next(significant, m("plainBasicNextCause", &[("a", a), ("b", b)])));

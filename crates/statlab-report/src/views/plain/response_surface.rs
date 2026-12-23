@@ -228,7 +228,7 @@ pub fn readings(meta: &Value, value: &Value) -> Vec<Value> {
     if let Some(p_value) = anova_line(value, "model").and_then(|line| f(&line["p"])) {
         out.push(m(
             if p_value < alpha { "facModelShown" } else { "facModelNone" },
-            &[("p", num("p", p_value)), ("alpha", alpha_text.clone()), ("response", response.clone())],
+            &[("p", super::p_shown(p_value)), ("alpha", alpha_text.clone()), ("response", response.clone())],
         ));
     }
     if f(&value["s"]).is_some_and(|s| s > 0.0) {
@@ -242,7 +242,7 @@ pub fn readings(meta: &Value, value: &Value) -> Vec<Value> {
     if let Some(p_value) = anova_line(value, "lackOfFit").and_then(|line| f(&line["p"])) {
         out.push(m(
             if p_value < alpha { "rsmLackShown" } else { "facLackNone" },
-            &[("p", num("p", p_value)), ("alpha", alpha_text.clone())],
+            &[("p", super::p_shown(p_value)), ("alpha", alpha_text.clone())],
         ));
     }
     let stationary = &value["stationary"];
@@ -405,7 +405,7 @@ pub fn surface_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
                 ("f", num("fixed2", f(&line["f"]).unwrap_or(f64::NAN))),
                 ("lack", count(line["df"].as_f64().unwrap_or(0.0) as usize)),
                 ("pure", count(pure as usize)),
-                ("p", num("p", f(&line["p"]).unwrap_or(f64::NAN))),
+                ("p", super::p_shown(f(&line["p"]).unwrap_or(f64::NAN))),
             ],
         ));
     }

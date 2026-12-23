@@ -14,8 +14,14 @@ words! {
     plainAnovaNo: "These data can't show that the groups differ: gaps like these could come from luck alone.", "Estos datos no alcanzan para mostrar que los grupos sean diferentes: diferencias así podrían deberse solo al azar.";
     plainAnovaHowSure: "How sure is that? The p-value tells you: it is the chance of averages at least this far apart from luck alone, if every group had the same true average. Here it is {p}, so luck alone would give gaps like these {chance}.", "¿Qué tan seguro es eso? El valor p te lo dice: es la probabilidad de ver promedios al menos así de separados solo por azar, si todos los grupos tuvieran el mismo promedio verdadero. Aquí es {p}, así que el puro azar daría diferencias así {chance}.";
     plainAnovaShare: "The groups account for {share}% of the spread in {response}; the rest is variation within each group.", "Los grupos explican el {share}% de la dispersión de {response}; el resto es variación dentro de cada grupo.";
+    // Results saved before the comparisons named their method keep these two.
     plainAnovaPairsDiffer: "Comparing the groups two at a time, these pairs differ: {pairs}.", "Al comparar los grupos de dos en dos, estas parejas son diferentes: {pairs}.";
     plainAnovaNoPairs: "Comparing the groups two at a time, no two can be told apart.", "Al comparar los grupos de dos en dos, no se puede distinguir ninguna pareja.";
+    plainAnovaPairsDifferBy: "Comparing the groups two at a time by {method}'s method, these pairs differ: {pairs}.", "Al comparar los grupos de dos en dos por el método de {method}, estas parejas son diferentes: {pairs}.";
+    plainAnovaNoPairsBy: "Comparing the groups two at a time by {method}'s method, no two can be told apart.", "Al comparar los grupos de dos en dos por el método de {method}, no se puede distinguir ninguna pareja.";
+    plainAnovaTukey: "Tukey", "Tukey";
+    plainAnovaFisher: "Fisher", "Fisher";
+    plainAnovaGames: "Games and Howell", "Games y Howell";
     plainAnovaFamily: "Those comparisons keep the chance of even one false alarm, across all the pairs together, at your cutoff.", "Esas comparaciones mantienen la probabilidad de aunque sea una falsa alarma, sumando todas las parejas, en tu umbral.";
     plainAnovaEach: "Those comparisons judge each pair on its own, so with many pairs one may look different by luck alone.", "Esas comparaciones juzgan cada pareja por separado, así que con muchas parejas alguna puede verse diferente solo por azar.";
     plainAnovaLetters: "In the grouping table, groups that share a letter can't be told apart.", "En la tabla de agrupación, los grupos que comparten una letra no se pueden distinguir.";
@@ -149,9 +155,14 @@ pub fn one_way_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
             })
             .collect();
         let pairs = pairs.into_iter().reduce(|a, b| m("plainSemicolon", &[("a", a), ("b", b)]));
+        let named = p(match method {
+            "fisher" => "plainAnovaFisher",
+            "games-howell" => "plainAnovaGames",
+            _ => "plainAnovaTukey",
+        });
         let mut said = vec![match pairs {
-            Some(pairs) => m("plainAnovaPairsDiffer", &[("pairs", pairs)]),
-            None => p("plainAnovaNoPairs"),
+            Some(pairs) => m("plainAnovaPairsDifferBy", &[("method", named), ("pairs", pairs)]),
+            None => m("plainAnovaNoPairsBy", &[("method", named)]),
         }];
         said.push(p(if method == "fisher" { "plainAnovaEach" } else { "plainAnovaFamily" }));
         if comparison["groups"].is_array() {

@@ -1,6 +1,6 @@
 //! Stat › Regression › Fit regression model (P6): a response on continuous and categorical
 //! predictors, their squares and two-way interactions, by least squares in double-double
-//! arithmetic (`statlab_core::least_squares`), with what Minitab 22.6's help describes:
+//! arithmetic (`statlab_core::least_squares`), with what common quality software's help describes:
 //!
 //! - The design matrix: a constant, then each term's columns in order. A continuous predictor is
 //!   its values; its square, or a product of two predictors, the products of their values; a

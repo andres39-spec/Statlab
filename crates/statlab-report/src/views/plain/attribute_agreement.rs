@@ -293,7 +293,7 @@ pub fn story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
                 ("kappa", kap(f(&row["kappa"]).unwrap_or(f64::NAN))),
                 ("se", num("sig6", f(&row["se"]).unwrap_or(f64::NAN))),
                 ("z", num("fixed4", f(&row["z"]).unwrap_or(f64::NAN))),
-                ("p", num("p", f(&row["p"]).unwrap_or(f64::NAN))),
+                ("p", super::p_shown(f(&row["p"]).unwrap_or(f64::NAN))),
             ],
         ));
     };

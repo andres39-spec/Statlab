@@ -41,8 +41,8 @@ fn words(key: &str) -> Localized {
             "StatLab SPC es estadística gratuita y de código abierto para ingenieros. Corre en tu navegador, funciona sin conexión y nunca sube tus datos.",
         ),
         "footer" => (
-            "StatLab SPC: free, open-source statistics for engineers, in your browser, becoming a fully Rust app.",
-            "StatLab SPC: estadística gratuita y de código abierto para ingenieros, en tu navegador, en camino a ser una aplicación totalmente en Rust.",
+            "StatLab SPC: free, open-source statistics for engineers, in your browser, written in Rust.",
+            "StatLab SPC: estadística gratuita y de código abierto para ingenieros, en tu navegador, escrita en Rust.",
         ),
         "source" => ("Source code", "Código fuente"),
         "licenses" => ("Open-source licenses", "Licencias de código abierto"),

@@ -1,6 +1,6 @@
 //! Stat › Regression › Response optimizer (P6): the settings of the predictors that best meet a
 //! goal for each of one or more responses, by Derringer and Suich's desirability (Journal of
-//! Quality Technology 12, 1980), as Minitab 22.6's help describes it:
+//! Quality Technology 12, 1980), as common quality software's help describes it:
 //!
 //! - Each response is fitted by least squares on the same terms (`fit_regression`), its continuous
 //!   predictors coded to [−1, 1] over the data's range, u = (x − m)/h with m the middle of the

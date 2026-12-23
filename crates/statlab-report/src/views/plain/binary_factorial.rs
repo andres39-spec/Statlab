@@ -114,7 +114,7 @@ pub fn readings(meta: &Value, value: &Value) -> Vec<Value> {
     if let Some(p_value) = table_line(value, "regression").and_then(|line| f(&line["p"])) {
         out.push(m(
             if p_value < alpha { "bfacModelShown" } else { "bfacModelNone" },
-            &[("p", num("p", p_value)), ("alpha", alpha_text.clone())],
+            &[("p", super::p_shown(p_value)), ("alpha", alpha_text.clone())],
         ));
     }
     let significant: Vec<Value> = value["effects"]
@@ -132,7 +132,7 @@ pub fn readings(meta: &Value, value: &Value) -> Vec<Value> {
     if let Some(p_value) = table_line(value, "curvature").and_then(|line| f(&line["p"])) {
         out.push(m(
             if p_value < alpha { "bfacCurvatureShown" } else { "bfacCurvatureNone" },
-            &[("p", num("p", p_value)), ("alpha", alpha_text.clone())],
+            &[("p", super::p_shown(p_value)), ("alpha", alpha_text.clone())],
         ));
     }
     let goodness = &value["goodness"];
@@ -143,7 +143,7 @@ pub fn readings(meta: &Value, value: &Value) -> Vec<Value> {
         ("glmDevianceTest", &goodness["deviance"])
     };
     if let Some(p_value) = f(&chosen["p"]) {
-        out.push(m(if p_value < 0.05 { "glmFitShown" } else { "glmFitNone" }, &[("test", p(test)), ("p", num("p", p_value))]));
+        out.push(m(if p_value < 0.05 { "glmFitShown" } else { "glmFitNone" }, &[("test", p(test)), ("p", super::p_shown(p_value))]));
     }
     let (mut aliased, mut confounded) = (Vec::new(), Vec::new());
     for a in value["aliased"].as_array().into_iter().flatten() {
@@ -337,7 +337,7 @@ pub fn binary_factorial_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<V
             &[
                 ("coef", sig(coef)),
                 ("chi", num("fixed2", f(&line["deviance"]).unwrap_or(f64::NAN))),
-                ("p", num("p", f(&line["p"]).unwrap_or(f64::NAN))),
+                ("p", super::p_shown(f(&line["p"]).unwrap_or(f64::NAN))),
             ],
         ));
     }
@@ -351,8 +351,8 @@ pub fn binary_factorial_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<V
                 ("d", sig(d)),
                 ("chi", sig(chi)),
                 ("df", count(value["goodness"]["deviance"]["df"].as_u64().unwrap_or(0) as usize)),
-                ("pd", num("p", pp)),
-                ("pp", num("p", pearson_p)),
+                ("pd", super::p_shown(pp)),
+                ("pp", super::p_shown(pearson_p)),
             ],
         ));
     }

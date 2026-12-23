@@ -20,6 +20,7 @@ words! {
     plainMeansIfNoDifference: "there were no difference on average", "no hubiera diferencia en promedio";
     plainMeansIfDifference: "the true average difference were exactly {h}", "la diferencia promedio verdadera fuera exactamente {h}";
     plainMeansSeenOne: "The {n} values of {name} average {mean}.", "Los {n} valores de {name} promedian {mean}.";
+    plainMeansSeenOneValue: "The one value of {name} is {mean}.", "El único valor de {name} es {mean}.";
     plainMeansSeenTwo: "{a} averages {m1} over {n1} values and {b} averages {m2} over {n2}: a gap of {diff}.", "{a} promedia {m1} en {n1} valores y {b} promedia {m2} en {n2}: una diferencia de {diff}.";
     plainMeansSeenPaired: "Over the {n} items measured both ways, {a} minus {b} averages {diff}.", "En las {n} unidades medidas de las dos formas, {a} menos {b} promedia {diff}.";
     plainMeansKnownSpread: "The answer also takes the spread of the process as known from past data: a typical distance of {sigma} between a value and the average.", "La respuesta también da por conocida la dispersión del proceso, de datos anteriores: una distancia típica de {sigma} entre un valor y el promedio.";
@@ -115,7 +116,7 @@ fn estimate_story(
             ],
         ),
         _ => m(
-            "plainMeansSeenOne",
+            if result.rows.get(row).is_some_and(|r| r.n == 1.0) { "plainMeansSeenOneValue" } else { "plainMeansSeenOne" },
             &[
                 ("name", text(&one_name)),
                 ("n", num("count", result.rows.get(row).map_or(f64::NAN, |r| r.n))),
@@ -140,6 +141,7 @@ fn estimate_story(
         nothing,
         lower: estimate.lower.map(|lower| stat(Some(lower))),
         upper: estimate.upper.map(|upper| stat(Some(upper))),
+        leans: estimate.estimate.zip(h).map(|(estimate, h)| estimate - h),
     });
     let ranged = story.last().is_some_and(|last| last["key"] != "plainRangeNone");
     plain.extend(story);
@@ -212,7 +214,7 @@ pub fn means_story(result: &MeansTestResult, names: &[String], regional: Regiona
     if result.test == "one-z" {
         leans.push(m("plainMeansKnownSpread", &[("sigma", typed(result.sigma.unwrap_or(f64::NAN)))]));
     } else if smallest < 30.0 && smallest.is_finite() {
-        leans.push(m("plainSmallBell", &[("n", num("count", smallest))]));
+        leans.push(super::small_bell(smallest));
     }
     leans.push(m("plainFairSample", &[]));
     if let Some(count) = result.missing_pairs.filter(|count| *count > 0.0) {

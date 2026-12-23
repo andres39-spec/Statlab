@@ -1,7 +1,7 @@
 //! Stat › Basic Statistics › 1-sample Z, 1-sample t, 2-sample t and Paired t: the tests of means,
 //! each with its confidence interval, or the one bound a one-sided alternative gives, from data in
 //! columns or from summarized data. The 2-sample t uses Welch-Satterthwaite's degrees of freedom,
-//! not truncated, as Minitab 22.6 reports them, unless the variances are assumed equal; then the
+//! not truncated, as common quality software reports them, unless the variances are assumed equal; then the
 //! pooled standard deviation and n₁ + n₂ − 2. The Show-code Python (statlab-report's
 //! `scripts/means_tests.rs`) computes the same with NumPy and SciPy, and
 //! scripts/references/meansTests.py holds both to mpmath and the published examples.
