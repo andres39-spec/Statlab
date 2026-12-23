@@ -2482,12 +2482,12 @@ select {
   grid-column: 1;
 }
 
-.workspace > .projectpane {
+.workspace .projectpane {
   grid-row: 1 / -1;
   grid-column: 2;
 }
 
-.workspace--with-project.workspace--with-pad > .calcpad {
+.workspace--with-project.workspace--with-pad .calcpad {
   grid-column: 3;
 }
 
@@ -2830,11 +2830,11 @@ select {
     grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
   }
 
-  .workspace--with-project.workspace--with-pad > .projectpane {
+  .workspace--with-project.workspace--with-pad .projectpane {
     grid-row: 1;
   }
 
-  .workspace--with-project.workspace--with-pad > .calcpad {
+  .workspace--with-project.workspace--with-pad .calcpad {
     grid-row: 2;
     grid-column: 2;
   }
@@ -2849,9 +2849,9 @@ select {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .workspace > .projectpane,
-  .workspace--with-project.workspace--with-pad > .projectpane,
-  .workspace--with-project.workspace--with-pad > .calcpad {
+  /* The pane and the calculator sit in display: contents wrappers, so descendant selectors. */
+  .workspace.workspace--with-project .projectpane,
+  .workspace--with-project.workspace--with-pad .calcpad {
     grid-row: auto;
     grid-column: 1;
     order: -1;

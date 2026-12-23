@@ -206,8 +206,10 @@ const CLI_BUDGET: u64 = 7600 * 1024;
 /// raised to 6,900 KB for the general linear model and the response optimizer; 7,400 KB for P7's
 /// designs of experiments, and 7,900 KB at 7,248.7 KB with P7h's Taguchi designs, for the rest of P7;
 /// 8,900 KB at 7,518.2 KB with P8a's time-weighted charts, for P8's advanced control charts and
-/// capability.
-const INTERFACE_BUDGET: u64 = 8900 * 1024;
+/// capability; 10,000 KB at 9,045.9 KB with P4's project workspace (its pane, tool editor, 41
+/// tools' forms and drawings, tollgate review and storyboard report in both languages), for the rest
+/// of P4.
+const INTERFACE_BUDGET: u64 = 10_000 * 1024;
 /// The interactive demos of the Learn pages (R11), which a page loads only when it has one: the six
 /// demos with their charts, numbers and words in both languages, measured at 250.8 KB.
 const LEARN_BUDGET: u64 = 260 * 1024;
