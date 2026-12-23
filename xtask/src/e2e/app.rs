@@ -18,7 +18,7 @@ fn shows_the_app(site: &Site) -> Result<()> {
     let mut page = site.open(Setup::default())?;
     let menubar = page.find(None, "menubar", Name::Is("Main menu"))?;
     let items = page.all(Some(menubar), "menuitem", Name::Any)?;
-    assert_eq!(page.texts(&items)?, ["File", "Data", "Calc", "Stat", "Graph", "Help"]);
+    assert_eq!(page.texts(&items)?, ["File", "Data", "Calc", "Stat", "Graph", "Project", "Help"]);
     let log = page.find(None, "log", Name::Is("Output"))?;
     assert!(page.text(log)?.contains("Choose an analysis"));
     page.find(None, "grid", Name::Is("Worksheet"))?;
