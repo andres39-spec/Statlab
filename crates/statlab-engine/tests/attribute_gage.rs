@@ -1,7 +1,7 @@
 //! The attribute gage study (analytic method) against the reference values of
-//! scripts/references/attributeGage.py (mpmath to 40 digits, checked there against the MSA
-//! manual's bolt study as Minitab's help works it and the Learn article's shafts), to 1e-12 of
-//! each value.
+//! scripts/references/attributeGage.py (mpmath to 40 digits, checked there against NumPy and SciPy
+//! in doubles on a plug gauge's bores and against the Learn article's shafts), to 1e-12 of each
+//! value.
 
 use serde_json::{Value, json};
 use statlab_engine::run;
@@ -52,14 +52,15 @@ fn matches_the_reference_cases() {
     }
 }
 
-/// The bolt study of the MSA manual, to the digits Minitab's help prints.
+/// A plug gauge on eight bores in the MSA manual's design, to the digits NumPy's least squares and
+/// SciPy's normal and t distributions give it in doubles (scripts/references/attributeGage.py).
 #[test]
-fn reproduces_the_bolt_study() {
+fn reproduces_the_plug_gauge_study() {
     let out = engine(&json!({
-        "references": [-0.050, -0.045, -0.040, -0.035, -0.030, -0.025, -0.020, -0.015],
-        "accepted": [0, 1, 2, 5, 8, 12, 17, 20],
+        "references": [12.464, 12.467, 12.470, 12.473, 12.476, 12.479, 12.482, 12.485],
+        "accepted": [0, 1, 3, 6, 9, 13, 18, 20],
         "trials": [20, 20, 20, 20, 20, 20, 20, 20],
-        "limit": -0.020,
+        "limit": 12.475,
         "side": "lower",
     }))
     .unwrap();
@@ -67,13 +68,14 @@ fn reproduces_the_bolt_study() {
         let value = value.as_f64().unwrap();
         assert!((value - shown).abs() <= 0.5 * 10f64.powi(-places) + 1e-15, "{value} against {shown}");
     };
-    near(&out["bias"], 0.0097955, 7);
-    near(&out["preadjusted"], 0.0494705, 7);
-    near(&out["repeatability"], 0.0458060, 7);
-    near(&out["intercept"], 3.10279, 5);
-    near(&out["slope"], 104.136, 3);
-    near(&out["rSquared"], 0.969376, 6);
-    near(&out["test"]["p"], 0.0000021, 7);
+    near(&out["bias"], -0.0005054, 7);
+    near(&out["preadjusted"], 0.0291475, 7);
+    near(&out["repeatability"], 0.0269884, 7);
+    near(&out["intercept"], -2204.98, 2);
+    near(&out["slope"], 176.745, 3);
+    near(&out["rSquared"], 0.983143, 6);
+    near(&out["test"]["t"], 0.586149, 6);
+    near(&out["test"]["p"], 0.564675, 6);
     assert_eq!(out["test"]["df"], 19);
     assert_eq!(out["aiagReady"], true);
 }

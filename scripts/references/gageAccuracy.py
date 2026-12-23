@@ -2,8 +2,9 @@
 Reference values for StatLab's Stat › Quality Tools › Gage study › Gage
 linearity and bias and Type 1 gage study (crates/statlab-engine/src/gage_accuracy.rs).
 
-Each case is worked out from the methods Minitab 22.6's help describes, with
-mpmath at 40 significant digits:
+Each case is worked out from the methods common quality software's help
+documents, from their published sources (the AIAG MSA manual, 4th ed., for
+the sample-range method), with mpmath at 40 significant digits:
 
 - Gage linearity and bias: reference parts of known value, each read several
   times. Each reading's bias is the reading less its part's reference value.
@@ -19,7 +20,7 @@ mpmath at 40 significant digits:
   standard deviation about their own reference's mean,
   s_r = √(Σ(nᵢ − 1)sᵢ²/Σ(nᵢ − 1)), t = average/(s_r/√n) on Σ(nᵢ − 1). That
   is the "sd" method; the default, "range", is the AIAG manual's sample-range
-  method, which Minitab's help gives by default: each reference's
+  method: each reference's
   repeatability is its range over Duncan's d₂*(1, m) on Patnaik's degrees of
   freedom, and the average's R̄/d₂*(g, m) on Patnaik's ν for g ranges of m
   (the pooled standard deviation when the references were read unequally). With
@@ -34,9 +35,10 @@ mpmath at 40 significant digits:
   freedom; the reference lines x_m ± K/200·T; and the resolution, when
   given, as a percentage of T.
 
-The published examples: the AIAG manual's linearity study (five parts read
-twelve times each, process variation 14.1941) as Minitab's help works it,
-every number it prints, by the range method; StatLab's Learn article on gage linearity and bias,
+The worked examples: StatLab's own height gauge on five setting masters
+(each read twelve times, process variation 1.5 mm), every number of which is
+worked out again in doubles with SciPy by both methods; StatLab's Learn
+article on gage linearity and bias,
 a coating gauge read six times on each of five reference foils, whose
 regression, biases, t values, band and %linearity are checked against the
 digits it prints; and its article on the type 1 gage study, an air gauge
@@ -50,10 +52,11 @@ repository root:
     /tmp/refenv/bin/python scripts/references/gageAccuracy.py > src/analyses/references/gage-accuracy.json
 """
 import json, math, sys
+from pathlib import Path
 from fractions import Fraction
 import mpmath as mp
 import numpy as np
-from scipy import integrate
+from scipy import integrate, special, stats
 from scipy.stats import norm
 
 mp.mp.dps = 40
@@ -268,26 +271,42 @@ for at, lo, hi in [(20, -0.72, 0.03), (40, -0.12, 0.41), (60, 0.42, 0.85), (100,
 linearity_case('No process variation', refs, reads)
 linearity_case('The coating foils by the standard deviation, without a process variation', refs, reads, method='sd')
 
-# The AIAG manual's linearity study as Minitab's help works it: five parts read twelve times each,
-# by the sample-range method, against everything the help prints.
-AIAG = {2: [2.7, 2.5, 2.4, 2.5, 2.7, 2.3, 2.5, 2.5, 2.4, 2.4, 2.6, 2.4], 4: [5.1, 3.9, 4.2, 5.0, 3.8, 3.9, 3.9, 3.9, 3.9, 4.0, 4.1, 3.8],
-        6: [5.8, 5.7, 5.9, 5.9, 6.0, 6.1, 6.0, 6.1, 6.4, 6.3, 6.0, 6.1], 8: [7.6, 7.7, 7.8, 7.7, 7.8, 7.8, 7.8, 7.7, 7.8, 7.5, 7.6, 7.7],
-        10: [9.1, 9.3, 9.5, 9.3, 9.4, 9.5, 9.5, 9.5, 9.6, 9.2, 9.3, 9.4]}
-aiag_refs = [r for r, vs in AIAG.items() for _ in vs]
-aiag_reads = [v for vs in AIAG.values() for v in vs]
-aiag = linearity_case("The AIAG manual's study by the sample range", aiag_refs, aiag_reads, 14.1941)
-f = aiag['fit']
-assert printed(f['intercept'], 0.736667, 6) and printed(f['seIntercept'], 0.07252, 5) and printed(f['slope'], -0.131667, 6)
-assert printed(f['seSlope'], 0.01093, 5) and f['pIntercept'] < 0.0005 and f['pSlope'] < 0.0005
-assert printed(f['s'], 0.239540, 6) and printed(100 * f['rSquared'], 71.4, 1)
-assert printed(aiag['linearity'], 1.86889, 5) and printed(aiag['percentLinearity'], 13.2, 1)
-for level, (bias, percent, p) in zip(aiag['levels'], [(0.491667, 3.5, None), (0.125, 0.9, 0.293), (0.025, 0.2, 0.688),
-                                                    (-0.291667, 2.1, None), (-0.616667, 4.3, None)]):
-    assert printed(level['bias'], bias, 6) and printed(level['percentBias'], percent, 1), level
-    assert (p is None and level['p'] < 0.0005) or printed(level['p'], p, 3), level
-assert aiag['average']['method'] == 'range' and printed(aiag['average']['bias'], -0.053333, 6)
-assert printed(aiag['average']['percentBias'], 0.4, 1) and printed(aiag['average']['p'], 0.040, 3)
-linearity_case("The AIAG manual's study by the standard deviation", aiag_refs, aiag_reads, 14.1941, method='sd')
+# StatLab's own height gauge on five setting masters (10 to 50 mm), each read twelve times, process
+# variation 1.5 mm, by the sample-range method, worked out again in doubles: the line by SciPy's
+# linregress, d₂ and d₃ of twelve against control-charts.json's (mpmath's own quadrature),
+# Patnaik's ν from SciPy's log-gamma, each level's t tail by SciPy's t distribution; and by the
+# standard deviation method, each level by SciPy's 1-sample t test.
+MASTERS = {10: [10.013, 10.005, 10.022, 10.012, 10.018, 10.01, 10.008, 10.011, 10.018, 10.007, 10.008, 10.007],
+           20: [20.001, 19.993, 20.011, 20.003, 20.005, 20.002, 19.991, 20.006, 20.007, 20.005, 19.998, 20.008],
+           30: [29.999, 29.996, 29.999, 29.991, 29.99, 29.99, 29.983, 29.987, 30.0, 29.993, 29.997, 29.997],
+           40: [39.988, 39.964, 39.977, 39.995, 39.978, 39.987, 39.991, 39.978, 39.981, 39.978, 39.986, 39.976],
+           50: [49.982, 49.964, 49.97, 49.982, 49.981, 49.965, 49.981, 49.977, 49.978, 49.968, 49.984, 49.962]}
+master_refs = [r for r, vs in MASTERS.items() for _ in vs]
+master_reads = [v for vs in MASTERS.values() for v in vs]
+masters = linearity_case('A height gauge on five setting masters by the sample range', master_refs, master_reads, 1.5)
+by_sd = linearity_case('A height gauge on five setting masters by the standard deviation', master_refs, master_reads, 1.5, method='sd')
+biases = [float(Fraction(repr(v)) - r) for r, v in zip(master_refs, master_reads)]
+line = stats.linregress(master_refs, biases)
+f = masters['fit']
+assert abs(f['slope'] / line.slope - 1) < 1e-9 and abs(f['intercept'] / line.intercept - 1) < 1e-9, f
+assert abs(f['seSlope'] / line.stderr - 1) < 1e-9 and abs(f['seIntercept'] / line.intercept_stderr - 1) < 1e-9, f
+assert abs(f['pSlope'] / line.pvalue - 1) < 1e-8 and abs(f['rSquared'] - line.rvalue ** 2) < 1e-12, f
+assert abs(masters['linearity'] - 1.5 * abs(line.slope)) < 1e-12 and abs(masters['percentLinearity'] - 100 * abs(line.slope)) < 1e-10
+CHARTS = json.loads((Path(__file__).resolve().parents[2] / 'src/analyses/references/control-charts.json').read_text())['constants']['12']
+d2, d3 = constants(12)
+assert abs(float(d2) - CHARTS['d2']) < 1e-12 and abs(float(d3) - CHARTS['d3']) < 1e-12, (d2, d3, CHARTS)
+for r, level, sd_level in zip(MASTERS, masters['levels'], by_sd['levels']):
+    own = [float(Fraction(repr(v)) - r) for v in MASTERS[r]]
+    nu = level['df']
+    target = CHARTS['d2'] ** 2 / (CHARTS['d2'] ** 2 + CHARTS['d3'] ** 2)
+    assert abs(2 / nu * math.exp(2 * (special.gammaln((nu + 1) / 2) - special.gammaln(nu / 2))) - target) < 1e-12, nu
+    sd = (max(own) - min(own)) / math.sqrt(CHARTS['d2'] ** 2 + CHARTS['d3'] ** 2)
+    t = np.mean(own) / (sd / math.sqrt(12))
+    assert abs(level['bias'] - np.mean(own)) < 1e-15 and abs(level['sd'] / sd - 1) < 1e-11 and abs(level['t'] / t - 1) < 1e-11, level
+    assert abs(level['p'] / (2 * stats.t.sf(abs(t), nu)) - 1) < 1e-8 and abs(level['percentBias'] - 100 * abs(np.mean(own)) / 1.5) < 1e-11
+    check = stats.ttest_1samp(own, 0)
+    assert abs(sd_level['t'] / check.statistic - 1) < 1e-11 and abs(sd_level['p'] / check.pvalue - 1) < 1e-8, sd_level
+assert masters['average']['method'] == 'range' and abs(masters['average']['bias'] - np.mean(biases)) < 1e-15
 
 
 def made_up(seed, references, per, slope, offset, sd, decimals, centre=0):
