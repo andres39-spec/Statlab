@@ -73,6 +73,8 @@ struct Parts {
     file_name: Option<String>,
     regional: Regional,
     lang: Lang,
+    /// The project workspace (P4), `null` for none: with one, the report is the storyboard.
+    workspace: Arc<Js>,
 }
 
 fn view_of(entry: &AnalysisEntry, regional: Regional, lang: Lang) -> ResultView {
@@ -164,6 +166,7 @@ pub(crate) fn open(app: App) {
                 file_name: app.project.with(|project| project.as_ref().map(|project| project.name.clone())),
                 regional: app.regional.get(),
                 lang: app.lang.get(),
+                workspace: Arc::clone(&output.workspace),
             })
         });
         let settings = Memo::new(move |_| app.output.with(|output| settings_of(&output.report)));
@@ -186,6 +189,7 @@ pub(crate) fn open(app: App) {
             time_zone_offset: offset,
             learn_link: Some(&learn),
             view_of: &view,
+            workspace: Some(&*parts.workspace).filter(|workspace| matches!(workspace, Js::Object(_))),
         });
     };
     let (items, doc, paper, html) = owner.with(|| {

@@ -15,6 +15,7 @@ use serde_json::Value;
 use statlab_data::files::xlsx::parse_iso_date;
 use statlab_data::format::{column_label, display_value};
 use statlab_data::js;
+use statlab_data::json::Js;
 use statlab_data::regional::Regional;
 use statlab_data::worksheet::{Worksheet, row_count, used_column_count};
 
@@ -130,6 +131,16 @@ pub enum OutputEntry {
 }
 
 impl OutputEntry {
+    /// The entry's id; a planned tool's has none.
+    pub fn id(&self) -> Option<&str> {
+        match self {
+            OutputEntry::Message(entry) => Some(&entry.id),
+            OutputEntry::Analysis(entry) => Some(&entry.id),
+            OutputEntry::Note(entry) => Some(&entry.id),
+            OutputEntry::Planned => None,
+        }
+    }
+
     fn author(&self) -> Option<&str> {
         match self {
             OutputEntry::Message(entry) => entry.author.as_deref(),
@@ -168,6 +179,9 @@ pub struct ReportInput<'a> {
     pub learn_link: Option<&'a LearnLinkOf<'a>>,
     /// What an analysis shows, in the report's language and numbers (v1's `viewOf`, `resultView`).
     pub view_of: &'a dyn Fn(&AnalysisEntry) -> ResultView,
+    /// The project workspace (P4), if the project has one: its report is then the storyboard,
+    /// the project told phase by phase, unless the reader unticks it.
+    pub workspace: Option<&'a Js>,
 }
 
 /// Something the report can include, with a checkbox in the Report dialog.
@@ -275,7 +289,7 @@ pub fn failure(entry: &OutputEntry, lang: Lang) -> Option<(&AnalysisEntry, Strin
 }
 
 /// What the report can show, in Output order. Messages about files and planned tools are never offered.
-fn reportable(entries: &[OutputEntry]) -> Vec<&OutputEntry> {
+pub(crate) fn reportable(entries: &[OutputEntry]) -> Vec<&OutputEntry> {
     entries
         .iter()
         .filter(|entry| {
@@ -348,7 +362,16 @@ pub fn report_items(input: &ReportInput) -> Vec<ReportItem> {
     let lang = input.lang;
     let columns = used_column_count(&input.worksheet);
     let rows = row_count(&input.worksheet);
-    let mut items = vec![ReportItem { key: "cover".into(), label: t(&ui::reportCover, lang, &[]), default_on: true, children: None }];
+    let mut items = Vec::new();
+    if crate::workspace::storyboard::has_storyboard(input) {
+        items.push(ReportItem {
+            key: STORYBOARD.into(),
+            label: crate::i18n::storyboard::ITEM.get(lang).to_owned(),
+            default_on: true,
+            children: None,
+        });
+    }
+    items.push(ReportItem { key: "cover".into(), label: t(&ui::reportCover, lang, &[]), default_on: true, children: None });
     if columns > 0 {
         let (count_columns, count_rows) = (columns.to_string(), rows.to_string());
         items.push(ReportItem {
@@ -422,6 +445,10 @@ pub fn report_items(input: &ReportInput) -> Vec<ReportItem> {
     items
 }
 
+/// The report item that tells a project with a workspace phase by phase; unticked, the report is
+/// the plain one. Kept in `toggled` like every item, so files saved before it read as they did.
+pub const STORYBOARD: &str = "storyboard";
+
 /// Whether a piece is in the report: its default, unless the reader flipped it.
 pub fn is_included(key: &str, default_on: bool, settings: &ReportSettings) -> bool {
     default_on != settings.toggled.iter().any(|k| k == key)
@@ -478,7 +505,7 @@ fn signature(author: Option<&str>, created_at: &str, input: &ReportInput) -> Str
 }
 
 /// `text.split(/\n\s*\n/)`: pieces between blank lines.
-fn paragraphs(text: &str) -> Vec<&str> {
+pub(crate) fn paragraphs(text: &str) -> Vec<&str> {
     let mut pieces = Vec::new();
     let mut start = 0;
     let mut at = 0;
@@ -500,152 +527,196 @@ fn paragraphs(text: &str) -> Vec<&str> {
     pieces
 }
 
-/// The report the settings ask for.
-pub fn build_report(input: &ReportInput, settings: &ReportSettings) -> ReportDoc {
-    let lang = input.lang;
-    let items = report_items(input);
-    let on = |key: &str| {
-        let item = items
+/// The report's items and settings: whether each piece is in.
+pub(crate) struct Included<'a> {
+    items: Vec<ReportItem>,
+    settings: &'a ReportSettings,
+}
+
+impl Included<'_> {
+    pub(crate) fn new<'a>(input: &ReportInput, settings: &'a ReportSettings) -> Included<'a> {
+        Included { items: report_items(input), settings }
+    }
+
+    pub(crate) fn on(&self, key: &str) -> bool {
+        let item = self
+            .items
             .iter()
             .find(|candidate| candidate.key == key)
-            .or_else(|| items.iter().flat_map(|candidate| candidate.children.iter().flatten()).find(|child| child.key == key));
-        item.is_some_and(|item| is_included(&item.key, item.default_on, settings))
-    };
+            .or_else(|| self.items.iter().flat_map(|candidate| candidate.children.iter().flatten()).find(|child| child.key == key));
+        item.is_some_and(|item| is_included(&item.key, item.default_on, self.settings))
+    }
+}
+
+/// The cover: the title, the description, who prepared it and when, and the project's file.
+pub(crate) fn cover_blocks(input: &ReportInput, entries: &[&OutputEntry], title: &str, date: &str) -> Vec<Block> {
+    let lang = input.lang;
+    let mut blocks = vec![Block::Title { text: title.to_owned() }];
+    let description = js::trim(&input.info.description);
+    if !description.is_empty() {
+        for paragraph in paragraphs(description) {
+            blocks.push(Block::Paragraph { text: js::trim(paragraph).to_owned() });
+        }
+    }
+    let mut authors: Vec<&str> = Vec::new();
+    for name in entries.iter().map(|entry| js::trim(entry.author().unwrap_or_default())).chain(std::iter::once(js::trim(&input.author))) {
+        if !name.is_empty() && !authors.contains(&name) {
+            authors.push(name);
+        }
+    }
+    let lines = [
+        if authors.is_empty() {
+            t(&ui::reportPrepared, lang, &[("date", date)])
+        } else {
+            t(&ui::reportPreparedBy, lang, &[("names", &authors.join(", ")), ("date", date)])
+        },
+        match &input.file_name {
+            Some(name) if !name.is_empty() => t(&ui::reportProjectFile, lang, &[("name", name)]),
+            _ => String::new(),
+        },
+    ];
+    for line in lines.into_iter().filter(|line| !line.is_empty()) {
+        blocks.push(Block::Meta { text: line });
+    }
+    blocks
+}
+
+/// The worksheet, under its heading.
+pub(crate) fn data_blocks(input: &ReportInput) -> Vec<Block> {
+    let lang = input.lang;
+    let (table, shown, total) = data_table(&input.worksheet, input.regional);
+    let note = (shown < total).then(|| t(&ui::reportDataCut, lang, &[("shown", &shown.to_string()), ("total", &total.to_string())]));
+    vec![Block::Heading { text: t(&ui::reportDataHeading, lang, &[]), level: 2 }, Block::Table { table, note }]
+}
+
+/// One entry of the Output as the report writes it (an analysis with its tables, graphs,
+/// explanations and code as ticked, an analysis that did not finish with why, a note or a message),
+/// its heading at `level` and its parts' one below; nothing if it is not ticked. `names` are the
+/// analyses' file names, from `report_analyses`.
+pub(crate) fn entry_blocks(
+    input: &ReportInput,
+    included: &Included,
+    entry: &OutputEntry,
+    names: &[ReportAnalysis],
+    level: u8,
+) -> Vec<Block> {
+    let lang = input.lang;
+    let on = |key: &str| included.on(key);
+    let mut blocks = Vec::new();
+    match entry {
+        OutputEntry::Analysis(analysis) if finished(entry).is_some() => {
+            if !on(&analysis.id) {
+                return blocks;
+            }
+            // A later analysis with the same id takes the name, as v1's Map does.
+            let name = names
+                .iter()
+                .rev()
+                .find(|named| named.entry.id == analysis.id)
+                .map_or_else(|| analysis.id.clone(), |named| named.name.clone());
+            blocks.push(Block::Heading { text: analysis.title.get(lang).to_owned(), level });
+            let by = signature(analysis.author.as_deref(), &analysis.created_at, input);
+            if !by.is_empty() {
+                blocks.push(Block::Meta { text: by });
+            }
+            let view = (input.view_of)(analysis);
+            if on(&format!("{}#table", analysis.id)) {
+                for table in &view.tables {
+                    if let Some(caption) = table.caption.as_ref().filter(|caption| !caption.is_empty()) {
+                        blocks.push(Block::Heading { text: caption.clone(), level: level + 1 });
+                    }
+                    blocks.push(Block::Table { table: table.table.clone(), note: None });
+                }
+            }
+            if on(&format!("{}#graph", analysis.id)) {
+                for (i, graph) in view.graphs.iter().enumerate() {
+                    blocks.push(Block::Drawing {
+                        drawing: graph.drawing.clone(),
+                        parts: graph.parts.clone(),
+                        name: part_name(&name, i, view.graphs.len()),
+                    });
+                    if let Some(key) = graph.key.as_ref().filter(|key| !key.is_empty()) {
+                        blocks.push(Block::Meta { text: key.clone() });
+                    }
+                }
+            }
+            if !view.plain.is_empty() && on(&format!("{}#plain", analysis.id)) {
+                blocks.push(Block::Heading { text: t(&ui::plainTitle, lang, &[]), level: level + 1 });
+                for paragraph in &view.plain {
+                    blocks.push(Block::Paragraph { text: paragraph.clone() });
+                }
+            }
+            if on(&format!("{}#explain", analysis.id)) {
+                blocks.push(Block::Heading { text: t(&ui::explainTitle, lang, &[]), level: level + 1 });
+                for paragraph in view.explain.iter().chain(&view.details) {
+                    blocks.push(Block::Paragraph { text: paragraph.clone() });
+                }
+                if let Some(link) = input.learn_link.and_then(|learn| learn(&analysis.analysis, lang)) {
+                    blocks.push(Block::Link { lead: t(&ui::learnMore, lang, &[]), text: link.title, url: format!("{SITE}{}", link.path) });
+                }
+            }
+            if on(&format!("{}#code", analysis.id)) {
+                blocks.push(Block::Heading { text: t(&ui::reportCode, lang, &[]), level: level + 1 });
+                blocks.push(Block::Code { text: analysis.code.clone(), name });
+            }
+        }
+        OutputEntry::Analysis(analysis) => {
+            let Some((_, why)) = failure(entry, lang) else { return blocks };
+            if !on(&analysis.id) {
+                return blocks;
+            }
+            blocks.push(Block::Heading { text: analysis.title.get(lang).to_owned(), level });
+            blocks.push(Block::Paragraph { text: format!("{} {why}", t(&ui::reportDidNotFinishText, lang, &[])) });
+        }
+        OutputEntry::Note(note) => {
+            if !on(&note.id) {
+                return blocks;
+            }
+            blocks.push(Block::Heading { text: t(&ui::note, lang, &[]), level });
+            let by = signature(note.author.as_deref(), &note.created_at, input);
+            if !by.is_empty() {
+                blocks.push(Block::Meta { text: by });
+            }
+            for paragraph in paragraphs(&note.text) {
+                blocks.push(Block::Paragraph { text: js::trim(paragraph).to_owned() });
+            }
+        }
+        OutputEntry::Message(message) => {
+            if !on(&message.id) {
+                return blocks;
+            }
+            blocks.push(Block::Heading { text: message.title.get(lang).to_owned(), level: level + 1 });
+            blocks.push(Block::Paragraph { text: fill(message.text.get(lang), message.vars.as_deref().unwrap_or_default()) });
+        }
+        OutputEntry::Planned => {}
+    }
+    blocks
+}
+
+/// The report the settings ask for: the storyboard when the project has a workspace and it is
+/// ticked, else every entry in Output order.
+pub fn build_report(input: &ReportInput, settings: &ReportSettings) -> ReportDoc {
+    let included = Included::new(input, settings);
+    if included.on(STORYBOARD)
+        && let Some(doc) = crate::workspace::storyboard::build_storyboard(input, &included)
+    {
+        return doc;
+    }
+    let lang = input.lang;
     let title = title_of(&input.info, lang);
     let date = format_date(input.now, input.time_zone_offset, lang, DateStyle::Long);
     let mut blocks = Vec::new();
     let entries = reportable(input.entries);
-
-    if on("cover") {
-        blocks.push(Block::Title { text: title.clone() });
-        let description = js::trim(&input.info.description);
-        if !description.is_empty() {
-            for paragraph in paragraphs(description) {
-                blocks.push(Block::Paragraph { text: js::trim(paragraph).to_owned() });
-            }
-        }
-        let mut authors: Vec<&str> = Vec::new();
-        for name in entries.iter().map(|entry| js::trim(entry.author().unwrap_or_default())).chain(std::iter::once(js::trim(&input.author)))
-        {
-            if !name.is_empty() && !authors.contains(&name) {
-                authors.push(name);
-            }
-        }
-        let lines = [
-            if authors.is_empty() {
-                t(&ui::reportPrepared, lang, &[("date", &date)])
-            } else {
-                t(&ui::reportPreparedBy, lang, &[("names", &authors.join(", ")), ("date", &date)])
-            },
-            match &input.file_name {
-                Some(name) if !name.is_empty() => t(&ui::reportProjectFile, lang, &[("name", name)]),
-                _ => String::new(),
-            },
-        ];
-        for line in lines.into_iter().filter(|line| !line.is_empty()) {
-            blocks.push(Block::Meta { text: line });
-        }
+    if included.on("cover") {
+        blocks.extend(cover_blocks(input, &entries, &title, &date));
     }
-
-    if on("data") {
-        let (table, shown, total) = data_table(&input.worksheet, input.regional);
-        blocks.push(Block::Heading { text: t(&ui::reportDataHeading, lang, &[]), level: 2 });
-        let note = (shown < total).then(|| t(&ui::reportDataCut, lang, &[("shown", &shown.to_string()), ("total", &total.to_string())]));
-        blocks.push(Block::Table { table, note });
+    if included.on("data") {
+        blocks.extend(data_blocks(input));
     }
-
-    // A later analysis with the same id takes the name, as v1's Map does.
     let analyses = report_analyses(entries.iter().copied());
-    let name_of = |id: &str| analyses.iter().rev().find(|analysis| analysis.entry.id == id).map(|analysis| analysis.name.clone());
     for entry in entries.iter().copied() {
-        match entry {
-            OutputEntry::Analysis(analysis) if finished(entry).is_some() => {
-                if !on(&analysis.id) {
-                    continue;
-                }
-                let name = name_of(&analysis.id).unwrap_or_else(|| analysis.id.clone());
-                blocks.push(Block::Heading { text: analysis.title.get(lang).to_owned(), level: 2 });
-                let by = signature(analysis.author.as_deref(), &analysis.created_at, input);
-                if !by.is_empty() {
-                    blocks.push(Block::Meta { text: by });
-                }
-                let view = (input.view_of)(analysis);
-                if on(&format!("{}#table", analysis.id)) {
-                    for table in &view.tables {
-                        if let Some(caption) = table.caption.as_ref().filter(|caption| !caption.is_empty()) {
-                            blocks.push(Block::Heading { text: caption.clone(), level: 3 });
-                        }
-                        blocks.push(Block::Table { table: table.table.clone(), note: None });
-                    }
-                }
-                if on(&format!("{}#graph", analysis.id)) {
-                    for (i, graph) in view.graphs.iter().enumerate() {
-                        blocks.push(Block::Drawing {
-                            drawing: graph.drawing.clone(),
-                            parts: graph.parts.clone(),
-                            name: part_name(&name, i, view.graphs.len()),
-                        });
-                        if let Some(key) = graph.key.as_ref().filter(|key| !key.is_empty()) {
-                            blocks.push(Block::Meta { text: key.clone() });
-                        }
-                    }
-                }
-                if !view.plain.is_empty() && on(&format!("{}#plain", analysis.id)) {
-                    blocks.push(Block::Heading { text: t(&ui::plainTitle, lang, &[]), level: 3 });
-                    for paragraph in &view.plain {
-                        blocks.push(Block::Paragraph { text: paragraph.clone() });
-                    }
-                }
-                if on(&format!("{}#explain", analysis.id)) {
-                    blocks.push(Block::Heading { text: t(&ui::explainTitle, lang, &[]), level: 3 });
-                    for paragraph in view.explain.iter().chain(&view.details) {
-                        blocks.push(Block::Paragraph { text: paragraph.clone() });
-                    }
-                    if let Some(link) = input.learn_link.and_then(|learn| learn(&analysis.analysis, lang)) {
-                        blocks.push(Block::Link {
-                            lead: t(&ui::learnMore, lang, &[]),
-                            text: link.title,
-                            url: format!("{SITE}{}", link.path),
-                        });
-                    }
-                }
-                if on(&format!("{}#code", analysis.id)) {
-                    blocks.push(Block::Heading { text: t(&ui::reportCode, lang, &[]), level: 3 });
-                    blocks.push(Block::Code { text: analysis.code.clone(), name });
-                }
-            }
-            OutputEntry::Analysis(analysis) => {
-                let Some((_, why)) = failure(entry, lang) else { continue };
-                if !on(&analysis.id) {
-                    continue;
-                }
-                blocks.push(Block::Heading { text: analysis.title.get(lang).to_owned(), level: 2 });
-                blocks.push(Block::Paragraph { text: format!("{} {why}", t(&ui::reportDidNotFinishText, lang, &[])) });
-            }
-            OutputEntry::Note(note) => {
-                if !on(&note.id) {
-                    continue;
-                }
-                blocks.push(Block::Heading { text: t(&ui::note, lang, &[]), level: 2 });
-                let by = signature(note.author.as_deref(), &note.created_at, input);
-                if !by.is_empty() {
-                    blocks.push(Block::Meta { text: by });
-                }
-                for paragraph in paragraphs(&note.text) {
-                    blocks.push(Block::Paragraph { text: js::trim(paragraph).to_owned() });
-                }
-            }
-            OutputEntry::Message(message) => {
-                if !on(&message.id) {
-                    continue;
-                }
-                blocks.push(Block::Heading { text: message.title.get(lang).to_owned(), level: 3 });
-                blocks.push(Block::Paragraph { text: fill(message.text.get(lang), message.vars.as_deref().unwrap_or_default()) });
-            }
-            _ => {}
-        }
+        blocks.extend(entry_blocks(input, &included, entry, &analyses, 2));
     }
-
     blocks.push(Block::Meta { text: t(&ui::reportMadeWith, lang, &[]) });
     let footer = format!("{title} · {date}");
     ReportDoc { title, lang, blocks, footer }

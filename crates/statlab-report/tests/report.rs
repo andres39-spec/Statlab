@@ -70,6 +70,7 @@ fn with<T>(worksheet: Worksheet, lang: Lang, regional: Regional, info: ProjectIn
         time_zone_offset: 0.0,
         learn_link: Some(&learn),
         view_of: &view_of,
+        workspace: None,
     })
 }
 
