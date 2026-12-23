@@ -514,3 +514,69 @@ fn every_roadmap_names_only_tools_and_analyses_that_exist() {
         }
     }
 }
+
+/// Every computed column of a table, for every row, as the editor and the storyboard ask for them.
+fn every_computed(kind: &str, table: &str, data: &Js) -> Vec<Vec<Option<f64>>> {
+    use statlab_data::workspace::computed;
+    let def = tool(kind).unwrap();
+    let columns = def
+        .sections
+        .iter()
+        .find_map(|section| match section {
+            Section::Table(t) if t.key == table => Some(t.columns),
+            _ => None,
+        })
+        .unwrap();
+    json::array(data.get(table))
+        .unwrap()
+        .iter()
+        .map(|row| columns.iter().filter(|c| matches!(c.kind, FieldKind::Computed(_))).map(|c| computed(&c.kind, row, data)).collect())
+        .collect()
+}
+
+#[test]
+fn tables_of_two_thousand_rows_work_out_quickly() {
+    use statlab_data::workspace::computed;
+    use std::time::Instant;
+    let started = Instant::now();
+    // A mind map that is one chain of 2,000 nodes: each node one level below the one before.
+    let nodes: Vec<String> =
+        (0..2000).map(|i| format!(r#"{{"node":"N{i}","parent":"{}"}}"#, if i == 0 { String::new() } else { format!("n{}", i - 1) })).collect();
+    let map = js(&format!(r#"{{"topic":"Scrap","nodes":[{}]}}"#, nodes.join(",")));
+    let levels = every_computed("mind-map", "nodes", &map);
+    assert_eq!(levels[0], [Some(1.0)]);
+    assert_eq!(levels[1999], [Some(2000.0)]);
+    let Section::Table(nodes_table) = tool("mind-map").unwrap().sections.iter().find(|s| matches!(s, Section::Table(_))).unwrap() else {
+        unreachable!()
+    };
+    let deepest = nodes_table.totals.iter().find(|(words, _)| words.en == "Deepest level").expect("the mind map's deepest level").1;
+    assert_eq!(deepest(&map, &map), Some(2000.0));
+    // Close the chain into a circle: no node has a level, and the answer is not the kept one.
+    let circle = with_field(&map, "nodes", {
+        let mut all = json::array(map.get("nodes")).unwrap().to_vec();
+        all[0] = js(r#"{"node":"N0","parent":"N1999"}"#);
+        Js::Array(all)
+    });
+    assert!(every_computed("mind-map", "nodes", &circle).iter().all(|row| row[0].is_none()));
+    // A line of 2,000 elements at 100 stations, each element 1 s: each station 20 s.
+    let elements: Vec<String> = (0..2000).map(|i| format!(r#"{{"station":"S{}","element":"E{i}","time":1}}"#, i % 100)).collect();
+    let stations: Vec<String> = (0..2000).map(|i| format!(r#"{{"station":"s{}"}}"#, i % 100)).collect();
+    let line = js(&format!(r#"{{"available":27000,"demand":450,"elements":[{}],"stations":[{}]}}"#, elements.join(","), stations.join(",")));
+    let times = every_computed("line-balancing", "stations", &line);
+    assert!(times.iter().all(|row| row[0] == Some(20.0)), "{:?}", &times[..3]);
+    // 2,000 solutions with impacts 1 to 5 in turn: 400 of each, so impact 5 ranks 1st and 4 401st.
+    let solutions: Vec<String> = (0..2000).map(|i| format!(r#"{{"solution":"S{i}","impact":{}}}"#, 5 - i % 5)).collect();
+    let matrix = js(&format!(r#"{{"solutions":[{}]}}"#, solutions.join(",")));
+    let def = tool("desirability").unwrap();
+    let Section::Table(table) = def.sections.iter().find(|s| matches!(s, Section::Table(_))).unwrap() else { unreachable!() };
+    let rank = table.columns.iter().find(|c| c.key == "rank").unwrap();
+    let ranks: Vec<_> = json::array(matrix.get("solutions")).unwrap().iter().map(|row| computed(&rank.kind, row, &matrix)).collect();
+    assert_eq!(&ranks[..5], [Some(1.0), Some(401.0), Some(801.0), Some(1201.0), Some(1601.0)]);
+    // Impact counted as lower is better: the order turns round.
+    let lower = with_field(&matrix, "impactDirection", Js::String("lower".into()));
+    assert_eq!(computed(&rank.kind, &json::array(lower.get("solutions")).unwrap()[0], &lower), Some(1601.0));
+    // Each table's answers take a fingerprint of the table and one pass over it, not a pass for
+    // every row: about 0.1 s in all in a release build, a few seconds unoptimized; the cubic
+    // levels and station times took minutes.
+    assert!(started.elapsed().as_secs_f64() < 20.0, "took {:?}", started.elapsed());
+}

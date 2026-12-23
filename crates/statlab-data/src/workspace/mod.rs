@@ -455,6 +455,62 @@ pub fn rows<'a>(data: &'a Js, key: &str) -> &'a [Js] {
     array(data.get(key)).unwrap_or_default()
 }
 
+/// A fingerprint of some cells of a tool's data: the fields named at the top and, in each row of a
+/// table, the columns named, by FNV-1a over their kind and contents. Two data alike in those cells
+/// share it; anything else in the data does not change it.
+pub(crate) fn fingerprint(data: &Js, fields: &[&str], table: &str, columns: &[&str]) -> u64 {
+    const PRIME: u64 = 0x0000_0100_0000_01b3;
+    fn eat(hash: u64, byte: u8) -> u64 {
+        (hash ^ u64::from(byte)).wrapping_mul(PRIME)
+    }
+    fn cell(mut hash: u64, value: Option<&Js>) -> u64 {
+        match value {
+            Some(Js::String(text)) => {
+                hash = eat(hash, 1);
+                for &byte in text.as_bytes() {
+                    hash = eat(hash, byte);
+                }
+                // The end of the text, so "ab" then "c" is not "a" then "bc".
+                eat(hash, 0xff)
+            }
+            Some(Js::Number(x)) => x.to_bits().to_le_bytes().iter().fold(eat(hash, 2), |hash, &byte| eat(hash, byte)),
+            Some(Js::Bool(b)) => eat(hash, if *b { 3 } else { 4 }),
+            _ => eat(hash, 0),
+        }
+    }
+    let mut hash = 0xcbf2_9ce4_8422_2325;
+    for field in fields {
+        hash = cell(hash, data.get(field));
+    }
+    let table = rows(data, table);
+    hash = cell(hash, Some(&Js::Number(table.len() as f64)));
+    for item in table {
+        for column in columns {
+            hash = cell(hash, item.get(column));
+        }
+    }
+    hash
+}
+
+/// Something worked out once from a tool's data and kept for the next question about the same data,
+/// keyed by its [`fingerprint`]: a computed column is asked for row by row, and each answer may need
+/// the whole table (a mind map's levels, a line's station times, the solutions' ranks).
+pub(crate) type Memo<T> = std::cell::RefCell<Option<(u64, std::rc::Rc<T>)>>;
+
+/// The value kept in a memo for this fingerprint, or `make`'s, kept for next time.
+pub(crate) fn remember<T: 'static>(
+    slot: &'static std::thread::LocalKey<Memo<T>>,
+    fingerprint: u64,
+    make: impl FnOnce() -> T,
+) -> std::rc::Rc<T> {
+    if let Some(kept) = slot.with(|memo| memo.borrow().as_ref().filter(|(key, _)| *key == fingerprint).map(|(_, value)| value.clone())) {
+        return kept;
+    }
+    let value = std::rc::Rc::new(make());
+    slot.with(|memo| *memo.borrow_mut() = Some((fingerprint, value.clone())));
+    value
+}
+
 /// The data of every tool of a kind in a workspace, in order.
 pub fn data_of<'a>(workspace: &'a Js, kind: &str) -> Vec<&'a Js> {
     workspace_tools(workspace).iter().filter(|item| text(item.get("kind")) == Some(kind)).filter_map(|item| item.get("data")).collect()

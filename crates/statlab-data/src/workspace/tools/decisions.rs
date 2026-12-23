@@ -6,7 +6,9 @@
 //! effort quadrant and the Kano category are codes, which their columns name in words
 //! ([`QUADRANTS`], [`KANO_CATEGORIES`]) for the editor and the reports to show.
 
-use super::super::{Words, data_of, num, row, rows, seeded, txt};
+use std::rc::Rc;
+
+use super::super::{Memo, Words, data_of, fingerprint, num, remember, row, rows, seeded, txt};
 use super::{Compute, Family, FieldDef, FieldKind, Section, TableDef, ToolDef, field, hinted};
 use crate::json::Js;
 
@@ -161,8 +163,30 @@ fn desirability(row: &Js, data: &Js) -> Option<f64> {
 /// A solution's rank by desirability: 1 for the most desirable, ties sharing the better rank.
 fn desirability_rank(row: &Js, data: &Js) -> Option<f64> {
     let own = desirability(row, data)?;
-    let better = rows(data, "solutions").iter().filter_map(|other| desirability(other, data)).filter(|d| *d > own).count();
-    Some(better as f64 + 1.0)
+    let all = desirabilities(data);
+    // Sorted from the highest: the solutions above this one are those before the first not above it.
+    Some(all.partition_point(|d| *d > own) as f64 + 1.0)
+}
+
+thread_local! {
+    static DESIRABILITIES: Memo<Vec<f64>> = const { std::cell::RefCell::new(None) };
+}
+
+/// Every solution's desirability, highest first, worked out once for the data and kept for the
+/// next row asked about it.
+fn desirabilities(data: &Js) -> Rc<Vec<f64>> {
+    let mut fields = Vec::with_capacity(3 * CRITERIA.len());
+    let mut scores = Vec::with_capacity(CRITERIA.len());
+    for c in &CRITERIA {
+        fields.extend([c.weight, c.direction]);
+        fields.extend(c.name);
+        scores.push(c.score);
+    }
+    remember(&DESIRABILITIES, fingerprint(data, &fields, "solutions", &scores), || {
+        let mut all: Vec<f64> = rows(data, "solutions").iter().filter_map(|other| desirability(other, data)).collect();
+        all.sort_by(|a, b| b.total_cmp(a));
+        all
+    })
 }
 
 /// A new desirability matrix: each criterion's usual direction, and the concepts of the latest Pugh

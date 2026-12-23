@@ -4,7 +4,10 @@
 //! number of kanbans, the audit's scores, the cycle time against takt), and the functions that do it
 //! are public, so the drawings in statlab-report use the very same numbers.
 
-use super::super::{Words, data_of, num, rows, txt};
+use std::collections::HashMap;
+use std::rc::Rc;
+
+use super::super::{Memo, Words, data_of, fingerprint, num, remember, rows, txt};
 use super::{FieldKind, Section, TableDef, ToolDef, field, hinted};
 use crate::json::Js;
 
@@ -83,29 +86,47 @@ fn station_key(name: &str) -> String {
 /// Each station's time, the elements assigned to it added up, in the order the stations first
 /// appear among the elements; elements with no station are left out.
 pub fn station_times(data: &Js) -> Vec<(String, f64)> {
-    let mut stations: Vec<(String, String, f64)> = Vec::new();
-    for row in rows(data, "elements") {
-        let name = txt(row, "station").trim();
-        if name.is_empty() {
-            continue;
-        }
-        let key = station_key(name);
-        let time = non_negative(row, "time").unwrap_or(0.0);
-        match stations.iter_mut().find(|(k, _, _)| *k == key) {
-            Some((_, _, total)) => *total += time,
-            None => stations.push((key, name.to_owned(), time)),
-        }
-    }
-    stations.into_iter().map(|(_, name, time)| (name, time)).collect()
+    station_totals(data).0.clone()
 }
 
-/// A station's time in the stations table: the elements whose station is this one.
+/// Each station's name and time ([`station_times`]) and where each station's key is among them,
+/// worked out once for the data and kept for the next row asked about it.
+type StationTotals = (Vec<(String, f64)>, HashMap<String, usize>);
+
+thread_local! {
+    static STATIONS: Memo<StationTotals> = const { std::cell::RefCell::new(None) };
+}
+
+fn station_totals(data: &Js) -> Rc<StationTotals> {
+    remember(&STATIONS, fingerprint(data, &[], "elements", &["station", "time"]), || {
+        let mut stations: Vec<(String, f64)> = Vec::new();
+        let mut index: HashMap<String, usize> = HashMap::new();
+        for row in rows(data, "elements") {
+            let name = txt(row, "station").trim();
+            if name.is_empty() {
+                continue;
+            }
+            let time = non_negative(row, "time").unwrap_or(0.0);
+            match index.get(&station_key(name)) {
+                Some(&at) => stations[at].1 += time,
+                None => {
+                    index.insert(station_key(name), stations.len());
+                    stations.push((name.to_owned(), time));
+                }
+            }
+        }
+        (stations, index)
+    })
+}
+
+/// A station's time in the stations table: the elements whose station is this one (0 when none is).
 fn station_time(row: &Js, data: &Js) -> Option<f64> {
     let key = station_key(txt(row, "station"));
     if key.is_empty() {
         return None;
     }
-    Some(station_times(data).iter().filter(|(name, _)| station_key(name) == key).map(|(_, time)| time).sum())
+    let totals = station_totals(data);
+    Some(totals.1.get(&key).map_or(0.0, |&at| totals.0[at].1))
 }
 
 /// A station's time as a share of takt time, in percent: above 100 it cannot keep up.

@@ -1,7 +1,10 @@
 //! The workspace's Ideas and causes tools: the fishbone, the mind map, the critical-to (CT) tree,
 //! the 5 Whys and the cause-and-effect matrix.
 
-use super::super::{Words, data_of, num, row, rows, txt};
+use std::collections::HashMap;
+use std::rc::Rc;
+
+use super::super::{Memo, Words, data_of, fingerprint, num, remember, row, rows, txt};
 use super::{FieldKind, Section, TableDef, ToolDef, field, hinted};
 use crate::json::Js;
 
@@ -63,33 +66,102 @@ pub fn mind_map_depth(row: &Js, data: &Js) -> Option<f64> {
     if txt(row, "node").trim().is_empty() {
         return None;
     }
-    let nodes = named_nodes(data);
-    let topic = key(txt(data, "topic"));
-    let mut parent = key(txt(row, "parent"));
-    let mut depth = 1.0;
-    for _ in 0..=nodes.len() {
-        if parent.is_empty() || parent == topic {
-            return Some(depth);
+    let levels = mind_map_levels(data);
+    levels.depth_below(&key(txt(row, "parent")))
+}
+
+/// A mind map's levels, worked out once for its data: each named node's first place by its name,
+/// each named node's level, and the topic's key.
+struct MindMapLevels {
+    first: HashMap<String, usize>,
+    depths: Vec<Option<f64>>,
+    topic: String,
+}
+
+impl MindMapLevels {
+    /// The level of a node whose parent has this key.
+    fn depth_below(&self, parent: &str) -> Option<f64> {
+        if parent.is_empty() || parent == self.topic {
+            return Some(1.0);
         }
-        let Some(up) = nodes.iter().find(|node| key(txt(node, "node")) == parent) else { return Some(depth) };
-        depth += 1.0;
-        parent = key(txt(up, "parent"));
+        match self.first.get(parent) {
+            Some(&up) => self.depths[up].map(|depth| depth + 1.0),
+            None => Some(1.0),
+        }
     }
-    None
+}
+
+thread_local! {
+    static MIND_MAP: Memo<MindMapLevels> = const { std::cell::RefCell::new(None) };
+}
+
+/// Every named node's level, each found once (a node's level waits for its parent's), so a map of
+/// 2,000 nodes takes as long as reading them; kept for the next row asked about the same data.
+fn mind_map_levels(data: &Js) -> Rc<MindMapLevels> {
+    let print = fingerprint(data, &["topic"], "nodes", &["node", "parent"]);
+    remember(&MIND_MAP, print, || {
+        let nodes = named_nodes(data);
+        let mut first = HashMap::with_capacity(nodes.len());
+        for (at, node) in nodes.iter().enumerate() {
+            first.entry(key(txt(node, "node"))).or_insert(at);
+        }
+        let topic = key(txt(data, "topic"));
+        let parents: Vec<Option<usize>> = nodes
+            .iter()
+            .map(|node| {
+                let parent = key(txt(node, "parent"));
+                if parent.is_empty() || parent == topic { None } else { first.get(&parent).copied() }
+            })
+            .collect();
+        // 0 not yet found, 1 being found, 2 found.
+        let mut state = vec![0_u8; nodes.len()];
+        let mut depths: Vec<Option<f64>> = vec![None; nodes.len()];
+        for start in 0..nodes.len() {
+            let mut path = Vec::new();
+            let mut at = start;
+            loop {
+                if state[at] == 2 {
+                    break;
+                }
+                if state[at] == 1 {
+                    // A circle: every node on it, and every node hanging below it on this path,
+                    // has no level.
+                    for &node in &path {
+                        state[node] = 2;
+                    }
+                    path.clear();
+                    break;
+                }
+                state[at] = 1;
+                path.push(at);
+                match parents[at] {
+                    Some(up) => at = up,
+                    None => break,
+                }
+            }
+            while let Some(node) = path.pop() {
+                depths[node] = match parents[node] {
+                    None => Some(1.0),
+                    Some(up) => depths[up].map(|depth| depth + 1.0),
+                };
+                state[node] = 2;
+            }
+        }
+        MindMapLevels { first, depths, topic }
+    })
 }
 
 /// Each named node's parent among the named nodes (by index into them), or `None` for a node on the
 /// central topic, as [`mind_map_depth`] reads the links; a node in a circle hangs on the topic.
 pub fn mind_map_parents(data: &Js) -> Vec<(String, Option<usize>)> {
-    let nodes = named_nodes(data);
-    nodes
+    let levels = mind_map_levels(data);
+    named_nodes(data)
         .iter()
-        .map(|node| {
+        .enumerate()
+        .map(|(at, node)| {
             let name = txt(node, "node").trim().to_owned();
-            let depth = mind_map_depth(node, data);
-            let parent = key(txt(node, "parent"));
-            let up = match depth {
-                Some(d) if d > 1.0 => nodes.iter().position(|other| key(txt(other, "node")) == parent),
+            let up = match levels.depths[at] {
+                Some(d) if d > 1.0 => levels.first.get(&key(txt(node, "parent"))).copied(),
                 _ => None,
             };
             (name, up)
@@ -102,7 +174,7 @@ fn node_count(data: &Js, _: &Js) -> Option<f64> {
 }
 
 fn deepest_node(data: &Js, _: &Js) -> Option<f64> {
-    named_nodes(data).iter().filter_map(|node| mind_map_depth(node, data)).reduce(f64::max)
+    mind_map_levels(data).depths.iter().flatten().copied().reduce(f64::max)
 }
 
 // ---------------------------------------------------------------------------------------------
