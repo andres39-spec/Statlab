@@ -2,6 +2,8 @@
 //! needed to pick the work up on another computer: the worksheet, the output (results, notes, what
 //! was done), the project's details and the report settings.
 
+use std::collections::HashSet;
+
 use crate::entries::{read_entries, read_info};
 use crate::files::xlsx::parse_iso_date;
 use crate::js;
@@ -9,7 +11,7 @@ use crate::json::{self, Js, get, is_record, number, text};
 use crate::report_settings::read_report_settings;
 use crate::storage::{deserialize_js, serialize};
 use crate::worksheet::Worksheet;
-use crate::workspace::read_workspace;
+use crate::workspace::{WorkspaceLoss, prune_links, read_workspace_counted};
 
 pub const PROJECT_EXTENSION: &str = ".statlab";
 const FORMAT: &str = "statlab-project";
@@ -29,13 +31,17 @@ pub struct ProjectContent {
     pub workspace: Js,
 }
 
-/// A project read back, with when and by whom it was saved, and how many output entries were left
-/// out because they were damaged or from a newer StatLab.
+/// A project read back, with when and by whom it was saved, how many output entries were left
+/// out because they were damaged or from a newer StatLab, and what of its workspace was.
 pub struct OpenedProject {
     pub content: ProjectContent,
     pub saved_at: Option<String>,
     pub saved_by: Option<String>,
     pub skipped: usize,
+    /// The workspace's roadmap or tools that could not be read (a kind this StatLab does not know,
+    /// as from a newer one), which saving the project again would lose: tell the person, as for
+    /// `skipped`.
+    pub workspace_loss: WorkspaceLoss,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -99,16 +105,21 @@ pub fn parse_project(source: &str) -> Result<OpenedProject, ProjectError> {
     let (entries, skipped) = read_entries(get(data, "output"));
     let saved_at = text(get(data, "savedAt")).filter(|time| !parse_iso_date(time).is_nan()).map(str::to_owned);
     let saved_by = text(get(data, "savedBy")).map(js::trim).filter(|name| !name.is_empty()).map(|name| js::slice(name, 0.0, Some(200.0)));
+    let (workspace, workspace_loss) = read_workspace_counted(get(data, "workspace"));
+    // A link to an entry that is not in the output (removed, or left out above) goes with it.
+    let ids: HashSet<&str> = entries.iter().filter_map(|entry| text(entry.get("id"))).collect();
+    let workspace = if matches!(workspace, Js::Object(_)) { prune_links(&workspace, &ids) } else { workspace };
     Ok(OpenedProject {
         content: ProjectContent {
             worksheet,
             info: read_info(get(data, "info")),
             output: Js::Array(entries),
             report: read_report_settings(get(data, "report")),
-            workspace: read_workspace(get(data, "workspace")),
+            workspace,
         },
         saved_at,
         saved_by,
         skipped,
+        workspace_loss,
     })
 }

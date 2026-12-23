@@ -14,6 +14,8 @@ pub mod roadmaps;
 pub mod simulate;
 pub mod tools;
 
+use std::collections::HashSet;
+
 use crate::js;
 use crate::json::{Js, array, get, is_object, number, text};
 
@@ -52,10 +54,29 @@ fn string(value: &str) -> Js {
     Js::String(value.to_owned())
 }
 
-/// A text of at most `max` UTF-16 units, or `None`.
+/// A text of at most `max` UTF-16 units, or `None`: for identifiers, which a cut would change into
+/// another.
 fn short(value: Option<&Js>, max: usize) -> Option<String> {
     let value = text(value)?;
     (value.len() <= max || js::length(value) <= max).then(|| value.to_owned())
+}
+
+/// A text cut to its first `max` UTF-16 units, never inside a character, or `None` when it is not
+/// a text: what a person wrote is kept as far as the limit rather than lost whole.
+fn clipped(value: Option<&Js>, max: usize) -> Option<String> {
+    let value = text(value)?;
+    if value.len() <= max {
+        return Some(value.to_owned());
+    }
+    let mut units = 0;
+    let end = value
+        .char_indices()
+        .find(|(_, c)| {
+            units += c.len_utf16();
+            units > max
+        })
+        .map_or(value.len(), |(at, _)| at);
+    Some(value[..end].to_owned())
 }
 
 /// An identifier: letters, digits, `-` and `_`, at most 100 characters.
@@ -96,10 +117,36 @@ pub fn is_empty(workspace: &Js) -> bool {
 /// roadmap is unknown. A phase the roadmap lacks, a tool of an unknown kind and a link to a phase
 /// that does not exist are left out; a known tool's data keep only the fields its definition has.
 pub fn read_workspace(data: Option<&Js>) -> Js {
-    if !is_object(data) {
-        return Js::Null;
+    read_workspace_counted(data).0
+}
+
+/// What a saved workspace lost when it was read: whether there was one that could not be read at
+/// all (its roadmap unknown, as from a newer StatLab, or not an object), and how many of its tools
+/// were left out (a kind or phase this StatLab does not know, a damaged or repeated id, or past the
+/// most it keeps), so the person can be told, as with Output entries left out.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct WorkspaceLoss {
+    pub lost: bool,
+    pub tools: usize,
+}
+
+impl WorkspaceLoss {
+    pub fn any(&self) -> bool {
+        self.lost || self.tools > 0
     }
-    let Some(map) = text(get(data, "roadmap")).and_then(roadmap) else { return Js::Null };
+}
+
+/// [`read_workspace`], with what it left out.
+pub fn read_workspace_counted(data: Option<&Js>) -> (Js, WorkspaceLoss) {
+    let saved_tools = array(get(data, "tools")).map_or(0, <[Js]>::len);
+    if data.is_none() || matches!(data, Some(Js::Null)) {
+        return (Js::Null, WorkspaceLoss::default());
+    }
+    let lost = WorkspaceLoss { lost: true, tools: saved_tools };
+    if !is_object(data) {
+        return (Js::Null, lost);
+    }
+    let Some(map) = text(get(data, "roadmap")).and_then(roadmap) else { return (Js::Null, lost) };
     let saved = array(get(data, "phases")).unwrap_or_default();
     let phases: Vec<Js> = map
         .phases
@@ -111,45 +158,56 @@ pub fn read_workspace(data: Option<&Js>) -> Js {
         .collect();
     let has_phase = |id: &str| map.phases.iter().any(|phase| phase.id == id);
     let current = text(get(data, "current")).filter(|id| has_phase(id)).unwrap_or(map.phases[0].id);
-    let mut seen = Vec::new();
+    let mut seen = HashSet::new();
     let tools: Vec<Js> = array(get(data, "tools"))
         .unwrap_or_default()
         .iter()
         .filter_map(|item| {
             let tool = read_tool(item, &has_phase)?;
             let id = text(tool.get("id"))?.to_owned();
-            (!seen.contains(&id)).then(|| {
-                seen.push(id);
-                tool
-            })
+            seen.insert(id).then_some(tool)
         })
         .take(MAX_TOOLS)
         .collect();
-    let links: Vec<Js> = array(get(data, "links"))
+    // Each entry once, the newest link kept: link_entry adds a link at the end.
+    let mut linked = HashSet::new();
+    let mut links: Vec<Js> = array(get(data, "links"))
         .unwrap_or_default()
         .iter()
+        .rev()
         .filter_map(|item| {
             let entry = short(item.get("entry"), 100).filter(|id| !id.is_empty())?;
             let phase = text(item.get("phase")).filter(|id| has_phase(id))?;
-            Some(object(vec![("entry", Js::String(entry)), ("phase", string(phase))]))
+            linked.insert(entry.clone()).then(|| object(vec![("entry", Js::String(entry)), ("phase", string(phase))]))
         })
         .take(MAX_LINKS)
         .collect();
-    object(vec![
+    links.reverse();
+    let loss = WorkspaceLoss { lost: false, tools: saved_tools - tools.len() };
+    let workspace = object(vec![
         ("roadmap", string(map.id)),
         ("current", string(current)),
         ("phases", Js::Array(phases)),
         ("tools", Js::Array(tools)),
         ("links", Js::Array(links)),
-    ])
+    ]);
+    (workspace, loss)
+}
+
+/// A workspace without its links to Output entries that are not among these ids: an entry removed
+/// in a StatLab that kept the link, or left out when the project was read.
+pub fn prune_links(workspace: &Js, entries: &HashSet<&str>) -> Js {
+    let Some(links) = array(workspace.get("links")) else { return workspace.clone() };
+    let kept: Vec<Js> = links.iter().filter(|link| text(link.get("entry")).is_some_and(|entry| entries.contains(entry))).cloned().collect();
+    if kept.len() == links.len() { workspace.clone() } else { with_field(workspace, "links", Js::Array(kept)) }
 }
 
 fn read_phase(phase: &PhaseDef, saved: Option<&Js>) -> Js {
     let status = if text(get(saved, "status")) == Some("passed") { "passed" } else { "open" };
     let checks = array(get(saved, "checks")).unwrap_or_default();
     let checks = (0..phase.checklist.len()).map(|i| Js::Bool(matches!(checks.get(i), Some(Js::Bool(true))))).collect();
-    let field = |key| Js::String(short(get(saved, key), MAX_TEXT).unwrap_or_default());
-    let short_field = |key| Js::String(short(get(saved, key), 200).unwrap_or_default());
+    let field = |key| Js::String(clipped(get(saved, key), MAX_TEXT).unwrap_or_default());
+    let short_field = |key| Js::String(clipped(get(saved, key), 200).unwrap_or_default());
     object(vec![
         ("id", string(phase.id)),
         ("status", string(status)),
@@ -164,7 +222,7 @@ fn read_tool(item: &Js, has_phase: &dyn Fn(&str) -> bool) -> Option<Js> {
     let id = short(item.get("id"), 100).filter(|id| is_id(id))?;
     let def = text(item.get("kind")).and_then(tool)?;
     let phase = text(item.get("phase")).filter(|id| has_phase(id))?;
-    let title = short(item.get("title"), 500).unwrap_or_default();
+    let title = clipped(item.get("title"), 500).unwrap_or_default();
     let mut fields = vec![
         ("id", Js::String(id)),
         ("kind", string(def.kind)),
@@ -192,7 +250,7 @@ fn read_value(kind: &FieldKind, value: Option<&Js>) -> Js {
             Js::String(chosen.unwrap_or_default().to_owned())
         }
         FieldKind::Computed(_) => Js::Null,
-        FieldKind::Text | FieldKind::LongText | FieldKind::Date => Js::String(short(value, MAX_TEXT).unwrap_or_default()),
+        FieldKind::Text | FieldKind::LongText | FieldKind::Date => Js::String(clipped(value, MAX_TEXT).unwrap_or_default()),
     }
 }
 

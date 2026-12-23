@@ -136,6 +136,57 @@ fn a_damaged_workspace_keeps_what_it_can() {
 }
 
 #[test]
+fn what_a_workspace_could_not_read_is_counted_and_long_text_is_cut() {
+    use statlab_data::workspace::{WorkspaceLoss, read_workspace_counted};
+    assert_eq!(read_workspace_counted(None).1, WorkspaceLoss::default());
+    assert_eq!(read_workspace_counted(Some(&Js::Null)).1, WorkspaceLoss::default());
+    // A roadmap from a newer StatLab: the whole workspace, with its two tools.
+    let newer = js(r#"{"roadmap":"six-hats","tools":[{"id":"t1"},{"id":"t2"}]}"#);
+    assert_eq!(read_workspace_counted(Some(&newer)), (Js::Null, WorkspaceLoss { lost: true, tools: 2 }));
+    assert_eq!(read_workspace_counted(Some(&js("[]"))).1, WorkspaceLoss { lost: true, tools: 0 });
+    // A tool of a kind this StatLab does not know, a repeat and one in no phase: three left out.
+    let some = js(r#"{"roadmap":"dmaic","tools":[
+        {"id":"t1","kind":"charter","phase":"define"},{"id":"t2","kind":"time-machine","phase":"define"},
+        {"id":"t1","kind":"sipoc","phase":"define"},{"id":"t3","kind":"sipoc","phase":"nowhere"}]}"#);
+    let (read, loss) = read_workspace_counted(Some(&some));
+    assert_eq!((workspace_tools(&read).len(), loss), (1, WorkspaceLoss { lost: false, tools: 3 }));
+    // The project file says so beside the Output entries it left out.
+    let text = project_to_json(&content(some.clone()), 0.0, "", "test").unwrap();
+    let opened = parse_project(&text).ok().expect("a project");
+    assert_eq!(opened.workspace_loss, WorkspaceLoss { lost: false, tools: 3 });
+    // A text past its limit is cut to it, not dropped: a title of 600 characters keeps its first
+    // 500, and a cut never splits a character written with two UTF-16 units.
+    let long_title = format!("{}{}", "a".repeat(499), "😀".repeat(50));
+    let item = format!(
+        r#"{{"roadmap":"dmaic","phases":[{{"id":"define","signedBy":"{}"}}],"tools":[{{"id":"t1","kind":"charter","phase":"define","title":"{long_title}","data":{{"problem":"{}"}}}}]}}"#,
+        "B".repeat(250),
+        "x".repeat(100_010)
+    );
+    let read = read_workspace(Some(&js(&item)));
+    let tool = &workspace_tools(&read)[0];
+    assert_eq!(json::text(tool.get("title")), Some("a".repeat(499).as_str()), "the emoji would pass 500 units");
+    assert_eq!(json::text(tool.get("data").unwrap().get("problem")).map(str::len), Some(100_000));
+    let phase = &json::array(read.get("phases")).unwrap()[0];
+    assert_eq!(json::text(phase.get("signedBy")).map(str::len), Some(200));
+}
+
+#[test]
+fn the_newest_links_are_kept() {
+    // 5,003 links to 5,002 entries, e-4000 linked twice (the later link wins): the newest 5,000
+    // entries are kept, in their order, so e-0 and e-1 go.
+    let mut links: Vec<String> = (0..5002).map(|i| format!(r#"{{"entry":"e-{i}","phase":"define"}}"#)).collect();
+    links.push(r#"{"entry":"e-4000","phase":"measure"}"#.into());
+    let read = read_workspace(Some(&js(&format!(r#"{{"roadmap":"dmaic","links":[{}]}}"#, links.join(",")))));
+    let kept = json::array(read.get("links")).unwrap();
+    assert_eq!(kept.len(), 5000);
+    assert_eq!(json::text(kept[0].get("entry")), Some("e-2"));
+    assert_eq!(json::text(kept[4999].get("entry")), Some("e-4000"));
+    assert_eq!(json::text(kept[4999].get("phase")), Some("measure"));
+    assert_eq!(entry_phase(&read, "e-4000"), Some("measure"));
+    assert_eq!((entry_phase(&read, "e-0"), entry_phase(&read, "e-1")), (None, None), "the oldest links go");
+}
+
+#[test]
 fn tools_are_added_edited_and_removed() {
     let workspace = new_workspace("dmaic").unwrap();
     assert_eq!(next_tool_id(&workspace), "t1");
@@ -220,9 +271,16 @@ fn a_project_with_a_workspace_is_version_3_and_one_without_stays_version_2() {
     assert_eq!(parse_project(&text).ok().unwrap().content.workspace, Js::Null);
     let (workspace, _) = add_tool(&new_workspace("8d").unwrap(), "charter", "d1", "Team charter", "").unwrap();
     let workspace = link_entry(&workspace, "e-1", Some("d4"));
-    let text = project_to_json(&content(workspace.clone()), 0.0, "", "test").unwrap();
+    let mut with_note = content(workspace.clone());
+    with_note.output = js(r#"[{"id":"e-1","createdAt":"2026-12-02T10:00:00Z","kind":"note","text":"x"}]"#);
+    let text = project_to_json(&with_note, 0.0, "", "test").unwrap();
     assert!(text.contains(r#""version":3"#), "{text}");
-    assert_eq!(parse_project(&text).ok().unwrap().content.workspace, workspace);
+    let opened = parse_project(&text).ok().unwrap();
+    assert_eq!(opened.content.workspace, workspace);
+    assert!(!opened.workspace_loss.any());
+    // Without the entry in the output, its link goes when the project is read.
+    let text = project_to_json(&content(workspace.clone()), 0.0, "", "test").unwrap();
+    assert_eq!(parse_project(&text).ok().unwrap().content.workspace.get("links"), Some(&js("[]")));
     let newer = text.replace(r#""version":3"#, r#""version":4"#);
     assert!(parse_project(&newer).is_err());
 }

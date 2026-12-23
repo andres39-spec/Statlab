@@ -39,6 +39,17 @@ pub const noAnalyses: Localized = w(
 );
 pub const showEntry: Localized = w("Show “{title}” in the output", "Mostrar “{title}” en los resultados");
 pub const suggested: Localized = w("Suggested analyses", "Análisis sugeridos");
+/// When a project is opened whose workspace could not be read
+/// ([`statlab_data::workspace::WorkspaceLoss::lost`]): saving it would lose it.
+pub const workspaceLost: Localized = w(
+    "The project workspace in {name} could not be read and was left out. It may come from a newer version of StatLab: reload this page and open the file again before you save it.",
+    "El espacio de trabajo del proyecto en {name} no se pudo leer y se omitió. Puede que venga de una versión más nueva de StatLab: recarga esta página y vuelve a abrir el archivo antes de guardarlo.",
+);
+/// When some of its tools could not be read ([`statlab_data::workspace::WorkspaceLoss::tools`]).
+pub const toolsSkipped: Localized = w(
+    "{count} tools of the project workspace in {name} could not be read and were left out. They may come from a newer version of StatLab: reload this page and open the file again before you save it.",
+    "{count} herramientas del espacio de trabajo del proyecto en {name} no se pudieron leer y se omitieron. Puede que vengan de una versión más nueva de StatLab: recarga esta página y vuelve a abrir el archivo antes de guardarlo.",
+);
 pub const noWorkspace: Localized = w(
     "This project has no workspace yet. Choose Project › New workspace to pick a roadmap.",
     "Este proyecto aún no tiene espacio de trabajo. Elige Proyecto › Nuevo espacio de trabajo para escoger una hoja de ruta.",
@@ -82,6 +93,17 @@ pub const moveDown: Localized = w("Move row {n} down", "Bajar la fila {n}");
 pub const removeRow: Localized = w("Remove row {n}", "Quitar la fila {n}");
 pub const noRows: Localized = w("No rows yet.", "Aún no hay filas.");
 pub const notNumber: Localized = w("Type a number, or leave it blank.", "Escribe un número o déjalo vacío.");
+/// Under a number a field does not take ([`statlab_data::workspace::FieldDef::is_invalid`]): its
+/// hint says which numbers it takes.
+pub const outOfRange: Localized = w(
+    "This number is outside what the field takes (see its hint), so it is left out of what the tool works out.",
+    "Este número está fuera de lo que admite el campo (ve su ayuda), así que no se toma en cuenta en lo que calcula la herramienta.",
+);
+/// Above a tool whose data holds such numbers: {count} of them.
+pub const invalidCount: Localized = w(
+    "{count} numbers here are outside what their fields take and are left out of the results.",
+    "{count} números aquí están fuera de lo que admiten sus campos y no se toman en cuenta en los resultados.",
+);
 pub const choose: Localized = w("Choose…", "Elige…");
 pub const computedNone: Localized = w("—", "—");
 pub const totals: Localized = w("Totals of {table}", "Totales de {table}");

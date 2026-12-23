@@ -315,6 +315,8 @@ pub fn run(command: &str, input: &str, order: &TextOrder) -> Result<String, Stri
                 "savedAt": opened.saved_at,
                 "savedBy": opened.saved_by,
                 "skipped": opened.skipped,
+                "workspaceLost": opened.workspace_loss.lost,
+                "skippedTools": opened.workspace_loss.tools,
             }),
         },
         "project.toJson" => {
