@@ -19,8 +19,8 @@
 //! references a billion off keep their digits, and references past 2¹²⁸ or below 2⁻¹²⁸ in size are
 //! worked in units of a power of two. The Show-code Python (statlab-report's
 //! `scripts/attribute_gage.rs`) computes the same with Python's `NormalDist` and SciPy, and
-//! scripts/references/attributeGage.py holds the engine to mpmath at 40 digits, the manual's bolt
-//! study as common quality software's help works it and the Learn article's shafts.
+//! scripts/references/attributeGage.py holds the engine to mpmath at 40 digits on StatLab's own
+//! plug gauge study and the Learn article's shafts.
 
 use serde::{Deserialize, Serialize};
 use statlab_core::pymath::{ldexp, normal_inv_cdf};

@@ -32,8 +32,8 @@
 //!
 //! Values past 2¹²⁸ or below 2⁻¹²⁸ in size are worked in units of a power of two, as the gage
 //! studies' are. The Show-code Python (statlab-report's `scripts/emp.rs`) computes the same with
-//! NumPy and SciPy, and scripts/references/empCrossed.py holds the engine to mpmath and to the
-//! worked study common quality software's help prints.
+//! NumPy and SciPy, and scripts/references/empCrossed.py holds the engine to mpmath on StatLab's own
+//! micrometer study, checked against statsmodels' analysis of variance.
 
 use serde::{Deserialize, Serialize};
 use statlab_core::anom::anom_isf;

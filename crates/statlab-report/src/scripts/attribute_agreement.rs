@@ -40,6 +40,13 @@ m = len(ratings[0][0])  # trials: each appraiser rates each sample m times
 alpha = 1 - level
 
 
+def upper_tail(z):
+    """P(Z > z), down into the subnormals: SciPy's ndtr gives 0 past z of about 37.5, where the
+    tail is still about 1e-308, so it is taken there from the logarithm of the tail."""
+    p = float(special.ndtr(-z))
+    return p if p > 0 or not math.isfinite(z) else math.exp(float(special.log_ndtr(-z)))
+
+
 def interval(x, N):
     """Clopper and Pearson's interval for x matched of N, in percent (one-sided at 0% and 100%)."""
     lower = 0.0 if x == 0 else float(stats.beta.ppf(alpha if x == N else alpha / 2, x, N - x + 1))
@@ -88,7 +95,7 @@ def kappa_rows(parts):
             rows.append({"kappa": kappa, "se": se, "z": None, "p": None})
         else:
             z = kappa / se
-            rows.append({"kappa": kappa, "se": se, "z": z, "p": float(special.ndtr(-z))})
+            rows.append({"kappa": kappa, "se": se, "z": z, "p": upper_tail(z)})
     return rows
 
 
@@ -140,7 +147,7 @@ def correlation(trials):
     pairs = judges * N * (N - 1)
     se = math.sqrt(2 * (2 * N + 5)) / (3 * math.sqrt(pairs))
     z = (max(coef - 2 / pairs, 0.0) if coef > 0 else min(coef + 2 / pairs, 0.0)) / se
-    return {"coef": coef, "se": se, "z": z, "p": float(special.ndtr(-z))}
+    return {"coef": coef, "se": se, "z": z, "p": upper_tail(z)}
 
 
 def trials_of(a):

@@ -46,8 +46,8 @@
 //! The response and each continuous predictor past 2¹²⁸ or below 2⁻¹²⁸ in size are worked in units
 //! of a power of two, exactly. The Show-code Python (statlab-report's `scripts/fit_regression.rs`)
 //! solves the same least squares exactly in Python's fractions, and
-//! scripts/references/fitRegression.py holds the engine to mpmath, the help's wrinkle resistance
-//! study and NIST's certified Longley fit.
+//! scripts/references/fitRegression.py holds the engine to mpmath on StatLab's own cure study,
+//! checked against statsmodels, and to NIST's certified Longley fit.
 
 use std::collections::HashMap;
 

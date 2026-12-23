@@ -19,7 +19,7 @@
 //!
 //! The kappas and W are ratios of whole numbers, worked in 128-bit integers and divided once.
 //! scripts/references/attributeAgreement.py holds the engine to exact fractions and mpmath at 40
-//! digits, the textile study common quality software's help works, statsmodels' `fleiss_kappa` and SciPy's
+//! digits on StatLab's own panel grading study, statsmodels' `fleiss_kappa` and SciPy's
 //! `kendalltau`; the Show-code Python (statlab-report's `scripts/attribute_agreement.rs`) computes
 //! the same with Python's fractions and SciPy.
 
