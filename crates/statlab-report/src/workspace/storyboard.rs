@@ -81,6 +81,9 @@ fn value_of(field: &FieldDef, row: &Js, data: &Js, input: &ReportInput, in_table
             (!value.is_empty()).then(|| (value.to_owned(), None))
         }
         FieldKind::Number => match value {
+            Some(Js::Number(x)) if x.is_finite() && field.is_invalid(row) => {
+                Some((t(&words::INVALID, input.lang, &[("value", &display_number(*x, input.regional))]), Some(*x)))
+            }
             Some(Js::Number(x)) if x.is_finite() => Some((display_number(*x, input.regional), Some(*x))),
             _ => None,
         },
@@ -93,7 +96,20 @@ fn value_of(field: &FieldDef, row: &Js, data: &Js, input: &ReportInput, in_table
             let chosen = text(value).unwrap_or_default();
             options.iter().find(|(id, _)| *id == chosen && !chosen.is_empty()).map(|(_, label)| (label.get(lang).to_owned(), None))
         }
-        FieldKind::Computed(_) => computed(&field.kind, row, data).map(|x| (computed_text(x, input), Some(x))),
+        // A code (an action priority, a Kano category, a quadrant) in its words.
+        FieldKind::Computed(_) => computed(&field.kind, row, data).map(|x| match field.code_text(x, lang) {
+            Some(words) => (words.to_owned(), None),
+            None => (computed_text(x, input), Some(x)),
+        }),
+    }
+}
+
+/// Whether a column holds numbers: typed or worked out, but not a code written in words.
+fn is_numeric(column: &FieldDef) -> bool {
+    match column.kind {
+        FieldKind::Number => true,
+        FieldKind::Computed(_) => column.codes.is_empty(),
+        _ => false,
     }
 }
 
@@ -114,7 +130,7 @@ fn tool_table(table: &TableDef, data: &Js, input: &ReportInput) -> Option<(Table
         return None;
     }
     let lang = code(input.lang);
-    let numeric: Vec<bool> = table.columns.iter().map(|column| matches!(column.kind, FieldKind::Number | FieldKind::Computed(_))).collect();
+    let numeric: Vec<bool> = table.columns.iter().map(is_numeric).collect();
     let cells: Vec<Vec<(String, Option<f64>)>> = rows
         .iter()
         .map(|row| table.columns.iter().map(|column| value_of(column, row, data, input, true).unwrap_or_default()).collect())
