@@ -10,22 +10,23 @@ script:
   deviations with unbiasing off); for single values by the average moving range over d2(2), the
   median moving range over d4(2) = √2·Φ⁻¹(0.75), or the square root of half the mean squared
   successive difference over c4' = E[√MSSD]/σ, which is worked out exactly here by integrating the
-  quadratic form's Laplace transform with mpmath. Minitab's help ("Methods and formulas" for Normal
-  capability analysis on support.minitab.com) gives these formulas; its c4' table is an
-  approximation that agrees with the exact value to about 3 decimals (0.905763 against 0.904252
-  for N = 4), and StatLab uses the exact value;
+  quadratic form's Laplace transform with mpmath, and checked against a seeded simulation; these
+  are the formulas common quality software's help documents, where c4' is often tabulated only
+  to about 3 decimals, and StatLab uses the exact value;
 - σ overall as the sample standard deviation;
 - Cp, CPL, CPU, Cpk, Pp, PPL, PPU, Ppk and Cpm (with Σ(x − T)²/N) for a tolerance of K σ;
 - the observed and expected parts per million out of specification, and benchmark Z values;
-- the confidence intervals Minitab's help gives: chi-square for Cp, Pp and Cpm (with
+- the usual confidence intervals: chi-square for Cp, Pp and Cpm (with
   ν = N(1 + a²)²/(1 + 2a²)), the normal approximation of Bissell (1990) for Cpk and Ppk, with ν
   set by the method that estimated σ;
 - the capability summary's control charts (Rbar for subgroups of up to 8, Sbar above, the average
   moving range for single values), its last 25 subgroups and its Anderson-Darling test.
 
 The cases include the piston-ring diameters of Montgomery, Introduction to Statistical Quality
-Control (6th ed., Table 6.3, 25 subgroups of 5), whose capability analysis Minitab's help prints
-(LSL 73.95, USL 74.05, target 74): the results must match every printed decimal. NIST/SEMATECH
+Control (6th ed., Table 6.3, 25 subgroups of 5), held to his Example 6.1's x̄̄, R̄ and control
+limits (within a unit of the last decimal he prints, since he works from x̄̄ and R̄ rounded), and,
+with LSL 73.95, USL 74.05 and target 74, to every index, parts per million and the
+Anderson-Darling statistic worked out again in doubles by NumPy and SciPy. NIST/SEMATECH
 e-Handbook section 6.1.6 gives Cp, Cpk, CPU and CPL for USL 20, LSL 8, mean 16 and σ 2.
 
 The output is src/analyses/references/capability.json. Run from the repository root:
@@ -58,7 +59,8 @@ def c4(n):
 
 
 D4_2 = float(mp.sqrt(2) * mp.sqrt(2) * mp.erfinv(mp.mpf(0.5)))  # √2·Φ⁻¹(0.75) = 0.953873…
-assert abs(D4_2 - 0.954) < 0.0005  # Minitab's table
+# d4(2) is the median of |x₁ − x₂|/σ, √2 times the half-normal's median.
+assert abs(D4_2 - math.sqrt(2) * stats.halfnorm.median()) < 1e-15
 
 
 def c4_mssd(lengths):
@@ -73,11 +75,13 @@ def c4_mssd(lengths):
 
 
 assert abs(c4_mssd([2]) - math.sqrt(2 / math.pi)) < 1e-15
-# Minitab's c4' table, N = 2, 3, 10 and 99: an approximation to 3 or 4 decimals.
-for N, table in ((2, 0.797850), (3, 0.871530), (10, 0.962793), (99, 0.996108)):
-    assert abs(c4_mssd([N]) - table) < 0.0012, N
+# E[√MSSD]/σ by a seeded simulation of 10⁶ runs of 3 and of 10 values, within four standard errors.
+for N in (3, 10):
+    draws = np.random.default_rng(20261223 + N).standard_normal((10**6, N))
+    root = np.sqrt(0.5 * np.mean(np.diff(draws, axis=1) ** 2, axis=1))
+    assert abs(c4_mssd([N]) - root.mean()) < 4 * root.std(ddof=1) / 1e3, N
 
-# Minitab's f(n) for the degrees of freedom of Sbar.
+# f(n) for the degrees of freedom of Sbar, as common quality software's help tabulates it.
 SBAR_F = {2: 0.88, 3: 0.92, 4: 0.94, 5: 0.95, 6: 0.96, 7: 0.96, 8: 0.97, 9: 0.97}
 
 
@@ -328,7 +332,7 @@ def near(value, printed, decimals):
     return abs(value - printed) <= 0.5 * 10**-decimals + 1e-12
 
 
-# ——— Montgomery's piston rings, as Minitab's help prints their capability analysis ———
+# ——— Montgomery's piston rings (Introduction to Statistical Quality Control, 6th ed., Table 6.3) ———
 PISTON = """74.030 74.002 74.019 73.992 74.008
 73.995 73.992 74.001 74.011 74.004
 73.988 74.024 74.021 74.005 74.002
@@ -359,23 +363,36 @@ assert len(piston) == 125
 SPEC = {'lsl': 73.95, 'usl': 74.05, 'target': 74}
 r = case('piston', {'values': piston, 'size': 5}, SPEC, summary=True)
 res, summ = r['result'], r['summary']
-# Process data and the two sets of indices, as printed.
-assert near(res['mean'], 74.0012, 4) and res['N'] == 125
-assert near(res['sigma']['overall'], 0.0101989, 7) and near(res['sigma']['within'], 0.0100509, 7)
-printed = {'Pp': 1.63, 'PPL': 1.67, 'PPU': 1.60, 'Ppk': 1.60, 'Cpm': 1.63, 'Cp': 1.66, 'CPL': 1.70, 'CPU': 1.62, 'Cpk': 1.62}
-for key, value in printed.items():
-    assert near(res['indices'][key], value, 2), key
-for key, printed_ppm in (('overall', (0.26, 0.85, 1.11)), ('within', (0.18, 0.59, 0.77))):
-    for part, value in zip(('below', 'above', 'total'), printed_ppm):
-        assert near(res['ppm'][key][part], value, 2), (key, part)
-assert res['ppm']['observed'] == {'below': 0, 'above': 0, 'total': 0}
-# The summary's charts and normality test, as printed: Xbar chart UCL 74.01458, center 74.00118,
-# LCL 73.98777; R chart UCL 0.04914, center 0.02324; AD 0.193, P 0.892.
+# Montgomery's Example 6.1: x̄̄ = 74.001, R̄ = 0.023, the Xbar chart's limits 74.014 and 73.988
+# and the R chart's upper limit 0.049, each within a unit of the last decimal he prints.
 charts = summ['charts']
-assert charts['kind'] == 'xbar-r'
-assert near(charts['xbar']['ucl'][0], 74.01458, 5) and near(charts['xbar']['center'], 74.00118, 5) and near(charts['xbar']['lcl'][0], 73.98777, 5)
-assert near(charts['r']['ucl'][0], 0.04914, 5) and near(charts['r']['center'][0], 0.02324, 5) and charts['r']['lcl'][0] == 0
-assert near(summ['normality']['A2'], 0.193, 3) and near(summ['normality']['P'], 0.892, 3)
+assert charts['kind'] == 'xbar-r' and res['N'] == 125
+assert abs(charts['xbar']['center'] - 74.001) < 0.001 and abs(charts['r']['center'][0] - 0.023) < 0.001
+assert abs(charts['xbar']['ucl'][0] - 74.014) < 0.001 and abs(charts['xbar']['lcl'][0] - 73.988) < 0.001
+assert abs(charts['r']['ucl'][0] - 0.049) < 0.001 and charts['r']['lcl'][0] == 0
+# Everything again in doubles, by NumPy and SciPy: the subgroups' means and ranges, σ overall and
+# pooled within (unbiased by c4 of 101), every index, the expected parts per million and A².
+groups = np.array(piston).reshape(25, 5)
+means, ranges = groups.mean(axis=1), np.ptp(groups, axis=1)
+grand, rbar = float(np.mean(piston)), float(ranges.mean())
+a2 = 3 / (d2(5) * math.sqrt(5))
+assert abs(charts['xbar']['center'] - grand) < 1e-12 and abs(charts['r']['center'][0] - rbar) < 1e-12
+assert abs(charts['xbar']['ucl'][0] - (grand + a2 * rbar)) < 1e-12 and abs(charts['r']['ucl'][0] - (1 + 3 * d3(5) / d2(5)) * rbar) < 1e-12
+overall = float(np.std(piston, ddof=1))
+within = math.sqrt(float(np.mean(groups.var(axis=1, ddof=1)))) / c4(101)
+close = lambda value, against: abs(value - against) <= 1e-10 * abs(against)
+assert close(res['mean'], grand) and close(res['sigma']['overall'], overall) and close(res['sigma']['within'], within)
+lsl, usl, target = 73.95, 74.05, 74
+for key, value in {'Pp': (usl - lsl) / (6 * overall), 'PPL': (grand - lsl) / (3 * overall), 'PPU': (usl - grand) / (3 * overall),
+                   'Ppk': min(grand - lsl, usl - grand) / (3 * overall), 'Cp': (usl - lsl) / (6 * within),
+                   'CPL': (grand - lsl) / (3 * within), 'CPU': (usl - grand) / (3 * within), 'Cpk': min(grand - lsl, usl - grand) / (3 * within),
+                   'Cpm': (usl - lsl) / (6 * math.sqrt(float(np.mean((np.array(piston) - target) ** 2))))}.items():
+    assert close(res['indices'][key], value), key
+for key, sigma in (('overall', overall), ('within', within)):
+    below, above = 1e6 * stats.norm.cdf((lsl - grand) / sigma), 1e6 * stats.norm.sf((usl - grand) / sigma)
+    assert abs(res['ppm'][key]['below'] - below) < 1e-8 * below and abs(res['ppm'][key]['above'] - above) < 1e-8 * above, key
+assert res['ppm']['observed'] == {'below': 0, 'above': 0, 'total': 0}
+assert abs(summ['normality']['A2'] - stats.anderson(piston, 'norm', method='interpolate').statistic) < 1e-10
 
 # The same data with every subgroup method, unbiasing on and off, and confidence intervals.
 case('piston-rbar', {'values': piston, 'size': 5}, {**SPEC, 'within': 'rbar', 'level': 0.95})

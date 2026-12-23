@@ -1,6 +1,6 @@
 //! Stat › Control Charts against the reference values v1's Python passes
-//! (src/analyses/references/control-charts.json, from scripts/references/controlCharts.py: Minitab's
-//! documented formulas worked out point by point, and the NIST/SEMATECH e-Handbook examples), and
+//! (src/analyses/references/control-charts.json, from scripts/references/controlCharts.py: the
+//! usual Shewhart formulas worked out point by point, and the NIST/SEMATECH e-Handbook examples), and
 //! against the sequences built by hand for each test for special causes in
 //! src/analyses/controlCharts.python.test.ts.
 

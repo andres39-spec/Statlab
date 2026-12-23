@@ -2,7 +2,7 @@
 Reference values for StatLab's Stat › ANOVA › Test for equal variances
 (crates/statlab-engine/src/equal_variances.rs).
 
-Each case is worked out from the methods Minitab 22.6's help describes, with
+Each case is worked out from the methods common quality software's help documents, with
 mpmath at 40 significant digits (60 inside the normal range's tail):
 
 - Each level's standard deviation with a Bonferroni confidence interval, each
@@ -12,8 +12,8 @@ mpmath at 40 significant digits (60 inside the normal range's tail):
   trimmed mean m (trimmed by 1/(2√(n − 4)) of the values at each end); or,
   for normal data, the chi-square interval.
 - The multiple comparisons test of Banga and Fox (2013), "On Bonett's robust
-  confidence interval for a ratio of standard deviations" and Minitab's
-  white paper "Multiple comparisons method": for each pair the pooled
+  confidence interval for a ratio of standard deviations" and the white
+  paper that describes the method: for each pair the pooled
   kurtosis γ̂ᵢⱼ = (nᵢ + nⱼ)(Σ(yᵢ − mᵢ)⁴ + Σ(yⱼ − mⱼ)⁴)/((nᵢ − 1)Sᵢ² + (nⱼ − 1)Sⱼ²)²
   and bᵢⱼ = √((γ̂ᵢⱼ − rᵢ)/(nᵢ − 1) + (γ̂ᵢⱼ − rⱼ)/(nⱼ − 1)), rᵢ = (nᵢ − 3)/nᵢ;
   the Vᵢ that best fit Vᵢ + Vⱼ ≈ bᵢⱼ (Hochberg, Weiss and Hart, 1982),
@@ -26,7 +26,7 @@ mpmath at 40 significant digits (60 inside the normal range's tail):
   equal sizes, or of P(Q > z√2) at the smallest root z of
   L(z) = ln(nᵢ/nⱼ) + ln((nⱼ − z)/(nᵢ − z)) − z(Vᵢ + Vⱼ) + ln(Sᵢ²/Sⱼ²) and of
   its mirror (none: P = 0), Q the range of k standard normal values. The
-  printed formulas of the white paper and of Minitab's help write the
+  printed formulas of the white paper and of the help that follows it write the
   intervals as exp(± z·Vᵢ), but on the scale of the variance, which their
   own numbers show: the oven example's (0.896, 2.378), (1.072, 2.760) and
   (4.366, 12.787) come from exp(± z·Vᵢ/2) on the scale of σ, and only then

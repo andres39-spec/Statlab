@@ -2,7 +2,7 @@
 Reference values for StatLab's Stat › ANOVA › General linear model
 (crates/statlab-engine/src/fit_regression.rs with the general linear model's
 coding), worked out with mpmath at 60 significant digits from the methods
-Minitab 22.6's help describes:
+common quality software's help documents:
 
 - The design matrix: a constant, then each term's columns in order. A
   factor of k levels is k − 1 columns coded (1, 0, −1): the column of level

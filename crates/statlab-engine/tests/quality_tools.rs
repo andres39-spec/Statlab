@@ -1,6 +1,6 @@
 //! The run chart, the chunky-data check and the cause-and-effect diagram against the reference
 //! values and hand-built cases v1's Python passes (src/analyses/references/quality-tools.json, from
-//! scripts/references/qualityTools.py: Minitab's runs formulas, Wheeler's rheostat knobs and his
+//! scripts/references/qualityTools.py: the usual runs tests, Wheeler's rheostat knobs and his
 //! Figure 9; and src/analyses/qualityTools.python.test.ts).
 
 use serde_json::Value;

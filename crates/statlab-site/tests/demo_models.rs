@@ -269,7 +269,7 @@ fn sample_means_lose_their_skew_as_n_grows() {
     assert!(skewness(&sample_means(&draws, 1)) > 1.3);
     assert!(skewness(&sample_means(&draws, 50)) < 0.6);
     assert!(close(skewness(&[1.0, 2.0, 3.0]), 0.0, 12));
-    // Fisher–Pearson adjusted sample skewness, as Minitab and Excel's SKEW report it.
+    // Fisher–Pearson adjusted sample skewness G₁, as spreadsheets' SKEW and SciPy's skew(bias=False) give it.
     assert!(close(skewness(&[1.0, 2.0, 3.0, 10.0]), 1.7636326148038877, 12));
 }
 

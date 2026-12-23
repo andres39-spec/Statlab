@@ -1,7 +1,7 @@
 """
 Reference values for StatLab's Stat › Regression › Response optimizer
 (crates/statlab-engine/src/optimizer.rs), worked out with mpmath at 50
-significant digits from the methods Minitab 22.6's help describes, by a
+significant digits from the methods common quality software's help documents, by a
 search of its own:
 
 - Each response is fitted by least squares on the terms given, as Fit

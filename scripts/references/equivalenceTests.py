@@ -11,7 +11,7 @@ D with standard error SE and ν degrees of freedom, and limits δ₁ < δ₂:
   "less" (D < δ₂) p₂.
 
 With D_L = D − t(1 − α, ν)·SE and D_U = D + t(1 − α, ν)·SE, the interval for
-equivalence at 100(1 − α)%, as Minitab 22.6's help gives it, is Berger and
+equivalence at 100(1 − α)%, as common quality software gives it, is Berger and
 Hsu's (1996) [min(C, D_L), max(C, D_U)], C being 0 (1 for a ratio), or the
 nearer limit when the limits do not hold it: for any fixed C it holds D with
 probability at least 1 − α, and it lies inside the limits exactly when both

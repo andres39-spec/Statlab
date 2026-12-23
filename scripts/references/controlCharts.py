@@ -6,10 +6,11 @@ It works every chart out again, plainly and point by point, separately from the 
 - d2 and d3 (mean and standard deviation of the range of n standard normal values) by SciPy's
   adaptive quadrature of Tippett's (1925) integrals, which the engine computes on a fixed grid
   instead, checked against the exact d2(2) = 2/sqrt(pi), d3(2) = sqrt(2 - 4/pi), d2(3) = 3/sqrt(pi)
-  and against the 3- and 4-decimal tables in Minitab's help ("Unbiasing constants d2, d3 and d4");
+  and against the 3-decimal table of Montgomery, Introduction to Statistical Quality Control (6th
+  ed., Appendix VI), which the NIST/SEMATECH e-Handbook's section 6.3.2 prints too;
 - c4 from its gamma-function formula with mpmath at 30 digits;
-- each chart's center line, limits and points from Minitab's documented formulas ("Methods and
-  formulas" for the Xbar-R, Xbar-S, I-MR, P, NP, C and U charts on support.minitab.com), with
+- each chart's center line, limits and points from the usual Shewhart formulas (Montgomery,
+  chapters 6 and 7, for the Xbar-R, Xbar-S, I-MR, P, NP, C and U charts), with
   Rbar weighted by d2^2/d3^2 and Sbar by c4^2/(1 - c4^2) for unequal subgroup sizes, and the
   pooled standard deviation divided by c4(d + 1);
 - the NIST/SEMATECH e-Handbook examples (sections 6.3.2.2, 6.3.3.1 and 6.3.3.2), whose published
@@ -58,12 +59,12 @@ for n in SIZES:
 assert abs(CONSTANTS[2][0] - 2 / math.sqrt(math.pi)) < 1e-12
 assert abs(CONSTANTS[2][1] - math.sqrt(2 - 4 / math.pi)) < 1e-12
 assert abs(CONSTANTS[3][0] - 3 / math.sqrt(math.pi)) < 1e-12
-# Minitab's help, "Unbiasing constants d2, d3 and d4", for N = 2 to 10.
+# Montgomery's Appendix VI, for N = 2 to 10.
 TABLE_D2 = [1.128, 1.693, 2.059, 2.326, 2.534, 2.704, 2.847, 2.970, 3.078]
-TABLE_D3 = [0.8525, 0.8884, 0.8798, 0.8641, 0.8480, 0.8332, 0.8198, 0.8078, 0.7971]
+TABLE_D3 = [0.853, 0.888, 0.880, 0.864, 0.848, 0.833, 0.820, 0.808, 0.797]
 for n, (a, b) in zip(range(2, 11), zip(TABLE_D2, TABLE_D3)):
     assert abs(CONSTANTS[n][0] - a) <= 0.0005 + 1e-12, n
-    assert abs(CONSTANTS[n][1] - b) <= 0.00005 + 1e-12, n
+    assert abs(CONSTANTS[n][1] - b) <= 0.0005 + 1e-12, n
 
 
 def c4(n):

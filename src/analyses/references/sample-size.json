@@ -1,7 +1,7 @@
 {
  "cases": [
   {
-   "label": "Mean, the help's resistors",
+   "label": "Mean, within ±5 with σ 22.5",
    "command": "estimation",
    "input": {
     "parameter": "mean",
@@ -1001,7 +1001,7 @@
    }
   },
   {
-   "label": "Two-sided, the help's washers",
+   "label": "Two-sided, more than 96% or 97%",
    "command": "tolerance-intervals",
    "input": {
     "coverage": 95,
@@ -1037,7 +1037,7 @@
    }
   },
   {
-   "label": "Two-sided, the help's sample sizes",
+   "label": "Two-sided, 50, 100 and 1000 values",
    "command": "tolerance-intervals",
    "input": {
     "coverage": 95,

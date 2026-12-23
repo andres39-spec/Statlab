@@ -3,7 +3,7 @@ Reference values for StatLab's Stat › ANOVA › One-way ANOVA
 (crates/statlab-engine/src/anova.rs) and the studentized range distribution
 behind its multiple comparisons (crates/statlab-core/src/range.rs).
 
-Each case is worked out from the methods Minitab 22.6's help describes, with
+Each case is worked out from the methods common quality software's help documents, with
 mpmath at 30 significant digits:
 
 - The analysis of variance: each level's N, mean and standard deviation; the

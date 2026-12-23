@@ -5,8 +5,9 @@ The cause-and-effect diagram computes nothing and has no reference values.
 
 Every number is worked out again here, plainly and separately from the engine's scripts:
 
-Run chart. The rules and formulas of Minitab's help, "Methods and formulas for Run Chart"
-(support.minitab.com): a run about the median is one or more consecutive points on the same side
+Run chart. The usual runs tests: about the median, Wald and Wolfowitz's (1940) normal
+approximation to the number of runs; up and down, Levene and Wolfowitz's (1944) mean and variance
+of the number of runs up and down. A run about the median is one or more consecutive points on the same side
 of the center line, and a point on the center line belongs to the run below it (m points above,
 n at or below, N = m + n); E(R) = 1 + 2mn/N and Z = (R − E(R)) / √(2mn(2mn − N) / (N²(N − 1))),
 with p = Φ(Z) for clustering and 1 − Φ(Z) for mixtures. A run up or down is a stretch of

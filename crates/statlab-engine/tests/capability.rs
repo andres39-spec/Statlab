@@ -1,5 +1,5 @@
 //! Stat › Quality Tools › Capability analysis against src/analyses/references/capability.json
-//! (scripts/references/capability.py): Montgomery's piston rings as Minitab's help prints them,
+//! (scripts/references/capability.py): Montgomery's piston rings (his Example 6.1's limits),
 //! the NIST/SEMATECH e-Handbook's example, and cases for every estimate of σ within, one-sided
 //! limits, gaps, known values and intervals, as src/analyses/capability.python.test.ts checks them.
 

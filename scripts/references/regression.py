@@ -1,7 +1,7 @@
 """
 Reference values for StatLab's Stat › Regression › Fitted line plot
 (crates/statlab-engine/src/regression.rs), worked out with mpmath at 100
-significant digits from the methods Minitab 22.6's help describes:
+significant digits from the methods common quality software's help documents:
 
 - y = b0 + b1·x + … + bd·x^d (d = 1, 2 or 3) by least squares, solved from
   the normal equations at 100 digits (every double is exact in mpmath, and

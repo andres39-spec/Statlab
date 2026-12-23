@@ -11,8 +11,8 @@ predictors' squares, as Fit regression model does.
 
 The script finds the coefficients by Newton's method on the expected information (Fisher's scoring,
 which is Newton's method for the canonical links) until a step changes nothing at 50 digits, and
-then works out, as the help of Minitab 22.6 describes them (its worked examples are reproduced in
-the engine's tests where their data are published):
+then works out, as common quality software's help documents them (published worked examples are
+reproduced in the engine's tests):
 
 - each coefficient's standard error from (XᵀWX)⁻¹, its Wald z and two-sided normal p-value, and
   its variance inflation factor from a regression weighted by W;
