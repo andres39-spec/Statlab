@@ -117,6 +117,6 @@ pub static TOOLS: &[ToolDef] = &[
             }),
         ],
         seed: None,
-        learn: "sipoc",
+        learn: "sipoc-diagram",
     },
 ];
