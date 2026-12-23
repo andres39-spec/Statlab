@@ -34,7 +34,7 @@ Pregúntale a cinco personas cómo funciona un proceso y tendrás cinco historia
 
 ## Cómo llenarlo en StatLab
 
-Elige **Proyecto › Mapas › Mapa de proceso…**. Nombra los carriles y agrega los pasos en orden, cada uno con su carril, si es un paso o una decisión, su tiempo de trabajo y la espera antes del paso siguiente, y si agrega valor. StatLab dibuja el mapa con sus carriles y suma los tiempos de trabajo y de espera, para que el equipo tenga a la vista qué parte del tiempo se dedica a trabajar. En DMAIC el mapa pertenece a Medir; en un evento kaizen, al estado actual.
+Elige **Proyecto › Mapas › Mapa de proceso…**. Escribe el proceso, dónde empieza y dónde termina, y la unidad de tiempo de todos los pasos. Nombra los carriles y agrega los pasos en orden, cada uno con su número, su carril, su tipo (inicio o fin, tarea, decisión, espera, inspección o transporte), una descripción, los pasos que siguen cuando no es simplemente el siguiente (como 3, 5 después de una decisión), una marca cuando agrega valor, y su tiempo. Una espera es un paso propio, de tipo espera, con su tiempo. StatLab dibuja el mapa con sus carriles, cada tipo con su propia forma, y debajo de la tabla cuenta los pasos y suma el **tiempo total**, el **tiempo que agrega valor** y la **porción que agrega valor**, para que el equipo tenga a la vista qué poco del tiempo agrega valor. En DMAIC el mapa pertenece a Medir; en un evento kaizen, al estado actual.
 
 ## Ejemplo: atender la devolución de un cliente
 
@@ -52,6 +52,8 @@ Una planta que fabrica válvulas de control tarda en promedio 6 días en emitir 
 | **Total** | | **80** | **150** | |
 
 El trabajo suma 80 minutos; las esperas, 150 horas. La devolución completa toma 150 horas y 80 minutos, unas 151.3 horas o 6.3 días, y alguien está trabajando en ella **menos de 1% de ese tiempo** (80 minutos de 9,080). La espera más larga, 72 horas, es el cliente enviando la pieza de regreso, que la planta no puede acortar mucho. Pero las 30 horas entre la inspección y el reporte, y las 20 horas que una pieza recibida espera a calidad, son colas internas. El mapa también muestra una vuelta que el procedimiento no mencionaba: cuando el defecto no se confirma, la pieza regresa a servicio a clientes, que llama al cliente, y el ciclo vuelve a empezar.
+
+En StatLab, con minutos como unidad de tiempo, los siete pasos y las seis esperas (como pasos de espera de 240, 4,320, 1,200, 1,800, 960 y 480 minutos) suman 13 pasos y un tiempo total de 9,080 minutos. Los tres pasos que agregan valor toman 34 minutos, una porción que agrega valor de 0.374%: hasta los 80 minutos de trabajo son en su mayoría pasos que el cliente no pagaría.
 
 El equipo se enfoca en las dos colas internas y en esa vuelta, y planea medir como línea base las marcas de tiempo que ya existen en el sistema de reclamaciones (ve el [plan de recolección de datos](learn:data-collection-plan)).
 
