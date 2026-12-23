@@ -191,3 +191,62 @@ fn a_project_with_a_workspace_is_version_3_and_one_without_stays_version_2() {
     let newer = text.replace(r#""version":3"#, r#""version":4"#);
     assert!(parse_project(&newer).is_err());
 }
+
+#[test]
+fn the_define_and_improve_tools_keep_their_contracts() {
+    use statlab_data::workspace::Family;
+    let kinds = [
+        ("charter", "project-charter"),
+        ("sipoc", "sipoc-diagram"),
+        ("voc", "voice-of-the-customer"),
+        ("ctq-tree", "ctq-tree"),
+        ("stakeholders", "stakeholder-analysis"),
+        ("raci", "raci-chart"),
+        ("benefits", "financial-benefits"),
+        ("plan", "project-plan-gantt"),
+        ("action-plan", "action-plan"),
+    ];
+    for (kind, learn) in kinds {
+        let def = tool(kind).unwrap_or_else(|| panic!("{kind}"));
+        assert_eq!((def.family, def.learn), (Family::Define, learn), "{kind}");
+    }
+    for (kind, learn) in [
+        ("containment", "containment-actions"),
+        ("pilot-plan", "pilot-plan"),
+        ("handoff", "project-handoff"),
+        ("lessons", "lessons-learned"),
+    ] {
+        let def = tool(kind).unwrap_or_else(|| panic!("{kind}"));
+        assert_eq!((def.family, def.learn), (Family::Improve, learn), "{kind}");
+    }
+    // The columns other tools and the Gantt drawing read.
+    let columns = |kind: &str, key: &str| -> Vec<(&'static str, bool)> {
+        let def = tool(kind).unwrap();
+        def.sections
+            .iter()
+            .find_map(|section| match section {
+                Section::Table(table) if table.key == key => Some(table.columns),
+                _ => None,
+            })
+            .unwrap_or_else(|| panic!("{kind}.{key}"))
+            .iter()
+            .map(|column| (column.key, matches!(column.kind, FieldKind::Date)))
+            .collect()
+    };
+    let plan = columns("plan", "tasks");
+    for (key, date) in [("task", false), ("phase", false), ("owner", false), ("start", true), ("end", true), ("done", false)] {
+        assert!(plan.contains(&(key, date)), "plan.tasks.{key}");
+    }
+    let actions = columns("action-plan", "actions");
+    for (key, date) in [("action", false), ("owner", false), ("due", true), ("status", false), ("notes", false)] {
+        assert!(actions.contains(&(key, date)), "action-plan.actions.{key}");
+    }
+    // Each can be added to a DMAIC project, and its data read back as written.
+    let mut workspace = new_workspace("dmaic").unwrap();
+    for kind in
+        ["voc", "ctq-tree", "stakeholders", "raci", "benefits", "plan", "action-plan", "containment", "pilot-plan", "handoff", "lessons"]
+    {
+        workspace = add_tool(&workspace, kind, "define", "", "").unwrap().0;
+    }
+    assert_eq!(read_workspace(Some(&workspace)), workspace);
+}
