@@ -31,7 +31,7 @@ When a team has several ideas for fixing a problem, it is hard to compare them a
 
 ## How to do it in StatLab
 
-Open the project workspace and choose **Project › Decisions › Pugh matrix**. The tool holds a table of criteria, each with an optional weight, and a column for each concept with its mark on each criterion. The datum is one of the concepts, and its column stays at "same". StatLab counts the pluses, minuses and sames under each concept and works out the net and weighted scores, and its picture shows the matrix with the totals. Keep it in the Improve phase, where the tollgate asks how the solution was chosen.
+Open the project workspace and choose **Project › Decisions › Pugh matrix**. Name the datum, usually the current design or the favorite, and up to six concepts to compare with it. Then add one row per criterion with its weight (blank counts as 1) and each concept's mark against the datum: + better, S the same or − worse. The datum is a name, not a column: every mark is already relative to it. Under the table StatLab gives each concept's **number of +**, **number of −**, **sum** (pluses less minuses, the net above) and **weighted sum**, and draws each concept's pluses, its minuses below zero and its weighted sum as bars, so the strongest concept and the weaknesses to fix stand out. A new [solution desirability matrix](learn:solution-desirability-matrix) starts with the concepts as its solutions. Keep it in the Improve phase, where the tollgate asks how the solution was chosen.
 
 ## Example: crooked labels on a bottling line
 

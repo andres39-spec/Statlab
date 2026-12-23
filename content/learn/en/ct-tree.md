@@ -32,7 +32,7 @@ A project usually has one big result to improve, such as the share of orders del
 
 ## How to fill it in StatLab
 
-Choose **Project › Ideas and Causes › CT tree…**. Write the output at the top, then add the branches one per row, each with the branch it comes from and whether it is about quality, delivery or cost. StatLab draws the tree from the output down, with the CTQ, CTD and CTC branches told apart. Keep it in the Analyze phase (or Design in CDOV), next to the cause-and-effect matrix it feeds.
+Choose **Project › Ideas and Causes › CT tree…**. Write the business need at the top, then add one row per requirement: what it is critical to (quality, delivery, cost, safety or other), its driver, the measurable requirement with its unit, and its target and limits where they apply. StatLab counts the requirements and those with a target or a limit, and draws the tree from left to right: the need, then each category with rows in it, then its drivers and their requirements. In the example below, each line under a branch is a row, with the step as its driver and the input as its requirement, such as Delivery, Plating, waiting time for the outside plater in days. Keep it in the Analyze phase (or Design in CDOV), next to the [cause-and-effect matrix](learn:cause-and-effect-matrix), where its inputs can be scored.
 
 ## Example: orders shipped on time and complete
 

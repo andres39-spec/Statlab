@@ -31,7 +31,7 @@ Un cliente dice "el soporte tiene que entrar". Es cierto, pero demasiado vago pa
 
 ## Cómo llenarlo en StatLab
 
-Elige **Proyecto › Definir y planear › Árbol CTQ…**. Escribe la necesidad y luego agrega renglones para sus impulsores y, debajo de cada uno, la CTQ con su unidad, su objetivo y sus límites inferior y superior cuando apliquen. StatLab dibuja el árbol de izquierda a derecha, de la necesidad a los impulsores y a las CTQ, para que el equipo y el patrocinador lo lean de un vistazo. La CTQ en la que trabajará el proyecto suele volverse la métrica principal del acta, y sus límites, la especificación de los análisis de capacidad en Medir.
+Elige **Proyecto › Definir y planear › Árbol CTQ…**. Escribe el producto o servicio y luego agrega un renglón por requisito: su necesidad (repetida en cada uno de sus renglones), su impulsor, el requisito (CTQ) con su medida y unidad, y su objetivo y sus límites inferior y superior cuando apliquen; StatLab calcula la **tolerancia** entre los límites. Dibuja el árbol de izquierda a derecha, de la necesidad a los impulsores y a las CTQ, para que el equipo y el patrocinador lo lean de un vistazo. Cuando el proyecto ya tiene una [voz del cliente](learn:voice-of-the-customer), un árbol CTQ nuevo empieza con la necesidad y la CTQ de cada una de sus voces. La CTQ en la que trabajará el proyecto suele volverse la métrica principal del acta, y sus límites, la especificación de los análisis de capacidad en Medir.
 
 ## Ejemplo: soportes que deben entrar a la primera
 

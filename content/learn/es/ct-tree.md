@@ -32,7 +32,7 @@ Un proyecto suele tener un gran resultado que mejorar, como el porcentaje de ped
 
 ## Cómo llenarlo en StatLab
 
-Elige **Proyecto › Ideas y causas › Árbol CT…**. Escribe la salida arriba y luego agrega las ramas una por renglón, cada una con la rama de la que sale y si tiene que ver con calidad, entrega o costo. StatLab dibuja el árbol de la salida hacia abajo, con las ramas CTQ, CTD y CTC distinguidas. Guárdalo en la fase Analizar (o Diseño en CDOV), junto a la matriz causa-efecto que alimenta.
+Elige **Proyecto › Ideas y causas › Árbol CT…**. Escribe arriba la necesidad del negocio y luego agrega un renglón por requisito: para qué es crítico (calidad, entrega, costo, seguridad u otro), su impulsor, el requisito medible con su unidad, y su objetivo y límites cuando apliquen. StatLab cuenta los requisitos y los que tienen objetivo o límite, y dibuja el árbol de izquierda a derecha: la necesidad, luego cada categoría que tiene renglones, luego sus impulsores y sus requisitos. En el ejemplo de abajo, cada línea bajo una rama es un renglón, con el paso como impulsor y la entrada como requisito, por ejemplo Entrega, Recubrimiento, tiempo de espera del recubridor externo en días. Guárdalo en la fase Analizar (o Diseño en CDOV), junto a la [matriz causa-efecto](learn:cause-and-effect-matrix), donde se pueden calificar sus entradas.
 
 ## Ejemplo: pedidos embarcados a tiempo y completos
 
