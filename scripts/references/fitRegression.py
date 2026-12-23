@@ -1,7 +1,7 @@
 """
 Reference values for StatLab's Stat › Regression › Fit regression model
 (crates/statlab-engine/src/fit_regression.rs), worked out with mpmath at 100
-significant digits from the methods Minitab 22.6's help describes:
+significant digits from the methods common quality software's help documents:
 
 - The design matrix: a constant, then each term's columns in order. A
   continuous predictor is its values; its square, and a product of two
@@ -44,13 +44,13 @@ significant digits from the methods Minitab 22.6's help describes:
   beyond the data when x₀ᵀ(XᵀX)⁻¹x₀ (unweighted) is above every row's
   xᵢᵀ(XᵀX)⁻¹xᵢ.
 
-The published checks: the wrinkle resistance study Minitab 22.6's help works
-for Fit Regression Model (32 cotton fabric samples: rating on concentration,
-ratio, temperature and time), to every digit it prints (the equation, each
-coefficient's SE, T, P and VIF, S, R-sq, R-sq(adj), R-sq(pred), the analysis
-of variance with its lack of fit, and observation 9's fit, residual and
-standardized residual); and NIST StRD's certified Longley fit, to 12 of its
-15 digits.
+The checks: StatLab's own cure study (32 coated panels: hardness on catalyst
+concentration, resin ratio, cure temperature and cure time), worked out again
+in doubles by statsmodels (each coefficient's SE, T, P and VIF, S, R-sq,
+R-sq(adj), R-sq(pred) from the leverages, the analysis of variance with its
+lack of fit, the unusual observation's fit, residual and standardized
+residual, AICc and BIC from the log-likelihood); and NIST StRD's certified
+Longley fit, to 12 of its 15 digits.
 
 Best subsets (Stat › Regression › Best subsets) fits every subset of the free predictors the
 same way, keeps the best of each size by their error, and gives each Mallows' Cp from the error of
@@ -66,6 +66,9 @@ repository root:
 import itertools, json, math, sys
 import mpmath as mp
 import numpy as np
+import statsmodels.api as sm
+from scipy import stats
+from statsmodels.stats.outliers_influence import variance_inflation_factor
 
 mp.mp.dps = 100
 NIST = 'src/analyses/references/nist/regression'
@@ -536,40 +539,56 @@ def quadratic(c, k=0):
     return [[f] for f in range(c + k)] + [[f, f] for f in range(c)] + [[a, b] for a in range(c + k) for b in range(a + 1, c + k)]
 
 
-# The wrinkle resistance study Minitab 22.6's help works: rating on four process settings.
-CONC = [8, 2, 7, 10, 7, 7, 7, 5, 4, 5, 8, 2, 4, 6, 10, 4, 4, 10, 5, 8, 10, 2, 6, 7, 5, 8, 4, 6, 4, 7, 4, 4]
-RATIO = [4, 4, 4, 7, 4, 7, 13, 4, 7, 1, 10, 4, 10, 7, 13, 10, 13, 10, 4, 13, 1, 13, 13, 1, 13, 1, 1, 1, 1, 10, 1, 1]
-TEMP = [100, 180, 180, 120, 180, 180, 140, 160, 140, 100, 140, 100, 180, 120, 180, 160, 100, 120, 100, 140, 180, 140, 180, 120, 140, 160, 180, 160, 100, 100, 100, 100]
-TIME = [1, 7, 1, 5, 5, 1, 1, 7, 3, 7, 3, 3, 3, 7, 3, 5, 7, 7, 1, 1, 1, 1, 7, 7, 1, 7, 7, 1, 1, 7, 1, 1]
-RATING = [1.4, 2.25, 4.6, 4.9, 4.6, 4.75, 4.6, 4.5, 4.8, 1.4, 4.7, 1.6, 4.5, 4.7, 4.8, 4.6, 4.3, 4.9, 1.7, 4.6, 2.6, 3.1, 4.7, 2.5, 4.5, 2.0, 1.8, 1.5, 1.3, 4.6, 1.4, 1.45]
-wr = case('Wrinkle resistance (the help\'s worked example)', RATING, [CONC, RATIO, TEMP, TIME])
-co = wr['coefficients']
-for k, (coef, coef_digits, se, t, pv, vif) in enumerate([
-    (-0.756, 3, 0.736, -1.03, 0.314, None), (0.1545, 4, 0.0633, 2.44, 0.022, 1.03), (0.2171, 4, 0.0316, 6.86, 0.000, 1.02),
-    (0.01081, 4, 0.00462, 2.34, 0.027, 1.04), (0.0946, 3, 0.0546, 1.73, 0.094, 1.00),
-]):
-    assert sig(co[k]['coef'], coef, coef_digits), k
-    assert sig(co[k]['se'], se, 3) and printed(co[k]['t'], t, 2) and printed(co[k]['p'], pv, 3), k
-    assert vif is None or printed(co[k]['vif'], vif, 2), k
-assert printed(wr['s'], 0.811840, 6) and printed(100 * wr['rSquared'], 72.92, 2) and printed(100 * wr['rSquaredAdj'], 68.90, 2)
-assert printed(100 * wr['rSquaredPred'], 62.81, 2)
-assert wr['regression']['df'] == 4 and printed(wr['regression']['ss'], 47.9096, 4) and printed(wr['regression']['ms'], 11.9774, 4)
-assert printed(wr['regression']['f'], 18.17, 2) and printed(wr['regression']['p'], 0.000, 3)
-for k, (ss, f, pv) in enumerate([(3.9232, 5.95, 0.022), (31.0216, 47.07, 0.000), (3.6031, 5.47, 0.027), (1.9839, 3.01, 0.094)]):
-    assert printed(wr['terms'][k]['ss'], ss, 4) and printed(wr['terms'][k]['f'], f, 2) and printed(wr['terms'][k]['p'], pv, 3), k
-assert wr['error']['df'] == 27 and printed(wr['error']['ss'], 17.7953, 4) and printed(wr['error']['ms'], 0.6591, 4)
-assert wr['lackOfFit']['df'] == 25 and printed(wr['lackOfFit']['ss'], 17.7836, 4) and printed(wr['lackOfFit']['ms'], 0.7113, 4)
-assert printed(wr['lackOfFit']['f'], 121.94, 2) and printed(wr['lackOfFit']['p'], 0.008, 3)
-assert wr['pureError']['df'] == 2 and printed(wr['pureError']['ss'], 0.0117, 4) and printed(wr['pureError']['ms'], 0.0058, 4)
-assert wr['total']['df'] == 31 and printed(wr['total']['ss'], 65.7049, 4)
-nine = [u for u in wr['unusual'] if u['row'] == 9]
-assert len(wr['unusual']) == 1 and nine and printed(nine[0]['fit'], 3.178, 3) and printed(nine[0]['residual'], 1.622, 3)
-assert printed(nine[0]['standardized'], 2.06, 2) and nine[0]['largeResidual'] and not nine[0]['unusualX']
-assert printed(wr['aicc'], 87.3944, 4) and printed(wr['bic'], 92.8288, 4)
+# StatLab's own cure study: the hardness of a cured coating on four process settings, catalyst
+# concentration, resin ratio, cure temperature and cure time, 30 settings with the last run three
+# times; worked out again in doubles by statsmodels' OLS and its influence measures.
+CONC = [9, 10, 9, 7, 3, 9, 6, 6, 10, 7, 8, 10, 8, 8, 10, 4, 7, 3, 5, 9, 6, 8, 10, 9, 5, 5, 5, 8, 7, 5, 5, 5]
+RATIO = [7, 13, 13, 1, 10, 13, 1, 1, 4, 10, 7, 10, 10, 1, 7, 1, 13, 4, 1, 4, 4, 10, 13, 4, 13, 13, 1, 4, 7, 7, 7, 7]
+TEMP = [180, 180, 100, 120, 100, 160, 100, 120, 160, 140, 180, 120, 180, 160, 160, 180, 180, 160, 180, 180, 100, 140, 180, 140, 180, 160, 120, 100, 140, 120, 120, 120]
+TIME = [7, 5, 7, 5, 1, 1, 5, 7, 5, 1, 1, 3, 5, 1, 7, 1, 5, 1, 3, 3, 3, 1, 1, 1, 1, 1, 3, 7, 5, 5, 5, 5]
+HARDNESS = [4.85, 5.9, 4.75, 1.6, 3.0, 4.85, 2.25, 1.25, 4.6, 4.95, 5.6, 4.45, 6.05, 1.75, 5.05, 1.8, 6.1, 2.3, 2.25, 5.2, 2.7, 4.95, 6.2,
+            4.2, 5.15, 5.05, 2.1, 3.9, 5.75, 4.3, 4.35, 4.35]
+cure = case('The cure study', HARDNESS, [CONC, RATIO, TEMP, TIME])
+X = sm.add_constant(np.array([CONC, RATIO, TEMP, TIME], dtype=float).T)
+ols = sm.OLS(np.array(HARDNESS), X).fit()
+near = lambda value, against, tolerance=1e-9: abs(value - against) <= tolerance * abs(against)
+co = cure['coefficients']
+for k in range(5):
+    assert near(co[k]['coef'], ols.params[k]) and near(co[k]['se'], ols.bse[k]) and near(co[k]['t'], ols.tvalues[k]), k
+    assert near(co[k]['p'], ols.pvalues[k], 1e-7), k
+    assert k == 0 or near(co[k]['vif'], variance_inflation_factor(X, k)), k
+mse = ols.mse_resid
+assert near(cure['s'], math.sqrt(mse)) and near(cure['rSquared'], ols.rsquared) and near(cure['rSquaredAdj'], ols.rsquared_adj)
+influence = ols.get_influence()
+leverage = influence.hat_matrix_diag
+press = float(np.sum((ols.resid / (1 - leverage)) ** 2))
+assert near(cure['rSquaredPred'], 1 - press / ols.centered_tss)
+assert cure['regression']['df'] == 4 and near(cure['regression']['ss'], ols.ess) and near(cure['regression']['f'], ols.fvalue)
+assert near(cure['regression']['p'], ols.f_pvalue, 1e-7)
+for k in range(4):
+    term = cure['terms'][k]
+    assert near(term['ss'], ols.tvalues[k + 1] ** 2 * mse) and near(term['f'], ols.tvalues[k + 1] ** 2) and near(term['p'], ols.pvalues[k + 1], 1e-7), k
+assert cure['error']['df'] == 27 and near(cure['error']['ss'], ols.ssr) and cure['total']['df'] == 31 and near(cure['total']['ss'], ols.centered_tss)
+settings = {}
+for row, setting in enumerate(zip(CONC, RATIO, TEMP, TIME)):
+    settings.setdefault(setting, []).append(HARDNESS[row])
+pure = sum(float(np.sum((np.array(v) - np.mean(v)) ** 2)) for v in settings.values())
+assert len(settings) == 30 and cure['pureError']['df'] == 2 and near(cure['pureError']['ss'], pure, 1e-8)
+lack_f = (ols.ssr - pure) / 25 / (pure / 2)
+assert cure['lackOfFit']['df'] == 25 and near(cure['lackOfFit']['f'], lack_f, 1e-8)
+assert near(cure['lackOfFit']['p'], stats.f.sf(lack_f, 25, 2), 1e-7)
+standardized = influence.resid_studentized_internal
+flagged = [i + 1 for i in range(32) if abs(standardized[i]) > 2 or leverage[i] > min(15 / 32, 0.99)]
+assert flagged == [29] and [u['row'] for u in cure['unusual']] == [29]
+row = cure['unusual'][0]
+assert near(row['fit'], ols.fittedvalues[28]) and near(row['residual'], ols.resid[28]) and near(row['standardized'], standardized[28])
+assert row['largeResidual'] and not row['unusualX']
+minus2 = -2 * ols.llf
+assert near(cure['aicc'], minus2 + 2 * 6 + 2 * 6 * 7 / (32 - 5 - 2)) and near(cure['bic'], minus2 + 6 * math.log(32))
 # Predictions at a setting inside the data and one beyond it.
-case('Wrinkle resistance, predictions', RATING, [CONC, RATIO, TEMP, TIME], predict=[[6, 20], [7, 7], [150, 150], [4, 4]])
-case('Wrinkle resistance with every two-way interaction', RATING, [CONC, RATIO, TEMP, TIME], terms=interactions(4))
-case('Wrinkle resistance, full quadratic', RATING, [CONC, RATIO, TEMP, TIME], terms=quadratic(4))
+case('The cure study, predictions', HARDNESS, [CONC, RATIO, TEMP, TIME], predict=[[6, 20], [7, 7], [150, 150], [4, 4]])
+case('The cure study with every two-way interaction', HARDNESS, [CONC, RATIO, TEMP, TIME], terms=interactions(4))
+case('The cure study, full quadratic', HARDNESS, [CONC, RATIO, TEMP, TIME], terms=quadratic(4))
 
 # NIST StRD's Longley: six predictors, certified to 15 digits.
 lines = open(f'{NIST}/Longley.dat').read().splitlines()
@@ -648,10 +667,10 @@ case('An aliased predictor', ya, [a1, a2, [u + v for u, v in zip(a1, a2)]], pred
 case('An empty cell', [3.0, 3.4, 5.1, 5.5, 4.2, 4.0, 2.9, 6.0], [], [(['a', 'b'], [0, 0, 1, 1, 0, 0, 1, 0]), (['x', 'y', 'z'], [0, 0, 0, 0, 1, 1, 2, 2])],
      terms=[[0], [1], [0, 1]])
 
-# Values near 1e200 and 1e-200 (a power of two apart from the wrinkle study).
-case('Predictors near 1e200, response near 1e-200', [math.ldexp(v, -664) for v in RATING],
+# Values near 1e200 and 1e-200 (a power of two apart from the cure study).
+case('Predictors near 1e200, response near 1e-200', [math.ldexp(v, -664) for v in HARDNESS],
      [[math.ldexp(v, 664) for v in CONC], [math.ldexp(v, -664) for v in RATIO], TEMP, TIME], terms=[[0], [1], [2], [3], [0, 1], [2, 2]])
-case('Response near 1e200', [math.ldexp(v, 664) for v in RATING], [CONC, RATIO], terms=[[0], [1], [0, 1]], predict=[[5, 12], [6, 2]])
+case('Response near 1e200', [math.ldexp(v, 664) for v in HARDNESS], [CONC, RATIO], terms=[[0], [1], [0, 1]], predict=[[5, 12], [6, 2]])
 # Exact fits, replicates without lack of fit, a point of leverage 1 and the fewest rows.
 case('An exact plane', [1 + 2 * u - 3 * v for u, v in zip(a1, a2)], [a1, a2])
 case('A point of leverage 1', [1.0, 1.4, 2.0, 2.6, 5.0], [], [(['p', 'q', 'r'], [0, 0, 1, 1, 2])])
@@ -690,11 +709,11 @@ case('Hald cement, forward by BIC', HALD_Y, HALD_X, selection={'method': 'forwar
 case('Hald cement, stepwise at 0.05', HALD_Y, HALD_X, selection={'method': 'stepwise', 'alphaEnter': 0.05, 'alphaRemove': 0.05})
 case('Hald cement, no term enters', HALD_Y, HALD_X, selection={'method': 'forward', 'alphaEnter': 0.0001})
 # A full quadratic chosen with and without the hierarchy, and categorical terms among the candidates.
-case('Wrinkle resistance, stepwise over the full quadratic', RATING, [CONC, RATIO, TEMP, TIME], terms=quadratic(4), selection={'method': 'stepwise'})
-case('Wrinkle resistance, stepwise without the hierarchy', RATING, [CONC, RATIO, TEMP, TIME], terms=quadratic(4),
+case('The cure study, stepwise over the full quadratic', HARDNESS, [CONC, RATIO, TEMP, TIME], terms=quadratic(4), selection={'method': 'stepwise'})
+case('The cure study, stepwise without the hierarchy', HARDNESS, [CONC, RATIO, TEMP, TIME], terms=quadratic(4),
      selection={'method': 'stepwise', 'hierarchical': False})
-case('Wrinkle resistance, backward over the interactions', RATING, [CONC, RATIO, TEMP, TIME], terms=interactions(4), selection={'method': 'backward'})
-case('Wrinkle resistance, forward by AICc without the hierarchy', RATING, [CONC, RATIO, TEMP, TIME], terms=quadratic(4),
+case('The cure study, backward over the interactions', HARDNESS, [CONC, RATIO, TEMP, TIME], terms=interactions(4), selection={'method': 'backward'})
+case('The cure study, forward by AICc without the hierarchy', HARDNESS, [CONC, RATIO, TEMP, TIME], terms=quadratic(4),
      selection={'method': 'forwardAicc', 'hierarchical': False})
 case('Shifts by lines and temperature, stepwise', out, [temp], [(['Day', 'Night'], shift_codes), (['1', '2', '3'], line_codes)],
      terms=[[0], [1], [2], [0, 1], [0, 2], [1, 2]], selection={'method': 'stepwise', 'alphaEnter': 0.1, 'alphaRemove': 0.1})
@@ -756,7 +775,7 @@ for vars_, r2, cp in [((3,), 67.45, 138.73), ((1,), 66.63, 142.49), ((0,), 53.39
 assert [m['vars'] for m in every['models'] if m['size'] == 2][:2] == [[0, 1], [0, 3]]
 subsets('Hald cement, the best two of each size', HALD_Y, HALD_X)
 subsets('Hald cement, x4 in every model', HALD_Y, HALD_X[:3], always=[HALD_X[3]], best=1)
-subsets('Wrinkle resistance, the best three of each size', RATING, [CONC, RATIO, TEMP, TIME], best=3)
+subsets('The cure study, the best three of each size', HARDNESS, [CONC, RATIO, TEMP, TIME], best=3)
 # Six seeded predictors, one of them twice the first (aliased wherever both are in), and one noise.
 z = [[round(float(v), 2) for v in rng.uniform(0, 10, 25)] for _ in range(5)]
 yz = [round(4 + 1.5 * a - 0.8 * b + 0.3 * c + float(rng.standard_normal()), 2) for a, b, c in zip(z[0], z[1], z[2])]

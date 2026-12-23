@@ -5,7 +5,7 @@
 //! plane, a flat response, one row more than coefficients, an aliased predictor, an empty cell, a
 //! row of leverage 1 and values near 1e±200; predictions at rows with no response, on the cases
 //! and the random data sets; and stepwise selection by every method, with and
-//! without the hierarchy, on the reference cases that carry one (Hald's cement and the wrinkle
+//! without the hierarchy, on the reference cases that carry one (Hald's cement and the cure
 //! study) and on the random data sets with few terms.
 
 use serde_json::{Value, json};

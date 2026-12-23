@@ -1,5 +1,5 @@
 //! Fit regression model against the reference values of scripts/references/fitRegression.py
-//! (mpmath to 100 digits): the help's wrinkle resistance study with main effects, interactions and
+//! (mpmath to 100 digits): StatLab's own cure study with main effects, interactions and
 //! a full quadratic, NIST's Longley, categorical predictors with their own lines and slopes, two
 //! factors and their interaction, weights, an aliased predictor, an empty cell, values near 1e±200,
 //! an exact plane, a point of leverage 1, the fewest rows and a flat response; and its refusals.
@@ -62,34 +62,36 @@ fn reproduce_the_reference_cases() {
     }
 }
 
+/// StatLab's own cure study, to the digits statsmodels' OLS gives it in doubles
+/// (scripts/references/fitRegression.py).
 #[test]
-fn reproduce_the_wrinkle_study() {
-    let conc = [8, 2, 7, 10, 7, 7, 7, 5, 4, 5, 8, 2, 4, 6, 10, 4, 4, 10, 5, 8, 10, 2, 6, 7, 5, 8, 4, 6, 4, 7, 4, 4];
-    let ratio = [4, 4, 4, 7, 4, 7, 13, 4, 7, 1, 10, 4, 10, 7, 13, 10, 13, 10, 4, 13, 1, 13, 13, 1, 13, 1, 1, 1, 1, 10, 1, 1];
+fn reproduce_the_cure_study() {
+    let conc = [9, 10, 9, 7, 3, 9, 6, 6, 10, 7, 8, 10, 8, 8, 10, 4, 7, 3, 5, 9, 6, 8, 10, 9, 5, 5, 5, 8, 7, 5, 5, 5];
+    let ratio = [7, 13, 13, 1, 10, 13, 1, 1, 4, 10, 7, 10, 10, 1, 7, 1, 13, 4, 1, 4, 4, 10, 13, 4, 13, 13, 1, 4, 7, 7, 7, 7];
     let temp = [
-        100, 180, 180, 120, 180, 180, 140, 160, 140, 100, 140, 100, 180, 120, 180, 160, 100, 120, 100, 140, 180, 140, 180, 120, 140, 160,
-        180, 160, 100, 100, 100, 100,
+        180, 180, 100, 120, 100, 160, 100, 120, 160, 140, 180, 120, 180, 160, 160, 180, 180, 160, 180, 180, 100, 140, 180, 140, 180, 160,
+        120, 100, 140, 120, 120, 120,
     ];
-    let time = [1, 7, 1, 5, 5, 1, 1, 7, 3, 7, 3, 3, 3, 7, 3, 5, 7, 7, 1, 1, 1, 1, 7, 7, 1, 7, 7, 1, 1, 7, 1, 1];
-    let rating = [
-        1.4, 2.25, 4.6, 4.9, 4.6, 4.75, 4.6, 4.5, 4.8, 1.4, 4.7, 1.6, 4.5, 4.7, 4.8, 4.6, 4.3, 4.9, 1.7, 4.6, 2.6, 3.1, 4.7, 2.5, 4.5, 2.0,
-        1.8, 1.5, 1.3, 4.6, 1.4, 1.45,
+    let time = [7, 5, 7, 5, 1, 1, 5, 7, 5, 1, 1, 3, 5, 1, 7, 1, 5, 1, 3, 3, 3, 1, 1, 1, 1, 1, 3, 7, 5, 5, 5, 5];
+    let hardness = [
+        4.85, 5.9, 4.75, 1.6, 3.0, 4.85, 2.25, 1.25, 4.6, 4.95, 5.6, 4.45, 6.05, 1.75, 5.05, 1.8, 6.1, 2.3, 2.25, 5.2, 2.7, 4.95, 6.2, 4.2,
+        5.15, 5.05, 2.1, 3.9, 5.75, 4.3, 4.35, 4.35,
     ];
-    let out = fitted(&json!({"y": rating, "continuous": [conc, ratio, temp, time], "terms": [[0], [1], [2], [3]]})).unwrap();
+    let out = fitted(&json!({"y": hardness, "continuous": [conc, ratio, temp, time], "terms": [[0], [1], [2], [3]]})).unwrap();
     let printed = |value: &Value, shown: f64, places: i32| {
         let value = value.as_f64().unwrap();
         assert!((value - shown).abs() <= 10f64.powi(-places) / 2.0 * (1.0 + 1e-9), "{value} against {shown}");
     };
-    printed(&out["coefficients"][1]["coef"], 0.1545, 4);
-    printed(&out["coefficients"][2]["t"], 6.86, 2);
-    printed(&out["coefficients"][3]["vif"], 1.04, 2);
-    printed(&out["s"], 0.811840, 6);
-    printed(&json!(100.0 * out["rSquaredPred"].as_f64().unwrap()), 62.81, 2);
-    printed(&out["terms"][1]["ss"], 31.0216, 4);
-    printed(&out["lackOfFit"]["f"], 121.94, 2);
-    printed(&out["pureError"]["ss"], 0.0117, 4);
-    printed(&out["aicc"], 87.3944, 4);
-    assert_eq!(out["unusual"][0]["row"], 9);
+    printed(&out["coefficients"][1]["coef"], 0.173174, 6);
+    printed(&out["coefficients"][2]["t"], 7.28, 2);
+    printed(&out["coefficients"][3]["vif"], 1.24, 2);
+    printed(&out["s"], 0.749898, 6);
+    printed(&json!(100.0 * out["rSquaredPred"].as_f64().unwrap()), 70.63, 2);
+    printed(&out["terms"][1]["ss"], 29.8335, 4);
+    printed(&out["lackOfFit"]["f"], 728.72, 2);
+    printed(&out["pureError"]["ss"], 0.0017, 4);
+    printed(&out["aicc"], 82.3149, 4);
+    assert_eq!(out["unusual"][0]["row"], 29);
 }
 
 /// The Learn article's surface roughness on 18 turned shafts (content/learn/en/regression-analysis.md),
