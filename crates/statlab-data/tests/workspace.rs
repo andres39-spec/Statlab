@@ -250,3 +250,42 @@ fn the_define_and_improve_tools_keep_their_contracts() {
     }
     assert_eq!(read_workspace(Some(&workspace)), workspace);
 }
+
+#[test]
+fn decisions_tools_read_back_and_feed_each_other() {
+    use statlab_data::workspace::computed;
+    let workspace = new_workspace("dmaic").unwrap();
+    let (workspace, pugh) = add_tool(&workspace, "pugh", "improve", "", "").unwrap();
+    let workspace = update_tool(&workspace, &pugh, |item| {
+        with_field(
+            item,
+            "data",
+            js(
+                r#"{"datum":"Bolted","concept1":"Clamp","concept2":"Magnet","criteria":[{"criterion":"Cost","weight":2,"c1":"1","c2":"maybe"}]}"#,
+            ),
+        )
+    });
+    let read = read_workspace(Some(&workspace));
+    let data = workspace_tools(&read)[0].get("data").unwrap();
+    let criteria = json::array(data.get("criteria")).unwrap();
+    assert_eq!(json::text(criteria[0].get("c1")), Some("1"));
+    assert_eq!(json::text(criteria[0].get("c2")), Some(""), "a score that is not +, S or − is dropped");
+    // The desirability matrix takes the Pugh concepts as its solutions.
+    let (workspace, _) = add_tool(&read, "desirability", "improve", "", "").unwrap();
+    let data = workspace_tools(&workspace)[1].get("data").unwrap();
+    let solutions = json::array(data.get("solutions")).unwrap();
+    assert_eq!(solutions.iter().map(|row| json::text(row.get("solution")).unwrap()).collect::<Vec<_>>(), ["Clamp", "Magnet"]);
+    // Its computed desirability: impact 5 → 1 and cost 3 → 0.5 (lower is better), weights 1 and 1:
+    // 100·(1 + 0.5)/2 = 75.
+    let def = tool("desirability").unwrap();
+    let column = def
+        .sections
+        .iter()
+        .find_map(|section| match section {
+            Section::Table(table) => table.columns.iter().find(|column| column.key == "desirability"),
+            _ => None,
+        })
+        .unwrap();
+    let scored = js(r#"{"impact":5,"cost":3}"#);
+    assert_eq!(computed(&column.kind, &scored, data), Some(75.0));
+}
