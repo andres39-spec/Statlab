@@ -289,3 +289,70 @@ fn decisions_tools_read_back_and_feed_each_other() {
     let scored = js(r#"{"impact":5,"cost":3}"#);
     assert_eq!(computed(&column.kind, &scored, data), Some(75.0));
 }
+
+#[test]
+fn lean_tools_start_from_the_lean_tools_before_them() {
+    use statlab_data::workspace::{computed, num, rows, txt};
+    let workspace = new_workspace("kaizen").unwrap();
+    let phase = roadmap("kaizen").unwrap().phases[1].id;
+    let set_data = |workspace: &Js, id: &str, data: &str| update_tool(workspace, id, |tool| with_field(tool, "data", js(data)));
+    let (workspace, balance) = add_tool(&workspace, "line-balancing", phase, "", "").unwrap();
+    // Takt time = 25200 s / 420 = 60 s.
+    let workspace =
+        set_data(&workspace, &balance, r#"{"unit":"s","available":25200,"demand":420,"elements":[{"station":"S1","time":50}]}"#);
+    let (workspace, sheet) = add_tool(&workspace, "standard-work", phase, "", "").unwrap();
+    let sheet_data =
+        workspace_tools(&workspace).iter().find(|tool| json::text(tool.get("id")) == Some(sheet.as_str())).unwrap().get("data").unwrap();
+    assert_eq!((num(sheet_data, "takt"), txt(sheet_data, "unit")), (Some(60.0), "s"), "standard work takes the balance's takt time");
+    let workspace = set_data(
+        &workspace,
+        &sheet,
+        r#"{"job":"Fit cover","unit":"s","takt":60,"steps":[{"step":"Pick","time":12},{"step":"Fit","time":30}]}"#,
+    );
+    let (workspace, chart) = add_tool(&workspace, "work-combination", phase, "", "").unwrap();
+    let chart =
+        workspace_tools(&workspace).iter().find(|tool| json::text(tool.get("id")) == Some(chart.as_str())).unwrap().get("data").unwrap();
+    assert_eq!(txt(chart, "job"), "Fit cover");
+    let steps = rows(chart, "steps");
+    assert_eq!(steps.len(), 2);
+    assert_eq!((txt(&steps[1], "step"), num(&steps[1], "manual"), steps[1].get("walk")), ("Fit", Some(30.0), Some(&Js::Null)));
+    // Its cycle: no walking or machine time typed yet, so the loop 12 + 30 = 42 s.
+    let def = tool("work-combination").unwrap();
+    let cycle = def
+        .sections
+        .iter()
+        .find_map(|section| match section {
+            Section::Fields { fields, .. } => fields.iter().find(|field| field.key == "cycle"),
+            Section::Table(_) => None,
+        })
+        .unwrap();
+    assert_eq!(computed(&cycle.kind, chart, chart), Some(42.0));
+    // A second 5S audit takes the first one's scores as an earlier round: sort (4 + 2) / 8 = 75%.
+    let (workspace, first) = add_tool(&workspace, "five-s", phase, "", "").unwrap();
+    let workspace = set_data(&workspace, &first, r#"{"area":"Cell 4","date":"2026-12-01","sort1":4,"sort2":2}"#);
+    let (workspace, _) = add_tool(&workspace, "five-s", phase, "", "").unwrap();
+    let second = workspace_tools(&workspace).last().unwrap().get("data").unwrap();
+    let rounds = rows(second, "rounds");
+    assert_eq!(rounds.len(), 1);
+    assert_eq!((txt(&rounds[0], "date"), num(&rounds[0], "sort"), num(&rounds[0], "order")), ("2026-12-01", Some(75.0), None));
+    let read = read_workspace(Some(&workspace));
+    assert_eq!(workspace_tools(&read)[4], workspace_tools(&workspace)[4], "a seeded audit reads back as written");
+    assert_eq!(read_workspace(Some(&read)), read, "reading the lean tools is idempotent");
+}
+
+#[test]
+fn every_lean_tool_is_in_the_library_with_its_learn_article() {
+    for (kind, learn) in [
+        ("line-balancing", "line-balancing"),
+        ("smed", "smed-quick-changeover"),
+        ("kanban", "kanban-sizing"),
+        ("five-s", "five-s-audit"),
+        ("standard-work", "standard-work"),
+        ("work-combination", "standard-work-combination-chart"),
+    ] {
+        let def = tool(kind).unwrap_or_else(|| panic!("{kind}"));
+        assert_eq!(def.family, statlab_data::workspace::Family::Lean, "{kind}");
+        assert_eq!(def.learn, learn, "{kind}");
+        assert!(MENU_LEAVES.iter().any(|(leaf, _)| *leaf == format!("project.lean.{kind}")), "{kind} has its menu entry");
+    }
+}
