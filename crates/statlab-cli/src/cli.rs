@@ -11,7 +11,7 @@ use statlab_data::js;
 use statlab_data::json::{self, Js};
 use statlab_data::recipe::{Recipe, RecipeError, StepCheck, check_step, count_steps, parse_recipe};
 use statlab_data::recipe_data::read_recipe_data;
-use statlab_data::regional::Regional;
+use statlab_data::regional::{Decimal, Regional};
 use statlab_data::worksheet::{Worksheet, empty_worksheet, row_count, used_column_count};
 use statlab_report::examples::ai_file::{AiFileOptions, Via, ai_file};
 use statlab_report::examples::menus::command_title;
@@ -302,7 +302,7 @@ impl<'a> Session<'a> {
                 Ok(worksheet) => {
                     let name = self.t(&words::cliRecipeData, &[]);
                     self.say_data(&name, &worksheet);
-                    DataFile { worksheet, project: None }
+                    DataFile { worksheet, project: None, decimal_guess: None }
                 }
             },
             Some(file) => match self.read_data(file) {
@@ -376,6 +376,10 @@ impl<'a> Session<'a> {
         match read_data_file(file, &bytes, &options) {
             Ok(data) => {
                 self.say_data(file, &data.worksheet);
+                if let Some(decimal) = data.decimal_guess {
+                    let note = self.t(decimal_guess_words(decimal), &[("file", file)]);
+                    self.say(&note);
+                }
                 Some(data)
             }
             Err(error) => {
@@ -749,9 +753,20 @@ pub fn data_error_text(error: &DataError, file: &str, lang: Lang) -> String {
 }
 
 /// Read a data file as the command line reads it, for the MCP tools: its worksheet, or why not.
-pub fn read_data_for(io: &mut dyn Io, file: &str, options: &DataOptions, lang: Lang) -> Result<Worksheet, String> {
+/// With the worksheet comes a note when the decimal separator was a guess.
+pub fn read_data_for(io: &mut dyn Io, file: &str, options: &DataOptions, lang: Lang) -> Result<(Worksheet, Option<String>), String> {
     let bytes = io.read_file(&io.resolve(file)).map_err(|detail| t(&words::cliCantRead, lang, &[("file", file), ("detail", &detail)]))?;
-    read_data_file(file, &bytes, options).map(|data| data.worksheet).map_err(|error| mcp_data_error_text(&error, file, lang))
+    let data = read_data_file(file, &bytes, options).map_err(|error| mcp_data_error_text(&error, file, lang))?;
+    let note = data.decimal_guess.map(|decimal| t(decimal_guess_words(decimal), lang, &[("file", file)]));
+    Ok((data.worksheet, note))
+}
+
+/// The note for a decimal separator that nothing in a file settled.
+fn decimal_guess_words(decimal: Decimal) -> &'static Localized {
+    match decimal {
+        Decimal::Point => &words::cliDecimalGuessPoint,
+        Decimal::Comma => &words::cliDecimalGuessComma,
+    }
 }
 
 /// The MCP server's words for a data file's problem: as the terminal's, but the sheets unquoted.

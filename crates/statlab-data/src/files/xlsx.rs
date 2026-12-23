@@ -381,7 +381,10 @@ fn is_date_format_sub_template(template: &str) -> bool {
 pub fn parse_excel_timestamp(serial: f64, epoch1904: bool) -> f64 {
     let serial = if epoch1904 { serial + (4.0 * 365.0 + 1.0 + 1.0) } else { serial };
     let days_before_unix_epoch = 1.0 + 1.0 + 70.0 * 365.0 + 17.0;
-    ((serial - days_before_unix_epoch) * 86_400_000.0).floor()
+    // Rounded, not floored: a serial is a double, so a whole minute such as 14:30 lands a fraction
+    // of a microsecond below its millisecond about a third of the time, and v1's floor read it
+    // as 14:29:59.999.
+    ((serial - days_before_unix_epoch) * 86_400_000.0).round()
 }
 
 /// `new Date(text).getTime()` for ECMAScript's date-time format (`2024-01-02`,
@@ -820,8 +823,12 @@ fn read_xlsx_file(bytes: &[u8]) -> Result<Vec<(String, Rows)>, String> {
         let text = content(path).ok_or_else(|| not_found(path))?;
         data.push((id, parse_sheet(text, &parameters)?));
     }
+    // A chart, macro or dialog sheet has no worksheet relation: it is left out, where v1 refused
+    // the whole workbook.
+    let is_worksheet = |sheet: &&SheetInfo| paths.sheets.iter().any(|(id, _)| Some(id.as_str()) == sheet.relation_id.as_deref());
     sheets
         .iter()
+        .filter(is_worksheet)
         .map(|sheet| {
             let rows = data
                 .iter()
@@ -838,6 +845,26 @@ fn looks_numeric(text: &str) -> bool {
     let s = s.strip_prefix(['+', '-']).unwrap_or(s);
     let b = s.as_bytes();
     b.first().is_some_and(u8::is_ascii_digit) || (b.first() == Some(&b'.') && b.get(1).is_some_and(u8::is_ascii_digit))
+}
+
+/// Whether a numeric-looking text cell would change if read as a number, so that its column
+/// stays text: a code with leading zeros (0012), a sign (+5), an exponent (1e5), or more digits
+/// than a double holds (an 18-digit serial number). A plain number stored as text (Excel's green
+/// triangle, 25.012) reads as a number, where v1 made the whole column text (M4 review).
+fn keeps_as_text(text: &str) -> bool {
+    if !looks_numeric(text) {
+        return false;
+    }
+    let s = js::trim(text);
+    let unsigned = s.strip_prefix('-').unwrap_or(s);
+    let b = unsigned.as_bytes();
+    let leading_zero = b.len() > 1 && b[0] == b'0' && b[1].is_ascii_digit();
+    let digits = unsigned.bytes().filter(u8::is_ascii_digit).skip_while(|&d| d == b'0').count();
+    s.starts_with('+')
+        || leading_zero
+        || s.contains(['e', 'E'])
+        || digits > 15
+        || !unsigned.bytes().all(|c| c.is_ascii_digit() || c == b'.')
 }
 
 fn cell_text(value: &Option<Cell>) -> String {
@@ -866,9 +893,16 @@ pub fn read_workbook(bytes: &[u8]) -> Result<Vec<WorkbookSheet>, String> {
         .map(|(name, data)| {
             let width = data.iter().map(Vec::len).max().unwrap_or(0);
             let rows = data.iter().map(|row| (0..width).map(|c| cell_text(row.get(c).unwrap_or(&None))).collect()).collect();
-            // Below the first row (which may be names), any numeric-looking text cell marks the column.
+            // Below the first row (which may be names), numeric-looking text marks the column as
+            // text: codes such as 0012 always, and plain numbers stored as text unless the column
+            // also holds real numbers, where they are Excel's stray "number stored as text" (M4
+            // review: one such cell made a column of measurements text).
             let text_columns = (0..width)
-                .filter(|&c| data.iter().skip(1).any(|row| matches!(row.get(c), Some(Some(Cell::Text(t))) if looks_numeric(t))))
+                .filter(|&c| {
+                    let cells = || data.iter().skip(1).filter_map(|row| row.get(c).and_then(Option::as_ref));
+                    let numbers = cells().any(|cell| matches!(cell, Cell::Number(_)));
+                    cells().any(|cell| matches!(cell, Cell::Text(t) if keeps_as_text(t) || (!numbers && looks_numeric(t))))
+                })
                 .collect();
             WorkbookSheet { name, rows, text_columns }
         })
@@ -914,6 +948,26 @@ fn remove_invalid_xml_characters(s: &str) -> String {
 }
 
 /// `sanitizeTextContent`, or with `attribute` `sanitizeAttributeValue`.
+/// A literal `_xHHHH_` in text written as `_x005F_xHHHH_`, so readers, which decode every
+/// `_xHHHH_`, give it back as written (M4 review: part_x0041_rev came back as partArev).
+fn escape_xlsx(s: &str) -> String {
+    if !s.contains("_x") {
+        return s.to_owned();
+    }
+    let b = s.as_bytes();
+    let mut out = String::with_capacity(s.len() + 8);
+    let mut copied = 0;
+    for i in 0..b.len() {
+        if i + 7 <= b.len() && b[i] == b'_' && b[i + 1] == b'x' && b[i + 2..i + 6].iter().all(u8::is_ascii_hexdigit) && b[i + 6] == b'_' {
+            out.push_str(&s[copied..i]);
+            out.push_str("_x005F");
+            copied = i;
+        }
+    }
+    out.push_str(&s[copied..]);
+    out
+}
+
 fn sanitize(s: &str, attribute: bool) -> String {
     let s = remove_invalid_xml_characters(s);
     let s = s.replace('&', "&amp;").replace('>', "&gt;").replace('<', "&lt;");
@@ -1059,7 +1113,7 @@ pub fn xlsx_files(worksheet: &Worksheet) -> Vec<(&'static str, String)> {
         String::from(r#"<?xml version="1.0"?><sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">"#);
     for string in &strings {
         let space = if js::trim(string).len() == string.len() { "" } else { r#" xml:space="preserve""# };
-        shared_strings += &format!("<si><t{space}>{}</t></si>", sanitize(string, false));
+        shared_strings += &format!("<si><t{space}>{}</t></si>", sanitize(&escape_xlsx(string), false));
     }
     shared_strings += "</sst>";
     vec![

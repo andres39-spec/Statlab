@@ -275,25 +275,32 @@ impl Server {
 
         match name {
             "get_guide" => {
-                let worksheet = match &data {
+                let (worksheet, note) = match &data {
                     Some(file) => match read(&mut call_io, file) {
-                        Ok(worksheet) => worksheet,
+                        Ok(read) => read,
                         Err(error) => return problem(error),
                     },
-                    None => empty_worksheet(),
+                    None => (empty_worksheet(), None),
                 };
                 Ok(match guide(&worksheet, lang, options.statistics, call_io.now()) {
-                    Ok(text) => text_content(text, false),
+                    Ok(text) => text_content(
+                        match note {
+                            Some(note) => format!("{note}\n\n{text}"),
+                            None => text,
+                        },
+                        false,
+                    ),
                     Err(error) => text_content(error, true),
                 })
             }
             "describe_data" => {
                 let Some(file) = &data else { return problem(t(&words::mcpArgument, &[("name", "data_file"), ("expected", "a path")])) };
-                let worksheet: Worksheet = match read(&mut call_io, file) {
-                    Ok(worksheet) => worksheet,
+                let (worksheet, note): (Worksheet, _) = match read(&mut call_io, file) {
+                    Ok(read) => read,
                     Err(error) => return problem(error),
                 };
                 let mut lines = vec![t(&words::mcpFile, &[("file", file), ("rows", &row_count(&worksheet).to_string())])];
+                lines.extend(note);
                 lines.extend(worksheet_lines(&worksheet, lang, true));
                 Ok(text_content(lines.join("\n"), false))
             }

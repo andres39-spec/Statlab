@@ -5,7 +5,7 @@ use serde::Serialize;
 
 use crate::delimited::parse_delimited;
 use crate::js;
-use crate::parse::{ParsedCell, decimal_hint, parse_input};
+use crate::parse::{ParsedCell, decimal_hint, parse_input, parse_number};
 use crate::regional::{DateOrder, Decimal, Regional};
 
 const DELIMITERS: [u8; 4] = *b",;\t|";
@@ -204,6 +204,45 @@ pub fn detect_date_order(rows: &[Vec<String>], fallback: DateOrder) -> DateOrder
 /// Number and date conventions for a block of text cells, starting from the user's locale.
 pub fn detect_regional(rows: &[Vec<String>], regional: Regional) -> Regional {
     Regional { decimal: detect_decimal(rows, regional.decimal), date_order: detect_date_order(rows, regional.date_order) }
+}
+
+/// The decimal separator a delimited file's own delimiter leaves: commas between fields leave the
+/// point for decimals, and semicolons are the delimiter where the comma is the decimal separator.
+/// None for tabs and bars, or when no row has more than one field (a one-column file's delimiter
+/// is only a placeholder).
+pub fn delimiter_decimal(rows: &[Vec<String>], delimiter: u8) -> Option<Decimal> {
+    if !rows.iter().take(SAMPLE_ROWS).any(|row| row.len() > 1) {
+        return None;
+    }
+    match delimiter {
+        b',' => Some(Decimal::Point),
+        b';' => Some(Decimal::Comma),
+        _ => None,
+    }
+}
+
+/// [`detect_regional`] for a delimited text file: when no number settles the decimal separator
+/// (25.012 and 1,234 read either way), the delimiter decides before the computer's language does.
+pub fn detect_text_regional(rows: &[Vec<String>], regional: Regional, delimiter: u8) -> Regional {
+    let decimal = delimiter_decimal(rows, delimiter).unwrap_or(regional.decimal);
+    detect_regional(rows, Regional { decimal, ..regional })
+}
+
+/// Whether the decimal separator is a guess: no number settles it, and some number reads
+/// differently with a point than with a comma (1,234 is 1234 or 1.234). The import dialog, the
+/// command line and `statlab mcp` say so, since every such number would be off a thousandfold.
+pub fn decimal_unsettled(rows: &[Vec<String>]) -> bool {
+    let mut ambiguous = false;
+    for row in rows.iter().take(SAMPLE_ROWS) {
+        for cell in row {
+            if decimal_hint(cell).is_some() {
+                return false;
+            }
+            ambiguous = ambiguous
+                || parse_number(cell, Decimal::Point).zip(parse_number(cell, Decimal::Comma)).is_some_and(|(point, comma)| point != comma);
+        }
+    }
+    ambiguous
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]

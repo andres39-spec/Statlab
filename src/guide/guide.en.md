@@ -251,7 +251,7 @@ Before anything changes, StatLab shows a preview of the first 10 rows, typed the
 | Setting | What it means |
 | --- | --- |
 | **Delimiter** | What separates the columns: comma, semicolon, tab or vertical bar. CSV files from Excel in Spanish use semicolons. |
-| **Decimal separator** | Point (`1.5`) or comma (`1,5`). |
+| **Decimal separator** | Point (`1.5`) or comma (`1,5`). When every number in the file has three digits after its separator (`25.012`, `1,234`), the numbers alone cannot tell: a comma-separated file then uses the point, a semicolon-separated one the comma, and for tabs or bars StatLab follows this computer's language and says so above the preview, since a wrong choice reads each number a thousand times off. |
 | **Dates** | Day/month/year, month/day/year or year-month-day. |
 | **First row has column names** | Uncheck it if the first row is data. |
 | **Sheet** | For a workbook with several sheets, which one to import. |
@@ -268,6 +268,9 @@ Delimiter, decimal separator and dates are settings for text files only; Excel f
 - **Duplicate names.** If an imported column name is already in use, StatLab adds a number: *Line_2*.
 - **Blank rows at the end** of a file are ignored.
 - **TRUE/FALSE** cells from Excel are imported as text.
+- **Missing values written as words.** In a column of numbers or dates, `NA`, `N/A`, `#N/A`, `NaN`, `NULL` and a lone `-` are read as missing values. In a column with other text they stay as written.
+- **Numbers stored as text.** A number Excel stores as text among real numbers (the green triangle) is read as a number. A whole column of them, or codes such as `0012`, `+5` or `1e5`, stay text.
+- **Chart sheets** in a workbook are left out; only worksheets are listed.
 
 ## Exporting data {#exporting}
 
@@ -528,7 +531,7 @@ The super calculator remembers its lines and variables in this browser until you
 
 ### Formula reference {#formulas}
 
-**Columns.** Write `C1`, `C2`… or the column's name in single quotes: `'Wall thickness'`. A name made only of letters, digits and `_` also works without quotes: `Diameter`, `Diámetro`. Upper and lower case do not matter. To put a single quote inside a quoted name, double it: `'Operator''s note'`.
+**Columns.** Write `C1`, `C2`… or the column's name in single quotes: `'Wall thickness'`. A name made only of letters, digits and `_` also works without quotes: `Diameter`, `Diámetro`. Upper and lower case do not matter. To put a single quote inside a quoted name, double it: `'Operator''s note'`. A label past the worksheet's last column, such as `C50` in a worksheet of 8 columns, is an error rather than missing values, so a mistyped number is caught.
 
 **Values.** Numbers always use a decimal point in formulas (`2.5`), whatever your region, because the comma separates values in functions; you can also separate them with `;`. Text goes in double quotes: `"Line A"`. A lone `*` stands for a missing value.
 
@@ -540,6 +543,8 @@ The super calculator remembers its lines and variables in this browser until you
 | `=` `<>` `<` `<=` `>` `>=` | compare (`==` and `!=` work too); true is stored as 1 and false as 0 |
 | `AND` `OR` `NOT` | combine conditions (`&&` `\|\|` `!` work too) |
 | `( )` | group: `(C1 + C2) / 2` |
+
+Powers come before a minus sign and are worked from the right, as in mathematics: `-2^2` is −4 and `2^3^2` is 512. Excel gives 4 and 64, so write `(-x)^2` to square a negative number. A formula may nest up to 100 parentheses and hold about 500 terms; for longer sums, use `SUM` over a column.
 
 **Row by row.** Most functions work on each row: `SQRT(Area)` takes the square root of every value.
 

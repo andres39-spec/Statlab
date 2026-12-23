@@ -178,6 +178,7 @@ pub(crate) fn formula_message(error: &FormulaError, lang: Lang) -> String {
         Code::IfTypes => ui::formulaIfTypes,
         Code::ReservedName => ui::formulaReservedName,
         Code::UnknownName => ui::formulaUnknownName,
+        Code::TooComplex => ui::formulaTooComplex,
     };
     let message = translate(&text, lang, &[("detail", error.detail.as_deref().unwrap_or_default())]);
     if error.code == Code::Empty {

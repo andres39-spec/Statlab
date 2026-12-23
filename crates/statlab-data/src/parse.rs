@@ -40,7 +40,9 @@ fn decimal_number(s: &str, point: u8, thousands: u8) -> bool {
         }
         if b.get(i) == Some(&thousands) {
             // \d{1,3}(?:,\d{3})+ needs at most 3 digits first, and then groups of exactly 3.
-            if lead > 3 {
+            // A grouped number does not start with 0 (0,123 and 0.500 are decimals in either
+            // convention's reading, not thousands), where v1 took them as either.
+            if lead > 3 || b[i - lead] == b'0' {
                 return false;
             }
             while b.get(i) == Some(&thousands) {

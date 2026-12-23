@@ -148,6 +148,24 @@ fn unstacking_makes_a_column_per_group_in_order_of_appearance() {
     );
 }
 
+/// A thousand groups unstack at once, each name kept unique (M4 review: 30 s for 200,000 rows).
+#[test]
+fn unstacking_many_groups_is_quick_and_names_stay_unique() {
+    let rows = 200_000;
+    let values: Vec<Option<f64>> = (0..rows).map(|i| Some(i as f64)).collect();
+    let groups: Vec<Option<Value>> = (0..rows).map(|i| Some(Value::Text(format!("g{}", i % 1000)))).collect();
+    let mut long = sheet(vec![column("Width", ColumnType::Numeric, nums(&values)), column("Line", ColumnType::Text, groups)]);
+    long.columns.push(column("Width_g1", ColumnType::Numeric, nums(&[Some(1.0)])));
+    let started = std::time::Instant::now();
+    let wide = unstack_column(&long, 0, 1, 3, MX);
+    assert!(started.elapsed().as_secs_f64() < 5.0, "{:?}", started.elapsed());
+    assert_eq!(wide.columns.len(), 1003);
+    assert_eq!(wide.columns[3].name, "Width_g0");
+    assert_eq!(wide.columns[4].name, "Width_g1_2");
+    assert_eq!(wide.columns[3].values.len(), 200);
+    assert_eq!(wide.columns[1002].values[0], Some(Value::Number(999.0)));
+}
+
 fn rule(from: &str, to: &str) -> RecodeRule {
     RecodeRule { from: from.into(), to: to.into() }
 }
@@ -161,6 +179,10 @@ fn recoding_maps_values_and_ranges_and_types_the_result() {
     let shifts = sheet(vec![column("Shift", ColumnType::Text, texts(&["day", "night", "Day"]))]);
     let recoded = recode_column(&shifts, 0, &[rule("day", "1"), rule("night", "2"), rule("Day", "1")], 0, MX);
     assert_eq!(recoded.columns[0], column("Shift", ColumnType::Numeric, nums(&[Some(1.0), Some(2.0), Some(1.0)])));
+    // A number no rule matches keeps every digit (M4 review: 0.30000000000000004 became 0.3).
+    let exact = sheet(vec![column("X", ColumnType::Numeric, nums(&[Some(0.1 + 0.2), Some(2.0_f64.sqrt()), Some(9.0)]))]);
+    let recoded = recode_column(&exact, 0, &[rule("9", "0")], 1, MX);
+    assert_eq!(recoded.columns[1], column("", ColumnType::Numeric, nums(&[Some(0.1 + 0.2), Some(2.0_f64.sqrt()), Some(0.0)])));
 }
 
 #[test]
@@ -222,6 +244,16 @@ fn patterns_repeat_count_down_and_refuse_what_never_ends() {
     assert_eq!(pattern(1.0, 5.0, -1.0, 1.0, 1.0), None);
     assert_eq!(pattern(1.0, 2.0, 1.0, 0.0, 1.0), None);
     assert_eq!(pattern(1.0, 1e7, 1.0, 1.0, 1.0), None);
+}
+
+/// Steps below 0.000001, which `String` writes with an exponent, keep their places (M4 review:
+/// they gave zeros).
+#[test]
+fn tiny_steps_keep_their_places() {
+    assert_eq!(pattern(0.0, 3e-7, 1e-7, 1.0, 1.0), Some(vec![0.0, 1e-7, 2e-7, 3e-7]));
+    assert_eq!(pattern(0.1, 0.1000002, 1e-7, 1.0, 1.0), Some(vec![0.1, 0.1000001, 0.1000002]));
+    assert_eq!(pattern(1e-10, 3e-10, 1e-10, 1.0, 1.0), Some(vec![1e-10, 2e-10, 3e-10]));
+    assert_eq!(pattern(0.0, 5e-20, 2.5e-20, 1.0, 1.0), Some(vec![0.0, 2.5e-20, 5e-20]));
 }
 
 #[test]

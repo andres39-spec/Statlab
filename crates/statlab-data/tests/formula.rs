@@ -76,7 +76,38 @@ fn reads_columns() {
     assert_eq!(values("LEN('Lot code')"), json!([4.0, 2.0, null]));
     assert_eq!(values("Gaps * 2"), json!([10.0, null, 14.0]));
     assert_eq!(values("IF(C1 > 1, C1, *)"), json!([null, 2.0, 3.0]));
-    assert_eq!(values("C1 + C9"), json!([null, null, null]));
+    // A label past the last column is a mistake, not missing values (M4 review).
+    assert_eq!(error("C1 + C9")["code"], json!("unknown-column"));
+}
+
+/// The M4 review's formula cases: counts of a column's own rows, exact remainders, rounding a
+/// number with no decimals to round, and formulas too deep to evaluate safely.
+#[test]
+fn counts_remainders_rounding_and_size() {
+    assert_eq!(values("COUNT(Diameter)"), json!([3.0]));
+    let short_and_long: Worksheet = serde_json::from_value(json!({ "columns": [
+        { "name": "y", "type": "numeric", "values": [1, 2, 3] },
+        { "name": "z", "type": "numeric", "values": [1, 2, 3, 4, 5, 6, 7, 8] },
+    ]}))
+    .unwrap();
+    assert_eq!(number("COUNT(y) + 0 * SUM(z)", &short_and_long), 3.0);
+    assert_eq!(number("NMISS(y) + 0 * SUM(z)", &short_and_long), 0.0);
+    assert_eq!(number("COUNT(y) + 0 * z", &short_and_long), 3.0);
+    assert_eq!(values("MOD(1e20, 3)"), json!([1.0]));
+    assert_eq!(values("MOD(-7, 3)"), json!([2.0]));
+    assert_eq!(values("MOD(7, -3)"), json!([-2.0]));
+    assert_eq!(values("MOD(5.5, 2)"), json!([1.5]));
+    assert_eq!(values("ROUND(1e300, 10)"), json!([1e300]));
+    assert_eq!(values("ROUND(-1e300, 2)"), json!([-1e300]));
+    assert_eq!(values("ROUND(1.005, 2)"), json!([1.01]));
+    let deep = format!("{}1{}", "(".repeat(101), ")".repeat(101));
+    assert_eq!(error(&deep)["code"], json!("too-complex"));
+    let ok = format!("{}1{}", "(".repeat(100), ")".repeat(100));
+    assert_eq!(values(&ok), json!([1.0]));
+    let long = vec!["1"; 600].join(" + ");
+    assert_eq!(error(&long)["code"], json!("too-complex"));
+    let fine = vec!["1"; 400].join(" + ");
+    assert_eq!(values(&fine), json!([400.0]));
 }
 
 #[test]

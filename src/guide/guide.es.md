@@ -251,7 +251,7 @@ Antes de cambiar nada, StatLab muestra una vista previa de las primeras 10 filas
 | Opción | Qué significa |
 | --- | --- |
 | **Delimitador** | Qué separa las columnas: coma, punto y coma, tabulador o barra vertical. Los CSV de Excel en español usan punto y coma. |
-| **Separador decimal** | Punto (`1.5`) o coma (`1,5`). |
+| **Separador decimal** | Punto (`1.5`) o coma (`1,5`). Cuando todos los números del archivo tienen tres dígitos después del separador (`25.012`, `1,234`), los números solos no lo dicen: entonces un archivo separado por comas usa el punto, uno separado por punto y coma la coma, y con tabuladores o barras StatLab sigue el idioma de esta computadora y lo avisa arriba de la vista previa, porque una opción equivocada lee cada número mil veces mal. |
 | **Fechas** | Día/mes/año, mes/día/año o año-mes-día. |
 | **La primera fila tiene los nombres de columna** | Desmárcala si la primera fila son datos. |
 | **Hoja** | En un libro con varias hojas, cuál importar. |
@@ -268,6 +268,9 @@ Delimitador, separador decimal y fechas son opciones solo para archivos de texto
 - **Nombres repetidos.** Si el nombre de una columna importada ya está en uso, StatLab le agrega un número: *Línea_2*.
 - **Filas vacías al final** de un archivo se ignoran.
 - Las celdas **VERDADERO/FALSO** de Excel se importan como texto.
+- **Valores faltantes escritos con palabras.** En una columna de números o fechas, `NA`, `N/A`, `#N/A`, `NaN`, `NULL` y un `-` solo se leen como valores faltantes. En una columna con otro texto se quedan como están.
+- **Números guardados como texto.** Un número que Excel guarda como texto entre números reales (el triángulo verde) se lee como número. Una columna entera de ellos, o códigos como `0012`, `+5` o `1e5`, siguen siendo texto.
+- **Las hojas de gráfico** de un libro se omiten; solo se listan las hojas de cálculo.
 
 ## Exportar datos {#exporting}
 
@@ -528,7 +531,7 @@ La supercalculadora recuerda sus líneas y variables en este navegador hasta que
 
 ### Referencia de fórmulas {#formulas}
 
-**Columnas.** Escribe `C1`, `C2`… o el nombre de la columna entre comillas simples: `'Espesor de pared'`. Un nombre hecho solo de letras, dígitos y `_` también funciona sin comillas: `Diámetro`, `Diameter`. No importan las mayúsculas y minúsculas. Para poner una comilla simple dentro de un nombre entre comillas, escríbela dos veces: `'Operator''s note'`.
+**Columnas.** Escribe `C1`, `C2`… o el nombre de la columna entre comillas simples: `'Espesor de pared'`. Un nombre hecho solo de letras, dígitos y `_` también funciona sin comillas: `Diámetro`, `Diameter`. No importan las mayúsculas y minúsculas. Para poner una comilla simple dentro de un nombre entre comillas, escríbela dos veces: `'Operator''s note'`. Una etiqueta más allá de la última columna de la hoja, como `C50` en una hoja de 8 columnas, es un error y no valores faltantes, así que un número mal escrito se detecta.
 
 **Valores.** En las fórmulas los números siempre llevan punto decimal (`2.5`), sea cual sea tu región, porque la coma separa los valores de las funciones; también puedes separarlos con `;`. El texto va entre comillas dobles: `"Línea A"`. Un `*` solo representa un valor faltante.
 
@@ -542,6 +545,8 @@ Los nombres de las funciones están en inglés, como en Excel en inglés: `MEAN`
 | `=` `<>` `<` `<=` `>` `>=` | comparar (también `==` y `!=`); verdadero se guarda como 1 y falso como 0 |
 | `AND` `OR` `NOT` | combinar condiciones, es decir Y, O, NO (también `&&` `\|\|` `!`) |
 | `( )` | agrupar: `(C1 + C2) / 2` |
+
+Las potencias van antes que un signo menos y se calculan de derecha a izquierda, como en matemáticas: `-2^2` es −4 y `2^3^2` es 512. Excel da 4 y 64, así que escribe `(-x)^2` para elevar al cuadrado un número negativo. Una fórmula puede anidar hasta 100 paréntesis y tener unos 500 términos; para sumas más largas, usa `SUM` sobre una columna.
 
 **Fila por fila.** La mayoría de las funciones trabajan en cada fila: `SQRT(Área)` saca la raíz cuadrada de cada valor.
 

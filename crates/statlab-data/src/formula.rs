@@ -52,6 +52,33 @@ pub enum FormulaErrorCode {
     IfTypes,
     ReservedName,
     UnknownName,
+    /// More than [`MAX_NESTING`] parentheses deep or [`MAX_TOKENS`] tokens long: past these the
+    /// parser's and evaluator's recursion could run out of stack (M4 review).
+    TooComplex,
+}
+
+/// The deepest nesting of parentheses a formula may have.
+const MAX_NESTING: usize = 100;
+/// The most tokens a formula may have, about 500 terms.
+const MAX_TOKENS: usize = 1000;
+
+/// Refuse a formula too deeply nested or too long to evaluate safely.
+fn check_size(tokens: &[Token]) -> Outcome<()> {
+    if tokens.len() > MAX_TOKENS {
+        return fail(FormulaErrorCode::TooComplex, tokens[MAX_TOKENS].position, None);
+    }
+    let mut depth = 0usize;
+    for token in tokens {
+        if token.kind == TokenType::Op && token.value == "(" {
+            depth += 1;
+            if depth > MAX_NESTING {
+                return fail(FormulaErrorCode::TooComplex, token.position, None);
+            }
+        } else if token.kind == TokenType::Op && token.value == ")" {
+            depth = depth.saturating_sub(1);
+        }
+    }
+    Ok(())
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -382,7 +409,13 @@ impl Parser<'_> {
             }
             TokenType::Label => {
                 self.i += 1;
-                Ok(Node::Column { index: js::number(&token.value[1..]) - 1.0 })
+                let index = js::number(&token.value[1..]) - 1.0;
+                // A label past the worksheet's last column is a mistake, where v1 read it as
+                // missing values (M4 review).
+                if !(index >= 0.0 && index < self.worksheet.columns.len() as f64) {
+                    return fail(FormulaErrorCode::UnknownColumn, token.position, Some(&token.value));
+                }
+                Ok(Node::Column { index })
             }
             TokenType::Name => {
                 self.i += 1;
@@ -610,7 +643,12 @@ fn round_to(x: f64, digits: f64) -> f64 {
         let (mantissa, exponent) = text.split_once('e').unwrap_or((&text, ""));
         js::number(&format!("{mantissa}e{}", js::number_to_string(js::number(exponent) + by)))
     };
-    js::sign(x) * shift(js::round(shift(x.abs(), digits)), -digits)
+    let shifted = shift(x.abs(), digits);
+    // A number too large to shift has no decimals to round (ROUND(1e300, 10) is 1e300).
+    if x.is_finite() && (!shifted.is_finite() || shifted >= 9_007_199_254_740_992.0) {
+        return x;
+    }
+    js::sign(x) * shift(js::round(shifted), -digits)
 }
 
 const YMD: Regional = Regional { decimal: Decimal::Point, date_order: DateOrder::Ymd };
@@ -806,7 +844,12 @@ fn run_function(ctx: &Context, name: &str, args: &[Vector], position: usize) -> 
         "MOD" => {
             need_numbers(&refs, position, name)?;
             Ok(rowwise(ctx, Kind::Number, &refs, |v| match (as_number(v[0]), as_number(v[1])) {
-                (Some(x), Some(y)) if y != 0.0 => Scalar::Number(x - y * (x / y).floor()),
+                // fmod is exact; x − y·floor(x/y) gave MOD(1e20, 3) = 0 where it is 1. The
+                // remainder takes the divisor's sign, as before.
+                (Some(x), Some(y)) if y != 0.0 => {
+                    let r = libm::fmod(x, y);
+                    Scalar::Number(if r != 0.0 && (r < 0.0) != (y < 0.0) { r + y } else { r })
+                }
                 _ => Scalar::Null,
             }))
         }
@@ -849,9 +892,12 @@ fn run_function(ctx: &Context, name: &str, args: &[Vector], position: usize) -> 
             Ok(scalar(Kind::Number, value))
         }
         "N" => Ok(scalar(Kind::Number, Scalar::Number(collect(args, ctx).len() as f64))),
-        "COUNT" => Ok(scalar(Kind::Number, Scalar::Number(args.iter().map(|a| if a.scalar { 1 } else { ctx.rows }).sum::<usize>() as f64))),
+        // A column counts its own rows, not the longest column the formula mentions (M4 review).
+        "COUNT" => {
+            Ok(scalar(Kind::Number, Scalar::Number(args.iter().map(|a| if a.scalar { 1 } else { a.values.len() }).sum::<usize>() as f64)))
+        }
         "NMISS" => {
-            let total: usize = args.iter().map(|a| if a.scalar { 1 } else { ctx.rows }).sum();
+            let total: usize = args.iter().map(|a| if a.scalar { 1 } else { a.values.len() }).sum();
             Ok(scalar(Kind::Number, Scalar::Number((total - collect(args, ctx).len()) as f64)))
         }
 
@@ -1121,7 +1167,9 @@ fn run(
     variables: Option<&FormulaVariables>,
     compare: &dyn Fn(&str, &str) -> Ordering,
 ) -> Outcome<FormulaValue> {
-    let tree = parse(tokenize(text)?, worksheet, variables)?;
+    let tokens = tokenize(text)?;
+    check_size(&tokens)?;
+    let tree = parse(tokens, worksheet, variables)?;
     let mut lengths = vec![];
     referenced_lengths(&tree, worksheet, &mut lengths);
     let rows = lengths.into_iter().fold(1, usize::max);

@@ -176,6 +176,10 @@ pub const delimiterSemicolon: Localized = Localized { en: "Semicolon (;)", es: "
 pub const delimiterTab: Localized = Localized { en: "Tab", es: "Tabulador" };
 pub const delimiterPipe: Localized = Localized { en: "Vertical bar (|)", es: "Barra vertical (|)" };
 pub const importDecimal: Localized = Localized { en: "Decimal separator", es: "Separador decimal" };
+pub const importDecimalGuess: Localized = Localized {
+    en: "No number in this file shows whether it uses a decimal point or a decimal comma (each, like 1,234, has three digits after its separator), so the choice below follows this computer's language. Check the preview: a wrong choice reads every such number a thousand times too large or too small.",
+    es: "Ningún número de este archivo muestra si usa punto o coma decimal (cada uno, como 1,234, tiene tres dígitos después del separador), así que la opción de abajo sigue el idioma de esta computadora. Revisa la vista previa: una opción equivocada lee cada uno de esos números mil veces más grande o más pequeño.",
+};
 pub const decimalPoint: Localized = Localized { en: "Point (1.5)", es: "Punto (1.5)" };
 pub const decimalComma: Localized = Localized { en: "Comma (1,5)", es: "Coma (1,5)" };
 pub const importDates: Localized = Localized { en: "Dates", es: "Fechas" };
@@ -332,6 +336,10 @@ pub const formulaCannotCompare: Localized = Localized {
 pub const formulaIfTypes: Localized = Localized {
     en: "Both results of {detail} must be the same kind: numbers, text or dates.",
     es: "Los dos resultados de {detail} deben ser del mismo tipo: números, texto o fechas.",
+};
+pub const formulaTooComplex: Localized = Localized {
+    en: "The formula is too long or nested too deeply (at most 100 parentheses inside each other and about 500 terms). Split it into steps, or use SUM over a column.",
+    es: "La fórmula es demasiado larga o está anidada demasiado (a lo más 100 paréntesis uno dentro de otro y unos 500 términos). Divídela en pasos, o usa SUM sobre una columna.",
 };
 pub const formulaReservedName: Localized = Localized {
     en: "{detail} is the name of a function or keyword. Give the variable another name.",
@@ -832,6 +840,7 @@ pub const UI: &[(&str, Localized)] = &[
     ("delimiterTab", delimiterTab),
     ("delimiterPipe", delimiterPipe),
     ("importDecimal", importDecimal),
+    ("importDecimalGuess", importDecimalGuess),
     ("decimalPoint", decimalPoint),
     ("decimalComma", decimalComma),
     ("importDates", importDates),
@@ -949,6 +958,7 @@ pub const UI: &[(&str, Localized)] = &[
     ("formulaCannotCompare", formulaCannotCompare),
     ("formulaIfTypes", formulaIfTypes),
     ("formulaReservedName", formulaReservedName),
+    ("formulaTooComplex", formulaTooComplex),
     ("formulaUnknownName", formulaUnknownName),
     ("superCalculator", superCalculator),
     ("padExpression", padExpression),
