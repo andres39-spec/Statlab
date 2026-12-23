@@ -38,7 +38,7 @@ The maximum stock divided by the demand gives the days of stock the loop can hol
 
 ## How to do it in StatLab
 
-Open the project workspace and choose **Project › Lean › Kanban and supermarket sizing**. Enter one row per part number with its daily demand, its replenishment lead time in days, the safety factor and the container quantity. StatLab works out the number of kanbans, the largest stock the loop can hold and the days of stock it represents, and draws them as bars per part, so the loops holding the most stock stand out. Copy the tool to show the effect of a shorter lead time.
+Open the project workspace and choose **Project › Lean › Kanban and supermarket sizing**. Enter one row per part number with its daily demand, its replenishment lead time in days, the safety factor in percent and the container quantity. StatLab works out each part's **number of kanbans**, rounded up, and its **largest stock in the loop**, the kanbans times the container; under the table it adds up the kanbans in all the loops and the most parts the supermarket can hold. The tool is a table, with no drawing; to see the days of stock, divide the largest stock by the demand. To show the effect of a shorter lead time, add a second kanban sizing to the same phase with the new lead time, or a second row for the same part.
 
 ## Example: brackets between stamping and welding
 

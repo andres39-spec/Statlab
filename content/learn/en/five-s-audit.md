@@ -1,6 +1,6 @@
 ---
 title: 5S audit: score sort, set in order, shine, standardize, sustain
-description: How a 5S audit scores a work area on sort, set in order, shine, standardize and sustain, with original audit questions, a worked example and how to turn the score into actions.
+description: How a 5S audit scores a work area on sort, set in order, shine, standardize and sustain, with StatLab's own fixed audit questions, a worked example and how to turn the score into actions.
 slug: five-s-audit
 category: improvement
 tools: project.lean.five-s
@@ -23,25 +23,25 @@ A tidy, organized workplace is safer and faster: tools are where they belong, no
 
 ## How it works
 
-1. **Choose the questions.** Four to six for each S, written for the area, each observable on a walk. StatLab's starting list (below) is its own, written for this tool; adapt it to the area.
-2. **Score each question** on one scale, such as 0 (not done) to 4 (done and kept up, with evidence).
+1. **Use a fixed set of questions.** Four for each S, each observable on a walk, so that one audit can be compared with the next. StatLab's twenty questions (below) are its own, written for this tool.
+2. **Score each question** on one scale: 0 not at all, 1 a little, 2 partly, 3 mostly, 4 fully and every time.
 3. **Add the scores** for each S and for the whole audit, and give each as a share of the largest possible.
 4. **Record the findings** with photos, and turn each low score into an action with an owner.
-5. **Repeat** on a fixed schedule, and chart the totals over time.
+5. **Repeat** on a fixed schedule, and chart the scores over time.
 
-StatLab's starting questions, scored 0 to 4:
+StatLab's questions, scored 0 to 4:
 
 | S | Questions |
 | --- | --- |
-| Sort | Only the items needed for today's work are in the area. Unneeded items carry a red tag with a date. Nothing is stored on top of cabinets or under benches without a marked place. The tagged items from the last audit have been dealt with. |
-| Set in order | Every tool and material has a marked place with its name or outline. Items are within reach of where they are used. Anyone can tell at a glance if something is missing. Walkways and emergency equipment are marked and clear. |
-| Shine | Floors, machines and benches are clean. Leaks, loose guards and damage are tagged and reported. Cleaning tasks have owners and a schedule. Cleaning materials are stored in their own place. |
-| Standardize | A photo or drawing shows how the area should look. Labels, colors and marks follow the plant's standard. The cleaning and checking routines are written at the workplace. The last changes to the area are reflected in its standard. |
-| Sustain | The previous audit's actions are closed. People in the area can explain the standard. Audits are done on schedule. The area's score is posted where people see it. |
+| Sort | Only what the current work needs is in the area. Items nobody needs are tagged and taken to a holding place with a date to decide. Aisles, benches and floors hold nothing that does not belong there. Nothing broken or out of date is kept in drawers, cabinets or racks. |
+| Set in order | Every tool and material has a marked place, and it is in it. Labels tell anyone what goes where and how many. What is used most is kept closest to where it is used. Anything missing shows at a glance, as an empty outline or a gap. |
+| Shine | Floors, machines and benches are clean. Where dirt, leaks and chips come from is known and being dealt with. Cleaning doubles as inspection: loose, worn or damaged parts get reported. Cleaning supplies are at hand and in their place. |
+| Standardize | The first three S are written as simple routines: who does what, and when. Colors, labels and floor markings follow the same rules across the area. A photo or checklist shows how the area looks when it is right. Anything out of place is easy to spot because the normal state is defined. |
+| Sustain | Audits like this one are held on schedule and their results posted. The actions from the last audit are done or under way. People keep the routines without being reminded. Leaders walk the area and talk about what they see. |
 
 ## How to do it in StatLab
 
-Open the project workspace and choose **Project › Lean › 5S audit**. Enter the area, the date and the auditor, then score each question; the tool starts with the list above, and you can edit or add questions. StatLab adds the score of each S and the total, gives each as a share of the largest possible, and draws a bar for each S, so the weakest practice stands out. Keep each audit as its own copy of the tool to compare them over time.
+Open the project workspace and choose **Project › Lean › 5S audit**. Enter the area, the auditor and the date, then score each of the twenty questions above from 0 to 4. The questions are fixed, four for each S, so every audit asks the same and the scores compare; write what a question means for this area, and the evidence, in the phase's notes or the action plan. StatLab gives each S's score as its points over the largest possible for the questions answered, and the **overall** score as the total points over the largest possible, both in percent; a question left blank is left out. Earlier audits go in the **Earlier audits** table with their date, auditor and each S's percent, and the drawing shows a bar for each S for this audit and the earlier ones (the last five), so the weakest practice and the trend stand out. For the next audit, add another 5S audit to the workspace: it starts with this audit's area and its scores as one more earlier audit, ready to be scored again.
 
 ## Example: a maintenance workshop
 
@@ -55,6 +55,8 @@ A maintenance workshop is audited with the twenty questions above, scored 0 to 4
 | Standardize | 6 | 12 |
 | Sustain | 5 | 11 |
 | **Total (of 80)** | **45 (56.3%)** | **66 (82.5%)** |
+
+StatLab gives each S as a percent of its 16 points: 75%, 56.3%, 81.3%, 37.5% and 31.3% at the first audit, 93.8%, 87.5%, 87.5%, 75% and 68.8% three months later, with an overall score of 56.3% and then 82.5%.
 
 ```formula
 first: 12 + 9 + 13 + 6 + 5 = 45, 45 / 80 = 56.3%
@@ -81,10 +83,10 @@ At the first visit the workshop was fairly clean and had cleared out most unneed
 ## Common mistakes
 
 - **Auditing to blame.** If the audit becomes a grade for the team, people tidy for the audit and nowhere else.
-- **Vague questions.** "Is the area clean?" invites opinion. "Are leaks tagged and reported?" can be checked.
+- **Scoring from opinion.** "The area looks clean" invites argument. "Where dirt, leaks and chips come from is known and being dealt with" can be checked.
 - **Treating 5S as cleaning.** Cleaning is one S; the value is in standards and habits.
 - **Score without actions.** An audit that changes nothing is a ritual.
-- **Copying another plant's checklist.** Write questions for this area's work.
+- **Scoring without looking.** Each question is scored on what the auditor sees on the walk that day, with a photo or a note as evidence, not on what people say is usually done.
 
 ## Check yourself
 
@@ -100,7 +102,7 @@ Seiri (sort), seiton (set in order), seiso (shine), seiketsu (standardize) and s
 
 ### Is 6S different?
 
-Many plants add Safety as a sixth S. Safety questions can also be spread through the other five, as walkways and emergency equipment are here.
+Many plants add Safety as a sixth S. Safety can also be spread through the other five, as clear aisles are under Sort here and cleaning that reports damaged parts under Shine.
 
 ### How often should an area be audited?
 

@@ -40,7 +40,7 @@ Si el tiempo de ciclo queda arriba del takt, la celda no puede cumplir la demand
 
 ## Cómo hacerlo en StatLab
 
-Abre el espacio de trabajo del proyecto y elige **Proyecto › Lean › Hoja de combinación de trabajo estandarizado**. Captura el takt time y una fila por elemento con sus tiempos manual, de caminata y automático. StatLab calcula la vuelta del operador, el ciclo de cada máquina, el tiempo de ciclo y la espera por ciclo, y dibuja la hoja: un renglón por elemento, sus barras en la escala de tiempo y la línea del takt, para ver dónde espera el operador y qué máquina marca el ritmo.
+Abre el espacio de trabajo del proyecto y elige **Proyecto › Lean › Hoja de combinación de trabajo estandarizado**. Captura el trabajo, la unidad de tiempo y el takt time, y luego una fila por paso con su tiempo manual, el tiempo automático de la máquina si el paso arranca una, y la caminata al siguiente paso (la del último paso es de regreso al primero). StatLab suma el **tiempo manual** y el **tiempo de caminata** en la **vuelta del operador**, y da el **tiempo de ciclo**, el mayor entre la vuelta del operador y el tiempo manual más automático de cada paso, con el tiempo de ciclo menos el takt time y como porcentaje de él. El ciclo propio de cada máquina y la espera por ciclo no aparecen: la espera es el tiempo de ciclo menos la vuelta del operador, y la máquina que marca el ritmo es aquella cuyo tiempo manual más automático iguala el tiempo de ciclo. La hoja tiene un renglón por paso en una sola escala de tiempo, el trabajo manual como barra sólida, el tiempo de la máquina como línea punteada después y la caminata como línea ondulada, con el takt time y el tiempo de ciclo como líneas a lo largo de la hoja. Cuando el proyecto tiene una hoja de [trabajo estandarizado](learn:standard-work), una hoja nueva empieza con los tiempos de sus pasos como trabajo manual, su takt time y su unidad.
 
 ## Ejemplo: un operador, dos máquinas
 
@@ -66,6 +66,8 @@ ciclo de M2 = 8 + 40 = 48 s
 tiempo de ciclo = máx(39, 41, 48) = 48 s
 espera por ciclo = 48 − 39 = 9 s
 ```
+
+StatLab muestra el tiempo manual, 29 s, el tiempo de caminata, 10 s, la vuelta del operador, 39 s, y el tiempo de ciclo, 48 s, 12 s por debajo del takt time y 80% de él.
 
 Siguiendo al operador con la celda ya en marcha: M2 arranca y trabaja 40 s. Antes de volver a ella, el operador camina a la mesa (3 s), rebabea y revisa (15 s), camina a M1 (4 s), la recarga (6 s) y camina a M2 (3 s), 31 s en total. El operador llega 9 s antes de que M2 termine, y espera. M1, mientras tanto, tiene 42 s entre cargas (3 + 8 + 9 + 3 + 15 + 4), más que sus 35 s de trabajo, así que siempre está lista. En cada ciclo el operador espera unos **9 s en M2**.
 

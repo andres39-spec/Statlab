@@ -42,7 +42,7 @@ Una línea cuyo tiempo de ciclo está arriba del takt time no puede cumplir la d
 
 ## Cómo hacerlo en StatLab
 
-Abre el espacio de trabajo del proyecto y elige **Proyecto › Lean › Balanceo de línea**. Captura el tiempo disponible y la demanda, y luego una fila por tarea con su tiempo y su estación. StatLab calcula el takt time, el contenido de trabajo, el mínimo de estaciones, la carga de cada estación, el tiempo de ciclo, la eficiencia y el retraso del balanceo, y dibuja una barra con la carga de cada estación contra una línea en el takt time (una gráfica yamazumi), para que las estaciones sobrecargadas destaquen. Copia la herramienta para comparar el balanceo actual con uno propuesto.
+Abre el espacio de trabajo del proyecto y elige **Proyecto › Lean › Balanceo de línea**. Captura la unidad de tiempo, el tiempo disponible por turno y la demanda por turno; StatLab calcula el **takt time**. Luego agrega una fila por elemento de trabajo con su estación y su tiempo, y anota las estaciones con sus operadores. StatLab suma el tiempo de cada estación a partir de sus elementos y da su parte del takt time, y calcula el **contenido de trabajo**, las **estaciones mínimas para el takt time**, las **estaciones usadas**, el **tiempo del cuello de botella** (el tiempo de ciclo de la línea) con su parte del takt time, y la **eficiencia del balanceo**; el retraso del balanceo es 100% menos la eficiencia. Dibuja una barra con el tiempo de cada estación contra una línea en el takt time (una gráfica yamazumi), para que las estaciones sobrecargadas destaquen. Para comparar el balanceo actual con uno propuesto, agrega un segundo balanceo de línea a la misma fase.
 
 ## Ejemplo: ensamble de una carcasa de bomba
 
@@ -53,7 +53,7 @@ tiempo disponible = 2 × 7.5 × 3600 = 54,000 s
 takt time = 54,000 / 900 = 60 s
 ```
 
-Las diez tareas, en el orden en que deben hacerse, con sus tiempos en segundos:
+En StatLab, por turno, son 27,000 s y 450 carcasas: los mismos 60 s. Las diez tareas, en el orden en que deben hacerse, con sus tiempos en segundos:
 
 | Tarea | A | B | C | D | E | F | G | H | I | J |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |

@@ -36,7 +36,7 @@ reduction = (time before − time after) / time before
 
 ## How to do it in StatLab
 
-Open the project workspace and choose **Project › Lean › Quick changeover (SMED)**. List each step of the changeover with its time before, whether it is internal or external, and its time after the improvement and its new type. StatLab adds up the internal and external time before and after, works out the reduction of the stopped time, and draws the steps as a bar for each, so the largest remaining internal steps show first. Use [PDCA](learn:pdca-cycle) to test the new method before it becomes the standard.
+Open the project workspace and choose **Project › Lean › Quick changeover (SMED)**. Write the machine, what it changes from and to, and the time unit, then list each activity of the changeover with its time and whether it is internal (machine stopped) or external (machine running). For each one, say how it changes, its new type (internal, external or removed) and its new time; a blank new type or time keeps the old one. StatLab adds up the internal and external time before and after and works out the **changeover time cut**, the share of the stopped time removed, and draws the changeover before and after as two bars, each stacked by internal and external time. Use [PDCA](learn:pdca-cycle) to test the new method before it becomes the standard.
 
 ## Example: a mold change on an injection press
 

@@ -38,7 +38,7 @@ El inventario máximo dividido entre la demanda da los días de inventario que p
 
 ## Cómo hacerlo en StatLab
 
-Abre el espacio de trabajo del proyecto y elige **Proyecto › Lean › Dimensionamiento de kanban y supermercado**. Captura una fila por número de parte con su demanda diaria, su tiempo de reposición en días, el factor de seguridad y la cantidad por contenedor. StatLab calcula el número de kanbans, el mayor inventario que puede guardar el circuito y los días de inventario que representa, y los dibuja como barras por parte, para que destaquen los circuitos que guardan más inventario. Copia la herramienta para mostrar el efecto de un tiempo de reposición más corto.
+Abre el espacio de trabajo del proyecto y elige **Proyecto › Lean › Dimensionamiento de kanban y supermercado**. Captura una fila por número de parte con su demanda diaria, su tiempo de reposición en días, el factor de seguridad en porcentaje y la cantidad por contenedor. StatLab calcula el **número de kanbans** de cada parte, redondeado hacia arriba, y su **mayor inventario en el circuito**, los kanbans por el contenedor; debajo de la tabla suma los kanbans de todos los circuitos y lo más que puede guardar el supermercado. La herramienta es una tabla, sin dibujo; para ver los días de inventario, divide el mayor inventario entre la demanda. Para mostrar el efecto de un tiempo de reposición más corto, agrega un segundo dimensionamiento de kanban a la misma fase con el nuevo tiempo, o una segunda fila para la misma parte.
 
 ## Ejemplo: soportes entre estampado y soldadura
 
