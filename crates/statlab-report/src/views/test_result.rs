@@ -699,6 +699,8 @@ words! {
         "El valor p ({p}) no está por debajo de α = {alpha}: a este nivel los datos no muestran equivalencia. El intervalo de {level} para equivalencia, de {ciLower} a {ciUpper}, pasa de un límite ({lower} o {upper}); eso no es evidencia de una diferencia, y más datos pueden resolverlo.";
     eqShownGreater: "The p-value ({p}) is below α = {alpha}: the data show {symbol} above {lower}; with {level} confidence it is at least {ciLower}.",
         "El valor p ({p}) está por debajo de α = {alpha}: los datos muestran {symbol} arriba de {lower}; con una confianza de {level} es al menos {ciLower}.";
+    eqBeyondLimit: "The p-value ({p}) is not below α = {alpha}, and the test at {limit} gives p = {pl}, above 1 − α: the data give evidence that {symbol} lies past {limit}, so more data will not show equivalence.",
+        "El valor p ({p}) no está por debajo de α = {alpha}, y la prueba en {limit} da p = {pl}, arriba de 1 − α: los datos dan evidencia de que {symbol} está más allá de {limit}, así que más datos no mostrarán equivalencia.";
     eqNotShownGreater: "The p-value ({p}) is not below α = {alpha}: at this level the data do not show {symbol} above {lower}; with {level} confidence it is at least {ciLower}.",
         "El valor p ({p}) no está por debajo de α = {alpha}: a este nivel los datos no muestran {symbol} arriba de {lower}; con una confianza de {level} es al menos {ciLower}.";
     eqShownLess: "The p-value ({p}) is below α = {alpha}: the data show {symbol} below {upper}; with {level} confidence it is at most {ciUpper}.",

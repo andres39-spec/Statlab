@@ -376,14 +376,18 @@ def two_sided(s, mean):
     target = log_g(s)
     # The other side's first count at most as probable as s, settled on whole counts.
     if s < mean:
-        y = math.ceil(solve(lambda y: log_g(y) - target, mean, e * mean))
+        # With no occurrences the root is e·mean itself, the bracket's end, where rounding can
+        # leave no change of sign: then the end is the root.
+        f = lambda y: log_g(y) - target
+        y = math.ceil(solve(f, mean, e * mean) if f(mean) * f(e * mean) < 0 else e * mean)
         if log_g(y - 1) >= target and y - 1 > mean:
             y -= 1
         elif log_g(y) < target:
             y += 1
         p = poisson_le(s, mean) + poisson_ge(y, mean)
     else:
-        y = math.floor(solve(lambda y: target - log_g(y), 0.0, mean))
+        f = lambda y: target - log_g(y)
+        y = math.floor(solve(f, 0.0, mean) if f(0.0) * f(mean) < 0 else 0.0)
         if log_g(y + 1) >= target and y + 1 < mean:
             y += 1
         elif y >= 0 and log_g(y) < target:
@@ -470,6 +474,38 @@ def variance_of(data):
     return math.fsum((v - mean) * (v - mean) for v in data) / (len(data) - 1)
 
 
+def unit_shift(values):
+    """The power of two k that brings the largest finite value into [1, 2) when it lies outside
+    [2**-128, 2**128], where squares and fourth powers would leave the doubles; else 0."""
+    largest = max((abs(v) for v in values if math.isfinite(v)), default=0.0)
+    if largest == 0 or 2.0 ** -128 <= largest <= 2.0 ** 128:
+        return 0
+    return -math.floor(math.log2(largest))
+
+
+def variance_shift(columns, stdevs):
+    """The samples are worked in units of 2**-k, k from their deviations from each mean (or the
+    standard deviations given), or from the values themselves when that would take one past the
+    largest double. Scaling by a power of two is exact, so the results scaled back are those of an
+    exponent range wide enough."""
+    spreads, values = list(stdevs), []
+    for column in columns:
+        if column:
+            mean = mean_of(column)
+            spreads += [v - mean for v in column]
+        values += column
+    k = unit_shift(spreads)
+    if any(not math.isfinite(math.ldexp(v, k)) for v in values):
+        k = unit_shift(values)
+    return k
+
+
+def back(value, k):
+    """A standard deviation in units of 2**-k back in the data's own (infinite past the largest
+    double)."""
+    return None if value is None else np.ldexp(value, -k)
+
+
 def checked(n, variance):
     if not (n >= 2 and n == math.floor(n) and 0 < variance < math.inf):
         raise ValueError("A sample needs at least two values, and a standard deviation above 0.")
@@ -543,13 +579,15 @@ def chi_square(n, s2, sigma0):
 
 const ONE_VARIANCE: &str = r#"
 rows = []
+sigma0 = None if hypothesized is None else math.ldexp(hypothesized, k)
 with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
     for data, (n, s2) in samples:
-        rows.append({
-            "N": n, "StDev": np.sqrt(s2), "Variance": s2,
-            "bonett": None if data is None else bonett(data, hypothesized),
-            "chisquare": chi_square(n, s2, hypothesized),
-        })
+        b = None if data is None else bonett(data, sigma0)
+        if b is not None:
+            b["lower"], b["upper"] = back(b["lower"], k), back(b["upper"], k)
+        c = chi_square(n, s2, sigma0)
+        c["lower"], c["upper"] = back(c["lower"], k), back(c["upper"], k)
+        rows.append({"N": n, "StDev": np.ldexp(np.sqrt(s2), -k), "Variance": np.ldexp(s2, -2 * k), "bonett": b, "chisquare": c})
 result = {"samples": rows}
 
 for name, r in zip(names, rows):
@@ -675,7 +713,7 @@ with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
         else:
             c = chi_square(n, v, None)
             lower, upper = c["lower"], c["upper"]
-        return {"N": n, "StDev": np.sqrt(v), "Variance": v, "lower": lower, "upper": upper}
+        return {"N": n, "StDev": np.ldexp(np.sqrt(v), -k), "Variance": np.ldexp(v, -2 * k), "lower": back(lower, k), "upper": back(upper, k)}
 
     result = {"first": summary(n1, v1, None if data is None else d1), "second": summary(n2, v2, None if data is None else d2),
               "ratio": ratio, "bonett": None, "levene": None, "f": None}
@@ -838,11 +876,13 @@ fn variance_samples(worksheet: &Worksheet, settings: &BasicSettings) -> Samples 
             .iter()
             .map(|summary| {
                 let (n, stdev) = (js::number_to_string(field(summary, "n")), js::number_to_string(field(summary, "stdev")));
-                format!("(None, checked({n}, {stdev} * {stdev}))")
+                format!("(None, checked({n}, math.ldexp({stdev}, k) * math.ldexp({stdev}, k)))")
             })
             .collect();
+        let stdevs: Vec<String> = summaries.iter().map(|summary| js::number_to_string(field(summary, "stdev"))).collect();
         let python = format!(
-            "\n# Each sample's values (None for summarized data), its size and its variance, as summarized.\n{}",
+            "\n# Worked in units of 2**-k (see variance_shift), scaled back at the end.\nk = variance_shift([], [{}])\n# Each sample's values (None for summarized data), its size and its variance, as summarized.\n{}",
+            stdevs.join(", "),
             python_samples(settings, &items)
         );
         let engine = summaries.iter().map(|summary| json!({ "n": field(summary, "n"), "stdev": field(summary, "stdev") })).collect();
@@ -855,7 +895,7 @@ fn variance_samples(worksheet: &Worksheet, settings: &BasicSettings) -> Samples 
     let columns: Vec<String> =
         used.iter().map(|&column| format!("    present([\n{}\n    ]),", python_values(values_of(worksheet, column)))).collect();
     let python = format!(
-        "\n# Each column's values (nan marks a missing value), then each sample's values, size and variance.\nnames = {}\ndata = [\n{}\n]\n{}",
+        "\n# Each column's values (nan marks a missing value), worked in units of 2**-k (see variance_shift)\n# and scaled back at the end, then each sample's values, size and variance.\nnames = {}\ndata = [\n{}\n]\nk = variance_shift(data, [])\ndata = [[math.ldexp(v, k) for v in column] for column in data]\n{}",
         json_texts(&names),
         columns.join("\n"),
         python_samples(settings, &items)

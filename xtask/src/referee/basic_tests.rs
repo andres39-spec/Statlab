@@ -284,6 +284,66 @@ fn edges(referee: &mut Referee) -> Result<()> {
             }
         }
     }
+    // No occurrences against means where the other side's count is e·mean itself, the root
+    // finder's bracket end (M4 review: p was 1 for a quarter of the means).
+    let zeros = sheet(vec![numeric("Zeros", vec![Some(0.0); 12]), numeric("Zero", vec![Some(0.0)])]);
+    for mean in [0.25, 1.0, 2.75, 10.0, 37.5, 120.0, 499.75] {
+        for column in [0, 1] {
+            let options = json!({ "hypothesized": mean, "method": "exact" });
+            same(
+                referee,
+                "stat.basic.one-poisson",
+                &zeros,
+                &settings("one-poisson", &[column], &options),
+                &format!("no occurrences against {mean}"),
+            )?;
+        }
+    }
+    // Spreads far from 1, where squares and fourth powers leave the doubles unless the samples are
+    // worked in units of a power of two (M4 review).
+    let x = [4.1, 5.3, 3.9, 6.2, 5.0, 4.4, 5.8, 4.9, 6.6, 3.7, 5.1, 4.6];
+    let y = [2.2, 7.9, 5.4, 1.8, 8.6, 4.0, 6.9, 3.1, 7.4, 5.5];
+    for scale in [1e90, 1e-90, 1e200, 1e-200] {
+        let far = |values: &[f64]| values.iter().map(|v| Some(v * scale)).collect::<Vec<_>>();
+        let worksheet = sheet(vec![numeric("A", far(&x)), numeric("B", far(&y))]);
+        for alternative in ALTERNATIVES {
+            let one = json!({ "hypothesized": 1.2 * scale, "alternative": alternative });
+            same(
+                referee,
+                "stat.basic.one-variance",
+                &worksheet,
+                &settings("one-variance", &[0, 1], &one),
+                &format!("spreads near {scale:e}"),
+            )?;
+            for normal in [false, true] {
+                let two = json!({ "alternative": alternative, "normal": normal });
+                same(
+                    referee,
+                    "stat.basic.two-variances",
+                    &worksheet,
+                    &settings("two-variances", &[0, 1], &two),
+                    &format!("spreads near {scale:e}"),
+                )?;
+            }
+            let summary = json!({ "hypothesized": 1.2 * scale, "alternative": alternative, "summary": { "n": 12, "stdev": 0.9 * scale } });
+            same(
+                referee,
+                "stat.basic.one-variance",
+                &worksheet,
+                &settings("one-variance", &[0], &summary),
+                &format!("summary near {scale:e}"),
+            )?;
+            let summary = json!({ "alternative": alternative, "normal": true,
+                "summary": { "first": { "n": 12, "stdev": 0.9 * scale }, "second": { "n": 10, "stdev": 2.3 * scale } } });
+            same(
+                referee,
+                "stat.basic.two-variances",
+                &worksheet,
+                &settings("two-variances", &[0, 1], &summary),
+                &format!("summaries near {scale:e}"),
+            )?;
+        }
+    }
     let worksheet = sheet(vec![
         text("Result", ["ok", "bad", " ok ", "", "bad"].iter().map(|v| Some((*v).to_owned())).collect()),
         text("Other", ["a", "b", "c"].iter().map(|v| Some((*v).to_owned())).collect()),

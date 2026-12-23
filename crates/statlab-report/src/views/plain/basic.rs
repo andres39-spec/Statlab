@@ -408,7 +408,9 @@ pub fn basic_story(test: &str, meta: &Value, value: &Value) -> (Vec<Value>, Vec<
                     nothing: m("plainBasicIfSpread", &[("h", num("number", hypothesized.unwrap_or(f64::NAN)))]),
                     lower: end("stat", &ends["lower"]),
                     upper: end("stat", &ends["upper"]),
-                    leans: None,
+                    // Which side of the hypothesized σ the sample's falls, so a one-sided test whose
+                    // data point the other way says so (M4 review).
+                    leans: hypothesized.and_then(|h| row["StDev"].as_f64().map(|sd| sd - h)),
                 });
                 plain.extend(story);
                 if found == Some(true) {
@@ -484,8 +486,8 @@ pub fn basic_story(test: &str, meta: &Value, value: &Value) -> (Vec<Value>, Vec<
                 nothing: if h == 1.0 { p("plainBasicIfSameSpread") } else { m("plainBasicIfRatio", &[("h", num("number", h))]) },
                 lower: end("sig6", &main["lower"]),
                 upper: end("sig6", &main["upper"]),
-                // A ratio of spreads is above 1 exactly when its square is, whichever the value names.
-                leans: if h == 1.0 { value["ratio"].as_f64().map(|ratio| ratio - 1.0) } else { None },
+                // The hypothesized value is a ratio of standard deviations, as `ratio` is.
+                leans: value["ratio"].as_f64().map(|ratio| ratio - h),
             });
             plain.extend(story);
             let smallest = first["N"].as_f64().unwrap_or(f64::NAN).min(second["N"].as_f64().unwrap_or(f64::NAN));

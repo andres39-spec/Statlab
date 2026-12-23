@@ -788,7 +788,22 @@ pub fn read_equivalence(meta: &statlab_data::json::Js, value: Option<&statlab_da
                     if shown { "eqShownBetween" } else { "eqNotShownBetween" }
                 }
             };
-            readings.push(m(key, &values));
+            // A test at a limit with p above 1 − α puts the value past that limit (M4 review: it read
+            // as "more data may settle it").
+            let past = value["tests"].as_array().into_iter().flatten().find(|row| row["p"].as_f64().is_some_and(|pl| pl > 1.0 - a));
+            match past {
+                Some(row) if !shown => readings.push(m(
+                    "eqBeyondLimit",
+                    &[
+                        ("p", p_value(&value["p"], a)),
+                        ("alpha", num("number", &alpha(level))),
+                        ("limit", limit(&row["limit"])),
+                        ("pl", p_value(&row["p"], a)),
+                        ("symbol", symbol.clone()),
+                    ],
+                )),
+                _ => readings.push(m(key, &values)),
+            }
         }
     }
     if test == "crossover" {

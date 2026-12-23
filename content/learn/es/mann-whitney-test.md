@@ -72,7 +72,7 @@ Los tiempos de respuesta son asimétricos a la derecha (unos cuantos retrasos la
 - U_día = 90 − 12 × 13/2 = 12, y U_noche = 12 × 11 − 12 = 120. Solo en 12 de los 132 pares día–noche el valor de día es el mayor.
 - Media de U bajo H₀: 66. Con las correcciones por empates y por continuidad, z = 3.29 y el valor p bilateral es 0.0010.
 - Estimación de Hodges–Lehmann de la diferencia noche − día: 10.0 min.
-- Intervalo de confianza de 95% para la diferencia: 5 a 17 min (confianza alcanzada 95.6%, con la distribución exacta de U sin empates; los dos empates pequeños casi no lo afectan).
+- Intervalo de confianza de 95% para la diferencia: 5 a 17 min (confianza alcanzada 95.6%, con la distribución exacta de U sin empates; los dos empates pequeños casi no lo afectan). StatLab elige el intervalo más angosto cuya confianza exacta es al menos el nivel pedido; el software de calidad habitual toma el nivel más cercano con una aproximación normal, así que los dos pueden diferir en una diferencia.
 - En StatLab, con la noche como primera muestra, W = 186 (la suma de rangos de la noche) y el valor p ajustado es este 0.0010; también se imprime el valor p exacto dados los empates, 0.00037, que es el que toma la lectura.
 
 ## Cómo interpretar los resultados

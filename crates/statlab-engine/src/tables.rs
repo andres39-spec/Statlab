@@ -369,6 +369,9 @@ pub fn chi_square_fit(input: &FitInput) -> Result<FitOutput, EngineError> {
         return Err(EngineError::new("The test needs at least one category."));
     }
     let n = check_total(observed.iter().sum())?;
+    if n == 0.0 {
+        return Err(EngineError::new("Every count is 0, so there is nothing to test."));
+    }
     let k = observed.len();
     let weights: Vec<f64> = match input.test {
         FitTest::Equal => vec![1.0; k],

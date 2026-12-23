@@ -615,6 +615,7 @@ mod tests {
         const EXPLAINED_BEFORE: &[&str] = &[
             // The p-value, by the story's answer before it.
             "plainBasicExactDiffers",
+            "plainTablesQuickDiffers",
             // An outlier, by the question before it.
             "plainAssocOutlierYes",
             // The power, by plainPwIntro.

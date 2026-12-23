@@ -1124,6 +1124,7 @@ pub const ENGINE_ERRORS: &[(&str, &str)] = &[
     ("The table has no counts.", "La tabla no tiene conteos."),
     ("The table may have at most {} cells.", "La tabla puede tener como máximo {} celdas."),
     ("The test needs at least one category.", "La prueba necesita al menos una categoría."),
+    ("Every count is 0, so there is nothing to test.", "Todos los conteos son 0, así que no hay nada que probar."),
     ("The test proportions must add up to 1.", "Las proporciones de prueba deben sumar 1."),
     ("The test proportions must be above 0.", "Las proporciones de prueba deben ser mayores que 0."),
     (

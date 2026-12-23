@@ -197,6 +197,8 @@ if not observed:
 N = sum(observed)
 if N > 2**53:
     raise ValueError("The counts add up to more than 9,007,199,254,740,992.")
+if N == 0:
+    raise ValueError("Every count is 0, so there is nothing to test.")
 n, k = float(N), len(observed)
 
 if test == "equal":
