@@ -14,7 +14,7 @@
 use super::super::simulate::{self, Distribution};
 use super::super::{Words, data_of, num, row, rows, seeded, txt};
 use super::ideas;
-use super::{Column, FieldKind, Section, TableDef, ToolDef, field, hinted};
+use super::{Column, FieldKind, Section, TableDef, ToolDef, field, hinted, rating_1_to_10};
 use crate::json::Js;
 
 // ---- Ratings, RPN and action priority -----------------------------------------------------
@@ -54,18 +54,33 @@ pub fn action_priority(s: u8, o: u8, d: u8) -> u8 {
     }
 }
 
+/// The revised ratings' columns.
+const REVISED: [&str; 3] = ["severityAfter", "occurrenceAfter", "detectionAfter"];
+
+/// Whether a row has been re-rated after its action: some revised rating typed, valid or not.
+pub fn re_rated(row: &Js) -> bool {
+    REVISED.iter().any(|key| num(row, key).is_some())
+}
+
 /// The three ratings of a row, before the action or after it. After it, a revised rating left blank
-/// keeps the first one; with none revised, there is nothing after.
+/// keeps the first one, as the column's hint says (blank when the action does not change it); with
+/// none revised, there is nothing after. A revised rating outside 1 to 10 or not whole is invalid,
+/// flagged, and leaves nothing after rather than being read as not revised.
 fn ratings(row: &Js, after: bool) -> Option<(u8, u8, u8)> {
     let first = (rating(row, "severity")?, rating(row, "occurrence")?, rating(row, "detection")?);
     if !after {
         return Some(first);
     }
-    let revised = [rating(row, "severityAfter"), rating(row, "occurrenceAfter"), rating(row, "detectionAfter")];
-    if revised.iter().all(Option::is_none) {
+    if !re_rated(row) {
         return None;
     }
-    Some((revised[0].unwrap_or(first.0), revised[1].unwrap_or(first.1), revised[2].unwrap_or(first.2)))
+    let mut revised = [first.0, first.1, first.2];
+    for (slot, key) in revised.iter_mut().zip(REVISED) {
+        if num(row, key).is_some() {
+            *slot = rating(row, key)?;
+        }
+    }
+    Some((revised[0], revised[1], revised[2]))
 }
 
 /// The risk priority number S·O·D, from 1 to 1000.
@@ -100,12 +115,20 @@ fn high_rows(data: &Js, _: &Js) -> Option<f64> {
     Some(rows(data, "rows").iter().filter(|row| priority(row, data) == Some(3.0)).count() as f64)
 }
 
+/// The rows whose priority after their action is still high: the rows the "Priority after" column
+/// shows as high, so the count and the column agree.
 fn high_rows_after(data: &Js, _: &Js) -> Option<f64> {
-    let rows = rows(data, "rows");
-    // A row still high is one high after its action, or high with no action rated yet.
-    let still = rows.iter().filter(|row| priority_after(row, data).or_else(|| priority(row, data)) == Some(3.0)).count();
-    Some(still as f64)
+    Some(rows(data, "rows").iter().filter(|row| priority_after(row, data) == Some(3.0)).count() as f64)
 }
+
+/// The rows of high priority not yet re-rated after an action: no revised rating typed.
+fn high_rows_not_re_rated(data: &Js, _: &Js) -> Option<f64> {
+    Some(rows(data, "rows").iter().filter(|row| priority(row, data) == Some(3.0) && !re_rated(row)).count() as f64)
+}
+
+/// The action priority's codes in words.
+pub const PRIORITY_CODES: &[(f64, Words)] =
+    &[(3.0, Words::new("High", "Alta")), (2.0, Words::new("Medium", "Media")), (1.0, Words::new("Low", "Baja"))];
 
 const SEVERITY_HINT: Words = Words::new(
     "How bad the effect is for whoever meets it, if the failure happens: 1 no one notices; 2 to 3 a minor flaw a few would notice; 4 to 6 a nuisance or a secondary function lost; 7 to 8 the main function lost or badly degraded; 9 to 10 a risk to someone's safety or a broken law or regulation.",
@@ -124,8 +147,8 @@ const AFTER_HINT: Words = Words::new(
     "La calificación una vez aplicada la acción; déjela en blanco si la acción no la cambia.",
 );
 const PRIORITY_HINT: Words = Words::new(
-    "3 high: act now; 2 medium: act or explain why not; 1 low: act if it is cheap. Worked out from the ratings by StatLab's own criteria.",
-    "3 alta: actúe ya; 2 media: actúe o explique por qué no; 1 baja: actúe si es barato. Calculada con las calificaciones según criterios propios de StatLab.",
+    "High: act now; medium: act or explain why not; low: act if it is cheap. Worked out from the ratings by StatLab's own criteria.",
+    "Alta: actúe ya; media: actúe o explique por qué no; baja: actúe si es barato. Calculada con las calificaciones según criterios propios de StatLab.",
 );
 
 const MODE: Column = hinted(
@@ -136,7 +159,7 @@ const MODE: Column = hinted(
     Words::new("How it could fail to do what it should.", "Cómo podría dejar de hacer lo que debe."),
 );
 const EFFECT: Column = field("effect", "Effect of the failure", "Efecto de la falla", FieldKind::Text);
-const SEVERITY: Column = hinted("severity", "Severity (S)", "Severidad (S)", FieldKind::Number, SEVERITY_HINT);
+const SEVERITY: Column = hinted("severity", "Severity (S)", "Severidad (S)", FieldKind::Number, SEVERITY_HINT).checked(rating_1_to_10);
 const CAUSE: Column = field("cause", "Cause", "Causa", FieldKind::Text);
 const PREVENTION: Column = hinted(
     "prevention",
@@ -145,7 +168,8 @@ const PREVENTION: Column = hinted(
     FieldKind::Text,
     Words::new("What keeps the cause from happening today.", "Lo que hoy evita que ocurra la causa."),
 );
-const OCCURRENCE: Column = hinted("occurrence", "Occurrence (O)", "Ocurrencia (O)", FieldKind::Number, OCCURRENCE_HINT);
+const OCCURRENCE: Column =
+    hinted("occurrence", "Occurrence (O)", "Ocurrencia (O)", FieldKind::Number, OCCURRENCE_HINT).checked(rating_1_to_10);
 const DETECTION_CONTROL: Column = hinted(
     "detectionControl",
     "Detection controls",
@@ -153,7 +177,7 @@ const DETECTION_CONTROL: Column = hinted(
     FieldKind::Text,
     Words::new("What catches the cause or the failure today.", "Lo que hoy detecta la causa o la falla."),
 );
-const DETECTION: Column = hinted("detection", "Detection (D)", "Detección (D)", FieldKind::Number, DETECTION_HINT);
+const DETECTION: Column = hinted("detection", "Detection (D)", "Detección (D)", FieldKind::Number, DETECTION_HINT).checked(rating_1_to_10);
 const RPN: Column = hinted(
     "rpn",
     "RPN",
@@ -161,22 +185,24 @@ const RPN: Column = hinted(
     FieldKind::Computed(rpn),
     Words::new("Risk priority number, S × O × D, from 1 to 1000.", "Número de prioridad de riesgo, S × O × D, de 1 a 1000."),
 );
-const PRIORITY: Column = hinted("priority", "Action priority", "Prioridad de acción", FieldKind::Computed(priority), PRIORITY_HINT);
+const PRIORITY: Column =
+    hinted("priority", "Action priority", "Prioridad de acción", FieldKind::Computed(priority), PRIORITY_HINT).coded(PRIORITY_CODES);
 const ACTION: Column = field("action", "Recommended action", "Acción recomendada", FieldKind::Text);
 const OWNER: Column = field("owner", "Owner", "Responsable", FieldKind::Text);
 const DUE: Column = field("due", "Due", "Fecha límite", FieldKind::Date);
 const TAKEN: Column = field("taken", "Action taken", "Acción tomada", FieldKind::Text);
-const SEVERITY_AFTER: Column = hinted("severityAfter", "S after", "S después", FieldKind::Number, AFTER_HINT);
-const OCCURRENCE_AFTER: Column = hinted("occurrenceAfter", "O after", "O después", FieldKind::Number, AFTER_HINT);
-const DETECTION_AFTER: Column = hinted("detectionAfter", "D after", "D después", FieldKind::Number, AFTER_HINT);
+const SEVERITY_AFTER: Column = hinted("severityAfter", "S after", "S después", FieldKind::Number, AFTER_HINT).checked(rating_1_to_10);
+const OCCURRENCE_AFTER: Column = hinted("occurrenceAfter", "O after", "O después", FieldKind::Number, AFTER_HINT).checked(rating_1_to_10);
+const DETECTION_AFTER: Column = hinted("detectionAfter", "D after", "D después", FieldKind::Number, AFTER_HINT).checked(rating_1_to_10);
 const RPN_AFTER: Column = field("rpnAfter", "RPN after", "NPR después", FieldKind::Computed(rpn_after));
 const PRIORITY_AFTER: Column =
-    hinted("priorityAfter", "Priority after", "Prioridad después", FieldKind::Computed(priority_after), PRIORITY_HINT);
+    hinted("priorityAfter", "Priority after", "Prioridad después", FieldKind::Computed(priority_after), PRIORITY_HINT).coded(PRIORITY_CODES);
 
 const FMEA_TOTALS: &[(Words, super::Compute)] = &[
     (Words::new("Highest RPN", "NPR más alto"), highest_rpn),
     (Words::new("Rows of high priority", "Filas de prioridad alta"), high_rows),
     (Words::new("Rows still high after the actions", "Filas que siguen altas después de las acciones"), high_rows_after),
+    (Words::new("High rows not yet re-rated", "Filas altas aún sin recalificar"), high_rows_not_re_rated),
 ];
 
 const FMEA_HEADER: &[super::FieldDef] = &[
@@ -659,6 +685,16 @@ mod tests {
         // Nothing revised: nothing after.
         let row = js(r#"{"severity":8,"occurrence":5,"detection":6}"#);
         assert_eq!((rpn_after(&row, &row), priority_after(&row, &row)), (None, None));
+        // A revised rating out of range or not whole is invalid: nothing after, and it is flagged,
+        // rather than read as not revised (which would have kept 8·5·6).
+        let def = crate::workspace::tool("pfmea").unwrap();
+        for bad in [0.0, 11.0, 2.5] {
+            let row = js(&format!(r#"{{"severity":8,"occurrence":5,"detection":6,"occurrenceAfter":{bad},"detectionAfter":3}}"#));
+            assert_eq!((rpn_after(&row, &row), priority_after(&row, &row)), (None, None), "{bad}");
+            let data = Js::Object(vec![("rows".into(), Js::Array(vec![row]))]);
+            let flagged: Vec<&str> = crate::workspace::invalid_entries(def, &data).iter().map(|e| e.field.key).collect();
+            assert_eq!(flagged, ["occurrenceAfter"], "{bad}");
+        }
     }
 
     #[test]
@@ -693,13 +729,22 @@ mod tests {
     #[test]
     fn the_fmea_totals_count_its_rows() {
         // RPNs 8·5·6 = 240 (medium), 9·4·2 = 72 (high), 10·8·8 = 640 (high, after: 10·2·8 = 160, still
-        // high: S ≥ 9 with D ≥ 7). Highest 640; high rows 2; still high: the 9·4·2 row has no action
-        // rated and the 640 row stays high, 2.
+        // high: S ≥ 9 with D ≥ 7). Highest 640; high rows 2; still high after its action: the 640 row,
+        // the one row whose priority after is high, so the count agrees with the column; the 9·4·2
+        // row is high and not yet re-rated.
         let data = js(r#"{"rows":[{"severity":8,"occurrence":5,"detection":6},{"severity":9,"occurrence":4,"detection":2},
             {"severity":10,"occurrence":8,"detection":8,"occurrenceAfter":2},{}]}"#);
         assert_eq!(highest_rpn(&data, &data), Some(640.0));
         assert_eq!(high_rows(&data, &data), Some(2.0));
-        assert_eq!(high_rows_after(&data, &data), Some(2.0));
+        assert_eq!(high_rows_after(&data, &data), Some(1.0));
+        assert_eq!(high_rows_not_re_rated(&data, &data), Some(1.0));
+        let shown = rows(&data, "rows").iter().filter(|row| priority_after(row, &data) == Some(3.0)).count();
+        assert_eq!(high_rows_after(&data, &data), Some(shown as f64));
+        // The priority columns write their codes as words.
+        let column = PRIORITY_AFTER;
+        assert_eq!(column.code_text(3.0, "en"), Some("High"));
+        assert_eq!(PRIORITY.code_text(2.0, "es"), Some("Media"));
+        assert_eq!(PRIORITY.code_text(1.0, "en"), Some("Low"));
         // Detection after 3 takes the last row to 10·2·3 = 60: S ≥ 9 with O ≥ 4 or D ≥ 7? no: medium.
         let data = js(r#"{"rows":[{"severity":10,"occurrence":8,"detection":8,"occurrenceAfter":2,"detectionAfter":3}]}"#);
         assert_eq!((high_rows(&data, &data), high_rows_after(&data, &data)), (Some(1.0), Some(0.0)));

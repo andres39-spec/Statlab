@@ -32,6 +32,11 @@ fn non_negative(row: &Js, key: &str) -> Option<f64> {
     num(row, key).filter(|x| *x >= 0.0)
 }
 
+/// A number more than 0, such as a container's quantity.
+pub fn positive_number(x: f64, _: &Js) -> bool {
+    x > 0.0
+}
+
 /// A number typed in a row that is more than 0.
 fn positive(row: &Js, key: &str) -> Option<f64> {
     num(row, key).filter(|x| *x > 0.0)
@@ -230,7 +235,12 @@ fn kanbans(row: &Js, _: &Js) -> Option<f64> {
     let demand = non_negative(row, "demand")?;
     let lead = non_negative(row, "leadTime")?;
     let container = positive(row, "container")?;
-    let safety = non_negative(row, "safety").unwrap_or(0.0);
+    // A blank safety stock is 0; a negative one is invalid, flagged, and gives no count.
+    let safety = match num(row, "safety") {
+        Some(safety) if safety < 0.0 => return None,
+        Some(safety) => safety,
+        None => 0.0,
+    };
     Some(round_up(demand * lead * (1.0 + safety / 100.0) / container))
 }
 
@@ -498,7 +508,7 @@ pub static TOOLS: &[ToolDef] = &[
                             "El turno menos descansos y paros planeados, en la unidad de tiempo de arriba: 7.5 horas son 27000 s.",
                         ),
                     ),
-                    field("demand", "Demand per shift (units)", "Demanda por turno (unidades)", FieldKind::Number),
+                    field("demand", "Demand per shift (units)", "Demanda por turno (unidades)", FieldKind::Number).checked(super::zero_or_more),
                     field("takt", "Takt time", "Tiempo takt", FieldKind::Computed(takt)),
                 ],
             },
@@ -508,7 +518,7 @@ pub static TOOLS: &[ToolDef] = &[
                 columns: &[
                     field("station", "Station", "Estación", FieldKind::Text),
                     field("element", "Work element", "Elemento de trabajo", FieldKind::Text),
-                    field("time", "Time", "Tiempo", FieldKind::Number),
+                    field("time", "Time", "Tiempo", FieldKind::Number).checked(super::zero_or_more),
                 ],
                 start_rows: 6,
                 totals: &[(Words::new("Work content", "Contenido de trabajo"), work_content)],
@@ -578,7 +588,7 @@ pub static TOOLS: &[ToolDef] = &[
                 label: Words::new("Activities", "Actividades"),
                 columns: &[
                     field("activity", "Activity", "Actividad", FieldKind::Text),
-                    field("time", "Time", "Tiempo", FieldKind::Number),
+                    field("time", "Time", "Tiempo", FieldKind::Number).checked(super::zero_or_more),
                     field("type", "Type", "Tipo", FieldKind::Choice(TYPES)),
                     hinted(
                         "change",
@@ -603,7 +613,7 @@ pub static TOOLS: &[ToolDef] = &[
                         "Tiempo nuevo",
                         FieldKind::Number,
                         Words::new("Blank keeps the time it had.", "En blanco conserva el tiempo que tenía."),
-                    ),
+                    ).checked(super::zero_or_more),
                 ],
                 start_rows: 6,
                 totals: &[],
@@ -659,7 +669,7 @@ pub static TOOLS: &[ToolDef] = &[
                 label: Words::new("Parts", "Partes"),
                 columns: &[
                     field("part", "Part", "Parte", FieldKind::Text),
-                    field("demand", "Daily demand", "Demanda diaria", FieldKind::Number),
+                    field("demand", "Daily demand", "Demanda diaria", FieldKind::Number).checked(super::zero_or_more),
                     hinted(
                         "leadTime",
                         "Replenishment time, days",
@@ -669,7 +679,7 @@ pub static TOOLS: &[ToolDef] = &[
                             "From the moment a card is freed until its full container is back, waiting included.",
                             "Desde que se libera una tarjeta hasta que su contenedor vuelve lleno, con las esperas.",
                         ),
-                    ),
+                    ).checked(super::zero_or_more),
                     hinted(
                         "safety",
                         "Safety, %",
@@ -679,8 +689,8 @@ pub static TOOLS: &[ToolDef] = &[
                             "Extra stock for swings in demand or supply; blank is 0.",
                             "Inventario extra por variaciones de demanda o surtido; en blanco es 0.",
                         ),
-                    ),
-                    field("container", "Container quantity", "Cantidad por contenedor", FieldKind::Number),
+                    ).checked(super::zero_or_more),
+                    field("container", "Container quantity", "Cantidad por contenedor", FieldKind::Number).checked(positive_number),
                     field("kanbans", "Kanbans", "Kanbans", FieldKind::Computed(kanbans)),
                     field("maxInventory", "Most in the supermarket", "Máximo en el supermercado", FieldKind::Computed(max_inventory)),
                 ],
@@ -901,7 +911,7 @@ pub static TOOLS: &[ToolDef] = &[
                     ),
                     field("reasons", "Why", "Por qué", FieldKind::Text),
                     field("safety", "Safety point", "Punto de seguridad", FieldKind::Check),
-                    field("time", "Time", "Tiempo", FieldKind::Number),
+                    field("time", "Time", "Tiempo", FieldKind::Number).checked(super::zero_or_more),
                 ],
                 start_rows: 5,
                 totals: &[(Words::new("Total time", "Tiempo total"), steps_time)],
@@ -945,7 +955,7 @@ pub static TOOLS: &[ToolDef] = &[
                 label: Words::new("Steps", "Pasos"),
                 columns: &[
                     field("step", "Step", "Paso", FieldKind::Text),
-                    field("manual", "Manual time", "Tiempo manual", FieldKind::Number),
+                    field("manual", "Manual time", "Tiempo manual", FieldKind::Number).checked(super::zero_or_more),
                     hinted(
                         "auto",
                         "Automatic time",
@@ -955,14 +965,14 @@ pub static TOOLS: &[ToolDef] = &[
                             "The machine runs on its own after the manual work.",
                             "La máquina trabaja sola después del trabajo manual.",
                         ),
-                    ),
+                    ).checked(super::zero_or_more),
                     hinted(
                         "walk",
                         "Walk to the next step",
                         "Caminata al siguiente paso",
                         FieldKind::Number,
                         Words::new("The last step's walk is back to the first.", "La caminata del último paso es de regreso al primero."),
-                    ),
+                    ).checked(super::zero_or_more),
                 ],
                 start_rows: 5,
                 totals: &[],
@@ -1159,6 +1169,12 @@ mod tests {
         // Totals: 11 + 6 + 4 = 21 kanbans, 220 + 300 + 1000 = 1520 parts.
         assert_eq!(totals("kanban", "parts", &data), [Some(21.0), Some(1520.0)]);
         assert_eq!(round_up(4.000_01), 5.0, "past rounding is a whole kanban more");
+        // A negative safety stock is invalid, not read as 0: no kanbans, and it is flagged.
+        let negative = js(r#"{"parts":[{"part":"Nut","demand":100,"leadTime":1,"safety":-10,"container":10}]}"#);
+        assert_eq!(column("kanban", "parts", "kanbans", &negative), [None]);
+        let flagged: Vec<&str> =
+            crate::workspace::invalid_entries(tool("kanban").unwrap(), &negative).iter().map(|e| e.field.key).collect();
+        assert_eq!(flagged, ["safety"]);
         assert_eq!(round_up(0.0), 0.0);
     }
 

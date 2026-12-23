@@ -35,9 +35,14 @@ fn step_count(data: &Js, _: &Js) -> Option<f64> {
     Some(rows(data, "steps").iter().filter(|row| is_step(row)).count() as f64)
 }
 
+/// A step's time when it is 0 or more; a negative time is invalid, flagged and not added.
+fn step_time(row: &Js) -> Option<f64> {
+    num(row, "time").filter(|x| *x >= 0.0)
+}
+
 /// The sum of the steps' times, or `None` when no step has one.
 fn total_time(data: &Js, _: &Js) -> Option<f64> {
-    let times: Vec<f64> = rows(data, "steps").iter().filter_map(|row| num(row, "time")).collect();
+    let times: Vec<f64> = rows(data, "steps").iter().filter_map(step_time).collect();
     (!times.is_empty()).then(|| times.iter().sum())
 }
 
@@ -48,7 +53,7 @@ fn value_adding_time(data: &Js, _: &Js) -> Option<f64> {
         rows(data, "steps")
             .iter()
             .filter(|row| matches!(row.get("valueAdding"), Some(Js::Bool(true))))
-            .filter_map(|row| num(row, "time"))
+            .filter_map(step_time)
             .sum(),
     )
 }
@@ -203,7 +208,7 @@ pub static TOOLS: &[ToolDef] = &[
                             "Marcado cuando el paso cambia el producto o servicio de una forma por la que el cliente pagaría, y se hace bien a la primera.",
                         ),
                     ),
-                    field("time", "Time", "Tiempo", FieldKind::Number),
+                    field("time", "Time", "Tiempo", FieldKind::Number).checked(super::zero_or_more),
                 ],
                 start_rows: 5,
                 totals: &[
@@ -401,6 +406,13 @@ mod tests {
         assert_eq!(value_adding_share(&none, &none), None);
         let zero = js(r#"{"steps":[{"description":"Cut","time":0}]}"#);
         assert_eq!(value_adding_share(&zero, &zero), None, "no share of no time");
+        // A negative time is invalid: flagged and not added, 10 + 5 = 15 of which 10 adds value.
+        let negative = js(r#"{"steps":[{"description":"Cut","time":10,"valueAdding":true},{"description":"Typo","time":-4,"valueAdding":true},{"description":"Wait","time":5}]}"#);
+        assert_eq!(process_totals(&negative), (3, Some(15.0), Some(10.0), Some(100.0 * 10.0 / 15.0)));
+        let def = crate::workspace::tool("process-map").unwrap();
+        let flagged: Vec<(&str, usize)> =
+            crate::workspace::invalid_entries(def, &negative).iter().map(|e| (e.field.key, e.table.unwrap().1)).collect();
+        assert_eq!(flagged, [("time", 1)]);
     }
 
     /// A small stream: 400 units a day in 54,000 s (two shifts of 7.5 h), so takt is
