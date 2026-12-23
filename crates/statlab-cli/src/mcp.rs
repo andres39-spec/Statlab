@@ -28,7 +28,8 @@ use crate::{BUILD, CLI_VERSION, Io, NaturalOrder, learn_summary};
 pub const MCP_VERSIONS: [&str; 4] = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 
 /// The longest report text a tool returns, in UTF-16 units; the files hold the rest.
-const MAX_REPORT: usize = 60_000;
+/// Below Claude Code's 50,000 characters for one tool's answer (M4 review: 60,000 went past it).
+const MAX_REPORT: usize = 45_000;
 
 const INSTRUCTIONS: &str = "StatLab SPC is a free statistics app for quality work (control charts, capability, graphs, Pareto charts and more; https://statlab.cc). These tools run its analyses on this computer.
 Call get_guide first and follow it: it says how to interview the person, which analyses fit which questions, and the recipe format. Then check the recipe with check_recipe and run it with run_recipe, which writes the report and a .statlab project file that the person opens in StatLab (File › Open project…) to see, change and add to every result. Every number comes from StatLab: quote only numbers a run_recipe result shows.";
@@ -470,10 +471,10 @@ mod tests {
     use super::{MAX_REPORT, shown_report};
 
     #[test]
-    fn cuts_a_long_report_at_60000_utf16_units() {
+    fn cuts_a_long_report_at_45000_utf16_units() {
         let whole = "a".repeat(MAX_REPORT);
         assert_eq!(shown_report(whole.clone(), "(cut)"), whole);
-        // 30,000 emoji are 60,000 UTF-16 units, as JavaScript counts them.
+        // 22,500 emoji are 45,000 UTF-16 units, as JavaScript counts them.
         let emoji = "😀".repeat(MAX_REPORT / 2);
         assert_eq!(shown_report(emoji.clone(), "(cut)"), emoji);
         let long = format!("{whole}bcd");

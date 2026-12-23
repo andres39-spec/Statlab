@@ -257,12 +257,30 @@ pub fn finished(entry: &OutputEntry) -> Option<&AnalysisEntry> {
     }
 }
 
+/// An analysis that did not finish, with why, in the reader's language: a report names it rather
+/// than leaving it out (M4 review: `statlab run` said the report says why, and it did not).
+pub fn failure(entry: &OutputEntry, lang: Lang) -> Option<(&AnalysisEntry, String)> {
+    let OutputEntry::Analysis(analysis) = entry else { return None };
+    if analysis.status.get("state").and_then(Value::as_str) != Some("failed") {
+        return None;
+    }
+    let message = analysis.status.get("message").and_then(Value::as_str).unwrap_or_default();
+    let why = match analysis.status.get("reason").and_then(Value::as_str).unwrap_or_default() {
+        "start" => translate(&ui::analysisStartFailed, lang, &[("message", message)]),
+        "python" => translate(&ui::analysisPythonFailed, lang, &[("message", &crate::i18n::engine_errors::engine_error(message, lang))]),
+        "interrupted" => ui::analysisInterrupted.get(lang).to_owned(),
+        _ => ui::analysisBadResult.get(lang).to_owned(),
+    };
+    Some((analysis, why))
+}
+
 /// What the report can show, in Output order. Messages about files and planned tools are never offered.
 fn reportable(entries: &[OutputEntry]) -> Vec<&OutputEntry> {
     entries
         .iter()
         .filter(|entry| {
             finished(entry).is_some()
+                || failure(entry, Lang::En).is_some()
                 || matches!(entry, OutputEntry::Note(_))
                 || matches!(entry, OutputEntry::Message(message) if message.transient != Some(true))
         })
@@ -376,6 +394,13 @@ pub fn report_items(input: &ReportInput) -> Vec<ReportItem> {
                 label: analysis.title.get(lang).to_owned(),
                 default_on: true,
                 children: Some(children),
+            });
+        } else if let Some((analysis, _)) = failure(entry, lang) {
+            items.push(ReportItem {
+                key: analysis.id.clone(),
+                label: format!("{}: {}", analysis.title.get(lang), t(&ui::reportDidNotFinish, lang, &[])),
+                default_on: true,
+                children: None,
             });
         } else if let OutputEntry::Note(note) = entry {
             items.push(ReportItem {
@@ -588,6 +613,14 @@ pub fn build_report(input: &ReportInput, settings: &ReportSettings) -> ReportDoc
                     blocks.push(Block::Heading { text: t(&ui::reportCode, lang, &[]), level: 3 });
                     blocks.push(Block::Code { text: analysis.code.clone(), name });
                 }
+            }
+            OutputEntry::Analysis(analysis) => {
+                let Some((_, why)) = failure(entry, lang) else { continue };
+                if !on(&analysis.id) {
+                    continue;
+                }
+                blocks.push(Block::Heading { text: analysis.title.get(lang).to_owned(), level: 2 });
+                blocks.push(Block::Paragraph { text: format!("{} {why}", t(&ui::reportDidNotFinishText, lang, &[])) });
             }
             OutputEntry::Note(note) => {
                 if !on(&note.id) {

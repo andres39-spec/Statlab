@@ -419,6 +419,9 @@ pub const analysisStartFailed: Localized = Localized {
     en: "The analysis engine could not start ({message}). Check your connection and try again: StatLab needs to be online the first time to keep the engine for offline use.",
     es: "El motor de análisis no pudo iniciar ({message}). Revisa tu conexión e inténtalo de nuevo: StatLab necesita estar en línea la primera vez para guardar el motor y usarlo sin conexión.",
 };
+pub const reportDidNotFinish: Localized = Localized { en: "did not finish", es: "no terminó" };
+pub const reportDidNotFinishText: Localized =
+    Localized { en: "This analysis did not finish, so it has no result.", es: "Este análisis no terminó, así que no tiene resultado." };
 pub const analysisPythonFailed: Localized =
     Localized { en: "The engine reported an error: {message}", es: "El motor informó un error: {message}" };
 pub const analysisInterrupted: Localized = Localized {
@@ -1004,6 +1007,8 @@ pub const UI: &[(&str, Localized)] = &[
     ("resultMissing", resultMissing),
     ("resultInvalid", resultInvalid),
     ("analysisStartFailed", analysisStartFailed),
+    ("reportDidNotFinish", reportDidNotFinish),
+    ("reportDidNotFinishText", reportDidNotFinishText),
     ("analysisPythonFailed", analysisPythonFailed),
     ("analysisInterrupted", analysisInterrupted),
     ("analysisBadResult", analysisBadResult),

@@ -264,6 +264,25 @@ fn run_writes_the_report_even_when_an_analysis_fails() {
     assert_eq!(text_of(status.and_then(|status| status.get("state"))), "failed");
     assert_eq!(text_of(status.and_then(|status| status.get("reason"))), "python");
     assert!(io.text("lot.pdf").starts_with("%PDF-"));
+    assert_eq!(io.run(&["run", "r.json", "lot.csv", "-o", "lot.md"]), 1);
+    assert!(io.text("lot.md").contains("This analysis did not finish, so it has no result. The engine reported an error: These values"));
+}
+
+#[test]
+fn a_step_refused_for_its_data_fails_alone_and_the_report_says_why() {
+    // A factor of 51 levels: ready by its settings, refused once the data are read (M4 review).
+    let mut data = String::from("Strength,Batch\n");
+    for i in 0..102 {
+        data.push_str(&format!("{},B{}\n", 50 + i % 7, i % 51));
+    }
+    let steps = r#"{"command":"stat.anova.one-way","settings":{"columns":["Strength"],"factor":"Batch"}},{"command":"stat.basic.descriptive","settings":{"columns":["Strength"]}}"#;
+    let mut io = FakeIo::new(&[("r.json", &recipe(steps, "Batches")), ("lot.csv", &data)]);
+    assert_eq!(io.run(&["run", "r.json", "lot.csv", "-o", "lot.md", "--lang", "es"]), 1);
+    assert!(io.stdout.iter().any(|line| line.starts_with("  ✕ ")), "{:?}", io.stdout);
+    assert!(io.stdout.iter().any(|line| line.starts_with("  ✓ ")), "{:?}", io.stdout);
+    let report = io.text("lot.md");
+    assert!(report.contains("Este análisis no terminó"), "{report}");
+    assert!(report.contains("51"), "{report}");
 }
 
 const OWN_DATA: &str = r#"{"columns":[{"name":"Diameter","type":"numeric","values":[25.012,24.998,25.004,25.021,24.99]}]}"#;

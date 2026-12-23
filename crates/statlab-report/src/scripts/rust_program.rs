@@ -39,7 +39,9 @@ pub fn rust_program(command: &str, input: &Value, revision: Option<&str>) -> Str
                  Err(error) => eprintln!(\"{{error}}\"),\n    \
              }}\n\
          }}\n",
-        input = raw_string(&input.to_string()),
+        // As the app sends it, JSON.stringify's: a count of 3, not 3.0, which the engine refuses
+        // for a whole number (M4 review: every control chart with tests).
+        input = raw_string(&statlab_data::json::stringify(&statlab_data::json::from_serde(input))),
     )
 }
 

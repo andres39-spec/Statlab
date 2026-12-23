@@ -8,9 +8,10 @@ use crate::i18n::strings as ui;
 use crate::i18n::translate;
 use crate::views::TableData;
 
-/// A string for CSS `content`, quoted and escaped.
+/// A string for CSS `content`, quoted and escaped. `<` is written `\3c ` so a title holding
+/// `</style>` cannot end the style sheet and run script (M4 review).
 fn css_string(text: &str) -> String {
-    format!("\"{}\"", text.replace('\\', "\\\\").replace('"', "\\\"").replace('\n', " "))
+    format!("\"{}\"", text.replace('\\', "\\\\").replace('"', "\\\"").replace('\n', " ").replace('<', "\\3c "))
 }
 
 /// "Page {page} of {pages}" as CSS content with page counters.

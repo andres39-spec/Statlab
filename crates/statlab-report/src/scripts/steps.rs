@@ -14,7 +14,7 @@ use statlab_data::regional::Regional;
 use statlab_data::worksheet::Worksheet;
 
 use super::Natural;
-use super::analyses::{AnalysisRun, analysis_run};
+use super::analyses::{ANALYSES, AnalysisRun, analysis_run};
 use crate::examples::menus::command_title;
 
 /// Runs one analysis in the engine: its output, or the error the engine stopped with.
@@ -55,8 +55,32 @@ fn stamp(id: &str, options: &StepRunOptions) -> Result<Vec<(String, Js)>, String
 
 /// `runAnalysisEntry`: one analysis, run to the end: done with its result, or failed with the reason.
 pub fn run_analysis_entry(id: &str, settings: &Js, options: &StepRunOptions, engine: &mut Engine, entry_id: &str) -> Result<Js, String> {
-    let run = analysis_run(id, options.worksheet, &to_serde(settings), options.regional, options.natural)?;
     let title = command_title(id);
+    let run = match analysis_run(id, options.worksheet, &to_serde(settings), options.regional, options.natural) {
+        Ok(run) => run,
+        // Refused before it could start, for a reason in the data (a factor of 51 levels): a
+        // failed entry, so the other steps still run and the report says why (M4 review).
+        Err(message) => {
+            let Some(&(_, file_name)) = ANALYSES.iter().find(|(known, _)| *known == id) else { return Err(message) };
+            let mut fields = stamp(entry_id, options)?;
+            fields.extend([
+                ("kind".to_owned(), s("analysis")),
+                ("analysis".to_owned(), s(id)),
+                ("title".to_owned(), Js::Object(vec![("en".to_owned(), s(&title.en)), ("es".to_owned(), s(&title.es))])),
+                ("code".to_owned(), s("")),
+                ("fileName".to_owned(), s(file_name)),
+                (
+                    "status".to_owned(),
+                    Js::Object(vec![
+                        ("state".to_owned(), s("failed")),
+                        ("reason".to_owned(), s("python")),
+                        ("message".to_owned(), s(&message)),
+                    ]),
+                ),
+            ]);
+            return Ok(Js::Object(fields));
+        }
+    };
     let mut fields = stamp(entry_id, options)?;
     fields.extend([
         ("kind".to_owned(), s("analysis")),
