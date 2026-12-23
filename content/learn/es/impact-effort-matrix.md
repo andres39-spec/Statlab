@@ -76,7 +76,7 @@ Tres ideas son logros rápidos: un tablero para las herramientas de ajuste, inse
 - **Hacer solo los logros rápidos.** Son fáciles, pero los proyectos mayores suelen tener la mayor parte de la ganancia.
 - **No medir nunca el impacto después.** Comprueba que los logros rápidos sí redujeron el problema.
 
-## Pon a prueba lo que aprendiste
+## Comprueba lo aprendido
 
 1. Una idea califica impacto 8 y esfuerzo 9. ¿Qué debe hacer el equipo? *Planearla como proyecto mayor, con alcance, responsable y una revisión previa de su impacto.*
 2. ¿Por qué calificar las ideas unas contra otras y no en una escala absoluta? *Porque el objetivo es ordenar esta lista; las calificaciones relativas son más rápidas y más consistentes.*

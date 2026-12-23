@@ -86,7 +86,7 @@ Antes del cambio fugaba más o menos 1 bomba de cada 40; durante el piloto, más
 - **Cambiar varias cosas a la vez.** Entonces nadie sabe qué cambio ayudó.
 - **Sin decisión al final.** Los pilotos que se vuelven permanentes sin revisión nunca se estandarizan bien.
 
-## Pon a prueba lo que aprendiste
+## Comprueba lo aprendido
 
 1. ¿Por qué escribir los criterios de éxito antes de que empiece el piloto? *Para que el resultado no se pueda reinterpretar a la medida de las esperanzas del equipo.*
 2. Un piloto de 200 unidades tiene 2 defectos (1%) contra una línea base de 2.4%. ¿Es una prueba? *No: con 200 unidades, 2 defectos está muy dentro de lo que el azar podría dar aun con la tasa anterior.*

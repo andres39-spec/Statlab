@@ -76,7 +76,7 @@ Three ideas are quick wins: a board for the setup tools, spare inserts at the ma
 - **Doing only the quick wins.** They are easy, but the major projects often hold most of the gain.
 - **Never measuring the impact afterwards.** Check that the quick wins actually reduced the problem.
 
-## Check yourself
+## Quick check
 
 1. An idea scores impact 8 and effort 9. What should the team do? *Plan it as a major project, with a scope, an owner and a check of its impact first.*
 2. Why rate ideas against each other rather than on an absolute scale? *Because the aim is to sort this list; relative ratings are quicker and more consistent.*

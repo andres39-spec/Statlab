@@ -96,7 +96,7 @@ El cliente necesita una pieza cada 60 segundos, y la celda hace una cada 48 segu
 - **Usar el tiempo ideal de la máquina.** Usa el tiempo medido desde el arranque hasta "lista para descargar", incluido cualquier arranque gradual o enfriamiento.
 - **Suponer que el operador es el cuello de botella.** La hoja a menudo muestra que lo es una máquina.
 
-## Pon a prueba lo que aprendiste
+## Comprueba lo aprendido
 
 1. La vuelta del operador es de 39 s y el ciclo de la máquina más lenta de 48 s. ¿Cuál es el tiempo de ciclo? *48 s, fijado por la máquina.*
 2. ¿Se pueden agregar 5 s de trabajo sin hacer más lenta la celda? *Sí: el operador espera 9 s por ciclo, así que 5 s caben.*

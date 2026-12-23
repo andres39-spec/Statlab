@@ -76,7 +76,7 @@ About one bracket in every 200 that might have been affected was cracked, 34 out
 - **Containment that becomes permanent.** A 100% inspection "for now" can last for years if no one owns the permanent fix.
 - **No clean point.** Without a mark, the customer cannot tell sorted stock from new production.
 
-## Check yourself
+## Quick check
 
 1. What is the difference between containment and corrective action? *Containment protects the customer now; corrective action removes the cause so the problem does not return.*
 2. Why plant known defects in a sorted batch? *To prove the sorting method and people can find the defect.*

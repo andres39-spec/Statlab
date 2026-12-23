@@ -76,7 +76,7 @@ Más o menos uno de cada 200 soportes que podían estar afectados estaba agrieta
 - **Contención que se vuelve permanente.** Una inspección al 100% "por ahora" puede durar años si nadie es dueño de la solución permanente.
 - **Sin punto limpio.** Sin una marca, el cliente no puede distinguir el inventario seleccionado de la producción nueva.
 
-## Pon a prueba lo que aprendiste
+## Comprueba lo aprendido
 
 1. ¿Cuál es la diferencia entre contención y acción correctiva? *La contención protege al cliente ahora; la acción correctiva quita la causa para que el problema no regrese.*
 2. ¿Por qué sembrar defectos conocidos en un lote seleccionado? *Para comprobar que el método y las personas que seleccionan pueden encontrar el defecto.*

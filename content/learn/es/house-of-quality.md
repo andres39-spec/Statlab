@@ -91,7 +91,7 @@ La fuerza que aprieta el sello es lo que más importa, unos 30 de cada 100 punto
 - **Características que no se pueden medir.** "Buena calidad" no tiene meta; "fuerza del gatillo de a lo más 25 N" sí.
 - **Construir la casa a solas.** Necesita a mercadotecnia, diseño, manufactura y calidad en la sala.
 
-## Pon a prueba lo que aprendiste
+## Comprueba lo aprendido
 
 1. ¿Por qué "usar un resorte de acero inoxidable" no es una necesidad del cliente? *Porque es una solución; la necesidad detrás podría ser "no se oxida" o "el gatillo regresa siempre".*
 2. Una columna no tiene relación con ninguna necesidad. ¿Qué te dice eso? *Que la característica no le importa a ninguna necesidad de la lista, o que falta una necesidad.*

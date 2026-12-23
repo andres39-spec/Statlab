@@ -91,7 +91,7 @@ The force that presses the seal matters most, about 30 out of every 100 points, 
 - **Characteristics that cannot be measured.** "Good quality" has no target; "trigger pull force at most 25 N" does.
 - **Building the house alone.** It needs marketing, design, manufacturing and quality in the room.
 
-## Check yourself
+## Quick check
 
 1. Why is "use a stainless spring" not a customer need? *Because it is a solution; the need behind it might be "does not rust" or "trigger springs back every time".*
 2. A column has no relationship with any need. What does that tell you? *The characteristic matters to no customer need on the list, or a need is missing.*

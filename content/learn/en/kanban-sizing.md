@@ -81,7 +81,7 @@ The welding cell needs 44 cards, each for a tote of 50 brackets, to be sure it n
 - **Cards lost or held back.** A missing card is a missing container; audit the loop regularly.
 - **Using kanban for erratic, low-volume parts.** Those are often better made to order.
 
-## Check yourself
+## Quick check
 
 1. Demand is 800 a day, lead time 2 days, safety 25% and containers hold 40. How many cards? *⌈800 × 2 × 1.25 / 40⌉ = ⌈50⌉ = 50.*
 2. Why round up rather than to the nearest whole number? *Because a loop with too few cards runs out; one card too many only adds a little stock.*

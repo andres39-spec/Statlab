@@ -84,7 +84,7 @@ The plant has room and skilled maintenance people, and customers want faster del
 - **Stopping at the four lists.** The strategies are the point.
 - **Wishful strengths.** Ask an outsider whether each strength is real.
 
-## Check yourself
+## Quick check
 
 1. Is "our operators lack training on the new line" a weakness or a threat? *A weakness: it is inside the plant and within its control.*
 2. What is a TOWS matrix? *The pairing of the four lists into strategies, such as using a strength to seize an opportunity.*

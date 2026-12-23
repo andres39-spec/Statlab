@@ -89,7 +89,7 @@ El cliente necesita un cuerpo de válvula cada 72 segundos, y un operador que si
 - **Promedios que esconden esperas.** Separa el tiempo manual, la caminata y las esperas, o el desperdicio queda invisible.
 - **Usarlo para juzgar a las personas.** Es una herramienta para encontrar problemas en el proceso.
 
-## Pon a prueba lo que aprendiste
+## Comprueba lo aprendido
 
 1. ¿Cuáles son los tres elementos del trabajo estandarizado? *El takt time, la secuencia de trabajo y el inventario estándar en proceso.*
 2. El ciclo del operador es de 80 s y el takt de 72 s. ¿Qué significa? *Que la celda no puede cumplir la demanda con esa plantilla; hay que reducir o repartir el trabajo.*

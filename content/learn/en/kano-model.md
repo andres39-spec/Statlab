@@ -86,7 +86,7 @@ The eye shield is a must: almost no one is pleased by it, but nearly nine in ten
 - **Averaging different customer groups.** A feature can be a delighter for hobbyists and indifferent for factories; split the counts by group.
 - **Treating the result as permanent.** Delighters fade into expectations over a few years.
 
-## Check yourself
+## Quick check
 
 1. A feature that no one praises but everyone misses is which kind? *Must-be.*
 2. Why are reverse answers left out of the coefficients? *Because those customers would rather not have the feature; they belong to neither side of the satisfaction scale.*

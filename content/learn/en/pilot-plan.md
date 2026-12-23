@@ -86,7 +86,7 @@ Before the change, about 1 pump in 40 leaked; during the pilot, about 1 in 170. 
 - **Changing several things at once.** Then no one knows which change helped.
 - **No decision at the end.** Pilots that drift into permanent use without a review never get standardized properly.
 
-## Check yourself
+## Quick check
 
 1. Why write the success criteria before the pilot starts? *So that the result cannot be reinterpreted to fit the hopes of the team.*
 2. A pilot of 200 units has 2 defects (1%) against a baseline of 2.4%. Is that proof? *No: with 200 units, 2 defects is well within what chance could give even at the old rate.*

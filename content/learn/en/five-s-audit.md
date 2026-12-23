@@ -88,7 +88,7 @@ At the first visit the workshop was fairly clean and had cleared out most unneed
 - **Score without actions.** An audit that changes nothing is a ritual.
 - **Scoring without looking.** Each question is scored on what the auditor sees on the walk that day, with a photo or a note as evidence, not on what people say is usually done.
 
-## Check yourself
+## Quick check
 
 1. Which two S's usually lag after a 5S event? *Standardize and Sustain.*
 2. A 20-question audit scored 0 to 4 totals 52. What share is that? *52 / 80 = 65%.*

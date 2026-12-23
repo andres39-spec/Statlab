@@ -94,7 +94,7 @@ La holgura entre las piezas casi siempre va a quedar bien: unas 11 o 12 tapas de
 - **Reportar una sola corrida como exacta.** Di cuántos ensayos y qué semilla, y espera que otra semilla difiera un poco.
 - **Confundir la tolerancia con la dispersión.** Una tolerancia de plano de ±0.12 mm no es una desviación estándar de 0.12 mm.
 
-## Pon a prueba lo que aprendiste
+## Comprueba lo aprendido
 
 1. ¿Por qué el peor caso exagera el riesgo de la holgura? *Porque supone que todas las piezas están en su extremo al mismo tiempo, lo que casi nunca pasa con piezas independientes.*
 2. La simulación encuentra 3 fallas en 1,000 ensayos. ¿La tasa de fallas es de 3,000 PPM? *Esa es la estimación, pero es burda: con solo 3 fallas la tasa real podría ser fácilmente la mitad o el doble. Corre más ensayos.*

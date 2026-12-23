@@ -88,7 +88,7 @@ En la primera visita el taller estaba bastante limpio y ya había sacado casi to
 - **Calificación sin acciones.** Una auditoría que no cambia nada es un ritual.
 - **Calificar sin mirar.** Cada pregunta se califica por lo que el auditor ve en el recorrido de ese día, con una foto o una nota como evidencia, no por lo que la gente dice que se hace por lo general.
 
-## Pon a prueba lo que aprendiste
+## Comprueba lo aprendido
 
 1. ¿Qué dos S suelen quedarse atrás después de un evento 5S? *Estandarizar y Sostener.*
 2. Una auditoría de 20 preguntas calificadas de 0 a 4 suma 52. ¿Qué proporción es? *52 / 80 = 65%.*

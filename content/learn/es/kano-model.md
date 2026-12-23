@@ -86,7 +86,7 @@ El protector ocular es obligatorio: casi nadie se alegra por tenerlo, pero casi 
 - **Promediar grupos de clientes distintos.** Una característica puede ser atractiva para aficionados e indiferente para fábricas; separa los conteos por grupo.
 - **Tomar el resultado como permanente.** Lo atractivo se vuelve expectativa en pocos años.
 
-## Pon a prueba lo que aprendiste
+## Comprueba lo aprendido
 
 1. Una característica que nadie elogia pero todos extrañan, ¿de qué tipo es? *Básica.*
 2. ¿Por qué las respuestas inversas quedan fuera de los coeficientes? *Porque esos clientes preferirían no tener la característica; no pertenecen a ninguno de los dos lados de la escala de satisfacción.*

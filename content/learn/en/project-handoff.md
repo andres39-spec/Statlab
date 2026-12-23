@@ -85,7 +85,7 @@ The new way of tightening the covers has kept the leak rate down for a month, at
 - **Controls only on paper.** Walk the floor and see the charts and audits in use.
 - **The owner not involved until the end.** The process owner should take part in the Improve and Control phases, not just sign.
 
-## Check yourself
+## Quick check
 
 1. Who signs the handoff? *The process owner, who accepts the process, and the sponsor, who closes the project.*
 2. Can a project close with open items? *Only if the owner accepts each with an owner and a date, and none is a condition for keeping the gain.*

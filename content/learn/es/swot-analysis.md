@@ -84,7 +84,7 @@ La planta tiene espacio y buena gente de mantenimiento, y los clientes quieren e
 - **Quedarse en las cuatro listas.** Las estrategias son el objetivo.
 - **Fortalezas imaginarias.** Pregúntale a alguien de fuera si cada fortaleza es real.
 
-## Pon a prueba lo que aprendiste
+## Comprueba lo aprendido
 
 1. ¿"Nuestros operadores no están capacitados en la línea nueva" es una debilidad o una amenaza? *Una debilidad: está dentro de la planta y bajo su control.*
 2. ¿Qué es una matriz FODA cruzada? *El emparejamiento de las cuatro listas para formar estrategias, como usar una fortaleza para aprovechar una oportunidad.*

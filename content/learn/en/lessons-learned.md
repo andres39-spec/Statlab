@@ -73,7 +73,7 @@ The team learned six things, two worth repeating and four worth fixing. The most
 - **Blame.** If people fear being named, the real lessons stay unspoken.
 - **Waiting until the very end** of a long project, when details are forgotten. Hold short reviews at each tollgate.
 
-## Check yourself
+## Quick check
 
 1. What makes a lesson useful to another team? *It states the situation, what happened, the effect and a specific recommendation.*
 2. Why attach an action to each lesson? *So the lesson changes a standard, a template or an FMEA, rather than being forgotten.*

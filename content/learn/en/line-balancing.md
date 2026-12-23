@@ -111,7 +111,7 @@ The customers need a housing every 60 seconds. Today five people share the work,
 - **Not updating the times.** After an improvement, the old times overstate the work.
 - **Forgetting the people.** A rebalanced line needs new [standard work](learn:standard-work) and training at each station.
 
-## Check yourself
+## Quick check
 
 1. Available time is 27,000 s and demand 450 units. What is the takt time? *60 s.*
 2. The work content is 210 s and the takt time 60 s. What is the fewest number of stations? *Four, since 210 / 60 = 3.5 rounds up to 4.*

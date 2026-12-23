@@ -96,7 +96,7 @@ The customer needs a part every 60 seconds, and the cell makes one every 48 seco
 - **Using the machine's ideal time.** Use the measured time from start to "ready to unload", including any ramp or cooling.
 - **Assuming the operator is the bottleneck.** The chart often shows that a machine is.
 
-## Check yourself
+## Quick check
 
 1. The operator's loop is 39 s and the slowest machine's cycle is 48 s. What is the cycle time? *48 s, set by the machine.*
 2. Can 5 s of extra work be added without slowing the cell? *Yes: the operator waits 9 s per cycle, so 5 s fits.*

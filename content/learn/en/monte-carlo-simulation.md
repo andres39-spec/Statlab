@@ -94,7 +94,7 @@ The gap between the parts will almost always fit: about 11 or 12 covers in every
 - **Reporting a single run as exact.** Say how many trials and which seed, and expect another seed to differ a little.
 - **Confusing the tolerance with the spread.** A drawing tolerance of ±0.12 mm is not a standard deviation of 0.12 mm.
 
-## Check yourself
+## Quick check
 
 1. Why does the worst case overstate the risk of the gap? *Because it assumes every part is at its extreme at the same time, which almost never happens with independent parts.*
 2. The simulation finds 3 failures in 1,000 trials. Is the failure rate 3,000 PPM? *That is the estimate, but it is rough: with only 3 failures the true rate could easily be half or double. Run more trials.*

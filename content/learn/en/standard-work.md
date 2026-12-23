@@ -89,7 +89,7 @@ The customer needs a valve body every 72 seconds, and one operator working throu
 - **Averages that hide waiting.** Separate manual, walking and waiting time, or the waste is invisible.
 - **Using it to judge people.** It is a tool to find problems in the process.
 
-## Check yourself
+## Quick check
 
 1. What are the three elements of standard work? *Takt time, the work sequence and the standard work in process.*
 2. The operator's cycle is 80 s and takt is 72 s. What does that mean? *The cell cannot meet demand as staffed; the work must be reduced or shared.*

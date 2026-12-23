@@ -81,7 +81,7 @@ La celda de soldadura necesita 44 tarjetas, cada una para un contenedor de 50 so
 - **Tarjetas perdidas o retenidas.** Una tarjeta que falta es un contenedor que falta; audita el circuito con regularidad.
 - **Usar kanban para piezas erráticas y de bajo volumen.** Esas suelen convenir más bajo pedido.
 
-## Pon a prueba lo que aprendiste
+## Comprueba lo aprendido
 
 1. La demanda es de 800 al día, la reposición de 2 días, la seguridad de 25% y los contenedores llevan 40. ¿Cuántas tarjetas? *⌈800 × 2 × 1.25 / 40⌉ = ⌈50⌉ = 50.*
 2. ¿Por qué redondear hacia arriba y no al entero más cercano? *Porque un circuito con muy pocas tarjetas se vacía; una tarjeta de más solo agrega un poco de inventario.*

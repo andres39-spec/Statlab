@@ -88,7 +88,7 @@ The press used to stand still for 96 minutes at every mold change; now it stands
 - **Improving one shift's method only.** Every crew must use the new method, or the average barely moves.
 - **Spending the saved time on nothing.** Plan whether the gain goes to output or to smaller batches.
 
-## Check yourself
+## Quick check
 
 1. Is preheating the mold internal or external work? *It can be external, if the mold is preheated beside the press while the press still runs.*
 2. A changeover falls from 80 to 30 minutes. What is the reduction? *(80 − 30) / 80 = 62.5%.*

@@ -85,7 +85,7 @@ La nueva forma de apretar las tapas ha mantenido baja la tasa de fugas durante u
 - **Controles solo en papel.** Recorre el piso y ve las gráficas y las auditorías en uso.
 - **El dueño no participa hasta el final.** El dueño del proceso debe tomar parte en las fases Mejorar y Controlar, no solo firmar.
 
-## Pon a prueba lo que aprendiste
+## Comprueba lo aprendido
 
 1. ¿Quién firma la entrega? *El dueño del proceso, que acepta el proceso, y el patrocinador, que cierra el proyecto.*
 2. ¿Un proyecto puede cerrarse con puntos abiertos? *Solo si el dueño acepta cada uno con responsable y fecha, y ninguno es condición para conservar la ganancia.*

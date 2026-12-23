@@ -111,7 +111,7 @@ Los clientes necesitan una carcasa cada 60 segundos. Hoy cinco personas se repar
 - **No actualizar los tiempos.** Después de una mejora, los tiempos viejos exageran el trabajo.
 - **Olvidar a las personas.** Una línea rebalanceada necesita un nuevo [trabajo estandarizado](learn:standard-work) y capacitación en cada estación.
 
-## Pon a prueba lo que aprendiste
+## Comprueba lo aprendido
 
 1. El tiempo disponible es de 27,000 s y la demanda de 450 unidades. ¿Cuál es el takt time? *60 s.*
 2. El contenido de trabajo es de 210 s y el takt time de 60 s. ¿Cuál es el menor número de estaciones? *Cuatro, ya que 210 / 60 = 3.5 se redondea hacia arriba a 4.*

@@ -88,7 +88,7 @@ La máquina se quedaba parada 96 minutos en cada cambio de molde; ahora se queda
 - **Mejorar solo el método de un turno.** Todas las cuadrillas deben usar el método nuevo, o el promedio apenas se mueve.
 - **No aprovechar el tiempo ahorrado.** Planea si la ganancia va a producción o a lotes más chicos.
 
-## Pon a prueba lo que aprendiste
+## Comprueba lo aprendido
 
 1. ¿Precalentar el molde es trabajo interno o externo? *Puede ser externo, si el molde se precalienta junto a la máquina mientras ésta sigue trabajando.*
 2. Un cambio baja de 80 a 30 minutos. ¿Cuál es la reducción? *(80 − 30) / 80 = 62.5%.*

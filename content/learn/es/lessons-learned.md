@@ -73,7 +73,7 @@ El equipo aprendió seis cosas, dos que vale la pena repetir y cuatro que vale l
 - **Culpas.** Si la gente teme ser nombrada, las lecciones reales no se dicen.
 - **Esperar hasta el final** de un proyecto largo, cuando los detalles ya se olvidaron. Haz revisiones cortas en cada revisión de fase.
 
-## Pon a prueba lo que aprendiste
+## Comprueba lo aprendido
 
 1. ¿Qué hace que una lección le sirva a otro equipo? *Que diga la situación, lo que pasó, el efecto y una recomendación concreta.*
 2. ¿Por qué ligar una acción a cada lección? *Para que la lección cambie un estándar, una plantilla o un AMEF, en lugar de olvidarse.*

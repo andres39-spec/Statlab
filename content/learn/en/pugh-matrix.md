@@ -80,7 +80,7 @@ The guide rails with a fixed stop come out clearly ahead: they place labels bett
 - **Marking + for small differences.** Use S unless the difference is clear; otherwise the matrix rewards optimism.
 - **Stopping after one round.** Pugh's method expects the team to combine concepts and run the matrix again.
 
-## Check yourself
+## Quick check
 
 1. Why does the datum score S everywhere? *Because every concept is compared with it; it is the zero of the scale.*
 2. Concept A has two pluses and three minuses. Should it be dropped? *Not automatically: ask whether its strengths can be added to a better concept.*
