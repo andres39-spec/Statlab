@@ -38,7 +38,7 @@ pub const BUILD: &str = site::BUILD;
 /// package the site publishes (`cargo xtask build` names the package by it, and xtask's repo
 /// checks hold the guide, the Learn article and the plugin to it). Raise it whenever the command line changes: npx keeps the copy it first downloaded from
 /// an address, so each version's address carries its number.
-pub const CLI_VERSION: &str = "2.1.0";
+pub const CLI_VERSION: &str = "2.2.0";
 
 /// This version's package, which `npx -y <address>` runs; the site keeps only the current one.
 pub fn cli_tarball() -> String {

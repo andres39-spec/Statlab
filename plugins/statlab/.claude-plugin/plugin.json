@@ -1,6 +1,6 @@
 {
   "name": "statlab",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Statistics for quality work, run on your computer: control charts, capability, graphs, Pareto charts and reports from StatLab SPC. Claude interviews you, runs the analyses and explains the report, quoting StatLab's numbers.",
   "author": {
     "name": "StatLab SPC",

@@ -451,8 +451,8 @@ pub struct TwoProportionsOutput {
 
 /// Fisher's exact test of x1 events in n1 trials against x2 in n2, as common quality software's help describes
 /// it: the hypergeometric distribution of x1 given the events' total, whose two-sided p-value adds
-/// the other side of the mode from the first count no more probable than x1 (ties counted, as R,
-/// SAS and SciPy count them). Each tail is summed outward from its first count until the terms
+/// the other side of the mode from the first count no more probable than x1 (ties counted, as R
+/// and SciPy count them). Each tail is summed outward from its first count until the terms
 /// stop mattering, so the time grows with the distribution's spread rather than the counts.
 pub(crate) fn fisher(x1: f64, n1: f64, x2: f64, n2: f64, alternative: Alternative) -> f64 {
     let (total, events) = (n1 + n2, x1 + x2);

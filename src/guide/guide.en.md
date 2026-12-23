@@ -362,7 +362,7 @@ Data you give an AI assistant go to the company that runs it, so whether you may
 To run a recipe without opening the app, for example on each new file a test bench writes, use StatLab's command line. It needs [Node.js](https://nodejs.org/) 22 or later; npm, which comes with Node.js, gets it from statlab.cc:
 
 ```
-npx -y https://statlab.cc/cli/statlab-2.1.0.tgz run weekly.recipe.json lot-12.csv -o lot-12.pdf
+npx -y https://statlab.cc/cli/statlab-2.2.0.tgz run weekly.recipe.json lot-12.csv -o lot-12.pdf
 ```
 
 Or install it once with `npm install -g https://statlab.cc/cli/statlab.tgz` and type `statlab` (run the install again to update it).
@@ -394,11 +394,11 @@ Plugins from this repository don't update by themselves unless you turn that on 
 In other apps, add the server yourself:
 
 ```
-claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.1.0.tgz mcp
-codex mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.1.0.tgz mcp
+claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.2.0.tgz mcp
+codex mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.2.0.tgz mcp
 ```
 
-Other apps take the same command in their settings: `npx` with the arguments `-y`, `https://statlab.cc/cli/statlab-2.1.0.tgz` and `mcp`. Add `--lang es` for Spanish reports. `npx` keeps the copy it first downloads from an address, so the address carries the version: when a new version comes out, this guide shows its address, and you add the server again with it. To keep up without that, install the command line once with `npm install -g https://statlab.cc/cli/statlab.tgz` (run it again to update) and add `statlab mcp` as the server, for example `claude mcp add statlab -- statlab mcp`.
+Other apps take the same command in their settings: `npx` with the arguments `-y`, `https://statlab.cc/cli/statlab-2.2.0.tgz` and `mcp`. Add `--lang es` for Spanish reports. `npx` keeps the copy it first downloads from an address, so the address carries the version: when a new version comes out, this guide shows its address, and you add the server again with it. To keep up without that, install the command line once with `npm install -g https://statlab.cc/cli/statlab.tgz` (run it again to update) and add `statlab mcp` as the server, for example `claude mcp add statlab -- statlab mcp`.
 
 Then ask the app to use StatLab with your question. It gets four tools:
 
@@ -1644,7 +1644,7 @@ Then the new features come, in this order. The phase badges in the menus refer t
 | P9 | Time series and multivariate analysis |
 | P10 | Assistant, graph builder, advanced graphs, plant-floor mode, simulators and learning paths |
 | P11 | The hardest math: reliability and survival analysis, mixed models and MANOVA, nonlinear, partial least squares and ordinal and nominal logistic regression, optimal designs, ARIMA, distribution identification and Johnson transformations, expanded gage R&R, factor, discriminant and correspondence analysis |
-| Later | Predictive analytics: decision trees, random forests, gradient boosting |
+| Later | Predictive analytics: decision trees, random forest models, gradient boosting |
 
 Every analysis shows the Python and Rust code behind its result, and every tool will come with a lesson and a worked example.
 
