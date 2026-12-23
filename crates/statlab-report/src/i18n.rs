@@ -4,6 +4,7 @@
 //! `dialogs` (`src/i18n/dialogStrings.ts`), the words of the Stat and Graph dialogs, likewise.
 
 pub mod dialogs;
+pub mod engine_errors;
 pub mod strings;
 
 use serde::Deserialize;

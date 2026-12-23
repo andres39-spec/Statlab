@@ -16,6 +16,7 @@ use statlab_data::worksheet::{Worksheet, empty_worksheet, row_count, used_column
 use statlab_report::examples::ai_file::{AiFileOptions, Via, ai_file};
 use statlab_report::examples::menus::command_title;
 use statlab_report::examples::recipe_strings as recipes;
+use statlab_report::i18n::engine_errors::engine_error;
 use statlab_report::i18n::{Lang, Localized, plural, strings as ui, translate};
 use statlab_report::scripts::analyses::AnalysisRun;
 use statlab_report::scripts::steps::{StepRunOptions, run_steps};
@@ -489,7 +490,7 @@ impl<'a> Session<'a> {
                     && matches!(status.and_then(|status| status.get("reason")), Some(Js::String(reason)) if reason == "python");
                 let why = if python {
                     let message = text_of(status.and_then(|status| status.get("message")));
-                    t(&ui::analysisPythonFailed, lang, &[("message", &message)])
+                    t(&ui::analysisPythonFailed, lang, &[("message", &engine_error(&message, lang))])
                 } else {
                     t(&ui::analysisBadResult, lang, &[])
                 };
