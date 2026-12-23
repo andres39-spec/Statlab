@@ -1,7 +1,7 @@
 //! Correlation, covariance, the outlier test and the Poisson goodness-of-fit test against the
 //! reference values of scripts/references/associationTests.py (mpmath to 30 digits, checked there
-//! against NIST's Norris data, the e-Handbook's Grubbs example, Minitab's help and SciPy), to 12
-//! significant digits.
+//! against NIST's Norris data, the e-Handbook's Grubbs example, Bortkiewicz's horse kicks and
+//! SciPy), to 12 significant digits.
 
 use serde_json::{Value, json};
 

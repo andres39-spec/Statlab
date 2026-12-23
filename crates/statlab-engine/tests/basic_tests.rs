@@ -1,6 +1,6 @@
 //! The tests of proportions, Poisson rates and variances against the reference values of
-//! scripts/references/basicTests.py (mpmath to 30 digits, checked there against Minitab's help,
-//! NIST's e-Handbook and SciPy), to 12 significant digits.
+//! scripts/references/basicTests.py (mpmath to 30 digits, checked there against NIST's e-Handbook
+//! and SciPy), to 12 significant digits.
 
 use serde_json::{Value, json};
 

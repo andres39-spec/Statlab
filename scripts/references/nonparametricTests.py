@@ -3,9 +3,9 @@ Reference values for StatLab's Stat › Nonparametrics: the 1-sample sign
 test, 1-sample Wilcoxon, Mann-Whitney, Kruskal-Wallis, Mood's median test,
 Friedman test and runs test (crates/statlab-engine/src/nonparametrics.rs).
 
-Each test reports the p-value Minitab 22.6's help describes (a normal
-approximation with a continuity correction, or a chi-square approximation),
-so results can be compared, and where the sizes allow, the exact p-value
+Each test reports the p-value common quality software's help documents (a
+normal approximation with a continuity correction, or a chi-square
+approximation), so results can be compared, and where the sizes allow, the exact p-value
 too, which the readings use. Everything is worked out here independently:
 ranks by exact comparisons of Fractions, the exact distributions by counting
 in Python's integers (the generating functions' coefficients packed into one
@@ -15,9 +15,9 @@ significant digits.
 - 1-sample sign test: values equal to the hypothesized median h are left
   out; of the n others, s lie above h. The exact p-value is the binomial(n,
   ½) tail: P(S ≥ s), P(S ≤ s), or for ≠, min(1, 2·P(S ≤ min(s, n − s))). The
-  normal approximation (Minitab's above n = 50) takes z = (s ∓ 0.5 − n/2)/
+  normal approximation (the usual one above n = 50) takes z = (s ∓ 0.5 − n/2)/
   (√n/2), and for ≠ 2·Φ((k + 0.5 − n/2)/(√n/2)), k = min(s, n − s). The
-  confidence interval for the median follows Minitab's help: d is the
+  confidence interval for the median is the usual one: d is the
   largest whole number with P(B < d) < (1 − γ)/2 for B binomial(N, ½), the
   interval [X(d+1), X(N−d)] has confidence γ(d+1) ≤ γ, [X(d), X(N−d+1)] has
   γ(d) > γ, and between them Hettmansperger and Sheather's (1986) nonlinear
@@ -27,7 +27,7 @@ significant digits.
 - 1-sample Wilcoxon: W is the sum of the ranks of |x − h| (ties given their
   average rank) over the values above h, those equal to h left out, which is
   the number of Walsh averages (xᵢ + xⱼ)/2, i ≤ j, above h plus half those
-  equal to it. Minitab's p-value is the normal approximation with
+  equal to it. The usual p-value is the normal approximation with
   σ² = n(n + 1)(2n + 1)/24 and a continuity correction of 0.5; the exact one
   is W's distribution given the ranks' ties (each rank's sign + or − with
   probability ½), for n up to 400. The estimate is the median of the N(N + 1)/2
@@ -36,7 +36,7 @@ significant digits.
   signed-rank statistic without ties: exactly for N up to 400, beyond by the
   normal approximation with a continuity correction.
 - Mann-Whitney: W is the first sample's rank sum in both samples together
-  (the first sample less the hypothesized difference δ). Minitab's p-values
+  (the first sample less the hypothesized difference δ). The usual p-values
   are the normal approximation with σ² = nm(N + 1)/12 and a continuity
   correction, and with ties the same with σ² = nm/12·[(N + 1) − Σ(t³ − t)/
   (N(N − 1))]; the exact one is W's distribution given the ties (every choice
@@ -56,8 +56,11 @@ significant digits.
 - Friedman test: ranks within each block, each treatment's rank sum Rⱼ,
   S = 12/(bk(k + 1))·Σ(Rⱼ − b(k + 1)/2)², S(adj) = S/(1 − Σ(t³ − t)/
   (b(k³ − k))) when a block has ties, on k − 1 degrees of freedom; each
-  treatment's median by Doksum's method as Minitab's help works it (the
-  treatment effects, the medians of the adjusted blocks, the grand median).
+  treatment's median by Doksum's (1967) method (the treatment effects, each
+  the mean of its median differences from every treatment, the medians of
+  the adjusted blocks, and the grand median; Doksum, "Robust procedures for
+  some linear models with one observation per cell", Annals of Mathematical
+  Statistics 38, 878-883).
 - Runs test: A values above K (by default the mean) and B at or below it,
   R runs, E = 2AB/N + 1, Var = 2AB(2AB − N)/(N²(N − 1)), z = (R − E)/√Var
   and the two-sided normal p-value; the exact p-value sums the probability of
@@ -76,8 +79,9 @@ The published examples are checked against the values their sources print:
 - The e-Handbook, section 1.3.5.13: the runs test of the 200 beam
   deflections of LEW.DAT about their median, Z = 2.6938 (NIST StRD's
   Lew.dat holds the same values).
-- Minitab's help on the Friedman test (its methods and formulas) works
-  Doksum's treatment effects out on a small table: −0.1333, −0.0667 and 0.20.
+- StatLab's own table of solder voids (three pastes on four boards), whose
+  Doksum treatment effects −0.05, −0.5167 and 0.5667 are worked out here
+  again in exact fractions.
 
 Each case is checked against SciPy where SciPy has the method (binomtest,
 wilcoxon and mannwhitneyu exact and asymptotic, kruskal, friedmanchisquare,
@@ -213,7 +217,7 @@ def exact_p(counts, observed, alternative):
 
 
 def normal_p(w, mean, variance, alternative, total):
-    """Minitab's normal approximation with a continuity correction of 0.5: the statistic w, its mean
+    """The usual normal approximation with a continuity correction of 0.5: the statistic w, its mean
     and variance under the null hypothesis, and for ≠ the smaller of w and total − w."""
     if variance <= 0:
         return None
@@ -713,8 +717,8 @@ for sizes in [(8, 10), (15, 9, 20)]:
     response, levels = factor_of(groups)
     case(f'Random, sizes {sizes}', 'mood-median', {'response': response, 'factor': levels}, mood(response, levels))
 
-# Friedman: Minitab's help's table for Doksum's estimates (3 treatments, 4 blocks).
-HELP = [[0.15, 0.26, 0.23, 0.99], [0.55, 0.26, -0.22, 0.99], [0.55, 0.66, 0.77, 0.99]]
+# Friedman: voids (%) under three solder pastes on four boards, for Doksum's estimates.
+VOIDS = [[4.2, 3.1, 5.6, 2.8], [3.6, 2.9, 4.8, 2.5], [4.9, 3.8, 6.1, 3.0]]
 
 
 def blocked(table):
@@ -727,11 +731,17 @@ def blocked(table):
     return response, {'levels': len(table), 'of': treatment}, {'levels': len(table[0]), 'of': block}
 
 
-response, treatment, block = blocked(HELP)
-doksum = case("Minitab help's table for Doksum's estimates", 'friedman', {'response': response, 'treatment': treatment, 'block': block},
+response, treatment, block = blocked(VOIDS)
+doksum = case("Solder voids under three pastes, for Doksum's estimates", 'friedman', {'response': response, 'treatment': treatment, 'block': block},
               friedman(response, treatment, block))
 effects = [t['median'] - doksum['grandMedian'] for t in doksum['treatments']]
-assert [round(e, 4) for e in effects] == [-0.1333, -0.0667, 0.2], effects
+assert [round(e, 4) for e in effects] == [-0.05, -0.5167, 0.5667], effects
+# Doksum's effects and medians again in exact fractions of the values as written.
+exact = [[Fraction(str(v)) for v in row] for row in VOIDS]
+fraction_median = lambda xs: (sorted(xs)[(len(xs) - 1) // 2] + sorted(xs)[len(xs) // 2]) / 2
+exact_effects = [sum(fraction_median([exact[t][b] - exact[u][b] for b in range(4)]) for u in range(3)) / 3 for t in range(3)]
+exact_grand = fraction_median([fraction_median([exact[t][b] - exact_effects[t] for t in range(3)]) for b in range(4)])
+assert all(abs(t['median'] - float(e + exact_grand)) <= 1e-14 for t, e in zip(doksum['treatments'], exact_effects)), doksum
 response, treatment, block = blocked([[1.0, 2.0, 3.0, 1.0, 5.0], [2.0, 2.0, 1.0, 4.0, 6.0], [3.0, 1.0, 2.0, 4.0, 7.0], [4.0, 3.0, 3.0, 2.0, 8.0]])
 response[5] = None  # treatment 1 loses block 0
 case('Ties within blocks and an incomplete block', 'friedman', {'response': response, 'treatment': treatment, 'block': block},
