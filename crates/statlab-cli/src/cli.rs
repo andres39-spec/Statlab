@@ -24,7 +24,7 @@ use statlab_report::views::results::AnalysisResult;
 use statlab_report::views::{ResultView, result_view};
 use statlab_report::writers::bundle::{BundleOptions, report_zip};
 use statlab_report::writers::document::{
-    AnalysisEntry, LearnLink, OutputEntry, ProjectInfo, ReportInput, ReportSettings, build_report, file_slug, report_items,
+    AnalysisEntry, LearnLink, OutputEntry, ProjectInfo, ReportInput, ReportSettings, STORYBOARD, build_report, file_slug, report_items,
 };
 use statlab_report::writers::html::{Paper, report_html};
 use statlab_report::writers::markdown::{MarkdownImages, report_markdown};
@@ -543,8 +543,9 @@ impl<'a> Session<'a> {
         let title = args.options.title.clone().unwrap_or_else(|| or(or(&info_title, &recipe.name), base).to_owned());
         let info =
             Js::Object(vec![("title".to_owned(), s(&title)), ("description".to_owned(), s(or(&info_description, &recipe.description)))]);
-        let content =
-            ProjectContent { worksheet: data.worksheet, info, output: Js::Array(output), report: report_settings, workspace: Js::Null };
+        // The project's workspace (P4) stays with it, and its report is the storyboard.
+        let workspace = project.map_or(Js::Null, |project| project.content.workspace.clone());
+        let content = ProjectContent { worksheet: data.worksheet, info, output: Js::Array(output), report: report_settings, workspace };
 
         let file_name = match (project, &args.data) {
             (Some(_), Some(file)) => Some(self.io.basename(file)),
@@ -611,6 +612,7 @@ impl<'a> Session<'a> {
             time_zone_offset: self.io.time_zone_offset(now),
             learn_link: Some(&learn),
             view_of: &view_of,
+            workspace: Some(&content.workspace).filter(|workspace| matches!(workspace, Js::Object(_))),
         };
         let paper = match self.args.options.paper {
             Some(crate::args::Paper::Letter) => Paper::Letter,
@@ -628,9 +630,16 @@ impl<'a> Session<'a> {
             self.say(&line);
         }
         if self.hooks.want_report_text {
-            // `reportText`: the data and code left out, graphs by their titles.
-            let toggled =
-                report_items(&input).into_iter().filter(|item| item.key == "data" && item.default_on).map(|item| item.key).collect();
+            // `reportText`: the data and code left out, graphs by their titles; a project with a
+            // workspace told phase by phase, unless its report settings untick the storyboard.
+            let toggled = report_items(&input)
+                .into_iter()
+                .filter(|item| {
+                    (item.key == "data" && item.default_on)
+                        || (item.key == STORYBOARD && settings.toggled.iter().any(|key| key == STORYBOARD))
+                })
+                .map(|item| item.key)
+                .collect();
             let doc = build_report(&input, &ReportSettings { toggled, paper: settings.paper.clone() });
             self.hooks.report_text = Some(report_markdown(&doc, MarkdownImages::Labels));
         }

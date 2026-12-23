@@ -8,6 +8,7 @@ pub mod improve;
 pub mod lean;
 pub mod maps;
 pub mod risk;
+pub mod storyboard;
 
 use crate::charts::shapes::Drawing;
 use statlab_data::json::Js;

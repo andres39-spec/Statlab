@@ -78,6 +78,9 @@ struct ReportJson {
     learn_links: BTreeMap<String, LearnLink>,
     #[serde(default)]
     views: Option<Vec<Option<ResultView>>>,
+    /// The project workspace (P4), for the storyboard; left out or null for none.
+    #[serde(default)]
+    workspace: Option<Value>,
 }
 
 /// A view with nothing in it, for an entry without one.
@@ -104,6 +107,8 @@ fn with_input<T>(value: &Value, f: impl FnOnce(&ReportInput) -> Result<T, String
     let json: ReportJson = parse(value)?;
     let learn = |tool: &str, _: Lang| json.learn_links.get(tool).cloned();
     let view_of = |entry: &AnalysisEntry| view_in(&json, &json.entries, entry);
+    let workspace =
+        json.workspace.as_ref().map(statlab_data::json::from_serde).filter(|workspace| !matches!(workspace, statlab_data::json::Js::Null));
     f(&ReportInput {
         info: json.info.clone(),
         entries: &json.entries,
@@ -116,6 +121,7 @@ fn with_input<T>(value: &Value, f: impl FnOnce(&ReportInput) -> Result<T, String
         time_zone_offset: json.time_zone_offset,
         learn_link: Some(&learn),
         view_of: &view_of,
+        workspace: workspace.as_ref(),
     })
 }
 

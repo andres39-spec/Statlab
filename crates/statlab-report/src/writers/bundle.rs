@@ -1,7 +1,8 @@
 //! The files a report can be downloaded as (v1's `src/report/bundle.ts`): the whole report (PDF,
 //! HTML, Markdown) and its parts (each graph, table and script, and the data), alone or together in
 //! one ZIP. v1 adds a PNG copy of each graph where the browser can draw one (`raster.ts`, a canvas);
-//! that stays in the browser, so these bundles have none, as the command line's never had.
+//! that stays in the browser, so these bundles have none, as the command line's never had. A
+//! storyboard's bundle (P4) also holds each tool's drawing and tables.
 
 use statlab_data::files::csv::{csv_options_for, worksheet_to_csv};
 use statlab_data::regional::Regional;
@@ -69,6 +70,18 @@ pub fn report_bundle(input: &ReportInput, settings: &ReportSettings, options: Bu
             when: entry.updated_at.clone().unwrap_or_else(|| entry.created_at.clone()),
             code: entry.code.clone(),
         });
+    }
+    // The storyboard's tools: each drawing and table beside the analyses'.
+    for tool in crate::workspace::storyboard::tool_files(input, settings) {
+        if let Some(drawing) = &tool.drawing {
+            files.push(ZipFile { name: graph_path(&tool.name), data: svg_bytes(drawing) });
+        }
+        for (i, table) in tool.tables.iter().enumerate() {
+            files.push(ZipFile {
+                name: format!("tables/{}.csv", part_name(&tool.name, i, tool.tables.len())),
+                data: csv_bytes(&table.sheet, input.regional),
+            });
+        }
     }
     // Every script in one notebook, to run the whole report's calculations in Jupyter.
     if !scripts.is_empty() {

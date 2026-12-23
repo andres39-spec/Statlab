@@ -5,6 +5,7 @@
 
 pub mod dialogs;
 pub mod engine_errors;
+pub mod storyboard;
 pub mod strings;
 
 use serde::Deserialize;
