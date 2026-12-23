@@ -9,6 +9,7 @@ pub mod examples;
 pub mod i18n;
 pub mod scripts;
 pub mod views;
+pub mod workspace;
 pub mod writers;
 
 use serde_json::Value;

@@ -612,6 +612,105 @@ const GRAPH: MenuEntry = submenu(
     ],
 );
 
+const PROJECT: MenuEntry = submenu(
+    "project",
+    "Project",
+    "Proyecto",
+    &[
+        leaf("new", "New workspace…", "Nuevo espacio de trabajo…", "P4"),
+        leaf("workspace", "Show workspace", "Mostrar espacio de trabajo", "P4"),
+        leaf("tollgate", "Tollgate review…", "Revisión de fase…", "P4"),
+        leaf("storyboard", "Storyboard report…", "Reporte storyboard…", "P4"),
+        SEP,
+        submenu(
+            "define",
+            "Define and Plan",
+            "Definir y planear",
+            &[
+                leaf("charter", "Project charter…", "Acta del proyecto…", "P4"),
+                leaf("sipoc", "SIPOC…", "SIPOC…", "P4"),
+                leaf("voc", "Voice of the customer…", "Voz del cliente…", "P4"),
+                leaf("ctq-tree", "CTQ tree…", "Árbol CTQ…", "P4"),
+                leaf("stakeholders", "Stakeholder analysis…", "Análisis de partes interesadas…", "P4"),
+                leaf("raci", "RACI chart…", "Matriz RACI…", "P4"),
+                leaf("benefits", "Financial benefits…", "Beneficios financieros…", "P4"),
+                leaf("plan", "Project plan (Gantt)…", "Plan del proyecto (Gantt)…", "P4"),
+                leaf("action-plan", "Action plan…", "Plan de acción…", "P4"),
+            ],
+        ),
+        submenu(
+            "maps",
+            "Maps",
+            "Mapas",
+            &[
+                leaf("process-map", "Process map…", "Mapa de proceso…", "P4"),
+                leaf("vsm", "Value stream map…", "Mapa de flujo de valor…", "P4"),
+                leaf("data-collection", "Data collection plan…", "Plan de recolección de datos…", "P4"),
+            ],
+        ),
+        submenu(
+            "ideas",
+            "Ideas and Causes",
+            "Ideas y causas",
+            &[
+                leaf("fishbone", "Fishbone…", "Espina de pescado…", "P4"),
+                leaf("mind-map", "Mind map…", "Mapa mental…", "P4"),
+                leaf("ct-tree", "CT tree…", "Árbol CT…", "P4"),
+                leaf("five-whys", "5 Whys…", "5 porqués…", "P4"),
+                leaf("ce-matrix", "Cause-and-effect matrix…", "Matriz causa-efecto…", "P4"),
+            ],
+        ),
+        submenu(
+            "risk",
+            "Risk and Control",
+            "Riesgo y control",
+            &[
+                leaf("dfmea", "Design FMEA…", "AMEF de diseño…", "P4"),
+                leaf("pfmea", "Process FMEA…", "AMEF de proceso…", "P4"),
+                leaf("control-plan", "Control plan…", "Plan de control…", "P4"),
+                leaf("monte-carlo", "Monte Carlo simulation…", "Simulación Monte Carlo…", "P4"),
+            ],
+        ),
+        submenu(
+            "decisions",
+            "Decisions",
+            "Decisiones",
+            &[
+                leaf("pugh", "Pugh matrix…", "Matriz de Pugh…", "P4"),
+                leaf("desirability", "Solution desirability matrix…", "Matriz de deseabilidad de soluciones…", "P4"),
+                leaf("impact-effort", "Impact vs. effort…", "Impacto vs. esfuerzo…", "P4"),
+                leaf("kano", "Kano analysis…", "Análisis de Kano…", "P4"),
+                leaf("house-of-quality", "House of quality…", "Casa de la calidad…", "P4"),
+                leaf("swot", "SWOT…", "FODA…", "P4"),
+            ],
+        ),
+        submenu(
+            "lean",
+            "Lean",
+            "Lean",
+            &[
+                leaf("line-balancing", "Line balancing…", "Balanceo de línea…", "P4"),
+                leaf("smed", "Quick changeover (SMED)…", "Cambio rápido (SMED)…", "P4"),
+                leaf("kanban", "Kanban and supermarket sizing…", "Dimensionamiento de kanban y supermercado…", "P4"),
+                leaf("five-s", "5S audit…", "Auditoría 5S…", "P4"),
+                leaf("standard-work", "Standard work…", "Trabajo estandarizado…", "P4"),
+                leaf("work-combination", "Standard work combination chart…", "Hoja de combinación de trabajo estandarizado…", "P4"),
+            ],
+        ),
+        submenu(
+            "improve",
+            "Improve and Hand Off",
+            "Mejorar y entregar",
+            &[
+                leaf("containment", "Containment actions…", "Acciones de contención…", "P4"),
+                leaf("pilot-plan", "Pilot plan…", "Plan piloto…", "P4"),
+                leaf("handoff", "Handoff checklist…", "Lista de entrega…", "P4"),
+                leaf("lessons", "Lessons learned…", "Lecciones aprendidas…", "P4"),
+            ],
+        ),
+    ],
+);
+
 const HELP: MenuEntry = submenu(
     "help",
     "Help",
@@ -627,7 +726,7 @@ const HELP: MenuEntry = submenu(
     ],
 );
 /// The menu bar, left to right, in the conventional order for statistics software.
-pub const MENUS: &[MenuEntry] = &[FILE, DATA, CALC, STAT, GRAPH, HELP];
+pub const MENUS: &[MenuEntry] = &[FILE, DATA, CALC, STAT, GRAPH, PROJECT, HELP];
 
 /// `allLeaves`: every leaf with its dotted id (file.save, stat.basic.descriptive...).
 pub fn all_leaves() -> Vec<(String, MenuLeaf)> {
@@ -720,9 +819,9 @@ mod tests {
 
     // v1's src/app/menus.test.ts.
     #[test]
-    fn has_file_data_calc_stat_graph_and_help_in_the_menu_bar() {
+    fn has_file_data_calc_stat_graph_project_and_help_in_the_menu_bar() {
         let ids: Vec<&str> = MENUS.iter().map(|menu| if let MenuEntry::Submenu(menu) = menu { menu.id } else { "" }).collect();
-        assert_eq!(ids, ["file", "data", "calc", "stat", "graph", "help"]);
+        assert_eq!(ids, ["file", "data", "calc", "stat", "graph", "project", "help"]);
     }
 
     #[test]
