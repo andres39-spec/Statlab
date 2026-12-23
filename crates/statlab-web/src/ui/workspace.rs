@@ -170,6 +170,19 @@ pub(crate) fn focus_later(id: String) {
     );
 }
 
+/// Move focus to the pane's chosen phase once it is drawn.
+fn focus_selected_phase() {
+    leptos::prelude::set_timeout(
+        move || {
+            let found = document().query_selector(".projectpane .stepper__step[aria-selected='true']").ok().flatten();
+            if let Some(tab) = found.and_then(|tab| tab.dyn_into::<web_sys::HtmlElement>().ok()) {
+                _ = tab.focus();
+            }
+        },
+        std::time::Duration::from_millis(30),
+    );
+}
+
 // ---- Project › New workspace ----------------------------------------------------------------
 
 /// Choose a roadmap and start a workspace on it, asking before one that exists is replaced; `then`
@@ -365,6 +378,11 @@ pub(crate) fn review(app: App, phase_id: String) {
         }
         app.close("workspace-review");
         app.set_workspace(next);
+        // The phase's panel is drawn again, so focus goes to the phase now shown, once the dialog
+        // has given it back.
+        if status.is_some() {
+            focus_selected_phase();
+        }
     };
     let form_id = format!("{id}-form");
     let body = {
@@ -654,7 +672,7 @@ fn stepper(app: App, map: &'static Roadmap, workspace: Memo<Shared>, phase_id: M
             };
             let choose = choose.clone();
             view! {
-                <li class="stepper__item">
+                <li class="stepper__item" role="presentation">
                     <button
                         type="button"
                         role="tab"
@@ -914,11 +932,13 @@ pub(crate) fn entry_phase_picker(
     app: App,
     workspace: Memo<Shared>,
     entry: String,
-    title: impl Fn() -> String + Send + Sync + 'static,
+    title: impl Fn() -> String + Copy + Send + Sync + 'static,
 ) -> impl IntoView {
     let lang = app.lang;
+    // Drawn again only when the roadmap changes, so the list keeps focus as it is used.
+    let roadmap_id = Memo::new(move |_| workspace.with(|shared| wsp::workspace_roadmap(&shared.0).map(|map| map.id)));
     move || {
-        let map = workspace.with(|shared| wsp::workspace_roadmap(&shared.0))?;
+        let map = roadmap_id.get().and_then(roadmap)?;
         let entry_change = entry.clone();
         let attached = {
             let entry = entry.clone();
@@ -931,10 +951,7 @@ pub(crate) fn entry_phase_picker(
                 view! { <option value=phase.id prop:selected=move || attached.with(|id| id == phase.id)>{move || say(phase.name, lang.get())}</option> }
             })
             .collect_view();
-        let label = {
-            let title = title();
-            move || tr(&words::entryPhaseFor, lang.get(), &[("title", &title)])
-        };
+        let label = move || tr(&words::entryPhaseFor, lang.get(), &[("title", &title())]);
         Some(view! {
             <label class="output__phase">
                 <span aria-hidden="true">{move || words::entryPhase.get(lang.get())}</span>

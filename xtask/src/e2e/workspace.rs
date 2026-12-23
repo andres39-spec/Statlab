@@ -12,6 +12,7 @@ pub const TESTS: &[Test] = &[
     ("workspace: adds, removes and puts back a tool, and asks before replacing the workspace", tools),
     ("workspace: attaches analyses to phases and passes and reopens a tollgate", tollgate),
     ("workspace: keeps everything in the project file and in autosave, in Spanish", saves_in_spanish),
+    ("workspace: asks for a roadmap before a tool, and stacks the pane on a narrow screen", narrow),
 ];
 
 fn sheet() -> Value {
@@ -46,8 +47,13 @@ fn wait_stored(page: &mut Page, text: &str) -> Result<Value> {
     let mut found = Value::Null;
     page.wait_for(&format!("autosave to keep {text}"), |page| {
         let stored = stored_session(page)?;
-        if stored.contains(text) {
-            found = serde_json::from_str(&stored).map_err(|error| error.to_string())?;
+        let record: Value = serde_json::from_str(&stored).unwrap_or(Value::Null);
+        let session = match &record["value"] {
+            Value::String(text) => serde_json::from_str(text).unwrap_or(Value::Null),
+            value => value.clone(),
+        };
+        if session.to_string().contains(text) {
+            found = session;
             return Ok(true);
         }
         Ok(false)
@@ -72,11 +78,11 @@ fn charter(site: &Site) -> Result<()> {
     page.wait_eq("-4.5".to_owned(), |page| page.text(gap))?;
     let share = status(&mut page, dialog, "Change, % of the baseline")?;
     assert_eq!(page.text(share)?, "-36");
-    // Text that is not a number is flagged and leaves the value as it was.
+    // Text that is not a number is flagged and not kept: the field reads as blank.
     let goal = type_into(&mut page, dialog, "Goal", "eight")?;
     page.wait_eq(Some("true".to_owned()), |page| page.attr(goal, "aria-invalid"))?;
     assert!(page.text(dialog)?.contains("Type a number, or leave it blank."));
-    assert_eq!(page.text(gap)?, "-4.5");
+    assert_eq!(page.text(gap)?, "—");
     type_into(&mut page, dialog, "Goal", "10")?;
     page.wait_eq("-2.5".to_owned(), |page| page.text(gap))?;
     // The team table starts with three rows; a row added is counted and takes focus.
@@ -94,9 +100,6 @@ fn charter(site: &Site) -> Result<()> {
     page.wait_eq(json!("Ana"), |page| page.prop(second, "value"))?;
     press_button(&mut page, Some(dialog), "Remove row 4")?;
     page.wait_eq("3".to_owned(), |page| page.text(team))?;
-    // The lesson is a link in the footer.
-    let link = page.find(Some(dialog), "link", Name::Starts("Learn about this tool"))?;
-    assert!(page.attr(link, "href")?.unwrap_or_default().contains("/learn/"), "the charter's lesson");
     press_button(&mut page, Some(dialog), "Done")?;
     closed(&mut page, "Project charter")?;
     page.find(Some(pane), "button", Name::Is("Project charter"))?;
@@ -123,6 +126,9 @@ fn tools(site: &Site) -> Result<()> {
     page.select(kind, "sipoc")?;
     press_button(&mut page, Some(pane), "Add")?;
     let dialog = page.find(None, "dialog", Name::Is("SIPOC"))?;
+    // The lesson is a link in the footer.
+    let link = page.find(Some(dialog), "link", Name::Starts("Learn about this tool"))?;
+    assert_eq!(page.attr(link, "href")?.as_deref(), Some("/learn/sipoc-diagram/"));
     type_into(&mut page, dialog, "Title", "SIPOC of the paint line")?;
     type_into(&mut page, dialog, "Process step, row 1", "Load parts")?;
     page.press("Escape")?;
@@ -181,6 +187,7 @@ fn tollgate(site: &Site) -> Result<()> {
     page.click(link)?;
     page.wait_for("the entry to take focus", |page| page.focused(entry))?;
     // The review of Define: its questions, the reviewer from Project details, and the date.
+    page.click(measure)?;
     page.press("Home")?;
     let define = page.find(Some(pane), "tab", Name::Starts("Define"))?;
     page.wait_for("Define to take focus", |page| page.focused(define))?;
@@ -199,6 +206,7 @@ fn tollgate(site: &Site) -> Result<()> {
     // Measure is now current and shown; Define says it passed.
     let measure = page.find(Some(pane), "tab", Name::Starts("Measure"))?;
     page.wait_eq(Some("true".to_owned()), |page| page.attr(measure, "aria-selected"))?;
+    page.wait_for("focus on the phase now current", |page| page.focused(measure))?;
     assert!(page.attr(measure, "class")?.unwrap_or_default().contains("stepper__step--current"));
     let define = page.find(Some(pane), "tab", Name::Starts("Define"))?;
     assert!(page.names(Some(pane), "tab")?[0].contains("passed"), "{:?}", page.names(Some(pane), "tab")?);
@@ -209,7 +217,7 @@ fn tollgate(site: &Site) -> Result<()> {
     assert_eq!(ws["current"], "measure");
     assert_eq!(ws["phases"][0]["checks"], json!([true, true, false, false, false]));
     assert_eq!(ws["phases"][0]["notes"], "Sponsor approved on the floor.");
-    assert_eq!(ws["links"][0]["phase"], "measure");
+    assert_eq!(ws["links"][0]["phase"], "measure", "{ws}");
     // Reopened, Define is current again.
     press_button(&mut page, Some(pane), "Tollgate review…")?;
     let review = page.find(None, "dialog", Name::Is("Tollgate review: Define"))?;
@@ -279,5 +287,33 @@ fn saves_in_spanish(site: &Site) -> Result<()> {
     page.reload()?;
     let pane = page.find(None, "region", Name::Is("Espacio de trabajo del proyecto"))?;
     page.find(Some(pane), "button", Name::Is("Acta del proyecto"))?;
+    page.no_errors()
+}
+
+fn narrow(site: &Site) -> Result<()> {
+    let mut page = open(site, Setup { width: 420, height: 800, ..mx() })?;
+    // A tool chosen with no workspace asks for a roadmap first, then opens in its first phase.
+    let dialog = open_dialog(&mut page, &["Project", "Define and Plan", "SIPOC"], "New workspace")?;
+    assert!(page.text(dialog)?.contains("then “SIPOC” opens in its first phase"));
+    press_button(&mut page, Some(dialog), "Create")?;
+    let editor = page.find(None, "dialog", Name::Is("SIPOC"))?;
+    press_button(&mut page, Some(editor), "Done")?;
+    closed(&mut page, "SIPOC")?;
+    let pane = page.find(None, "region", Name::Is("Project workspace"))?;
+    page.find(Some(pane), "button", Name::Is("SIPOC"))?;
+    // On a phone the pane takes the screen's width, above the Output pane.
+    let box_of = |page: &mut Page, selector: &str| -> Result<(f64, f64)> {
+        let found = page.eval(&format!(
+            "(() => {{ const r = document.querySelector('{selector}').getBoundingClientRect(); return [r.top, r.width]; }})()"
+        ))?;
+        Ok((found[0].as_f64().unwrap_or(f64::NAN), found[1].as_f64().unwrap_or(f64::NAN)))
+    };
+    let (pane_top, pane_width) = box_of(&mut page, ".projectpane")?;
+    let (output_top, output_width) = box_of(&mut page, ".output")?;
+    assert!(pane_width > 360.0 && (pane_width - output_width).abs() < 40.0, "{pane_width} {output_width}");
+    assert!(pane_top < output_top, "{pane_top} {output_top}");
+    // Its close button hides it.
+    press_button(&mut page, Some(pane), "Hide the workspace")?;
+    page.wait_for("the pane to close", |page| Ok(page.query(None, "region", Name::Is("Project workspace"))?.is_none()))?;
     page.no_errors()
 }
