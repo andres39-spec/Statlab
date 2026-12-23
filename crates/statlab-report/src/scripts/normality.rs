@@ -65,11 +65,19 @@ def ryan_joiner_p(r, n):
         c10 = 1.0071 - 0.1371 / root - 0.3682 / n + 0.7780 / n**2
         c05 = 1.0063 - 0.1288 / root - 0.6118 / n + 1.3505 / n**2
         c01 = 0.9963 - 0.0211 / root - 1.4106 / n + 3.1791 / n**2
-    else:
+    elif n <= 500:
         # For larger samples, where the first formulas drift (they pass 1 near n = 1000).
         c10 = 0.999878 - 0.0009991 / root - 1.26149 / n + 2.22173 / n**1.5
         c05 = 0.999494 + 0.0177805 / root - 1.77265 / n + 3.55823 / n**1.5
         c01 = 0.999040 + 0.0362180 / root - 2.52631 / n + 4.36612 / n**1.5
+    else:
+        # Past 500 values those formulas drift too (at 5000 the 5% test rejects 0.1% of normal
+        # samples), so R² is taken as Shapiro and Francia's W', with ln(1 − W') normal (Royston, 1993).
+        u = math.log(n)
+        v = math.log(u)
+        mu = -1.2725 + 1.0521 * (v - u)
+        sigma = 1.0308 - 0.26758 * (v + 2 / u)
+        c10, c05, c01 = (math.sqrt(-math.expm1(mu + sigma * z)) for z in (1.2815515655446004, 1.6448536269514722, 2.3263478740408408))
     if r > c10:
         return 0.10, ">"
     if r < c01:
@@ -104,8 +112,21 @@ def kolmogorov_smirnov_p(d, n):
             return p1 + (p2 - p1) * (star - c1) / (c2 - c1), None
 
 
+def in_square_range(values):
+    """Values past 1e150 in size, or a spread below 1e-150, are refused: a standard deviation's
+    squares would overflow or underflow, and the results would be noise."""
+    finite = [v for v in values if math.isfinite(v)]
+    if finite:
+        low, high = min(finite), max(finite)
+        if max(abs(low), abs(high)) > 1e150:
+            raise ValueError("Values beyond 1e150 in size are too large to work with here: record them in larger units.")
+        if high > low and high - low < 1e-150:
+            raise ValueError("Values that differ by less than 1e-150 are too close to work with here: record them in smaller units.")
+
+
 x = np.array(values, dtype=float)
 data = np.sort(x[~np.isnan(x)])
+in_square_range(data)
 n = data.size
 mean = data.mean() if n else nan
 mean += (data - mean).mean() if n else 0

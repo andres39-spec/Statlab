@@ -99,7 +99,7 @@ pub const SPECIAL_CAUSES: &str = r#"def special_causes(p, starts, chosen):
         points = [i for i in range(a, b) if math.isfinite(z[i])]
         for k, i in enumerate(points):
             for test, K in chosen.items():
-                window = K + 1 if test in (5, 6) else K
+                window = K + 1 if test in (3, 4, 5, 6) else K
                 last = points[max(0, k - window + 1) : k + 1]
                 zs = np.array([z[j] for j in last])
                 steps = np.diff([values[j] for j in last])
@@ -108,13 +108,13 @@ pub const SPECIAL_CAUSES: &str = r#"def special_causes(p, starts, chosen):
                 elif test in (5, 6):  # K out of K + 1 points more than 2 (test 5) or 1 (test 6) σ away, same side
                     zone = 2 if test == 5 else 1
                     hit = any(side * z[i] > zone and np.sum(side * zs > zone) >= K for side in (1, -1))
-                elif len(last) < K:
+                elif len(last) < window:
                     hit = False
                 elif test == 2:  # K points in a row on the same side of the center line
                     hit = bool(np.all(zs > 0) or np.all(zs < 0))
-                elif test == 3:  # K points in a row, all increasing or all decreasing
+                elif test == 3:  # K points in a row, each increasing (or each decreasing) from the one before
                     hit = bool(np.all(steps > 0) or np.all(steps < 0))
-                elif test == 4:  # K points in a row, alternating up and down
+                elif test == 4:  # K points in a row, each turning the other way from the one before
                     hit = bool(np.all(steps != 0) and np.all(np.sign(steps[1:]) == -np.sign(steps[:-1])))
                 elif test == 7:  # K points in a row within 1 σ of the center line, either side
                     hit = bool(np.all(np.abs(zs) < 1))
@@ -206,6 +206,12 @@ pub const ATTRIBUTE_CHART_TEMPLATE: &str = r#"def chart_of(data):
     x = np.array(data["counts"], dtype=float)
     n = np.array(data["sizes"], dtype=float) if "sizes" in data else np.ones(x.size)
     usable = ~np.isnan(x) & ~np.isnan(n) & (n > 0)
+    # A count is never below 0, and a P or NP chart's defectives never more than the items inspected.
+    for i in np.flatnonzero(usable):
+        if x[i] < 0:
+            raise ValueError(f"Subgroup {i + 1} has a count of {x[i]:g}, below 0: a count of defectives or defects can't be negative.")
+        if ${chart_json} in ("p", "np") and x[i] > n[i]:
+            raise ValueError(f"Subgroup {i + 1} counts {x[i]:g} defectives out of {n[i]:g} items: a P or NP chart's count can't be larger than its subgroup size.")
     values, center, sd, upper = (np.full(x.size, nan) for _ in range(4))
     stages = []
     for k, (a, b) in enumerate(stage_bounds(data["stages"], x.size)):
@@ -252,8 +258,24 @@ def tests_for(statistic):
     return {test: K for test, K in tests.items() if statistic in ("xbar", "i") or test <= 4}
 
 
+def in_square_range(values):
+    """Values past 1e150 in size, or a spread below 1e-150, are refused: a standard deviation's
+    squares would overflow or underflow, and the results would be noise."""
+    finite = [v for v in values if math.isfinite(v)]
+    if finite:
+        low, high = min(finite), max(finite)
+        if max(abs(low), abs(high)) > 1e150:
+            raise ValueError("Values beyond 1e150 in size are too large to work with here: record them in larger units.")
+        if high > low and high - low < 1e-150:
+            raise ValueError("Values that differ by less than 1e-150 are too close to work with here: record them in smaller units.")
+
+
 result = {}
 for name, data in charts.items():
+    if "subgroups" in data:
+        in_square_range([v for g in data["subgroups"] for v in g if v is not None])
+    elif "values" in data:
+        in_square_range([v for v in data["values"] if v is not None])
     panels, stages, sizes, observed, missing = chart_of(data)
     shown = {}
     for statistic in ${panels_json}:

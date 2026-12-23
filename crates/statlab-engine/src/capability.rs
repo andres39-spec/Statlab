@@ -11,7 +11,7 @@ use statlab_core::distributions::chi_square_inv;
 use statlab_core::moments::mean_sd;
 use statlab_core::pymath::{erfc, normal_inv_cdf};
 use statlab_core::quadrature::arange;
-use statlab_core::sum::{np_mean, np_median, np_sum, sort_floats};
+use statlab_core::sum::{fsum, np_mean, np_median, np_sum, sort_floats};
 
 use crate::EngineError;
 use crate::control_charts::{PanelOutput, StageOutput, squared_deviations, std_ddof1, summary_chart, within_sigma};
@@ -181,6 +181,9 @@ fn c4_mssd(runs: &[usize]) -> f64 {
             weights.push((1.0 - (std::f64::consts::PI * k as f64 / length as f64).cos()) / m as f64);
         }
     }
+    if m >= 5000 {
+        return c4_mssd_series(&weights);
+    }
     let h = 0.05;
     let mut total = 0.0;
     let mut logs = vec![0.0; weights.len()];
@@ -193,6 +196,16 @@ fn c4_mssd(runs: &[usize]) -> f64 {
         total += -(-0.5 * np_sum(&logs)).exp_m1() * (-s / 2.0).exp();
     }
     h * total / (2.0 * std::f64::consts::PI.sqrt())
+}
+
+/// E[√Q] for many differences, from the cumulants κᵣ = 2^(r−1)(r − 1)!·Σwʳ of Q (whose mean Σw is 1):
+/// √(1 + X) expanded to X⁶, with every term of order m⁻³ or larger. From 5000 differences on the
+/// next terms are below 1e-16 and the integral's 2,400 nodes times m logarithms took seconds (10 s
+/// at a million values); the two agree within 5e-14, the integral's own step error.
+fn c4_mssd_series(weights: &[f64]) -> f64 {
+    let power = |r: i32| fsum(weights.iter().map(|w| w.powi(r)));
+    let (k2, k3, k4) = (2.0 * power(2), 8.0 * power(3), 48.0 * power(4));
+    1.0 - k2 / 8.0 + k3 / 16.0 - 5.0 * (k4 + 3.0 * k2 * k2) / 128.0 + 70.0 * k2 * k3 / 256.0 - 315.0 * k2 * k2 * k2 / 1024.0
 }
 
 /// The factor f(n) in the degrees of freedom of Sbar, ν = f(n)·k·(n − 1).
@@ -357,6 +370,11 @@ fn capability(input: &CapabilityInput, mu: f64, sigma: f64) -> Result<Capability
 /// around the target as √(Σ(x − T)²/N).
 fn cpm_of(input: &CapabilityInput, data: &[f64]) -> Result<f64, EngineError> {
     let Some(target) = input.target else { return Ok(f64::NAN) };
+    if input.lsl.is_some_and(|lsl| target < lsl) || input.usl.is_some_and(|usl| target > usl) {
+        return Err(EngineError::new(format!(
+            "The target, {target}, lies outside the specification limits: Cpm measures how close the process stays to a target between them."
+        )));
+    }
     if data.is_empty() {
         return Ok(f64::NAN);
     }
@@ -438,6 +456,7 @@ fn intervals(
 
 /// The script's `result`.
 pub fn capability_analysis(input: &CapabilityInput) -> Result<CapabilityOutput, EngineError> {
+    crate::parts::in_square_range(input.subgroups.iter().flatten().flatten())?;
     let nan = f64::NAN;
     let groups: Vec<Vec<f64>> = input.subgroups.iter().map(|g| present(g)).collect();
     let individuals = groups.iter().all(|g| g.len() <= 1);

@@ -174,7 +174,7 @@ pub(crate) fn weibull_fit(x: &[f64]) -> Result<(f64, f64), EngineError> {
         lo /= 2.0;
     }
     let root = brentq(&mut score, lo, hi, 1e-14, 1e-15, 100)
-        .map_err(|error| EngineError::new(format!("The Weibull fit found no shape ({error:?}).")))?;
+        .map_err(|_| EngineError::new("The Weibull fit found no shape: the values spread over too many powers of ten to fit one."))?;
     if !root.converged {
         return Err(EngineError::new("The Weibull fit did not converge."));
     }
@@ -289,6 +289,9 @@ pub fn probability_plot(input: &ProbabilityPlotInput) -> Result<PyDict<PlotOutpu
     let line: Vec<f64> = linspace(-4.5, 4.5, 181).iter().map(|&z| 100.0 * ndtr(z)).collect();
     let mut result = PyDict::new();
     for column in dict_literal(&input.columns, |column| &column.name) {
+        if distribution == Distribution::Normal || distribution == Distribution::Exponential {
+            crate::parts::in_square_range(column.values.iter().flatten())?;
+        }
         result.insert(&column.name, plot(&column.values, distribution, z_level, &line)?);
     }
     Ok(result)

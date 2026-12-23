@@ -414,10 +414,10 @@ fn test_name(lang: Lang, test: u8) -> &'static str {
     match (lang, test) {
         (Lang::En, 1) => "a point beyond a control limit",
         (Lang::En, 2) => "9 points in a row on one side of the center line",
-        (Lang::En, _) => "6 points in a row, all increasing or all decreasing",
+        (Lang::En, _) => "6 points in a row, each higher (or each lower) than the one before",
         (Lang::Es, 1) => "un punto fuera de un límite de control",
         (Lang::Es, 2) => "9 puntos seguidos del mismo lado de la línea central",
-        (Lang::Es, _) => "6 puntos seguidos, todos subiendo o todos bajando",
+        (Lang::Es, _) => "6 puntos seguidos, cada uno más alto (o cada uno más bajo) que el anterior",
     }
 }
 

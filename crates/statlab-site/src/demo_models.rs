@@ -163,9 +163,9 @@ pub fn test2(values: &[f64], center: f64, run: usize) -> Vec<usize> {
     flagged
 }
 
-/// Test 3: `run` (6) points in a row, all increasing or all decreasing, that is 5 rises or 5 falls
-/// in a row. Flags the 6th point of the trend and every later point while it lasts. Equal
-/// neighbours break the trend.
+/// Test 3: `run` (6) points in a row, each increasing (or each decreasing) from the one before, that
+/// is 6 rises or 6 falls in a row over 7 points. Flags the 7th point of the trend and every later
+/// point while it lasts. Equal neighbours break the trend.
 pub fn test3(values: &[f64], run: usize) -> Vec<usize> {
     let mut flagged = Vec::new();
     let mut direction = 0.0;
@@ -180,7 +180,7 @@ pub fn test3(values: &[f64], run: usize) -> Vec<usize> {
             1
         };
         direction = d;
-        if steps >= run - 1 {
+        if steps >= run {
             flagged.push(i);
         }
     }
@@ -381,6 +381,6 @@ mod tests {
     #[test]
     fn tests_flag_runs_and_trends() {
         assert_eq!(test2(&[1.0; 10].map(|v| v + 1.0), 0.0, 9), [8, 9]);
-        assert_eq!(test3(&[1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 5.0], 6), [5]);
+        assert_eq!(test3(&[1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 5.0], 6), [6]);
     }
 }

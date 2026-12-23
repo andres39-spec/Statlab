@@ -678,7 +678,7 @@ Files and reports get each interval as two rows, lower and upper, with every val
 **Stat › Basic Statistics › Normality test…** checks whether one column could come from a normal distribution, which many tools, such as capability analysis and t tests, assume. Choose the **Variable** and a **Test**:
 
 - **Anderson-Darling**, the usual choice: it gives extra weight to the tails. The p-value comes from D'Agostino and Stephens' formula for A² adjusted for the sample size; very small ones show as <0.005.
-- **Ryan-Joiner**: the correlation between the sorted data and their normal scores, close to the Shapiro-Wilk test. The p-value is interpolated between critical values and shows as <0.010 or >0.100 beyond them.
+- **Ryan-Joiner**: the correlation between the sorted data and their normal scores, close to the Shapiro-Wilk test. The p-value is interpolated between critical values and shows as <0.010 or >0.100 beyond them. Past 500 values the critical values come from Royston's approximation for the Shapiro-Francia test, since the usual formulas drift there and would call too few large samples nonnormal.
 - **Kolmogorov-Smirnov**: the largest gap between the data's cumulative percentages and those of the fitted normal, in Lilliefors' version, since the mean and standard deviation come from the data. The p-value is interpolated from Stephens' table and shows as <0.010 or >0.150 beyond it.
 
 The result is a **normal probability plot**: each value against the percent of the data at or below it ((i − 0.3)/(n + 0.4), Benard's approximation), on a scale where data from a normal distribution fall along a straight line. The line is the normal with the data's mean and standard deviation. The table gives N, N\*, the mean, the standard deviation, the test statistic and the p-value.
@@ -913,8 +913,8 @@ The tests look for patterns that are unlikely when only common causes are at wor
 | --- | --- |
 | 1 | 1 point more than 3 standard deviations from the center line |
 | 2 | 9 points in a row on the same side of the center line |
-| 3 | 6 points in a row, all increasing or all decreasing |
-| 4 | 14 points in a row, alternating up and down |
+| 3 | 6 points in a row, each higher (or each lower) than the one before, over 7 points |
+| 4 | 14 points in a row, each moving the other way from the one before, over 15 points |
 | 5 | 2 out of 3 points more than 2 standard deviations from the center line (same side) |
 | 6 | 4 out of 5 points more than 1 standard deviation from the center line (same side) |
 | 7 | 15 points in a row within 1 standard deviation of the center line (either side) |
@@ -925,7 +925,7 @@ All 8 run on Xbar and I charts; R, S, MR, P, NP, C and U charts take tests 1 to 
 Where descriptions of the tests leave a choice, StatLab:
 
 - counts a point exactly on the center line on neither side, so it ends a run for test 2;
-- treats two equal values in a row as neither rising nor falling, so they end a run for tests 3 and 4; test 3's 6 points make 5 rises or 5 falls;
+- treats two equal values in a row as neither rising nor falling, so they end a run for tests 3 and 4; test 3 counts 6 rises or 6 falls, so its run spans 7 points, and test 4 counts 14 alternating steps over 15 points, as common quality software does;
 - flags a point for tests 5 and 6 only when that point itself is beyond the zone;
 - starts every test afresh at each stage, and passes over missing points, so a run continues across a gap.
 
@@ -986,7 +986,7 @@ A capability analysis compares a process's spread with its specification: how mu
 **Stat › Quality Tools › Capability analysis › Normal…** takes:
 
 - **How the data are arranged**: **All observations in one column**, with a **Subgroup size** (1 for single values in time order) or **Subgroup IDs in a column**; or **One subgroup per row, across columns**, as for the [charts for subgroups](#subgroup-charts).
-- **Specification**: the **Lower specification limit** (LSL), the **Upper specification limit** (USL), or both, and an optional **Target**. With one limit, the indices measure the distance to that limit, and Cp and Pp, which need the tolerance width, are missing.
+- **Specification**: the **Lower specification limit** (LSL), the **Upper specification limit** (USL), or both, and an optional **Target**, which must lie between the limits. With one limit, the indices measure the distance to that limit, and Cp and Pp, which need the tolerance width, are missing.
 - **Estimate σ within with**: for **Subgroups of 2 or more values**, the pooled standard deviation (the default), Rbar or Sbar; for **Single values**, the average moving range (the default), the median moving range or the square root of MSSD. **Use unbiasing constants** divides the pooled standard deviation and Sbar by c4, and MSSD by c4′.
 - **Historical values** (optional): a mean, which replaces the sample mean in every index, and a standard deviation, which replaces σ within.
 - **Process spread, in standard deviations**: 6 by default, so Cp compares the tolerance with 6σ.
@@ -1094,7 +1094,7 @@ Blank cells and repeated causes are left out. Up to 12 causes are drawn on a bra
 
 Data recorded too coarsely, such as to the nearest 0.01 mm when the process varies by a few thousandths, hide the process's variation in the rounding. Many ranges come out zero, the control limits come out too tight, and the charts show signals that are not real. This check, following Donald J. Wheeler, tells you whether the measurement increment is fine enough for control charts and capability.
 
-**Stat › Quality Tools › Chunky-data check…** takes the data arranged as for the [run chart](#run-chart), and an optional **Measurement increment**. Left empty, the increment is found in the data as the greatest common divisor of the differences between the values (written to 12 significant digits, so floating-point noise doesn't shrink it); or type your gage's resolution, such as 0.01.
+**Stat › Quality Tools › Chunky-data check…** takes the data arranged as for the [run chart](#run-chart), and an optional **Measurement increment**. Left empty, the increment is found in the data as the greatest common divisor of the differences between the values (written to 12 significant digits, so floating-point noise doesn't shrink it); or type your gage's resolution, such as 0.01. Type it too when the readings need more than 12 digits, such as 1000000000.000001, since those digits are past the reading.
 
 A range is the difference of two recorded values, so it can only be 0, 1, 2… times the increment. The result draws the range chart (the moving range chart for single values) with these possible values as dashed lines, and counts how many lie within its limits: from zero, or from the lower limit for subgroups of 7 or more, up to the upper limit. The limits are those of an R or MR chart from the average range; when subgroups differ in size, each size gets its own limits and its own count. Wheeler's rule reads the count:
 
@@ -1653,6 +1653,8 @@ Every analysis shows the Python and Rust code behind its result, and every tool 
 **A result has fewer decimals than I expected.** Cells show up to 12 significant digits. Edit the cell (<kbd>F2</kbd>) to see the full value; copies and exports always carry it. To round on purpose, use `ROUND(x, digits)` in the calculator.
 
 **Decimal points or commas are read wrongly when I import.** In the import dialog, change **Decimal separator** and check the preview. When typing, StatLab follows your browser's region (see [Language and number formats](#language)).
+
+**An analysis says the values are too large or too close.** Control charts, capability, the normality test and the normal and exponential probability plots work with squares of the values, which a computer cannot hold past about 1e300. They refuse values beyond 1e150 in size, or values that differ by less than 1e-150, rather than give wrong numbers. Record the values in other units (divide or multiply them all by the same power of ten) and run the analysis again.
 
 **Dates have day and month swapped.** In the import dialog, change **Dates**. When typing, use the year-month-day form (`2026-12-02`), which is never ambiguous.
 

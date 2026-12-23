@@ -92,7 +92,7 @@ The averages showed nothing unusual, but the bottom chart flagged the half hour 
 - **Start with the S chart.** The Xbar limits are built from s̄, so an out-of-control S chart makes them unreliable.
 - **A high point on the S chart** means the parts in that subgroup disagreed with each other more than usual: uneven feeding, a loose fixture, mixed material.
 - **A low point on the S chart** (possible here, because B₃ > 0 for n = 10) means unusually little spread. Check first whether the data were recorded correctly or the gauge stuck.
-- **A point outside the Xbar limits** means the center moved. Patterns such as a run of 9 on one side (Test 2) or 6 in a row rising (Test 3) point to drifts.
+- **A point outside the Xbar limits** means the center moved. Patterns such as a run of 9 on one side (Test 2) or 6 rises in a row (Test 3) point to drifts.
 - **Use σ̂ = s̄/c₄ for capability.** It is the within-subgroup standard deviation that feeds Cp and Cpk in a [capability analysis](learn:capability-analysis-normal).
 
 ## Common mistakes

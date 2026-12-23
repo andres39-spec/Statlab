@@ -110,11 +110,25 @@ def fit(x):
     return [scale], -np.expm1(-h), np.exp(-h), percentiles
 
 
+def in_square_range(values):
+    """Values past 1e150 in size, or a spread below 1e-150, are refused: a standard deviation's
+    squares would overflow or underflow, and the results would be noise."""
+    finite = [v for v in values if math.isfinite(v)]
+    if finite:
+        low, high = min(finite), max(finite)
+        if max(abs(low), abs(high)) > 1e150:
+            raise ValueError("Values beyond 1e150 in size are too large to work with here: record them in larger units.")
+        if high > low and high - low < 1e-150:
+            raise ValueError("Values that differ by less than 1e-150 are too close to work with here: record them in smaller units.")
+
+
 def plot(values):
     """Plotting positions, the fit, the Anderson-Darling statistic A² against the fitted distribution
     (with a p-value for the normal and lognormal) and the fitted percentiles."""
     x = np.array(values, dtype=float)
     data = np.sort(x[~np.isnan(x)])
+    if distribution in ("normal", "exponential"):
+        in_square_range(data)
     n = data.size
     # Median ranks (Benard): (i − 0.3)/(n + 0.4).
     percent = 100 * (np.arange(1, n + 1) - 0.3) / (n + 0.4)

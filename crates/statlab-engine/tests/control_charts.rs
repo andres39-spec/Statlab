@@ -198,17 +198,20 @@ fn test_2_nine_points_in_a_row_on_one_side_a_point_on_the_center_line_breaks_the
 }
 
 #[test]
-fn test_3_six_points_in_a_row_all_rising_or_all_falling_equal_neighbours_break_it() {
-    assert_eq!(failures(&some(&[0.0, -1.0, -0.5, -0.2, 0.1, 0.4, 0.9, 0.3]), &[3], &[0]), vec![(3, vec![7])]);
-    assert_eq!(failures(&some(&[1.0, 0.8, 0.5, 0.2, 0.0, -0.4, -0.5]), &[3], &[0]), vec![(3, vec![6, 7])]);
-    assert_eq!(failures(&some(&[0.0, 0.1, 0.2, 0.2, 0.3, 0.4, 0.5]), &[3], &[0]), vec![(3, vec![])]);
+fn test_3_six_points_each_rising_or_each_falling_from_the_one_before_equal_neighbours_break_it() {
+    // Six rises in a row span seven points: the seventh fails, as common quality software flags it.
+    assert_eq!(failures(&some(&[0.0, -1.0, -0.5, -0.2, 0.1, 0.4, 0.9, 0.3]), &[3], &[0]), vec![(3, vec![])]);
+    assert_eq!(failures(&some(&[0.0, -1.0, -0.5, -0.2, 0.1, 0.4, 0.9, 1.2, 0.3]), &[3], &[0]), vec![(3, vec![8])]);
+    assert_eq!(failures(&some(&[1.0, 0.8, 0.5, 0.2, 0.0, -0.4, -0.5, -0.6]), &[3], &[0]), vec![(3, vec![7, 8])]);
+    assert_eq!(failures(&some(&[0.0, 0.1, 0.2, 0.2, 0.3, 0.4, 0.5, 0.6]), &[3], &[0]), vec![(3, vec![])]);
 }
 
 #[test]
-fn test_4_fourteen_points_in_a_row_alternating_up_and_down() {
-    let zigzag: Vec<f64> = (0..14).map(|i| if i % 2 == 1 { 0.5 } else { -0.5 }).collect();
-    assert_eq!(failures(&some(&zigzag), &[4], &[0]), vec![(4, vec![14])]);
-    assert_eq!(failures(&some(&zigzag[..13]), &[4], &[0]), vec![(4, vec![])]);
+fn test_4_fourteen_points_each_moving_the_other_way_fifteen_points_in_all() {
+    let zigzag: Vec<f64> = (0..16).map(|i| if i % 2 == 1 { 0.5 } else { -0.5 }).collect();
+    assert_eq!(failures(&some(&zigzag[..15]), &[4], &[0]), vec![(4, vec![15])]);
+    assert_eq!(failures(&some(&zigzag), &[4], &[0]), vec![(4, vec![15, 16])]);
+    assert_eq!(failures(&some(&zigzag[..14]), &[4], &[0]), vec![(4, vec![])]);
 }
 
 #[test]
@@ -360,4 +363,29 @@ fn refuses_stages_out_of_order_or_past_the_data_and_too_few_sizes_rather_than_cr
         let error = statlab_engine::run(command, input).expect_err(input);
         assert!(error.to_string().contains("The input is not what this command takes"), "{error}");
     }
+}
+
+#[test]
+fn refuses_negative_counts_counts_above_the_sample_size_and_values_squares_cannot_hold() {
+    let p = |counts: &str| {
+        format!(
+            r#"{{"chart":"p","charts":[{{"name":"X","counts":{counts},"sizes":[10,20,30],"stages":[0]}}],"tests":[[1,3]],"sigma":"rbar","historical":{{"mean":[null],"sigma":[null]}}}}"#
+        )
+    };
+    let above = statlab_engine::run("stat.control-charts.attributes.p", &p("[11,2,3]")).expect_err("above");
+    assert!(above.to_string().contains("can't be larger than its subgroup size"), "{above}");
+    let negative = statlab_engine::run("stat.control-charts.attributes.p", &p("[1,-2,3]")).expect_err("negative");
+    assert!(negative.to_string().contains("below 0"), "{negative}");
+    let fine = statlab_engine::run("stat.control-charts.attributes.p", &p("[5,6,7]"));
+    assert!(fine.is_ok(), "{fine:?}");
+    let i_mr = |values: &str| {
+        format!(
+            r#"{{"chart":"i-mr","charts":[{{"name":"X","values":{values},"stages":[0]}}],"tests":[[1,3]],"sigma":"rbar","historical":{{"mean":[null],"sigma":[null]}}}}"#
+        )
+    };
+    for values in ["[1e300, 2e300, 1.5e300]", "[1e-300, 2e-300, 1.5e-300]", "[1, 1, 1e151]"] {
+        let error = statlab_engine::run("stat.control-charts.individuals.i-mr", &i_mr(values)).expect_err(values);
+        assert!(error.to_string().contains("1e150") || error.to_string().contains("1e-150"), "{error}");
+    }
+    assert!(statlab_engine::run("stat.control-charts.individuals.i-mr", &i_mr("[1e149, 2e149, 1.5e149]")).is_ok());
 }

@@ -141,7 +141,7 @@ pub fn ryan_joiner_p(r: f64, n: usize) -> PValue {
             1.0063 - 0.1288 / root - 0.6118 / nf + 1.3505 / n2,
             0.9963 - 0.0211 / root - 1.4106 / nf + 3.1791 / n2,
         )
-    } else {
+    } else if n <= 500 {
         // For larger samples, where the first formulas drift (they pass 1 near n = 1000).
         let n15 = nf.powf(1.5);
         (
@@ -149,6 +149,16 @@ pub fn ryan_joiner_p(r: f64, n: usize) -> PValue {
             0.999494 + 0.0177805 / root - 1.77265 / nf + 3.55823 / n15,
             0.999040 + 0.0362180 / root - 2.52631 / nf + 4.36612 / n15,
         )
+    } else {
+        // Past 500 values those formulas drift too: at 5000 the 5% test rejects 0.1% of normal
+        // samples, and at 20,000 none. R² is Shapiro and Francia's W' (the same scores), with
+        // ln(1 − W') normal (Royston, 1993), which holds each level within a few tenths of a percent
+        // in simulations from 50 to 20,000 values; at 500 the two agree within 1e-5.
+        let (u, v) = (nf.ln(), nf.ln().ln());
+        let mu = -1.2725 + 1.0521 * (v - u);
+        let sigma = 1.0308 - 0.26758 * (v + 2.0 / u);
+        let critical = |z: f64| (-(mu + sigma * z).exp_m1()).sqrt();
+        (critical(1.2815515655446004), critical(1.6448536269514722), critical(2.3263478740408408))
     };
     if r > c10 {
         return (0.10, Some(">"));

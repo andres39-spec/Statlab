@@ -43,7 +43,7 @@ The constants come from the distribution of the range of n normal values: d₂ i
 σ̂ = R̄ / d₂
 ```
 
-Apply Tests 1 to 4 from the [tests for special causes](learn:special-cause-tests): a point beyond the limits, 9 in a row on one side, 6 in a row rising or falling, and 14 alternating. The zone tests (5 to 8) assume a symmetric distribution, and ranges are skewed to the right.
+Apply Tests 1 to 4 from the [tests for special causes](learn:special-cause-tests): a point beyond the limits, 9 in a row on one side, 6 rises or falls in a row, and 14 alternating steps. The zone tests (5 to 8) assume a symmetric distribution, and ranges are skewed to the right.
 
 ## Example
 

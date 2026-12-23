@@ -88,4 +88,4 @@ Overlay up to four or five series on one plot if they share units and scale, or 
 
 ### How many points do I need to see a trend?
 
-There is no fixed number, but a trend should persist over several periods and be large compared with the period-to-period scatter. Run chart and control chart rules give objective criteria; for example, 6 points in a row all increasing is one of the standard tests.
+There is no fixed number, but a trend should persist over several periods and be large compared with the period-to-period scatter. Run chart and control chart rules give objective criteria; for example, six rises in a row (seven points, each higher than the one before) is one of the standard tests.

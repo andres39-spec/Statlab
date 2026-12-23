@@ -130,10 +130,14 @@ def runs_about_median(points):
 
 def runs_up_down(points):
     x = [(i, v) for i, v in enumerate(points) if v is not None]
+    if len(x) < 2:
+        return None
+    # A step to an equal value neither rises nor falls: each repeat of the value before it is left out.
+    x = [p for k, p in enumerate(x) if k == 0 or p[1] != x[k - 1][1]]
     N = len(x)
     if N < 2:
-        return None
-    # A step to an equal value goes with the runs down.
+        return {'runs': 0, 'expected': 0.0, 'sd': None, 'longest': None, 'longestFrom': None, 'longestTo': None,
+                'z': None, 'trends': None, 'oscillation': None}
     steps = [(x[k][0], x[k + 1][0], x[k + 1][1] > x[k][1]) for k in range(N - 1)]
     groups = [list(grp) for _, grp in groupby(steps, key=lambda s: s[2])]
     V = len(groups)

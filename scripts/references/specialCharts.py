@@ -65,14 +65,15 @@ def special_causes(values, center, sd, chosen):
     for test, K in chosen:
         hits = []
         for k, i in enumerate(points):
-            window = K + 1 if test in (5, 6) else K
+            # Tests 3 and 4 count K steps, so their run spans K + 1 points; 5 and 6 look at K + 1.
+            window = K + 1 if test in (3, 4, 5, 6) else K
             last = points[max(0, k + 1 - window):k + 1]
             if test == 1:
                 hit = abs(z[i]) > K
             elif test in (5, 6):
                 zone = 2 if test == 5 else 1
                 hit = any(side * z[i] > zone and sum(1 for j in last if side * z[j] > zone) >= K for side in (1, -1))
-            elif len(last) < K:
+            elif len(last) < window:
                 hit = False
             else:
                 steps = [values[last[m]] - values[last[m - 1]] for m in range(1, len(last))]

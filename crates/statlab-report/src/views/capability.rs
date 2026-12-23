@@ -573,7 +573,7 @@ pub fn capability_view(result: &CapabilityResult, regional: Regional, lang: Lang
 
 /// In plain words and The details: does the process fit inside the spec, by how much, and what next.
 pub fn story(result: &CapabilityResult, regional: Regional, lang: Lang) -> (Vec<String>, Vec<String>) {
-    use super::plain::{chance, join, m, p, share};
+    use super::plain::{chance, cutoff, join, m, p, share};
     use serde_json::Value;
     let s = |text: String| Value::String(text);
     let data = |value: Option<f64>| s(statistic(value, result.decimals, regional));
@@ -665,8 +665,11 @@ pub fn story(result: &CapabilityResult, regional: Regional, lang: Lang) -> (Vec<
     let ppm_text =
         |value: Option<f64>| s(value.map_or_else(|| "*".to_owned(), |value| tick(value, if value >= 100.0 { 0.0 } else { 2.0 }, regional)));
     let mut said = Vec::new();
-    if result.ppm.overall.total.is_some() {
-        said.push(m("plainCapPpm", &[("ppm", ppm_text(result.ppm.overall.total))]));
+    match result.ppm.overall.total {
+        // Below 0.005 a million the two decimals would read 0.00: say "fewer than 0.01" instead.
+        Some(total) if total < 0.005 => said.push(m("plainCapPpmTiny", &[("ppm", s(tick(0.01, 2.0, regional)))])),
+        Some(_) => said.push(m("plainCapPpm", &[("ppm", ppm_text(result.ppm.overall.total))])),
+        None => {}
     }
     let outside = js::round((result.ppm.observed.total.unwrap_or(0.0) * result.n) / 1e6);
     let n = s(number(result.n));
@@ -682,8 +685,11 @@ pub fn story(result: &CapabilityResult, regional: Regional, lang: Lang) -> (Vec<
         Some(summary) => {
             if let Some(p_value) = &summary.normality.p {
                 said.push(if significant(p_value) {
-                    let key = if p_value.bound.as_deref() == Some("<") { "plainCapNotBellBelow" } else { "plainCapNotBell" };
-                    m(key, &[("chance", chance(p_value.value))])
+                    if p_value.bound.as_deref() == Some("<") {
+                        m("plainCapNotBellBelow", &[("chance", cutoff(p_value.value))])
+                    } else {
+                        m("plainCapNotBell", &[("chance", chance(p_value.value))])
+                    }
                 } else {
                     p("plainCapBell")
                 });
@@ -696,6 +702,9 @@ pub fn story(result: &CapabilityResult, regional: Regional, lang: Lang) -> (Vec<
             });
         }
         None => said.push(p("plainCapAssume")),
+    }
+    if result.n > 0.0 && result.n < 30.0 {
+        said.push(m("plainCapFew", &[("n", s(number(result.n)))]));
     }
     said.push(p(if ppk.is_some_and(|ppk| ppk >= 1.33) {
         "plainCapNextGood"

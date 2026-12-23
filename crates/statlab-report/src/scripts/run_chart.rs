@@ -161,24 +161,31 @@ def runs_about_median(x, where, median):
 
 
 def runs_up_down(x, where):
-    """Runs up and runs down: a step to an equal value belongs to a run down. E(V) = (2N − 1)/3 and
-    Var(V) = (16N − 29)/90. Fewer runs than expected suggest trends (p = Φ(Z)), more suggest
-    oscillation (p = 1 − Φ(Z)). The longest run counts its points, one more than its steps."""
-    N = x.size
-    if N < 2:
+    """Runs up and runs down. A step to an equal value neither rises nor falls, so it is left out:
+    the test runs on the points with each repeat of the value before it dropped, N of them.
+    E(V) = (2N − 1)/3 and Var(V) = (16N − 29)/90. Fewer runs than expected suggest trends
+    (p = Φ(Z)), more suggest oscillation (p = 1 − Φ(Z)). The longest run counts its points, one more
+    than its steps. With fewer than two distinct neighbours there is no step to test."""
+    if x.size < 2:
         return None
-    steps = np.diff(x)
-    runs = stretches((steps > 0).tolist())
+    keep = np.concatenate(([True], np.diff(x) != 0))
+    flat = int(np.sum(~keep))
+    kept, at = x[keep], where[keep]
+    N = kept.size
+    if N < 2:
+        return {"runs": 0, "expected": 0.0, "flat": flat, "longest": int(x.size), "first": int(where[0]),
+                "last": int(where[-1]), "z": None, "trends": None, "oscillation": None}
+    runs = stretches((np.diff(kept) > 0).tolist())
     _, first, last = max(runs, key=lambda run: run[2] - run[1])
     expected = (2 * N - 1) / 3
     z = (len(runs) - expected) / math.sqrt((16 * N - 29) / 90)
     return {
         "runs": len(runs),
         "expected": expected,
-        "flat": int(np.sum(steps == 0)),
+        "flat": flat,
         "longest": last - first + 2,
-        "first": int(where[first]),
-        "last": int(where[last + 1]),
+        "first": int(at[first]),
+        "last": int(at[last + 1]),
         "z": z,
         "trends": phi(z),
         "oscillation": phi(-z),

@@ -39,8 +39,8 @@ All eight [tests for special causes](learn:special-cause-tests) apply, with zone
 | --- | --- |
 | 1 | 1 point beyond 3σ |
 | 2 | 9 points in a row on one side of the center line |
-| 3 | 6 points in a row all increasing or all decreasing |
-| 4 | 14 points in a row alternating up and down |
+| 3 | 6 points in a row, each higher (or each lower) than the one before: 6 rises or falls over 7 points |
+| 4 | 14 points in a row, each moving the other way from the one before: 14 steps over 15 points |
 | 5 | 2 of 3 points beyond 2σ on the same side |
 | 6 | 4 of 5 points beyond 1σ on the same side |
 | 7 | 15 points in a row within 1σ |
@@ -79,7 +79,7 @@ No result after the new reagent lot crossed a line, but all four sat above the b
 
 - **A point beyond the limits** is a large, sudden change, or an error in that one measurement. Rerun or recheck it before acting on the process.
 - **Test 2 or Test 6** often means a step change, typical after a new lot, a recalibration or a maintenance job.
-- **Test 3** (6 in a row rising or falling) points to drift: a reagent aging, a tool wearing, a temperature creeping.
+- **Test 3** (6 rises or 6 falls in a row) points to drift: a reagent aging, a tool wearing, a temperature creeping.
 - **Test 7** (15 in a row hugging the center line) usually means σ̂ is too large, for example because the baseline included a special cause.
 
 Labs that run quality control may know this layout as a Levey-Jennings chart. That chart usually takes σ from the standard deviation of the baseline values; here the baseline standard deviation is 2.09 mg/dL, larger than σ̂ because it also contains any drift in the 20 days.

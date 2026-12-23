@@ -178,7 +178,15 @@ fn random_worksheets(referee: &mut Referee) -> Result<()> {
         settings["lsl"] = if sides != 2 { json!(center - spread * random.next() * 1.5) } else { Value::Null };
         settings["usl"] = if sides != 1 { json!(center + spread * random.next() * 1.5) } else { Value::Null };
         if random.next() < 0.3 {
-            settings["target"] = json!(center + spread * (random.next() - 0.5));
+            // A target between the limits (one outside them is refused, a case of its own).
+            let mut target = center + spread * (random.next() - 0.5);
+            if let Some(lsl) = settings["lsl"].as_f64() {
+                target = target.max(lsl);
+            }
+            if let Some(usl) = settings["usl"].as_f64() {
+                target = target.min(usl);
+            }
+            settings["target"] = json!(target);
         }
         if random.next() < 0.25 {
             let mean = if random.next() < 0.5 { Some(center) } else { None };

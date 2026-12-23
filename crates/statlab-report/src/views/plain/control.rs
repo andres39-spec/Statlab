@@ -38,17 +38,20 @@ words! {
     plainCcNextSteady: "Next: steady is not the same as good. The limits come from the process itself, not from the customer, so a steady process can still make parts outside the specification; capability analysis says whether it fits inside the spec.", "Siguiente paso: estable no es lo mismo que bueno. Los límites salen del proceso mismo, no del cliente, así que un proceso estable todavía puede hacer piezas fuera de la especificación; el análisis de capacidad dice si cabe dentro de la especificación.";
     plainCcNextSignal: "Next: find out what changed at those points (a new batch, another operator, a worn tool, a setting) and remove the cause. Then work out the limits again from a stretch where the process ran steadily; until then, any judgment of how well it fits inside the spec would mislead.", "Siguiente paso: averigua qué cambió en esos puntos (un lote nuevo, otro operador, una herramienta gastada, un ajuste) y quita la causa. Después vuelve a calcular los límites con un tramo en que el proceso trabajó estable; mientras tanto, cualquier juicio de qué tan bien cabe dentro de la especificación engañaría.";
     plainCcStageName: "{name} in its last stage, {stage}", "{name} en su última etapa, {stage}";
+    plainCcFew: "The limits rest on only {count} points, so they are rough: about 20 to 25 points give limits worth trusting, so treat these as a first look and work them out again once more points are in.", "Los límites se apoyan en solo {count} puntos, así que son aproximados: unos 20 a 25 puntos dan límites confiables, así que tómalos como un primer vistazo y vuelve a calcularlos cuando haya más puntos.";
     plainCcEmpty: "{name} has no points to chart.", "{name} no tiene puntos que graficar.";
     detailsCcSubgroups: "The limits are center ± 3σ/√n, with σ, the within-subgroup standard deviation, estimated by {method}; the range and standard deviation charts take their limits from d2 and d3, or c4, for each subgroup size (Montgomery, Introduction to Statistical Quality Control, ch. 6).", "Los límites son centro ± 3σ/√n, con σ, la desviación estándar dentro de los subgrupos, estimada por {method}; las gráficas de rango y de desviación estándar toman sus límites de d2 y d3, o c4, para cada tamaño de subgrupo (Montgomery, Introduction to Statistical Quality Control, cap. 6).";
     detailsCcIndividuals: "The limits are center ± 3σ, with σ estimated by the average moving range of length 2 over d2 = 1.128, and the moving range chart's upper limit D4·MR̄ = 3.267·MR̄ (Montgomery, ch. 6).", "Los límites son centro ± 3σ, con σ estimada por el rango móvil promedio de longitud 2 entre d2 = 1.128, y el límite superior de la gráfica de rangos móviles D4·RM̄ = 3.267·RM̄ (Montgomery, cap. 6).";
+    detailsCcIndividualsGiven: "The limits are center ± 3σ, with σ the value you gave, and the moving range chart's center d2·σ = 1.128·σ and upper limit D2·σ = 3.686·σ (Montgomery, ch. 6).", "Los límites son centro ± 3σ, con σ el valor que diste, y la línea central de la gráfica de rangos móviles d2·σ = 1.128·σ y su límite superior D2·σ = 3.686·σ (Montgomery, cap. 6).";
     detailsCcP: "The limits are p̄ ± 3√(p̄(1 − p̄)/n) for each sample size n, cut at 0 and 1 (Montgomery, ch. 7).", "Los límites son p̄ ± 3√(p̄(1 − p̄)/n) para cada tamaño de muestra n, recortados en 0 y 1 (Montgomery, cap. 7).";
     detailsCcNp: "The limits are np̄ ± 3√(np̄(1 − p̄)), cut at 0 (Montgomery, ch. 7).", "Los límites son np̄ ± 3√(np̄(1 − p̄)), recortados en 0 (Montgomery, cap. 7).";
     detailsCcC: "The limits are c̄ ± 3√c̄, cut at 0 (Montgomery, ch. 7).", "Los límites son c̄ ± 3√c̄, recortados en 0 (Montgomery, cap. 7).";
     detailsCcU: "The limits are ū ± 3√(ū/n) for each sample size n, cut at 0 (Montgomery, ch. 7).", "Los límites son ū ± 3√(ū/n) para cada tamaño de muestra n, recortados en 0 (Montgomery, cap. 7).";
-    detailsCcTests: "The tests for special causes, by the common defaults: 1, one point beyond 3σ; 2, nine in a row on one side of the center; 3, six in a row rising or falling; 4, fourteen alternating; 5, two of three beyond 2σ on one side; 6, four of five beyond 1σ on one side; 7, fifteen in a row within 1σ; 8, eight in a row beyond 1σ on either side. Checked here: {tests}.", "Las pruebas de causas especiales, con los valores por omisión comunes: 1, un punto más allá de 3σ; 2, nueve seguidos de un lado del centro; 3, seis seguidos subiendo o bajando; 4, catorce alternando; 5, dos de tres más allá de 2σ de un lado; 6, cuatro de cinco más allá de 1σ de un lado; 7, quince seguidos dentro de 1σ; 8, ocho seguidos más allá de 1σ de cualquier lado. Revisadas aquí: {tests}.";
+    detailsCcTests: "The tests for special causes, by the common defaults: 1, one point beyond 3σ; 2, nine in a row on one side of the center; 3, six rises or six falls in a row (seven points); 4, fourteen alternating steps (fifteen points); 5, two of three beyond 2σ on one side; 6, four of five beyond 1σ on one side; 7, fifteen in a row within 1σ; 8, eight in a row beyond 1σ on either side. Checked here: {tests}.", "Las pruebas de causas especiales, con los valores por omisión comunes: 1, un punto más allá de 3σ; 2, nueve seguidos de un lado del centro; 3, seis subidas o seis bajadas seguidas (siete puntos); 4, catorce pasos alternando (quince puntos); 5, dos de tres más allá de 2σ de un lado; 6, cuatro de cinco más allá de 1σ de un lado; 7, quince seguidos dentro de 1σ; 8, ocho seguidos más allá de 1σ de cualquier lado. Revisadas aquí: {tests}.";
     detailsCcMethodRbar: "R̄/d2, the average range", "R̄/d2, el rango promedio";
     detailsCcMethodSbar: "S̄/c4, the average standard deviation", "S̄/c4, la desviación estándar promedio";
     detailsCcMethodPooled: "the pooled standard deviation over c4", "la desviación estándar combinada entre c4";
+    detailsCcMethodGiven: "the value you gave", "el valor que diste";
 
     plainRcWhat: "A run chart draws the values in order around their median, the middle value, and asks whether the way they wander above and below it could be chance.", "Una gráfica de corridas dibuja los valores en orden alrededor de su mediana, el valor de en medio, y pregunta si la forma en que suben y bajan alrededor de ella podría ser casualidad.";
     plainRcRow: "{name}: {n} points with a median of {median}.", "{name}: {n} puntos con una mediana de {median}.";
@@ -63,7 +66,7 @@ words! {
     plainRcGroupedMean: "Each point is the average of one subgroup, a small batch of values taken together.", "Cada punto es el promedio de un subgrupo, un pequeño lote de valores tomados juntos.";
     plainRcGroupedMedian: "Each point is the middle value of one subgroup, a small batch of values taken together.", "Cada punto es el valor de en medio de un subgrupo, un pequeño lote de valores tomados juntos.";
     plainRcEmpty: "{name} has no points to chart.", "{name} no tiene puntos que graficar.";
-    detailsRc: "Runs about the median: the number of runs R against its expectation 1 + 2m₁m₂/(m₁ + m₂), with points on the median left out, and the normal approximation's one-sided p-values for clustering (too few runs) and mixtures (too many). Runs up or down: against (2N − 1)/3 with variance (16N − 29)/90, one-sided p-values for trends (too few) and oscillation (too many).", "Corridas alrededor de la mediana: el número de corridas R contra su esperanza 1 + 2m₁m₂/(m₁ + m₂), sin los puntos sobre la mediana, y los valores p de un lado de la aproximación normal para agrupamiento (muy pocas corridas) y mezclas (demasiadas). Corridas hacia arriba o abajo: contra (2N − 1)/3 con varianza (16N − 29)/90, valores p de un lado para tendencias (muy pocas) y oscilación (demasiadas).";
+    detailsRc: "Runs about the median: the number of runs R against its expectation 1 + 2m₁m₂/(m₁ + m₂), with a point on the median counted below it, and the normal approximation's one-sided p-values for clustering (too few runs) and mixtures (too many). Runs up or down: a step to an equal value neither rises nor falls, so each repeat of the point before it is left out; the N points left are held against (2N − 1)/3 runs with variance (16N − 29)/90, with one-sided p-values for trends (too few) and oscillation (too many).", "Corridas alrededor de la mediana: el número de corridas R contra su esperanza 1 + 2m₁m₂/(m₁ + m₂), con un punto sobre la mediana contado debajo de ella, y los valores p de un lado de la aproximación normal para agrupamiento (muy pocas corridas) y mezclas (demasiadas). Corridas hacia arriba o abajo: un paso a un valor igual ni sube ni baja, así que se deja fuera cada repetición del punto anterior; los N puntos que quedan se comparan con (2N − 1)/3 corridas con varianza (16N − 29)/90, con valores p de un lado para tendencias (muy pocas) y oscilación (demasiadas).";
 }
 
 fn s(text: String) -> Value {
@@ -166,8 +169,15 @@ pub fn control_story(result: &ControlChartResult, regional: Regional, lang: Lang
         plain.push(join(said));
     }
     let mut closing = Vec::new();
-    if result.historical.mean.iter().any(Option::is_some) || result.historical.sigma.iter().any(Option::is_some) {
+    let known = result.historical.mean.iter().any(Option::is_some) || result.historical.sigma.iter().any(Option::is_some);
+    if known {
         closing.push(p("plainCcKnown"));
+    }
+    // Limits worked out from fewer than 20 points are themselves rough.
+    let fewest =
+        result.rows.iter().filter_map(|row| row.panels.first()).map(|panel| panel.values.iter().filter(|v| v.is_some()).count()).min();
+    if let Some(count) = fewest.filter(|&count| count > 0 && count < 20 && !known) {
+        closing.push(m("plainCcFew", &[("count", s(count.to_string()))]));
     }
     if !tested {
         closing.push(p("plainCcNoTests"));
@@ -183,12 +193,14 @@ pub fn control_story(result: &ControlChartResult, regional: Regional, lang: Lang
             &[(
                 "method",
                 p(match result.sigma.as_deref() {
+                    _ if result.historical.sigma.iter().any(Option::is_some) => "detailsCcMethodGiven",
                     Some("sbar") => "detailsCcMethodSbar",
                     Some("pooled") => "detailsCcMethodPooled",
                     _ => "detailsCcMethodRbar",
                 }),
             )],
         ),
+        Family::Individuals if result.historical.sigma.iter().any(Option::is_some) => p("detailsCcIndividualsGiven"),
         Family::Individuals => p("detailsCcIndividuals"),
         Family::Attributes => p(match result.chart.as_str() {
             "p" => "detailsCcP",

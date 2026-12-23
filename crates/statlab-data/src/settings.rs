@@ -1923,6 +1923,8 @@ pub fn valid(id: &str, s: &Js) -> bool {
                     _ => true,
                 }
                 && maybe(field(field(s, "historical"), "sigma")).is_none_or(|sigma| sigma > 0.0)
+                // Cpm's target lies between the limits it has.
+                && maybe(field(s, "target")).is_none_or(|t| lsl.is_none_or(|l| t >= l) && usl.is_none_or(|u| t <= u))
         }
         _ => true,
     }

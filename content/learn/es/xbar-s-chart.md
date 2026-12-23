@@ -92,7 +92,7 @@ Los promedios no mostraron nada raro, pero la gráfica de abajo marcó la media 
 - **Empieza por la gráfica S.** Los límites de Xbarra se calculan con s̄, así que una gráfica S fuera de control los vuelve poco confiables.
 - **Un punto alto en la gráfica S** significa que las piezas de ese subgrupo se parecieron entre sí menos de lo normal: alimentación desigual, un sujetador flojo, material mezclado.
 - **Un punto bajo en la gráfica S** (posible aquí, porque B₃ > 0 con n = 10) significa una dispersión inusualmente pequeña. Revisa primero si los datos se registraron bien o si el instrumento se trabó.
-- **Un punto fuera de los límites de Xbarra** indica que el centro se movió. Patrones como 9 seguidos de un lado (prueba 2) o 6 seguidos en aumento (prueba 3) señalan derivas.
+- **Un punto fuera de los límites de Xbarra** indica que el centro se movió. Patrones como 9 seguidos de un lado (prueba 2) o 6 subidas seguidas (prueba 3) señalan derivas.
 - **Usa σ̂ = s̄/c₄ para la capacidad.** Es la desviación estándar dentro de los subgrupos que alimenta Cp y Cpk en un [análisis de capacidad](learn:capability-analysis-normal).
 
 ## Errores comunes

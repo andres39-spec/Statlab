@@ -98,15 +98,20 @@ fn run_chart_reproduces_every_reference_case() {
         }
         match (&row.updown, want["updown"].is_null()) {
             (None, true) => {}
+            (Some(updown), false) if want["updown"]["z"].is_null() => {
+                // Every point repeats the one before: no step to test.
+                assert_eq!(updown.runs, 0, "{name}: runs up or down");
+                assert!(updown.z.is_none() && updown.trends.is_none() && updown.oscillation.is_none(), "{name}");
+            }
             (Some(updown), false) => {
                 let w = &want["updown"];
                 let counts = [updown.runs, updown.longest, updown.first, updown.last];
                 let wanted = ["runs", "longest", "longestFrom", "longestTo"].map(|key| w[key].as_u64().unwrap() as usize);
                 assert_eq!(counts, wanted, "{name}: runs up or down");
                 near(Some(updown.expected), &w["expected"], &format!("{name}: E(V)"));
-                near(Some(updown.z), &w["z"], &format!("{name}: Z up or down"));
-                near(Some(updown.trends), &w["trends"], &format!("{name}: trends"));
-                near(Some(updown.oscillation), &w["oscillation"], &format!("{name}: oscillation"));
+                near(updown.z, &w["z"], &format!("{name}: Z up or down"));
+                near(updown.trends, &w["trends"], &format!("{name}: trends"));
+                near(updown.oscillation, &w["oscillation"], &format!("{name}: oscillation"));
             }
             _ => panic!("{name}: runs up or down"),
         }
@@ -125,6 +130,21 @@ fn run_chart_counts_the_points_on_the_median_and_the_flat_steps() {
     );
     assert_eq!(row.about.unwrap().on_median, 5);
     assert_eq!(row.updown.unwrap().flat, 1);
+}
+
+#[test]
+fn run_chart_leaves_steps_to_an_equal_value_out_of_the_runs_up_and_down() {
+    // Coarse readings of a steady process: the repeats are neither rises nor falls, so they give no
+    // false trend. Without them the points are 5 6 5 4 5 6 5: 4 runs where about 4.33 are expected.
+    let coarse = [5.0, 5.0, 5.0, 6.0, 5.0, 5.0, 5.0, 5.0, 4.0, 5.0, 5.0, 5.0, 5.0, 5.0, 6.0, 5.0, 5.0, 5.0, 5.0, 5.0];
+    let updown = one_run_chart(Series { name: "X".into(), values: Some(some(&coarse)), subgroups: None }, "mean").updown.unwrap();
+    assert_eq!((updown.runs, updown.flat), (4, 13));
+    assert!((updown.expected - 13.0 / 3.0).abs() < 1e-15);
+    assert!(updown.trends.unwrap() > 0.05, "{:?}", updown.trends);
+    // A constant series has no step to test.
+    let flat = one_run_chart(Series { name: "X".into(), values: Some(some(&[3.0; 20])), subgroups: None }, "mean").updown.unwrap();
+    assert_eq!((flat.runs, flat.flat), (0, 19));
+    assert!(flat.z.is_none() && flat.trends.is_none() && flat.oscillation.is_none());
 }
 
 #[test]

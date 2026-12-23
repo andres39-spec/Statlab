@@ -106,3 +106,12 @@ fn writes_the_result_the_script_returns() {
     let none: Value = serde_json::from_str(&none).unwrap();
     assert_eq!((&none["statistic"], &none["p"], &none["bound"]), (&Value::Null, &Value::Null, &Value::Null));
 }
+
+#[test]
+fn refuses_values_whose_squares_overflow_or_underflow() {
+    for values in ["[1e300, 2e300, -1e300, 1.5e300]", "[0, 0, 0, 1e-300]"] {
+        let input = format!(r#"{{"values": {values}, "test": "rj"}}"#);
+        let error = statlab_engine::run("stat.basic.normality", &input).expect_err(values);
+        assert!(error.to_string().contains("1e150") || error.to_string().contains("1e-150"), "{error}");
+    }
+}

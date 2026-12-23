@@ -680,7 +680,7 @@ Los archivos y los reportes reciben cada intervalo en dos filas, inferior y supe
 **Estadísticas › Estadística básica › Prueba de normalidad…** revisa si una columna podría venir de una distribución normal, algo que muchas herramientas suponen, como el análisis de capacidad y las pruebas t. Elige la **Variable** y una **Prueba**:
 
 - **Anderson-Darling**, la opción habitual: da más peso a las colas. El valor p sale de la fórmula de D'Agostino y Stephens para A² ajustada por el tamaño de muestra; los muy pequeños se muestran como <0.005.
-- **Ryan-Joiner**: la correlación entre los datos ordenados y sus puntajes normales, cercana a la prueba de Shapiro-Wilk. El valor p se interpola entre valores críticos y se muestra como <0.010 o >0.100 fuera de ellos.
+- **Ryan-Joiner**: la correlación entre los datos ordenados y sus puntajes normales, cercana a la prueba de Shapiro-Wilk. El valor p se interpola entre valores críticos y se muestra como <0.010 o >0.100 fuera de ellos. Con más de 500 valores los valores críticos vienen de la aproximación de Royston para la prueba de Shapiro-Francia, porque las fórmulas usuales se desvían ahí y llamarían no normales a muy pocas muestras grandes.
 - **Kolmogorov-Smirnov**: la mayor diferencia entre los porcentajes acumulados de los datos y los de la normal ajustada, en la versión de Lilliefors, porque la media y la desviación estándar salen de los datos. El valor p se interpola en la tabla de Stephens y se muestra como <0.010 o >0.150 fuera de ella.
 
 El resultado es una **gráfica de probabilidad normal**: cada valor contra el porcentaje de los datos que quedan en él o por debajo ((i − 0.3)/(n + 0.4), la aproximación de Benard), en una escala donde los datos de una distribución normal caen sobre una línea recta. La línea es la normal con la media y la desviación estándar de los datos. La tabla da N, N\*, la media, la desviación estándar, el estadístico de la prueba y el valor p.
@@ -915,8 +915,8 @@ Las pruebas buscan patrones poco probables cuando solo actúan causas comunes. S
 | --- | --- |
 | 1 | 1 punto a más de 3 desviaciones estándar de la línea central |
 | 2 | 9 puntos seguidos del mismo lado de la línea central |
-| 3 | 6 puntos seguidos, todos subiendo o todos bajando |
-| 4 | 14 puntos seguidos, alternando arriba y abajo |
+| 3 | 6 puntos seguidos, cada uno más alto (o cada uno más bajo) que el anterior, en 7 puntos |
+| 4 | 14 puntos seguidos, cada uno moviéndose al revés que el anterior, en 15 puntos |
 | 5 | 2 de 3 puntos a más de 2 desviaciones estándar de la línea central (del mismo lado) |
 | 6 | 4 de 5 puntos a más de 1 desviación estándar de la línea central (del mismo lado) |
 | 7 | 15 puntos seguidos a menos de 1 desviación estándar de la línea central (de cualquier lado) |
@@ -927,7 +927,7 @@ Las 8 se aplican a las gráficas Xbarra e I; las gráficas R, S, MR, P, NP, C y 
 Donde las descripciones de las pruebas dejan una elección, StatLab:
 
 - cuenta un punto justo sobre la línea central en ningún lado, así que corta una racha para la prueba 2;
-- trata dos valores iguales seguidos como ni subiendo ni bajando, así que cortan una racha para las pruebas 3 y 4; los 6 puntos de la prueba 3 son 5 subidas o 5 bajadas;
+- trata dos valores iguales seguidos como ni subiendo ni bajando, así que cortan una racha para las pruebas 3 y 4; la prueba 3 cuenta 6 subidas o 6 bajadas, así que su racha abarca 7 puntos, y la prueba 4 cuenta 14 pasos alternados en 15 puntos, como lo hace el software de calidad habitual;
 - marca un punto en las pruebas 5 y 6 solo cuando ese mismo punto está más allá de la zona;
 - empieza cada prueba de nuevo en cada etapa, y se salta los puntos faltantes, así que una racha sigue a través de un hueco.
 
@@ -988,7 +988,7 @@ Un análisis de capacidad compara la dispersión de un proceso con su especifica
 **Estadísticas › Herramientas de calidad › Análisis de capacidad › Normal…** pide:
 
 - **Cómo están los datos**: **Todas las observaciones en una columna**, con un **Tamaño del subgrupo** (1 para valores individuales en orden de tiempo) o **Identificadores de subgrupo en una columna**; o **Un subgrupo por fila, en varias columnas**, como en las [gráficas para subgrupos](#subgroup-charts).
-- **Especificación**: el **Límite inferior de especificación** (LIE), el **Límite superior de especificación** (LSE) o ambos, y un **Objetivo** opcional. Con un solo límite, los índices miden la distancia a ese límite, y faltan Cp y Pp, que necesitan el ancho de la tolerancia.
+- **Especificación**: el **Límite inferior de especificación** (LIE), el **Límite superior de especificación** (LSE) o ambos, y un **Objetivo** opcional, que debe quedar entre los límites. Con un solo límite, los índices miden la distancia a ese límite, y faltan Cp y Pp, que necesitan el ancho de la tolerancia.
 - **Estimar σ dentro con**: para **Subgrupos de 2 o más valores**, la desviación estándar combinada (la predeterminada), Rbarra o Sbarra; para **Valores individuales**, el rango móvil promedio (el predeterminado), el rango móvil mediano o la raíz cuadrada de la MSSD. **Usar constantes de insesgamiento** divide la desviación estándar combinada y Sbarra entre c4, y la MSSD entre c4′.
 - **Valores históricos** (opcional): una media, que reemplaza la media de la muestra en todos los índices, y una desviación estándar, que reemplaza σ dentro.
 - **Dispersión del proceso, en desviaciones estándar**: 6 de forma predeterminada, así que Cp compara la tolerancia con 6σ.
@@ -1096,7 +1096,7 @@ Las celdas vacías y las causas repetidas se omiten. En cada rama se dibujan has
 
 Los datos registrados con muy poca resolución, como al 0.01 mm más cercano cuando el proceso varía unas milésimas, esconden la variación del proceso en el redondeo. Muchos rangos salen cero, los límites de control salen demasiado estrechos y las gráficas muestran señales que no son reales. Esta revisión, según Donald J. Wheeler, te dice si el incremento de medición es lo bastante fino para gráficas de control y capacidad.
 
-**Estadísticas › Herramientas de calidad › Revisión de resolución de datos…** toma los datos ordenados como en la [gráfica de corridas](#run-chart), y un **Incremento de medición** opcional. Si lo dejas vacío, el incremento se encuentra en los datos como el máximo común divisor de las diferencias entre los valores (escritos con 12 cifras significativas, para que el ruido de punto flotante no lo reduzca); o escribe la resolución de tu instrumento, como 0.01.
+**Estadísticas › Herramientas de calidad › Revisión de resolución de datos…** toma los datos ordenados como en la [gráfica de corridas](#run-chart), y un **Incremento de medición** opcional. Si lo dejas vacío, el incremento se encuentra en los datos como el máximo común divisor de las diferencias entre los valores (escritos con 12 cifras significativas, para que el ruido de punto flotante no lo reduzca); o escribe la resolución de tu instrumento, como 0.01. Escríbela también cuando las lecturas necesitan más de 12 cifras, como 1000000000.000001, porque esas cifras quedan fuera de la lectura.
 
 Un rango es la diferencia de dos valores registrados, así que solo puede ser 0, 1, 2… veces el incremento. El resultado dibuja la gráfica de rangos (la de rangos móviles para valores individuales) con esos valores posibles como líneas punteadas, y cuenta cuántos quedan dentro de sus límites: desde cero, o desde el límite inferior para subgrupos de 7 o más, hasta el límite superior. Los límites son los de una gráfica R o MR a partir del rango promedio; cuando los subgrupos tienen tamaños distintos, cada tamaño tiene sus propios límites y su propio conteo. La regla de Wheeler lee el conteo:
 
@@ -1655,6 +1655,8 @@ Cada análisis muestra el código en Python y en Rust detrás de su resultado, y
 **Un resultado tiene menos decimales de los que esperaba.** Las celdas muestran hasta 12 cifras significativas. Edita la celda (<kbd>F2</kbd>) para ver el valor completo; las copias y exportaciones siempre lo llevan. Para redondear a propósito, usa `ROUND(x, decimales)` en la calculadora.
 
 **Al importar, los puntos o comas decimales se leen mal.** En el diálogo de importación, cambia **Separador decimal** y revisa la vista previa. Al escribir, StatLab sigue la región de tu navegador (consulta [Idioma y formato de números](#language)).
+
+**Un análisis dice que los valores son demasiado grandes o demasiado cercanos.** Las gráficas de control, la capacidad, la prueba de normalidad y las gráficas de probabilidad normal y exponencial trabajan con los cuadrados de los valores, que una computadora no puede guardar más allá de 1e300. Rechazan valores de más de 1e150 en tamaño, o valores que difieren en menos de 1e-150, en lugar de dar números equivocados. Registra los valores en otras unidades (divide o multiplica todos por la misma potencia de diez) y vuelve a correr el análisis.
 
 **Las fechas tienen el día y el mes invertidos.** En el diálogo de importación, cambia **Fechas**. Al escribir, usa la forma año-mes-día (`2026-12-02`), que nunca es ambigua.
 

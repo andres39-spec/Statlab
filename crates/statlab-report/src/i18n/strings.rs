@@ -470,10 +470,14 @@ pub const ccTest1: Localized = Localized {
 };
 pub const ccTest2: Localized =
     Localized { en: "9 points in a row on the same side of the center line", es: "9 puntos seguidos del mismo lado de la línea central" };
-pub const ccTest3: Localized =
-    Localized { en: "6 points in a row, all increasing or all decreasing", es: "6 puntos seguidos, todos subiendo o todos bajando" };
-pub const ccTest4: Localized =
-    Localized { en: "14 points in a row, alternating up and down", es: "14 puntos seguidos, alternando arriba y abajo" };
+pub const ccTest3: Localized = Localized {
+    en: "6 points in a row, each higher (or each lower) than the one before, over 7 points",
+    es: "6 puntos seguidos, cada uno más alto (o cada uno más bajo) que el anterior, en 7 puntos",
+};
+pub const ccTest4: Localized = Localized {
+    en: "14 points in a row, each moving the other way from the one before, over 15 points",
+    es: "14 puntos seguidos, cada uno moviéndose al revés que el anterior, en 15 puntos",
+};
 pub const ccTest5: Localized = Localized {
     en: "2 out of 3 points more than 2 standard deviations from the center line (same side)",
     es: "2 de 3 puntos a más de 2 desviaciones estándar de la línea central (del mismo lado)",
