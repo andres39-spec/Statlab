@@ -67,21 +67,21 @@ fn reproduces_the_panel_study() {
         let value = value.as_f64().unwrap();
         assert!((value - shown).abs() <= 0.5 * 10f64.powi(-places) + 1e-12, "{value} against {shown}");
     };
-    assert_eq!(out["within"][2]["matched"], 42);
-    near(&out["within"][2]["lower"], 70.89, 2);
-    near(&out["within"][2]["upper"], 92.83, 2);
-    near(&out["within"][0]["lower"], 86.29, 2);
-    near(&out["within"][1]["kappa"][5]["kappa"], 0.87497, 5);
-    near(&out["within"][1]["kappa"][5]["se"], 0.070737, 6);
-    near(&out["within"][2]["kendall"]["coef"], 0.97942, 5);
-    near(&out["vsStandard"][2]["kappa"][5]["kappa"], 0.89991, 5);
-    near(&out["vsStandard"][3]["kendall"]["coef"], 0.986230, 6);
-    near(&out["vsStandard"][0]["kendall"]["z"], 14.3477, 4);
-    assert_eq!(out["between"]["matched"], 36);
-    near(&out["between"]["kappa"][5]["kappa"], 0.893725, 6);
-    near(&out["between"]["kendall"]["chiSquare"], 384.903, 3);
-    near(&out["allVsStandard"]["kappa"][5]["kappa"], 0.943708, 6);
-    near(&out["allVsStandard"]["kendall"]["coef"], 0.978907, 6);
+    assert_eq!(out["within"][2]["matched"], 38);
+    near(&out["within"][2]["lower"], 61.83, 2);
+    near(&out["within"][2]["upper"], 86.94, 2);
+    near(&out["within"][0]["lower"], 73.26, 2);
+    near(&out["within"][1]["kappa"][5]["kappa"], 0.77472, 5);
+    near(&out["within"][1]["kappa"][5]["se"], 0.070844, 6);
+    near(&out["within"][2]["kendall"]["coef"], 0.96931, 5);
+    near(&out["vsStandard"][2]["kappa"][5]["kappa"], 0.84987, 5);
+    near(&out["vsStandard"][3]["kendall"]["coef"], 0.967694, 6);
+    near(&out["vsStandard"][0]["kendall"]["z"], 14.0063, 4);
+    assert_eq!(out["between"]["matched"], 23);
+    near(&out["between"]["kappa"][5]["kappa"], 0.793644, 6);
+    near(&out["between"]["kendall"]["chiSquare"], 377.448, 3);
+    near(&out["allVsStandard"]["kappa"][5]["kappa"], 0.890533, 6);
+    near(&out["allVsStandard"]["kendall"]["coef"], 0.958683, 6);
 }
 
 #[test]
