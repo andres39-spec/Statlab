@@ -5,7 +5,7 @@ slug: metodologia-8d
 category: improvement
 tools:
 related: root-cause-analysis-tools, five-whys, fmea-explained, control-plan, dmaic-explained, pdca-cycle
-updated: 2026-12-02
+updated: 2026-12-23
 ---
 
 **La metodología 8D (ocho disciplinas) es un método en equipo para resolver un problema específico, normalmente una queja de cliente, en un orden fijo: primero proteger al cliente, luego encontrar y comprobar la causa raíz, corregirla de forma permanente y evitar que vuelva a ocurrir en cualquier otro lugar.** Los pasos van de D0, la planeación, a D8, el cierre y el reconocimiento al equipo. Su fuerza está en que separa la contención rápida, que detiene el daño, de la acción correctiva permanente, que elimina la causa, y en que hace dos preguntas sobre la causa: por qué ocurrió el problema y por qué no se detectó. El resultado se documenta en un reporte 8D, que muchos clientes exigen a sus proveedores.
@@ -118,6 +118,10 @@ Eso es aproximadamente 3 / 12,000, la "regla de tres" para cero fallas, y queda 
 | Resultado | Reporte 8D al cliente | Proyecto con revisiones de fase | Ciclo en una página |
 
 Cuando el equipo 8D no logra encontrar la causa raíz con las herramientas habituales, porque el problema viene de la variación y no de un evento único, el siguiente paso es un proyecto [DMAIC](learn:dmaic-explained) o una [búsqueda de la causa dominante](learn:dominant-cause-search-explained).
+
+## En el espacio de trabajo del proyecto
+
+Elige **Proyecto › Nuevo espacio de trabajo…** y la ruta **Solución de problemas 8D** para llevar un 8D en StatLab. El espacio de trabajo tiene una fase por disciplina, de D0 a D8, cada una con su lista de verificación y las herramientas que suele necesitar: acciones de contención en D0 y D3; el [acta](learn:project-charter) y una [matriz RACI](learn:raci-chart) en D1; unos [5 porqués](learn:five-whys) y un diagrama de Pareto para describir el problema en D2; la [espina de pescado](learn:cause-and-effect-diagram) y los 5 porqués, con una prueba t de 2 muestras o una tabulación cruzada para revisar las causas, en D4; el AMEF de proceso y una matriz de Pugh para elegir las acciones correctivas en D5; el plan piloto, el plan de control y una gráfica P en D6; el trabajo estandarizado y las lecciones aprendidas en D7; y la entrega en D8. **Proyecto › Revisión de fase…** cierra cada disciplina con quién la aprobó y cuándo, y **Proyecto › Reporte storyboard…** le da al cliente un reporte en el orden en que se lee un 8D.
 
 ## Errores comunes
 

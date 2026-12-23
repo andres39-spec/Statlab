@@ -5,7 +5,7 @@ slug: pdca-cycle
 category: improvement
 tools:
 related: dmaic-explained, six-sigma-explained, root-cause-analysis-tools, two-sample-t-test, run-chart
-updated: 2026-12-02
+updated: 2026-12-23
 ---
 
 **The PDCA cycle is a four-step loop for improving a process: Plan a change and predict its effect, Do it on a small scale, Check the results against the prediction, and Act by adopting the change, adjusting it or dropping it.** Then the loop starts again from the new baseline. PDCA is the simplest structured improvement method and the base of most others. It works best for changes you can test quickly, where the main risk is not knowing whether an idea really helps.
@@ -99,6 +99,10 @@ For the press example, the whole cycle fits on this page: the baseline of 47.3 m
 - **Write the prediction down** before the Do step.
 - **Change one thing at a time,** or use a [designed experiment](learn:doe-explained) when several factors must be tested together.
 - **Make the Act step real:** a change that is not written into the standard will fade.
+
+## In the project workspace
+
+Choose **Project › New workspace…** and the **PDCA** roadmap to keep a cycle in StatLab with its data. Plan suggests the [charter](learn:project-charter), a [fishbone](learn:cause-and-effect-diagram) and the [action plan](learn:action-plan), and its tollgate asks for a plan with a prediction to test. Do suggests a pilot plan and a [data collection plan](learn:data-collection-plan). Check lists the analyses that compare the result with the prediction, a 2-sample t and a time series plot, which you can attach to the phase. Act suggests standard work and lessons learned, and its checklist records whether the change was adopted, adapted or abandoned. **Project › Tollgate review…** closes each step, and **Project › Storyboard report…** prints the cycle on a few pages. For a fix whose cause is already known, the lighter [just-do-it](learn:just-do-it) roadmap is enough; for a one-sheet story, use the [A3](learn:a3-report).
 
 ## Common mistakes
 

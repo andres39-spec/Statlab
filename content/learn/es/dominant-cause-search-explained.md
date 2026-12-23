@@ -5,7 +5,7 @@ slug: busqueda-de-causa-dominante
 category: dominant-cause
 tools:
 related: components-search, multi-vari-chart, variables-search, b-vs-c-test, root-cause-analysis-tools, dmaic-explained
-updated: 2026-12-02
+updated: 2026-12-23
 ---
 
 La **búsqueda de causa dominante** es una estrategia para resolver problemas crónicos de calidad encontrando la variable, o las pocas variables, que causan la mayor parte de la variación de una salida. En lugar de hacer una lluvia de ideas con una lista larga de causas posibles y probarlas una por una, dejas que las piezas marquen el camino: comparas las mejores unidades con las peores, divides la variación en familias y eliminas grupos completos de sospechosos en cada paso hasta que solo queda la causa dominante. Luego la confirmas, le fijas una tolerancia realista y la aseguras. El enfoque se expone en *World Class Quality* de Keki y Adi Bhote (2.ª ed., 2000), y Stefan Steiner y Jock MacKay desarrollan un método muy parecido en *Statistical Engineering* (2005).
@@ -83,6 +83,10 @@ También tiene límites:
 - **Necesita unidades buenas y malas.** Para un diseño nuevo sin producción todavía, usa experimentos diseñados.
 - **Las muestras pequeñas tienen dos caras.** Comparar extremos da señales fuertes, pero reglas prácticas como las razones de decisión son aproximadas. Usa probabilidades exactas cuando puedas, y confirma siempre.
 - **Las herramientas de pistas encuentran asociaciones.** Solo un experimento o una prueba B vs C demuestra causa y efecto.
+
+## En el espacio de trabajo del proyecto
+
+Elige **Proyecto › Nuevo espacio de trabajo…** y la ruta **Búsqueda de la causa dominante** para llevar la búsqueda en StatLab. Sus seis fases siguen la ruta descrita arriba: definir la salida del problema (el [acta](learn:project-charter), el [plan del proyecto](learn:project-plan-gantt) y un histograma de la salida); revisar la medición (un [plan de recolección de datos](learn:data-collection-plan), la gráfica de concordancia de mediciones o un estudio del sistema de medición); converger hacia la causa (una gráfica multi-vari y las herramientas de búsqueda, búsqueda por componentes, comparaciones pareadas, búsqueda de producto y proceso y búsqueda de variables, con una [espina de pescado](learn:cause-and-effect-diagram) y [5 porqués](learn:five-whys) para las pistas); confirmar (un plan piloto con B contra C o la prueba de conteo de extremos); fijar tolerancias realistas (el paralelogramo de tolerancias y una gráfica de línea ajustada); y asegurar el cambio (el plan de control, el trabajo estandarizado, el Pre-Control, la entrega y las lecciones aprendidas). Las herramientas de búsqueda llegan a StatLab en una fase posterior de su plan; la lista de verificación y la revisión de cada fase ya registran las decisiones. **Proyecto › Reporte storyboard…** guarda toda la búsqueda, pista por pista, para el siguiente equipo.
 
 ## Preguntas frecuentes
 

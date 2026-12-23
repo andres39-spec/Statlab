@@ -3,9 +3,9 @@ title: Diagrama de Ishikawa: cómo hacer un diagrama de causa y efecto
 description: Cómo hacer un diagrama de Ishikawa o espina de pescado con las 6M, redactar bien el efecto y convertir la lluvia de ideas en causas que puedas verificar.
 slug: diagrama-de-causa-y-efecto
 category: quality-tools
-tools: stat.quality.cause-effect
+tools: stat.quality.cause-effect, project.ideas.fishbone
 related: five-whys, root-cause-analysis-tools, pareto-chart, fmea-explained, dominant-cause-search-explained, 8d-problem-solving
-updated: 2026-12-03
+updated: 2026-12-23
 ---
 
 Un **diagrama de causa y efecto**, también llamado diagrama de Ishikawa o de espina de pescado, ordena las causas posibles de un problema. El problema (el efecto) va en la cabeza del pescado. Las categorías principales de causas forman las espinas, y de ellas salen las causas específicas. Kaoru Ishikawa popularizó el diagrama en la industria japonesa. Organiza lo que un equipo sabe y sospecha; no prueba nada, así que las causas que enlista todavía deben verificarse con datos.
@@ -76,6 +76,10 @@ El diagrama es una lista de sospechosos, no un veredicto. El equipo escogió tre
 - **Fíjate dónde se acumulan las causas.** Una espina muy llena muestra dónde se concentra el conocimiento o la preocupación del equipo. Una espina vacía puede significar que nadie del equipo conoce esa área; invita a alguien que sí la conozca.
 - **Prefiere causas que puedas medir.** "El cuidado del operador" es difícil de probar. "El tiempo de desgasificación" se puede registrar y comparar entre periodos buenos y malos.
 - **Mantén vivo el diagrama.** Tacha las causas que los datos descartan y agrega nuevas conforme aprendes. El diagrama final, con sus causas verificadas, es un registro útil para el siguiente equipo.
+
+## En el espacio de trabajo del proyecto
+
+Además del diagrama en **Estadísticas › Herramientas de calidad**, un espacio de trabajo de proyecto tiene su propia espina de pescado: **Proyecto › Ideas y causas › Espina de pescado…**. Escribe el **efecto** y luego un renglón por **causa** con su **categoría** (las seis categorías de arriba, u "otra") y, si quieres, notas sobre cómo revisarla. La espina de pescado del proyecto alimenta las herramientas siguientes: una [matriz causa-efecto](learn:cause-and-effect-matrix) nueva empieza con cada una de sus causas como entrada y su categoría como paso, para que el equipo las califique y ordene; las entradas principales de la matriz inician después el AMEF de proceso, y las causas del AMEF inician el plan de control. La espina de pescado va en la fase Analizar de DMAIC, en D4 de un 8D, en la fase de causa raíz de un A3 y en el paso Planear de PDCA.
 
 ## Errores comunes
 
