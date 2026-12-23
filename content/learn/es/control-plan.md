@@ -3,9 +3,9 @@ title: Plan de control: qué contiene y cómo elaborarlo
 description: Qué es un plan de control, qué significa cada columna, cómo se vincula con el AMEF de proceso y un ejemplo con límites de control y plan de reacción para una flecha torneada.
 slug: plan-de-control
 category: improvement
-tools:
+tools: project.risk.control-plan
 related: fmea-explained, dmaic-explained, spc-implementation-guide, xbar-r-chart, pre-control, process-capability-explained
-updated: 2026-12-02
+updated: 2026-12-23
 ---
 
 **Un plan de control es una tabla que indica, para cada paso de un proceso, qué características del producto y del proceso se controlan, cómo se miden, con qué frecuencia, con qué método y qué hacer cuando algo sale mal.** Es la respuesta escrita a "¿cómo nos aseguramos de que este proceso siga haciendo piezas buenas?". Nace del [AMEF](learn:fmea-explained) de proceso, que identifica lo que puede fallar, y termina en el plan de reacción, que le dice al operador exactamente qué hacer con el proceso y con el producto cuando una verificación falla. En la industria automotriz se exige un plan de control para cada número de parte; en otras industrias es la forma habitual de cerrar la fase Controlar de un proyecto [DMAIC](learn:dmaic-explained).
@@ -126,6 +126,14 @@ z = (15.010 − 15.0047) / 0.00224 = 2.37, P(z > 2.37) ≈ 0.9%
 ```
 
 El operador detiene el torno y pone en cuarentena la producción de esa hora para seleccionarla. La causa resulta ser un inserto despostillado, que se reemplaza. El siguiente subgrupo promedia 15.0007 mm, dentro de los límites, y la producción continúa. La causa queda en la bitácora; si los insertos despostillados siguen apareciendo, eso alimenta la siguiente revisión del AMEF de proceso.
+
+## Cómo hacerlo en StatLab
+
+Elige **Proyecto › Riesgo y control › Plan de control** en el espacio de trabajo del proyecto. El plan es una tabla con un renglón por característica controlada: el paso del proceso, la característica, su especificación, el método de medición, el tamaño y la frecuencia de muestra, el método de control, el plan de reacción y el responsable.
+
+Cuando el proyecto ya tiene un [AMEF de proceso](learn:fmea-explained), un plan de control nuevo se llena solo a partir de él: cada renglón del AMEF con una causa llega como una característica en su paso, y sus controles de prevención y de detección, juntos, llegan como el método de control. Después el equipo completa la especificación, la medición, la muestra y la frecuencia, el plan de reacción y el responsable, y quita los renglones que no necesitan un control propio. Como los dos documentos viven en el mismo proyecto, un revisor puede leer el AMEF y el plan de control lado a lado, con los mismos pasos y las mismas causas.
+
+Los análisis en los que se apoya el plan pueden quedar en la misma fase: la gráfica de control que fija los límites, el estudio de capacidad y el estudio del sistema de medición que confirma la medición. El reporte storyboard muestra entonces el plan junto con su evidencia, y la lista de entrega remite a él.
 
 ## Cómo elaborar un plan de control
 

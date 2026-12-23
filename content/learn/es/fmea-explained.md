@@ -3,9 +3,9 @@ title: AMEF (FMEA) explicado: diseño, proceso y prioridad de acción
 description: Qué es el AMEF, en qué difieren el de diseño y el de proceso, los siete pasos AIAG-VDA, la severidad, ocurrencia y detección, y por qué la AP reemplazó al NPR.
 slug: amef-fmea
 category: improvement
-tools:
+tools: project.risk.dfmea, project.risk.pfmea
 related: control-plan, root-cause-analysis-tools, 8d-problem-solving, dmaic-explained, cause-and-effect-diagram
-updated: 2026-12-02
+updated: 2026-12-23
 ---
 
 **El AMEF (análisis de modo y efecto de falla, FMEA por sus siglas en inglés) es un método estructurado y en equipo para encontrar las formas en que un diseño o un proceso puede fallar, juzgar qué tan grave y qué tan probable es cada falla, y actuar antes de que llegue al cliente.** Un AMEF de diseño (AMEFD o DFMEA) analiza un producto; un AMEF de proceso (AMEFP o PFMEA) analiza los pasos con que se fabrica. Cada falla se califica en severidad, ocurrencia y detección, en escalas del 1 al 10. En el manual AIAG-VDA de 2019, usado en gran parte de la industria automotriz, esas tres calificaciones llevan a una **prioridad de acción** (AP) Alta, Media o Baja, que reemplazó al antiguo número de prioridad de riesgo (NPR o RPN).
@@ -104,6 +104,21 @@ Un equipo construye el AMEF de proceso de la operación 40, que prensa un rodami
 Ordenados por NPR, el rayón cosmético queda primero y la pérdida de función queda al final. Un equipo que usara la regla "actuar si el NPR pasa de 100" trabajaría en B, C y D y dejaría A sin tocar. Razonar primero por severidad, que es la lógica de la prioridad de acción, pone primero el renglón A: tiene la severidad más alta y una causa que ocurre de vez en cuando. El rayón, con severidad 4, queda al final. De todos modos, el equipo califica cada renglón con la tabla de prioridad de acción que le exigen y anota el nivel junto a las calificaciones.
 
 **Optimización del renglón A.** El equipo agrega un tope fijo con un sensor que confirma que la prensa llegó a él, e incluye el tope en el programa de mantenimiento preventivo. Esta acción de prevención baja la ocurrencia de 4 a 2. El monitoreo de fuerza y posición en cada ciclo de la prensa, con rechazo automático, baja la detección de 3 a 2. La severidad se queda en 8, porque el diseño y su consecuencia no cambiaron. El NPR bajaría de 96 a 8 × 2 × 2 = 32, pero el registro más útil es la acción misma, su responsable, su fecha y la evidencia de que funciona.
+
+## Cómo hacerlo en StatLab
+
+El espacio de trabajo del proyecto de StatLab tiene los dos tipos: **Proyecto › Riesgo y control › AMEF de diseño** y **Proyecto › Riesgo y control › AMEF de proceso**. Cada uno es una tabla con un renglón por cadena de falla: el paso (o, en un AMEF de diseño, el elemento y su función), el modo de falla, su efecto y severidad, su causa y ocurrencia, los controles de prevención y de detección y la calificación de detección, y las acciones con sus responsables y fechas. StatLab calcula dos columnas por sí mismo:
+
+- **NPR**, el producto S × O × D, para los equipos y clientes que todavía lo piden.
+- **Prioridad de acción**, Alta, Media o Baja, con criterios propios de StatLab. Siguen la idea descrita arriba (la severidad pesa más, luego la ocurrencia y luego la detección, y una buena detección nunca compensa una causa severa y frecuente), pero están escritos para StatLab y **no** son la tabla del manual AIAG-VDA, que StatLab no reproduce. Si tu cliente exige esa tabla u otra, califica cada renglón con ella y anota su nivel en la columna de acciones; usa la prioridad de StatLab como un primer orden, no como sustituto.
+
+Las herramientas se alimentan entre sí, así que el análisis se construye sobre el trabajo ya hecho:
+
+1. Las causas del [diagrama de causa y efecto](learn:cause-and-effect-diagram) del proyecto se vuelven las entradas de la matriz de causa y efecto, donde el equipo califica con cuánta fuerza cada entrada afecta cada salida que le importa al cliente.
+2. Un **AMEF de proceso** nuevo se llena solo a partir de esa matriz: las entradas con los totales más altos (las que están en el promedio de los totales o arriba, hasta 15) llegan como causas, cada una con su paso del proceso, listas para que el equipo agregue el modo de falla, el efecto y las calificaciones.
+3. Un **plan de control** nuevo se llena solo a partir del AMEF de proceso: cada renglón con una causa se vuelve una característica por controlar en su paso, con los controles de prevención y de detección ya escritos como su método de control (consulta el [plan de control](learn:control-plan)).
+
+Cada AMEF queda en la fase del proyecto donde se hace, normalmente Analizar o Mejorar para un AMEF de proceso, y el reporte storyboard lo lleva junto con el resto del proyecto.
 
 ## Cómo se conecta el AMEF con otras herramientas
 
