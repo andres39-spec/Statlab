@@ -165,7 +165,14 @@ fn golden(name: &str) -> String {
 
 #[test]
 fn a_project_without_a_workspace_writes_the_report_it_wrote_before() {
-    // The files were written by the report before the storyboard existed.
+    // The files were written by the report before the storyboard existed. When the examples
+    // change, `STATLAB_WRITE_GOLDEN=1` rewrites them from the plain report (no workspace).
+    if std::env::var_os("STATLAB_WRITE_GOLDEN").is_some() {
+        let (md, html) = plain_outputs(Lang::En, None, &defaults());
+        std::fs::write(format!("{GOLDEN}/fill-weights.en.md"), md).unwrap();
+        std::fs::write(format!("{GOLDEN}/fill-weights.en.html"), html).unwrap();
+        std::fs::write(format!("{GOLDEN}/fill-weights.es.md"), plain_outputs(Lang::Es, None, &defaults()).0).unwrap();
+    }
     let (md, html) = plain_outputs(Lang::En, None, &defaults());
     assert!(md == golden("fill-weights.en.md"), "the Markdown report changed");
     assert!(html == golden("fill-weights.en.html"), "the HTML report changed");
