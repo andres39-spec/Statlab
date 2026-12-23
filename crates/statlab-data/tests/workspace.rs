@@ -412,7 +412,7 @@ fn a_ce_matrix_added_after_a_fishbone_takes_its_causes() {
         .iter()
         .map(|item| (json::text(item.get("step")).unwrap(), json::text(item.get("input")).unwrap()))
         .collect();
-    assert_eq!(inputs, [("Machines", "Worn die"), ("Materials", "Wet resin")]);
+    assert_eq!(inputs, [("", "Worn die (Machines)"), ("", "Wet resin (Materials)")], "a category is not a process step");
     assert_eq!(json::array(data.get("inputs")).unwrap()[0].get("s1"), Some(&Js::Null), "the scores start blank");
     assert_eq!(json::array(data.get("outputs")).unwrap().len(), 3);
 }
@@ -425,8 +425,8 @@ fn the_maps_and_ideas_tools_are_in_the_library() {
     }
 }
 
-/// A DMAIC workspace with a fishbone and the cause-and-effect matrix it fed, written as the ideas
-/// tools save them: each fishbone cause an input of the matrix, its category the step.
+/// A DMAIC workspace with a fishbone and the cause-and-effect matrix it fed, its process steps
+/// filled in by the team.
 fn fishbone_fed_workspace() -> Js {
     let tools = js(r#"[
         {"id":"t1","kind":"fishbone","phase":"analyze","title":"Short shots","data":{"effect":"Short shots on cap 12",
@@ -487,7 +487,7 @@ fn the_risk_tools_compute_and_read_back() {
     let value = |key: &str| computed(&table.columns.iter().find(|c| c.key == key).unwrap().kind, row, &data);
     assert_eq!((value("rpn"), value("priority")), (Some(126.0), Some(3.0)));
     assert_eq!((value("rpnAfter"), value("priorityAfter")), (Some(42.0), Some(1.0)));
-    assert_eq!(table.totals.len(), 3);
+    assert_eq!(table.totals.len(), 4);
     for kind in ["dfmea", "pfmea", "control-plan", "monte-carlo"] {
         assert!(tool(kind).is_some(), "{kind}");
     }
