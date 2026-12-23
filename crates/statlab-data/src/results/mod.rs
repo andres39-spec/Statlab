@@ -148,6 +148,8 @@ pub const ANALYSIS_IDS: &[&str] = &[
     "stat.quality.box-cox",
     "stat.quality.tolerance-intervals",
     "stat.quality.acceptance-sampling",
+    "stat.quality.gage.vda-5",
+    "stat.control-charts.acceptance",
 ];
 
 /// `isAnalysisId`.

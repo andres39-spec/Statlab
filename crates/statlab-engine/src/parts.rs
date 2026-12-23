@@ -212,7 +212,12 @@ pub fn histogram(data: &[f64], resolution: f64) -> Result<Bins, EngineError> {
         width = py_max(resolution, if lo != 0.0 { nice(lo.abs() * 0.1)? } else { 1.0 });
     }
     let first = (lo / width).round_ties_even() * width - width / 2.0;
-    let bars = (((hi / width).round_ties_even() * width + width / 2.0 - first) / width).round_ties_even() as usize;
+    let bars = (((hi / width).round_ties_even() * width + width / 2.0 - first) / width).round_ties_even();
+    // Near the largest double the top edge overflows, and the count of bars with it.
+    if !(first.is_finite() && bars.is_finite() && bars <= 1e6) {
+        return Err(no_equal_widths());
+    }
+    let bars = bars as usize;
     // Edges rounded to the width's decimals: 25.01, not 25.009999999999998, so a value recorded as
     // 25.01 compares equal to the edge it sits on.
     let digits = (1.0 - width.log10().floor()).max(0.0) as usize;

@@ -345,7 +345,7 @@ const STAT: MenuEntry = submenu(
                     &[command("g", "G chart…", "Gráfica G…"), command("t", "T chart…", "Gráfica T…")],
                 ),
                 SEP,
-                leaf("acceptance", "Acceptance control chart", "Gráfica de control de aceptación", "P8"),
+                command("acceptance", "Acceptance control chart…", "Gráfica de control de aceptación…"),
             ],
         ),
         submenu(
@@ -394,7 +394,7 @@ const STAT: MenuEntry = submenu(
                         command("attribute", "Attribute gage study…", "Estudio del sistema de medición por atributos…"),
                         command("emp", "EMP crossed…", "EMP cruzado…"),
                         SEP,
-                        leaf("vda-5", "VDA 5 study", "Estudio VDA 5", "P8"),
+                        command("vda-5", "VDA 5 study…", "Estudio VDA 5…"),
                     ],
                 ),
                 command("attribute-agreement", "Attribute agreement analysis…", "Análisis de concordancia de atributos…"),

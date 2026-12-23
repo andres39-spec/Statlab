@@ -239,6 +239,8 @@ else:
     lo, hi = 0.5, 1.0
     while score(hi) < 0:
         lo, hi = hi, hi * 2
+    while score(lo) > 0:  # a short run length needs a limit below 0.5
+        hi, lo = lo, lo / 2
     h = optimize.brentq(score, lo, hi, xtol=1e-14, rtol=1e-15, maxiter=200)
     result["hGiven"], result["arl"] = False, arl_target
 z = [0.0] * p

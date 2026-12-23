@@ -2196,6 +2196,99 @@ pub const asAcceptanceInvalid: Localized = Localized {
 };
 pub const asCriticalInvalid: Localized =
     Localized { en: "Enter one number of 0 or more for each size.", es: "Escribe un número de 0 o más por cada tamaño." };
+pub const vddComponents: Localized = Localized { en: "Uncertainty budget", es: "Presupuesto de incertidumbre" };
+pub const vddComponentsHint: Localized = Localized {
+    en: "One row for each source of doubt; rows with no value are left out. Of the resolution and repeatability rows, only the largest counts.",
+    es: "Una fila por cada fuente de duda; las filas sin valor se omiten. De las filas de resolución y repetibilidad, solo cuenta la mayor.",
+};
+pub const vddComponentName: Localized = Localized { en: "Component {n}", es: "Componente {n}" };
+pub const vddComponentShort: Localized = Localized { en: "Component", es: "Componente" };
+pub const vddComponentValue: Localized = Localized { en: "Value of component {n}", es: "Valor del componente {n}" };
+pub const vddComponentK: Localized = Localized { en: "k of component {n}", es: "k del componente {n}" };
+pub const vddComponentKHint: Localized = Localized {
+    en: "The expanded uncertainty's coverage factor; 2 if empty.",
+    es: "El factor de cobertura de la incertidumbre expandida; 2 si se deja vacío.",
+};
+pub const vddStage: Localized = Localized { en: "Stage", es: "Etapa" };
+pub const vddStageMs: Localized = Localized { en: "Measurement system (MS)", es: "Sistema de medición (MS)" };
+pub const vddStageMp: Localized = Localized { en: "Measurement process (MP)", es: "Proceso de medición (MP)" };
+pub const vddKind: Localized = Localized { en: "Found as", es: "Obtenido como" };
+pub const vddKindStandard: Localized = Localized { en: "Standard deviation", es: "Desviación estándar" };
+pub const vddKindExpanded: Localized = Localized { en: "Expanded uncertainty U (÷k)", es: "Incertidumbre expandida U (÷k)" };
+pub const vddKindRectangular: Localized = Localized { en: "Half-width of limits (÷√3)", es: "Semiancho de límites (÷√3)" };
+pub const vddKindResolution: Localized = Localized { en: "Resolution (÷√12)", es: "Resolución (÷√12)" };
+pub const vddKindRepeatability: Localized =
+    Localized { en: "Repeatability (a standard deviation)", es: "Repetibilidad (una desviación estándar)" };
+pub const vddStartCalibration: Localized = Localized { en: "Reference calibration", es: "Calibración del patrón" };
+pub const vddStartResolution: Localized = Localized { en: "Resolution", es: "Resolución" };
+pub const vddStartRepeatability: Localized = Localized { en: "Repeatability on the reference", es: "Repetibilidad en el patrón" };
+pub const vddStartOperators: Localized = Localized { en: "Operators", es: "Operadores" };
+pub const vddAddComponent: Localized = Localized { en: "Add a component", es: "Agregar un componente" };
+pub const vddReadings: Localized = Localized { en: "Readings of a reference standard", es: "Lecturas de un patrón" };
+pub const vddReadingsHint: Localized = Localized {
+    en: "Optional: repeated readings of one reference add the system's repeatability and bias.",
+    es: "Opcional: lecturas repetidas de un patrón agregan la repetibilidad y el sesgo del sistema.",
+};
+pub const vddReference: Localized = Localized { en: "Reference value", es: "Valor de referencia" };
+pub const vddReferenceHint: Localized =
+    Localized { en: "The reference standard's certified value.", es: "El valor certificado del patrón." };
+pub const vddNeedsReference: Localized = Localized { en: "Enter the reference standard's value.", es: "Escribe el valor del patrón." };
+pub const vddSpec: Localized = Localized { en: "Specification", es: "Especificación" };
+pub const vddLsl: Localized = Localized { en: "Lower specification limit", es: "Límite inferior de especificación" };
+pub const vddUsl: Localized = Localized { en: "Upper specification limit", es: "Límite superior de especificación" };
+pub const vddTolerance: Localized = Localized { en: "Tolerance", es: "Tolerancia" };
+pub const vddToleranceHint: Localized = Localized {
+    en: "The tolerance's width, when the two limits are not both given.",
+    es: "El ancho de la tolerancia, cuando no se dan ambos límites.",
+};
+pub const vddNeedsSpec: Localized = Localized { en: "Give both limits or the tolerance.", es: "Da ambos límites o la tolerancia." };
+pub const vddK: Localized = Localized { en: "Coverage factor k", es: "Factor de cobertura k" };
+pub const vddKHint: Localized = Localized { en: "U = k·u; 2 covers about 95%.", es: "U = k·u; 2 cubre cerca de 95%." };
+pub const vddKInvalid: Localized = Localized { en: "Enter a number from 0.5 to 10.", es: "Escribe un número de 0.5 a 10." };
+pub const vddQMs: Localized = Localized { en: "Largest Q_MS allowed (%)", es: "Q_MS máximo permitido (%)" };
+pub const vddQMp: Localized = Localized { en: "Largest Q_MP allowed (%)", es: "Q_MP máximo permitido (%)" };
+pub const vddResolutionLimit: Localized =
+    Localized { en: "Largest resolution allowed (% of the tolerance)", es: "Resolución máxima permitida (% de la tolerancia)" };
+pub const vddLimitHint: Localized = Localized {
+    en: "Common limits are 15%, 30% and 5%; use your own criteria where they differ.",
+    es: "Los límites comunes son 15%, 30% y 5%; usa tus propios criterios donde difieran.",
+};
+pub const vddLimitInvalid: Localized = Localized { en: "Enter a percentage from 0.1 to 99.9.", es: "Escribe un porcentaje de 0.1 a 99.9." };
+pub const vddValueInvalid: Localized = Localized { en: "Enter a number of 0 or more.", es: "Escribe un número de 0 o más." };
+pub const vddPositive: Localized = Localized { en: "Enter a number above 0.", es: "Escribe un número mayor que 0." };
+pub const acdLimitsHint: Localized = Localized { en: "Give one limit or both.", es: "Da un límite o ambos." };
+pub const acdNeedsLimit: Localized =
+    Localized { en: "Give a lower or an upper limit, or both.", es: "Da un límite inferior o superior, o ambos." };
+pub const acdP1: Localized =
+    Localized { en: "Acceptable fraction beyond a limit p₁ (%)", es: "Fracción aceptable fuera de un límite p₁ (%)" };
+pub const acdP1Hint: Localized = Localized {
+    en: "The share of parts beyond a limit that is still acceptable, such as 0.1.",
+    es: "La parte de piezas fuera de un límite que todavía es aceptable, como 0.1.",
+};
+pub const acdAlpha: Localized = Localized { en: "Risk of a false alarm α", es: "Riesgo de falsa alarma α" };
+pub const acdAlphaHint: Localized = Localized {
+    en: "The chance of a signal when the process is at an acceptable level.",
+    es: "La probabilidad de una señal cuando el proceso está en un nivel aceptable.",
+};
+pub const acdP2: Localized =
+    Localized { en: "Rejectable fraction beyond a limit p₂ (%)", es: "Fracción rechazable fuera de un límite p₂ (%)" };
+pub const acdP2Hint: Localized = Localized {
+    en: "Optional: gives the subgroup size that meets both risks.",
+    es: "Opcional: da el tamaño de subgrupo que cumple ambos riesgos.",
+};
+pub const acdP2Order: Localized = Localized {
+    en: "The rejectable fraction must be above the acceptable one.",
+    es: "La fracción rechazable debe ser mayor que la aceptable.",
+};
+pub const acdBeta: Localized = Localized { en: "Risk of missing it β", es: "Riesgo de no detectarla β" };
+pub const acdBetaHint: Localized = Localized {
+    en: "The chance of no signal when the process is at the rejectable level.",
+    es: "La probabilidad de que no haya señal cuando el proceso está en el nivel rechazable.",
+};
+pub const acdRiskInvalid: Localized =
+    Localized { en: "Enter a chance above 0 and below 0.5.", es: "Escribe una probabilidad mayor que 0 y menor que 0.5." };
+pub const acdPercentInvalid: Localized =
+    Localized { en: "Enter a percentage from 0.0001 to 49.9.", es: "Escribe un porcentaje de 0.0001 a 49.9." };
 pub const DIALOGS: &[(&str, Localized)] = &[
     ("analysisVariables", analysisVariables),
     ("analysisNoNumeric", analysisNoNumeric),
@@ -3290,4 +3383,59 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("asAcceptanceHint", asAcceptanceHint),
     ("asAcceptanceInvalid", asAcceptanceInvalid),
     ("asCriticalInvalid", asCriticalInvalid),
+    ("vddComponents", vddComponents),
+    ("vddComponentsHint", vddComponentsHint),
+    ("vddComponentName", vddComponentName),
+    ("vddComponentShort", vddComponentShort),
+    ("vddComponentValue", vddComponentValue),
+    ("vddComponentK", vddComponentK),
+    ("vddComponentKHint", vddComponentKHint),
+    ("vddStage", vddStage),
+    ("vddStageMs", vddStageMs),
+    ("vddStageMp", vddStageMp),
+    ("vddKind", vddKind),
+    ("vddKindStandard", vddKindStandard),
+    ("vddKindExpanded", vddKindExpanded),
+    ("vddKindRectangular", vddKindRectangular),
+    ("vddKindResolution", vddKindResolution),
+    ("vddKindRepeatability", vddKindRepeatability),
+    ("vddStartCalibration", vddStartCalibration),
+    ("vddStartResolution", vddStartResolution),
+    ("vddStartRepeatability", vddStartRepeatability),
+    ("vddStartOperators", vddStartOperators),
+    ("vddAddComponent", vddAddComponent),
+    ("vddReadings", vddReadings),
+    ("vddReadingsHint", vddReadingsHint),
+    ("vddReference", vddReference),
+    ("vddReferenceHint", vddReferenceHint),
+    ("vddNeedsReference", vddNeedsReference),
+    ("vddSpec", vddSpec),
+    ("vddLsl", vddLsl),
+    ("vddUsl", vddUsl),
+    ("vddTolerance", vddTolerance),
+    ("vddToleranceHint", vddToleranceHint),
+    ("vddNeedsSpec", vddNeedsSpec),
+    ("vddK", vddK),
+    ("vddKHint", vddKHint),
+    ("vddKInvalid", vddKInvalid),
+    ("vddQMs", vddQMs),
+    ("vddQMp", vddQMp),
+    ("vddResolutionLimit", vddResolutionLimit),
+    ("vddLimitHint", vddLimitHint),
+    ("vddLimitInvalid", vddLimitInvalid),
+    ("vddValueInvalid", vddValueInvalid),
+    ("vddPositive", vddPositive),
+    ("acdLimitsHint", acdLimitsHint),
+    ("acdNeedsLimit", acdNeedsLimit),
+    ("acdP1", acdP1),
+    ("acdP1Hint", acdP1Hint),
+    ("acdAlpha", acdAlpha),
+    ("acdAlphaHint", acdAlphaHint),
+    ("acdP2", acdP2),
+    ("acdP2Hint", acdP2Hint),
+    ("acdP2Order", acdP2Order),
+    ("acdBeta", acdBeta),
+    ("acdBetaHint", acdBetaHint),
+    ("acdRiskInvalid", acdRiskInvalid),
+    ("acdPercentInvalid", acdPercentInvalid),
 ];

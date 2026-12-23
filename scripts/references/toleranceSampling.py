@@ -22,8 +22,9 @@ Acceptance sampling (Stat › Quality Tools › Acceptance sampling):
   size N, AOQ(p) = p·Pa(p)·(N − n)/N, its largest value the AOQL, and ATI(p) = n + (1 − Pa)(N − n).
 - By variables, a sample of n against one limit with critical distance k: with σ known
   n = ((z_α + z_β)/(z_AQL − z_RQL))², k = (z_AQL z_β + z_RQL z_α)/(z_α + z_β), and
-  Pa(p) = Φ(√n (z_p − k)); with σ unknown n is multiplied by 1 + k²/2 and
-  Pa(p) = Φ(√(n/(1 + k²/2)) (z_p − k)); n rounded up.
+  Pa(p) = Φ(√n (z_p − k)), n rounded up. With σ unknown, Pa(p) = P(T′ > k√n), T′ the noncentral t
+  with n − 1 degrees of freedom and noncentrality z_p√n, exactly; the plan is the smallest n whose
+  k with Pa(AQL) = 1 − α has Pa(RQL) ≤ β, searched from Wallis's n·(1 + k²/2).
 
 The Learn articles' worked examples: the heater elements (20 values, 95% confidence, 99%
 coverage), and the molded connectors (AQL 1%, RQL 5%, α 0.05, β 0.10: n = 132, c = 3; the old
@@ -322,20 +323,45 @@ def variables(label, inp):
     known = inp['sigma'] == 'known'
     za, zb, z1, z2 = z_upper(alpha), z_upper(beta), z_upper(aql), z_upper(rql)
     out = {}
+    def pa_of(n, k, p):
+        if known:
+            return mp.ncdf(mp.sqrt(n) * (z_upper(p) - k))
+        return nct_upper(k * mp.sqrt(n), n - 1, z_upper(p) * mp.sqrt(n))
+
+    def k_accepting(n):
+        # The k with Pa(AQL) = 1 − α, Pa falling in k.
+        g = lambda k: pa_of(n, k, aql) - (1 - alpha)
+        lo, hi, step = z1 - 1, z1 + 1, mp.mpf(1)
+        while g(lo) < 0:
+            lo -= step
+            step *= 2
+        step = mp.mpf(1)
+        while g(hi) > 0:
+            hi += step
+            step *= 2
+        return root(g, lo, hi, True)
+
     if inp['mode'] == 'create':
         k = (z1 * zb + z2 * za) / (za + zb)
         n0 = ((za + zb) / (z1 - z2)) ** 2
         exact = n0 if known else n0 * (1 + k * k / 2)
-        n = int(mp.ceil(exact - mp.mpf(10) ** -30))
+        n = max(int(mp.ceil(exact - mp.mpf(10) ** -30)), 2)
+        if not known:
+            passes = lambda n: pa_of(n, k_accepting(n), rql) <= beta
+            if passes(n):
+                while n > 2 and passes(n - 1):
+                    n -= 1
+            else:
+                while not passes(n):
+                    n += 1
+            k = k_accepting(n)
         plans = [(n, k)]
         out['plan'] = {'n': n, 'k': f(k), 'exact': f(exact)}
     else:
         plans = [(p[0], mp.mpf(p[1])) for p in inp['plans']]
     rows = []
     for n, k in plans:
-        scale = mp.sqrt(n) if known else mp.sqrt(n / (1 + k * k / 2))
-        pa = lambda p: mp.ncdf(scale * (z_upper(p) - k))
-        rows.append({'n': n, 'k': f(k), 'paAql': f(pa(aql)), 'paRql': f(pa(rql))})
+        rows.append({'n': n, 'k': f(k), 'paAql': f(pa_of(n, k, aql)), 'paRql': f(pa_of(n, k, rql))})
     out['plans'] = rows
     return {'name': label, 'input': inp, 'expected': out}
 
@@ -398,6 +424,8 @@ def main():
     cases.append(att('A small lot, hypergeometric', mode='create', distribution='hypergeometric', aql=0.02, rql=0.10, lot=500))
     cases.append(att('Hypergeometric plans compared', mode='compare', distribution='hypergeometric', aql=0.01, rql=0.08, lot=300, plans=[[20, 0], [50, 1], [80, 2]]))
     cases.append(att('Defects per unit, Poisson', mode='create', distribution='poisson', aql=0.02, rql=0.10, lot=5000))
+    cases.append(att('Small plans with c = n − 2 and n − 1', mode='compare', distribution='binomial', aql=0.01, rql=0.5, lot=1000,
+                     plans=[[2, 0], [3, 1], [4, 2], [5, 3], [7, 5], [4, 3]]))
     cases.append(att('A zero-acceptance plan', mode='compare', distribution='binomial', aql=0.001, rql=0.05, lot=10000, plans=[[45, 0], [100, 0]]))
     cases.append(att('A tight pair: AQL 0.1%, RQL 0.3%', mode='create', distribution='binomial', aql=0.001, rql=0.003, alpha=0.05, beta=0.10))
 

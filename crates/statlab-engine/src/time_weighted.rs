@@ -207,14 +207,15 @@ pub fn time_weighted(input: &TimeWeightedInput) -> Result<TimeWeightedOutput, En
             if !(lambda > 0.0 && lambda <= 1.0) || !(width > 0.0 && width.is_finite()) {
                 return Err(EngineError::new("The weight is above 0 and at most 1, and the limits' width above 0."));
             }
+            // Var(z) is carried in units of σ², so σ near 1e±200 neither overflows nor underflows.
             let (mut z, mut var) = (target, 0.0);
             for &i in &present {
                 let x = means[i].unwrap_or(0.0);
                 // λx̄ + (1 − λ)z, written as z + λ(x̄ − z) so a weight of 1 gives x̄ exactly.
                 z += lambda * (x - z);
                 let keep = 1.0 - lambda;
-                var = lambda * lambda * sigma * sigma / sizes[i] as f64 + keep * keep * var;
-                let spread = width * var.sqrt();
+                var = lambda * lambda / sizes[i] as f64 + keep * keep * var;
+                let spread = width * sigma * var.sqrt();
                 points[i] = finite(z);
                 (lower[i], upper[i]) = (finite(target - spread), finite(target + spread));
             }

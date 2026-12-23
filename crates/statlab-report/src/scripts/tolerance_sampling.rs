@@ -166,7 +166,7 @@ def moments(values):
     return origin + m, math.sqrt(math.fsum((v - m) * (v - m) for v in d) / (len(d) - 1))
 
 
-if not (0 < coverage < 1 and 0 < confidence < 1):
+if not (0.01 <= coverage < 1 and 0 < confidence < 1):
     raise ValueError("The coverage and the confidence level are between 0 and 100.")
 two = interval == "two-sided"
 lower_side, upper_side = interval != "upper", interval != "lower"
@@ -300,8 +300,36 @@ def pa_attributes(n, c, p, size):
     if distribution == "poisson":
         return special.gammaincc(c + 1, n * p)
     if distribution == "hypergeometric":
-        d = lot_defectives(p)
-        return min(math.fsum(hypergeometric(x, n, size - n, d) for x in range(int(min(c, d)) + 1)), 1.0)
+        big_d = lot_defectives(p)
+        # Pa = P(d ≤ c), summed from the mode's side of c both ways with the ratios of neighbouring
+        # terms until they fall away; a c far above the mode, whose own term underflows, starts at
+        # the mode.
+        top = min(c, big_d)
+        low = max(n + big_d - size, 0)
+        if top < low:
+            return 0.0
+        start = max(min(top, math.floor((n + 1) * (big_d + 1) / (size + 2))), low)
+        first = hypergeometric(start, n, size - n, big_d)
+        terms, total = [first], first
+        d, term = start, first
+        while d > 0:  # P(d − 1) = P(d)·d·(N − D − n + d)/((D − d + 1)(n − d + 1))
+            nxt = term * d * (size - big_d - n + d) / ((big_d - d + 1) * (n - d + 1))
+            if not nxt > 0 or (nxt < term and nxt < total * 1e-17):
+                break
+            term = nxt
+            terms.append(term)
+            total += term
+            d -= 1
+        d, term = start, first
+        while d < top:  # P(d + 1) = P(d)·(D − d)(n − d)/((d + 1)(N − D − n + d + 1))
+            nxt = term * (big_d - d) * (n - d) / ((d + 1) * (size - big_d - n + d + 1))
+            if not nxt > 0 or (nxt < term and nxt < total * 1e-17):
+                break
+            term = nxt
+            terms.append(term)
+            total += term
+            d += 1
+        return min(math.fsum(terms), 1.0)
     if p >= 1:
         return 0.0
     return special.betaincc(c + 1, n - c, p)  # I_(1−p)(n − c, c + 1), from p itself
@@ -344,11 +372,16 @@ def aoql(n, c):
         density = stats.poisson.pmf(c, n * p) if distribution == "poisson" else stats.binom.pmf(c, n - 1, p)
         return pa_attributes(n, c, p, lot) - p * n * density
 
+    # A binomial fraction stays below 1, where h(1) = 0 would be taken for the root.
+    below_one = 1 - EPS / 2
     top = (c + 2) / n
     if distribution == "binomial":
-        top = min(top, 1.0)
+        top = min(top, below_one)
     while h(top) > 0 and top < 1e300:
         top *= 2
+        if distribution == "binomial" and top >= below_one:
+            top = below_one
+            break
     p = optimize.brentq(h, 0.0, top, xtol=1e-300, rtol=4 * EPS, maxiter=500)
     return p * pa_attributes(n, c, p, lot) * share, p
 
@@ -399,18 +432,47 @@ else:
     known = sigma == "known"
     za, zb, z1, z2 = z_upper(alpha), z_upper(beta), z_upper(aql), z_upper(rql)
     plan = None
+
+    def pa_of(n, k, p):
+        # σ known: Φ(√n (z_p − k)); estimated: P(T′ > k√n), T′ noncentral t (n − 1, z_p√n).
+        if known:
+            return special.ndtr(math.sqrt(n) * (z_upper(p) - k))
+        return nct_tail(k * math.sqrt(n), n - 1, z_upper(p) * math.sqrt(n), True)
+
+    def k_accepting(n):
+        # The k with Pa(AQL) = 1 − α, Pa falling in k.
+        g = lambda k: pa_of(n, k, aql) - (1 - alpha)
+        lo, hi, step = z1 - 1, z1 + 1, 1.0
+        while g(lo) < 0 and step < 1e6:
+            lo -= step
+            step *= 2
+        step = 1.0
+        while g(hi) > 0 and step < 1e6:
+            hi += step
+            step *= 2
+        return optimize.brentq(g, lo, hi, xtol=1e-300, rtol=4 * EPS, maxiter=300)
+
     if mode == "create":
         k = (z1 * zb + z2 * za) / (za + zb)
         base = ((za + zb) / (z1 - z2)) ** 2
+        # With σ estimated, Wallis's n·(1 + k²/2) is where the search starts.
         exact = base if known else base * (1 + k * k / 2)
         n = max(math.ceil(exact * (1 - 4 * EPS)), 2)
+        if not known:
+            passes = lambda n: pa_of(n, k_accepting(n), rql) <= beta
+            if passes(n):
+                while n > 2 and passes(n - 1):
+                    n -= 1
+            else:
+                while not passes(n):
+                    n += 1
+            k = k_accepting(n)
         plan = {"n": n, "k": k, "exact": exact}
         plans = [(n, k)]
     ps = grid(False)[1:]
     rows = []
     for n, k in plans:
-        scale = math.sqrt(n) if known else math.sqrt(n / (1 + k * k / 2))
-        pa = lambda p: special.ndtr(scale * (z_upper(p) - k))
+        pa = lambda p: pa_of(n, k, p)
         rows.append({"n": n, "k": k, "paAql": pa(aql), "paRql": pa(rql), "oc": [pa(p) for p in ps]})
     result = {"plan": plan, "plans": rows, "grid": ps}
 result.update({"kind": kind, "mode": mode, "aql": aql, "rql": rql, "alpha": alpha, "beta": beta, "lot": lot, "sigma": sigma})
@@ -430,7 +492,7 @@ pub fn acceptance_script(settings: &AcceptanceSettings) -> Result<Built, String>
         if compare { settings.sizes.iter().zip(&settings.acceptance).map(|(n, c)| [*n, *c]).collect() } else { Vec::new() };
     let plans_code = format!("[{}]", plans.iter().map(|[n, c]| format!("({}, {})", number(*n), number(*c))).collect::<Vec<_>>().join(", "));
     let mut code = format!(
-        "# Acceptance sampling, as computed by StatLab (https://statlab.cc).\n# Runs as is with Python 3, NumPy and SciPy.\nimport math\nfrom statistics import NormalDist\n\nimport numpy as np\nfrom scipy import optimize, special, stats\n\nkind = {}  # \"attributes\" (count the defectives) or \"variables\" (measure, against one limit)\nmode = {}  # \"create\" a plan, or \"compare\" plans\ndistribution = {}  # by attributes: \"binomial\", \"hypergeometric\" or \"poisson\"\nsigma = {}  # by variables: the standard deviation \"known\" or \"unknown\"\naql, rql = {}, {}  # the acceptable and the rejectable quality level, as fractions\nalpha, beta = {}, {}  # the producer's and the consumer's risk\nlot = {}  # the lot size, None if not given\nplans = {}  # to compare: (n, c) by attributes, (n, k) by variables\n\n",
+        "# Acceptance sampling, as computed by StatLab (https://statlab.cc).\n# Runs as is with Python 3, NumPy and SciPy.\nimport math\nfrom statistics import NormalDist\n\nimport numpy as np\nfrom scipy import integrate, optimize, special, stats\n\nkind = {}  # \"attributes\" (count the defectives) or \"variables\" (measure, against one limit)\nmode = {}  # \"create\" a plan, or \"compare\" plans\ndistribution = {}  # by attributes: \"binomial\", \"hypergeometric\" or \"poisson\"\nsigma = {}  # by variables: the standard deviation \"known\" or \"unknown\"\naql, rql = {}, {}  # the acceptable and the rejectable quality level, as fractions\nalpha, beta = {}, {}  # the producer's and the consumer's risk\nlot = {}  # the lot size, None if not given\nplans = {}  # to compare: (n, c) by attributes, (n, k) by variables\n\n",
         json_text(&settings.kind),
         json_text(&settings.mode),
         if attributes { json_text(&settings.distribution) } else { "None".to_owned() },
@@ -442,6 +504,10 @@ pub fn acceptance_script(settings: &AcceptanceSettings) -> Result<Built, String>
         number_or_none(if attributes { settings.lot } else { None }),
         plans_code,
     );
+    if !attributes {
+        code.push_str(NCT);
+        code.push('\n');
+    }
     code.push_str(SAMPLING_BODY);
     let input = json!({
         "kind": settings.kind, "mode": settings.mode,

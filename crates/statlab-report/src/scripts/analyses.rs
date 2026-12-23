@@ -10,6 +10,7 @@ use statlab_data::settings::{Reading, read_settings, write_settings};
 use statlab_data::source::data_fingerprint;
 use statlab_data::worksheet::Worksheet;
 
+use super::acceptance_chart::{AcceptanceChartSettings, acceptance_chart_script};
 use super::anom::{AnomSettings, anom_script};
 use super::anova::{AnovaSettings, anova_script};
 use super::association::{AssociationSettings, association_script};
@@ -64,6 +65,7 @@ use super::tables::{CrossSettings, FitSettings, TallySettings, cross_script, fit
 use super::taguchi::{TaguchiSettings, taguchi_script};
 use super::time_weighted::{TimeWeightedSettings, time_weighted_script};
 use super::tolerance_sampling::{AcceptanceSettings, ToleranceIntervalSettings, acceptance_script, tolerance_interval_script};
+use super::vda5::{Vda5Component, Vda5Settings, vda5_script};
 use super::{Built, Natural, PythonScript};
 
 /// Every analysis by its menu id, with its file name for "Download .py", in v1's order.
@@ -196,6 +198,8 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.quality.box-cox", "box_cox.py"),
     ("stat.quality.tolerance-intervals", "tolerance_intervals.py"),
     ("stat.quality.acceptance-sampling", "acceptance_sampling.py"),
+    ("stat.quality.gage.vda-5", "vda_study.py"),
+    ("stat.control-charts.acceptance", "acceptance_control_chart.py"),
 ];
 
 // ---- Settings as the builders take them ----
@@ -1277,6 +1281,54 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
             sizes: numbers(s, "sizes")?,
             acceptance: numbers(s, "acceptance")?,
         })?,
+        "stat.quality.gage.vda-5" => {
+            let items = field(s, "components")?.as_array().ok_or("components must be a list")?;
+            let mut components = Vec::with_capacity(items.len());
+            for item in items {
+                components.push(Vda5Component {
+                    name: text(item, "name")?,
+                    stage: text(item, "stage")?,
+                    kind: text(item, "kind")?,
+                    value: number(item, "value")?,
+                    k: match item.get("k") {
+                        None | Some(Value::Null) => None,
+                        Some(_) => Some(number(item, "k")?),
+                    },
+                });
+            }
+            vda5_script(
+                ws,
+                &Vda5Settings {
+                    components,
+                    readings: optional_column(s, "readings")?,
+                    reference: nullable(s, "reference")?,
+                    lsl: nullable(s, "lsl")?,
+                    usl: nullable(s, "usl")?,
+                    tolerance: nullable(s, "tolerance")?,
+                    k: number(s, "k")?,
+                    q_ms_limit: number(s, "qMsLimit")?,
+                    q_mp_limit: number(s, "qMpLimit")?,
+                    resolution_limit: number(s, "resolutionLimit")?,
+                },
+            )?
+        }
+        "stat.control-charts.acceptance" => acceptance_chart_script(
+            ws,
+            &AcceptanceChartSettings {
+                columns: columns(s, "columns")?,
+                layout: text(s, "layout")?,
+                subgroup: subgroup(s)?,
+                lsl: nullable(s, "lsl")?,
+                usl: nullable(s, "usl")?,
+                sigma: nullable(s, "sigma")?,
+                sigma_method: text(s, "sigmaMethod")?,
+                p1: number(s, "p1")?,
+                alpha: number(s, "alpha")?,
+                p2: nullable(s, "p2")?,
+                beta: number(s, "beta")?,
+            },
+            regional,
+        )?,
         _ if id.starts_with("stat.control-charts.") && ANALYSES.iter().any(|(known, _)| *known == id) => {
             let kind = id.rsplit('.').next().unwrap_or_default();
             let built = control_chart_script(ws, &chart_settings(kind, s)?, regional);

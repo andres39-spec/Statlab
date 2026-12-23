@@ -356,6 +356,87 @@ fn acceptance_ok(s: &Js) -> bool {
     levels && lot_ok && plans
 }
 
+/// The most components a VDA 5 budget takes, as the engine's `MOST_COMPONENTS`.
+pub const MOST_VDA5_COMPONENTS: usize = 50;
+/// How a VDA 5 component's standard uncertainty is found.
+pub const VDA5_KINDS: &[&str] = &["standard", "expanded", "rectangular", "resolution", "repeatability"];
+
+/// The VDA 5 study (P8f): an uncertainty budget's components, readings of a reference standard if
+/// any, the specification and the largest capability ratios that pass.
+fn vda5_shape() -> Shape {
+    obj(vec![
+        (
+            "components",
+            list(
+                obj(vec![
+                    ("name", Shape::Text(60)),
+                    ("stage", choice(&["ms", "mp"])),
+                    ("kind", choice(VDA5_KINDS)),
+                    ("value", num_from(0.0, f64::INFINITY)),
+                    ("k", nullable(num_from(0.0, 100.0))),
+                ]),
+                0,
+                MOST_VDA5_COMPONENTS,
+            ),
+        ),
+        ("readings", Shape::OptionalColumn),
+        ("reference", nullable(num())),
+        ("lsl", nullable(num())),
+        ("usl", nullable(num())),
+        ("tolerance", nullable(num_from(0.0, f64::INFINITY))),
+        ("k", num_from(0.5, 10.0)),
+        ("qMsLimit", Shape::Percent { min: 0.1, max: 99.9 }),
+        ("qMpLimit", Shape::Percent { min: 0.1, max: 99.9 }),
+        ("resolutionLimit", Shape::Percent { min: 0.1, max: 99.9 }),
+    ])
+}
+
+/// A component of the measurement system or readings of a reference with its value; both limits in
+/// order or a tolerance above 0; each expanded uncertainty's k above 0.
+fn vda5_ok(s: &Js) -> bool {
+    let components = items(s, "components");
+    let readings = maybe(field(s, "readings")).is_some();
+    let ms = components.iter().any(|c| word(c, "stage") == "ms") || readings;
+    let reference_ok = !readings || maybe(field(s, "reference")).is_some();
+    let spec_ok = match (maybe(field(s, "lsl")), maybe(field(s, "usl"))) {
+        (Some(l), Some(u)) => l < u,
+        _ => maybe(field(s, "tolerance")).is_some_and(|t| t > 0.0),
+    };
+    let k_ok = components.iter().all(|c| word(c, "kind") != "expanded" || maybe(field(c, "k")).is_none_or(|k| k > 0.0));
+    ms && reference_ok && spec_ok && k_ok
+}
+
+/// The acceptance control chart (P8f): the data as a control chart's, the specification, σ if known
+/// and how it is estimated, the acceptable fraction and α, and a rejectable fraction and β if any.
+fn acceptance_chart_shape() -> Shape {
+    obj(vec![
+        ("columns", columns(1, MANY)),
+        ("layout", layout()),
+        ("subgroup", subgroup()),
+        ("lsl", nullable(num())),
+        ("usl", nullable(num())),
+        ("sigma", nullable(num_from(0.0, f64::INFINITY))),
+        ("sigmaMethod", choice(SIGMA_METHODS)),
+        ("p1", Shape::Percent { min: 0.0001, max: 49.9 }),
+        ("alpha", num_from(0.0, 0.5)),
+        ("p2", nullable(Shape::Percent { min: 0.0001, max: 49.9 })),
+        ("beta", num_from(0.0, 0.5)),
+    ])
+}
+
+/// The data as the time-weighted charts take them; a limit, both in order; σ, α and β above 0; a
+/// rejectable fraction above the acceptable one.
+fn acceptance_chart_ok(s: &Js) -> bool {
+    let limits = match (maybe(field(s, "lsl")), maybe(field(s, "usl"))) {
+        (Some(l), Some(u)) => l < u,
+        (None, None) => false,
+        _ => true,
+    };
+    let p1 = n(s, "p1");
+    let p2_ok = maybe(field(s, "p2")).is_none_or(|p2| p2 > p1 && p2 < 0.5);
+    time_weighted_ok(s) && limits && p1 > 0.0 && p1 < 0.5 && n(s, "alpha") > 0.0 && n(s, "beta") > 0.0 && p2_ok
+}
+
 /// The capability analyses beyond the normal (P8d), by their menu id.
 fn capability_more_kind(id: &str) -> Option<&str> {
     match id {
@@ -1184,6 +1265,8 @@ pub fn shape_of(id: &str) -> Option<Shape> {
     Some(match id {
         "stat.quality.tolerance-intervals" => tolerance_interval_shape(),
         "stat.quality.acceptance-sampling" => acceptance_shape(),
+        "stat.quality.gage.vda-5" => vda5_shape(),
+        "stat.control-charts.acceptance" => acceptance_chart_shape(),
         "stat.basic.descriptive" => obj(vec![("columns", columns(1, MANY))]),
         "stat.basic.graphical-summary" => obj(vec![("columns", columns(1, MANY)), ("confidence", Shape::Percent { min: 1.0, max: 99.99 })]),
         "stat.basic.normality" => obj(vec![("column", Shape::Column), ("test", choice(NORMALITY_TESTS))]),
@@ -1640,6 +1723,8 @@ pub fn valid(id: &str, s: &Js) -> bool {
     match id {
         "stat.quality.tolerance-intervals" => tolerance_interval_ok(s),
         "stat.quality.acceptance-sampling" => acceptance_ok(s),
+        "stat.quality.gage.vda-5" => vda5_ok(s),
+        "stat.control-charts.acceptance" => acceptance_chart_ok(s),
         "stat.basic.one-z" | "stat.basic.one-t" | "stat.basic.two-t" | "stat.basic.paired-t" => means_data_ok(id, s),
         id if basic_shape(id).is_some() => basic_ok(id, s),
         "stat.basic.poisson-fit" => n(s, "frequencies") != n(s, "column") && maybe(field(s, "historical")).is_none_or(|mean| mean > 0.0),

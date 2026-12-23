@@ -3340,6 +3340,121 @@ pub fn notes(id: &str) -> Notes {
                 ),
             ),
         ],
+        "stat.quality.gage.vda-5" => vec![
+            (
+                "components",
+                n(
+                    "The uncertainty budget, up to 50 components: { \"name\": text, \"stage\": \"ms\" (the measurement system: calibration, resolution, repeatability and bias on a reference) or \"mp\" (the measurement process: repeatability on parts, operators, the parts' form, temperature, …), \"kind\": \"standard\" (a standard deviation), \"expanded\" (an expanded uncertainty U, divided by its \"k\", 2 if null), \"rectangular\" (the half-width a of limits, divided by √3), \"resolution\" (divided by √12) or \"repeatability\" (a standard deviation; of the resolution and repeatability components only the largest counts), \"value\": 0 or more, \"k\": null or above 0 }.",
+                    "El presupuesto de incertidumbre, hasta 50 componentes: { \"name\": texto, \"stage\": \"ms\" (el sistema de medición: calibración, resolución, repetibilidad y sesgo en un patrón) o \"mp\" (el proceso de medición: repetibilidad en piezas, operadores, forma de las piezas, temperatura, …), \"kind\": \"standard\" (una desviación estándar), \"expanded\" (una incertidumbre expandida U, dividida entre su \"k\", 2 si es null), \"rectangular\" (el semiancho a de unos límites, dividido entre √3), \"resolution\" (dividida entre √12) o \"repeatability\" (una desviación estándar; de los componentes de resolución y repetibilidad solo cuenta el mayor), \"value\": 0 o más, \"k\": null o mayor que 0 }.",
+                ),
+            ),
+            (
+                "readings",
+                n(
+                    "A column of repeated readings of a reference standard, which adds the system's repeatability (their standard deviation) and bias (|mean − reference|/√3); null (the default) for none.",
+                    "Una columna de lecturas repetidas de un patrón, que agrega la repetibilidad del sistema (su desviación estándar) y el sesgo (|media − referencia|/√3); null (por omisión) para ninguna.",
+                ),
+            ),
+            (
+                "reference",
+                n(
+                    "The reference standard's value, with \"readings\"; null otherwise.",
+                    "El valor del patrón, con \"readings\"; null si no.",
+                ),
+            ),
+            ("lsl", n("The lower specification limit, or null.", "El límite inferior de especificación, o null.")),
+            ("usl", n("The upper specification limit, or null.", "El límite superior de especificación, o null.")),
+            (
+                "tolerance",
+                n(
+                    "The tolerance's width, when the two limits are not both given; null (the default) to take USL − LSL.",
+                    "El ancho de la tolerancia, cuando no se dan ambos límites; null (por omisión) para tomar LIE − LSE.",
+                ),
+            ),
+            (
+                "k",
+                n(
+                    "The coverage factor of U = k·u, 0.5 to 10; 2 by default (about 95%).",
+                    "El factor de cobertura de U = k·u, de 0.5 a 10; 2 por omisión (cerca de 95%).",
+                ),
+            ),
+            (
+                "qMsLimit",
+                n("The largest Q_MS that passes, in percent; 15 by default.", "El Q_MS máximo que pasa, en porcentaje; 15 por omisión."),
+            ),
+            (
+                "qMpLimit",
+                n("The largest Q_MP that passes, in percent; 30 by default.", "El Q_MP máximo que pasa, en porcentaje; 30 por omisión."),
+            ),
+            (
+                "resolutionLimit",
+                n(
+                    "The largest resolution that passes, in percent of the tolerance; 5 by default.",
+                    "La resolución máxima que pasa, en porcentaje de la tolerancia; 5 por omisión.",
+                ),
+            ),
+        ],
+        "stat.control-charts.acceptance" => vec![
+            (
+                "columns",
+                numeric_columns(
+                    "one column of values in time order; with \"rows\", the columns that together hold one subgroup per row",
+                    "una columna de valores en orden de tiempo; con \"rows\", las columnas que juntas tienen un subgrupo por fila",
+                ),
+            ),
+            ("layout", subgroup_layout()),
+            (
+                "subgroup",
+                n(
+                    "With \"column\": the subgroup size ({\"kind\": \"number\", \"value\": n}, 1 for individual values, the default) or a column of subgroup IDs ({\"kind\": \"column\", \"column\": i}).",
+                    "Con \"column\": el tamaño del subgrupo ({\"kind\": \"number\", \"value\": n}, 1 para valores individuales, por omisión) o una columna de identificadores de subgrupo ({\"kind\": \"column\", \"column\": i}).",
+                ),
+            ),
+            ("lsl", n("The lower specification limit, or null.", "El límite inferior de especificación, o null.")),
+            ("usl", n("The upper specification limit, or null.", "El límite superior de especificación, o null.")),
+            (
+                "sigma",
+                n(
+                    "The process's standard deviation σ if known, above 0, or null (the default) to estimate it: within subgroups, or by the average moving range for individual values.",
+                    "La desviación estándar σ del proceso si se conoce, mayor que 0, o null (por omisión) para estimarla: dentro de subgrupos, o por el rango móvil promedio para valores individuales.",
+                ),
+            ),
+            (
+                "sigmaMethod",
+                n(
+                    "How σ is estimated within subgroups: \"pooled\" (the default), \"sbar\" or \"rbar\"; individual values always take the average moving range.",
+                    "Cómo se estima σ dentro de subgrupos: \"pooled\" (por omisión), \"sbar\" o \"rbar\"; los valores individuales siempre usan el rango móvil promedio.",
+                ),
+            ),
+            (
+                "p1",
+                n(
+                    "The acceptable fraction beyond a limit p₁, in percent, 0.0001 to 49.9; 0.1 by default. It sets the acceptable process levels USL − z(p₁)σ and LSL + z(p₁)σ.",
+                    "La fracción aceptable fuera de un límite p₁, en porcentaje, de 0.0001 a 49.9; 0.1 por omisión. Fija los niveles aceptables del proceso USL − z(p₁)σ y LSL + z(p₁)σ.",
+                ),
+            ),
+            (
+                "alpha",
+                n(
+                    "The risk of a signal when the mean is at an acceptable level, from 0 to 0.5; 0.05 by default.",
+                    "El riesgo de una señal cuando la media está en un nivel aceptable, de 0 a 0.5; 0.05 por omisión.",
+                ),
+            ),
+            (
+                "p2",
+                n(
+                    "The rejectable fraction beyond a limit p₂, in percent, above p₁; null (the default) for none. With it, the subgroup size that meets both risks.",
+                    "La fracción rechazable fuera de un límite p₂, en porcentaje, mayor que p₁; null (por omisión) para ninguna. Con ella, el tamaño de subgrupo que cumple ambos riesgos.",
+                ),
+            ),
+            (
+                "beta",
+                n(
+                    "The risk of missing a mean at a rejectable level, from 0 to 0.5; 0.1 by default.",
+                    "El riesgo de no detectar una media en un nivel rechazable, de 0 a 0.5; 0.1 por omisión.",
+                ),
+            ),
+        ],
         _ => Vec::new(),
     }
 }
@@ -3606,6 +3721,14 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.quality.capability.between-within" | "stat.quality.capability.batch" => n(
             "Give \"lsl\", \"usl\" or both, the lower one smaller. With \"column\", one column and a whole subgroup size of at least 2 or an ID column apart from it; with \"rows\", 2 or more columns. At least two subgroups, and some of two or more values.",
             "Da \"lsl\", \"usl\" o ambos, el inferior menor. Con \"column\", una columna y un tamaño de subgrupo entero de al menos 2 o una columna de identificadores distinta; con \"rows\", 2 o más columnas. Al menos dos subgrupos, y algunos de dos o más valores.",
+        ),
+        "stat.quality.gage.vda-5" => n(
+            "At least one component of the measurement system, or readings of a reference with its value; both limits with the lower one smaller, or a tolerance above 0; each expanded uncertainty's k above 0.",
+            "Al menos un componente del sistema de medición, o lecturas de un patrón con su valor; ambos límites con el inferior menor, o una tolerancia mayor que 0; el k de cada incertidumbre expandida mayor que 0.",
+        ),
+        "stat.control-charts.acceptance" => n(
+            "Give \"lsl\", \"usl\" or both, the lower one smaller. With \"column\", one column and a whole subgroup size of at least 1 or an ID column apart from it; with \"rows\", at least two columns. A given σ is above 0; p₂, if given, is above p₁; without a given σ, the subgroups must vary within (or the individual values from one to the next), and with both limits the acceptable levels must not cross.",
+            "Da \"lsl\", \"usl\" o ambos, el inferior menor. Con \"column\", una columna y un tamaño de subgrupo entero de al menos 1 o una columna de identificadores distinta; con \"rows\", al menos dos columnas. σ dada es mayor que 0; p₂, si se da, es mayor que p₁; sin σ dada, los subgrupos deben variar por dentro (o los valores individuales de uno al siguiente), y con ambos límites los niveles aceptables no deben cruzarse.",
         ),
         "stat.quality.tolerance-intervals" => n(
             "Columns or a summary, not both; each column has at least 2 values, not all equal; the coverage and confidence are percents below 100.",

@@ -37,7 +37,7 @@ The output is src/analyses/references/capability-more.json. Run from the reposit
 """
 import json, random
 from mpmath import (mp, mpf, workdps, loggamma, log1p, log, exp, sqrt, ncdf, fsum, findroot, betainc, gammainc, digamma,
-                    erfinv, expm1, inf, ceil, floor)
+                    erfinv, expm1, inf, ceil, floor, hyp1f1)
 
 mp.dps = 40
 TAIL = ncdf(-3)
@@ -149,6 +149,13 @@ def fit(xs, dist):
             hi *= 2
         k = bisect(lambda k: log(k) - digamma(k) - c, lo, hi)
         th = xbar / k
+        if k > 1000:
+            # mpmath's gammainc stops on its series' term limit at shapes past about 10⁷, so the
+            # lower tail is xᵏe⁻ˣ/Γ(k + 1)·₁F₁(1; k + 1; x) with a series as long as it needs.
+            cdf = lambda x: (exp(k * log(x / th) - x / th - loggamma(k + 1)) * hyp1f1(1, k + 1, x / th, maxterms=10**8)
+                             if x > 0 else mpf(0))
+            # Quantiles by the secant method from the normal start, a few evaluations each.
+            return cdf, lambda p: findroot(lambda x: cdf(x) - p, th * (k + sqrt(k) * ninv(p))), {'shape': k, 'scale': th}
         cdf = lambda x: gammainc(k, 0, x / th, regularized=True) if x > 0 else mpf(0)
 
         def q(p):
@@ -457,6 +464,7 @@ D2, D3 = {}, {}
 
 def between_within(inp):
     groups = [[m(v) for v in g if v is not None] for g in inp['subgroups']]
+    kept = [i for i, g in enumerate(groups) if g]
     groups = [g for g in groups if g]
     for g in groups:
         if inp['method'] == 'rbar' and len(g) >= 2 and len(g) not in D2:
@@ -465,7 +473,8 @@ def between_within(inp):
     usl = None if inp['usl'] is None else m(inp['usl'])
     sw = within(groups, inp['method'], inp['unbiased'])
     means = [mean(g) for g in groups]
-    mrs = [abs(means[i] - means[i - 1]) for i in range(1, len(means))]
+    # An empty subgroup breaks the moving ranges, as on the I-MR-R/S chart.
+    mrs = [abs(means[i] - means[i - 1]) for i in range(1, len(means)) if kept[i] == kept[i - 1] + 1]
     sx = mean(mrs) / D2_2
     inv = mean([mpf(1) / len(g) for g in groups])
     sb2 = sx ** 2 - sw ** 2 * inv
@@ -593,6 +602,12 @@ def cases():
     add('A lower limit only, by the gamma fit', {'analysis': 'nonnormal', 'values': xs, 'lsl': 0.3, 'usl': None, 'distribution': 'gamma'})
     add('A lower limit only, by the largest extreme value', {'analysis': 'nonnormal', 'values': xs, 'lsl': 0.3, 'usl': None, 'distribution': 'largest-extreme'})
     add('Values a billion off, largest extreme value', {'analysis': 'nonnormal', 'values': [1e9 + v for v in xs], 'lsl': 1e9, 'usl': 1e9 + 3, 'distribution': 'largest-extreme'})
+    pumps = [2.31, 4.07, 3.52, 5.9, 1.88, 3.3, 6.41, 2.76, 4.44, 3.97, 5.12, 2.2]
+    add('Values 100,000 off, by the gamma fit (a shape near 5e9)',
+        {'analysis': 'nonnormal', 'values': [1e5 + v for v in pumps], 'lsl': 1e5 - 4, 'usl': 1e5 + 12, 'distribution': 'gamma'})
+    for tiny in (1e-12, 1e-20):
+        add(f'A value of {tiny:.0e} among 1, 2 and 3, by the gamma fit',
+            {'analysis': 'nonnormal', 'values': [tiny, 1.0, 2.0, 3.0], 'lsl': None, 'usl': 10.0, 'distribution': 'gamma'})
     add('Values near 1e100, lognormal', {'analysis': 'nonnormal', 'values': [v * 1e100 for v in xs], 'lsl': None, 'usl': 3e100, 'distribution': 'lognormal'})
     add('Values near 1e-100, Weibull', {'analysis': 'nonnormal', 'values': [v * 1e-100 for v in xs], 'lsl': 2e-101, 'usl': 3e-100, 'distribution': 'weibull'})
     add('Values near 1e-100, gamma and exponential', {'analysis': 'nonnormal', 'values': [v * 1e-100 for v in xs], 'lsl': None, 'usl': 3e-100, 'distribution': 'exponential'})
@@ -618,6 +633,8 @@ def cases():
     add('Coil coating, Sbar', {'analysis': 'between-within', 'subgroups': COILS, 'lsl': None, 'usl': 28.0, 'method': 'sbar', 'unbiased': True})
     add('Unequal subgroups with no variation between', {'analysis': 'between-within', 'subgroups': [[10.1, 9.8, 10.3, 9.9], [10.0, 10.2], [9.7, 10.4, 10.0], [10.1, 9.9, 10.0, 10.2, 9.8]],
                                                          'lsl': 9.0, 'usl': 11.0, 'method': 'pooled', 'unbiased': True})
+    add('Coil coating with an empty subgroup', {'analysis': 'between-within', 'subgroups': COILS[:3] + [[None] * len(COILS[0])] + COILS[3:],
+                                                 'lsl': 22, 'usl': 28, 'method': 'pooled', 'unbiased': True})
     add('Coil coating a billion off', {'analysis': 'between-within', 'subgroups': [[1e9 + v for v in g] for g in COILS], 'lsl': 1e9 + 22, 'usl': 1e9 + 28, 'method': 'pooled', 'unbiased': True})
     # Batch
     add('Tablet assays (the Learn article)', {'analysis': 'batch', 'batches': TABLETS, 'lsl': 95.0, 'usl': 105.0})

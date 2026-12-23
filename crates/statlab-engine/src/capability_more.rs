@@ -106,8 +106,15 @@ fn sd(values: &[f64]) -> f64 {
     let m = mean(values);
     let d: Vec<f64> = values.iter().map(|v| v - m).collect();
     let m2 = m + mean(&d);
-    let squares: Vec<f64> = values.iter().map(|v| (v - m2) * (v - m2)).collect();
-    (total(&squares) / (values.len() as f64 - 1.0)).sqrt()
+    // Each deviation in units of a power of two near the largest, so none overflows or underflows
+    // when squared (values near 1e±200 keep their spread).
+    let largest = values.iter().map(|v| (v - m2).abs()).fold(0.0, f64::max);
+    if largest == 0.0 || !largest.is_finite() {
+        return if largest == 0.0 { 0.0 } else { f64::INFINITY };
+    }
+    let unit = 2f64.powi(largest.log2().floor() as i32);
+    let squares: Vec<f64> = values.iter().map(|v| ((v - m2) / unit) * ((v - m2) / unit)).collect();
+    (total(&squares) / (values.len() as f64 - 1.0)).sqrt() * unit
 }
 
 fn present(values: &[Option<f64>]) -> Result<Vec<f64>, EngineError> {
@@ -205,6 +212,9 @@ fn smallest_extreme_fit(y: &[f64]) -> Result<(f64, f64), EngineError> {
     if s0.is_nan() || s0 <= 0.0 {
         return Err(err("The values do not vary, so no extreme value distribution fits them."));
     }
+    if !s0.is_finite() {
+        return Err(err("The values are too far apart to fit an extreme value distribution."));
+    }
     // b = Σ c e^(c/b) / Σ e^(c/b), the weights taken from the largest so none overflows.
     let h = |b: f64| {
         let w: Vec<f64> = c.iter().map(|v| ((v - top) / b).exp()).collect();
@@ -212,16 +222,55 @@ fn smallest_extreme_fit(y: &[f64]) -> Result<(f64, f64), EngineError> {
         total(&cw) / total(&w) - b
     };
     let (mut lo, mut hi) = (s0 * 1e-3, s0);
-    while h(hi) > 0.0 {
+    let no_scale = || err("The extreme value fit found no scale.");
+    for _ in 0..2100 {
+        if h(hi) <= 0.0 {
+            break;
+        }
         hi *= 2.0;
     }
-    while h(lo) < 0.0 {
+    for _ in 0..2100 {
+        if h(lo) >= 0.0 {
+            break;
+        }
         lo /= 2.0;
+    }
+    if !(h(hi) <= 0.0 && h(lo) >= 0.0) || !lo.is_finite() || !hi.is_finite() || lo <= 0.0 {
+        return Err(no_scale());
     }
     let root = brentq(h, lo, hi, 1e-300, 4.0 * f64::EPSILON, 200).map_err(|_| err("The extreme value fit found no scale."))?;
     let b = root.root;
     let w: Vec<f64> = c.iter().map(|v| ((v - top) / b).exp()).collect();
     Ok((ybar + top + b * mean(&w).ln(), b))
+}
+
+/// d − ln(1 + d) for d = (v − x̄)/x̄, with no cancellation: its series near 0, and ln(v/x̄)
+/// itself for v far below x̄, where 1 + d would lose v's digits.
+fn d_less_ln1p(d: f64, v: f64, xbar: f64) -> f64 {
+    if d.abs() < 0.125 {
+        let (mut sum, mut power, mut j) = (0.0, d * d, 2.0);
+        loop {
+            let term = power / j;
+            sum += term;
+            if term.abs() <= sum.abs() * 1e-17 || j > 60.0 {
+                return sum;
+            }
+            power *= -d;
+            j += 1.0;
+        }
+    }
+    if d < -0.5 { d - (v / xbar).ln() } else { d - d.ln_1p() }
+}
+
+/// c = ln x̄ − mean ln x for the gamma fit, from the departures dᵢ = (xᵢ − x̄)/x̄:
+/// mean(dᵢ − ln(1 + dᵢ)) − δ + ln(1 + δ), with δ the mean of the departures, which is not 0 when
+/// x̄ is rounded, so values far from 0 against their spread keep their digits.
+fn gamma_c(x: &[f64], xbar: f64) -> f64 {
+    let d: Vec<f64> = x.iter().map(|v| (v - xbar) / xbar).collect();
+    let g: Vec<f64> = d.iter().zip(x).map(|(d, v)| d_less_ln1p(*d, *v, xbar)).collect();
+    let delta = total(&x.iter().map(|v| v - xbar).collect::<Vec<f64>>()) / x.len() as f64 / xbar;
+    // −δ + ln(1 + δ) = −δ²/2 + δ³/3 − …
+    mean(&g) - d_less_ln1p(delta, xbar * (1.0 + delta), xbar)
 }
 
 /// ln k − ψ(k), worked without cancellation: its asymptotic series from 15 up, and below by
@@ -312,9 +361,7 @@ fn fit(x: &[f64], distribution: &str) -> Result<Fitted, EngineError> {
         "gamma" => {
             positive()?;
             let xbar = mean(x);
-            // c = ln x̄ − mean ln x = −mean ln(1 + (x − x̄)/x̄), with no cancellation.
-            let terms: Vec<f64> = x.iter().map(|v| -((v - xbar) / xbar).ln_1p()).collect();
-            let c = mean(&terms);
+            let c = gamma_c(x, xbar);
             if c.is_nan() || c <= 0.0 {
                 return Err(err("The values do not vary, so no gamma fits them."));
             }
@@ -337,6 +384,14 @@ fn fit(x: &[f64], distribution: &str) -> Result<Fitted, EngineError> {
                 density: Box::new(move |v| {
                     if v <= 0.0 {
                         return 0.0;
+                    }
+                    if k > 1e5 {
+                        // (k − 1)·ln x − x − ln Γ(k) cancels at large shapes: with x = k(1 + t) and
+                        // Stirling's series, ln f = ½ln(k/2π) − 1/(12k) + 1/(360k³) − ln x̄ − k(t − ln(1 + t)) − ln(1 + t).
+                        let t = (v - xbar) / xbar;
+                        let ln_f0 =
+                            0.5 * (k / (2.0 * std::f64::consts::PI)).ln() - 1.0 / (12.0 * k) + 1.0 / (360.0 * k * k * k) - xbar.ln();
+                        return (ln_f0 - k * d_less_ln1p(t, v, xbar) - t.ln_1p()).exp();
                     }
                     ((k - 1.0) * (v / theta).ln() - v / theta - ln_gamma_k).exp() / theta
                 }),
@@ -715,7 +770,14 @@ fn between_within(input: &CapabilityMoreInput) -> Result<Value, EngineError> {
         }
     };
     let means: Vec<f64> = groups.iter().map(|g| mean(g)).collect();
-    let ranges: Vec<f64> = means.windows(2).map(|p| (p[1] - p[0]).abs()).collect();
+    // Moving ranges of consecutive subgroups only: an empty subgroup breaks the sequence, as on the
+    // I-MR-R/S chart.
+    let kept: Vec<usize> = input.subgroups.iter().enumerate().filter(|(_, g)| g.iter().any(Option::is_some)).map(|(i, _)| i).collect();
+    let ranges: Vec<f64> =
+        means.windows(2).zip(kept.windows(2)).filter(|(_, k)| k[1] == k[0] + 1).map(|(p, _)| (p[1] - p[0]).abs()).collect();
+    if ranges.is_empty() {
+        return Err(err("Between/within capability needs at least two subgroups in a row."));
+    }
     let of_means = mean(&ranges) / std::f64::consts::FRAC_2_SQRT_PI;
     let inverse: Vec<f64> = groups.iter().map(|g| 1.0 / g.len() as f64).collect();
     let between2 = of_means * of_means - within * within * mean(&inverse);

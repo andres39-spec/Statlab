@@ -79,6 +79,8 @@ Resolution (0.289) is smaller than repeatability (0.900), so only repeatability 
 - u_MP = 1.473 µm; U_MP = 2.95 µm.
 - Q_MP = 2 × 2.95/40 = **14.7%**, below the common 30% limit.
 
+Stat › Quality Tools › Gage study › VDA 5 study takes the budget's rows as they are and prints u_MS = 1.044 µm, Q_MS = 10.4%, u_MP = 1.473 µm and Q_MP = 14.7%, with each component's share of u_MP² as in the table above, and the conformance zone from 19.9829 to 20.0171 mm.
+
 ```chart
 {"type": "pareto", "title": "Uncertainty budget: share of the measurement process variance by component", "categories": ["Repeatability", "Operators", "Reference calibration", "Bias", "Part form", "Temperature"], "counts": [55.7, 22.6, 7.4, 5.5, 5.5, 3.2], "yLabel": "Share of u² (%)"}
 ```

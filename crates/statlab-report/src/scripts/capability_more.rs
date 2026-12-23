@@ -135,6 +135,45 @@ def ln_one_minus_exp(u):
     return log(-math.expm1(u)) if u > -math.log(2) else math.log1p(-exp(u))
 
 
+def d_less_ln1p(d, v, xbar):
+    # d − ln(1 + d) for d = (v − x̄)/x̄: its series near 0, ln(v/x̄) itself far below x̄.
+    if abs(d) < 0.125:
+        total, power, j = 0.0, d * d, 2
+        while True:
+            term = power / j
+            total += term
+            if abs(term) <= abs(total) * 1e-17 or j > 60:
+                return total
+            power *= -d
+            j += 1
+    return d - math.log(v / xbar) if d < -0.5 else d - math.log1p(d)
+
+
+def gamma_c(x, xbar):
+    # c = ln x̄ − mean ln x = mean(dᵢ − ln(1 + dᵢ)) − δ + ln(1 + δ), δ the departures' mean.
+    g = [d_less_ln1p((v - xbar) / xbar, v, xbar) for v in x]
+    delta = math.fsum(v - xbar for v in x) / len(x) / xbar
+    return math.fsum(g) / len(g) - d_less_ln1p(delta, xbar * (1 + delta), xbar)
+
+
+def large_gamma_tails(k, t):
+    """(P, Q) of a gamma of shape k at k(1 + t), by the first terms of Temme's uniform expansion
+    (DLMF 8.12.3 to 8.12.8), within about 1e-10 from k = 1e5 up: SciPy's gammainc loses the lower
+    tail there (85% of it at 1e-8 for k = 5e9)."""
+    eta = math.copysign(math.sqrt(2 * d_less_ln1p(t, 1 + t, 1)), t)
+    c0 = -1 / 3 + eta / 12 - 2 * eta * eta / 135 if abs(eta) < 1e-3 else 1 / t - 1 / eta
+    r = math.exp(-k * eta * eta / 2) / math.sqrt(2 * math.pi * k) * c0
+    root = math.sqrt(k)
+    return float(special.ndtr(eta * root)) - r, float(special.ndtr(-eta * root)) + r
+
+
+def large_gamma_t(k, p, lower):
+    """The t with P (or Q) at k(1 + t) equal to p."""
+    z = float(special.ndtri(p if lower else 1 - p))
+    side = 0 if lower else 1
+    return brent(lambda t: math.log(large_gamma_tails(k, t)[side]) - math.log(p), (z - 3) / math.sqrt(k), (z + 3) / math.sqrt(k))
+
+
 def ln_minus_digamma(k):
     """ln k − ψ(k), by its asymptotic series from 15 up and f(k) = f(k + 1) + 1/k − ln(1 + 1/k) below."""
     if k < 15:
@@ -225,8 +264,7 @@ def fit(x, dist):
                 origin, [0.0, q(ln_q[1]) - origin, q(ln_q[2]) - origin])
     if dist == "gamma":
         xbar = mean(x)
-        # c = ln x̄ − mean ln x = −mean ln(1 + (x − x̄)/x̄), with no cancellation.
-        c = mean([-math.log1p((v - xbar) / xbar) for v in x])
+        c = gamma_c(x, xbar)
         if not c > 0:
             raise ValueError("The values do not vary, so no gamma fits them.")
         lo, hi = 1e-8, 1.0
@@ -236,6 +274,17 @@ def fit(x, dist):
             lo /= 2
         k = brent(lambda k: ln_minus_digamma(k) - c, lo, hi)
         theta = xbar / k
+        if k > 1e5:
+            # Each value as t = v/x̄ − 1, so the shape's size costs no digits; ln f from Stirling's series.
+            t_of = lambda v: (v - xbar) / xbar
+            ln_f0 = 0.5 * math.log(k / (2 * math.pi)) - 1 / (12 * k) + 1 / (360 * k ** 3) - math.log(xbar)
+            q = lambda p, lower: xbar * (1 + large_gamma_t(k, p, lower))
+            origin = q(TAIL, True)
+            return ({"shape": k, "scale": theta},
+                    lambda v: exp(ln_f0 - k * d_less_ln1p(t_of(v), v, xbar) - math.log1p(t_of(v))) if v > 0 else 0.0,
+                    lambda v: log(large_gamma_tails(k, t_of(v))[0]) if v > 0 else -math.inf,
+                    lambda v: log(large_gamma_tails(k, t_of(v))[1]) if v > 0 else 0.0,
+                    origin, [0.0, q(0.5, True) - origin, q(TAIL, False) - origin])
         origin = theta * float(special.gammaincinv(k, TAIL))
         lg = math.lgamma(k)
         return ({"shape": k, "scale": theta},
@@ -460,7 +509,12 @@ def between_within():
             squares.append(total([(v - mg) * (v - mg) for v in g]))
         within = math.sqrt(total(squares) / dof)
     means = [mean(g) for g in groups]
-    of_means = mean([abs(b - a) for a, b in zip(means, means[1:])]) / 1.1283791670955126  # d₂(2) = 2/√π
+    # Moving ranges of consecutive subgroups only: an empty subgroup breaks the sequence.
+    kept = [i for i, g in enumerate(subgroups) if present(g)]
+    ranges = [abs(b - a) for a, b, i, j in zip(means, means[1:], kept, kept[1:]) if j == i + 1]
+    if not ranges:
+        raise ValueError("Between/within capability needs at least two subgroups in a row.")
+    of_means = mean(ranges) / 1.1283791670955126  # d₂(2) = 2/√π
     between2 = of_means * of_means - within * within * mean([1 / len(g) for g in groups])
     between = math.sqrt(between2) if between2 > 0 else 0.0
     bw = math.hypot(between, within)

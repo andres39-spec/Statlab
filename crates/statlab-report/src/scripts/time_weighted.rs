@@ -100,12 +100,12 @@ for p, i in enumerate(present):
     spread = width * sigma * math.sqrt(math.fsum(1 / sizes[j] for j in window)) / w
     lower[i], upper[i] = mu - spread, mu + spread"#;
 
-const EWMA: &str = r#"# z = λ·x̄ + (1 − λ)·z from z₀ = μ₀, with Var(z) = λ²σ²/n + (1 − λ)²·Var(z) from 0.
+const EWMA: &str = r#"# z = λ·x̄ + (1 − λ)·z from z₀ = μ₀, with Var(z)/σ² = λ²/n + (1 − λ)²·Var(z)/σ² from 0.
 z, var = mu, 0.0
 for i in present:
     z += lam * (means[i] - z)
-    var = lam * lam * sigma * sigma / sizes[i] + (1 - lam) * (1 - lam) * var
-    spread = width * math.sqrt(var)
+    var = lam * lam / sizes[i] + (1 - lam) * (1 - lam) * var
+    spread = width * sigma * math.sqrt(var)
     points[i], lower[i], upper[i] = z, mu - spread, mu + spread"#;
 
 const CUSUM: &str = r#"# The tabular CUSUM of Z = (x̄ − μ₀)/(σ/√n): the upper sum of Z − k and the lower of −Z − k, each kept

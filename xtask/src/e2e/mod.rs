@@ -43,6 +43,7 @@ mod time_weighted;
 mod tolerance_sampling;
 mod tools;
 mod updates;
+mod vda5_acceptance;
 
 use std::net::TcpListener;
 use std::panic::AssertUnwindSafe;
@@ -238,6 +239,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(rare_multivariate::TESTS);
     tests.extend_from_slice(capability_more::TESTS);
     tests.extend_from_slice(tolerance_sampling::TESTS);
+    tests.extend_from_slice(vda5_acceptance::TESTS);
     tests.extend_from_slice(time_weighted::TESTS);
     tests.extend_from_slice(anom::TESTS);
     tests.extend_from_slice(equal_variances::TESTS);

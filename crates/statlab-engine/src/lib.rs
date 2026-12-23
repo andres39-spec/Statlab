@@ -13,6 +13,7 @@ use std::fmt;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 
+pub mod acceptance_chart;
 pub mod anom;
 pub mod anova;
 pub mod association;
@@ -64,6 +65,7 @@ pub mod tables;
 pub mod taguchi;
 pub mod time_weighted;
 pub mod tolerance_sampling;
+pub mod vda5;
 
 /// Why a command gave no result: its input was not of its shape, or the command does not exist.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -178,6 +180,8 @@ pub const COMMANDS: &[&str] = &[
     "stat.quality.box-cox",
     "stat.quality.tolerance-intervals",
     "stat.quality.acceptance-sampling",
+    "stat.quality.gage.vda-5",
+    "stat.control-charts.acceptance",
     "stat.quality.cause-effect",
     "stat.quality.chunky-data",
     "stat.quality.pareto",
@@ -295,6 +299,7 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
                 && !SPECIAL_CHARTS.contains(&command)
                 && !command.starts_with("stat.control-charts.rare-events.")
                 && !command.starts_with("stat.control-charts.multivariate.")
+                && command != "stat.control-charts.acceptance"
                 && COMMANDS.contains(&command) =>
         {
             run_with(input, |input: control_charts::ControlChartInput| {
@@ -327,6 +332,8 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         }),
         "stat.quality.tolerance-intervals" => run_with(input, |input| tolerance_sampling::tolerance(&input)),
         "stat.quality.acceptance-sampling" => run_with(input, |input| tolerance_sampling::acceptance_sampling(&input)),
+        "stat.quality.gage.vda-5" => run_with(input, |input| vda5::vda5(&input)),
+        "stat.control-charts.acceptance" => run_with(input, |input| acceptance_chart::acceptance_chart(&input)),
         "stat.quality.cause-effect" => run_with(input, |input| Ok(quality_tools::cause_effect(&input))),
         "stat.quality.chunky-data" => run_with(input, |input| quality_tools::chunky_check(&input)),
         "stat.quality.pareto" => run_with(input, |input| Ok(pareto::pareto_chart(&input))),

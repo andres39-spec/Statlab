@@ -158,6 +158,10 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         ],
     },
     FormulaSection {
+        heading: Localized { en: "Acceptance control chart", es: "Gráfica de control de aceptación" },
+        tools: &["stat.control-charts.acceptance"],
+    },
+    FormulaSection {
         heading: Localized { en: "Process capability", es: "Capacidad de proceso" },
         tools: &[
             "stat.quality.capability.normal",
@@ -209,6 +213,7 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         heading: Localized { en: "Attribute agreement analysis", es: "Análisis de concordancia de atributos" },
         tools: &["stat.quality.attribute-agreement"],
     },
+    FormulaSection { heading: Localized { en: "VDA 5 study", es: "Estudio VDA 5" }, tools: &["stat.quality.gage.vda-5"] },
     FormulaSection {
         heading: Localized { en: "Fitted line plot", es: "Gráfica de línea ajustada" },
         tools: &["stat.regression.fitted-line"],

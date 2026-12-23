@@ -137,14 +137,14 @@ words! {
 
     // Acceptance sampling: The details.
     detailsAsAttributes: "Plan n = {n}, c = {c}: Pa(AQL) = {paAql}, α = 1 − Pa(AQL) = {alpha}; Pa(RQL) = {paRql} = β.", "Plan n = {n}, c = {c}: Pa(NCA) = {paAql}, α = 1 − Pa(NCA) = {alpha}; Pa(NCR) = {paRql} = β.";
-    detailsAsVariables: "Plan n = {n}, k = {k}: Pa(p) = Φ(√n′·(z_p − k)), n′ = n with σ known or n/(1 + k²/2) with σ estimated; Pa(AQL) = {paAql}, Pa(RQL) = {paRql}.", "Plan n = {n}, k = {k}: Pa(p) = Φ(√n′·(z_p − k)), n′ = n con σ conocida o n/(1 + k²/2) con σ estimada; Pa(NCA) = {paAql}, Pa(NCR) = {paRql}.";
+    detailsAsVariables: "Plan n = {n}, k = {k}: Pa(p) = Φ(√n·(z_p − k)) with σ known; Pa(AQL) = {paAql}, Pa(RQL) = {paRql}.", "Plan n = {n}, k = {k}: Pa(p) = Φ(√n·(z_p − k)) con σ conocida; Pa(NCA) = {paAql}, Pa(NCR) = {paRql}.";
+    detailsAsVariablesUnknown: "Plan n = {n}, k = {k}: with σ estimated, Pa(p) = P(T′ > k√n) exactly, T′ the noncentral t with n − 1 degrees of freedom and noncentrality z_p·√n; Pa(AQL) = {paAql}, Pa(RQL) = {paRql}.", "Plan n = {n}, k = {k}: con σ estimada, Pa(p) = P(T′ > k√n) exactamente, T′ la t no central con n − 1 grados de libertad y no centralidad z_p·√n; Pa(NCA) = {paAql}, Pa(NCR) = {paRql}.";
     detailsAsBinomial: "Pa(p) = P(D ≤ c) for D binomial (n, p), from the regularized incomplete beta function I_(1−p)(n − c, c + 1).", "Pa(p) = P(D ≤ c) para D binomial (n, p), con la función beta incompleta regularizada I_(1−p)(n − c, c + 1).";
     detailsAsHyper: "Pa(p) = P(D ≤ c) for D hypergeometric: n drawn from a lot of N = {lot} holding round(p·N) defectives.", "Pa(p) = P(D ≤ c) para D hipergeométrica: n sacados de un lote de N = {lot} con round(p·N) defectuosos.";
     detailsAsPoisson: "Pa(p) = P(D ≤ c) for D Poisson with mean n·p, from the regularized incomplete gamma function Q(c + 1, n·p).", "Pa(p) = P(D ≤ c) para D de Poisson con media n·p, con la función gamma incompleta regularizada Q(c + 1, n·p).";
     detailsAsSearch: "The plan is the smallest c, and for it the smallest n with Pa(RQL) ≤ β, whose Pa(AQL) ≥ 1 − α.", "El plan es la c más pequeña, y para ella la n más pequeña con Pa(NCR) ≤ β, cuya Pa(NCA) ≥ 1 − α.";
-    detailsAsVariablesPlan: "k = (z_AQL·z_β + z_RQL·z_α)/(z_α + z_β) = {k} and n = ((z_α + z_β)/(z_AQL − z_RQL))²{factor} = {exact}, rounded up to {n}.", "k = (z_NCA·z_β + z_NCR·z_α)/(z_α + z_β) = {k} y n = ((z_α + z_β)/(z_NCA − z_NCR))²{factor} = {exact}, redondeado hacia arriba a {n}.";
-    detailsAsFactorUnknown: "·(1 + k²/2)", "·(1 + k²/2)";
-    detailsAsFactorKnown: "", "";
+    detailsAsVariablesPlan: "k = (z_AQL·z_β + z_RQL·z_α)/(z_α + z_β) = {k} and n = ((z_α + z_β)/(z_AQL − z_RQL))² = {exact}, rounded up to {n}.", "k = (z_NCA·z_β + z_NCR·z_α)/(z_α + z_β) = {k} y n = ((z_α + z_β)/(z_NCA − z_NCR))² = {exact}, redondeado hacia arriba a {n}.";
+    detailsAsVariablesPlanUnknown: "Wallis's approximation n ≈ ((z_α + z_β)/(z_AQL − z_RQL))²·(1 + k²/2) = {exact} starts the search; n = {n} is the smallest sample size whose k with Pa(AQL) = 1 − α exactly, k = {k}, gives Pa(RQL) at most β.", "La aproximación de Wallis n ≈ ((z_α + z_β)/(z_NCA − z_NCR))²·(1 + k²/2) = {exact} inicia la búsqueda; n = {n} es el menor tamaño de muestra cuyo k con Pa(NCA) = 1 − α exactamente, k = {k}, da Pa(NCR) de β como mucho.";
     detailsAsOutgoing: "AOQ(p) = p·Pa(p)·(N − n)/N and ATI(p) = n + (1 − Pa(p))·(N − n) with N = {lot}; the AOQL, {aoql}, at p = {at}, where Pa(p) − n·p·f(p) = 0, f the probability of exactly c in n − 1 (Poisson: at n·p); over p = D/N for the hypergeometric.", "AOQ(p) = p·Pa(p)·(N − n)/N y ATI(p) = n + (1 − Pa(p))·(N − n) con N = {lot}; el AOQL, {aoql}, en p = {at}, donde Pa(p) − n·p·f(p) = 0, f la probabilidad de exactamente c en n − 1 (Poisson: en n·p); sobre p = D/N para la hipergeométrica.";
 }
 
@@ -327,7 +327,7 @@ pub fn acceptance_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>)
             )
         } else {
             m(
-                "detailsAsVariables",
+                if value["sigma"].as_str() == Some("known") { "detailsAsVariables" } else { "detailsAsVariablesUnknown" },
                 &[
                     ("n", num("count", f(row, "n"))),
                     ("k", num("sig6", f(row, "k"))),
@@ -355,13 +355,8 @@ pub fn acceptance_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>)
     } else if value["plan"].is_object() {
         let plan = &value["plan"];
         details.push(m(
-            "detailsAsVariablesPlan",
-            &[
-                ("k", num("sig6", f(plan, "k"))),
-                ("exact", num("sig6", f(plan, "exact"))),
-                ("n", num("count", f(plan, "n"))),
-                ("factor", p(if value["sigma"].as_str() == Some("known") { "detailsAsFactorKnown" } else { "detailsAsFactorUnknown" })),
-            ],
+            if value["sigma"].as_str() == Some("known") { "detailsAsVariablesPlan" } else { "detailsAsVariablesPlanUnknown" },
+            &[("k", num("sig6", f(plan, "k"))), ("exact", num("sig6", f(plan, "exact"))), ("n", num("count", f(plan, "n")))],
         ));
     }
     let _ = meta;

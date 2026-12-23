@@ -4,6 +4,7 @@
 //! its Python kept as v1 writes it (`${name}` marks where a builder fills something in), and
 //! `analyses.rs` is `commands.ts`, from a command's id and settings to its run.
 
+pub mod acceptance_chart;
 pub mod analyses;
 pub mod anom;
 pub mod anova;
@@ -65,6 +66,7 @@ pub mod tables;
 pub mod taguchi;
 pub mod time_weighted;
 pub mod tolerance_sampling;
+pub mod vda5;
 
 use serde::Serialize;
 use serde_json::Value;

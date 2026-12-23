@@ -319,6 +319,13 @@ pub fn mewma_h(p: usize, lambda: f64, target: f64) -> Result<f64, EngineError> {
             return Err(EngineError::new("No limit h reaches that average run length."));
         }
     }
+    // A short run length needs a limit below 0.5.
+    while f(lo) > 0.0 {
+        (hi, lo) = (lo, lo / 2.0);
+        if lo < 1e-6 {
+            return Err(EngineError::new("That average run length is too short for any limit h; choose a longer one."));
+        }
+    }
     let root = brentq(f, lo, hi, 1e-14, 1e-15, 200).map_err(|e| EngineError::new(format!("No limit h was found ({e:?}).")))?;
     Ok(root.root)
 }
@@ -573,7 +580,17 @@ pub fn multivariate_chart(input: &MultivariateInput) -> Result<MultivariateOutpu
                 let s = cov_of(&rows, p);
                 let sd: Vec<f64> = (0..p).map(|j| s[j * p + j].sqrt()).collect();
                 let det = match Factor::new(&s, p) {
-                    Ok(f) => f.ln_det().exp(),
+                    Ok(f) => {
+                        let ln_det = f.ln_det();
+                        // Below about 1e-308 |S| is not 0 but cannot be written: say so rather than
+                        // read it as variables tied together.
+                        if ln_det.is_finite() && ln_det < -708.0 {
+                            return Err(EngineError::new(
+                                "A subgroup's generalized variance is too small to chart; record the variables in larger units.",
+                            ));
+                        }
+                        ln_det.exp()
+                    }
                     Err(_) => 0.0,
                 };
                 if !det.is_finite() {

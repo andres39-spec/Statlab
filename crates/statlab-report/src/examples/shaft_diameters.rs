@@ -232,6 +232,11 @@ pub fn shaft_diameters() -> Example {
             N::betweenWithin,
             step("stat.control-charts.subgroups.zone", |c, _| object([("columns", names(c, ["diameter"])), ("subgroup", subgroups())])),
             N::zone,
+            step("stat.control-charts.acceptance", |c, _| {
+                let [lsl, usl, _] = LIMITS.map(|(key, value)| (key, number(value)));
+                object([("columns", names(c, ["diameter"])), ("subgroup", subgroups()), lsl, usl, ("p1", number(0.1)), ("p2", number(2.0))])
+            }),
+            N::acceptanceChart,
             step("stat.quality.run-chart", |c, _| {
                 object([("columns", names(c, ["diameter"])), ("subgroup", subgroups()), ("plot", text("mean"))])
             }),
@@ -322,6 +327,34 @@ pub fn shaft_diameters() -> Example {
                 ])
             }),
             N::gageAttribute,
+            step("stat.quality.gage.vda-5", |c, _| {
+                let component = |name: &str, stage: &str, kind: &str, value: f64, k: Option<f64>| {
+                    object([
+                        ("name", text(name)),
+                        ("stage", text(stage)),
+                        ("kind", text(kind)),
+                        ("value", number(value)),
+                        ("k", k.map_or(Js::Null, number)),
+                    ])
+                };
+                object([
+                    (
+                        "components",
+                        list([
+                            component("Setting ring calibration", "ms", "expanded", 0.0006, Some(2.0)),
+                            component("Micrometer step", "ms", "resolution", 0.001, None),
+                            component("Shafts measured again", "mp", "repeatability", 0.00109, None),
+                            component("Operators", "mp", "standard", 0.000868, None),
+                            component("Room temperature", "mp", "rectangular", 0.0006, None),
+                        ]),
+                    ),
+                    ("readings", text(c("ring"))),
+                    ("reference", number(25.0)),
+                    ("lsl", number(24.95)),
+                    ("usl", number(25.05)),
+                ])
+            }),
+            N::vda5,
             step("stat.quality.capability.normal", |c, _| {
                 let [lsl, usl, target] = LIMITS.map(|(key, value)| (key, number(value)));
                 object([

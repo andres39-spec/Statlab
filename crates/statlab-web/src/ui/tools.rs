@@ -808,6 +808,8 @@ const TOOLS: &[(&str, Build)] = &[
     ("stat.quality.box-cox", super::capability_more_dialogs::box_cox),
     ("stat.quality.tolerance-intervals", super::tolerance_sampling_dialogs::tolerance_intervals),
     ("stat.quality.acceptance-sampling", super::tolerance_sampling_dialogs::acceptance_sampling),
+    ("stat.quality.gage.vda-5", super::vda5_acceptance_dialogs::vda5),
+    ("stat.control-charts.acceptance", super::vda5_acceptance_dialogs::acceptance_chart),
 ];
 
 /// An open dialog, until the app lets go of it.

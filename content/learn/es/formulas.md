@@ -470,6 +470,18 @@ MEWMA:  Zᵢ = λ(xᵢ − μ) + (1 − λ)Zᵢ₋₁,   T²ᵢ = Zᵢᵀ Σ_Z�
 
 ḡ es la media de los intervalos de la base (los de todos los puntos cuando no se da base), las oportunidades entre eventos; K = 3 da a cada cola Φ(−3) = 0.00135, como en una gráfica ordinaria. b₁ = ∏ⱼ(n − j)/(n − 1)ᵖ y b₂ = ∏ⱼ(n − j)·[∏ⱼ(n − j + 2) − ∏ⱼ(n − j)]/(n − 1)²ᵖ sobre j = 1 a p, como los da Montgomery; |Σ| se da, o es la media de las |S| de los subgrupos entre b₁. Con subgrupos, el límite de fase I de T² es p(m − 1)(n − 1)/(mn − m − p + 1) · F(1 − α; p, mn − m − p + 1); con μ y Σ conocidas exactamente es χ²(1 − α; p), y la línea central es la mediana de cada límite, en ½ en lugar de 1 − α. La h de la MEWMA para una longitud promedio de racha bajo control se halla con la cadena de Markov de Runger y Prabhu sobre la chi-cuadrada no central; cada señal nombra la variable cuya desviación estandarizada es mayor. Consulta la [gráfica G](learn:g-chart), la [gráfica T](learn:t-chart-rare-events), la [gráfica T²](learn:t-squared-chart), la [gráfica de varianza generalizada](learn:generalized-variance-chart) y la [gráfica MEWMA](learn:mewma-chart).
 
+## Gráfica de control de aceptación
+
+Con σ la desviación estándar dentro de los subgrupos (dada, o estimada como en la gráfica Xbarra) y n el tamaño de un subgrupo, los niveles aceptables del proceso quedan z(p₁)σ dentro de cada límite de especificación, y los límites de control de aceptación z(α)σ/√n más afuera:
+
+```formula
+NPA superior = LSE − z(p₁)σ,   NPA inferior = LIE + z(p₁)σ
+LCS = NPA superior + z(α)σ/√n,   LCI = NPA inferior − z(α)σ/√n
+n = ⌈((z(α) + z(β)) / (z(p₁) − z(p₂)))²⌉
+```
+
+z(q) es el punto superior q de la normal estándar. Con una fracción rechazable p₂ y un riesgo β de no detectarla, los niveles rechazables quedan z(p₂)σ dentro de los límites y n es el tamaño de subgrupo que cumple ambos riesgos. La fracción esperada de cada media fuera de la especificación es Φ((LIE − x̄)/σ) + Φ((x̄ − LSE)/σ). Con un solo límite la gráfica tiene una sola línea. Consulta [la gráfica de control de aceptación](learn:acceptance-control-chart).
+
 ## Capacidad de proceso
 
 LIE y LSE son los límites de especificación, T el objetivo y μ la media del proceso. Los índices de capacidad (Cp, Cpk) usan σ dentro; los de desempeño (Pp, Ppk) usan la desviación estándar global s. Con K = 6, la dispersión habitual del proceso:
@@ -567,11 +579,11 @@ El plan que crea StatLab es la c más pequeña, y para ella la n más pequeña, 
 
 ```formula
 k = (z_NCA z_β + z_NCR z_α) / (z_α + z_β)
-n = ((z_α + z_β) / (z_NCA − z_NCR))² (1 + k²/2)
-Pa(p) = Φ(√n′ (z_p − k))
+n = ((z_α + z_β) / (z_NCA − z_NCR))²
+Pa(p) = Φ(√n (z_p − k))
 ```
 
-con z_p el punto p superior de la normal estándar, el factor (1 + k²/2) y n′ = n/(1 + k²/2) solo cuando σ se estima. Consulta [muestreo de aceptación](learn:acceptance-sampling).
+con z_p el punto p superior de la normal estándar, cuando σ se conoce. Cuando σ se estima, Pa(p) = P(T′ > k√n) exactamente, T′ la t no central con n − 1 grados de libertad y no centralidad z_p√n; el plan es la menor n cuyo k con Pa(NCA) = 1 − α da Pa(NCR) ≤ β, buscada desde la aproximación de Wallis n ≈ ((z_α + z_β)/(z_NCA − z_NCR))² (1 + k²/2). Consulta [muestreo de aceptación](learn:acceptance-sampling).
 
 ## Gráfica de corridas
 
@@ -731,6 +743,18 @@ W = (12 Σ Rᵢ² − 3J²n(n + 1)²) / (J²n(n² − 1) − J·T),   χ² = J(n
 ```
 
 y contra el estándar la tau-b de Kendall de cada ensayo, promediada en los J ensayos, con z = τ̄/EE después de mover τ̄ 2/(Jn(n − 1)) hacia 0 (sin pasarlo), su valor p unilateral, P(Z ≥ z), y EE = √(2(2n + 5)) / (3√(Jn(n − 1))). Consulta el [análisis de concordancia de atributos](learn:attribute-agreement-analysis).
+
+## Estudio VDA 5
+
+Cada componente se vuelve una incertidumbre estándar u: una desviación estándar tal cual, una incertidumbre expandida U como U/k, límites ±a como a/√3, una resolución RE como RE/√12. Las lecturas de un patrón x_ref agregan su desviación estándar s, una repetibilidad, y el sesgo |x̄ − x_ref|/√3. De los componentes de resolución y repetibilidad solo cuenta el mayor, entre los del sistema para u_MS y entre todos para u_MP:
+
+```formula
+u_MS = √(Σ u² de los componentes del sistema),   U_MS = k·u_MS,   Q_MS = 2·U_MS / TOL
+u_MP = √(Σ u² de todos los componentes),   U_MP = k·u_MP,   Q_MP = 2·U_MP / TOL
+%RE = RE / TOL,   zona de conformidad de LIE + U_MP a LSE − U_MP
+```
+
+TOL es LSE − LIE, o la tolerancia dada; k es 2 por omisión, una cobertura de cerca de 95%. El estudio pasa con Q_MS ≤ 15%, Q_MP ≤ 30% y %RE ≤ 5% salvo que se den otros límites. Consulta [el estudio VDA 5](learn:vda-5-study).
 
 ## Gráfica de línea ajustada
 

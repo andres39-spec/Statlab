@@ -21,6 +21,7 @@
 use serde::Deserialize;
 use serde_json::{Value, json};
 use statlab_core::incomplete::{beta_inc, gamma_inc};
+use statlab_core::noncentral::nct_sf;
 use statlab_core::pymath::normal_inv_cdf;
 use statlab_core::roots::brentq;
 use statlab_core::scipy::{binomial_pmf, hypergeometric_pmf, ndtr, poisson_pmf};
@@ -116,8 +117,9 @@ fn normal_factor(n: f64, coverage: f64, confidence: f64, two_sided: bool) -> f64
 
 pub fn tolerance(input: &ToleranceInput) -> Result<Value, EngineError> {
     let (coverage, confidence) = (input.coverage, input.confidence);
-    if !(coverage > 0.0 && coverage < 1.0) {
-        return Err(err("The percentage of the population to cover is between 0 and 100."));
+    // Below 1% the factor's solve crawls, and no one asks an interval to cover so little.
+    if !(0.01..1.0).contains(&coverage) {
+        return Err(err("The percentage of the population to cover is at least 1 and below 100."));
     }
     if !(confidence > 0.0 && confidence < 1.0) {
         return Err(err("The confidence level is between 0 and 100."));
@@ -213,7 +215,42 @@ fn pa_attributes(distribution: &str, n: f64, c: f64, p: f64, lot: f64) -> f64 {
         "poisson" => gamma_inc(c + 1.0, n * p, true),
         "hypergeometric" => {
             let defectives = lot_defectives(p, lot);
-            let terms: Vec<f64> = (0..=(c.min(defectives) as u64)).map(|d| hypergeometric_pmf(d as f64, n, lot - n, defectives)).collect();
+            // Pa = P(d ≤ c), summed from the mode's side of c both ways with the ratios of
+            // neighbouring terms, until they fall away: a plan of thousands of items takes a few
+            // hundred terms, and a c far above the mode, whose own term underflows, starts at the mode.
+            let top = c.min(defectives);
+            let floor = (n + defectives - lot).max(0.0);
+            if top < floor {
+                return 0.0;
+            }
+            let mode = ((n + 1.0) * (defectives + 1.0) / (lot + 2.0)).floor();
+            let start = top.min(mode).max(floor);
+            let first = hypergeometric_pmf(start, n, lot - n, defectives);
+            let mut terms = vec![first];
+            let (mut d, mut term, mut sum) = (start, first, first);
+            while d > 0.0 {
+                // P(d − 1) = P(d)·d·(N − D − n + d)/((D − d + 1)(n − d + 1)).
+                let next = term * d * (lot - defectives - n + d) / ((defectives - d + 1.0) * (n - d + 1.0));
+                if next.is_nan() || next <= 0.0 || (next < term && next < sum * 1e-17) {
+                    break;
+                }
+                term = next;
+                terms.push(term);
+                sum += term;
+                d -= 1.0;
+            }
+            (d, term) = (start, first);
+            while d < top {
+                // P(d + 1) = P(d)·(D − d)(n − d)/((d + 1)(N − D − n + d + 1)).
+                let next = term * (defectives - d) * (n - d) / ((d + 1.0) * (lot - defectives - n + d + 1.0));
+                if next.is_nan() || next <= 0.0 || (next < term && next < sum * 1e-17) {
+                    break;
+                }
+                term = next;
+                terms.push(term);
+                sum += term;
+                d += 1.0;
+            }
             total(&terms).min(1.0)
         }
         _ if p >= 1.0 => 0.0,
@@ -265,12 +302,19 @@ fn aoql(distribution: &str, n: f64, c: f64, lot: f64) -> (f64, f64) {
         let density = if distribution == "poisson" { poisson_pmf(c, n * p) } else { binomial_pmf(c, n - 1.0, p) };
         pa_attributes(distribution, n, c, p, lot) - p * n * density
     };
+    // A binomial fraction stays below 1, where h(1) = 0 for every c < n − 1 and would be taken for
+    // the root: the bracket ends at the largest double below 1, where h < 0 already.
+    let below_one = 1.0 - f64::EPSILON / 2.0;
     let mut top = (c + 2.0) / n;
     if distribution == "binomial" {
-        top = top.min(1.0);
+        top = top.min(below_one);
     }
     while h(top) > 0.0 && top < 1e300 {
         top *= 2.0;
+        if distribution == "binomial" && top >= below_one {
+            top = below_one;
+            break;
+        }
     }
     let p = match brentq(h, 0.0, top, 1e-300, 4.0 * f64::EPSILON, 500) {
         Ok(root) => root.root,
@@ -380,12 +424,54 @@ fn variables(input: &SamplingInput) -> Result<Value, EngineError> {
         _ => return Err(err("The input is not what this command takes.")),
     };
     let (za, zb, z1, z2) = (z_upper(input.alpha), z_upper(input.beta), z_upper(input.aql), z_upper(input.rql));
+    // With σ known Pa(p) = Φ(√n (z_p − k)); estimated, Pa(p) = P(T′ > k√n) exactly, T′ the
+    // noncentral t with n − 1 degrees of freedom and noncentrality z_p√n.
+    let pa_of = |n: f64, k: f64, p: f64| {
+        if known { ndtr(n.sqrt() * (z_upper(p) - k)) } else { nct_sf(k * n.sqrt(), n - 1.0, z_upper(p) * n.sqrt()) }
+    };
     let mut plan = Value::Null;
     let plans: Vec<(f64, f64)> = if input.mode == "create" {
-        let k = (z1 * zb + z2 * za) / (za + zb);
+        let mut k = (z1 * zb + z2 * za) / (za + zb);
         let base = ((za + zb) / (z1 - z2)).powi(2);
+        // With σ estimated, Wallis's n·(1 + k²/2) is where the search starts.
         let exact = if known { base } else { base * (1.0 + k * k / 2.0) };
-        let n = (exact * (1.0 - 4.0 * f64::EPSILON)).ceil().max(2.0);
+        let mut n = (exact * (1.0 - 4.0 * f64::EPSILON)).ceil().max(2.0);
+        if !known {
+            if n.is_nan() || n > 1e7 {
+                return Err(err("These levels are too close for a plan by variables; widen the gap between the AQL and the RQL."));
+            }
+            let k_accepting = |n: f64| -> Result<f64, EngineError> {
+                // The k with Pa(AQL) = 1 − α, Pa falling in k.
+                let g = |k: f64| pa_of(n, k, input.aql) - (1.0 - input.alpha);
+                let (mut lo, mut hi, mut step) = (z1 - 1.0, z1 + 1.0, 1.0);
+                while g(lo) < 0.0 && step < 1e6 {
+                    lo -= step;
+                    step *= 2.0;
+                }
+                step = 1.0;
+                while g(hi) > 0.0 && step < 1e6 {
+                    hi += step;
+                    step *= 2.0;
+                }
+                brentq(g, lo, hi, 1e-300, 4.0 * f64::EPSILON, 300)
+                    .map(|root| root.root)
+                    .map_err(|_| err("No critical distance k was found for this plan."))
+            };
+            let passes = |n: f64| -> Result<bool, EngineError> { Ok(pa_of(n, k_accepting(n)?, input.rql) <= input.beta) };
+            if passes(n)? {
+                while n > 2.0 && passes(n - 1.0)? {
+                    n -= 1.0;
+                }
+            } else {
+                while !passes(n)? {
+                    n += 1.0;
+                    if n > 1e7 {
+                        return Err(err("These levels are too close for a plan by variables; widen the gap between the AQL and the RQL."));
+                    }
+                }
+            }
+            k = k_accepting(n)?;
+        }
         plan = json!({ "n": n, "k": k, "exact": exact });
         vec![(n, k)]
     } else {
@@ -402,8 +488,7 @@ fn variables(input: &SamplingInput) -> Result<Value, EngineError> {
     let ps: Vec<f64> = grid(input.rql, false).into_iter().skip(1).collect();
     let mut rows = Vec::new();
     for (n, k) in plans {
-        let scale = if known { n.sqrt() } else { (n / (1.0 + k * k / 2.0)).sqrt() };
-        let pa = |p: f64| ndtr(scale * (z_upper(p) - k));
+        let pa = |p: f64| pa_of(n, k, p);
         let oc: Vec<f64> = ps.iter().map(|&p| pa(p)).collect();
         rows.push(json!({ "n": n, "k": k, "paAql": pa(input.aql), "paRql": pa(input.rql), "oc": oc }));
     }

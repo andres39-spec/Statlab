@@ -470,6 +470,18 @@ MEWMA:  Zᵢ = λ(xᵢ − μ) + (1 − λ)Zᵢ₋₁,   T²ᵢ = Zᵢᵀ Σ_Z�
 
 ḡ is the mean of the baseline's gaps (every point's when no baseline is given), the opportunities between events; K = 3 gives each tail Φ(−3) = 0.00135, as an ordinary chart's. b₁ = ∏ⱼ(n − j)/(n − 1)ᵖ and b₂ = ∏ⱼ(n − j)·[∏ⱼ(n − j + 2) − ∏ⱼ(n − j)]/(n − 1)²ᵖ over j = 1 to p, as Montgomery gives them; |Σ| is given, or the mean of the subgroups' |S| over b₁. With subgroups, T²'s Phase I limit is p(m − 1)(n − 1)/(mn − m − p + 1) · F(1 − α; p, mn − m − p + 1); with μ and Σ known exactly it is χ²(1 − α; p), and the center line is each limit's median, at ½ in place of 1 − α. The MEWMA's h for an in-control average run length is found by Runger and Prabhu's Markov chain on the noncentral chi-square; each signal names the variable whose standardized deviation is largest. See the [G chart](learn:g-chart), the [T chart](learn:t-chart-rare-events), the [T² chart](learn:t-squared-chart), the [generalized variance chart](learn:generalized-variance-chart) and the [MEWMA chart](learn:mewma-chart).
 
+## Acceptance control chart
+
+With σ the standard deviation within subgroups (given, or estimated as for the Xbar chart) and n a subgroup's size, the acceptable process levels sit z(p₁)σ inside each specification limit, and the acceptance control limits a further z(α)σ/√n out:
+
+```formula
+UAPL = USL − z(p₁)σ,   LAPL = LSL + z(p₁)σ
+UACL = UAPL + z(α)σ/√n,   LACL = LAPL − z(α)σ/√n
+n = ⌈((z(α) + z(β)) / (z(p₁) − z(p₂)))²⌉
+```
+
+z(q) is the upper q point of the standard normal. With a rejectable fraction p₂ and a risk β of missing it, the rejectable levels sit z(p₂)σ inside the limits and n is the subgroup size that meets both risks. Each mean's expected fraction beyond the specification is Φ((LSL − x̄)/σ) + Φ((x̄ − USL)/σ). With one limit the chart has one line. See [the acceptance control chart](learn:acceptance-control-chart).
+
 ## Process capability
 
 LSL and USL are the specification limits, T the target and μ the process mean. Capability indices (Cp, Cpk) use σ within; performance indices (Pp, Ppk) use the overall standard deviation s. With K = 6, the usual process spread:
@@ -567,11 +579,11 @@ The plan StatLab creates is the smallest c, and for it the smallest n, with Pa(R
 
 ```formula
 k = (z_AQL z_β + z_RQL z_α) / (z_α + z_β)
-n = ((z_α + z_β) / (z_AQL − z_RQL))² (1 + k²/2)
-Pa(p) = Φ(√n′ (z_p − k))
+n = ((z_α + z_β) / (z_AQL − z_RQL))²
+Pa(p) = Φ(√n (z_p − k))
 ```
 
-with z_p the upper p point of the standard normal, the factor (1 + k²/2) and n′ = n/(1 + k²/2) only when σ is estimated. See [acceptance sampling](learn:acceptance-sampling).
+with z_p the upper p point of the standard normal, when σ is known. When σ is estimated, Pa(p) = P(T′ > k√n) exactly, T′ the noncentral t with n − 1 degrees of freedom and noncentrality z_p√n; the plan is the smallest n whose k with Pa(AQL) = 1 − α gives Pa(RQL) ≤ β, searched from Wallis's approximation n ≈ ((z_α + z_β)/(z_AQL − z_RQL))² (1 + k²/2). See [acceptance sampling](learn:acceptance-sampling).
 
 ## Run chart
 
@@ -731,6 +743,18 @@ W = (12 Σ Rᵢ² − 3J²n(n + 1)²) / (J²n(n² − 1) − J·T),   χ² = J(n
 ```
 
 and against the standard each trial's Kendall's tau-b, averaged over the J trials, with z = τ̄/SE after τ̄ is moved 2/(Jn(n − 1)) toward 0 (but not past it), its p-value one-sided, P(Z ≥ z), and SE = √(2(2n + 5)) / (3√(Jn(n − 1))). See [attribute agreement analysis](learn:attribute-agreement-analysis).
+
+## VDA 5 study
+
+Each component becomes a standard uncertainty u: a standard deviation as it is, an expanded uncertainty U as U/k, limits ±a as a/√3, a resolution RE as RE/√12. Readings of a reference x_ref add their standard deviation s, a repeatability, and the bias |x̄ − x_ref|/√3. Of the resolution and repeatability components only the largest counts, among the system's for u_MS and among all for u_MP:
+
+```formula
+u_MS = √(Σ u² over the system's components),   U_MS = k·u_MS,   Q_MS = 2·U_MS / TOL
+u_MP = √(Σ u² over every component),   U_MP = k·u_MP,   Q_MP = 2·U_MP / TOL
+%RE = RE / TOL,   conformance zone from LSL + U_MP to USL − U_MP
+```
+
+TOL is USL − LSL, or the tolerance given; k is 2 by default, about 95% coverage. The study passes at Q_MS ≤ 15%, Q_MP ≤ 30% and %RE ≤ 5% unless other limits are given. See [the VDA 5 study](learn:vda-5-study).
 
 ## Fitted line plot
 

@@ -77,7 +77,15 @@ fn every_reference_case_agrees() {
         // and spreads are worked from the differences, so the scale for each number is small.
         let mut out = (0.0, String::new());
         worst("", &got, &case["expected"], 1e-300, &mut out);
-        let tolerance = if name.contains("billion") { 1e-6 } else { 1e-11 };
+        // A gamma shape near 5e9 puts each value's rounding, ε·k ≈ 5e-7 in units of the scale, at
+        // about 1e-11 standard deviations, which moves a tail near 1e-8 by about 1e-10 of itself.
+        let tolerance = if name.contains("billion") {
+            1e-6
+        } else if name.contains("100,000 off") {
+            1e-9
+        } else {
+            1e-11
+        };
         if out.0 > tolerance {
             failures.push(format!("{name}: {:.2e} at {}", out.0, out.1));
         }

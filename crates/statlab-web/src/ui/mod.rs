@@ -62,6 +62,7 @@ mod time_weighted_dialogs;
 mod tolerance_sampling_dialogs;
 mod tools;
 mod updates;
+mod vda5_acceptance_dialogs;
 
 use std::any::Any;
 use std::cell::RefCell;
