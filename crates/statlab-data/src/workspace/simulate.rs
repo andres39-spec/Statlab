@@ -445,6 +445,18 @@ fn formula_problem(code: FormulaErrorCode, position: usize, detail: Option<Strin
     }
 }
 
+/// A formula as people type it from a drawing or a word processor: the minus sign − (U+2212) read
+/// as -, the multiplication sign × as * and the division sign ÷ as /. Each is one character for
+/// one, so a position the formula language reports still points at the same character.
+pub fn typed_signs(formula: &str) -> String {
+    formula.chars().map(|c| match c {
+        '\u{2212}' => '-',
+        '\u{00d7}' => '*',
+        '\u{00f7}' => '/',
+        other => other,
+    }).collect()
+}
+
 /// The output's name: the formula's `name =`, or the tool's output field.
 fn output_name(data: &Js, assigned: Option<String>) -> String {
     let named = txt(data, "output").trim();
@@ -455,7 +467,7 @@ fn output_name(data: &Js, assigned: Option<String>) -> String {
 pub fn run(data: &Js) -> Result<Simulation, Problem> {
     let inputs = read_inputs(data)?;
     let (runs, seed, lsl, usl) = settings(data)?;
-    let formula = txt(data, "formula");
+    let formula = &typed_signs(txt(data, "formula"));
     if formula.trim().is_empty() {
         return Err(Problem::NoFormula);
     }
@@ -727,6 +739,21 @@ mod tests {
         let sim = simulate(&data).unwrap();
         assert!((sim.summary.mean - (2.0 + 0.125f64.exp())).abs() < 4.0 * 0.0043, "{}", sim.summary.mean);
         assert!(sim.values.iter().all(|x| *x > 2.0));
+    }
+
+    #[test]
+    fn the_minus_and_times_signs_read_as_the_formula_language_s() {
+        let inputs = r#"{"name":"Housing","distribution":"normal","p1":10,"p2":0.1},{"name":"Shaft","distribution":"normal","p1":9,"p2":0.1}"#;
+        let plain = run(&data(inputs, "Gap = (Housing - Shaft) * 2 / 4", 500, 7, "")).unwrap();
+        let typed = run(&data(inputs, "Gap = (Housing \u{2212} Shaft) \u{00d7} 2 \u{00f7} 4", 500, 7, "")).unwrap();
+        assert_eq!(plain.values, typed.values);
+        assert_eq!(typed_signs("a \u{2212} b"), "a - b");
+        // A position past a sign still points at the same character.
+        let at = |formula: &str| match run(&data(inputs, formula, 10, 1, "")).unwrap_err() {
+            Problem::Formula(at) => at,
+            other => panic!("{other:?}"),
+        };
+        assert_eq!(at("Housing \u{2212} Shaft )"), at("Housing - Shaft )"));
     }
 
     fn data_with_formula(data: &Js, formula: &str) -> Js {
