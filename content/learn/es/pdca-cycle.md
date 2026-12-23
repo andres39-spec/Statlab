@@ -5,7 +5,7 @@ slug: ciclo-pdca
 category: improvement
 tools:
 related: dmaic-explained, six-sigma-explained, root-cause-analysis-tools, two-sample-t-test, run-chart
-updated: 2026-12-02
+updated: 2026-12-23
 ---
 
 **El ciclo PDCA es un ciclo de cuatro pasos para mejorar un proceso: Planear un cambio y predecir su efecto, Hacerlo a pequeña escala, Verificar los resultados contra la predicción y Actuar adoptando el cambio, ajustándolo o descartándolo.** Después el ciclo vuelve a empezar desde la nueva base. El PDCA (por sus siglas en inglés: *Plan, Do, Check, Act*) es el método de mejora estructurado más sencillo y la base de casi todos los demás. Funciona mejor con cambios que se pueden probar rápido, cuando el riesgo principal es no saber si una idea realmente ayuda.
@@ -99,6 +99,10 @@ En el ejemplo de la prensa, todo el ciclo cabe en esta página: la base de 47.3 
 - **Escribe la predicción** antes del paso Hacer.
 - **Cambia una cosa a la vez,** o usa un [experimento diseñado](learn:doe-explained) cuando haya que probar varios factores juntos.
 - **Haz real el paso Actuar:** un cambio que no se escribe en el estándar se desvanece.
+
+## En el espacio de trabajo del proyecto
+
+Elige **Proyecto › Nuevo espacio de trabajo…** y la ruta **PHVA** (el nombre en español del PDCA: Planear, Hacer, Verificar, Actuar) para llevar un ciclo en StatLab junto con sus datos. Planear sugiere el [acta](learn:project-charter), una [espina de pescado](learn:cause-and-effect-diagram) y el [plan de acción](learn:action-plan), y su revisión pide un plan con una predicción que probar. Hacer sugiere un plan piloto y un [plan de recolección de datos](learn:data-collection-plan). Verificar lista los análisis que comparan el resultado con la predicción, una prueba t de 2 muestras y una gráfica de series de tiempo, que puedes ligar a la fase. Actuar sugiere el trabajo estandarizado y las lecciones aprendidas, y su lista de verificación registra si el cambio se adoptó, se ajustó o se descartó. **Proyecto › Revisión de fase…** cierra cada paso, y **Proyecto › Reporte storyboard…** imprime el ciclo en pocas páginas. Para un arreglo cuya causa ya se conoce basta la ruta más ligera [solo hazlo](learn:just-do-it); para una historia en una hoja, usa el [A3](learn:a3-report).
 
 ## Errores comunes
 

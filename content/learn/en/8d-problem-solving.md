@@ -5,7 +5,7 @@ slug: 8d-problem-solving
 category: improvement
 tools:
 related: root-cause-analysis-tools, five-whys, fmea-explained, control-plan, dmaic-explained, pdca-cycle
-updated: 2026-12-02
+updated: 2026-12-23
 ---
 
 **8D (eight disciplines) is a team method for solving a specific problem, usually a customer complaint, in a fixed order: protect the customer first, then find and prove the root cause, fix it permanently, and stop it from happening again anywhere else.** The steps run from D0, planning, to D8, closing and recognizing the team. Its strength is that it separates quick containment, which stops the bleeding, from permanent corrective action, which removes the cause, and that it asks two questions about the cause: why the problem happened, and why it was not caught. The result is documented in an 8D report, which many customers require from their suppliers.
@@ -118,6 +118,10 @@ That is about 3 / 12,000, the "rule of three" for zero failures, and far below t
 | Output | 8D report to the customer | Project with tollgates | One-page cycle |
 
 When the 8D team cannot find the root cause with the usual tools, because the problem is driven by variation rather than a single event, a [DMAIC](learn:dmaic-explained) project or a [dominant-cause search](learn:dominant-cause-search-explained) is the next step.
+
+## In the project workspace
+
+Choose **Project › New workspace…** and the **8D problem solving** roadmap to run an 8D in StatLab. The workspace holds one phase per discipline, from D0 to D8, each with its checklist and the tools it usually needs: containment actions in D0 and D3; the [charter](learn:project-charter) and a [RACI chart](learn:raci-chart) in D1; a [5 Whys](learn:five-whys) and a Pareto chart to describe the problem in D2; the [fishbone](learn:cause-and-effect-diagram) and 5 Whys, with a 2-sample t or a cross tabulation to check the causes, in D4; the process FMEA and a Pugh matrix to choose the corrective actions in D5; the pilot plan, the control plan and a P chart in D6; standard work and lessons learned in D7; and the handoff in D8. **Project › Tollgate review…** closes each discipline with who approved it and when, and **Project › Storyboard report…** gives the customer a report in the order an 8D is read.
 
 ## Common mistakes
 

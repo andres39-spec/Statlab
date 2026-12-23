@@ -5,7 +5,7 @@ slug: dominant-cause-search-explained
 category: dominant-cause
 tools:
 related: components-search, multi-vari-chart, variables-search, b-vs-c-test, root-cause-analysis-tools, dmaic-explained
-updated: 2026-12-02
+updated: 2026-12-23
 ---
 
 **Dominant-cause search** is a strategy for solving chronic quality problems by finding the one variable, or the few, that cause most of the variation in an output. Instead of brainstorming a long list of possible causes and testing them one by one, you let the parts point the way: compare the best units with the worst, split the variation into families, and eliminate whole groups of suspects at each step until only the dominant cause is left. Then you confirm it, set a realistic tolerance for it and lock it in. The approach is laid out in Keki and Adi Bhote's *World Class Quality* (2nd ed., 2000), and Stefan Steiner and Jock MacKay develop a closely related method in *Statistical Engineering* (2005).
@@ -83,6 +83,10 @@ It also has limits:
 - **It needs good and bad units.** For a new design with no production yet, use designed experiments instead.
 - **Small samples cut both ways.** Comparing extremes gives strong signals, but rules of thumb such as decision ratios are approximate. Use exact probabilities where you can, and always confirm.
 - **The clue tools find associations.** Only an experiment or a B vs C test proves cause and effect.
+
+## In the project workspace
+
+Choose **Project › New workspace…** and the **dominant-cause search** roadmap to run the search in StatLab. Its six phases follow the roadmap above: define the problem output (the [charter](learn:project-charter), the [project plan](learn:project-plan-gantt) and a histogram of the output); check the measurement (a [data collection plan](learn:data-collection-plan), the measurement agreement plot or a gage study); converge on the cause (a multi-vari chart and the search tools, components search, paired comparisons, product/process search and variables search, with a [fishbone](learn:cause-and-effect-diagram) and [5 Whys](learn:five-whys) for the clues); confirm (a pilot plan with B vs C or the end-count test); set realistic tolerances (the tolerance parallelogram and a fitted line plot); and lock it in (the control plan, standard work, Pre-Control, the handoff and lessons learned). The search tools arrive in StatLab in a later phase of its plan; each phase's checklist and tollgate already record the decisions. **Project › Storyboard report…** keeps the whole search, clue by clue, for the next team.
 
 ## Frequently asked questions
 

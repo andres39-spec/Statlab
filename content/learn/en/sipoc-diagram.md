@@ -3,9 +3,9 @@ title: SIPOC diagram: what it is and how to make one
 description: What a SIPOC diagram shows, how to build one step by step, a complete example for a powder coating line, and how it sets the scope of a DMAIC project.
 slug: sipoc-diagram
 category: improvement
-tools:
+tools: project.define.sipoc
 related: dmaic-explained, six-sigma-explained, control-plan, pareto-chart, fmea-explained
-updated: 2026-12-02
+updated: 2026-12-23
 ---
 
 **A SIPOC diagram is a one-page, high-level description of a process in five columns: Suppliers, Inputs, Process, Outputs and Customers.** It shows where the process starts and ends, what goes in, what comes out, and who depends on it, in four to seven main steps. Teams make one at the start of an improvement project, usually in the Define phase of [DMAIC](learn:dmaic-explained), to agree on scope before anyone collects data. It takes an hour and prevents weeks of working on the wrong part of the process.
@@ -93,6 +93,10 @@ The start point (request received in purchasing) and end point (delivery date co
 - **Cause-and-effect diagram.** Inputs and suppliers become candidate causes on the [cause-and-effect diagram](learn:cause-and-effect-diagram).
 - **FMEA.** The process steps become the rows of a process [FMEA](learn:fmea-explained).
 - **Control plan.** Requirements on the outputs and key inputs become the characteristics of the [control plan](learn:control-plan).
+
+## In the project workspace
+
+In StatLab, choose **Project › Define and Plan › SIPOC…** inside a project workspace. Write the process's name and where it **starts** and **ends**, then fill one row per line of the diagram with its supplier, input, process step, output and customer; StatLab draws the five columns. The SIPOC belongs to the Define phase of DMAIC, next to the [project charter](learn:project-charter) and the [voice of the customer](learn:voice-of-the-customer), and its steps are the starting point for the detailed [process map](learn:process-map) in Measure.
 
 ## Common mistakes
 

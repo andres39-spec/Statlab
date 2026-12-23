@@ -3,9 +3,9 @@ title: Fishbone diagram: how to make a cause-and-effect diagram
 description: How to build a fishbone (Ishikawa) diagram with the 6M categories, write a useful effect statement, and turn the brainstorm into causes you can check with data.
 slug: cause-and-effect-diagram
 category: quality-tools
-tools: stat.quality.cause-effect
+tools: stat.quality.cause-effect, project.ideas.fishbone
 related: five-whys, root-cause-analysis-tools, pareto-chart, fmea-explained, dominant-cause-search-explained, 8d-problem-solving
-updated: 2026-12-03
+updated: 2026-12-23
 ---
 
 A **cause-and-effect diagram**, also called a fishbone or Ishikawa diagram, lays out the possible causes of a problem in an orderly way. The problem (the effect) sits at the head of the fish. The main categories of causes form the bones, and specific causes branch off them. Kaoru Ishikawa made the diagram popular in Japanese industry. It organizes what a team knows and suspects; it does not prove anything, so the causes it lists must still be checked with data.
@@ -76,6 +76,10 @@ The diagram is a list of suspects, not a verdict. The team picked three suspects
 - **Look at where the causes pile up.** A crowded bone shows where the team's knowledge or worry is concentrated. An empty bone may mean nobody on the team knows that area; invite someone who does.
 - **Prefer causes you can measure.** "Operator care" is hard to test. "Degassing time" can be logged and compared between good and bad periods.
 - **Keep the diagram alive.** Cross off causes the data rule out and add new ones as you learn. The final diagram, with its verified causes, is a useful record for the next team.
+
+## In the project workspace
+
+Besides the diagram under **Stat › Quality Tools**, a project workspace has its own fishbone: **Project › Ideas and Causes › Fishbone…**. Write the **effect**, then one row per **cause** with its **category** (the six categories above, or "other") and, if you like, notes on how to check it. The project's fishbone feeds the next tools: a new [cause-and-effect matrix](learn:cause-and-effect-matrix) starts with every cause on it as an input, its category as the step, so the team can score and rank them; the matrix's top inputs then start the process FMEA, and the FMEA's causes start the control plan. The fishbone sits in the Analyze phase of DMAIC, D4 of an 8D, the root cause phase of an A3 and the Plan step of PDCA.
 
 ## Common mistakes
 
