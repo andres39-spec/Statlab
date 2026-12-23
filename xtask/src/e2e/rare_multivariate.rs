@@ -61,9 +61,9 @@ fn t_squared_runs(site: &Site) -> Result<()> {
     let call = last_call(&mut page)?;
     assert_eq!(call["command"], "stat.control-charts.multivariate.t-squared");
     assert_eq!(call["input"]["estimatedFrom"], 20.0);
-    // The Phase II limit is 18.54, and part 27's T² of 25.10 is past it.
+    // The Phase II limit is 21.62 at α = 0.00135, and part 27's T² of 25.10 is past it.
     let text = page.text(entry)?;
-    for expected in ["Length", "18.539913", "25.1", "27"] {
+    for expected in ["Length", "21.621405", "25.1", "27"] {
         assert!(text.contains(expected), "{expected} in {text}");
     }
     page.no_errors()

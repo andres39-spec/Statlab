@@ -102,7 +102,7 @@ fn rare_references(referee: &mut Referee) -> Result<()> {
 
 const K: [f64; 3] = [3.0, 2.5, 3.5];
 const RUNS: [u32; 3] = [9, 7, 8];
-const ALPHAS: [f64; 3] = [0.0027, 0.01, 0.05];
+const ALPHAS: [f64; 4] = [0.00135, 0.0027, 0.01, 0.05];
 const LAMBDAS: [f64; 3] = [0.1, 0.2, 0.3];
 const ARLS: [f64; 2] = [200.0, 370.0];
 
@@ -158,7 +158,7 @@ fn multivariate_settings(input: &Value) -> Value {
         "baseline": input.get("baseline").cloned().unwrap_or(Value::Null), "mean": input.get("mean").cloned().unwrap_or(Value::Null),
         "covariance": input.get("covariance").cloned().unwrap_or(Value::Null),
         "estimatedFrom": input.get("estimatedFrom").cloned().unwrap_or(Value::Null),
-        "determinant": input.get("determinant").cloned().unwrap_or(Value::Null), "alpha": input.get("alpha").cloned().unwrap_or(json!(0.0027)),
+        "determinant": input.get("determinant").cloned().unwrap_or(Value::Null), "alpha": input.get("alpha").cloned().unwrap_or(json!(0.00135)),
         "k": input.get("k").cloned().unwrap_or(json!(3)), "lambda": input.get("lambda").cloned().unwrap_or(json!(0.1)),
         "h": input.get("h").cloned().unwrap_or(Value::Null), "arl": input.get("arl").cloned().unwrap_or(json!(200)),
     })
@@ -222,7 +222,7 @@ fn multivariate_random(referee: &mut Referee) -> Result<()> {
             "chart": name, "columns": (0..p).collect::<Vec<_>>(), "size": size,
             "baseline": if n % 3 == 1 { json!(10) } else { Value::Null },
             "mean": Value::Null, "covariance": Value::Null, "estimatedFrom": Value::Null, "determinant": Value::Null,
-            "alpha": ALPHAS[n % 3], "k": K[n % 2], "lambda": LAMBDAS[n % 3],
+            "alpha": ALPHAS[n % 4], "k": K[n % 2], "lambda": LAMBDAS[n % 3],
             "h": if n % 2 == 0 { json!(10.0 + p as f64) } else { Value::Null }, "arl": ARLS[n % 2],
         });
         if n % 6 == 5 {

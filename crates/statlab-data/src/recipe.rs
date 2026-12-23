@@ -757,7 +757,7 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             let mut defaults = vec![("baseline", Js::Null), ("mean", Js::Null), ("covariance", Js::Null)];
             match id {
                 "stat.control-charts.multivariate.t-squared" => {
-                    defaults.extend([("size", Js::Number(1.0)), ("estimatedFrom", Js::Null), ("alpha", Js::Number(0.0027))]);
+                    defaults.extend([("size", Js::Number(1.0)), ("estimatedFrom", Js::Null), ("alpha", Js::Number(0.00135))]);
                 }
                 "stat.control-charts.multivariate.generalized-variance" => {
                     defaults.extend([("determinant", Js::Null), ("k", Js::Number(3.0))]);

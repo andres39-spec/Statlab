@@ -2037,8 +2037,10 @@ pub const mvdEstimatedFromHint: Localized = Localized {
     es: "Si las medias y covarianzas dadas salieron de una base, cuántos puntos; déjalo vacío si se conocen exactamente.",
 };
 pub const mvdAlpha: Localized = Localized { en: "False-alarm rate α", es: "Tasa de falsas alarmas α" };
-pub const mvdAlphaHint: Localized =
-    Localized { en: "0.0027, as a 3-sigma chart, by default.", es: "0.0027, como una gráfica de 3 sigma, por omisión." };
+pub const mvdAlphaHint: Localized = Localized {
+    en: "0.00135 by default: the share a 3-sigma chart leaves above its upper limit, since T² has only an upper limit.",
+    es: "0.00135 por omisión: la proporción que una gráfica de 3 sigma deja arriba de su límite superior, ya que T² solo tiene límite superior.",
+};
 pub const mvdAlphaRange: Localized =
     Localized { en: "Enter a number above 0 and below 0.5.", es: "Escribe un número mayor que 0 y menor que 0.5." };
 pub const mvdDeterminant: Localized = Localized { en: "Generalized variance |Σ|", es: "Varianza generalizada |Σ|" };
