@@ -55,6 +55,9 @@ CONVERGED = 1e-12  # a step this small against each coefficient's standard error
 STAGNANT = 1e-9  # steps below this share that no longer shrink are rounding
 STALLED = 0.8  # the normit and gompit converge only linearly, so a step shrinking less than this has stalled
 SEPARATED = 1e-13
+MOVING = 1e-6  # a separated row's linear predictor keeps running off by about 1 a step; at an optimum it barely moves
+ROUNDING = 1e-13  # a step may raise the deviance by this share of it and still count as no rise
+MOST_HALVINGS = 60
 LEVERAGE_ONE = 1e-12
 ROOT_TWO_PI = math.sqrt(2 * math.pi)
 # Stirling's error ln n! - (n + 1/2) ln n + n - ln(2 pi)/2 at the half-integers to 15 (mpmath).
@@ -356,6 +359,72 @@ def full_rank(rows):
     return True
 
 
+def no_rise(trial, current):
+    """Whether a step's deviance is no higher than the last, to rounding."""
+    return math.isfinite(trial) and (math.isnan(current) or trial <= current + ROUNDING * max(abs(current), 1.0))
+
+
+def newton(X, start, how, deviance_at):
+    """Newton's method on the observed information from start, each step halved while the deviance
+    rises: the coefficients and the ones before the last step, or None if it does not settle."""
+    p = len(start)
+    b = list(start)
+    current = deviance_at(b)
+    last = math.inf
+    for _ in range(MOST_STEPS):
+        score = [Fraction(0)] * p
+        information = [[Fraction(0)] * p for _ in range(p)]
+        for i in range(k):
+            eta = Fraction(offset[i]) + sum(X[j][i] * Fraction(bj) for j, bj in enumerate(b))
+            hi = float(eta)
+            lo = float(eta - Fraction(hi)) if math.isfinite(hi) else 0.0
+            mu, rest, d = mean_at(hi, lo, how)
+            if how == "gompit":
+                e = math.exp(hi) if hi < 709.78 else math.inf
+                r, slope = (e / mu if mu > 0 else math.inf), 1 - e
+            else:
+                r, slope = (d / (mu * rest) if mu * rest > 0 else math.inf), -hi
+            if d == 0 or not (math.isfinite(r) and math.isfinite(slope)):
+                continue
+            gap = (Y[i] - M[i]) + M[i] * rest if mu > 0.5 else Y[i] - M[i] * mu
+            q = r * (slope - r * (rest - mu))
+            u = Fraction(gap * r)
+            v = Fraction(M[i] * d * r - gap * q)
+            for a in range(p):
+                score[a] += X[a][i] * u
+                for c in range(a + 1):
+                    information[a][c] += X[a][i] * X[c][i] * v
+        for a in range(p):
+            for c in range(a):
+                information[c][a] = information[a][c]
+        try:
+            inverse = solve(information)
+        except (StopIteration, ZeroDivisionError):
+            return None
+        step = [float(sum(inverse[a][c] * score[c] for c in range(p))) for a in range(p)]
+        worst = 0.0
+        for a in range(p):
+            se = float(inverse[a][a])
+            if not se > 0 or not math.isfinite(step[a]):
+                return None
+            worst = max(worst, abs(step[a]) / math.sqrt(se))
+        scale, halvings = 1.0, 0
+        following = [bj + sj for bj, sj in zip(b, step)]
+        trial = deviance_at(following)
+        while not no_rise(trial, current) and halvings < MOST_HALVINGS:
+            scale *= 0.5
+            halvings += 1
+            following = [bj + scale * sj for bj, sj in zip(b, step)]
+            trial = deviance_at(following)
+        if not no_rise(trial, current):
+            return None
+        previous, b, current = b, following, trial
+        if scale * worst <= CONVERGED or (worst < STAGNANT and worst > STALLED * last):
+            return b, previous
+        last = worst
+    return None
+
+
 def fit(model, how=None):
     """The maximum-likelihood fit of the model of these terms, by Fisher's scoring. The normit's and
     gompit's tails fall far faster than the logit's, so a mean within 1e-13 of 0 or 1 need not mean
@@ -395,30 +464,67 @@ def fit(model, how=None):
         mean, r, _ = mean_at(eta, 0.0, how)
         w0.append(weight(how, eta, mi, mean, r) if binomial else mean)
     b = [v if math.isfinite(v) else 0.0 for v in weighted(X, eta0, w0)[0]]
+
+    def deviance_at(b):
+        mu, rest, _, w = means(X, b, how)
+        if any(not (v >= 0 and math.isfinite(v)) for v in w):
+            return math.nan
+        return sum(unit_deviance(Y[i], M[i], mu[i], rest[i]) for i in range(k))
+
     last, converged = math.inf, False
+    before = list(b)
+    current = deviance_at(b)
     for _ in range(MOST_STEPS):
         mu, rest, d, w = means(X, b, how)
         if any(not (v >= 0 and math.isfinite(v)) for v in w):
             break
         steps, inverse = weighted(X, working(mu, rest, d), w)
+        step = [v if math.isfinite(v) else 0.0 for v in steps]
+        # Full scoring steps overshoot on a model that fits badly, so a step that raises the
+        # deviance is halved until it does not.
+        scale, halvings = 1.0, 0
+        following = [bj + sj for bj, sj in zip(b, step)]
+        trial = deviance_at(following)
+        while not no_rise(trial, current) and halvings < MOST_HALVINGS:
+            scale *= 0.5
+            halvings += 1
+            following = [bj + scale * sj for bj, sj in zip(b, step)]
+            trial = deviance_at(following)
+        if not no_rise(trial, current):
+            break
         worst = 0.0
-        for j, step in enumerate(steps):
-            if not math.isfinite(step):
-                continue
-            b[j] += step
+        for j, sj in enumerate(step):
             se = math.sqrt(float(inverse[j][j]))
             if se > 0:
-                worst = max(worst, abs(step) / se)
+                worst = max(worst, abs(scale * sj) / se)
+        before, b, current = b, following, trial
         if worst <= CONVERGED or (worst < STAGNANT and worst > STALLED * last):
             converged = True
             break
         last = worst
     # Steps still shrinking slowly at rounding's level when the steps run out are as close as it gets.
     converged = converged or last < STAGNANT
+    if not converged and how in ("normit", "gompit"):
+        # Fisher's scoring need not settle for the normit and gompit, whose expected information can
+        # differ from the observed so far that its steps circle the optimum or creep away from it;
+        # Newton's method on the observed information settles there.
+        polished = newton(X, b, how, deviance_at)
+        if polished is not None:
+            b, before = polished
+            converged = True
     mu, rest, d, w = means(X, b, how)
     rate = sum(Y) / sum(math.exp(o) for o in offset)
+
+    def moving(i):
+        """A row whose chance runs to 0 or 1 is separated only while its linear predictor still runs off."""
+        if not converged:
+            return True
+        now = float(sum(X[j][i] * Fraction(bj) for j, bj in enumerate(b)))
+        then = float(sum(X[j][i] * Fraction(bj) for j, bj in enumerate(before)))
+        return abs(now - then) > MOVING
+
     separated = any(
-        (Y[i] == 0 and mu[i] < SEPARATED) or (Y[i] == M[i] and rest[i] < SEPARATED) if binomial
+        ((Y[i] == 0 and mu[i] < SEPARATED) or (Y[i] == M[i] and rest[i] < SEPARATED)) and moving(i) if binomial
         else Y[i] == 0 and mu[i] / math.exp(offset[i]) < SEPARATED * rate
         for i in range(k)
     )
@@ -494,8 +600,12 @@ for t in model:
     if not own:
         term_tests.append({"df": 0, "wald": None, "waldP": None, "lr": None, "lrP": None})
         continue
-    without = fit([u for u in model if u != t])
-    term_tests.append(test(len(own), wald(fitted, own), max(without["deviance"] - fitted["deviance"], 0.0)))
+    # A reduced model that cannot be fitted leaves this term without its likelihood-ratio test.
+    try:
+        lr = max(fit([u for u in model if u != t])["deviance"] - fitted["deviance"], 0.0)
+    except (ValueError, StopIteration, ZeroDivisionError):
+        lr = math.nan
+    term_tests.append(test(len(own), wald(fitted, own), lr))
 
 # The deviance and the log-likelihood on the rows as given.
 pattern_of = [0] * n
@@ -1171,7 +1281,7 @@ pub fn read_glm(id: &str, meta: &statlab_data::json::Js, value: Option<&statlab_
         let significant: Vec<Value> = terms
             .iter()
             .zip(term_tests)
-            .filter(|(_, test)| test["lrP"].as_f64().is_some_and(|p_value| p_value < words::ALPHA))
+            .filter(|(_, test)| test["lrP"].as_f64().or_else(|| test["waldP"].as_f64()).is_some_and(|p_value| p_value < words::ALPHA))
             .map(|(term, _)| json!(term_name(&names, term)))
             .collect();
         readings.push(if significant.is_empty() {

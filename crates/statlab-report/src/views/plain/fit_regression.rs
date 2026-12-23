@@ -98,6 +98,7 @@ words! {
     plainFitDown: "Each step of {step} in {predictor} goes with {slope} less {response}, the other settings held where they are.", "Cada paso de {step} en {predictor} va con {slope} menos de {response}, con los demás valores fijos donde están.";
     plainFitLevelUp: "{level} gives {diff} more {response} than {reference}, the other settings held where they are.", "{level} da {diff} más de {response} que {reference}, con los demás valores fijos donde están.";
     plainFitLevelDown: "{level} gives {diff} less {response} than {reference}, the other settings held where they are.", "{level} da {diff} menos de {response} que {reference}, con los demás valores fijos donde están.";
+    plainFitLevelSame: "The data cannot tell {level} apart from {reference}, the other settings held where they are: a gap like theirs comes easily from luck alone.", "Los datos no permiten distinguir {level} de {reference}, con los demás valores fijos donde están: una diferencia como la suya surge fácilmente solo por azar.";
     plainFitLackShown: "Rows taken at exactly the same settings agree with each other far better than with the model: the chance of a gap this large from luck alone is {p}, so the model misses part of the pattern; try letting it bend, or letting one setting's effect depend on another.", "Las filas tomadas exactamente en los mismos valores concuerdan entre sí mucho mejor que con el modelo: la probabilidad de una diferencia así de grande solo por azar es {p}, así que al modelo se le escapa parte del patrón; prueba dejar que se curve, o que el efecto de un valor dependa de otro.";
     plainFitLackNone: "Rows taken at exactly the same settings agree with the model about as well as with each other: the chance of a gap this large from luck alone is {p}, so there is no sign that it misses a pattern.", "Las filas tomadas exactamente en los mismos valores concuerdan con el modelo casi tan bien como entre sí: la probabilidad de una diferencia así de grande solo por azar es {p}, así que no hay señal de que se le escape un patrón.";
     plainFitAliased: "{count} of the model's pieces could not be worked out, because in these rows they always move in step with others; the table lists them without a value.", "{count} de las piezas del modelo no se pudieron calcular, porque en estas filas siempre van al mismo paso que otras; la tabla las muestra sin valor.";
@@ -557,6 +558,14 @@ pub fn fit_regression_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Val
             let factor_meta = &factors[factor - continuous];
             for c in own.iter().take(MOST_LEVELS) {
                 let (Some(diff), Some(level)) = (f(&c["coef"]), c["levels"].get(0).and_then(Value::as_u64)) else { continue };
+                // A level is told from the first only by its own test, not by its factor's.
+                if !f(&c["p"]).is_some_and(|p_value| p_value < ALPHA) {
+                    directions.push(m(
+                        "plainFitLevelSame",
+                        &[("level", factor_meta["levels"][level as usize].clone()), ("reference", factor_meta["levels"][0].clone())],
+                    ));
+                    continue;
+                }
                 directions.push(m(
                     if diff < 0.0 { "plainFitLevelDown" } else { "plainFitLevelUp" },
                     &[
@@ -709,4 +718,32 @@ pub fn fit_regression_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Val
     }
     details.push(p("detailsFitNumerics"));
     (plain, details)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A group's difference from the first is told only where its own test shows it (M4 review 8):
+    /// B differs from A, C does not, though the supplier as a whole matters.
+    #[test]
+    fn each_level_is_told_by_its_own_test() {
+        let meta = json!({
+            "response": "Strength", "continuous": [], "categorical": [{"name": "Supplier", "levels": ["A", "B", "C"]}],
+            "terms": [[0]], "model": "linear",
+        });
+        let value = json!({
+            "n": 30, "rank": 3, "s": 1.2, "rSquared": 0.6, "rSquaredPred": 0.5,
+            "regression": {"p": 0.001}, "terms": [{"p": 0.001}],
+            "coefficients": [
+                {"term": null, "levels": [], "coef": 50.0, "p": 0.0},
+                {"term": 0, "levels": [1], "coef": -3.5, "p": 0.0004},
+                {"term": 0, "levels": [2], "coef": -0.110487, "p": 0.856},
+            ],
+        });
+        let text = serde_json::to_string(&fit_regression_story(&meta, &value).0).unwrap();
+        assert!(text.contains("plainFitLevelDown") && text.contains("\"B\""), "{text}");
+        assert!(text.contains("plainFitLevelSame") && text.contains("\"C\""), "{text}");
+        assert_eq!(text.matches("plainFitLevelDown").count(), 1, "{text}");
+    }
 }

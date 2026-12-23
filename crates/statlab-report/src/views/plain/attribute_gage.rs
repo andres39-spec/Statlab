@@ -73,7 +73,7 @@ words! {
     plainAgPassesBad: "Its switch point sits {gap} past the limit, on the side of the bad parts, so it lets through some parts just outside the limit; that gap is the gauge's bias.", "Su punto de cambio queda {gap} más allá del límite, del lado de las piezas malas, así que deja pasar algunas piezas justo fuera del límite; esa diferencia es el sesgo del calibre.";
     plainAgFailsGood: "Its switch point sits {gap} inside the limit, on the side of the good parts, so it fails some good parts just inside the limit; that gap is the gauge's bias.", "Su punto de cambio queda {gap} antes del límite, del lado de las piezas buenas, así que rechaza algunas piezas buenas justo dentro del límite; esa diferencia es el sesgo del calibre.";
     plainAgOnLimit: "Its switch point sits right at the limit, so it has no bias.", "Su punto de cambio queda justo en el límite, así que no tiene sesgo.";
-    plainAgReal: "That gap is more than luck in a study of this size would explain, so the gauge really is off.", "Esa diferencia es más de lo que el azar en un estudio de este tamaño explicaría, así que el calibre de verdad está desviado.";
+    plainAgReal: "That gap is more than luck in a study of this size would explain, so the data give good reason to conclude the gauge is off.", "Esa diferencia es más de lo que el azar en un estudio de este tamaño explicaría, así que los datos dan buenas razones para concluir que el calibre está desviado.";
     plainAgNoise: "That gap is within what luck in a study of this size can explain, so there is no clear sign the gauge is off.", "Esa diferencia cabe en lo que el azar en un estudio de este tamaño puede explicar, así que no hay señal clara de que el calibre esté desviado.";
     plainAgUntested: "This study is not laid out the way the usual check of that gap needs, so whether it could be luck is not judged here.", "Este estudio no está armado como lo necesita la revisión usual de esa diferencia, así que aquí no se juzga si podría ser azar.";
     plainAgZone: "Between {from} and {to} the gauge's verdict is uncertain: parts on one side of that zone are almost always failed, and on the other almost always passed. The zone is {width} wide; scaled down by the manual's factor, that gives the gauge's repeatability, {repeat}, how much its verdicts disagree when it checks the same part again.", "Entre {from} y {to} el veredicto del calibre es incierto: las piezas de un lado de esa zona casi siempre se rechazan, y las del otro casi siempre pasan. La zona mide {width} de ancho; reducida por el factor del manual, da la repetibilidad del calibre, {repeat}, cuánto discrepan sus veredictos cuando revisa la misma pieza otra vez.";
@@ -82,6 +82,7 @@ words! {
     plainAgFew: "Only {inner} parts got mixed verdicts, fewer than the 6 the usual method asks for, so the curve rests on few parts.", "Solo {inner} piezas recibieron veredictos mixtos, menos que las 6 que pide el método usual, así que la curva se apoya en pocas piezas.";
     plainAgNextPassesBad: "Next: reset the gauge so that it switches at the limit or a little inside it, then repeat this study; until then, measure parts near the limit with an instrument that gives a number.", "Siguiente paso: ajusta el calibre para que cambie en el límite o un poco antes, y repite este estudio; mientras tanto, mide las piezas cerca del límite con un instrumento que dé un número.";
     plainAgNextFailsGood: "Next: reset the gauge so that it switches at the limit, then repeat this study; until then it fails some good parts near the limit, which costs scrap or rework.", "Siguiente paso: ajusta el calibre para que cambie en el límite, y repite este estudio; mientras tanto rechaza algunas piezas buenas cerca del límite, lo que cuesta desperdicio o retrabajo.";
+    plainAgNextWrongWay: "Next: check that the right limit was chosen and run the analysis again; until then these numbers do not say whether the gauge passes bad parts or fails good ones.", "Siguiente paso: revisa que se eligió el límite correcto y vuelve a hacer el análisis; mientras tanto estos números no dicen si el calibre deja pasar piezas malas o rechaza piezas buenas.";
     plainAgNextOk: "Next: the gauge switches close enough to the limit; keep its uncertain zone in mind, and measure parts that fall inside it with an instrument that gives a number.", "Siguiente paso: el calibre cambia lo bastante cerca del límite; ten presente su zona incierta, y mide las piezas que caen en ella con un instrumento que dé un número.";
     plainAgNextUntested: "Next: to judge whether the gap is real, lay the study out as the usual method asks (20 checks of each part, with 6 parts getting mixed verdicts), or choose the regression method.", "Siguiente paso: para juzgar si la diferencia es real, arma el estudio como lo pide el método usual (20 revisiones de cada pieza, con 6 piezas con veredictos mixtos), o elige el método de regresión.";
 
@@ -141,12 +142,17 @@ pub fn story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     // A positive bias puts the switch point below the limit: past a lower limit (bad parts pass),
     // inside an upper one (good parts fail).
     let passes_bad = (lower && bias > 0.0) || (!lower && bias < 0.0);
-    said.push(if bias == 0.0 {
-        p("plainAgOnLimit")
-    } else {
-        m(if passes_bad { "plainAgPassesBad" } else { "plainAgFailsGood" }, &[("gap", sig(bias.abs()))])
-    });
-    if bias != 0.0 {
+    // Parts accepted less often on the good side: the limit chosen is likely the wrong one, so
+    // which way the bias costs is not said, only the warning below.
+    let wrong_way = value["rising"].as_bool() != Some(lower);
+    if !wrong_way {
+        said.push(if bias == 0.0 {
+            p("plainAgOnLimit")
+        } else {
+            m(if passes_bad { "plainAgPassesBad" } else { "plainAgFailsGood" }, &[("gap", sig(bias.abs()))])
+        });
+    }
+    if bias != 0.0 && !wrong_way {
         said.push(p(match test_p {
             Some(p_value) if p_value < ALPHA => "plainAgReal",
             Some(_) => "plainAgNoise",
@@ -165,7 +171,7 @@ pub fn story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     // What may be wrong with the data.
     let r2 = f(&value["rSquared"]);
     let mut warnings = Vec::new();
-    if value["rising"].as_bool() != Some(lower) {
+    if wrong_way {
         warnings.push(p("plainAgWrongWay"));
     }
     if r2.is_some_and(|r2| r2 < GOOD_FIT) {
@@ -179,6 +185,7 @@ pub fn story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     }
     // What to do next.
     plain.push(p(match test_p {
+        _ if wrong_way => "plainAgNextWrongWay",
         Some(p_value) if p_value < ALPHA && passes_bad => "plainAgNextPassesBad",
         Some(p_value) if p_value < ALPHA => "plainAgNextFailsGood",
         Some(_) => "plainAgNextOk",

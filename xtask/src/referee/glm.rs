@@ -328,6 +328,36 @@ fn edges(referee: &mut Referee) -> Result<()> {
         link: "logit",
     };
     fit(referee, &data, "quadratic", 0.95, "a billion trials a row")?;
+    // A model that fits badly but has an optimum: full scoring steps overshot and the reduced model
+    // of x² alone, fitted for x's test, read as separated (M4 review 8).
+    let data = Data {
+        binary: true,
+        y: some(&[0.0, 0.0, 50.0, 0.0, 0.0, 41.0, 0.0, 100.0, 3.0, 0.0]),
+        extra: Some(some(&[100.0, 100.0, 50.0, 20.0, 20.0, 50.0, 20.0, 100.0, 100.0, 100.0])),
+        continuous: vec![some(&[-5.0, -4.0, 4.0, -2.0, -4.0, 1.0, -4.0, 4.0, -2.0, -3.0])],
+        categorical: vec![],
+        link: "logit",
+    };
+    if !fit(referee, &data, "quadratic", 0.95, "an overshooting quadratic")? {
+        return Err("an overshooting quadratic: a fit with an optimum was refused".to_owned());
+    }
+    // The gompit's scoring circles this optimum; both settle it by Newton's method.
+    let data = Data {
+        binary: true,
+        y: some(&[200.0, 48.0, 30.0, 64.0, 19.0, 0.0, 8.0, 0.0, 0.0, 189.0, 5.0, 2.0, 9.0, 12.0, 198.0, 99.0, 92.0, 0.0, 20.0, 0.0]),
+        extra: Some(some(&[
+            200.0, 50.0, 50.0, 200.0, 20.0, 20.0, 20.0, 100.0, 200.0, 200.0, 20.0, 200.0, 20.0, 20.0, 200.0, 100.0, 200.0, 20.0, 20.0, 50.0,
+        ])),
+        continuous: vec![
+            some(&[-5.0, -2.0, 0.0, 0.0, -3.0, 5.0, 1.0, 3.0, 2.0, -2.0, 1.0, 5.0, 2.0, -1.0, -5.0, -3.0, 1.0, 4.0, -3.0, 5.0]),
+            some(&[-5.0, -3.0, 4.0, 0.0, 2.0, 5.0, 4.0, -3.0, -5.0, 1.0, 5.0, 2.0, 5.0, -1.0, 4.0, -4.0, 5.0, -1.0, 1.0, -3.0]),
+        ],
+        categorical: vec![],
+        link: "gompit",
+    };
+    if !fit(referee, &data, "linear", 0.95, "a gompit that scoring circles")? {
+        return Err("a gompit that scoring circles: a fit with an optimum was refused".to_owned());
+    }
     // The gompit's and normit's steep tails: means within 1e-13 of 1 or 0 at an optimum that exists
     // (the logit finds no separation), fitted rather than refused.
     let data = Data {

@@ -10,6 +10,12 @@ use crate::scripts::fit_regression::{coefficient_name, predictor_names};
 /// The level the model's and the terms' tests are read at.
 pub const ALPHA: f64 = 0.05;
 
+/// A term's p-value: its likelihood-ratio test's, or its Wald test's when the model without it
+/// could not be fitted.
+fn term_p(test: &Value) -> Option<f64> {
+    f(&test["lrP"]).or_else(|| f(&test["waldP"]))
+}
+
 /// The most unusual patterns In plain words names, and the most levels it compares one by one.
 const MOST_ROWS: usize = 8;
 const MOST_LEVELS: usize = 4;
@@ -108,7 +114,7 @@ words! {
     plainGlmLevelChanceDown: "{level} has a lower chance of the event than {reference}, the other settings held where they are.", "{level} tiene una probabilidad más baja del evento que {reference}, con los demás valores fijos donde están.";
     plainGlmGroupsShown: "Sorting the rows into groups by their fitted chance, the events seen in some groups stray from what the model expects more than luck easily explains: the chance of a gap this large from luck alone is {p}. The model may miss a bend, or a setting whose effect depends on another.", "Al ordenar las filas en grupos por su probabilidad ajustada, los eventos vistos en algunos grupos se apartan de lo que el modelo espera más de lo que el azar explica con facilidad: la probabilidad de una diferencia así de grande solo por azar es {p}. Puede que al modelo se le escape una curva, o un valor cuyo efecto depende de otro.";
     plainGlmGroupsNone: "Sorting the rows into groups by their fitted chance, the events seen in each group agree with what the model expects about as well as luck allows: the chance of a gap this large from luck alone is {p}, so there is no sign that it misses a pattern.", "Al ordenar las filas en grupos por su probabilidad ajustada, los eventos vistos en cada grupo concuerdan con lo que el modelo espera tan bien como el azar lo permite: la probabilidad de una diferencia así de grande solo por azar es {p}, así que no hay señal de que se le escape un patrón.";
-    plainGlmStrayShown: "The counts stray from the model more than luck easily explains: the chance of a gap this large from luck alone is {p}. Either the model misses a setting, a bend, or a setting whose effect depends on another, or the counts swing more than pure chance would make them; check both.", "Los conteos se apartan del modelo más de lo que el azar explica con facilidad: la probabilidad de una diferencia así de grande solo por azar es {p}. O al modelo se le escapa un valor, una curva, o un valor cuyo efecto depende de otro, o los conteos varían más de lo que el puro azar haría; revisa las dos cosas.";
+    plainGlmStrayShown: "The counts stray from the model more than luck easily explains: the chance of a gap this large from luck alone is {p}. Either the model misses a setting, a bend, or a setting whose effect depends on another, or the counts swing more than pure chance would make them; check both. Until then, the chances of luck above and the ranges look surer than they are, since that extra swing is not counted in them.", "Los conteos se apartan del modelo más de lo que el azar explica con facilidad: la probabilidad de una diferencia así de grande solo por azar es {p}. O al modelo se le escapa un valor, una curva, o un valor cuyo efecto depende de otro, o los conteos varían más de lo que el puro azar haría; revisa las dos cosas. Mientras tanto, las probabilidades de azar de arriba y los rangos parecen más seguros de lo que son, porque esa variación extra no se cuenta en ellos.";
     plainGlmStrayNone: "The counts stay about as close to the model as luck allows: the chance of a gap this large from luck alone is {p}, so there is no sign that it misses a pattern.", "Los conteos quedan tan cerca del modelo como el azar lo permite: la probabilidad de una diferencia así de grande solo por azar es {p}, así que no hay señal de que se le escape un patrón.";
     plainGlmNextReal: "Next: look at the plots of the leftovers, each row's distance from the model, for a pattern; try leaving out the settings that make no clear difference and fitting again; and keep in mind that moving together is not proof that one causes the other, which a planned experiment can show.", "Siguiente paso: busca un patrón en las gráficas de lo que sobra, la distancia de cada fila al modelo; prueba quitar los valores que no hacen una diferencia clara y ajustar otra vez; y recuerda que moverse juntos no prueba que uno cause al otro, cosa que un experimento planeado puede mostrar.";
 
@@ -241,7 +247,7 @@ pub fn glm_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     }
 
     // Which settings matter, and which way.
-    let tested: Vec<(usize, f64)> = term_tests.iter().enumerate().filter_map(|(t, test)| Some((t, f(&test["lrP"])?))).collect();
+    let tested: Vec<(usize, f64)> = term_tests.iter().enumerate().filter_map(|(t, test)| Some((t, term_p(test)?))).collect();
     if real && !tested.is_empty() {
         let (shown, rest): (Vec<_>, Vec<_>) = tested.iter().partition(|(_, p_value)| *p_value < ALPHA);
         let mut said = Vec::new();
@@ -259,7 +265,7 @@ pub fn glm_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     let mut steps = Vec::new();
     let mut directions = Vec::new();
     for (t, term) in terms.iter().enumerate() {
-        let shown = term_tests.get(t).and_then(|test| f(&test["lrP"])).is_some_and(|p_value| p_value < ALPHA);
+        let shown = term_tests.get(t).and_then(term_p).is_some_and(|p_value| p_value < ALPHA);
         let [factor] = term[..] else { continue };
         if !real || !shown || !alone(factor) {
             continue;
@@ -303,6 +309,11 @@ pub fn glm_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
                         ("reference", factor_meta["levels"][0].clone()),
                     ]
                 };
+                // A level is told from the first only by its own test, not by its factor's.
+                if !f(&c["p"]).is_some_and(|p_value| p_value < ALPHA) {
+                    directions.push(m("plainFitLevelSame", &values(Value::Null)));
+                    continue;
+                }
                 if link == "normit" || link == "gompit" {
                     let Some(b) = f(&c["coef"]) else { continue };
                     directions.push(m(if b < 0.0 { "plainGlmLevelChanceDown" } else { "plainGlmLevelChanceUp" }, &values(Value::Null)));
@@ -509,4 +520,34 @@ pub fn glm_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     }
     details.push(p("detailsGlmNumerics"));
     (plain, details)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Odds and rate ratios of a group against the first are told only where the group's own test
+    /// shows them (M4 review 8).
+    #[test]
+    fn each_level_is_told_by_its_own_test() {
+        let meta = json!({
+            "family": "poisson", "response": "Defects", "continuous": [], "categorical": [{"name": "Line", "levels": ["A", "B", "C"]}],
+            "terms": [[0]], "model": "linear",
+        });
+        let value = json!({
+            "n": 30, "rank": 3, "regression": {"lr": 20.0, "lrP": 0.0001}, "terms": [{"lr": 20.0, "lrP": 0.0001}],
+            "coefficients": [
+                {"term": null, "levels": [], "coef": 1.0, "p": 0.0},
+                {"term": 0, "levels": [1], "coef": 0.9, "p": 0.0002},
+                {"term": 0, "levels": [2], "coef": -0.155, "p": 0.6},
+            ],
+            "ratios": [
+                {"predictor": 0, "levelA": 1, "levelB": 0, "ratio": 2.46, "lower": 1.5, "upper": 4.0},
+                {"predictor": 0, "levelA": 2, "levelB": 0, "ratio": 0.856, "lower": 0.5, "upper": 1.4},
+            ],
+        });
+        let text = serde_json::to_string(&glm_story(&meta, &value).0).unwrap();
+        assert!(text.contains("plainGlmLevelRate") && text.contains("plainFitLevelSame"), "{text}");
+        assert_eq!(text.matches("plainGlmLevelRate").count(), 1, "{text}");
+    }
 }

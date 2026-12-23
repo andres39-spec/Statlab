@@ -195,3 +195,41 @@ fn fit_steep_links_and_vanishing_means_that_are_not_separated() {
     let error = fitted("stat.regression.poisson", &json!({"y": y, "continuous": [x], "terms": [[0], [0, 0]]})).unwrap_err();
     assert!(error.contains("run off without bound"), "{error}");
 }
+
+/// Models that fit badly but have an optimum (M4 review 8): full scoring steps overshot, ran the
+/// means to 0 and 1 and read that as separation; a converged optimum with a fitted chance below
+/// 1e-13 counted as separation; a reduced model fitted only for one term's test refused the whole
+/// analysis; and the gompit's scoring circled its optimum without settling (in mpmath too).
+#[test]
+fn fit_badly_fitting_models_that_have_an_optimum() {
+    // x and x² on chances from 9e-5 to 0.999: mpmath at 34 digits, statsmodels and a plain
+    // reweighted least squares agree; a linear program finds no separation.
+    let quadratic = json!({"y": [0, 0, 50, 0, 0, 41, 0, 100, 3, 0], "trials": [100, 100, 50, 20, 20, 50, 20, 100, 100, 100],
+        "continuous": [[-5, -4, 4, -2, -4, 1, -4, 4, -2, -3]], "categorical": [], "terms": [[0], [0, 0]], "link": "logit", "level": 0.95});
+    let out = fitted("stat.regression.binary-logistic", &quadratic).unwrap();
+    let close = |value: &Value, expected: f64, tolerance: f64| {
+        let v = value.as_f64().unwrap();
+        assert!((v - expected).abs() <= tolerance * expected.abs(), "{v} against {expected}");
+    };
+    for (j, (coef, se)) in [(-0.2680041829, 0.4647526), (1.836522944, 0.25291903), (0.003380056985, 0.13864301)].into_iter().enumerate() {
+        close(&out["coefficients"][j]["coef"], coef, 1e-9);
+        close(&out["coefficients"][j]["se"], se, 1e-7);
+    }
+    close(&out["deviance"], 2.35933332913, 1e-11);
+    // The reduced model of x² alone is fitted for x's test, which it now has.
+    assert!(out["terms"][0]["lr"].as_f64().is_some(), "{}", out["terms"]);
+
+    // A converged optimum whose smallest fitted chance is about 5e-14.
+    let tiny = json!({"continuous": [[0.78, 0.84, -0.71, 0.36, 0.26, -0.74, -0.66, -0.53, 0.76, -0.36, 0.17, 0.3, -1.4, 0.3, -0.18, -1.13, 0.6, 0.23, -1.95, 0.15, 0.33, 1.12, -0.11, 0.92, -0.9, 0.42, -0.44, 0.51, 0.76, 0.72], [-0.06, -1.76, 0.33, -0.79, 0.2, -0.23, -1.29, 0.74, 0.11, 0.06, 0.94, 0.18, -0.64, 0.17, -1.38, -0.54, -0.33, -0.53, -1.77, 0.71, -1.66, -1.04, 0.07, 0.05, -1.08, 1.53, -0.84, 1.03, 1.18, 0.71]], "categorical": [{"levels": ["L0", "L1", "L2"], "codes": [2, 1, 1, 1, 1, 0, 2, 0, 2, 1, 0, 2, 0, 0, 1, 0, 2, 2, 2, 0, 2, 2, 1, 0, 1, 2, 0, 1, 0, 1]}], "terms": [[0], [1], [2], [0, 0]], "level": 0.99, "link": "logit", "y": [0, 0, 1, 0, 1, 0, 0, 1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1]});
+    let out = fitted("stat.regression.binary-logistic", &tiny).unwrap();
+    close(&out["deviance"], 11.739093, 1e-7);
+
+    // The gompit's scoring circles this optimum; Newton's method on the observed information
+    // settles where mpmath at 40 digits solves the score equations.
+    let gompit = json!({"y": [200, 48, 30, 64, 19, 0, 8, 0, 0, 189, 5, 2, 9, 12, 198, 99, 92, 0, 20, 0], "trials": [200, 50, 50, 200, 20, 20, 20, 100, 200, 200, 20, 200, 20, 20, 200, 100, 200, 20, 20, 50], "continuous": [[-5.0, -2.0, 0.0, 0.0, -3.0, 5.0, 1.0, 3.0, 2.0, -2.0, 1.0, 5.0, 2.0, -1.0, -5.0, -3.0, 1.0, 4.0, -3.0, 5.0], [-5.0, -3.0, 4.0, 0.0, 2.0, 5.0, 4.0, -3.0, -5.0, 1.0, 5.0, 2.0, 5.0, -1.0, 4.0, -4.0, 5.0, -1.0, 1.0, -3.0]], "terms": [[0], [1]], "link": "gompit", "level": 0.95});
+    let out = fitted("stat.regression.binary-logistic", &gompit).unwrap();
+    for (j, coef) in [-0.608_441_658_058_016_8, -0.642_045_394_203_024_6, 0.091_935_681_258_777_7].into_iter().enumerate() {
+        close(&out["coefficients"][j]["coef"], coef, 1e-12);
+    }
+    close(&out["deviance"], 170.813_161_531_066_94, 1e-13);
+}
