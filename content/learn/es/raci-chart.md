@@ -36,7 +36,7 @@ Una persona puede ser R y A en la misma tarea. Algunos equipos agregan una **S**
 
 ## Cómo llenarla en StatLab
 
-Elige **Proyecto › Definir y planear › Matriz RACI…**. Escribe las tareas como renglones y las personas o roles como columnas, y pon R, A, C o I en cada celda. Revisa que cada renglón tenga exactamente una A y al menos una R antes de la revisión de fase de Definir; un renglón sin A es una tarea que nadie va a aprobar. La matriz pertenece a Definir, y una segunda matriz para el proceso después del proyecto es buena parte de la [entrega](learn:dmaic-explained) en Controlar.
+Elige **Proyecto › Definir y planear › Matriz RACI…**. Nombra hasta ocho personas o roles, una por columna, y luego agrega las tareas o decisiones como renglones y elige R, A, C o I en cada celda. StatLab cuenta los **problemas** de cada renglón, 0 cuando la tarea tiene exactamente una A y al menos una R, y las tareas con algún problema, para que un renglón sin A, o con dos, se vea antes de la revisión de Definir; una tarea sin A es una que nadie va a firmar. La matriz pertenece a Definir, y una segunda matriz para el proceso después del proyecto es una buena parte de la [entrega](learn:project-handoff) en Controlar.
 
 ## Ejemplo: la RACI del proyecto de engargolado
 

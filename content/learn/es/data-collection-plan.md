@@ -34,7 +34,7 @@ Para cada medida, escribe:
 
 ## Cómo llenarlo en StatLab
 
-Elige **Proyecto › Mapas › Plan de recolección de datos…**. Agrega un renglón por medida con qué se mide y para qué, su definición operativa, el instrumento, el tamaño de muestra y la frecuencia, los factores que se anotan con ella, quién la junta y cuándo. StatLab guarda el plan en la fase Medir junto al mapa de proceso, y las columnas de la hoja de trabajo que el equipo cree para los datos pueden seguir los nombres del plan, de modo que los análisis ligados a la fase (un estudio del sistema de medición, una gráfica base) lean los datos como dice el plan.
+Elige **Proyecto › Mapas › Plan de recolección de datos…**. Escribe la pregunta que responden los datos y cuándo empieza y termina la recolección. Luego agrega un renglón por medida con qué se mide, su definición operacional, su tipo de dato (continuo, un conteo, o un atributo como pasa o no pasa), dónde, el instrumento o método, el tamaño de muestra, cada cuánto, quién lo registra y cómo, y el estado de su sistema de medición (sin revisar, estudio planeado, aceptado, marginal o no aceptable). StatLab cuenta las medidas y las que tienen un sistema de medición aceptado, para que la revisión de Medir vea de inmediato qué datos ya son confiables. Guarda el plan en la fase Medir junto al mapa de proceso, y nombra las columnas de la hoja como lo hace el plan, para que los análisis agregados a la fase (un estudio de gage, una gráfica de línea base) se lean como dijo el plan.
 
 ## Ejemplo: la línea base del proyecto de engargolado
 

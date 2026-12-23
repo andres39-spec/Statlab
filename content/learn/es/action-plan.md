@@ -32,7 +32,7 @@ Las juntas terminan con buenas intenciones: "alguien debería revisar el sensor"
 
 ## Cómo llenarlo en StatLab
 
-Elige **Proyecto › Definir y planear › Plan de acción…**. Agrega un renglón por acción con la **acción**, su **responsable**, su **fecha compromiso**, su **estado** (abierta, en proceso o terminada) y **notas**. En cada revisión, ordena o recorre la lista por estado y fecha: una acción abierta con la fecha vencida es lo primero que se discute. El plan de acción puede estar en cualquier fase de una ruta; es la herramienta principal de la fase de contramedidas de un A3, del seguimiento de un evento kaizen y del plan de un proyecto solo hazlo.
+Elige **Proyecto › Definir y planear › Plan de acción…**. Agrega un renglón por acción con la **acción**, su **responsable**, su fecha **compromiso**, su **estado** (abierta, en curso o hecha) y **notas**. StatLab cuenta las acciones y las hechas, con la parte hecha. Revisa por estado y fecha en cada revisión: una acción abierta con la fecha vencida es lo primero que hay que discutir. Cuando el proyecto se entrega, una [lista de entrega](learn:project-handoff) nueva empieza con las acciones todavía no hechas. El plan de acción puede ir en cualquier fase de una hoja de ruta; es la herramienta principal de la fase de contramedidas de un A3, del seguimiento de un evento kaizen y del plan de un proyecto de solo hazlo.
 
 ## Ejemplo: acciones de la revisión de un rodamiento atascado
 

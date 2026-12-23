@@ -32,7 +32,7 @@ Every change has people who gain, people who lose and people who simply have to 
 
 ## How to fill it in StatLab
 
-Choose **Project › Define and Plan › Stakeholder analysis…**. Add one row per stakeholder with their name or group, role, influence, their support today and the support the project needs, their main concern and the plan to close the gap. Rows where today's support is below what is needed are the ones to act on. The analysis belongs to the Define phase; keep it in the workspace and update it before each tollgate review. Some teams keep it out of the storyboard report shown to a wide audience, since it records frank judgments about people.
+Choose **Project › Define and Plan › Stakeholder analysis…**. Add one row per stakeholder with their name or group, role, the project's impact on them and their influence, each from 1 to 5, where they stand now and where the project needs them (opposed, doubtful, neutral, supportive or champion), and how the team will bring them along. StatLab works out each row's **priority**, impact times influence, and the **steps to move** from where they stand to where they are needed; rows with steps to move are the ones to act on. It draws the stakeholders on a grid of impact against influence, split into four corners: manage closely, keep satisfied, keep informed and monitor. In the example below, "high" influence is 5 and "medium" 3, "Leading" is champion and "Against" opposed. The analysis belongs to the Define phase; keep it in the workspace and update it before each tollgate review. Some teams keep it out of the storyboard report shown to a wide audience, since it records frank judgments about people.
 
 ## Example: changing how hoses are leak-tested
 

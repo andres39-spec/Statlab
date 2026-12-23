@@ -32,7 +32,7 @@ Cuando un equipo empieza a pensar en un problema, las ideas salen sin orden. Un 
 
 ## Cómo llenarlo en StatLab
 
-Elige **Proyecto › Ideas y causas › Mapa mental…**. Escribe el tema central y luego agrega los elementos uno por renglón, cada uno con la rama de la que cuelga (el tema mismo para una rama principal). StatLab dibuja el mapa con el tema al centro y las ramas alrededor, y lo guarda en la fase donde lo creaste, normalmente Analizar en DMAIC o el estado actual de un evento kaizen. Las ideas que vale la pena revisar se pueden llevar a una espina de pescado o a un plan de acción.
+Elige **Proyecto › Ideas y causas › Mapa mental…**. Escribe el tema central y luego agrega ideas una por renglón, cada una con la idea de la que nace, escrita como en el renglón de esa idea (en blanco para una idea sobre el tema central mismo), y notas si quieres. StatLab da a cada idea su nivel, cuenta las ideas y el nivel más profundo, y dibuja el mapa como un árbol con el tema a la izquierda y cada idea ramificándose a la derecha de la idea de la que nació. Queda en la fase donde lo creaste, normalmente Analizar en DMAIC o el estado actual de un evento kaizen. Las ideas que vale la pena revisar se pueden llevar a una espina de pescado o a un plan de acción.
 
 ## Ejemplo: paros no planeados en una línea de empaque
 

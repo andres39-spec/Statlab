@@ -90,7 +90,7 @@ The 5 Whys works best for a single event with a traceable chain of physical caus
 
 ## In the project workspace
 
-In StatLab, choose **Project › Ideas and Causes › 5 Whys…** inside a project workspace to keep the chain with the project. Write the problem statement, then each why with its answer and the evidence behind it, and add the escape and system branches as their own chains. The 5 Whys appears in the Analyze phase of DMAIC, in D2 and D4 of an [8D](learn:8d-problem-solving), in the root cause phase of an [A3](learn:a3-report) and in the converge phase of a dominant-cause search. The actions it leads to go into an [action plan](learn:action-plan) with owners and dates, and the whole chain prints in the storyboard report.
+In StatLab, choose **Project › Ideas and Causes › 5 Whys…** inside a project workspace to keep the chain with the project. Write the problem, then one row per answer in order, each with its chain's name (such as A for the occurrence and B for the escape; blank when there is one chain), the answer ("Because…") and the evidence behind it. StatLab numbers the whys within each chain and counts the chains and the most whys in one. The **Root causes and countermeasures** table closes each chain with its root cause, the countermeasure, its owner and due date. The 5 Whys appears in the Analyze phase of DMAIC, in D2 and D4 of an [8D](learn:8d-problem-solving), in the root cause phase of an [A3](learn:a3-report) and in the converge phase of a dominant-cause search. The countermeasures can then go into an [action plan](learn:action-plan) to be followed up with the rest, and the whole chain prints in the storyboard report.
 
 ## Frequently asked questions
 

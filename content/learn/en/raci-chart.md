@@ -36,7 +36,7 @@ One person can be both R and A for a task. Some teams add an **S** for Support (
 
 ## How to fill it in StatLab
 
-Choose **Project › Define and Plan › RACI chart…**. Enter the tasks as rows and the people or roles as columns, and put R, A, C or I in each cell. Check each row for exactly one A and at least one R before the Define tollgate; a row without an A is a task nobody will sign off. The chart belongs to Define, and a second chart for the process after the project is a good part of the [handoff](learn:dmaic-explained) in Control.
+Choose **Project › Define and Plan › RACI chart…**. Name up to eight people or roles, one for each column, then add the tasks or decisions as rows and choose R, A, C or I in each cell. StatLab counts each row's **problems**, 0 when the task has exactly one A and at least one R, and the tasks with a problem, so a row without an A, or with two, shows before the Define tollgate; a task with no A is one nobody will sign off. The chart belongs to Define, and a second chart for the process after the project is a good part of the [handoff](learn:project-handoff) in Control.
 
 ## Example: the crimping project's RACI
 

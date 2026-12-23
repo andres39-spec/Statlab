@@ -32,7 +32,7 @@ When a team starts thinking about a problem, ideas come out in no particular ord
 
 ## How to fill it in StatLab
 
-Choose **Project › Ideas and Causes › Mind map…**. Write the central topic, then add items one per row, each with the branch it hangs from (the topic itself for a main branch). StatLab draws the map with the topic in the middle and the branches around it, and keeps it in the phase where you created it, usually Analyze in DMAIC or the current state of a kaizen event. Ideas worth checking can be carried into a fishbone or an action plan.
+Choose **Project › Ideas and Causes › Mind map…**. Write the central topic, then add ideas one per row, each with the idea it grows from, written as in that idea's own row (blank for an idea on the central topic itself), and notes if you like. StatLab gives each idea its level, counts the ideas and the deepest level, and draws the map as a tree with the topic at the left and each idea branching to the right of the one it grew from. It stays in the phase where you created it, usually Analyze in DMAIC or the current state of a kaizen event. Ideas worth checking can be carried into a fishbone or an action plan.
 
 ## Example: unplanned stops on a packing line
 
