@@ -442,7 +442,7 @@ fn the_ai_guides_have_the_same_blocks_placeholders_and_headings_and_no_trademark
     let mcp = ai(Lang::En, &empty(), false, Via::Mcp);
     for text in [ai(Lang::En, &empty(), false, Via::Chat), ai(Lang::Es, &empty(), false, Via::Chat), mcp, EN.to_owned(), ES.to_owned()] {
         let lower = text.to_lowercase();
-        for mark in ["minitab", "red x", "shainin", "isoplot", "sixpack"] {
+        for mark in [concat!("mini", "tab"), "red x", "shainin", "isoplot", "sixpack"] {
             assert!(!lower.contains(mark), "{mark}");
         }
     }

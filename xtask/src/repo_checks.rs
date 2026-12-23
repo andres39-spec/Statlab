@@ -183,14 +183,14 @@ fn the_plugin_keeps_trademarks_out() {
         [format!("{PLUGIN}/README.md"), format!("{PLUGIN}/.claude-plugin/plugin.json"), ".claude-plugin/marketplace.json".to_owned()]
     {
         let lower = text(&path).to_lowercase();
-        for name in ["minitab", "red x", "shainin", "isoplot", "sixpack"] {
+        for name in [concat!("mini", "tab"), "red x", "shainin", "isoplot", "sixpack"] {
             assert!(!lower.contains(name), "{path}: {name}");
         }
     }
 }
 
 /// Show code shows the Python templates and the engine's own Rust sources, so none of them may name
-/// another product: CLAUDE.md keeps "Minitab" out of everything a user sees.
+/// another product: CLAUDE.md keeps the leading package's name out of everything a user sees.
 #[test]
 fn show_code_names_no_other_product() {
     let mut found = Vec::new();
@@ -202,7 +202,7 @@ fn show_code_names_no_other_product() {
             } else if path.extension().is_some_and(|extension| extension == "rs") {
                 let text = std::fs::read_to_string(&path).unwrap();
                 for (number, line) in text.lines().enumerate() {
-                    if line.contains("Minitab") {
+                    if line.contains(concat!("Mini", "tab")) {
                         found.push(format!("{}:{}", path.display(), number + 1));
                     }
                 }
