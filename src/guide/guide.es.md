@@ -18,6 +18,7 @@ Con StatLab puedes:
 - medir qué tan bien cumple un proceso su especificación con **Estadísticas › Herramientas de calidad**: capacidad normal, no normal, no paramétrica, entre/dentro, por lotes, binomial y de Poisson, la transformación de Box-Cox, intervalos de tolerancia y muestreo de aceptación, además de la gráfica de corridas, el diagrama de Pareto, el diagrama de causa y efecto y la revisión de resolución de datos;
 - dibujar histogramas, gráficas de caja y las demás gráficas del menú **Gráfica**, entre ellas las gráficas 3D;
 - leer cada resultado dos veces, **En palabras sencillas** y **Los detalles**, y ver el código de Python y de Rust detrás de él con **Mostrar código**;
+- llevar un proyecto de mejora con el menú **Proyecto**: un [espacio de trabajo](#workspace) que sigue una hoja de ruta como DMAIC, con sus fases, revisiones de fase, herramientas como el acta del proyecto y el SIPOC, y los análisis de cada fase;
 - juntar tus resultados en un reporte (PDF, página web o Markdown) con **Archivo › Reporte**, y guardar los análisis que hiciste como [receta](#recipes) para volver a ejecutarlos con datos nuevos, o pedirle a un asistente de IA que escriba una.
 
 Los menús **Estadísticas** y **Gráfica** también muestran lo que todavía viene, con la fase que lo trae; consulta [Lo que viene](#coming).
@@ -408,6 +409,39 @@ Luego pide a la app que use StatLab con tu pregunta. Recibe cuatro herramientas:
 - **run_recipe** la ejecuta y escribe los archivos que indica: el reporte (PDF, página web, Markdown o ZIP), el proyecto y el código como cuaderno. Responde con lo que dice el reporte, sin tus datos, para que la app explique los resultados citando los números de StatLab.
 
 Las herramientas leen y escriben archivos donde la app les indica, a partir de la carpeta en la que la app las inició. De un archivo de datos, la app recibe solo los nombres de las columnas, sus tipos y estadísticas de resumen, y el texto del reporte sin la tabla de datos; pero todo lo que pegues en el chat va a la empresa de la app, como con cualquier asistente.
+
+## Espacio de trabajo del proyecto {#workspace}
+
+Un proyecto de mejora sigue una hoja de ruta: Definir, Medir, Analizar, Mejorar y Controlar de DMAIC, u otro conjunto de fases. El menú **Proyecto** guarda esa hoja de ruta en el archivo del proyecto, junto a los datos y los análisis, para que cada herramienta y cada resultado queden en la fase a la que sirven y cada fase termine con una revisión.
+
+### Empezar un espacio de trabajo {#workspace-new}
+
+Elige **Proyecto › Nuevo espacio de trabajo…** y escoge una hoja de ruta. Cada una nombra sus fases y para qué sirve: DMAIC para mejorar un proceso que ya existe, DMADV y CDOV para diseñar un producto o proceso nuevo, la búsqueda de la causa dominante, 8D para una queja de un cliente, A3, PDCA, un evento kaizen, QFD o Solo hazlo para un arreglo rápido. **Crear** abre el panel del espacio de trabajo junto a los resultados y la hoja de trabajo. Un proyecto tiene un solo espacio de trabajo; empezar otro pregunta antes, y reemplaza sus herramientas y revisiones pero deja los análisis del panel de resultados.
+
+**Proyecto › Mostrar espacio de trabajo** oculta el panel y lo vuelve a mostrar. Se abre solo cuando abres un proyecto que tiene espacio de trabajo, y cuando StatLab recupera tu trabajo al recargar la página.
+
+### Fases y revisiones {#workspace-phases}
+
+Arriba del panel están las fases de la hoja de ruta, en orden: la fase actual va rellena, y una fase que aprobó su revisión muestra una ✓. Haz clic en una fase, o muévete entre ellas con las flechas, Inicio y Fin, para ver su trabajo. Para la fase que estás viendo, el panel muestra:
+
+- **Revisión de fase**: lo que aprueba la revisión al final de la fase, como "un acta aprobada con una métrica de línea base y una meta".
+- **Herramientas**: las herramientas que agregaste a esta fase. Haz clic en una para abrirla, o en × para quitarla (**Deshacer** la regresa). Escoge otra en **Herramienta para agregar**: primero van las habituales en esta fase, luego todas por familia.
+- **Análisis**: los resultados que están en esta fase. Haz clic en uno para llevar el panel de resultados hasta él.
+- **Análisis sugeridos**: los análisis que esta fase suele necesitar. Cada uno abre su cuadro de diálogo.
+
+**Revisión de fase…** (en el panel, o **Proyecto › Revisión de fase…** para la fase actual) muestra las preguntas de la fase como casillas, con notas, el nombre del revisor (para empezar, tu nombre de Detalles del proyecto) y la fecha. **Guardar** conserva tus respuestas. **Aprobar la fase** la marca como aprobada con el revisor y la fecha y hace actual la siguiente fase abierta. Una fase aprobada se puede reabrir desde el mismo cuadro, y vuelve a ser la actual.
+
+### Herramientas {#workspace-tools}
+
+El menú **Proyecto** muestra las herramientas por familia: Definir y planear, Mapas, Ideas y causas, Riesgo y control, Decisiones, Lean, y Mejorar y entregar. Al elegir una, se agrega a la fase actual y se abre; sin espacio de trabajo, StatLab pide primero una hoja de ruta.
+
+Una herramienta se abre en su propia ventana. Sus campos son casillas con nombre; una tabla tiene **Agregar fila**, y cada fila se puede subir, bajar o quitar con los botones al final. Los valores que se calculan a partir de los demás (como la diferencia entre la base y la meta de un acta) se muestran ya calculados y no se escriben, y los totales de una tabla van debajo de ella. El título de la herramienta, arriba, es su nombre en el panel y en los reportes. Debajo del título está para qué sirve y, bajo sus botones, un enlace a su lección en Aprende. Lo que escribes se guarda sobre la marcha, con el proyecto: **Listo** cierra la ventana.
+
+### Agregar análisis a una fase {#workspace-analyses}
+
+Mientras hay un espacio de trabajo, cada análisis del panel de resultados tiene una lista **Fase** junto a su título. Elige la fase a la que pertenece el resultado, o **Sin fase**. Un análisis que corres mientras hay un espacio de trabajo va solo a la fase actual, así que la evidencia de cada revisión se junta mientras trabajas.
+
+El espacio de trabajo se guarda en el archivo `.statlab` con todo lo demás, y se guarda solo en este navegador. **Proyecto › Reporte storyboard…** abre por ahora **Archivo › Reporte**; las secciones del reporte para el espacio de trabajo vienen después.
 
 ## Cambiar tus datos: el menú Datos {#data}
 

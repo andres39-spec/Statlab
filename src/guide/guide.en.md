@@ -18,6 +18,7 @@ With StatLab you can:
 - measure how well a process meets its specification with **Stat › Quality Tools**: normal, nonnormal, nonparametric, between/within, batch, binomial and Poisson capability, the Box-Cox transformation, tolerance intervals and acceptance sampling, besides the run chart, Pareto chart, cause-and-effect diagram and chunky-data check;
 - draw histograms, boxplots and the other graphs of the **Graph** menu, 3D plots among them;
 - read every result twice, **In plain words** and **The details**, and see the Python and Rust code behind it with **Show code**;
+- run an improvement project with the **Project** menu: a [workspace](#workspace) that follows a roadmap such as DMAIC, with its phases, tollgate reviews, tools such as the project charter and SIPOC, and the analyses attached to each phase;
 - put your results together in a report (PDF, web page or Markdown) with **File › Report**, and save the analyses you ran as a [recipe](#recipes) to run again on new data, or have an AI assistant write one for you.
 
 The **Stat** and **Graph** menus also list what is still to come, with the phase that brings it; see [What's coming](#coming).
@@ -408,6 +409,39 @@ Then ask the app to use StatLab with your question. It gets four tools:
 - **run_recipe** runs it and writes the files it names: the report (PDF, web page, Markdown or ZIP), the project and the code as a notebook. It answers with what the report says, without your data, so the app can explain the results quoting StatLab's numbers.
 
 The tools read and write files where the app asks, relative to the folder the app started them in. From a data file, the app gets only column names, types and summary statistics, and the report text without the data table; anything you paste into the chat, though, goes to the app's company, as with any assistant.
+
+## Project workspace {#workspace}
+
+An improvement project follows a roadmap: DMAIC's Define, Measure, Analyze, Improve and Control, or another set of phases. The **Project** menu keeps that roadmap in the project file, beside the data and the analyses, so each tool and result sits in the phase it serves and each phase ends with a review.
+
+### Start a workspace {#workspace-new}
+
+Choose **Project › New workspace…** and pick a roadmap. Each one names its phases and what it is for: DMAIC to improve an existing process, DMADV and CDOV to design a new product or process, dominant-cause search, 8D for a customer complaint, A3, PDCA, a kaizen event, QFD, or Just do it for a quick fix. **Create** opens the workspace's pane beside the Output and the worksheet. A project has one workspace; starting another asks first, and replaces its tools and reviews but keeps the analyses in the Output pane.
+
+**Project › Show workspace** hides the pane and shows it again. It opens by itself when you open a project that has a workspace, and when StatLab restores your work after a reload.
+
+### Phases and tollgates {#workspace-phases}
+
+The top of the pane shows the roadmap's phases in order: the current phase is filled, a phase that passed its review shows a ✓. Click a phase, or move between them with the arrow keys, Home and End, to see its work. For the phase you are looking at, the pane shows:
+
+- **Tollgate**: what the review at the end of the phase approves, such as "an approved charter with a baseline metric and a goal".
+- **Tools**: the tools you added to this phase. Click one to open it, or × to remove it (**Undo** puts it back). Pick another under **Tool to add**: the tools usual in this phase come first, then every tool by family.
+- **Analyses**: the results attached to this phase. Click one to scroll the Output pane to it.
+- **Suggested analyses**: the analyses this phase usually needs. Each opens its dialog.
+
+**Tollgate review…** (in the pane, or **Project › Tollgate review…** for the current phase) lists the phase's questions as check boxes, with notes, the reviewer's name (your name from Project details, to start) and the date. **Save** keeps your answers. **Pass the phase** marks it passed with the reviewer and the date and makes the next open phase current. A passed phase can be reopened from the same dialog, and it becomes current again.
+
+### Tools {#workspace-tools}
+
+The **Project** menu lists the tools by family: Define and Plan, Maps, Ideas and Causes, Risk and Control, Decisions, Lean, and Improve and Hand Off. Choosing one adds it to the current phase and opens it; without a workspace, StatLab asks for a roadmap first.
+
+A tool opens in its own window. Its fields are labelled boxes; a table has **Add row**, and each row can move up or down or be removed with the buttons at its end. Values worked out from the others (such as the gap between a charter's baseline and goal) are shown as they are worked out, never typed, and a table's totals sit beneath it. The tool's title, at the top, names it in the pane and in reports. Under the title is what the tool is for and, below its buttons, a link to its lesson in Learn. What you type is kept as you go, with the project: **Done** closes the window.
+
+### Attaching analyses {#workspace-analyses}
+
+While a workspace is open, each analysis in the Output pane has a **Phase** list beside its title. Choose the phase the result belongs to, or **No phase**. An analysis you run while a workspace is open goes to the current phase by itself, so the evidence for each tollgate collects as you work.
+
+The workspace is saved in the `.statlab` file with everything else, and autosaved in this browser. **Project › Storyboard report…** opens **File › Report** for now; the report's own sections for the workspace come later.
 
 ## Changing your data: the Data menu {#data}
 
