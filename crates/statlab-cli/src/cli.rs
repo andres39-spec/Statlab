@@ -543,7 +543,8 @@ impl<'a> Session<'a> {
         let title = args.options.title.clone().unwrap_or_else(|| or(or(&info_title, &recipe.name), base).to_owned());
         let info =
             Js::Object(vec![("title".to_owned(), s(&title)), ("description".to_owned(), s(or(&info_description, &recipe.description)))]);
-        let content = ProjectContent { worksheet: data.worksheet, info, output: Js::Array(output), report: report_settings };
+        let content =
+            ProjectContent { worksheet: data.worksheet, info, output: Js::Array(output), report: report_settings, workspace: Js::Null };
 
         let file_name = match (project, &args.data) {
             (Some(_), Some(file)) => Some(self.io.basename(file)),

@@ -1,0 +1,193 @@
+//! The project workspace (P4): roadmaps, the tool library's definitions, reading damaged files and
+//! the project file's version 3.
+
+use std::collections::HashSet;
+
+use statlab_data::files::project::{ProjectContent, parse_project, project_to_json};
+use statlab_data::json::{self, Js};
+use statlab_data::menu_leaves::MENU_LEAVES;
+use statlab_data::worksheet::Worksheet;
+use statlab_data::workspace::{
+    FieldKind, Section, Words, add_tool, entry_phase, is_id, link_entry, new_workspace, next_tool_id, read_workspace, remove_tool, roadmap,
+    roadmaps, tool, tools, update_phase, update_tool, with_field, workspace_tools,
+};
+
+fn js(text: &str) -> Js {
+    json::parse(text).unwrap()
+}
+
+fn words_ok(words: Words) -> bool {
+    !words.en.trim().is_empty() && !words.es.trim().is_empty()
+}
+
+#[test]
+fn every_roadmap_has_phases_with_tollgates_in_both_languages() {
+    let mut ids = HashSet::new();
+    for map in roadmaps() {
+        assert!(ids.insert(map.id), "{} twice", map.id);
+        assert!(is_id(map.id));
+        assert!(words_ok(map.name) && words_ok(map.purpose), "{}", map.id);
+        assert!(!map.phases.is_empty(), "{}", map.id);
+        let mut phases = HashSet::new();
+        for phase in map.phases {
+            assert!(phases.insert(phase.id), "{}: {} twice", map.id, phase.id);
+            assert!(is_id(phase.id));
+            assert!(words_ok(phase.name) && words_ok(phase.tollgate), "{}/{}", map.id, phase.id);
+            assert!(!phase.checklist.is_empty(), "{}/{} has no checklist", map.id, phase.id);
+            assert!(phase.checklist.iter().all(|item| words_ok(*item)));
+            for id in phase.analyses {
+                assert!(MENU_LEAVES.iter().any(|(leaf, _)| leaf == id), "{}/{}: {id} is not a menu command", map.id, phase.id);
+            }
+        }
+    }
+    for id in ["dmaic", "dmadv", "cdov", "dominant-cause", "8d", "a3", "pdca", "kaizen", "qfd", "just-do-it"] {
+        assert!(roadmap(id).is_some(), "{id}");
+    }
+    assert_eq!(
+        roadmap("dmaic").unwrap().phases.iter().map(|phase| phase.id).collect::<Vec<_>>(),
+        ["define", "measure", "analyze", "improve", "control"]
+    );
+    assert_eq!(roadmap("8d").unwrap().phases.len(), 9);
+}
+
+#[test]
+fn every_tool_is_well_formed() {
+    let mut kinds = HashSet::new();
+    for def in tools() {
+        assert!(kinds.insert(def.kind), "{} twice", def.kind);
+        assert!(is_id(def.kind));
+        assert!(words_ok(def.name) && words_ok(def.purpose), "{}", def.kind);
+        assert!(!def.sections.is_empty(), "{}", def.kind);
+        let mut keys = HashSet::new();
+        for section in def.sections {
+            match section {
+                Section::Fields { heading, fields } => {
+                    assert!(heading.is_none_or(words_ok));
+                    for field in *fields {
+                        assert!(keys.insert(field.key), "{}: {} twice", def.kind, field.key);
+                        assert!(words_ok(field.label) && field.hint.is_none_or(words_ok), "{}.{}", def.kind, field.key);
+                        if let FieldKind::Choice(options) = field.kind {
+                            assert!(options.len() >= 2 && options.iter().all(|(id, words)| !id.is_empty() && words_ok(*words)));
+                        }
+                    }
+                }
+                Section::Table(table) => {
+                    assert!(keys.insert(table.key), "{}: {} twice", def.kind, table.key);
+                    assert!(words_ok(table.label) && !table.columns.is_empty(), "{}.{}", def.kind, table.key);
+                    let mut columns = HashSet::new();
+                    for column in table.columns {
+                        assert!(columns.insert(column.key), "{}.{}: {} twice", def.kind, table.key, column.key);
+                        assert!(words_ok(column.label));
+                        if let FieldKind::Choice(options) = column.kind {
+                            assert!(options.len() >= 2 && options.iter().all(|(id, words)| !id.is_empty() && words_ok(*words)));
+                        }
+                    }
+                    assert!(table.totals.iter().all(|(label, _)| words_ok(*label)));
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn a_new_workspace_starts_at_the_first_phase_with_nothing_in_it() {
+    for map in roadmaps() {
+        let workspace = new_workspace(map.id).unwrap();
+        assert_eq!(read_workspace(Some(&workspace)), workspace, "{} reads back as written", map.id);
+        assert_eq!(json::text(workspace.get("current")), Some(map.phases[0].id));
+        assert!(workspace_tools(&workspace).is_empty());
+    }
+    assert!(new_workspace("six-hats").is_none());
+}
+
+#[test]
+fn a_damaged_workspace_keeps_what_it_can() {
+    assert_eq!(read_workspace(None), Js::Null);
+    assert_eq!(read_workspace(Some(&js("[]"))), Js::Null);
+    assert_eq!(read_workspace(Some(&js(r#"{"roadmap":"nope"}"#))), Js::Null);
+    let read = read_workspace(Some(&js(r#"{"roadmap":"dmaic","current":"elsewhere",
+            "phases":[{"id":"measure","status":"passed","checks":[true,"yes",true],"notes":7,"signedBy":"Ana","signedAt":"2026-12-20"},{"id":"ghost"}],
+            "tools":[
+              {"id":"t1","kind":"charter","phase":"define","title":"Charter","data":{"problem":"Scrap at 4%","baseline":"4","goal":1,"stray":1,"team":[{"name":"Ana","x":1},5]}},
+              {"id":"t1","kind":"sipoc","phase":"define","title":"Twice"},
+              {"id":"t2","kind":"time-machine","phase":"define"},
+              {"id":"bad id","kind":"sipoc","phase":"define"},
+              {"id":"t3","kind":"sipoc","phase":"nowhere"}
+            ],
+            "links":[{"entry":"e-1","phase":"analyze"},{"entry":"e-2","phase":"nowhere"},{"entry":"","phase":"define"}]}"#)));
+    assert_eq!(json::text(read.get("current")), Some("define"));
+    let phases = json::array(read.get("phases")).unwrap();
+    assert_eq!(phases.len(), 5);
+    assert_eq!(json::text(phases[1].get("status")), Some("passed"));
+    assert_eq!(phases[1].get("checks"), Some(&js("[true,false,true,false,false]")));
+    assert_eq!(json::text(phases[1].get("notes")), Some(""));
+    assert_eq!(json::text(phases[1].get("signedBy")), Some("Ana"));
+    assert_eq!(json::text(phases[0].get("status")), Some("open"));
+    let tools = workspace_tools(&read);
+    assert_eq!(tools.len(), 1);
+    let data = tools[0].get("data").unwrap();
+    assert_eq!(json::text(data.get("problem")), Some("Scrap at 4%"));
+    assert_eq!(data.get("baseline"), Some(&Js::Null), "a number written as text is not a number");
+    assert_eq!(data.get("goal"), Some(&Js::Number(1.0)));
+    assert_eq!(data.get("stray"), None);
+    assert_eq!(data.get("team"), Some(&js(r#"[{"name":"Ana","role":"","area":""},{"name":"","role":"","area":""}]"#)));
+    assert_eq!(read.get("links"), Some(&js(r#"[{"entry":"e-1","phase":"analyze"}]"#)));
+    assert_eq!(read_workspace(Some(&read)), read, "reading is idempotent");
+}
+
+#[test]
+fn tools_are_added_edited_and_removed() {
+    let workspace = new_workspace("dmaic").unwrap();
+    assert_eq!(next_tool_id(&workspace), "t1");
+    let (workspace, id) = add_tool(&workspace, "charter", "define", "", "2026-12-23T10:00:00.000Z").unwrap();
+    assert_eq!(id, "t1");
+    let charter = &workspace_tools(&workspace)[0];
+    assert_eq!(json::text(charter.get("title")), Some("Project charter"));
+    assert_eq!(json::array(charter.get("data").unwrap().get("team")).unwrap().len(), 3, "a new charter starts with three team rows");
+    assert!(add_tool(&workspace, "charter", "nowhere", "", "").is_none());
+    assert!(add_tool(&workspace, "nope", "define", "", "").is_none());
+    let (workspace, second) = add_tool(&workspace, "sipoc", "define", "Line 3 SIPOC", "").unwrap();
+    assert_eq!(second, "t2");
+    let workspace = update_tool(&workspace, "t1", |tool| with_field(tool, "title", Js::String("Charter v2".into())));
+    assert_eq!(json::text(workspace_tools(&workspace)[0].get("title")), Some("Charter v2"));
+    let workspace = remove_tool(&workspace, "t1");
+    assert_eq!(workspace_tools(&workspace).len(), 1);
+    assert_eq!(next_tool_id(&workspace), "t1", "a removed tool's id is free again");
+    assert!(tool("charter").is_some() && tool("sipoc").is_some());
+}
+
+#[test]
+fn output_entries_attach_to_one_phase() {
+    let workspace = new_workspace("dmaic").unwrap();
+    let workspace = link_entry(&workspace, "e-1", Some("measure"));
+    let workspace = link_entry(&workspace, "e-1", Some("analyze"));
+    assert_eq!(entry_phase(&workspace, "e-1"), Some("analyze"));
+    let workspace = link_entry(&workspace, "e-1", None);
+    assert_eq!(entry_phase(&workspace, "e-1"), None);
+    let workspace = update_phase(&workspace, "define", |phase| with_field(phase, "status", Js::String("passed".into())));
+    assert_eq!(json::text(json::array(workspace.get("phases")).unwrap()[0].get("status")), Some("passed"));
+}
+
+fn content(workspace: Js) -> ProjectContent {
+    ProjectContent {
+        worksheet: Worksheet::default(),
+        info: js(r#"{"title":"Scrap on line 3","description":""}"#),
+        output: js("[]"),
+        report: js(r#"{"toggled":[],"paper":"auto"}"#),
+        workspace,
+    }
+}
+
+#[test]
+fn a_project_with_a_workspace_is_version_3_and_one_without_stays_version_2() {
+    let text = project_to_json(&content(Js::Null), 0.0, "", "test").unwrap();
+    assert!(text.contains(r#""version":2"#) && !text.contains("workspace"), "{text}");
+    assert_eq!(parse_project(&text).ok().unwrap().content.workspace, Js::Null);
+    let (workspace, _) = add_tool(&new_workspace("8d").unwrap(), "charter", "d1", "Team charter", "").unwrap();
+    let workspace = link_entry(&workspace, "e-1", Some("d4"));
+    let text = project_to_json(&content(workspace.clone()), 0.0, "", "test").unwrap();
+    assert!(text.contains(r#""version":3"#), "{text}");
+    assert_eq!(parse_project(&text).ok().unwrap().content.workspace, workspace);
+    let newer = text.replace(r#""version":3"#, r#""version":4"#);
+    assert!(parse_project(&newer).is_err());
+}

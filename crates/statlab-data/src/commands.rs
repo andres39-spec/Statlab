@@ -321,7 +321,13 @@ pub fn run(command: &str, input: &str, order: &TextOrder) -> Result<String, Stri
             // Read again in its own order, which serde_json's map would sort.
             let raw = js_input(source);
             let part = |name: &str| json::get(raw.as_ref(), name).cloned().unwrap_or(Js::Null);
-            let content = ProjectContent { worksheet: worksheet()?, info: part("info"), output: part("output"), report: part("report") };
+            let content = ProjectContent {
+                worksheet: worksheet()?,
+                info: part("info"),
+                output: part("output"),
+                report: part("report"),
+                workspace: crate::workspace::read_workspace(Some(&part("workspace"))),
+            };
             json!(project_to_json(&content, field(&input, "now")?, &field::<String>(&input, "savedBy")?, &field::<String>(&input, "app")?)?)
         }
         "settings.read" => {

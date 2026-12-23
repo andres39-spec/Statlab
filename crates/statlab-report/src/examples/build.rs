@@ -273,6 +273,7 @@ pub fn build_example(example: &Example, lang: Lang, run_step: &mut RunStep, now:
         lang,
         now,
     };
-    let content = ProjectContent { worksheet, info, output: Js::Array(output), report: example_report_settings(&report) };
+    let content =
+        ProjectContent { worksheet, info, output: Js::Array(output), report: example_report_settings(&report), workspace: Js::Null };
     Ok(BuiltExample { content, report })
 }

@@ -97,6 +97,7 @@ fn has_unsaved_work(app: App) -> bool {
     }
     let (info, output, _) = app.session();
     used_column_count(&app.worksheet()) > 0
+        || matches!(*app.workspace(), Js::Object(_))
         || !output.is_empty()
         || !info_text(&info, "title").is_empty()
         || !info_text(&info, "description").is_empty()
@@ -132,7 +133,7 @@ fn start_new(app: App) {
     if !app.worksheet().columns.is_empty() {
         app.replace_worksheet(Worksheet::default());
     }
-    app.replace_output(read_info(None), Vec::new(), read_report_settings(None));
+    app.replace_output(read_info(None), Vec::new(), read_report_settings(None), Js::Null);
     app.project.set(None);
     message(app, ui::logNewTitle, ui::logNew, &[("undo", undo_keys(app.mac).to_owned())], "info");
 }
@@ -150,12 +151,12 @@ fn open_project_text(app: App, name: &str, text: &str, handle: JsValue) -> bool 
             return false;
         }
     };
-    let ProjectContent { worksheet, info, output, report } = opened.content;
+    let ProjectContent { worksheet, info, output, report, workspace } = opened.content;
     let entries = json::array(Some(&output)).unwrap_or_default().to_vec();
     let results = entries.len();
     let (columns, rows) = (used_column_count(&worksheet), row_count(&worksheet));
     app.replace_worksheet(worksheet);
-    let revision = app.replace_output(info, entries, report);
+    let revision = app.replace_output(info, entries, report, workspace);
     app.project.set(Some(Project { name: name.to_owned(), handle, saved: (app.worksheet(), revision) }));
     let mut vars = vec![
         ("name", name.to_owned()),
@@ -193,7 +194,7 @@ pub(crate) fn start_project(app: App, worksheet: Worksheet, title: String, descr
     after_saving(app, true, move || {
         app.replace_worksheet(worksheet.clone());
         let info = super::app::fields(vec![("title", super::app::text(&title)), ("description", super::app::text(&description))]);
-        app.replace_output(info, Vec::new(), read_report_settings(None));
+        app.replace_output(info, Vec::new(), read_report_settings(None), Js::Null);
         app.project.set(None);
         then();
     });
@@ -289,7 +290,8 @@ pub(crate) fn project_bytes(app: App) -> Result<(Vec<u8>, SavedState), String> {
     let worksheet = app.worksheet();
     let revision = app.revision();
     let (info, output, report) = app.session();
-    let content = ProjectContent { worksheet: (*worksheet).clone(), info, output: Js::Array(output), report };
+    let workspace = (*app.workspace()).clone();
+    let content = ProjectContent { worksheet: (*worksheet).clone(), info, output: Js::Array(output), report, workspace };
     let commit = app.env.with_value(|env| env.commit.clone());
     let text = project_to_json(&content, js_sys::Date::now(), &app.author.get_untracked(), &commit)?;
     Ok((text.into_bytes(), (worksheet, revision)))

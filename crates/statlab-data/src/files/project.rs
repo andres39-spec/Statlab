@@ -9,18 +9,24 @@ use crate::json::{self, Js, get, is_record, number, text};
 use crate::report_settings::read_report_settings;
 use crate::storage::{deserialize_js, serialize};
 use crate::worksheet::Worksheet;
+use crate::workspace::read_workspace;
 
 pub const PROJECT_EXTENSION: &str = ".statlab";
 const FORMAT: &str = "statlab-project";
-/// Version 2 added the output, the project details and the report settings.
-const VERSION: f64 = 2.0;
+/// Version 2 added the output, the project details and the report settings; version 3 the project
+/// workspace (P4). A project without a workspace is still written as version 2, so StatLab before
+/// P4 opens it; one with a workspace is version 3, which it refuses as newer rather than drop the
+/// workspace without a word.
+const VERSION: f64 = 3.0;
 
-/// What a project holds: the worksheet, and the rest as v1 keeps it (`info`, `output`, `report`).
+/// What a project holds: the worksheet, the rest as v1 keeps it (`info`, `output`, `report`), and
+/// the project workspace (`null` when there is none).
 pub struct ProjectContent {
     pub worksheet: Worksheet,
     pub info: Js,
     pub output: Js,
     pub report: Js,
+    pub workspace: Js,
 }
 
 /// A project read back, with when and by whom it was saved, and how many output entries were left
@@ -55,7 +61,9 @@ pub fn project_to_json(content: &ProjectContent, now: f64, saved_by: &str, app: 
     // Through its text, which keeps its fields in their order, as serde_json's map would not.
     let worksheet = serde_json::to_string(&serialize(&content.worksheet)).map_err(|error| error.to_string())?;
     let worksheet = json::parse(&worksheet).map_err(|_| "The worksheet could not be written")?;
-    let mut project = vec![("format", Js::String(FORMAT.to_owned())), ("version", Js::Number(VERSION)), ("savedAt", Js::String(saved_at))];
+    let has_workspace = matches!(content.workspace, Js::Object(_));
+    let version = if has_workspace { VERSION } else { 2.0 };
+    let mut project = vec![("format", Js::String(FORMAT.to_owned())), ("version", Js::Number(version)), ("savedAt", Js::String(saved_at))];
     let saved_by = js::trim(saved_by);
     if !saved_by.is_empty() {
         project.push(("savedBy", Js::String(saved_by.to_owned())));
@@ -67,6 +75,9 @@ pub fn project_to_json(content: &ProjectContent, now: f64, saved_by: &str, app: 
         ("output", content.output.clone()),
         ("report", content.report.clone()),
     ]);
+    if has_workspace {
+        project.push(("workspace", content.workspace.clone()));
+    }
     Ok(json::stringify(&Js::Object(project.into_iter().map(|(key, value)| (key.to_owned(), value)).collect())))
 }
 
@@ -81,7 +92,7 @@ pub fn parse_project(source: &str) -> Result<OpenedProject, ProjectError> {
     if version.is_some_and(|version| version > VERSION) {
         return Err(ProjectError::NewerVersion);
     }
-    if version != Some(1.0) && version != Some(2.0) {
+    if version != Some(1.0) && version != Some(2.0) && version != Some(3.0) {
         return Err(ProjectError::Damaged);
     }
     let worksheet = get(data, "worksheet").and_then(deserialize_js).ok_or(ProjectError::Damaged)?;
@@ -94,6 +105,7 @@ pub fn parse_project(source: &str) -> Result<OpenedProject, ProjectError> {
             info: read_info(get(data, "info")),
             output: Js::Array(entries),
             report: read_report_settings(get(data, "report")),
+            workspace: read_workspace(get(data, "workspace")),
         },
         saved_at,
         saved_by,

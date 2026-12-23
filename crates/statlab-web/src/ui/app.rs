@@ -23,6 +23,7 @@ use statlab_data::regional::Regional;
 use statlab_data::report_settings::read_report_settings;
 use statlab_data::storage::{deserialize, serialize};
 use statlab_data::worksheet::{Column, EditResult, Range, Worksheet, row_count, used_column_count};
+use statlab_data::workspace::read_workspace;
 use statlab_report::examples::menus::{MENUS, MenuEntry, Title, command_title};
 use statlab_report::i18n::{Lang, Localized, plural, strings as ui, translate};
 use statlab_report::scripts::analyses::AnalysisRun;
@@ -90,7 +91,14 @@ pub(crate) fn vars_of(vars: &[(&str, String)]) -> Js {
 
 impl Default for Output {
     fn default() -> Output {
-        Output { entries: Vec::new(), info: Arc::new(fields(Vec::new())), report: Arc::new(Js::Null), revision: 0, removed: Vec::new() }
+        Output {
+            entries: Vec::new(),
+            info: Arc::new(fields(Vec::new())),
+            report: Arc::new(Js::Null),
+            workspace: Arc::new(Js::Null),
+            revision: 0,
+            removed: Vec::new(),
+        }
     }
 }
 
@@ -145,6 +153,8 @@ pub(crate) struct Output {
     pub entries: Vec<Arc<Js>>,
     pub info: Arc<Js>,
     pub report: Arc<Js>,
+    /// The project workspace (P4): its roadmap, phases, tools and attached results; `null` for none.
+    pub workspace: Arc<Js>,
     /// Counts changes to what the project saves, to tell whether there are unsaved changes.
     pub revision: u64,
     /// The entries last removed and where they were, for Undo.
@@ -199,13 +209,21 @@ fn worksheet_from_js(value: &JsValue) -> Option<Worksheet> {
     deserialize(&serde_json::from_str(&js_text(value)?).ok()?)
 }
 
+/// A stored session: the details, the entries, the report settings and the workspace.
+type StoredSession = (Js, Vec<Js>, Js, Js);
+
 /// `readSession`: a stored session, or none.
-fn session_from_js(value: &JsValue) -> Option<(Js, Vec<Js>, Js)> {
+fn session_from_js(value: &JsValue) -> Option<StoredSession> {
     let data = json::parse(&js_text(value)?).ok()?;
     if !json::is_record(Some(&data)) {
         return None;
     }
-    Some((read_info(data.get("info")), read_entries(data.get("output")).0, read_report_settings(data.get("report"))))
+    Some((
+        read_info(data.get("info")),
+        read_entries(data.get("output")).0,
+        read_report_settings(data.get("report")),
+        read_workspace(data.get("workspace")),
+    ))
 }
 
 /// What the app was started with, besides its state.
@@ -474,12 +492,24 @@ impl App {
         self.set_output(true, |output| output.report = Arc::new(report));
     }
 
-    /// Start over with another project's output; the new revision.
-    pub fn replace_output(self, info: Js, entries: Vec<Js>, report: Js) -> u64 {
+    /// The project workspace, `null` when the project has none.
+    pub fn workspace(self) -> Arc<Js> {
+        self.output.with_untracked(|output| Arc::clone(&output.workspace))
+    }
+
+    /// Replace the project workspace (an edit to it is a change the project saves).
+    #[allow(dead_code, reason = "the workspace pane (P4b) edits it")]
+    pub fn set_workspace(self, workspace: Js) {
+        self.set_output(true, |output| output.workspace = Arc::new(workspace));
+    }
+
+    /// Start over with another project's output and workspace; the new revision.
+    pub fn replace_output(self, info: Js, entries: Vec<Js>, report: Js, workspace: Js) -> u64 {
         self.set_output(true, |output| {
             output.entries = entries.into_iter().map(Arc::new).collect();
             output.info = Arc::new(info);
             output.report = Arc::new(report);
+            output.workspace = Arc::new(workspace);
             output.removed.clear();
         });
         self.output.with_untracked(|output| output.revision)
@@ -511,7 +541,8 @@ impl App {
                 }
                 if output_touched {
                     let (info, output, report) = self.session();
-                    let session = fields(vec![("info", info), ("output", Js::Array(output)), ("report", report)]);
+                    let workspace = (*self.workspace()).clone();
+                    let session = fields(vec![("info", info), ("output", Js::Array(output)), ("report", report), ("workspace", workspace)]);
                     let value = to_js(&json::stringify(&session));
                     if flush { env.session.flush(&value) } else { env.session.save(&value) }
                 }
@@ -831,8 +862,8 @@ fn browser_stores() -> (JsValue, JsValue) {
         if saved_at.as_f64().is_none() {
             return JsValue::NULL;
         }
-        let Some((info, output, report)) = session_from_js(&get(&data, "value")) else { return JsValue::NULL };
-        let session = fields(vec![("info", info), ("output", Js::Array(output)), ("report", report)]);
+        let Some((info, output, report, workspace)) = session_from_js(&get(&data, "value")) else { return JsValue::NULL };
+        let session = fields(vec![("info", info), ("output", Js::Array(output)), ("report", report), ("workspace", workspace)]);
         object(&[("savedAt", saved_at), ("value", to_js(&json::stringify(&session)))])
     });
     let sheet = super::autosave::record_store(
@@ -952,7 +983,7 @@ pub(crate) fn start(shell: Shell, parent: web_sys::HtmlElement, options: Options
         }
     });
     wasm_bindgen_futures::spawn_local(async move {
-        if let Some((info, output, report)) = session_store.load().await.and_then(|value| session_from_js(&value))
+        if let Some((info, output, report, workspace)) = session_store.load().await.and_then(|value| session_from_js(&value))
             && app.output_touched.try_get_value() == Some(false)
         {
             // Anything logged before it loaded stays, after the restored entries.
@@ -961,6 +992,7 @@ pub(crate) fn start(shell: Shell, parent: web_sys::HtmlElement, options: Options
                 current.entries = output.into_iter().map(Arc::new).chain(logged).collect();
                 current.info = Arc::new(info);
                 current.report = Arc::new(report);
+                current.workspace = Arc::new(workspace);
             });
         }
     });

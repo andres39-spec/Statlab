@@ -68,6 +68,7 @@ fn content() -> ProjectContent {
         info: js(r#"{"title":"Line 3 bore diameter","description":"Baseline before the fixture change."}"#),
         output: js(OUTPUT),
         report: js(r#"{"toggled":["e-1#code"],"paper":"a4"}"#),
+        workspace: Js::Null,
     }
 }
 
@@ -164,7 +165,7 @@ fn rejects_what_is_not_a_project_it_can_read() {
     for (text, error) in [
         ("Diameter,Line\n1,A", ProjectError::NotAProject),
         (r#"{"hello":"world"}"#, ProjectError::NotAProject),
-        (r#"{"format":"statlab-project","version":3}"#, ProjectError::NewerVersion),
+        (r#"{"format":"statlab-project","version":4}"#, ProjectError::NewerVersion),
         (
             r#"{"format":"statlab-project","version":2,"worksheet":{"version":1,"columns":[{"name":"x","type":"numeric","values":["?"]}]}}"#,
             ProjectError::Damaged,

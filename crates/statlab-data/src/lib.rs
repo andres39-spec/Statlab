@@ -33,5 +33,6 @@ pub mod shape;
 pub mod source;
 pub mod storage;
 pub mod worksheet;
+pub mod workspace;
 
 pub use commands::{COMMANDS, TextOrder, run};
