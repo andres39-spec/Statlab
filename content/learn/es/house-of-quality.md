@@ -37,7 +37,7 @@ importancia relativa(j) = importancia técnica(j) / Σ importancias técnicas
 
 ## Cómo hacerlo en StatLab
 
-Abre el espacio de trabajo del proyecto y elige **Proyecto › Decisiones › Casa de la calidad**. Captura las necesidades del cliente con sus importancias, las características de diseño con sus unidades, direcciones y metas, y la fuerza de cada relación como 9, 3 o 1. StatLab calcula la importancia técnica y relativa de cada característica y dibuja la casa: las necesidades al costado, las características arriba, las relaciones como símbolos, los compromisos del techo, y las importancias y metas en la base.
+Abre el espacio de trabajo del proyecto y elige **Proyecto › Decisiones › Casa de la calidad**. Nombra hasta ocho requisitos de diseño, cada uno con su dirección (más es mejor, menos es mejor o llegar al objetivo) y su objetivo y unidad, y, si quieres, dos competidores. Luego agrega una fila por necesidad del cliente con su importancia del 1 al 5, su relación con cada requisito (0 ninguna, 1 débil, 3 media o 9 fuerte), y cómo te califican los clientes a ti y a cada competidor en ella. Debajo de la tabla StatLab calcula la **importancia absoluta** de cada requisito, Σ importancia × relación sobre las necesidades (lo que la fórmula de arriba llama importancia técnica), y su **importancia relativa**, su parte del total de los requisitos en porcentaje, y dibuja las importancias relativas como barras, para que resalten los requisitos que más pesan. La herramienta no tiene techo: escribe los compromisos entre requisitos en las notas de la revisión de fase o llévalos al AMEF de diseño.
 
 ## Ejemplo: un atomizador de gatillo
 

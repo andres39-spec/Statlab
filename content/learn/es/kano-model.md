@@ -24,7 +24,7 @@ No todas las características de un producto importan de la misma forma. Que los
 ## Cómo funciona
 
 1. **Haz la lista de características** a estudiar, cada una descrita con las palabras del cliente.
-2. **Haz un par de preguntas por característica.** La pregunta funcional: "Si el producto tiene esta característica, ¿cómo te sientes?" La disfuncional: "Si el producto no la tiene, ¿cómo te sientes?" Las dos se contestan en la misma escala de cinco puntos: me gusta, lo espero, me es neutral, lo puedo tolerar, me disgusta.
+2. **Haz un par de preguntas por característica.** La pregunta funcional: "Si el producto tiene esta característica, ¿cómo te sientes?" La disfuncional: "Si el producto no la tiene, ¿cómo te sientes?" Las dos se contestan en la misma escala de cinco puntos: me gustaría, lo doy por hecho, me da igual, puedo tolerarlo, me disgustaría.
 3. **Clasifica el par de respuestas de cada cliente.** La lógica, en resumen:
    - Le gusta que esté y le disgusta que falte: **unidimensional**.
    - Le gusta que esté y le es neutral o tolerable que falte: **atractiva**.
@@ -44,11 +44,11 @@ donde A, O, M e I son los conteos de respuestas atractivas, unidimensionales, b�
 
 ## Cómo hacerlo en StatLab
 
-Abre el espacio de trabajo del proyecto y elige **Proyecto › Decisiones › Análisis de Kano**. Captura una fila por característica con el número de encuestados en cada categoría, según los clasificaste en la encuesta. StatLab encuentra la categoría más frecuente de cada característica y calcula sus coeficientes mejor y peor, y su dibujo grafica las características con el coeficiente mejor contra el peor, lo que las coloca de un vistazo en los cuatro tipos. La herramienta pertenece a la fase Definir de una hoja de ruta de diseño, junto a la voz del cliente.
+Abre el espacio de trabajo del proyecto y elige **Proyecto › Decisiones › Análisis de Kano**. Escribe las características en la primera tabla. Luego agrega la encuesta en la segunda tabla, una fila por encuestado y característica, con la respuesta a la pregunta funcional (**Si tiene la característica**) y a la disfuncional (**Si no tiene la característica**), cada una con las cinco respuestas de la herramienta: me gustaría, lo doy por hecho, me da igual, puedo tolerarlo, me disgustaría. StatLab clasifica cada respuesta con la lógica de arriba, cuenta las respuestas de cada característica en cada categoría, reconociendo su nombre sin importar mayúsculas, y da la **categoría** de la característica, la más frecuente (un empate va a obligatoria, como StatLab llama a la básica, luego unidimensional, atractiva, indiferente, inversa y dudosa), con sus coeficientes de **satisfacción** (mejor) e **insatisfacción** (peor). Cuando una característica todavía no tiene encuesta, elegir su propio par de respuestas en la tabla de características da su categoría a partir de ese par. El dibujo muestra, para cada característica, una barra con el número de respuestas en cada categoría, para que la categoría principal resalte. La herramienta pertenece a la fase Definir de una hoja de ruta de diseño, junto a la voz del cliente.
 
 ## Ejemplo: características de un esmeril de banco
 
-Un fabricante de esmeriles de banco encuesta a 50 clientes de talleres sobre cuatro características. Los conteos, después de clasificar el par de respuestas de cada cliente:
+Un fabricante de esmeriles de banco encuesta a 50 clientes de talleres sobre cuatro características, 200 filas de respuestas en la herramienta. Los conteos que da StatLab, después de clasificar el par de respuestas de cada cliente:
 
 | Característica | Atractiva | Unidimensional | Básica | Indiferente | Inversa | Categoría | Mejor | Peor |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |

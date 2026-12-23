@@ -37,7 +37,7 @@ relative importance(j) = technical importance(j) / Σ technical importances
 
 ## How to do it in StatLab
 
-Open the project workspace and choose **Project › Decisions › House of quality**. Enter the customer needs with their importances, the design characteristics with their units, directions and targets, and the strength of each relationship as 9, 3 or 1. StatLab works out the technical and relative importance of each characteristic and draws the house: the needs down the side, the characteristics across the top, the relationships as symbols, the roof's trade-offs, and the importances and targets along the base.
+Open the project workspace and choose **Project › Decisions › House of quality**. Name up to eight design requirements, each with its direction (more is better, less is better or hit the target) and its target and unit, and, if you like, two competitors. Then add one row per customer need with its importance from 1 to 5, its relationship to each requirement (0 none, 1 weak, 3 medium or 9 strong), and how customers rate you and each competitor on it. Under the table StatLab works out each requirement's **absolute importance**, Σ importance × relationship over the needs (what the formula above calls technical importance), and its **relative importance**, its share of all the requirements' in percent, and draws the relative importances as bars, so the requirements that carry the most weight stand out. The tool has no roof: write the trade-offs between requirements in the phase's tollgate notes or carry them into the design FMEA.
 
 ## Example: a trigger spray bottle
 

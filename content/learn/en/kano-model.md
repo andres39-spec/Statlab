@@ -24,7 +24,7 @@ Not every feature of a product matters in the same way. Brakes that work are tak
 ## How it works
 
 1. **List the features** to study, each described in the customer's words.
-2. **Ask a pair of questions for each feature.** The functional question: "If the product has this feature, how do you feel?" The dysfunctional question: "If the product does not have it, how do you feel?" Each is answered on the same five-point scale: I like it, I expect it, I am neutral, I can tolerate it, I dislike it.
+2. **Ask a pair of questions for each feature.** The functional question: "If the product has this feature, how do you feel?" The dysfunctional question: "If the product does not have it, how do you feel?" Each is answered on the same five-point scale: I would like it, I expect it, I don't mind, I can live with it, I would dislike it.
 3. **Classify each customer's pair of answers.** The logic, in short:
    - Likes it present and dislikes it absent: **one-dimensional**.
    - Likes it present and is neutral or tolerant when absent: **attractive**.
@@ -44,11 +44,11 @@ where A, O, M and I are the counts of attractive, one-dimensional, must-be and i
 
 ## How to do it in StatLab
 
-Open the project workspace and choose **Project › Decisions › Kano analysis**. Enter one row per feature with the number of respondents in each category, as you classified them from the survey. StatLab finds each feature's most frequent category and works out its better and worse coefficients, and its picture plots the features with better against worse, which places them in the four kinds at a glance. The tool belongs to the Define phase of a design roadmap, next to the voice of the customer.
+Open the project workspace and choose **Project › Decisions › Kano analysis**. List the features in the first table. Then add the survey in the second table, one row for each respondent and feature, with the answer to the functional question (**If it has the feature**) and to the dysfunctional one (**If it lacks the feature**), each on the tool's five answers: I would like it, I expect it, I don't mind, I can live with it, I would dislike it. StatLab classifies each answer by the logic above, counts each feature's answers in each category, matching the feature's name in any case, and gives the feature's **category**, the most frequent one (a tie goes to must-be, then one-dimensional, attractive, indifferent, reverse and questionable), with its **better** and **worse** coefficients. When a feature has no survey yet, choosing its own pair of answers in the features table gives its category from that pair alone. The drawing shows, for each feature, a bar for the number of answers in each category, so the main category stands out. The tool belongs to the Define phase of a design roadmap, next to the voice of the customer.
 
 ## Example: features of a bench grinder
 
-A maker of bench grinders surveys 50 workshop customers about four features. The counts, after classifying each customer's pair of answers:
+A maker of bench grinders surveys 50 workshop customers about four features, 200 rows of answers in the tool. The counts StatLab gives, after classifying each customer's pair of answers:
 
 | Feature | Attractive | One-dimensional | Must-be | Indifferent | Reverse | Category | Better | Worse |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
