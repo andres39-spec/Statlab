@@ -191,3 +191,36 @@ fn a_project_with_a_workspace_is_version_3_and_one_without_stays_version_2() {
     let newer = text.replace(r#""version":3"#, r#""version":4"#);
     assert!(parse_project(&newer).is_err());
 }
+
+#[test]
+fn a_ce_matrix_added_after_a_fishbone_takes_its_causes() {
+    let (workspace, fishbone) = add_tool(&new_workspace("dmaic").unwrap(), "fishbone", "analyze", "", "").unwrap();
+    let workspace = update_tool(&workspace, &fishbone, |item| {
+        with_field(
+            item,
+            "data",
+            js(r#"{"effect":"Cracked housings","causes":[
+                {"category":"Machines","cause":"Worn die","notes":""},{"category":"Materials","cause":"Wet resin","notes":""},
+                {"category":"Machines","cause":"","notes":""}]}"#),
+        )
+    });
+    let (workspace, matrix) = add_tool(&workspace, "ce-matrix", "analyze", "", "").unwrap();
+    let data =
+        workspace_tools(&workspace).iter().find(|item| json::text(item.get("id")) == Some(matrix.as_str())).unwrap().get("data").unwrap();
+    let inputs: Vec<(&str, &str)> = json::array(data.get("inputs"))
+        .unwrap()
+        .iter()
+        .map(|item| (json::text(item.get("step")).unwrap(), json::text(item.get("input")).unwrap()))
+        .collect();
+    assert_eq!(inputs, [("Machines", "Worn die"), ("Materials", "Wet resin")]);
+    assert_eq!(json::array(data.get("inputs")).unwrap()[0].get("s1"), Some(&Js::Null), "the scores start blank");
+    assert_eq!(json::array(data.get("outputs")).unwrap().len(), 3);
+}
+
+#[test]
+fn the_maps_and_ideas_tools_are_in_the_library() {
+    for kind in ["process-map", "vsm", "data-collection", "fishbone", "mind-map", "ct-tree", "five-whys", "ce-matrix"] {
+        let def = tool(kind).unwrap_or_else(|| panic!("{kind}"));
+        assert!(!def.learn.is_empty(), "{kind} names its Learn article");
+    }
+}
