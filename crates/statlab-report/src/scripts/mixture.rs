@@ -90,6 +90,8 @@ EPS = Fraction(1, 2**52)
 ROUNDING = (8 * EPS) ** 2  # an error sum of squares at most this share of the total is 0
 LEVERAGE_ONE = Fraction(1, 10**12)  # a leverage this close to 1 is 1
 POINTS = 31  # the points along each response trace
+SAME_SHARE = Fraction(1, 10**12)  # two shares closer than this are the same share
+SAME_BLEND = Fraction(1, 10**9)  # two runs whose proportions are all this close are the same blend
 
 
 def to_float(v):
@@ -148,7 +150,11 @@ def value(term, z):
     """A term's value at a blend: the product of its components, times the first two's difference for a full cubic term."""
     components, difference = term
     v = math.prod((z[c] for c in components), start=Fraction(1))
-    return v * (z[components[0]] - z[components[1]]) if difference else v
+    if not difference:
+        return v
+    gap = z[components[0]] - z[components[1]]
+    # Shares within 1e-12 of each other are the same share, as the engine reads them.
+    return 0 if abs(gap) < SAME_SHARE else v * gap
 
 
 n, q = len(y), len(amounts)
@@ -262,9 +268,12 @@ for kind in ("quadratic", "fullCubic", "specialCubic"):
             anova.append(dict(kind="term", term=sources[j]["term"], **group([j])))
 anova.append(dict(kind="error", **dict(line(df, sse), f=None, p=None)))  # the error has no test of its own
 # Pure error: the runs of the same proportions and block.
+# Proportions within 1e-9 of each other are the same: 29.964 g of 99.88 and 30.03 g of 100.1 are both 30%.
 groups = {}
 for i in range(n):
-    groups.setdefault(tuple(c[i] for c in x) + ((blocks[i] if blocks else 0),), []).append(Y[i])
+    shares, block = [c[i] for c in x], (blocks[i] if blocks else 0)
+    key = next((k for k in groups if k[-1] == block and all(abs(a - b) <= SAME_BLEND for a, b in zip(k[:-1], shares))), None)
+    groups.setdefault(key or tuple(shares) + (block,), []).append(Y[i])
 df_pure = n - len(groups)
 if df_pure > 0 and df > df_pure:
     pure = min(sum(sum((v - sum(g) / len(g)) ** 2 for v in g) for g in groups.values()), sse)

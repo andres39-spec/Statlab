@@ -528,6 +528,14 @@ def fit(model, how=None):
         else Y[i] == 0 and mu[i] / math.exp(offset[i]) < SEPARATED * rate
         for i in range(k)
     )
+    if not separated and binomial:
+        # Quasi-complete separation can settle too: the optimum exists only if the rows whose
+        # chance stays inside (0, 1) fix every coefficient.
+        def extreme(i):
+            return (Y[i] == 0 and mu[i] < SEPARATED) or (Y[i] == M[i] and rest[i] < SEPARATED)
+        if any(extreme(i) for i in range(len(Y))):
+            inside = [i for i in range(len(Y)) if not extreme(i)]
+            separated = len(inside) < p or not full_rank([[column[i] for i in inside] for column in X])
     if separated and not binomial:
         # The counts' optimum exists when the rows with a count above 0 alone fix every
         # coefficient (Haberman, 1974), however small the means of the zeros come out.

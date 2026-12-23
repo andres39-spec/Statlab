@@ -926,6 +926,10 @@ fn binomial(input: &CapabilityMoreInput) -> Result<Value, EngineError> {
 fn poisson(input: &CapabilityMoreInput) -> Result<Value, EngineError> {
     counts_of(input, false)?;
     let (c, n) = (total(&input.counts), total(&input.sizes));
+    // Past 10¹⁵ defects the exact interval's incomplete gamma inverse takes seconds (M4 review 9).
+    if c > 1e15 {
+        return Err(EngineError::new("The defects add up to more than 1,000,000,000,000,000, too many to work with."));
+    }
     let u = c / n;
     let a = (1.0 - input.confidence.unwrap_or(0.95)) / 2.0;
     let lower = if c == 0.0 { 0.0 } else { gamma_inc_inv(a, c, false) / n };

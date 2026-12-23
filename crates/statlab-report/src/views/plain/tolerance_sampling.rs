@@ -59,6 +59,7 @@ words! {
     plainTlShapeGood: "The values of {name} fit that shape well enough.", "Los valores de {name} encajan bastante bien con esa forma.";
     plainTlShapePoor: "The values of {name} do not look like that shape: if they really had it, data this far from it would turn up {chance}. Trust instead the range that works for any shape, from {lower} to {upper}.", "Los valores de {name} no parecen tener esa forma: si de verdad la tuvieran, datos así de lejos de ella saldrían {chance}. Confía mejor en el rango que sirve para cualquier forma, de {lower} a {upper}.";
     plainTlShapePoorBound: "The values of {name} do not look like that shape: if they really had it, data this far from it would turn up {chance}. Trust instead the bound that works for any shape, {bound}.", "Los valores de {name} no parecen tener esa forma: si de verdad la tuvieran, datos así de lejos de ella saldrían {chance}. Confía mejor en el límite que sirve para cualquier forma, {bound}.";
+    plainTlNeither: "The values of {name} do not look like that shape: if they really had it, data this far from it would turn up {chance}. The method that works for any shape cannot help yet either: with only {n} values, even the most extreme ones catch the share only {achieved}. Neither answer can be trusted yet; the method for any shape needs at least {needed} values.", "Los valores de {name} no parecen tener esa forma: si de verdad la tuvieran, datos así de lejos de ella saldrían {chance}. El método que sirve para cualquier forma tampoco ayuda todavía: con solo {n} valores, incluso los más extremos atrapan esa parte solo {achieved}. Ninguna de las dos respuestas es confiable todavía; el método para cualquier forma necesita por lo menos {needed} valores.";
     plainTlFew: "With only {n} values, the range for any shape is simply the smallest to the largest value, and even that catches the share only {chance}; take more values if the shape is in doubt.", "Con solo {n} valores, el rango para cualquier forma es simplemente del valor más pequeño al más grande, y aun así atrapa esa parte solo {chance}; toma más valores si la forma está en duda.";
     plainTlNext: "Next: set the range beside the specification limits. If it sits inside them, nearly everything the process makes meets the specification; if it pokes out, expect parts outside.", "Siguiente paso: pon el rango junto a los límites de especificación. Si queda dentro, casi todo lo que hace el proceso cumple la especificación; si se sale, espera piezas fuera.";
 
@@ -157,6 +158,25 @@ fn stat(x: f64) -> Value {
     num("sig6", x)
 }
 
+/// The fewest values whose smallest and largest (or, for a bound, the most extreme) cover the share
+/// with the confidence asked, whatever the shape: 1 − nPⁿ⁻¹ + (n − 1)Pⁿ two-sided, 1 − Pⁿ one-sided.
+fn fewest_for_any_shape(coverage: f64, confidence: f64, two: bool) -> f64 {
+    let reached = |n: f64| {
+        let achieved = if two { 1.0 - n * coverage.powf(n - 1.0) + (n - 1.0) * coverage.powf(n) } else { 1.0 - coverage.powf(n) };
+        achieved >= confidence
+    };
+    let (mut low, mut high) = (1.0, 2.0);
+    while !reached(high) && high < 1e12 {
+        low = high;
+        high *= 2.0;
+    }
+    while high - low > 1.0 {
+        let middle = ((low + high) / 2.0).floor();
+        if reached(middle) { high = middle } else { low = middle }
+    }
+    high
+}
+
 /// In plain words and The details of tolerance intervals.
 pub fn tolerance_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     let samples = value["samples"].as_array().cloned().unwrap_or_default();
@@ -206,7 +226,19 @@ pub fn tolerance_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) 
         if row["adP"].is_null() {
             continue;
         }
-        if below || pv < 0.05 {
+        if (below || pv < 0.05) && np["reached"].as_bool() == Some(false) {
+            // Neither the bell-shaped range nor the one for any shape is safe (M4 review 9).
+            shape.push(m(
+                "plainTlNeither",
+                &[
+                    ("name", name.clone()),
+                    ("chance", chance(pv)),
+                    ("n", num("count", f(row, "n"))),
+                    ("achieved", chance(f(np, "achieved"))),
+                    ("needed", num("count", fewest_for_any_shape(f(value, "coverage"), level, two))),
+                ],
+            ));
+        } else if below || pv < 0.05 {
             shape.push(if two {
                 m(
                     "plainTlShapePoor",
@@ -216,9 +248,6 @@ pub fn tolerance_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) 
                 let bound = if interval == "lower" { f(np, "lower") } else { f(np, "upper") };
                 m("plainTlShapePoorBound", &[("name", name.clone()), ("chance", chance(pv)), ("bound", stat(bound))])
             });
-            if np["reached"].as_bool() == Some(false) {
-                shape.push(m("plainTlFew", &[("n", num("count", f(row, "n"))), ("chance", chance(f(np, "achieved")))]));
-            }
         } else {
             shape.push(m("plainTlShapeGood", &[("name", name)]));
         }
@@ -362,4 +391,28 @@ pub fn acceptance_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>)
     }
     let _ = meta;
     (plain, details)
+}
+
+#[cfg(test)]
+mod review_tests {
+    use super::*;
+
+    /// Values that are not bell-shaped, too few for the method for any shape: neither range is
+    /// trusted, and the fewest values that method needs is told (M4 review 9).
+    #[test]
+    fn neither_range_is_trusted_when_both_fall_short() {
+        let value = json!({
+            "interval": "two-sided", "coverage": 0.95, "confidence": 0.95,
+            "samples": [{
+                "name": "Head 1", "n": 30, "mean": 502.0, "sd": 1.5, "lower": 498.0, "upper": 506.0,
+                "adP": {"value": 0.012, "bound": null},
+                "nonparametric": {"lower": 498.8, "upper": 504.8, "rank": 1, "achieved": 0.446, "reached": false},
+            }],
+        });
+        let text = serde_json::to_string(&tolerance_story(&json!({}), &value).0).unwrap();
+        assert!(text.contains("plainTlNeither") && text.contains("93"), "{text}");
+        assert!(!text.contains("plainTlShapePoor"), "{text}");
+        assert_eq!(fewest_for_any_shape(0.95, 0.95, true), 93.0);
+        assert_eq!(fewest_for_any_shape(0.95, 0.95, false), 59.0);
+    }
 }

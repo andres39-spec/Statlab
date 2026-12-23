@@ -257,5 +257,19 @@ fn edges(referee: &mut Referee) -> Result<()> {
             return Err(format!("{label}: both engines refused it"));
         }
     }
+    // The full cubic on pseudo-components of a lattice in grams, where the binary blends give two
+    // components the same share and the differences alias (M4 review 9).
+    let a = [243.0, 15.0, 15.0, 129.0, 129.0, 15.0, 91.0];
+    let b = [24.0, 252.0, 24.0, 138.0, 24.0, 138.0, 100.0];
+    let c = [33.0, 33.0, 261.0, 33.0, 147.0, 147.0, 109.0];
+    let y = [
+        16.45, 10.99, 10.9, 18.53, 14.24, 10.31, 13.66, 18.52, 12.87, 10.75, 16.16, 13.17, 12.46, 14.65, 16.04, 11.16, 9.32, 16.77, 13.64,
+        10.15, 15.0,
+    ];
+    let thrice = |column: &[f64; 7]| (0..21).map(|i| Some(column[i % 7])).collect::<Vec<_>>();
+    let grams = Data { y: y.iter().map(|&v| Some(v)).collect(), components: vec![thrice(&a), thrice(&b), thrice(&c)], blocks: None };
+    if !fit(referee, &grams, MixtureModel::FullCubic, true, 0.05, "equal shares on pseudo-components")? {
+        return Err("equal shares on pseudo-components: both engines refused it".to_owned());
+    }
     Ok(())
 }

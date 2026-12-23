@@ -996,6 +996,10 @@ pub const ENGINE_ERRORS: &[(&str, &str)] = &[
     ),
     ("Give at most 100 values.", "Indica como máximo 100 valores."),
     (
+        "The defects add up to more than 1,000,000,000,000,000, too many to work with.",
+        "Los defectos suman más de 1,000,000,000,000,000, demasiados para trabajar con ellos.",
+    ),
+    (
         "Give margins of error or sample sizes, and leave the other empty.",
         "Indica márgenes de error o tamaños de muestra, y deja vacío lo otro.",
     ),

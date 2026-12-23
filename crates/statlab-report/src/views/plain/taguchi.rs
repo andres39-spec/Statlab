@@ -84,6 +84,9 @@ words! {
         "Para dar en un objetivo, primero elige los ajustes con el mejor puntaje y luego usa {factor}, que mueve más el promedio de {response} y menos el puntaje, para llevar el promedio al objetivo.";
     plainTagJudged: "Comparing how much each setting moves the score with the scatter left over, with a cutoff of {cutoff}, {list} move it by more than luck alone would.",
         "Al comparar cuánto mueve cada ajuste el puntaje con la dispersión que sobra, con un umbral de {cutoff}, {list} lo mueven más de lo que daría el puro azar.";
+    plainTagJudgedOne: "Comparing how much each setting moves the score with the scatter left over, with a cutoff of {cutoff}, {list} moves it by more than luck alone would.",
+        "Al comparar cuánto mueve cada ajuste el puntaje con la dispersión que sobra, con un umbral de {cutoff}, {list} lo mueve más de lo que daría el puro azar.";
+    plainTagMeanAcross: "At those settings the result, averaged over {list}, should come out at about {mean}.", "Con esos ajustes, el resultado, promediado sobre {list}, debería salir cerca de {mean}.";
     plainTagJudgedNone: "Comparing how much each setting moves the score with the scatter left over, with a cutoff of {cutoff}, none moves it by more than luck alone could, so treat the order above as a guide, not proof.",
         "Al comparar cuánto mueve cada ajuste el puntaje con la dispersión que sobra, con un umbral de {cutoff}, ninguno lo mueve más de lo que podría el puro azar, así que toma el orden de arriba como guía, no como prueba.";
     plainTagNoJudge: "Every run went into working out what the settings do, so nothing is left to tell how much of each difference luck could give: treat the order above as a guide and confirm it.",
@@ -226,7 +229,12 @@ pub fn taguchi_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>, Ve
         said.push(m("plainTagBest", &[("list", list(at_best.clone())), ("sn", sig(predicted))]));
     }
     if let Some(predicted) = mean.and_then(|c| f(&c["prediction"])) {
-        said.push(m("plainTagMean", &[("response", response.clone()), ("mean", sig(predicted))]));
+        // The mean the model predicts is over every response column, one for each noise condition.
+        said.push(if responses.len() > 1 {
+            m("plainTagMeanAcross", &[("list", list(responses.iter().map(|r| json!(r)).collect())), ("mean", sig(predicted))])
+        } else {
+            m("plainTagMean", &[("response", response.clone()), ("mean", sig(predicted))])
+        });
     }
     if !said.is_empty() {
         plain.push(join(said));
@@ -256,7 +264,8 @@ pub fn taguchi_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>, Ve
         let (mr, sr) = (ranks(mean_deltas), ranks(sn_deltas));
         let adjust = (0..mr.len().min(sr.len())).max_by(|&a, &b| (mr[a] - sr[a]).total_cmp(&(mr[b] - sr[b])));
         if let Some(a) = adjust.filter(|&a| mr[a] - sr[a] > 0.0) {
-            plain.push(m("plainTagAdjust", &[("factor", name(a)), ("response", response.clone())]));
+            let all = if responses.len() > 1 { list(responses.iter().map(|r| json!(r)).collect()) } else { response.clone() };
+            plain.push(m("plainTagAdjust", &[("factor", name(a)), ("response", all)]));
         }
     }
     // How sure: the S/N model's tests.
@@ -268,7 +277,10 @@ pub fn taguchi_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>, Ve
         plain.push(if real.is_empty() {
             m("plainTagJudgedNone", &[("cutoff", cutoff(alpha))])
         } else {
-            m("plainTagJudged", &[("cutoff", cutoff(alpha)), ("list", list(real.iter().map(|&i| name(i)).collect()))])
+            m(
+                if real.len() == 1 { "plainTagJudgedOne" } else { "plainTagJudged" },
+                &[("cutoff", cutoff(alpha)), ("list", list(real.iter().map(|&i| name(i)).collect()))],
+            )
         });
     } else {
         plain.push(p("plainTagNoJudge"));

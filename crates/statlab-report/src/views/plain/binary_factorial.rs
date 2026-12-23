@@ -53,6 +53,7 @@ words! {
         "Las pruebas del medio terminaron en el evento menos seguido de lo que predice un cambio parejo entre los niveles bajo y alto, más de lo que explica el azar: la probabilidad se curva entre ellos, así que el mejor valor puede estar dentro del rango y no en un extremo.";
     plainBfacStraight: "The middle trials ended in the event about as often as a steady change between the low and high levels predicts, so there is no sign of a bend.",
         "Las pruebas del medio terminaron en el evento más o menos tan seguido como predice un cambio parejo entre los niveles bajo y alto, así que no hay señal de una curva.";
+    detailsBfacBlocks: "The {count} blocks enter as columns coded 1 at a block and −1 at the last, and the deviance they explain is tested like a term's, by its likelihood-ratio chi-square.", "Los {count} bloques entran como columnas codificadas 1 en un bloque y −1 en el último, y la devianza que explican se prueba como la de un término, por su chi-cuadrado de razón de verosimilitud.";
     plainBfacStrayShown: "The runs stray from the model more than luck easily explains: the chance of a gap this large from luck alone is {p}. Either the model misses a setting or a bend, or the trials of one run swing together more than pure chance would make them; check both.",
         "Las corridas se apartan del modelo más de lo que el azar explica con facilidad: la probabilidad de una diferencia así de grande solo por azar es {p}. O al modelo se le escapa un valor o una curva, o las pruebas de una corrida varían juntas más de lo que el puro azar haría; revisa las dos cosas.";
     plainBfacStrayNone: "The runs stay about as close to the model as luck allows: the chance of a gap this large from luck alone is {p}, so there is no sign that it misses a pattern.",
@@ -311,7 +312,7 @@ pub fn binary_factorial_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<V
         details.push(m("detailsFacBotched", &[("count", count(botched))]));
     }
     if blocks > 1 {
-        details.push(m("detailsFacBlocks", &[("count", count(blocks))]));
+        details.push(m("detailsBfacBlocks", &[("count", count(blocks))]));
     }
     if let (Some(d), Some(d0)) = (f(&value["deviance"]), f(&value["nullDeviance"])) {
         details.push(m(

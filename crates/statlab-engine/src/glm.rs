@@ -516,6 +516,19 @@ impl Data<'_> {
                 self.y[i] == 0.0 && mu[i] / self.offset[i].exp() < SEPARATED * overall
             }
         });
+        if !separated && self.binomial {
+            // Quasi-complete separation can also settle: once the separated rows' weights fall to
+            // nothing, the weighted fit loses the direction that separates them and scoring stops.
+            // The optimum exists only if the rows whose chance stays inside (0, 1) fix every
+            // coefficient (M4 review 9).
+            let extreme = |i: usize| (self.y[i] == 0.0 && mu[i] < SEPARATED) || (self.y[i] == self.m[i] && rest[i] < SEPARATED);
+            if (0..k).any(extreme) {
+                let inside: Vec<usize> = (0..k).filter(|&i| !extreme(i)).collect();
+                let rows: Vec<Vec<Dd>> = kept_values.iter().map(|column| inside.iter().map(|&i| column[i]).collect()).collect();
+                let any: Vec<f64> = (0..inside.len()).map(|i| i as f64).collect();
+                separated = inside.len() < p || least_squares(&rows, &any, None).aliased.iter().any(|&a| a);
+            }
+        }
         if separated && !self.binomial {
             // The counts' optimum exists when the rows with a count above 0 alone fix every
             // coefficient (Haberman, 1974), however small the means of the zeros come out.
