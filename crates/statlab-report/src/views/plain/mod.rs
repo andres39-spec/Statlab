@@ -21,6 +21,7 @@ macro_rules! words {
     };
 }
 
+pub mod agreement_tolerance;
 pub mod anova;
 pub mod association;
 pub mod attribute_agreement;
@@ -43,6 +44,7 @@ pub mod glm;
 pub mod graphs;
 pub mod means;
 pub mod mixture;
+pub mod multi_vari;
 pub mod multivariate;
 pub mod nonparametrics;
 pub mod optimizer;
@@ -111,6 +113,8 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         .chain(multivariate::WORDS)
         .chain(response_surface::WORDS)
         .chain(mixture::WORDS)
+        .chain(multi_vari::WORDS)
+        .chain(agreement_tolerance::WORDS)
         .chain(taguchi::WORDS)
         .chain(surface_plots::WORDS)
 }

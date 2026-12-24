@@ -40,7 +40,9 @@ pub mod glm;
 pub mod graphical_summary;
 pub mod graphs;
 pub mod means_tests;
+pub mod measurement_agreement;
 pub mod mixture;
+pub mod multi_vari;
 pub mod multivariate;
 pub mod nonparametrics;
 pub mod normality;
@@ -65,6 +67,7 @@ pub mod surface_grid;
 pub mod tables;
 pub mod taguchi;
 pub mod time_weighted;
+pub mod tolerance_parallelogram;
 pub mod tolerance_sampling;
 pub mod vda5;
 

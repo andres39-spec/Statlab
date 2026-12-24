@@ -408,6 +408,27 @@ fn vda5_ok(s: &Js) -> bool {
     ms && reference_ok && spec_ok && k_ok
 }
 
+/// The most factors a multi-vari or variability chart takes (P5).
+pub const MOST_VARIATION_FACTORS: usize = 4;
+
+/// Whether a multi-vari or variability chart's factors are distinct and none is the response.
+fn variation_ok(s: &Js) -> bool {
+    let factors: Vec<Option<f64>> = items(s, "factors").iter().map(maybe).collect();
+    let response = Some(n(s, "response"));
+    factors.iter().enumerate().all(|(i, factor)| !factors[..i].contains(factor) && *factor != response)
+}
+
+/// Whether a realistic tolerance parallelogram has a cause apart from its output and at least one
+/// specification limit, the lower below the upper.
+fn parallelogram_ok(s: &Js) -> bool {
+    let limits = match (maybe(field(s, "lsl")), maybe(field(s, "usl"))) {
+        (Some(l), Some(u)) => l < u,
+        (None, None) => false,
+        _ => true,
+    };
+    n(s, "x") != n(s, "y") && limits && n(s, "level") < 1.0
+}
+
 /// The acceptance control chart (P8f): the data as a control chart's, the specification, σ if known
 /// and how it is estimated, the acceptable fraction and α, and a rejectable fraction and β if any.
 fn acceptance_chart_shape() -> Shape {
@@ -1268,6 +1289,31 @@ pub fn shape_of(id: &str) -> Option<Shape> {
         "stat.quality.tolerance-intervals" => tolerance_interval_shape(),
         "stat.quality.acceptance-sampling" => acceptance_shape(),
         "stat.quality.gage.vda-5" => vda5_shape(),
+        "stat.quality.multi-vari" => {
+            obj(vec![("response", Shape::Column), ("factors", columns(1, MOST_VARIATION_FACTORS)), ("center", choice(&["mean", "median"]))])
+        }
+        "stat.quality.variability" => obj(vec![
+            ("response", Shape::Column),
+            ("factors", columns(1, MOST_VARIATION_FACTORS)),
+            ("model", choice(&["nested", "crossed"])),
+            ("sdChart", Shape::Bool),
+        ]),
+        "stat.dominant-cause.measurement-agreement" => obj(vec![
+            ("first", Shape::Column),
+            ("second", Shape::Column),
+            ("band", choice(&["range", "sd"])),
+            ("level", Shape::Percent { min: 50.0, max: 99.99 }),
+            ("guide", num_from(1.0, 100.0)),
+        ]),
+        "stat.dominant-cause.tolerance-parallelogram" => obj(vec![
+            ("x", Shape::Column),
+            ("y", Shape::Column),
+            ("lsl", nullable(num())),
+            ("usl", nullable(num())),
+            ("band", choice(&["sigma", "enclose", "prediction"])),
+            ("k", num_from(0.1, 10.0)),
+            ("level", Shape::Percent { min: 50.0, max: 99.99 }),
+        ]),
         "stat.control-charts.acceptance" => acceptance_chart_shape(),
         "stat.basic.descriptive" => obj(vec![("columns", columns(1, MANY))]),
         "stat.basic.graphical-summary" => obj(vec![("columns", columns(1, MANY)), ("confidence", Shape::Percent { min: 1.0, max: 99.99 })]),
@@ -1726,6 +1772,9 @@ pub fn valid(id: &str, s: &Js) -> bool {
         "stat.quality.tolerance-intervals" => tolerance_interval_ok(s),
         "stat.quality.acceptance-sampling" => acceptance_ok(s),
         "stat.quality.gage.vda-5" => vda5_ok(s),
+        "stat.quality.multi-vari" | "stat.quality.variability" => variation_ok(s),
+        "stat.dominant-cause.measurement-agreement" => n(s, "first") != n(s, "second") && n(s, "level") < 1.0,
+        "stat.dominant-cause.tolerance-parallelogram" => parallelogram_ok(s),
         "stat.control-charts.acceptance" => acceptance_chart_ok(s),
         "stat.basic.one-z" | "stat.basic.one-t" | "stat.basic.two-t" | "stat.basic.paired-t" => means_data_ok(id, s),
         id if basic_shape(id).is_some() => basic_ok(id, s),

@@ -431,6 +431,65 @@ pub struct SurfacePlot {
     pub key: TestMessage,
 }
 
+/// A label under a chart of variation: its text and the first and last slot it spans.
+#[derive(Clone, Debug, Deserialize)]
+pub struct VariationSpan {
+    pub text: String,
+    pub from: usize,
+    pub to: usize,
+}
+
+/// A row of labels under a chart of variation: a factor's name and its levels.
+#[derive(Clone, Debug, Deserialize)]
+pub struct VariationRow {
+    pub name: String,
+    pub labels: Vec<VariationSpan>,
+}
+
+/// A line of a chart of variation at fractional slots, a y missing where it breaks.
+#[derive(Clone, Debug, Deserialize)]
+pub struct VariationLine {
+    #[serde(default)]
+    pub name: Option<TestMessage>,
+    pub xs: Vec<f64>,
+    pub ys: Vec<Option<f64>>,
+    #[serde(default)]
+    pub color: Option<usize>,
+    #[serde(default)]
+    pub dashed: bool,
+    #[serde(default)]
+    pub marks: bool,
+}
+
+/// The lower panel of a chart of variation (the variability chart's standard deviations).
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct VariationPanel {
+    pub y_title: TestMessage,
+    pub lines: Vec<VariationLine>,
+    #[serde(default)]
+    pub reference: Option<f64>,
+}
+
+/// A chart of variation by nested or crossed factors (P5's multi-vari and variability charts):
+/// a slot for each combination of levels, every value as a dot, lines of centers across the
+/// slots, the levels in rows under the axis, and an optional lower panel.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct VariationPlot {
+    pub title: TestMessage,
+    pub y_title: TestMessage,
+    pub slots: usize,
+    pub rows: Vec<VariationRow>,
+    #[serde(default)]
+    pub points: Vec<Vec<f64>>,
+    pub lines: Vec<VariationLine>,
+    #[serde(default)]
+    pub reference: Option<f64>,
+    #[serde(default)]
+    pub lower: Option<VariationPanel>,
+}
+
 /// A test's result: its tables, its charts, its reading and its glossary.
 #[derive(Clone, Debug, Deserialize)]
 pub struct TestResult {
@@ -451,6 +510,9 @@ pub struct TestResult {
     pub effects: Vec<EffectsPlot>,
     #[serde(default)]
     pub surfaces: Vec<SurfacePlot>,
+    /// Charts of variation by nested or crossed factors (P5).
+    #[serde(default)]
+    pub variation: Vec<VariationPlot>,
     pub readings: Vec<TestMessage>,
     pub glossary: Vec<(TestMessage, TestMessage)>,
     /// In plain words, a paragraph a message (none in results saved before P3).

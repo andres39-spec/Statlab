@@ -31,6 +31,7 @@ use super::descriptive::statistic as stat_text;
 use super::results::{
     CurveName, CurvePlot, EffectsPlot, MeansPlot, SurfacePlot, TestBars, TestChart, TestHistogram, TestMessage, TestResult, TestTable,
 };
+use super::results::{VariationLine, VariationPanel, VariationPlot};
 use super::{
     GlossaryEntry, ResultView, Say, TableData, ViewGraph, ViewTable, chart_decimal, comma, entry, list_separator, numeric_column,
     text_column, tick,
@@ -45,6 +46,9 @@ use crate::charts::shapes::CATEGORY_FILLS;
 use crate::charts::shapes::stack_drawings;
 use crate::charts::shapes::{ColorRole, Drawing, Shape};
 use crate::charts::surface_plot::{SurfaceChartInput, SurfaceKind, surface_drawing};
+use crate::charts::variation_plot::{
+    LevelRowInput, SpanInput, VariationLineInput, VariationPanelInput, VariationPlotInput, variation_plot_panels,
+};
 use crate::i18n::{Lang, Localized};
 use statlab_data::js;
 use statlab_data::regional::Regional;
@@ -1101,6 +1105,12 @@ pub fn known(result: &TestResult) -> bool {
             && message_known(&bars.y_title)
             && bars.categories.iter().all(message_known)
             && bars.series.iter().all(|line| message_known(&line.name))
+    }) && result.variation.iter().all(|plot| {
+        let lines_known = |lines: &[VariationLine]| lines.iter().flat_map(|line| &line.name).all(message_known);
+        message_known(&plot.title)
+            && message_known(&plot.y_title)
+            && lines_known(&plot.lines)
+            && plot.lower.iter().all(|lower| message_known(&lower.y_title) && lines_known(&lower.lines))
     }) && result.readings.iter().all(message_known)
         && result.plain.iter().all(message_known)
         && result.details.iter().all(message_known)
@@ -1315,6 +1325,63 @@ fn plot_view(writer: &Writer, plot: &MeansPlot) -> Option<ViewGraph> {
                 lines: panel.series.iter().map(|line| MeansLineInput { name: line.name.clone(), values: line.values.clone() }).collect(),
             })
             .collect(),
+        decimal: chart_decimal(writer.regional),
+        tip: &tip,
+    });
+    let drawing = stack_drawings(&drawings, &title)?;
+    let parts = if drawings.len() > 1 { drawings } else { Vec::new() };
+    Some(ViewGraph { title, drawing, parts, key: None })
+}
+
+/// A chart of variation by nested or crossed factors (the multi-vari and variability charts): every
+/// value in its slot, the lines of centers, the levels in rows under the axis, and the lower panel.
+fn variation_view(writer: &Writer, plot: &VariationPlot) -> Option<ViewGraph> {
+    if plot.slots == 0 || plot.rows.is_empty() {
+        return None;
+    }
+    let title = writer.message(&plot.title);
+    let reference = |at: Option<f64>| at.map(|at| (at, format!("{} = {}", writer.say.t(fpReference), writer.number("stat", Some(at)))));
+    let lines = |lines: &[VariationLine]| -> Vec<VariationLineInput> {
+        lines
+            .iter()
+            .map(|line| VariationLineInput {
+                name: line.name.as_ref().map(|name| writer.message(name)).unwrap_or_default(),
+                xs: line.xs.clone(),
+                ys: line.ys.clone(),
+                color: line.color,
+                dashed: line.dashed,
+                marks: line.marks,
+            })
+            .collect()
+    };
+    // A slot's tooltip: its labels from the outermost factor in, and the value.
+    let names: Vec<String> = (0..plot.slots)
+        .map(|slot| {
+            let labels = plot.rows.iter().rev().filter_map(|row| row.labels.iter().find(|span| span.from <= slot && slot <= span.to));
+            labels.map(|span| span.text.clone()).collect::<Vec<_>>().join(" · ")
+        })
+        .collect();
+    let tip = |slot: usize, value: f64| format!("{}: {}", names.get(slot).map_or("", String::as_str), writer.number("stat", Some(value)));
+    let panel = |y_title: &TestMessage, line_set: &[VariationLine], at: Option<f64>| VariationPanelInput {
+        y_title: writer.message(y_title),
+        lines: lines(line_set),
+        reference: reference(at),
+    };
+    let drawings = variation_plot_panels(&VariationPlotInput {
+        title: title.clone(),
+        label: title.clone(),
+        slots: plot.slots,
+        rows: plot
+            .rows
+            .iter()
+            .map(|row| LevelRowInput {
+                name: row.name.clone(),
+                labels: row.labels.iter().map(|span| SpanInput { text: span.text.clone(), from: span.from, to: span.to }).collect(),
+            })
+            .collect(),
+        points: plot.points.clone(),
+        upper: panel(&plot.y_title, &plot.lines, plot.reference),
+        lower: plot.lower.as_ref().map(|lower: &VariationPanel| panel(&lower.y_title, &lower.lines, lower.reference)),
         decimal: chart_decimal(writer.regional),
         tip: &tip,
     });
@@ -1542,6 +1609,7 @@ pub fn test_view(result: &TestResult, regional: Regional, lang: Lang) -> ResultV
         .chain(result.effects.iter().filter_map(|plot| effects_view(&writer, plot)))
         .chain(result.surfaces.iter().filter_map(|plot| surface_view(&writer, plot)))
         .chain(result.plots.iter().filter_map(|plot| plot_view(&writer, plot)))
+        .chain(result.variation.iter().filter_map(|plot| variation_view(&writer, plot)))
         .chain(result.curves.iter().filter_map(|curve| curve_view(&writer, curve)))
         .chain(result.histograms.iter().filter_map(|histogram| histogram_view(&writer, histogram)))
         .chain(result.bars.iter().filter_map(|bars| bars_view(&writer, bars)))

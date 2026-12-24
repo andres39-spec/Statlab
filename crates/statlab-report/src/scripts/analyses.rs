@@ -42,7 +42,9 @@ use super::glm::{GlmSettings, glm_script};
 use super::graphical_summary::graphical_summary_script;
 use super::graphs::{grouped_script, grouped_series, histogram_script, time_series_script};
 use super::means_tests::{MeansSettings, Stacked, means_test_script};
+use super::measurement_agreement::{AgreementSettings, agreement_script};
 use super::mixture::{MixtureModel, MixtureSettings, mixture_script};
+use super::multi_vari::{VariationSettings, variation_script};
 use super::multivariate::{MultivariateSettings, multivariate_script};
 use super::nonparametrics::{NonparametricSettings, nonparametric_script};
 use super::normality::normality_script;
@@ -64,6 +66,7 @@ use super::surface_grid::{SurfacePlotKind, SurfacePlotSettings, surface_plot_scr
 use super::tables::{CrossSettings, FitSettings, TallySettings, cross_script, fit_script, tally_script};
 use super::taguchi::{TaguchiSettings, taguchi_script};
 use super::time_weighted::{TimeWeightedSettings, time_weighted_script};
+use super::tolerance_parallelogram::{ParallelogramSettings, parallelogram_script};
 use super::tolerance_sampling::{AcceptanceSettings, ToleranceIntervalSettings, acceptance_script, tolerance_interval_script};
 use super::vda5::{Vda5Component, Vda5Settings, vda5_script};
 use super::{Built, Natural, PythonScript};
@@ -200,6 +203,10 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.quality.acceptance-sampling", "acceptance_sampling.py"),
     ("stat.quality.gage.vda-5", "vda_study.py"),
     ("stat.control-charts.acceptance", "acceptance_control_chart.py"),
+    ("stat.quality.multi-vari", "multi_vari_chart.py"),
+    ("stat.quality.variability", "variability_chart.py"),
+    ("stat.dominant-cause.measurement-agreement", "measurement_agreement_plot.py"),
+    ("stat.dominant-cause.tolerance-parallelogram", "realistic_tolerance_parallelogram.py"),
 ];
 
 // ---- Settings as the builders take them ----
@@ -1328,6 +1335,39 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 beta: number(s, "beta")?,
             },
             regional,
+        )?,
+        "stat.quality.multi-vari" | "stat.quality.variability" => {
+            let variability = id == "stat.quality.variability";
+            let settings = VariationSettings {
+                response: column(s, "response")?,
+                factors: columns(s, "factors")?,
+                center: if variability { "mean".to_owned() } else { text(s, "center")? },
+                model: if variability { text(s, "model")? } else { "nested".to_owned() },
+                sd_chart: variability && flag(s, "sdChart")?,
+            };
+            variation_script(ws, &settings, variability, regional, natural)?
+        }
+        "stat.dominant-cause.measurement-agreement" => agreement_script(
+            ws,
+            &AgreementSettings {
+                first: column(s, "first")?,
+                second: column(s, "second")?,
+                band: text(s, "band")?,
+                level: number(s, "level")?,
+                guide: number(s, "guide")?,
+            },
+        )?,
+        "stat.dominant-cause.tolerance-parallelogram" => parallelogram_script(
+            ws,
+            &ParallelogramSettings {
+                x: column(s, "x")?,
+                y: column(s, "y")?,
+                lsl: nullable(s, "lsl")?,
+                usl: nullable(s, "usl")?,
+                band: text(s, "band")?,
+                k: number(s, "k")?,
+                level: number(s, "level")?,
+            },
         )?,
         _ if id.starts_with("stat.control-charts.") && ANALYSES.iter().any(|(known, _)| *known == id) => {
             let kind = id.rsplit('.').next().unwrap_or_default();
