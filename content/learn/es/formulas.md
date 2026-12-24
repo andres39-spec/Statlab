@@ -1111,6 +1111,35 @@ P = 1 / C(n_B + n_C, n_B)      (1/20 para 3 y 3)
 
 Si no, StatLab da la prueba exacta unilateral de Mann-Whitney de la suma de rangos W de B (rangos promedio para empates), P(W ≥ w) donde lo más alto es mejor y P(W ≤ w) donde lo es lo más bajo, de la distribución exacta de las sumas de rangos dados los empates. Consulta la [prueba de conteo de extremos de Tukey](learn:tukey-end-count-test) y la [prueba B vs C](learn:b-vs-c-test).
 
+## Autocorrelación y correlación cruzada
+
+Para una serie x₁, …, xₙ en orden de tiempo con media x̄ (después de las diferencias en el rezago d, xₜ − xₜ₋d, si se piden), la autocorrelación en el rezago k, su error estándar por la fórmula de Bartlett y los límites son:
+
+```formula
+rₖ = Σₜ₌₁ⁿ⁻ᵏ (xₜ − x̄)(xₜ₊ₖ − x̄) / Σₜ₌₁ⁿ (xₜ − x̄)²
+EEₖ = √((1 + 2·Σₘ₌₁ᵏ⁻¹ rₘ²) / n),   t = rₖ / EEₖ,   límites ± t(n − 1; 0.975)·EEₖ
+```
+
+La Q de Ljung y Box en el rezago k se compara con una ji cuadrada con k grados de libertad:
+
+```formula
+Q = n(n + 2) · Σⱼ₌₁ᵏ rⱼ² / (n − j)
+```
+
+Las autocorrelaciones parciales φₖₖ salen de las rₖ por la recursión de Durbin–Levinson, con error estándar 1/√n y límites ± t(n − 1; 0.975)/√n:
+
+```formula
+φₖₖ = (rₖ − Σⱼ₌₁ᵏ⁻¹ φₖ₋₁,ⱼ rₖ₋ⱼ) / (1 − Σⱼ₌₁ᵏ⁻¹ φₖ₋₁,ⱼ rⱼ),   φₖⱼ = φₖ₋₁,ⱼ − φₖₖ·φₖ₋₁,ₖ₋ⱼ
+```
+
+La correlación cruzada de dos series del mismo largo empareja la primera en el tiempo t + k con la segunda en el tiempo t, así que un pico en un rezago negativo indica que la primera serie se adelanta; los límites son ±2/√n:
+
+```formula
+rₓᵧ(k) = Σₜ (xₜ₊ₖ − x̄)(yₜ − ȳ) / √(Σₜ (xₜ − x̄)² · Σₜ (yₜ − ȳ)²)
+```
+
+Los rezagos de omisión son n/4 hasta 240 valores y √n + 45 por encima, y √n + 10 en cada sentido para la correlación cruzada (a lo más n − 1). Cada serie se centra en su primer valor más la media de las desviaciones respecto a él, y cada suma se redondea correctamente, así que los valores lejos de 0 conservan sus dígitos. Ver [autocorrelación](learn:autocorrelation), [autocorrelación parcial](learn:partial-autocorrelation) y [correlación cruzada](learn:cross-correlation).
+
 ## Gráficas de probabilidad
 
 Cada valor se grafica en su rango mediano (i − 0.3)/(N + 0.4), sobre ejes estirados para que una muestra de la distribución elegida caiga en línea recta. La línea ajustada es:

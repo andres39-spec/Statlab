@@ -289,6 +289,11 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
             "stat.dominant-cause.product-process-search",
         ],
     },
+    // P9: the correlograms.
+    FormulaSection {
+        heading: Localized { en: "Autocorrelation and cross correlation", es: "Autocorrelación y correlación cruzada" },
+        tools: &["stat.time-series.autocorrelation", "stat.time-series.partial-autocorrelation", "stat.time-series.cross-correlation"],
+    },
     FormulaSection { heading: Localized { en: "Probability plots", es: "Gráficas de probabilidad" }, tools: &["graph.probability"] },
     FormulaSection {
         heading: Localized { en: "Graphs", es: "Gráficas" },

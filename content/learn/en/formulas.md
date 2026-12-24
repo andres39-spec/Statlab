@@ -1111,6 +1111,35 @@ P = 1 / C(n_B + n_C, n_B)      (1/20 for 3 and 3)
 
 Otherwise StatLab gives the exact one-sided Mann-Whitney test of B's rank sum W (average ranks for ties), P(W ≥ w) where higher is better and P(W ≤ w) where lower is, from the exact distribution of the rank sums given the ties. See the [Tukey end-count test](learn:tukey-end-count-test) and the [B vs C test](learn:b-vs-c-test).
 
+## Autocorrelation and cross correlation
+
+For a series x₁, …, xₙ in time order with mean x̄ (after differences at lag d, xₜ − xₜ₋d, when asked), the autocorrelation at lag k, its standard error by Bartlett's formula and the limits are:
+
+```formula
+rₖ = Σₜ₌₁ⁿ⁻ᵏ (xₜ − x̄)(xₜ₊ₖ − x̄) / Σₜ₌₁ⁿ (xₜ − x̄)²
+SEₖ = √((1 + 2·Σₘ₌₁ᵏ⁻¹ rₘ²) / n),   t = rₖ / SEₖ,   limits ± t(n − 1; 0.975)·SEₖ
+```
+
+Ljung and Box's Q at lag k is compared with chi-square on k degrees of freedom:
+
+```formula
+Q = n(n + 2) · Σⱼ₌₁ᵏ rⱼ² / (n − j)
+```
+
+The partial autocorrelations φₖₖ come from the rₖ by the Durbin–Levinson recursion, with standard error 1/√n and limits ± t(n − 1; 0.975)/√n:
+
+```formula
+φₖₖ = (rₖ − Σⱼ₌₁ᵏ⁻¹ φₖ₋₁,ⱼ rₖ₋ⱼ) / (1 − Σⱼ₌₁ᵏ⁻¹ φₖ₋₁,ⱼ rⱼ),   φₖⱼ = φₖ₋₁,ⱼ − φₖₖ·φₖ₋₁,ₖ₋ⱼ
+```
+
+The cross correlation of two series of one length pairs the first at time t + k with the second at time t, so a peak at a negative lag means the first series leads; the limits are ±2/√n:
+
+```formula
+rₓᵧ(k) = Σₜ (xₜ₊ₖ − x̄)(yₜ − ȳ) / √(Σₜ (xₜ − x̄)² · Σₜ (yₜ − ȳ)²)
+```
+
+The default lags are n/4 for up to 240 values and √n + 45 above, and √n + 10 each way for cross correlation (at most n − 1). Each series is centered on its first value plus the mean of the departures from it, and every sum is correctly rounded, so values far from 0 keep their digits. See [autocorrelation](learn:autocorrelation), [partial autocorrelation](learn:partial-autocorrelation) and [cross correlation](learn:cross-correlation).
+
 ## Probability plots
 
 Each value is plotted at its median rank (i − 0.3)/(N + 0.4), on axes stretched so that a sample from the chosen distribution falls on a straight line. The fitted line is:
