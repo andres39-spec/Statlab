@@ -119,3 +119,35 @@ fn ignores_empty_cells_after_the_series() {
     let b = attempt(json!({ "values": [1, 2, 3, 4, 5, 6, 7, 8.5], "length": 4, "model": "additive" })).unwrap();
     assert_eq!(a, b);
 }
+
+#[test]
+fn reproduces_the_learn_article_to_the_digits_it_prints() {
+    let pumps = [833, 978, 1101, 1399, 945, 1076, 1191, 1640, 1027, 1180, 1331, 1797, 1087, 1272, 1429, 1959, 1209, 1374, 1533, 2064];
+    let fit = |model: &str| attempt(json!({ "values": pumps, "length": 4, "model": model, "forecasts": 4 })).unwrap();
+    let fixed = |values: &Value, decimals: usize| -> Vec<String> {
+        values.as_array().unwrap().iter().map(|v| v.as_f64().map_or("-".into(), |v| format!("{v:.decimals$}"))).collect()
+    };
+    let out = fit("multiplicative");
+    assert_eq!(out["movingAverage"][2], 1091.75);
+    assert_eq!(fixed(&out["raw"], 3)[2], "1.008");
+    assert_eq!(fixed(&out["raw"], 3).iter().step_by(4).skip(1).cloned().collect::<Vec<_>>(), ["0.828", "0.804", "0.785", "0.803"]);
+    assert_eq!(fixed(&out["medians"], 4), ["0.8036", "0.8980", "0.9883", "1.3184"]);
+    let total: f64 = out["medians"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).sum();
+    assert_eq!(format!("{total:.4}"), "4.0082");
+    assert_eq!(fixed(&out["indices"], 4), ["0.8019", "0.8961", "0.9862", "1.3157"]);
+    assert_eq!(format!("{:.2}", out["coefficients"][0].as_f64().unwrap()), "1017.13");
+    assert_eq!(format!("{:.3}", out["coefficients"][1].as_f64().unwrap()), "28.524");
+    assert_eq!(fixed(&out["adjusted"], 1)[..2], ["1038.7", "1091.4"]);
+    assert_eq!(fixed(&out["adjusted"], 1)[19], "1568.8");
+    assert_eq!(format!("{:.2}", out["mape"].as_f64().unwrap()), "1.14");
+    assert_eq!(format!("{:.1}", out["mad"].as_f64().unwrap()), "14.7");
+    assert_eq!(format!("{:.0}", out["msd"].as_f64().unwrap()), "562");
+    assert_eq!(fixed(&out["forecasts"], 1), ["1296.0", "1473.8", "1650.2", "2238.9"]);
+    let out = fit("additive");
+    assert_eq!(fixed(&out["indices"], 2), ["-269.83", "-135.77", "-13.08", "418.67"]);
+    assert_eq!(format!("{:.2}", out["coefficients"][0].as_f64().unwrap()), "1020.44");
+    assert_eq!(format!("{:.3}", out["coefficients"][1].as_f64().unwrap()), "28.648");
+    assert_eq!(format!("{:.2}", out["mape"].as_f64().unwrap()), "2.62");
+    assert_eq!(format!("{:.1}", out["mad"].as_f64().unwrap()), "33.1");
+    assert_eq!(format!("{:.0}", out["msd"].as_f64().unwrap()), "2142");
+}

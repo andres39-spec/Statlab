@@ -123,3 +123,50 @@ fn takes_10_to_the_a_at_or_above_the_largest_value() {
     assert_eq!(power_of_ten(1.5e-150), -149);
     assert_eq!(power_of_ten(1.7e308), 309);
 }
+
+const FASTENERS: [f64; 24] = [
+    475.0, 385.0, 461.0, 451.0, 465.0, 482.0, 455.0, 507.0, 505.0, 611.0, 556.0, 557.0, 573.0, 579.0, 585.0, 615.0, 650.0, 650.0, 693.0,
+    684.0, 706.0, 757.0, 753.0, 749.0,
+];
+
+fn fixed(values: &Value, decimals: usize) -> Vec<String> {
+    values.as_array().unwrap().iter().map(|v| format!("{:.*}", decimals, v.as_f64().unwrap())).collect()
+}
+
+#[test]
+fn reproduces_the_learn_article_to_the_digits_it_prints() {
+    let fit = |model: &str| run(&json!({ "values": FASTENERS, "model": model, "forecasts": 6 }));
+    // The table of fits: each equation, MAPE, MAD and MSD.
+    let line = fit("linear");
+    assert_eq!(fixed(&line["coefficients"], 3), ["393.605", "14.858"]);
+    let measures = |out: &Value| {
+        (
+            format!("{:.2}", out["mape"].as_f64().unwrap()),
+            format!("{:.2}", out["mad"].as_f64().unwrap()),
+            format!("{:.1}", out["msd"].as_f64().unwrap()),
+        )
+    };
+    assert_eq!(measures(&line), ("3.61".into(), "19.47".into(), "742.2".into()));
+    assert_eq!(fixed(&line["forecasts"], 1), ["765.1", "779.9", "794.8", "809.6", "824.5", "839.4"]);
+    let curve = fit("quadratic");
+    assert_eq!(fixed(&curve["coefficients"], 3)[..2], ["417.777", "9.280"]);
+    assert_eq!(format!("{:.5}", curve["coefficients"][2].as_f64().unwrap()), "0.22312");
+    assert_eq!(measures(&curve), ("3.24".into(), "17.39".into(), "651.2".into()));
+    assert_eq!(fixed(&curve["forecasts"], 1), ["789.2", "809.9", "831.0", "852.6", "874.5", "897.0"]);
+    let growth = fit("exponential");
+    assert_eq!(format!("{:.3}", growth["coefficients"][0].as_f64().unwrap()), "412.684");
+    assert_eq!(format!("{:.5}", growth["coefficients"][1].as_f64().unwrap()), "1.02619");
+    assert_eq!(measures(&growth), ("3.29".into(), "17.64".into(), "655.5".into()));
+    assert_eq!(fixed(&growth["forecasts"], 1), ["787.7", "808.3", "829.5", "851.2", "873.5", "896.4"]);
+    let rounded: Vec<String> = growth["fits"].as_array().unwrap().iter().map(|v| format!("{:.1}", v.as_f64().unwrap())).collect();
+    assert_eq!(rounded[0], "423.5");
+    assert_eq!(rounded[23], "767.6");
+    let s = fit("scurve");
+    assert_eq!(s["power"], 3);
+    assert_eq!(fixed(&s["coefficients"], 6)[0], "-0.159846");
+    assert_eq!(format!("{:.5}", s["coefficients"][1].as_f64().unwrap()), "2.57431");
+    assert_eq!(format!("{:.5}", s["coefficients"][2].as_f64().unwrap()), "0.97665");
+    assert_eq!(s["asymptote"], Value::Null);
+    assert_eq!(measures(&s), ("3.27".into(), "17.52".into(), "655.0".into()));
+    assert_eq!(fixed(&s["forecasts"], 1), ["789.8", "811.1", "833.1", "855.7", "879.0", "903.1"]);
+}

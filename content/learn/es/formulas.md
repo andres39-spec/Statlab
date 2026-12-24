@@ -1111,6 +1111,43 @@ P = 1 / C(n_B + n_C, n_B)      (1/20 para 3 y 3)
 
 Si no, StatLab da la prueba exacta unilateral de Mann-Whitney de la suma de rangos W de B (rangos promedio para empates), P(W ≥ w) donde lo más alto es mejor y P(W ≤ w) donde lo es lo más bajo, de la distribución exacta de las sumas de rangos dados los empates. Consulta la [prueba de conteo de extremos de Tukey](learn:tukey-end-count-test) y la [prueba B vs C](learn:b-vs-c-test).
 
+## Análisis de tendencia
+
+Con los periodos numerados t = 1, 2, …, n, los modelos son
+
+```formula
+Lineal:       ŷₜ = b₀ + b₁·t
+Cuadrático:   ŷₜ = b₀ + b₁·t + b₂·t²
+Exponencial:  ŷₜ = b₀ · b₁ᵗ
+Curva S:      ŷₜ = 10ᵃ / (b₀ + b₁·b₂ᵗ)
+```
+
+cada uno ajustado por mínimos cuadrados en la escala de los propios datos, Σ(yₜ − ŷₜ)² tan pequeña como se pueda: el lineal y el cuadrático directamente, el exponencial y la curva S con pasos de Gauss-Newton terminados con el método de Newton. En la curva S, a es el menor número entero con 10ᵃ igual o mayor que el valor más grande; con b₀ > 0 la curva tiende a 10ᵃ/b₀. Las medidas de exactitud, sobre los n periodos ajustados, con eₜ = yₜ − ŷₜ:
+
+```formula
+MAPE = (100/n) · Σ |eₜ / yₜ|   (sobre los yₜ ≠ 0)
+MAD  = (1/n) · Σ |eₜ|
+MSD  = (1/n) · Σ eₜ²
+```
+
+Un pronóstico es la curva ajustada en t = n + 1, n + 2, … (o después del origen). Consulta el [análisis de tendencia](learn:trend-analysis).
+
+## Descomposición
+
+Para una estación de L periodos, el promedio móvil centrado es la media de L valores alrededor de cada periodo y, con L par, la media de dos de esas medias:
+
+```formula
+PMCₜ = (½yₜ₋L/2 + yₜ₋L/2+1 + … + yₜ+L/2−1 + ½yₜ+L/2) / L
+```
+
+Las razones yₜ/PMCₜ (multiplicativo) o diferencias yₜ − PMCₜ (aditivo) se agrupan por estación; la mediana de cada estación, reescalada para promediar 1 (o desplazada para sumar 0), es su índice Sⱼ. La tendencia Tₜ = b₀ + b₁·t es la recta de mínimos cuadrados por los datos ajustados yₜ/Sⱼ (o yₜ − Sⱼ), y
+
+```formula
+Multiplicativo:  ŷₜ = Tₜ · Sⱼ     Aditivo:  ŷₜ = Tₜ + Sⱼ
+```
+
+Con solo estacional, Tₜ se sustituye por la media de los datos ajustados. MAPE, MAD y MSD son como en el análisis de tendencia. Consulta la [descomposición](learn:decomposition).
+
 ## Gráficas de probabilidad
 
 Cada valor se grafica en su rango mediano (i − 0.3)/(N + 0.4), sobre ejes estirados para que una muestra de la distribución elegida caiga en línea recta. La línea ajustada es:

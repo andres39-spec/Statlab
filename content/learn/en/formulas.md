@@ -1111,6 +1111,43 @@ P = 1 / C(n_B + n_C, n_B)      (1/20 for 3 and 3)
 
 Otherwise StatLab gives the exact one-sided Mann-Whitney test of B's rank sum W (average ranks for ties), P(W ≥ w) where higher is better and P(W ≤ w) where lower is, from the exact distribution of the rank sums given the ties. See the [Tukey end-count test](learn:tukey-end-count-test) and the [B vs C test](learn:b-vs-c-test).
 
+## Trend analysis
+
+With the periods numbered t = 1, 2, …, n, the models are
+
+```formula
+Linear:       ŷₜ = b₀ + b₁·t
+Quadratic:    ŷₜ = b₀ + b₁·t + b₂·t²
+Exponential:  ŷₜ = b₀ · b₁ᵗ
+S-curve:      ŷₜ = 10ᵃ / (b₀ + b₁·b₂ᵗ)
+```
+
+each fitted by least squares on the data's own scale, Σ(yₜ − ŷₜ)² as small as it can be: the linear and quadratic directly, the exponential and S-curve by Gauss-Newton steps finished by Newton's method. In the S-curve a is the smallest whole number with 10ᵃ at or above the largest value; with b₀ > 0 the curve tends to 10ᵃ/b₀. The accuracy measures, over the n periods fitted, with eₜ = yₜ − ŷₜ:
+
+```formula
+MAPE = (100/n) · Σ |eₜ / yₜ|   (over the yₜ ≠ 0)
+MAD  = (1/n) · Σ |eₜ|
+MSD  = (1/n) · Σ eₜ²
+```
+
+A forecast is the fitted curve at t = n + 1, n + 2, … (or after the origin). See [trend analysis](learn:trend-analysis).
+
+## Decomposition
+
+For a season of L periods, the centered moving average is the mean of L values about each period, and for an even L the mean of two such means:
+
+```formula
+CMAₜ = (½yₜ₋L/2 + yₜ₋L/2+1 + … + yₜ+L/2−1 + ½yₜ+L/2) / L
+```
+
+The ratios yₜ/CMAₜ (multiplicative) or differences yₜ − CMAₜ (additive) are grouped by season; each season's median, rescaled to average 1 (or shifted to sum to 0), is its index Sⱼ. The trend Tₜ = b₀ + b₁·t is the least-squares line through the adjusted data yₜ/Sⱼ (or yₜ − Sⱼ), and
+
+```formula
+Multiplicative:  ŷₜ = Tₜ · Sⱼ     Additive:  ŷₜ = Tₜ + Sⱼ
+```
+
+With seasonal only, Tₜ is replaced by the mean of the adjusted data. MAPE, MAD and MSD are as in trend analysis. See [decomposition](learn:decomposition).
+
 ## Probability plots
 
 Each value is plotted at its median rank (i − 0.3)/(N + 0.4), on axes stretched so that a sample from the chosen distribution falls on a straight line. The fitted line is:

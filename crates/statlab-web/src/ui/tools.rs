@@ -824,6 +824,9 @@ const TOOLS: &[(&str, Build)] = &[
     ("stat.dominant-cause.concentration", super::dominant_cause_dialogs::concentration),
     ("stat.dominant-cause.pre-control", super::pre_control_oee_dialogs::pre_control),
     ("stat.quality.oee", super::pre_control_oee_dialogs::oee),
+    // P9: trend analysis and decomposition.
+    ("stat.time-series.trend", super::time_series_trend_dialogs::trend),
+    ("stat.time-series.decomposition", super::time_series_trend_dialogs::decomposition),
     ("stat.dominant-cause.end-count", super::end_count_dialogs::end_count),
     ("stat.dominant-cause.b-vs-c", super::end_count_dialogs::b_vs_c),
     ("stat.dominant-cause.paired-comparisons", super::end_count_dialogs::paired_comparisons),

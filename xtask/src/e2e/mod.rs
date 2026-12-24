@@ -33,6 +33,7 @@ mod means;
 mod menubar;
 mod nonparametrics;
 mod pre_control_oee;
+// P9: trend analysis and decomposition.
 mod projects;
 mod quality;
 mod rare_multivariate;
@@ -42,6 +43,7 @@ mod resampling;
 mod shell;
 mod special_charts;
 mod tables;
+mod time_series_trend;
 mod time_weighted;
 mod tolerance_sampling;
 mod tools;
@@ -248,6 +250,8 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(dominant_cause::TESTS);
     tests.extend_from_slice(variation::TESTS);
     tests.extend_from_slice(pre_control_oee::TESTS);
+    // P9: trend analysis and decomposition.
+    tests.extend_from_slice(time_series_trend::TESTS);
     tests.extend_from_slice(end_count::TESTS);
     tests.extend_from_slice(time_weighted::TESTS);
     tests.extend_from_slice(anom::TESTS);

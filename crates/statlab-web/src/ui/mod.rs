@@ -46,6 +46,7 @@ mod nonparametrics_dialogs;
 mod output;
 mod power_dialogs;
 mod pre_control_oee_dialogs;
+// P9: trend analysis and decomposition.
 mod project;
 mod quality_dialogs;
 mod rare_events_dialogs;
@@ -61,6 +62,7 @@ mod super_calc;
 mod surface_dialogs;
 mod tables_dialogs;
 mod taguchi_dialogs;
+mod time_series_trend_dialogs;
 mod time_weighted_dialogs;
 mod tolerance_sampling_dialogs;
 mod tools;

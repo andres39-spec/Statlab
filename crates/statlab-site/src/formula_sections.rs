@@ -289,6 +289,9 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
             "stat.dominant-cause.product-process-search",
         ],
     },
+    // P9: trend analysis and decomposition.
+    FormulaSection { heading: Localized { en: "Trend analysis", es: "Análisis de tendencia" }, tools: &["stat.time-series.trend"] },
+    FormulaSection { heading: Localized { en: "Decomposition", es: "Descomposición" }, tools: &["stat.time-series.decomposition"] },
     FormulaSection { heading: Localized { en: "Probability plots", es: "Gráficas de probabilidad" }, tools: &["graph.probability"] },
     FormulaSection {
         heading: Localized { en: "Graphs", es: "Gráficas" },

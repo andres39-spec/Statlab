@@ -2577,6 +2577,66 @@ pub const pcdGoodHint: Localized = Localized {
 };
 pub const pcdGoodMissing: Localized =
     Localized { en: "Type the value that marks a good unit.", es: "Escribe el valor que marca una unidad buena." };
+// P9: trend analysis and decomposition.
+pub const tsdColumn: Localized = Localized { en: "Series", es: "Serie" };
+pub const tsdColumnHint: Localized = Localized {
+    en: "One value per period, in time order; empty cells are left out and keep their place.",
+    es: "Un valor por periodo, en orden de tiempo; las celdas vacías se dejan fuera y conservan su lugar.",
+};
+pub const tsdModel: Localized = Localized { en: "Model type", es: "Tipo de modelo" };
+pub const tsdLinear: Localized = Localized { en: "Linear", es: "Lineal" };
+pub const tsdQuadratic: Localized = Localized { en: "Quadratic", es: "Cuadrático" };
+pub const tsdExponential: Localized = Localized { en: "Exponential growth", es: "Crecimiento exponencial" };
+pub const tsdScurve: Localized = Localized { en: "S-curve (Pearl-Reed logistic)", es: "Curva S (logística de Pearl-Reed)" };
+pub const tsdLinearHint: Localized =
+    Localized { en: "A straight line: the same change every period.", es: "Una recta: el mismo cambio cada periodo." };
+pub const tsdQuadraticHint: Localized = Localized {
+    en: "A curve that bends up or down: the change grows or shrinks steadily.",
+    es: "Una curva que se dobla hacia arriba o hacia abajo: el cambio crece o se reduce de forma constante.",
+};
+pub const tsdExponentialHint: Localized = Localized {
+    en: "Growth or decline by the same share every period; every value above 0.",
+    es: "Crecimiento o descenso en la misma proporción cada periodo; todos los valores mayores que 0.",
+};
+pub const tsdScurveHint: Localized = Localized {
+    en: "A rise or fall that levels off toward a ceiling or floor; every value above 0.",
+    es: "Una subida o bajada que se nivela hacia un techo o un piso; todos los valores mayores que 0.",
+};
+pub const tsdForecasts: Localized = Localized { en: "Number of forecasts", es: "Número de pronósticos" };
+pub const tsdForecastsBad: Localized = Localized { en: "A whole number from 0 to 1000.", es: "Un número entero de 0 a 1000." };
+pub const tsdOrigin: Localized = Localized { en: "Forecast origin (optional)", es: "Origen del pronóstico (opcional)" };
+pub const tsdOriginHint: Localized = Localized {
+    en: "The last row to fit; the rows after it show how the forecasts would have done. Empty: every row.",
+    es: "La última fila que se ajusta; las filas después muestran cómo habrían salido los pronósticos. Vacío: todas las filas.",
+};
+pub const tsdOriginBad: Localized = Localized { en: "A whole row number, 1 or more.", es: "Un número de fila entero, 1 o más." };
+pub const dcdColumnHint: Localized = Localized {
+    en: "One value per period, in time order, with no empty cells within the series.",
+    es: "Un valor por periodo, en orden de tiempo, sin celdas vacías dentro de la serie.",
+};
+pub const dcdLength: Localized = Localized { en: "Seasonal length", es: "Longitud estacional" };
+pub const dcdLengthHint: Localized = Localized {
+    en: "The periods in one season: 12 for months, 4 for quarters, 7 for days of the week.",
+    es: "Los periodos de una estación: 12 para meses, 4 para trimestres, 7 para días de la semana.",
+};
+pub const dcdLengthBad: Localized = Localized { en: "A whole number from 2 to 1000.", es: "Un número entero de 2 a 1000." };
+pub const dcdModel: Localized = Localized { en: "Model type", es: "Tipo de modelo" };
+pub const dcdMultiplicative: Localized = Localized {
+    en: "Multiplicative: the seasonal swings grow with the level",
+    es: "Multiplicativo: las oscilaciones estacionales crecen con el nivel",
+};
+pub const dcdAdditive: Localized =
+    Localized { en: "Additive: the seasonal swings stay the same size", es: "Aditivo: las oscilaciones estacionales mantienen su tamaño" };
+pub const dcdComponents: Localized = Localized { en: "Model components", es: "Componentes del modelo" };
+pub const dcdTrendSeasonal: Localized = Localized { en: "Trend plus seasonal", es: "Tendencia más estacional" };
+pub const dcdSeasonalOnly: Localized = Localized { en: "Seasonal only", es: "Solo estacional" };
+pub const dcdFirst: Localized = Localized { en: "First value’s place in the season", es: "Lugar del primer valor en la estación" };
+pub const dcdFirstHint: Localized = Localized {
+    en: "1 when the series starts at the start of a season, such as January; 4 if it starts in April.",
+    es: "1 cuando la serie empieza al inicio de una estación, como enero; 4 si empieza en abril.",
+};
+pub const dcdFirstBad: Localized = Localized { en: "A whole number, 1 or more.", es: "Un número entero, 1 o más." };
+pub const dcdFirstBeyond: Localized = Localized { en: "At most the seasonal length.", es: "Como máximo la longitud estacional." };
 pub const DIALOGS: &[(&str, Localized)] = &[
     ("analysisVariables", analysisVariables),
     ("analysisNoNumeric", analysisNoNumeric),
@@ -3876,4 +3936,35 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("pcdGood", pcdGood),
     ("pcdGoodHint", pcdGoodHint),
     ("pcdGoodMissing", pcdGoodMissing),
+    // P9: trend analysis and decomposition.
+    ("tsdColumn", tsdColumn),
+    ("tsdColumnHint", tsdColumnHint),
+    ("tsdModel", tsdModel),
+    ("tsdLinear", tsdLinear),
+    ("tsdQuadratic", tsdQuadratic),
+    ("tsdExponential", tsdExponential),
+    ("tsdScurve", tsdScurve),
+    ("tsdLinearHint", tsdLinearHint),
+    ("tsdQuadraticHint", tsdQuadraticHint),
+    ("tsdExponentialHint", tsdExponentialHint),
+    ("tsdScurveHint", tsdScurveHint),
+    ("tsdForecasts", tsdForecasts),
+    ("tsdForecastsBad", tsdForecastsBad),
+    ("tsdOrigin", tsdOrigin),
+    ("tsdOriginHint", tsdOriginHint),
+    ("tsdOriginBad", tsdOriginBad),
+    ("dcdColumnHint", dcdColumnHint),
+    ("dcdLength", dcdLength),
+    ("dcdLengthHint", dcdLengthHint),
+    ("dcdLengthBad", dcdLengthBad),
+    ("dcdModel", dcdModel),
+    ("dcdMultiplicative", dcdMultiplicative),
+    ("dcdAdditive", dcdAdditive),
+    ("dcdComponents", dcdComponents),
+    ("dcdTrendSeasonal", dcdTrendSeasonal),
+    ("dcdSeasonalOnly", dcdSeasonalOnly),
+    ("dcdFirst", dcdFirst),
+    ("dcdFirstHint", dcdFirstHint),
+    ("dcdFirstBad", dcdFirstBad),
+    ("dcdFirstBeyond", dcdFirstBeyond),
 ];
