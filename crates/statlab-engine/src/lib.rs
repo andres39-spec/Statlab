@@ -65,6 +65,7 @@ pub mod relation_graphs;
 pub mod resampling;
 pub mod response_surface;
 pub mod sample_size;
+pub mod smoothing;
 pub mod special_charts;
 pub mod spread_graphs;
 pub mod surface_grid;
@@ -194,6 +195,10 @@ pub const COMMANDS: &[&str] = &[
     "stat.dominant-cause.pre-control",
     // P5: the OEE calculator.
     "stat.quality.oee",
+    // P9: moving average, single and double exponential smoothing.
+    "stat.time-series.moving-average",
+    "stat.time-series.single-exponential",
+    "stat.time-series.double-exponential",
     "stat.quality.cause-effect",
     "stat.quality.chunky-data",
     "stat.quality.pareto",
@@ -367,6 +372,20 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.control-charts.acceptance" => run_with(input, |input| acceptance_chart::acceptance_chart(&input)),
         "stat.dominant-cause.pre-control" => run_with(input, |input| pre_control::pre_control(&input)),
         "stat.quality.oee" => run_with(input, |input| oee::oee(&input)),
+        "stat.time-series.moving-average" | "stat.time-series.single-exponential" | "stat.time-series.double-exponential" => {
+            run_with(input, |input: smoothing::SmoothingInput| {
+                // The method in the input is the one the command names.
+                let method = match command {
+                    "stat.time-series.moving-average" => "moving-average",
+                    "stat.time-series.single-exponential" => "single",
+                    _ => "double",
+                };
+                if input.method != method {
+                    return Err(EngineError::new("The input's method is not the one this command runs."));
+                }
+                smoothing::smoothing(&input)
+            })
+        }
         "stat.quality.cause-effect" => run_with(input, |input| Ok(quality_tools::cause_effect(&input))),
         "stat.quality.chunky-data" => run_with(input, |input| quality_tools::chunky_check(&input)),
         "stat.quality.pareto" => run_with(input, |input| Ok(pareto::pareto_chart(&input))),

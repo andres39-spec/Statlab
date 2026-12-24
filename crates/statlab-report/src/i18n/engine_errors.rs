@@ -1378,6 +1378,44 @@ pub const ENGINE_ERRORS: &[(&str, &str)] = &[
         "Give at least one row with the planned time, the ideal cycle time and the total and good counts.",
         "Indica al menos una fila con el tiempo planificado, el tiempo de ciclo ideal y las cantidades total y buena.",
     ),
+    // smoothing.rs
+    ("The method is moving-average, single or double.", "El método es moving-average, single o double."),
+    ("A series takes at most {} values.", "Una serie admite como máximo {} valores."),
+    (
+        "A time series needs a value in every period: fill in or remove the missing values.",
+        "Una serie de tiempo necesita un valor en cada periodo: completa o quita los valores faltantes.",
+    ),
+    ("A moving average needs more values than its length.", "Un promedio móvil necesita más valores que su longitud."),
+    ("Single exponential smoothing needs at least 3 values.", "La suavización exponencial simple necesita al menos 3 valores."),
+    ("Double exponential smoothing needs at least 4 values.", "La suavización exponencial doble necesita al menos 4 valores."),
+    ("Ask for at most {} forecasts.", "Pide como máximo {} pronósticos."),
+    (
+        "The values are too far apart, or too close together, to work with: record them in other units.",
+        "Los valores están demasiado separados, o demasiado juntos, para trabajar con ellos: regístralos en otras unidades.",
+    ),
+    (
+        "The length of the moving average must be a whole number of 1 or more.",
+        "La longitud del promedio móvil debe ser un número entero de 1 en adelante.",
+    ),
+    (
+        "Every value is the same, so every weight fits them exactly: give a weight.",
+        "Todos los valores son iguales, así que cualquier ponderación los ajusta exactamente: indica una ponderación.",
+    ),
+    ("The weight must be above 0 and at most 1.", "La ponderación debe ser mayor que 0 y como máximo 1."),
+    (
+        "The values lie on a straight line, so every pair of weights fits them exactly: give the weights.",
+        "Los valores están sobre una línea recta, así que cualquier par de ponderaciones los ajusta exactamente: indica las ponderaciones.",
+    ),
+    ("The weights must be above 0 and at most 1.", "Las ponderaciones deben ser mayores que 0 y como máximo 1."),
+    (
+        "The forecasts' origin must be a period from the moving average's length to the last.",
+        "El origen de los pronósticos debe ser un periodo desde la longitud del promedio móvil hasta el último.",
+    ),
+    (
+        "The forecasts' origin must be a period from 1 to the last.",
+        "El origen de los pronósticos debe ser un periodo desde 1 hasta el último.",
+    ),
+    ("The input's method is not the one this command runs.", "El método de la entrada no es el que ejecuta este comando."),
     // Messages a helper fills with a word of its own, spelled out so that the word reads in Spanish too.
     ("The hypothesized standard deviation is not above 0.", "La desviación estándar hipotética no es mayor que 0."),
     ("The hypothesized ratio is not above 0.", "El cociente hipotético no es mayor que 0."),
