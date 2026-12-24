@@ -74,6 +74,8 @@ pub mod time_weighted;
 pub mod tolerance_parallelogram;
 pub mod tolerance_sampling;
 pub mod vda5;
+// P9: Winters' method.
+pub mod winters;
 
 /// Why a command gave no result: its input was not of its shape, or the command does not exist.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -243,6 +245,8 @@ pub const COMMANDS: &[&str] = &[
     "stat.dominant-cause.b-vs-c",
     "stat.dominant-cause.paired-comparisons",
     "stat.dominant-cause.product-process-search",
+    // P9: Winters' method.
+    "stat.time-series.winters",
 ];
 
 /// The P8 charts that are not one of R3's control charts, though their ids share its families.
@@ -434,6 +438,8 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
             })
         }
         "stat.dominant-cause.concentration" => run_with(input, |input| concentration::concentration(&input)),
+        // P9: Winters' method.
+        "stat.time-series.winters" => run_with(input, |input| winters::winters(&input)),
         _ => Err(EngineError::new(format!("The Rust engine has no command named {command}."))),
     }
 }
