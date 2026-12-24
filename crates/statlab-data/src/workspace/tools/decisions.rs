@@ -557,7 +557,7 @@ pub static TOOLS: &[ToolDef] = &[
     },
     ToolDef {
         kind: "desirability",
-        name: Words::new("Solution desirability matrix", "Matriz de conveniencia de soluciones"),
+        name: Words::new("Solution desirability matrix", "Matriz de deseabilidad de soluciones"),
         family: Family::Decisions,
         purpose: Words::new(
             "Scores each candidate solution from 1 to 5 on impact, cost, time to implement, risk and the effort to sustain it, weighs the criteria and ranks the solutions by one desirability from 0 to 100.",
@@ -926,6 +926,11 @@ mod tests {
         assert_eq!(txt(&seed, "costDirection"), "lower");
         assert_eq!(txt(&seed, "impactDirection"), "higher");
         assert_eq!(rows(&desirability_seed(&js(r#"{"tools":[]}"#)), "solutions").len(), 3);
+    }
+
+    #[test]
+    fn the_desirability_matrix_has_the_menu_s_and_the_article_s_spanish_name() {
+        assert_eq!(crate::workspace::tool("desirability").unwrap().name.es, "Matriz de deseabilidad de soluciones");
     }
 
     #[test]

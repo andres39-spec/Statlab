@@ -385,7 +385,6 @@ fn standard_work() {
 
 /// project-plan-gantt: a task whose percent done is blank counts as 0% done.
 #[test]
-#[ignore = "needs the model fix"]
 fn project_plan_blank_percent_counts_as_zero() {
     let d = data(
         "plan",
