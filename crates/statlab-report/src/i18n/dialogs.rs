@@ -2577,6 +2577,37 @@ pub const pcdGoodHint: Localized = Localized {
 };
 pub const pcdGoodMissing: Localized =
     Localized { en: "Type the value that marks a good unit.", es: "Escribe el valor que marca una unidad buena." };
+// P9: cluster observations and cluster variables.
+pub const cldColumns: Localized = Localized { en: "Variables", es: "Variables" };
+pub const cldColumnsHint: Localized = Localized { en: "2 to 50 numeric columns, one measurement each; a row with a missing value is left out.", es: "De 2 a 50 columnas numéricas, una medición cada una; una fila con un valor faltante se deja fuera." };
+pub const cldColumnsHintVariables: Localized = Localized { en: "2 to 50 numeric columns, the variables to group; a row with a missing value is left out.", es: "De 2 a 50 columnas numéricas, las variables que agrupar; una fila con un valor faltante se deja fuera." };
+pub const cldTooMany: Localized = Localized { en: "Choose at most 50 columns.", es: "Elige como máximo 50 columnas." };
+pub const cldLabels: Localized = Localized { en: "Observation labels (optional)", es: "Etiquetas de las observaciones (opcional)" };
+pub const cldLabelsHint: Localized = Localized { en: "A column naming each row, such as a part or a lot; without one, rows go by their numbers.", es: "Una columna que nombra cada fila, como una pieza o un lote; sin ella, las filas van por su número." };
+pub const cldStandardize: Localized = Localized { en: "Standardize the variables", es: "Estandarizar las variables" };
+pub const cldDistance: Localized = Localized { en: "Distance", es: "Distancia" };
+pub const cldEuclidean: Localized = Localized { en: "Euclidean", es: "Euclidiana" };
+pub const cldSquaredEuclidean: Localized = Localized { en: "Squared Euclidean", es: "Euclidiana al cuadrado" };
+pub const cldManhattan: Localized = Localized { en: "Manhattan", es: "Manhattan" };
+pub const cldPearson: Localized = Localized { en: "Pearson", es: "Pearson" };
+pub const cldSquaredPearson: Localized = Localized { en: "Squared Pearson", es: "Pearson al cuadrado" };
+pub const cldCorrelation: Localized = Localized { en: "Correlation (1 − r)", es: "Correlación (1 − r)" };
+pub const cldAbsolute: Localized = Localized { en: "Absolute correlation (1 − |r|)", es: "Correlación absoluta (1 − |r|)" };
+pub const cldLinkage: Localized = Localized { en: "Linkage", es: "Enlace" };
+pub const cldSingle: Localized = Localized { en: "Single", es: "Simple" };
+pub const cldComplete: Localized = Localized { en: "Complete", es: "Completo" };
+pub const cldAverage: Localized = Localized { en: "Average", es: "Promedio" };
+pub const cldCentroid: Localized = Localized { en: "Centroid", es: "Centroide" };
+pub const cldMedian: Localized = Localized { en: "Median", es: "Mediana" };
+pub const cldMcquitty: Localized = Localized { en: "McQuitty", es: "McQuitty" };
+pub const cldWard: Localized = Localized { en: "Ward", es: "Ward" };
+pub const cldPartition: Localized = Localized { en: "Final partition", es: "Partición final" };
+pub const cldByClusters: Localized = Localized { en: "Number of clusters", es: "Número de conglomerados" };
+pub const cldBySimilarity: Localized = Localized { en: "Similarity level", es: "Nivel de similitud" };
+pub const cldClusters: Localized = Localized { en: "Number of clusters", es: "Número de conglomerados" };
+pub const cldClustersInvalid: Localized = Localized { en: "Enter a whole number from 1 to 2000.", es: "Escribe un número entero de 1 a 2000." };
+pub const cldSimilarity: Localized = Localized { en: "Similarity level", es: "Nivel de similitud" };
+pub const cldSimilarityHint: Localized = Localized { en: "Joins are made in order while their similarity is at least this; 100 means identical items, 0 the farthest pair.", es: "Las uniones se hacen en orden mientras su similitud sea al menos esta; 100 significa elementos idénticos y 0 el par más lejano." };
 pub const DIALOGS: &[(&str, Localized)] = &[
     ("analysisVariables", analysisVariables),
     ("analysisNoNumeric", analysisNoNumeric),
@@ -3876,4 +3907,35 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("pcdGood", pcdGood),
     ("pcdGoodHint", pcdGoodHint),
     ("pcdGoodMissing", pcdGoodMissing),
+    // P9: cluster observations and cluster variables.
+    ("cldColumns", cldColumns),
+    ("cldColumnsHint", cldColumnsHint),
+    ("cldColumnsHintVariables", cldColumnsHintVariables),
+    ("cldTooMany", cldTooMany),
+    ("cldLabels", cldLabels),
+    ("cldLabelsHint", cldLabelsHint),
+    ("cldStandardize", cldStandardize),
+    ("cldDistance", cldDistance),
+    ("cldEuclidean", cldEuclidean),
+    ("cldSquaredEuclidean", cldSquaredEuclidean),
+    ("cldManhattan", cldManhattan),
+    ("cldPearson", cldPearson),
+    ("cldSquaredPearson", cldSquaredPearson),
+    ("cldCorrelation", cldCorrelation),
+    ("cldAbsolute", cldAbsolute),
+    ("cldLinkage", cldLinkage),
+    ("cldSingle", cldSingle),
+    ("cldComplete", cldComplete),
+    ("cldAverage", cldAverage),
+    ("cldCentroid", cldCentroid),
+    ("cldMedian", cldMedian),
+    ("cldMcquitty", cldMcquitty),
+    ("cldWard", cldWard),
+    ("cldPartition", cldPartition),
+    ("cldByClusters", cldByClusters),
+    ("cldBySimilarity", cldBySimilarity),
+    ("cldClusters", cldClusters),
+    ("cldClustersInvalid", cldClustersInvalid),
+    ("cldSimilarity", cldSimilarity),
+    ("cldSimilarityHint", cldSimilarityHint),
 ];

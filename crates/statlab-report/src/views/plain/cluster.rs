@@ -53,8 +53,8 @@ words! {
     clDistManhattan: "Manhattan", "Manhattan";
     clDistPearson: "Pearson", "de Pearson";
     clDistSquaredPearson: "squared Pearson", "de Pearson al cuadrado";
-    clDistCorrelation: "correlation (1 − r)", "correlación (1 − r)";
-    clDistAbsolute: "absolute correlation (1 − |r|)", "correlación absoluta (1 − |r|)";
+    clDistCorrelation: "correlation (1 − r)", "de correlación (1 − r)";
+    clDistAbsolute: "absolute correlation (1 − |r|)", "de correlación absoluta (1 − |r|)";
     clReadObservations: "{n} observations on {p} variables, {linkage} linkage with {distance} distance; the final partition has {k} clusters.", "{n} observaciones de {p} variables, enlace {linkage} con distancia {distance}; la partición final tiene {k} conglomerados.";
     clReadVariables: "{p} variables on {n} rows, {linkage} linkage with {distance} distance; the final partition has {k} clusters.", "{p} variables en {n} filas, enlace {linkage} con distancia {distance}; la partición final tiene {k} conglomerados.";
     clReadLeftOut: "{count} rows with a missing value were left out.", "Se dejaron fuera {count} filas con un valor faltante.";
@@ -187,7 +187,7 @@ pub fn cluster_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
                     "plainClVarClose"
                 };
                 said.push(m(key, &[("a", an.clone()), ("b", bn.clone())]));
-                details.push(m("detailsClClosest", &[("a", an), ("b", bn), ("r", num("sig4", r))]));
+                details.push(m("detailsClClosest", &[("a", an), ("b", bn), ("r", num("sig6", r))]));
             }
         }
         if left > 0 {
@@ -210,7 +210,7 @@ pub fn cluster_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
             if ratio >= 10.0 {
                 first.push(m(
                     "plainClUnits",
-                    &[("big", json!(names[big])), ("ratio", num("sig2", ratio)), ("small", json!(names[small]))],
+                    &[("big", json!(names[big])), ("ratio", num("count", ratio.round())), ("small", json!(names[small]))],
                 ));
             }
         }
@@ -255,20 +255,22 @@ pub fn cluster_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
 
         // How clear the cut is, and where the tree itself would cut.
         let mut said = Vec::new();
-        if k > 1 && (k as f64) < n && monotone {
-            if let (Some(inside), Some(next)) = (done.checked_sub(1).and_then(height), height(done)) {
-                let values = [("inside", num("sig4", inside)), ("next", num("sig4", next))];
-                said.push(m(if next >= 2.0 * inside { "plainClClear" } else { "plainClClose" }, &values));
-            }
+        if k > 1
+            && (k as f64) < n
+            && monotone
+            && let (Some(inside), Some(next)) = (done.checked_sub(1).and_then(height), height(done))
+        {
+            let values = [("inside", num("sig6", inside)), ("next", num("sig6", next))];
+            said.push(m(if next >= 2.0 * inside { "plainClClear" } else { "plainClClose" }, &values));
         }
         if monotone && steps.len() >= 3 {
             // The largest rise from one join to the next, past the first join.
             let mut best: Option<(usize, f64)> = None;
             for i in 1..steps.len() {
-                if let (Some(a), Some(b)) = (height(i - 1), height(i)) {
-                    if best.is_none_or(|(_, gap)| b - a > gap) {
-                        best = Some((i, b - a));
-                    }
+                if let (Some(a), Some(b)) = (height(i - 1), height(i))
+                    && best.is_none_or(|(_, gap)| b - a > gap)
+                {
+                    best = Some((i, b - a));
                 }
             }
             if let Some((i, _)) = best {

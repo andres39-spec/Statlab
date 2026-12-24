@@ -830,6 +830,9 @@ const TOOLS: &[(&str, Build)] = &[
     ("stat.dominant-cause.product-process-search", super::end_count_dialogs::product_process_search),
     // P5: the charts of variation and two dominant-cause tools.
     ("stat.quality.multi-vari", super::variation_dialogs::multi_vari),
+    // P9: cluster observations and cluster variables.
+    ("stat.multivariate.cluster-observations", super::cluster_dialogs::observations),
+    ("stat.multivariate.cluster-variables", super::cluster_dialogs::variables),
     ("stat.quality.variability", super::variation_dialogs::variability),
     ("stat.dominant-cause.measurement-agreement", super::variation_dialogs::measurement_agreement),
     ("stat.dominant-cause.tolerance-parallelogram", super::variation_dialogs::tolerance_parallelogram),
