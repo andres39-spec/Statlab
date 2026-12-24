@@ -2,6 +2,7 @@
 //! quality's requirement importance as bar charts, the impact and effort grid with its ideas placed,
 //! the SWOT's four lists in a 2×2 grid, and the Kano categories of a survey as grouped bars.
 
+use super::count_of;
 use crate::charts::axes::{Decimal, clip, format_tick, text_width};
 use crate::charts::bar_chart::{BarChartInput, BarSeries, bar_chart_drawing};
 use crate::charts::shapes::{Anchor, CATEGORY_FILLS, ColorRole, Drawing, Shape};
@@ -20,7 +21,8 @@ fn say(lang: &str, en: &'static str, es: &'static str) -> &'static str {
 
 /// A number as people write it: whole numbers plainly, others to two decimals at most.
 fn plain(x: f64) -> String {
-    js::number_to_string(js::round(x * 100.0) / 100.0 + 0.0)
+    let rounded = js::round(x * 100.0) / 100.0 + 0.0;
+    if rounded.is_finite() { js::number_to_string(rounded) } else { super::NO_VALUE.to_owned() }
 }
 
 /// A decisions tool's drawing, or `None` for a tool with none or with too little filled in.
@@ -72,8 +74,8 @@ fn pugh(data: &Js, lang: &str) -> Option<Drawing> {
         })
         .collect();
     let label = match lang {
-        "es" => format!("Totales de la matriz de Pugh de {} conceptos", concepts.len()),
-        _ => format!("Pugh matrix totals of {} concepts", concepts.len()),
+        "es" => format!("Totales de la matriz de Pugh de {}", count_of(lang, concepts.len(), ("", ""), ("concepto", "conceptos"))),
+        _ => format!("Pugh matrix totals of {}", count_of(lang, concepts.len(), ("concept", "concepts"), ("", ""))),
     };
     Some(bar_chart_drawing(&BarChartInput {
         title,
@@ -178,8 +180,8 @@ fn impact_effort(data: &Js, lang: &str) -> Option<Drawing> {
         );
     }
     let label = match lang {
-        "es" => format!("{} ideas por impacto y esfuerzo", ideas.len()),
-        _ => format!("{} ideas by impact and effort", ideas.len()),
+        "es" => format!("{} por impacto y esfuerzo", count_of(lang, ideas.len(), ("", ""), ("idea", "ideas"))),
+        _ => format!("{} by impact and effort", count_of(lang, ideas.len(), ("idea", "ideas"), ("", ""))),
     };
     Some(Drawing { width: PLOT_WIDTH, height: bottom + small + 36.0, label, font_size: FONT, shapes })
 }
@@ -210,8 +212,8 @@ fn house_of_quality(data: &Js, lang: &str) -> Option<Drawing> {
         })
         .collect();
     let label = match lang {
-        "es" => format!("Importancia relativa de {} requisitos de diseño", used.len()),
-        _ => format!("Relative importance of {} design requirements", used.len()),
+        "es" => format!("Importancia relativa de {}", count_of(lang, used.len(), ("", ""), ("requisito de diseño", "requisitos de diseño"))),
+        _ => format!("Relative importance of {}", count_of(lang, used.len(), ("design requirement", "design requirements"), ("", ""))),
     };
     Some(bar_chart_drawing(&BarChartInput {
         title: say(lang, "House of quality: the requirements' importance", "Casa de la calidad: importancia de los requisitos").to_owned(),
@@ -390,8 +392,8 @@ fn kano(data: &Js, lang: &str) -> Option<Drawing> {
         })
         .collect();
     let label = match lang {
-        "es" => format!("Categorías de Kano de {} características según la encuesta", counted.len()),
-        _ => format!("Kano categories of {} features from the survey", counted.len()),
+        "es" => format!("Categorías de Kano de {} según la encuesta", count_of(lang, counted.len(), ("", ""), ("característica", "características"))),
+        _ => format!("Kano categories of {} from the survey", count_of(lang, counted.len(), ("feature", "features"), ("", ""))),
     };
     Some(bar_chart_drawing(&BarChartInput {
         title: say(lang, "Kano model: survey answers by category", "Modelo de Kano: respuestas de la encuesta por categoría").to_owned(),
@@ -520,5 +522,12 @@ mod tests {
         }
         assert!(!out.contains(">Cheap<"), "a feature with no answers has no bars");
         assert!(drawing_to_svg(&draw("kano", &js(data), "es").unwrap(), &PRINT_PALETTE).contains("Obligatoria"));
+        assert_eq!(drawing.label, "Kano categories of 2 features from the survey");
+        // One feature: the noun agrees, in both languages.
+        let one = r#"{"responses":[{"feature":"Quiet","functional":"like","dysfunctional":"dislike"}]}"#;
+        assert_eq!(draw("kano", &js(one), "en").unwrap().label, "Kano categories of 1 feature from the survey");
+        assert_eq!(draw("kano", &js(one), "es").unwrap().label, "Categorías de Kano de 1 característica según la encuesta");
+        let idea = r#"{"ideas":[{"idea":"Clean","impact":8,"effort":2}]}"#;
+        assert_eq!(draw("impact-effort", &js(idea), "en").unwrap().label, "1 idea by impact and effort");
     }
 }
