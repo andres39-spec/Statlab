@@ -18,6 +18,7 @@ mod calc;
 mod capability_more;
 mod demos;
 mod dialogs;
+mod end_count;
 mod engine;
 mod equal_variances;
 mod equivalence;
@@ -241,6 +242,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(capability_more::TESTS);
     tests.extend_from_slice(tolerance_sampling::TESTS);
     tests.extend_from_slice(vda5_acceptance::TESTS);
+    tests.extend_from_slice(end_count::TESTS);
     tests.extend_from_slice(time_weighted::TESTS);
     tests.extend_from_slice(anom::TESTS);
     tests.extend_from_slice(equal_variances::TESTS);
