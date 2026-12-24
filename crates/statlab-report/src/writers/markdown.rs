@@ -139,7 +139,7 @@ fn block_markdown(block: &Block, images: MarkdownImages) -> String {
         Block::Heading { text, level } => format!("{} {}", "#".repeat(usize::from(*level)), escape_markdown(text)),
         Block::Meta { text } => format!("*{}*", escape_markdown(text)),
         Block::Paragraph { text } => escape_markdown(text).replace('\n', "  \n"),
-        Block::Table { table, note } => {
+        Block::Table { table, note, .. } => {
             let note = match note {
                 Some(note) if !note.is_empty() => format!("*{}*", escape_markdown(note)),
                 _ => String::new(),

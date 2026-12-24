@@ -77,7 +77,7 @@ fn block_html(block: &Block) -> String {
         Block::Heading { text, level } => format!("<h{level}>{}</h{level}>", escape(text)),
         Block::Meta { text } => format!("<p class=\"meta\">{}</p>", escape(text)),
         Block::Paragraph { text } => format!("<p>{}</p>", escape(text)),
-        Block::Table { table, note } => table_html(table, note.as_deref()),
+        Block::Table { table, note, .. } => table_html(table, note.as_deref()),
         Block::Drawing { drawing, .. } => format!("<figure class=\"graph\">{}</figure>", drawing_to_svg(drawing, &PRINT_PALETTE)),
         Block::Code { text, .. } => format!("<pre><code>{}</code></pre>", escape(text)),
         Block::Link { lead, text, url } => {

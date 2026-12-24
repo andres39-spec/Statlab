@@ -223,6 +223,7 @@ pub fn tool_blocks(item: &Js, input: &ReportInput, level: u8) -> Vec<Block> {
                     blocks.push(Block::Table {
                         table: TableData { head, rows, numeric: vec![false, false], sheet: Worksheet { columns } },
                         note: None,
+                        wrap: true,
                     });
                 };
                 for (field, value) in values {
@@ -245,7 +246,7 @@ pub fn tool_blocks(item: &Js, input: &ReportInput, level: u8) -> Vec<Block> {
             Section::Table(table) => {
                 if let Some((data_table, note)) = tool_table(table, data, input) {
                     blocks.push(Block::Heading { text: table.label.get(code).to_owned(), level: level + 1 });
-                    blocks.push(Block::Table { table: data_table, note });
+                    blocks.push(Block::Table { table: data_table, note, wrap: true });
                 }
             }
         }
@@ -354,6 +355,7 @@ pub(crate) fn build_storyboard(input: &ReportInput, included: &Included) -> Opti
     blocks.push(Block::Table {
         table: TableData { head, rows, numeric: vec![false, false, true, true], sheet: Worksheet { columns } },
         note: None,
+        wrap: true,
     });
 
     // Each phase in order.
@@ -395,6 +397,7 @@ pub(crate) fn build_storyboard(input: &ReportInput, included: &Included) -> Opti
             blocks.push(Block::Table {
                 table: TableData { head, rows, numeric: vec![false, false], sheet: Worksheet { columns } },
                 note: None,
+                wrap: true,
             });
         }
         let mut contents = Vec::new();

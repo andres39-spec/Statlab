@@ -372,3 +372,21 @@ fn the_pdf_report_writes_a_table_of_130000_rows() {
     assert!(text.contains("(C130000) Tj"));
     assert!(text.trim_end().ends_with("%%EOF"));
 }
+
+#[test]
+fn a_wrapped_pdf_table_runs_long_cells_onto_more_lines_and_a_plain_one_cuts_them() {
+    let long = "The scope says what is in and what is out, which lines, which products and which shifts, so that nobody argues about it at the review that closes the phase";
+    let table = json!({ "head": ["Tollgate checklist", "Done"], "rows": [[long, "Yes"], ["Short", "No"]], "numeric": [false, false], "sheet": { "columns": [] } });
+    let wrapped = pdf(&doc(json!([{ "kind": "table", "table": table, "wrap": true }]), "en"), Paper::Letter);
+    assert!(!wrapped.contains("\\205"), "nothing is cut");
+    assert!(wrapped.contains("closes the phase) Tj"), "the last words are written");
+    assert!(wrapped.contains("(Yes) Tj") && wrapped.contains("(Short) Tj"));
+    let cut = pdf(&doc(json!([{ "kind": "table", "table": table }]), "en"), Paper::Letter);
+    assert!(cut.contains("\\205"), "a plain table still cuts with an ellipsis");
+    assert!(!cut.contains("closes the phase) Tj"));
+    // A cell longer than a page keeps to a page, cut there.
+    let huge = "word ".repeat(20_000);
+    let table = json!({ "head": ["Notes"], "rows": [[huge]], "numeric": [false], "sheet": { "columns": [] } });
+    let text = pdf(&doc(json!([{ "kind": "table", "table": table, "wrap": true }]), "en"), Paper::Letter);
+    assert!(text.contains("\\205"));
+}
