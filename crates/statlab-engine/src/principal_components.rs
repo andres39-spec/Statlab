@@ -116,6 +116,7 @@ pub(crate) fn cross(a: &[Dd], b: &[Dd]) -> Dd {
 
 /// The eigenvalues and eigenvectors (as columns of the second) of a symmetric matrix, by Jacobi's
 /// cyclic rotations in double-double, in no particular order.
+#[allow(clippy::needless_range_loop, reason = "each rotation reads and writes two rows and two columns of the matrix at once")]
 pub(crate) fn jacobi(matrix: &[Vec<Dd>]) -> (Vec<Dd>, Vec<Vec<Dd>>) {
     let p = matrix.len();
     let mut a: Vec<Vec<Dd>> = matrix.to_vec();
@@ -187,6 +188,7 @@ pub(crate) fn must_turn(vector: &[f64]) -> bool {
     vector.iter().position(|x| x.abs() >= big * (1.0 - TIE_SHARE)).is_some_and(|first| vector[first] < 0.0)
 }
 
+#[allow(clippy::needless_range_loop, reason = "a column's index reads several matrices and lists at once")]
 pub fn principal_components(input: &PrincipalComponentsInput) -> Result<Value, EngineError> {
     let p = input.columns.len();
     if !(2..=MOST_COLUMNS).contains(&p) {
@@ -223,7 +225,7 @@ pub fn principal_components(input: &PrincipalComponentsInput) -> Result<Value, E
     for j in 0..p {
         let sd = ldexp(own_cov[j][j].sqrt().to_f64(), -own[j]);
         // A spread within a few units in the last place of the values is rounding, none at all.
-        if !(sd > 4.0 * f64::EPSILON * centred.largest[j]) {
+        if sd.partial_cmp(&(4.0 * f64::EPSILON * centred.largest[j])) != Some(std::cmp::Ordering::Greater) {
             return Err(EngineError::new(format!(
                 "Every column needs some spread: column {} has the same value in every row used.",
                 j + 1

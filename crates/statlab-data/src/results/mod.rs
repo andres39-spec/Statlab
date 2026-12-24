@@ -162,6 +162,9 @@ pub const ANALYSIS_IDS: &[&str] = &[
     "stat.dominant-cause.pre-control",
     // P5: the OEE calculator.
     "stat.quality.oee",
+    // P9: principal components and item analysis.
+    "stat.multivariate.principal-components",
+    "stat.multivariate.item",
     "stat.dominant-cause.end-count",
     "stat.dominant-cause.b-vs-c",
     "stat.dominant-cause.paired-comparisons",

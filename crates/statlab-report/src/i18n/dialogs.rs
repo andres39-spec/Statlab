@@ -2577,6 +2577,21 @@ pub const pcdGoodHint: Localized = Localized {
 };
 pub const pcdGoodMissing: Localized =
     Localized { en: "Type the value that marks a good unit.", es: "Escribe el valor que marca una unidad buena." };
+// P9: principal components and item analysis.
+pub const pcaColumns: Localized = Localized { en: "Columns", es: "Columnas" };
+pub const pcaColumnsHint: Localized = Localized { en: "2 to 50 numeric columns; rows with a missing value in any of them are left out.", es: "De 2 a 50 columnas numéricas; las filas con un valor faltante en cualquiera se dejan fuera." };
+pub const pcaTwoColumns: Localized = Localized { en: "Choose 2 to 50 columns.", es: "Elige de 2 a 50 columnas." };
+pub const pcaMatrix: Localized = Localized { en: "Matrix", es: "Matriz" };
+pub const pcaCorrelation: Localized = Localized { en: "Correlation (columns on the same footing)", es: "Correlación (columnas en pie de igualdad)" };
+pub const pcaCovariance: Localized = Localized { en: "Covariance (columns in the same units)", es: "Covarianza (columnas en las mismas unidades)" };
+pub const pcaComponents: Localized = Localized { en: "Number of components (optional)", es: "Número de componentes (opcional)" };
+pub const pcaComponentsHint: Localized = Localized { en: "How many components to give eigenvectors for; empty for all.", es: "Cuántos componentes dar con sus vectores propios; vacío para todos." };
+pub const pcaComponentsInvalid: Localized = Localized { en: "Type a whole number from 1 to the number of columns.", es: "Escribe un número entero de 1 al número de columnas." };
+pub const pcaScores: Localized = Localized { en: "List every row's scores", es: "Listar las puntuaciones de cada fila" };
+pub const itemColumns: Localized = Localized { en: "Items", es: "Ítems" };
+pub const itemColumnsHint: Localized = Localized { en: "2 to 50 item columns, one row per person or part; rows with a missing answer are left out.", es: "De 2 a 50 columnas de ítems, una fila por persona o pieza; las filas con una respuesta faltante se dejan fuera." };
+pub const itemTwoColumns: Localized = Localized { en: "Choose 2 to 50 items.", es: "Elige de 2 a 50 ítems." };
+pub const itemStandardize: Localized = Localized { en: "Standardize each item first (for items on different scales)", es: "Estandarizar cada ítem primero (para ítems en escalas distintas)" };
 pub const DIALOGS: &[(&str, Localized)] = &[
     ("analysisVariables", analysisVariables),
     ("analysisNoNumeric", analysisNoNumeric),
@@ -3876,4 +3891,19 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("pcdGood", pcdGood),
     ("pcdGoodHint", pcdGoodHint),
     ("pcdGoodMissing", pcdGoodMissing),
+    // P9: principal components and item analysis.
+    ("pcaColumns", pcaColumns),
+    ("pcaColumnsHint", pcaColumnsHint),
+    ("pcaTwoColumns", pcaTwoColumns),
+    ("pcaMatrix", pcaMatrix),
+    ("pcaCorrelation", pcaCorrelation),
+    ("pcaCovariance", pcaCovariance),
+    ("pcaComponents", pcaComponents),
+    ("pcaComponentsHint", pcaComponentsHint),
+    ("pcaComponentsInvalid", pcaComponentsInvalid),
+    ("pcaScores", pcaScores),
+    ("itemColumns", itemColumns),
+    ("itemColumnsHint", itemColumnsHint),
+    ("itemTwoColumns", itemTwoColumns),
+    ("itemStandardize", itemStandardize),
 ];

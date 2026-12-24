@@ -60,6 +60,7 @@ fn alpha_of(c: &[Vec<Dd>], items: &[usize]) -> Option<Dd> {
     Some(Dd::new(k as f64) / Dd::new((k - 1) as f64) * (Dd::ONE - diagonal / total))
 }
 
+#[allow(clippy::needless_range_loop, reason = "an item's index reads several matrices and lists at once")]
 pub fn item_analysis(input: &ItemAnalysisInput) -> Result<Value, EngineError> {
     let k = input.columns.len();
     if !(2..=MOST_ITEMS).contains(&k) {
@@ -82,7 +83,7 @@ pub fn item_analysis(input: &ItemAnalysisInput) -> Result<Value, EngineError> {
     let mut sds = Vec::with_capacity(k);
     for j in 0..k {
         let sd = ldexp(cov[j][j].sqrt().to_f64(), -shift);
-        if !(sd > 4.0 * f64::EPSILON * centred.largest[j]) {
+        if sd.partial_cmp(&(4.0 * f64::EPSILON * centred.largest[j])) != Some(std::cmp::Ordering::Greater) {
             return Err(EngineError::new(format!("Every item needs some spread: item {} has the same value in every row used.", j + 1)));
         }
         sds.push(sd);
@@ -104,7 +105,7 @@ pub fn item_analysis(input: &ItemAnalysisInput) -> Result<Value, EngineError> {
     let to_units = |x: Dd| if input.standardize { x.to_f64() } else { unscale(x) };
     let every: Vec<usize> = (0..k).collect();
     let total_var = sum(every.iter().flat_map(|&a| every.iter().map(move |&b| c[a][b])));
-    if !(total_var.hi > 0.0) || total_var.to_f64() <= 1e-24 * sum(every.iter().map(|&a| c[a][a])).to_f64() {
+    if total_var.hi.is_nan() || total_var.hi <= 0.0 || total_var.to_f64() <= 1e-24 * sum(every.iter().map(|&a| c[a][a])).to_f64() {
         return Err(err(
             "The total of the items has no spread, so alpha cannot be worked out: some items cancel others (check for items scored the other way round).",
         ));

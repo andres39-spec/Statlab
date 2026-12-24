@@ -1460,6 +1460,14 @@ pub fn shape_of(id: &str) -> Option<Shape> {
         "stat.dominant-cause.concentration" => concentration_shape(),
         "stat.dominant-cause.pre-control" => pre_control_shape(),
         "stat.quality.oee" => oee_shape(),
+        // P9: principal components and item analysis.
+        "stat.multivariate.principal-components" => obj(vec![
+            ("columns", columns(2, 50)),
+            ("matrix", choice(&["correlation", "covariance"])),
+            ("components", nullable(whole(1.0, 50.0))),
+            ("scores", Shape::Bool),
+        ]),
+        "stat.multivariate.item" => obj(vec![("columns", columns(2, 50)), ("standardize", Shape::Bool)]),
         "stat.dominant-cause.end-count" => obj(vec![
             ("first", Shape::OptionalColumn),
             ("second", Shape::OptionalColumn),
@@ -1939,6 +1947,10 @@ pub fn valid(id: &str, s: &Js) -> bool {
         "stat.dominant-cause.concentration" => concentration_ok(s),
         "stat.dominant-cause.pre-control" => pre_control_ok(s),
         "stat.quality.oee" => oee_ok(s),
+        // P9: no more components than columns.
+        "stat.multivariate.principal-components" => {
+            maybe(field(s, "components")).is_none_or(|k| k <= items(s, "columns").len() as f64)
+        }
         "stat.dominant-cause.end-count" => {
             // A column not given is null or −1.
             let given = |key: &str| n(s, key) >= 0.0;

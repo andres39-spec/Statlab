@@ -1459,4 +1459,40 @@ pub const ENGINE_ERRORS: &[(&str, &str)] = &[
     ),
     ("There are no defects to chart.", "No hay defectos que graficar."),
     ("The simulations must be a whole number from 100 to 1,000,000.", "Las simulaciones deben ser un número entero de 100 a 1,000,000."),
+    // principal_components.rs (P9)
+    ("Principal components take 2 to {} columns.", "Los componentes principales admiten de 2 a {} columnas."),
+    ("The matrix is the correlation or the covariance matrix.", "La matriz es la de correlación o la de covarianza."),
+    ("Principal components take at most {} rows.", "Los componentes principales admiten como máximo {} filas."),
+    ("The number of components is from 1 to the number of columns.", "El número de componentes va de 1 al número de columnas."),
+    (
+        "Principal components need at least two rows with a value in every column.",
+        "Los componentes principales necesitan al menos dos filas con un valor en cada columna.",
+    ),
+    (
+        "Every column needs some spread: column {} has the same value in every row used.",
+        "Cada columna necesita algo de dispersión: la columna {} tiene el mismo valor en todas las filas usadas.",
+    ),
+    (
+        "The values are too large or too small for their variances to be worked out: record them in other units, or use the correlation matrix.",
+        "Los valores son demasiado grandes o demasiado pequeños para calcular sus varianzas: regístralos en otras unidades, o usa la matriz de correlación.",
+    ),
+    // item_analysis.rs (P9)
+    ("Item analysis takes 2 to {} items.", "El análisis de ítems admite de 2 a {} ítems."),
+    ("Item analysis takes at most {} rows.", "El análisis de ítems admite como máximo {} filas."),
+    (
+        "Item analysis needs at least two rows with a value in every item.",
+        "El análisis de ítems necesita al menos dos filas con un valor en cada ítem.",
+    ),
+    (
+        "Every item needs some spread: item {} has the same value in every row used.",
+        "Cada ítem necesita algo de dispersión: el ítem {} tiene el mismo valor en todas las filas usadas.",
+    ),
+    (
+        "The values are too large or too small for their variances to be worked out: record them in other units, or standardize them.",
+        "Los valores son demasiado grandes o demasiado pequeños para calcular sus varianzas: regístralos en otras unidades, o estandarízalos.",
+    ),
+    (
+        "The total of the items has no spread, so alpha cannot be worked out: some items cancel others (check for items scored the other way round).",
+        "El total de los ítems no tiene dispersión, así que no se puede calcular el alfa: algunos ítems anulan a otros (revisa si hay ítems puntuados al revés).",
+    ),
 ];

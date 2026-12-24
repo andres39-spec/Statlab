@@ -1496,6 +1496,9 @@ pub fn read(id: &str, meta: &Js, value: Option<&Js>) -> Option<Js> {
         "stat.dominant-cause.concentration" => super::concentration::read_concentration(meta, value),
         "stat.dominant-cause.pre-control" => super::pre_control::read_pre_control(meta, value),
         "stat.quality.oee" => super::oee::read_oee(meta, value),
+        // P9: principal components and item analysis.
+        "stat.multivariate.principal-components" => super::principal_components::read_principal_components(meta, value),
+        "stat.multivariate.item" => super::item_analysis::read_item_analysis(meta, value),
         id if id.starts_with("stat.control-charts.") => read_control_chart(value, meta),
         _ => None,
     }
