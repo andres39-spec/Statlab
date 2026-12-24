@@ -26,6 +26,8 @@ pub struct PreControlSettings {
 }
 
 const CODE: &str = r#"
+from fractions import Fraction
+
 from scipy.special import ndtr
 
 MOST_READINGS = 100_000
@@ -79,15 +81,31 @@ if not present:
     raise ValueError("Give at least one reading.")
 
 
+def written(x):
+    """A value as it is written: the exact fraction of its shortest digits."""
+    return None if x is None else Fraction(repr(x))
+
+
+# The lines in exact fractions of the limits as written, so a reading written on a line lies on it
+# (13.66 − 0.03 is 13.629999999999999 as doubles, 13.63 as written).
+exact_lsl, exact_usl = written(lsl), written(usl)
+if sides == "both":
+    exact_lower, exact_upper = exact_lsl + (exact_usl - exact_lsl) / 4, exact_usl - (exact_usl - exact_lsl) / 4
+elif sides == "upper":
+    exact_lower, exact_upper = None, written(center) + (exact_usl - written(center)) / 2
+else:
+    exact_lower, exact_upper = exact_lsl + (written(center) - exact_lsl) / 2, None
+
+
 def zone(x):
     """A reading's zone: on a pre-control line it is green, on a limit yellow."""
     if usl is not None and x > usl:
         return "redHigh"
     if lsl is not None and x < lsl:
         return "redLow"
-    if upper_line is not None and x > upper_line:
+    if exact_upper is not None and written(x) > exact_upper:
         return "yellowHigh"
-    if lower_line is not None and x < lower_line:
+    if exact_lower is not None and written(x) < exact_lower:
         return "yellowLow"
     return "green"
 

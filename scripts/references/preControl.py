@@ -6,7 +6,8 @@ process control method" (Rath & Strong report 54-1, 1954), and Bhote and Bhote, 
 
 - Zones: with both limits, the pre-control lines at LSL + T/4 and USL − T/4 (T = USL − LSL); green
   between them (a reading on a line is green), yellow from a line to its limit (a reading on a
-  limit is yellow), red beyond the limits. With one limit, the line halfway between the limit and
+  limit is yellow), red beyond the limits. Readings are set against the lines and limits in exact
+  fractions of their shortest digits as written, so 13.63 lies on the line of 13.54 to 13.66. With one limit, the line halfway between the limit and
   the target (0 for an upper limit with no target), green on the safe side.
 - Qualification: five greens in a row; a yellow restarts the count, a second yellow in a row or a
   red calls for an adjustment and a new qualification.
@@ -27,6 +28,7 @@ The output is src/analyses/references/pre-control.json. Run from the repository 
     python3 scripts/references/preControl.py > src/analyses/references/pre-control.json
 """
 import json, random, sys
+from fractions import Fraction
 from mpmath import mp, mpf, ncdf, sqrt, fsum, inf
 
 mp.dps = 30
@@ -62,8 +64,25 @@ def zones_of(lsl, usl, target):
     return 'lower', {'lsl': l, 'usl': None, 'lower': l + (base - l) / 2, 'upper': None}, base
 
 
+def written(x):
+    """A value as it is written: the exact fraction of its shortest digits."""
+    return None if x is None else Fraction(repr(float(x)))
+
+
+def exact_zones(lsl, usl, target):
+    """The limits and lines in exact fractions of the values as written, so a reading written on a
+    line lies on it, as on paper."""
+    l, u, t = written(lsl), written(usl), written(target)
+    if l is not None and u is not None:
+        return {'lsl': l, 'usl': u, 'lower': l + (u - l) / 4, 'upper': u - (u - l) / 4}
+    if u is not None:
+        base = t if t is not None else Fraction(0)
+        return {'lsl': None, 'usl': u, 'lower': None, 'upper': base + (u - base) / 2}
+    return {'lsl': l, 'usl': None, 'lower': l + (t - l) / 2, 'upper': None}
+
+
 def zone(z, x):
-    x = mpf(x)
+    x = written(x)
     if z['usl'] is not None and x > z['usl']:
         return 'redHigh'
     if z['lsl'] is not None and x < z['lsl']:
@@ -168,8 +187,9 @@ def pre_control(inp):
     readings = inp['readings']
     lsl, usl, target = inp.get('lsl'), inp.get('usl'), inp.get('target')
     sides, z, center = zones_of(lsl, usl, target)
-    steps, tally, pairs, stretches, qualifying, count = rules(z, readings)
-    zones = [zone(z, x) if x is not None else None for x in readings]
+    exact = exact_zones(lsl, usl, target)
+    steps, tally, pairs, stretches, qualifying, count = rules(exact, readings)
+    zones = [zone(exact, x) if x is not None else None for x in readings]
     present = [mpf(x) for x in readings if x is not None]
     table = []
     for cpk in CPKS:
@@ -282,6 +302,26 @@ def main():
     case('Values near 1e-150', [x * 1e-150 for x in shafts], lsl=11.94e-150, usl=12.06e-150)
     case('A single reading', [12.0], lsl=11.94, usl=12.06)
     case('Readings all alike', [12.0] * 8, lsl=11.94, usl=12.06)
+
+    # Readings written on the lines and limits of two-decimal specifications, whose lines as doubles
+    # are a unit in the last place off the readings (13.66 − 0.03 is 13.629999999999999).
+    out = case('Readings on two-decimal lines', [13.63, 13.63, 13.6, 13.6, 13.6, 13.6, 13.6, 13.57, 13.57, 13.66, 13.54, 13.6],
+               lsl=13.54, usl=13.66)
+    check(out['zones'][:2] == ['green', 'green'] and out['zones'][7:9] == ['green', 'green'], f"on the lines {out['zones']}")
+    check(out['zones'][9:11] == ['yellowHigh', 'yellowLow'], 'on the limits')
+    for l, u in ((0.1, 0.7), (1.11, 1.23), (2.3, 2.9), (0.03, 0.15), (99.97, 100.09)):
+        lo, hi = written(l) + (written(u) - written(l)) / 4, written(u) - (written(u) - written(l)) / 4
+        on = [float(lo), float(hi), float(lo)] * 2
+        out = case(f'Readings on the lines of {l} to {u}', on, lsl=l, usl=u)
+        check(all(c == 'green' for c in out['zones']), f'lines of {l} to {u}')
+    out = case('Readings on the line of an upper limit with a target', [0.06, 0.06, 0.05, 0.05, 0.05, 0.06, 0.07], usl=0.1, target=0.02)
+    check(out['zones'][:2] == ['green', 'green'], 'upper line 0.06')
+    out = case('Readings on the line of a lower limit with a target', [20.15, 20.15, 20.3, 20.3, 20.3, 20.15, 20.1], lsl=20.0, target=20.3)
+    check(out['zones'][:2] == ['green', 'green'], 'lower line 20.15')
+
+    # Limits sixty powers of ten apart: the lower line is 2.5e29 + 7.5e-31, a reading of 2.5e29 just below it.
+    out = case('Limits sixty powers of ten apart', [2.5e29, 2.5e29, 5e29, 5e29, 5e29, 5e29, 5e29, 7.5e29, 7.5e29], lsl=1e-30, usl=1e30)
+    check(out['zones'][0] == 'yellowLow' and out['zones'][-1] == 'green', f"sixty powers {out['zones']}")
 
     # Seeded drifting processes.
     rng = random.Random(54)
