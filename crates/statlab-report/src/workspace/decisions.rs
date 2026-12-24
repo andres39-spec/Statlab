@@ -9,8 +9,8 @@ use crate::charts::shapes::{Anchor, CATEGORY_FILLS, ColorRole, Drawing, Shape};
 use statlab_data::js;
 use statlab_data::json::Js;
 use statlab_data::workspace::tools::decisions::{
-    CONCEPT_NAMES, IMPACT_EFFORT_CUT, REQUIREMENT_NAMES, absolute_importance, kano_counts, pugh_concept_totals, pugh_score, quadrant,
-    requirement_used,
+    CONCEPT_NAMES, IMPACT_EFFORT_CUT, KANO_CATEGORIES, REQUIREMENT_NAMES, absolute_importance, kano_counts, pugh_concept_totals,
+    pugh_score, quadrant, requirement_used,
 };
 use statlab_data::workspace::{num, rows, txt};
 
@@ -378,19 +378,13 @@ fn kano(data: &Js, lang: &str) -> Option<Drawing> {
     if counted.is_empty() {
         return None;
     }
-    let categories = [
-        say(lang, "Attractive", "Atractiva"),
-        say(lang, "One-dimensional", "Unidimensional"),
-        say(lang, "Must-be", "Obligatoria"),
-        say(lang, "Indifferent", "Indiferente"),
-        say(lang, "Reverse", "Inversa"),
-        say(lang, "Questionable", "Dudosa"),
-    ];
+    // The categories' words, as the tool's column and the interface name them.
+    let categories: Vec<&str> = KANO_CATEGORIES.iter().map(|(_, words)| words.get(lang)).collect();
     let series = categories.iter().zip(CATEGORY_FILLS).map(|(name, color)| BarSeries { name: (*name).to_owned(), color }).collect();
     let tips = counted
         .iter()
         .map(|(feature, counts)| {
-            counts.iter().zip(categories).map(|(count, category)| format!("{feature}, {category}: {}", plain(*count))).collect()
+            counts.iter().zip(&categories).map(|(count, category)| format!("{feature}, {category}: {}", plain(*count))).collect()
         })
         .collect();
     let label = match lang {

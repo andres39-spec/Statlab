@@ -152,7 +152,7 @@ fn what_a_workspace_could_not_read_is_counted_and_long_text_is_cut() {
     assert_eq!((workspace_tools(&read).len(), loss), (1, WorkspaceLoss { lost: false, tools: 3 }));
     // The project file says so beside the Output entries it left out.
     let text = project_to_json(&content(some.clone()), 0.0, "", "test").unwrap();
-    let opened = parse_project(&text).ok().expect("a project");
+    let opened = parse_project(&text).expect("a project");
     assert_eq!(opened.workspace_loss, WorkspaceLoss { lost: false, tools: 3 });
     // A text past its limit is cut to it, not dropped: a title of 600 characters keeps its first
     // 500, and a cut never splits a character written with two UTF-16 units.

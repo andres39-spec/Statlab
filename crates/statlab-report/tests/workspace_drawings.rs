@@ -15,7 +15,7 @@ fn value(field: &FieldDef, i: usize, n: usize) -> Option<Js> {
         FieldKind::Text | FieldKind::LongText => Js::String(format!("{} {at}", field.key)),
         FieldKind::Date => Js::String(["2027-01-04", "2026-12-31", "1900-01-01", "9999-12-31", "not a date"][at % 5].into()),
         FieldKind::Number => Js::Number(EDGES[at % EDGES.len()]),
-        FieldKind::Check => Js::Bool(at % 2 == 0),
+        FieldKind::Check => Js::Bool(at.is_multiple_of(2)),
         FieldKind::Choice(options) => Js::String(options[at % options.len()].0.into()),
         FieldKind::Computed(_) => return None,
     })

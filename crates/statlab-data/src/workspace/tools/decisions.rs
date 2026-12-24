@@ -374,7 +374,7 @@ const KANO_CODES: Words = Words::new(
 /// The Kano categories' codes in words.
 pub const KANO_CATEGORIES: &[(f64, Words)] = &[
     (ATTRACTIVE, Words::new("Attractive", "Atractiva")),
-    (ONE_DIMENSIONAL, Words::new("One-dimensional", "Unidimensional")),
+    (ONE_DIMENSIONAL, Words::new("One-dimensional (performance)", "Unidimensional (de desempeño)")),
     (MUST_BE, Words::new("Must-be", "Obligatoria")),
     (INDIFFERENT, Words::new("Indifferent", "Indiferente")),
     (REVERSE, Words::new("Reverse", "Inversa")),
@@ -953,7 +953,7 @@ mod tests {
         for (table, key) in [("features", "category"), ("responses", "category")] {
             let category = column("kano", table, key);
             let names: Vec<_> = (1..=6).map(|code| category.code_text(f64::from(code), "en").unwrap()).collect();
-            assert_eq!(names, ["Attractive", "One-dimensional", "Must-be", "Indifferent", "Reverse", "Questionable"]);
+            assert_eq!(names, ["Attractive", "One-dimensional (performance)", "Must-be", "Indifferent", "Reverse", "Questionable"]);
             assert_eq!(category.code_text(MUST_BE, "es"), Some("Obligatoria"));
         }
         // Scores outside their scales are flagged.

@@ -679,7 +679,7 @@ const PROJECT: MenuEntry = submenu(
                 command("pugh", "Pugh matrix…", "Matriz de Pugh…"),
                 command("desirability", "Solution desirability matrix…", "Matriz de deseabilidad de soluciones…"),
                 command("impact-effort", "Impact vs. effort…", "Impacto vs. esfuerzo…"),
-                command("kano", "Kano analysis…", "Análisis de Kano…"),
+                command("kano", "Kano model…", "Modelo de Kano…"),
                 command("house-of-quality", "House of quality…", "Casa de la calidad…"),
                 command("swot", "SWOT…", "FODA…"),
             ],
