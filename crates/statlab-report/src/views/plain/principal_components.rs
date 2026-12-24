@@ -91,7 +91,7 @@ fn pct(value: f64) -> Value {
 
 /// A component's name, PC1 and on.
 fn component(c: usize) -> Value {
-    m("pcaComponentName", &[("k", json!(c + 1))])
+    m("pcaComponentName", &[("k", num("count", (c + 1) as f64))])
 }
 
 /// The tied components, as a list of names.

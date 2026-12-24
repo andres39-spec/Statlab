@@ -207,7 +207,7 @@ pub fn principal_components_script(worksheet: &Worksheet, settings: &PrincipalCo
 
 /// A component's name, PC1 and on.
 pub fn component(c: usize) -> Value {
-    m("pcaComponentName", &[("k", json!(c + 1))])
+    m("pcaComponentName", &[("k", crate::views::plain::num("count", (c + 1) as f64))])
 }
 
 /// Principal components' result, from the engine's output and the builder's meta.
@@ -311,8 +311,8 @@ pub fn read_principal_components(meta: &statlab_data::json::Js, value: Option<&s
         if !marks.is_empty() {
             curves.push(json!({
                 "title": p("pcaScoreTitle"),
-                "xTitle": m("pcaScoreAxis", &[("k", json!(1))]),
-                "yTitle": m("pcaScoreAxis", &[("k", json!(2))]),
+                "xTitle": m("pcaScoreAxis", &[("k", crate::views::plain::num("count", 1.0))]),
+                "yTitle": m("pcaScoreAxis", &[("k", crate::views::plain::num("count", 2.0))]),
                 "series": [],
                 "marks": marks,
                 "fitY": true,
@@ -331,8 +331,8 @@ pub fn read_principal_components(meta: &statlab_data::json::Js, value: Option<&s
             .collect();
         curves.push(json!({
             "title": p("pcaLoadingTitle"),
-            "xTitle": m("pcaLoadingAxis", &[("k", json!(1))]),
-            "yTitle": m("pcaLoadingAxis", &[("k", json!(2))]),
+            "xTitle": m("pcaLoadingAxis", &[("k", crate::views::plain::num("count", 1.0))]),
+            "yTitle": m("pcaLoadingAxis", &[("k", crate::views::plain::num("count", 2.0))]),
             "series": series,
             "marks": (0..width).map(|j| json!([vectors[0][j], vectors[1][j]])).collect::<Vec<_>>(),
             "fitY": true,

@@ -115,7 +115,7 @@ pub fn item_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     let mut plain = vec![join(intro)];
 
     plain.push(if alpha < 0.0 {
-        m("plainItemScoreNegative", &[("alpha", num("fixed3", alpha))])
+        m("plainItemScoreNegative", &[("alpha", num("fixed4", alpha))])
     } else {
         let verdict = match alpha {
             a if a >= 0.9 => "plainItemVeryHigh",
@@ -125,7 +125,7 @@ pub fn item_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
             a if a >= 0.5 => "plainItemPoor",
             _ => "plainItemTooLow",
         };
-        m("plainItemScore", &[("alpha", num("fixed3", alpha)), ("verdict", p(verdict))])
+        m("plainItemScore", &[("alpha", num("fixed4", alpha)), ("verdict", p(verdict))])
     });
 
     // The items that pull the score down.
@@ -141,8 +141,8 @@ pub fn item_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
             "plainItemRaise",
             &[
                 ("item", name(meta, i)),
-                ("to", num("fixed3", f(&omitted[i]["alpha"]))),
-                ("corr", num("fixed2", f(&omitted[i]["correlation"]))),
+                ("to", num("fixed4", f(&omitted[i]["alpha"]))),
+                ("corr", num("fixed4", f(&omitted[i]["correlation"]))),
             ],
         ));
     }
