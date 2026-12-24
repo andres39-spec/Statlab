@@ -437,11 +437,33 @@ El menú **Proyecto** muestra las herramientas por familia: Definir y planear, M
 
 Una herramienta se abre en su propia ventana. Sus campos son casillas con nombre; una tabla tiene **Agregar fila**, y cada fila se puede subir, bajar o quitar con los botones al final. Los valores que se calculan a partir de los demás (como la diferencia entre la base y la meta de un acta) se muestran ya calculados y no se escriben, y los totales de una tabla van debajo de ella. El título de la herramienta, arriba, es su nombre en el panel y en los reportes. Debajo del título está para qué sirve y, bajo sus botones, un enlace a su lección en Aprende. Lo que escribes se guarda sobre la marcha, con el proyecto: **Listo** cierra la ventana.
 
+Los valores codificados, como la prioridad de acción de un AMEF, una categoría de Kano o el cuadrante de una idea, se muestran como palabras. Muchas herramientas dibujan debajo de sus campos una imagen de lo que escribiste, como el panel de resultados dibuja las gráficas, y el reporte storyboard la lleva: la espina de pescado, el mapa mental, el árbol CT y el árbol CTQ como árboles; la matriz causa-efecto, la matriz de Pugh, la casa de la calidad, el análisis Kano y los AMEF como barras (las de un AMEF por NPR, coloreadas por prioridad de acción, con una marca en el NPR después de la acción); el análisis de partes interesadas e impacto vs. esfuerzo como cuadrículas; el FODA como sus cuatro cuadrantes; el plan del proyecto como diagrama de Gantt; el mapa de proceso y el mapa de flujo de valor como flujos; el balanceo de línea, el cambio rápido, la auditoría 5S y la tabla de trabajo combinado como barras; y la simulación Monte Carlo como histograma.
+
+Una herramienta nueva empieza con lo que el proyecto ya tiene, donde una herramienta alimenta a otra:
+
+- Una **matriz causa-efecto** empieza con cada causa de las espinas de pescado del proyecto como entrada, su categoría como paso, y tres salidas para ponderar.
+- Un **AMEF de proceso** empieza con las entradas de la última matriz causa-efecto cuyo total llegó al total promedio o lo superó (el promedio sobre las entradas que tienen al menos una calificación), de mayor a menor, 15 como máximo.
+- Un **plan de control** empieza con el proceso del último AMEF de proceso como su parte y un renglón por cada modo de falla con causa, con sus controles como método de control.
+- Un **árbol CTQ** empieza con la necesidad y el CTQ de cada voz de la voz del cliente.
+- Una **matriz de deseabilidad de soluciones** empieza con los conceptos de la última matriz de Pugh.
+- Un **plan piloto** empieza con la métrica, la unidad, la línea base y la meta del acta.
+- Una **lista de entrega** empieza con las acciones de los planes de acción todavía no hechas, con sus responsables y fechas.
+- El **trabajo estandarizado** toma su takt del último balanceo de línea, y una **tabla de trabajo combinado** sus pasos y su takt del último trabajo estandarizado (o el takt del último balanceo de línea).
+- Una **auditoría 5S** nueva de un área empieza con el área de la última auditoría, con sus calificaciones guardadas como una auditoría anterior.
+
+La **prioridad de acción** de los AMEF (alta, media o baja, a partir de severidad, ocurrencia y detección) sigue criterios propios de StatLab, escritos en la [lección de AMEF](https://statlab.cc/es/aprende/amef-fmea/), no la tabla del manual AIAG-VDA; una planta con licencia de esa tabla puede usarla junto a las calificaciones.
+
+La **simulación Monte Carlo** (**Proyecto › Riesgo y control**) toma cada entrada de su propia distribución (normal, uniforme, triangular o lognormal) y calcula la fórmula de la salida, escrita como en la calculadora (como `Carcasa - (A + B + C)`), corrida por corrida: de 10 a 1,000,000 de corridas (10,000 si queda en blanco) a partir de una semilla (1 si queda en blanco), así que la misma semilla da el mismo resultado. Da la media de la salida, su desviación estándar, percentiles, las partes por millón fuera de los límites de especificación, Pp y Ppk, y la parte de la variación de cada entrada, con el histograma de la salida contra los límites.
+
 ### Agregar análisis a una fase {#workspace-analyses}
 
 Mientras hay un espacio de trabajo, cada análisis del panel de resultados tiene una lista **Fase** junto a su título. Elige la fase a la que pertenece el resultado, o **Sin fase**. Un análisis que corres mientras hay un espacio de trabajo va solo a la fase actual, así que la evidencia de cada revisión se junta mientras trabajas.
 
-El espacio de trabajo se guarda en el archivo `.statlab` con todo lo demás, y se guarda solo en este navegador. **Proyecto › Reporte storyboard…** abre por ahora **Archivo › Reporte**; las secciones del reporte para el espacio de trabajo vienen después.
+El espacio de trabajo se guarda en el archivo `.statlab` con todo lo demás, y se guarda solo en este navegador.
+
+### Reporte storyboard {#workspace-storyboard}
+
+Cuando el proyecto tiene espacio de trabajo, **Archivo › Reporte** lo escribe como storyboard, el proyecto contado fase por fase; **Proyecto › Reporte storyboard…** abre el mismo cuadro. Su elemento **Storyboard: el proyecto fase por fase, con sus herramientas** empieza marcado; desmárcalo para el reporte simple de los análisis. El storyboard abre con la hoja de ruta y una tabla de sus fases, y luego toma cada fase en orden: su estado (aprobada, por quién y cuándo, o abierta), su revisión, las respuestas y notas de la lista, cada herramienta de la fase con para qué sirve, sus campos y tablas (con los valores calculados, sin los campos y renglones vacíos) y su dibujo, y los análisis de la fase. Después va lo que no está en ninguna fase, y luego los datos. Viene en cada formato que escribe Archivo › Reporte: HTML, Markdown, PDF y los demás.
 
 ## Cambiar tus datos: el menú Datos {#data}
 
