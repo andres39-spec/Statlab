@@ -175,6 +175,14 @@ fn open_project_text(app: App, name: &str, text: &str, handle: JsValue) -> bool 
     if opened.skipped > 0 {
         message(app, ui::logOpenTitle, ui::logSkipped, &[("name", name.to_owned()), ("count", app.count(opened.skipped as f64))], "error");
     }
+    // A workspace, or some of its tools, from a newer StatLab: say so before a save would drop them.
+    let loss = opened.workspace_loss;
+    if loss.lost {
+        message(app, ui::logOpenTitle, statlab_report::i18n::workspace::workspaceLost, &[("name", name.to_owned())], "error");
+    } else if loss.tools > 0 {
+        let vars = [("name", name.to_owned()), ("count", app.count(loss.tools as f64))];
+        message(app, ui::logOpenTitle, statlab_report::i18n::workspace::toolsSkipped, &vars, "error");
+    }
     true
 }
 

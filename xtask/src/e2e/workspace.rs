@@ -14,6 +14,7 @@ pub const TESTS: &[Test] = &[
     ("workspace: keeps everything in the project file and in autosave, in Spanish", saves_in_spanish),
     ("workspace: asks for a roadmap before a tool, and stacks the pane on a narrow screen", narrow),
     ("workspace: puts a removed tool back under a free id, and forgets it with the workspace", undo_ids),
+    ("workspace: says so when a project holds tools this version cannot read", unknown_tools),
     ("workspace: shows each column's hint and reads coded columns as words", column_hints),
     ("workspace: attaches a suggested analysis to its phase, and marks the ones not built yet", suggestions),
 ];
@@ -88,21 +89,23 @@ fn charter(site: &Site) -> Result<()> {
     assert_eq!(page.text(gap)?, "—");
     type_into(&mut page, dialog, "Goal", "10")?;
     page.wait_eq("-2.5".to_owned(), |page| page.text(gap))?;
-    // The team table starts with three rows; a row added is counted and takes focus.
+    // The team table starts with three empty rows, which count no one; a named row counts, and
+    // a row added takes focus.
     let team = status(&mut page, dialog, "Team members")?;
-    assert_eq!(page.text(team)?, "3");
+    assert_eq!(page.text(team)?, "—");
     type_into(&mut page, dialog, "Name, row 1", "Ana")?;
+    page.wait_eq("1".to_owned(), |page| page.text(team))?;
     press_button(&mut page, Some(dialog), "Add row")?;
-    page.wait_eq("4".to_owned(), |page| page.text(team))?;
     let fourth = page.find(Some(dialog), "textbox", Name::Is("Name, row 4"))?;
     page.wait_for("the new row's first cell to take focus", |page| page.focused(fourth))?;
     page.type_text("Luis")?;
+    page.wait_eq("2".to_owned(), |page| page.text(team))?;
     // Moving a row down keeps what was typed in it.
     press_button(&mut page, Some(dialog), "Move row 1 down")?;
     let second = page.find(Some(dialog), "textbox", Name::Is("Name, row 2"))?;
     page.wait_eq(json!("Ana"), |page| page.prop(second, "value"))?;
     press_button(&mut page, Some(dialog), "Remove row 4")?;
-    page.wait_eq("3".to_owned(), |page| page.text(team))?;
+    page.wait_eq("1".to_owned(), |page| page.text(team))?;
     press_button(&mut page, Some(dialog), "Done")?;
     closed(&mut page, "Project charter")?;
     page.find(Some(pane), "button", Name::Is("Project charter"))?;
@@ -347,7 +350,8 @@ fn undo_ids(site: &Site) -> Result<()> {
     assert_eq!(values.first(), Some(&"charter"));
     add_named(&mut page, pane, "sipoc", "SIPOC", "First SIPOC")?;
     add_named(&mut page, pane, "sipoc", "SIPOC", "Second SIPOC")?;
-    // The first (t1) removed, a new tool takes the id it freed; Undo then gives it another.
+    // The first (t1) removed, a new tool takes a new id (t3), never the freed one; Undo puts the
+    // first back under its own id, in its place.
     press_button(&mut page, Some(pane), "Remove “First SIPOC”")?;
     page.wait_for("the tool to go", |page| Ok(page.query(Some(pane), "button", Name::Is("First SIPOC"))?.is_none()))?;
     add_named(&mut page, pane, "sipoc", "SIPOC", "")?;
@@ -359,7 +363,7 @@ fn undo_ids(site: &Site) -> Result<()> {
     let ids: Vec<&str> = tools.iter().filter_map(|tool| tool["id"].as_str()).collect();
     let titles: Vec<&str> = tools.iter().filter_map(|tool| tool["title"].as_str()).collect();
     assert_eq!(titles, ["First SIPOC", "Second SIPOC", "SIPOC"], "{session}");
-    assert_eq!(ids, ["t3", "t2", "t1"], "{session}");
+    assert_eq!(ids, ["t1", "t2", "t3"], "{session}");
     // Typing in the one put back leaves the new one as it was.
     page.click(first)?;
     let dialog = page.find(None, "dialog", Name::Is("SIPOC"))?;
@@ -382,7 +386,7 @@ fn undo_ids(site: &Site) -> Result<()> {
         .filter(|tool| tool.to_string().contains("Weigh"))
         .filter_map(|tool| tool["id"].as_str())
         .collect();
-    assert_eq!(weighed, ["t3"], "{session}");
+    assert_eq!(weighed, ["t1"], "{session}");
     // A tool removed, then a new workspace: nothing is left to put back.
     press_button(&mut page, Some(pane), "Remove “Second SIPOC”")?;
     page.wait_for("the Undo bar", |page| Ok(page.text(pane)?.contains("Removed “Second SIPOC”.")))?;
@@ -421,9 +425,16 @@ fn column_hints(site: &Site) -> Result<()> {
     // The action priority reads as a word, with its codes still explained.
     let priority = status(&mut page, dialog, "Action priority, row 1")?;
     page.wait_eq("High".to_owned(), |page| page.text(priority))?;
-    assert!(described(&mut page, priority)?.starts_with("3 high"), "{}", described(&mut page, priority)?);
+    assert!(described(&mut page, priority)?.starts_with("High: act now"), "{}", described(&mut page, priority)?);
     let rpn = status(&mut page, dialog, "RPN, row 1")?;
     assert_eq!(page.text(rpn)?, "729");
+    // A rating the scale does not take is flagged, not read silently.
+    type_into(&mut page, dialog, "Detection (D), row 1", "11")?;
+    let detection = page.find(Some(dialog), "textbox", Name::Is("Detection (D), row 1"))?;
+    page.wait_eq(Some("true".to_owned()), |page| page.attr(detection, "aria-invalid"))?;
+    assert!(described(&mut page, detection)?.contains("outside what the field takes"), "{}", described(&mut page, detection)?);
+    type_into(&mut page, dialog, "Detection (D), row 1", "9")?;
+    page.wait_eq(None, |page| page.attr(detection, "aria-invalid"))?;
     press_button(&mut page, Some(dialog), "Done")?;
     closed(&mut page, "Process FMEA")?;
     // An impact against effort's quadrant reads as words too.
@@ -482,5 +493,37 @@ fn suggestions(site: &Site) -> Result<()> {
     })?;
     assert!(page.query(Some(pane), "button", Name::Starts("Measurement agreement"))?.is_none());
     page.find(Some(pane), "button", Name::Starts("Gage R&R (crossed)"))?;
+    page.no_errors()
+}
+
+fn unknown_tools(site: &Site) -> Result<()> {
+    // An empty worksheet, so opening asks nothing.
+    let mut page = site.open(mx())?;
+    page.find(None, "grid", Name::Any)?;
+    // A file from a newer StatLab: a charter this version reads and a tool it does not know.
+    let text = super::projects::project_file(
+        serde_json::json!([{ "name": "C1", "type": "numeric", "values": [1, 2] }]),
+        serde_json::json!([]),
+        "",
+        "",
+    )?;
+    let mut project: Value = serde_json::from_str(&text).map_err(|error| error.to_string())?;
+    project["version"] = 3.into();
+    project["workspace"] = serde_json::json!({
+        "roadmap": "dmaic",
+        "current": "define",
+        "tools": [
+            { "id": "t1", "kind": "charter", "phase": "define", "title": "Project charter", "data": {} },
+            { "id": "t2", "kind": "tool-from-the-future", "phase": "define", "title": "Something new", "data": {} }
+        ]
+    });
+    let file = page.file("newer.statlab", project.to_string().as_bytes())?;
+    page.menu(&["File", "Open project"])?;
+    page.choose_files(&[file])?;
+    let pane = page.find(None, "region", Name::Is("Project workspace"))?;
+    page.find(Some(pane), "button", Name::Is("Project charter"))?;
+    page.wait_for("the notice of the tool left out", |page| {
+        Ok(page.eval("document.body.innerText")?.as_str().unwrap_or_default().contains("could not be read and were left out (1)"))
+    })?;
     page.no_errors()
 }

@@ -92,6 +92,14 @@ impl Editor {
         self.changed();
     }
 
+    /// The object a slot's value sits in: the tool's data for a field, the row for a cell.
+    fn holder(self, slot: Slot) -> Js {
+        self.draft.with_value(|data| match slot {
+            Slot::Field(_) => data.clone(),
+            Slot::Cell { table, row, .. } => json::array(data.get(table)).and_then(|rows| rows.get(row)).cloned().unwrap_or(Js::Null),
+        })
+    }
+
     /// Change a table's rows, then draw them again and write them shortly.
     fn rows(self, table: &'static str, change: impl FnOnce(&mut Vec<Js>)) {
         self.draft.update_value(|data| {
@@ -316,7 +324,7 @@ fn fields_view(
                     }
                     .into_any()
                 }
-                _ => input(editor, field.kind, Slot::Field(field.key), value.as_ref(), id.clone(), None, hint_id.clone()),
+                _ => input(editor, field, Slot::Field(field.key), value.as_ref(), id.clone(), None, hint_id.clone()),
             };
             view! {
                 <div class=if wide { "field tooled__field tooled__field--wide" } else { "field tooled__field" }>
@@ -340,7 +348,7 @@ fn fields_view(
 /// table's cell).
 fn input(
     editor: Editor,
-    kind: FieldKind,
+    field: &'static FieldDef,
     slot: Slot,
     value: Option<&Js>,
     id: String,
@@ -348,7 +356,7 @@ fn input(
     hint: Option<String>,
 ) -> AnyView {
     let text = || json::text(value).unwrap_or_default().to_owned();
-    match kind {
+    match field.kind {
         FieldKind::Text => view! {
             <input
                 id=id
@@ -382,11 +390,13 @@ fn input(
         }
         .into_any(),
         FieldKind::Number => {
+            // Not a number at all, or a number the field does not take (a rating of 11).
             let invalid = RwSignal::new(false);
+            let out_of_range = RwSignal::new(field.is_invalid(&editor.holder(slot)));
             let error_id = format!("{id}-error");
             let described = move || {
                 let mut ids: Vec<String> = hint.iter().cloned().collect();
-                if invalid.get() {
+                if invalid.get() || out_of_range.get() {
                     ids.push(error_id.clone());
                 }
                 (!ids.is_empty()).then(|| ids.join(" "))
@@ -399,7 +409,7 @@ fn input(
                     class="tooled__number"
                     aria-label=label
                     aria-describedby=described
-                    aria-invalid=move || invalid.get().then_some("true")
+                    aria-invalid=move || (invalid.get() || out_of_range.get()).then_some("true")
                     prop:value=number_text(value, editor.app)
                     on:input=move |event| {
                         let typed = event_target_value(&event);
@@ -413,9 +423,19 @@ fn input(
                         } else {
                             invalid.set(true);
                         }
+                        out_of_range.set(!invalid.get_untracked() && field.is_invalid(&editor.holder(slot)));
                     }
                 />
-                {move || invalid.get().then(|| view! { <span id=error_shown.clone() class="field__hint tooled__error">{editor.t(words::notNumber)}</span> })}
+                {move || {
+                    let words = if invalid.get() {
+                        Some(words::notNumber)
+                    } else if out_of_range.get() {
+                        Some(words::outOfRange)
+                    } else {
+                        None
+                    };
+                    words.map(|words| view! { <span id=error_shown.clone() class="field__hint tooled__error">{editor.t(words)}</span> })
+                }}
             }
             .into_any()
         }
@@ -463,7 +483,7 @@ fn input(
                     editor.version.track();
                     let Slot::Cell { table, row, column } = slot else { return shown(None, editor) };
                     let value = editor
-                        .with_data(|data| json::array(data.get(table)).and_then(|rows| rows.get(row)).and_then(|item| computed(&kind, item, data)))
+                        .with_data(|data| json::array(data.get(table)).and_then(|rows| rows.get(row)).and_then(|item| computed(&field.kind, item, data)))
                         .flatten();
                     // A code reads as its words: "High", not 3.
                     match value.and_then(|x| crate::phases::coded(editor.def.kind, column, x)) {
@@ -610,7 +630,7 @@ fn rows_view(editor: Editor, table: &'static TableDef) -> impl IntoView {
                     );
                     let slot = Slot::Cell { table: table.key, row, column: column.key };
                     let hint = column.hint.map(|_| hint_id(editor, table, column));
-                    view! { <td>{input(editor, column.kind, slot, item.get(column.key), id, Some(label), hint)}</td> }
+                    view! { <td>{input(editor, column, slot, item.get(column.key), id, Some(label), hint)}</td> }
                 })
                 .collect_view();
             let [up_id, down_id, remove_id] = ["up", "down", "remove"].map(|action| editor.id(&[table.key, &row.to_string(), action]));

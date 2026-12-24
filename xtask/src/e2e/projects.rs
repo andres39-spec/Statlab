@@ -41,7 +41,7 @@ fn spanish_csv() -> Vec<u8> {
 }
 
 /// A project file as another computer would have saved it.
-fn project_file(columns: Value, output: Value, saved_by: &str, title: &str) -> Result<String> {
+pub(super) fn project_file(columns: Value, output: Value, saved_by: &str, title: &str) -> Result<String> {
     let worksheet: Worksheet = serde_json::from_value(json!({ "columns": columns })).map_err(|error| error.to_string())?;
     let parse = |value: Value| json::parse(&value.to_string());
     let content = ProjectContent {

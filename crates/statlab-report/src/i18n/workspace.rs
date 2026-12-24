@@ -47,8 +47,8 @@ pub const workspaceLost: Localized = w(
 );
 /// When some of its tools could not be read ([`statlab_data::workspace::WorkspaceLoss::tools`]).
 pub const toolsSkipped: Localized = w(
-    "{count} tools of the project workspace in {name} could not be read and were left out. They may come from a newer version of StatLab: reload this page and open the file again before you save it.",
-    "{count} herramientas del espacio de trabajo del proyecto en {name} no se pudieron leer y se omitieron. Puede que vengan de una versión más nueva de StatLab: recarga esta página y vuelve a abrir el archivo antes de guardarlo.",
+    "Some tools of the project workspace in {name} could not be read and were left out ({count}). They may come from a newer version of StatLab: reload this page and open the file again before you save it.",
+    "Algunas herramientas del espacio de trabajo del proyecto en {name} no se pudieron leer y se omitieron ({count}). Puede que vengan de una versión más nueva de StatLab: recarga esta página y vuelve a abrir el archivo antes de guardarlo.",
 );
 pub const noWorkspace: Localized = w(
     "This project has no workspace yet. Choose Project › New workspace to pick a roadmap.",

@@ -145,8 +145,9 @@ const ENGINE_BUDGET: u64 = 2000 * 1024;
 /// model; raised to 5,300 KB for the rest of P6; 5,194.7 KB with P6f's predictions, raised to
 /// 5,700 KB for the general linear model and the response optimizer; 6,200 KB for P7's designs of
 /// experiments, and 6,600 KB at 5,975.8 KB with P7h's Taguchi designs, for the rest of P7; 7,600 KB
-/// at 6,221.2 KB with P8a's time-weighted charts, for P8's advanced control charts and capability.
-const CLI_BUDGET: u64 = 7600 * 1024;
+/// at 6,221.2 KB with P8a's time-weighted charts, for P8's advanced control charts and capability;
+/// 8,400 KB at 7,559.8 KB with P4's project workspace and its storyboard, for the rest of P4.
+const CLI_BUDGET: u64 = 8400 * 1024;
 /// The interface shell (R8): Leptos with the menus, the app bar, the status bar and the keyboard
 /// shortcuts, which the page loads before it starts; measured at 291.7 KB (about 124 KB gzipped)
 /// with the menus, app bar, status bar and shortcuts, 300.4 KB with the update checks and 331.4 KB
