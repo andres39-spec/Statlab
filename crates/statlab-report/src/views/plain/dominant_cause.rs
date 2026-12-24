@@ -200,6 +200,7 @@ words! {
     detailsCnExact: "{small} expected counts are below 5 (the smallest {smallest}), where the chi-square distribution is a poor guide; the exact multinomial p-value, summed over the tables of the {tables} possible whose statistic is at least the observed one, is {p}.", "{small} conteos esperados están por debajo de 5 (el menor {smallest}), donde la distribución chi-cuadrada guía mal; el valor p multinomial exacto, sumado sobre las tablas de las {tables} posibles cuyo estadístico es al menos el observado, es {p}.";
     detailsCnSimulated: "{small} expected counts are below 5 (the smallest {smallest}); by {sims} tables of N defects dropped at random by the shares of the area (NumPy's default_rng, seed {seed}), p = (1 + {extreme})/(1 + {sims}) = {p}.", "{small} conteos esperados están por debajo de 5 (el menor {smallest}); con {sims} tablas de N defectos dejados caer al azar según las partes del área (default_rng de NumPy, semilla {seed}), p = (1 + {extreme})/(1 + {sims}) = {p}.";
     detailsCnNone: "{small} expected counts are below 5 (the smallest {smallest}), with too many defects to count every table or simulate, so the chi-square p-value is only approximate.", "{small} conteos esperados están por debajo de 5 (el menor {smallest}), con demasiados defectos para contar cada tabla o simular, así que el valor p chi-cuadrada es solo aproximado.";
+    detailsCnHalf: "The densest places, taken until they hold at least half the defects: {defects}% of the defects on {area}% of the area.", "Los lugares más densos, tomados hasta que tienen al menos la mitad de los defectos: {defects}% de los defectos en {area}% del área.";
     detailsCnSource: "Concentration chart after Bhote (World Class Quality, 2000); the defects are entered by zone or by their coordinates, not marked on a picture of the part.", "Gráfica de concentración según Bhote (World Class Quality, 2000); los defectos se capturan por zona o por sus coordenadas, no se marcan sobre una imagen de la pieza.";
 }
 
@@ -256,7 +257,7 @@ pub fn search_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     let variables = meta["kind"] == "variables";
     let pick = |components: &'static str, variables_key: &'static str| if variables { variables_key } else { components };
     let readings = num("count", f(&value["readings"]));
-    let stat = |key: &str| num("stat", f(&value[key]));
+    let stat = |key: &str| num("sig6", f(&value[key]));
     let mut plain = vec![m(pick("plainCsIntroComponents", "plainCsIntroVariables"), &[("m", readings.clone())])];
 
     // Stage 1.
@@ -265,7 +266,7 @@ pub fn search_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
         &[("mb", stat("medianBest")), ("mw", stat("medianWorst")), ("gap", stat("bigD")), ("d", stat("smallD"))],
     )];
     let passes = value["passes"] == json!(true);
-    let ratio = num("sig3", f(&value["ratio"]));
+    let ratio = num("sig6", f(&value["ratio"]));
     if passes {
         stage.push(if value["ratio"].is_null() {
             p("plainCsPassNoNoise")
@@ -319,7 +320,7 @@ pub fn search_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
         let factors = indices(&factorial["factors"]);
         if factorial["tooMany"] == json!(true) {
             plain.push(p("plainCsTooMany"));
-        } else if factorial["complete"] == json!(true) {
+        } else if factorial["complete"] == json!(true) && factors.len() >= 2 {
             let effects = factorial["effects"].as_array().cloned().unwrap_or_default();
             let mains: Vec<Value> = effects
                 .iter()
@@ -400,7 +401,7 @@ pub fn search_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
         details.push(p("detailsCsRules"));
     }
     let factorial = &value["factorial"];
-    if factorial["complete"] == json!(true) {
+    if factorial["complete"] == json!(true) && indices(&factorial["factors"]).len() >= 2 {
         let factors = indices(&factorial["factors"]);
         details.push(m(
             "detailsCsFactorial",
@@ -418,7 +419,7 @@ pub fn search_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
 }
 
 fn stat_of(value: &Value) -> Value {
-    num("stat", f(value))
+    num("sig6", f(value))
 }
 
 /// The p-value the concentration chart reads: the exact or simulated one when an expected count is
@@ -464,11 +465,11 @@ pub fn concentration_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Valu
         &[
             ("zone", name(hottest)),
             ("count", num("count", f(&value["observed"][hottest]))),
-            ("expected", num("sig3", f(&value["expected"][hottest]))),
-            ("ratio", num("sig3", f(&value["densities"][hottest]))),
+            ("expected", num("sig4", f(&value["expected"][hottest]))),
+            ("ratio", num("sig4", f(&value["densities"][hottest]))),
         ],
     )];
-    let shares = [("defects", num("fixed1", f(&value["halfDefects"]) * 100.0)), ("area", num("fixed1", f(&value["halfArea"]) * 100.0))];
+    let shares = [("defects", num("fixed2", f(&value["halfDefects"]) * 100.0)), ("area", num("fixed2", f(&value["halfArea"]) * 100.0))];
     if half.len() == 1 && half[0] == hottest {
         where_.push(m("plainCnHalfOne", &shares));
     } else if half.len() > 1 {
@@ -539,6 +540,7 @@ pub fn concentration_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Valu
         Some(_) => details.push(m("detailsCnNone", &small)),
         None => {}
     }
+    details.push(m("detailsCnHalf", &shares));
     details.push(p("detailsCnSource"));
     (plain, details)
 }

@@ -59,7 +59,7 @@ fn every_example_builds_in_both_languages_with_every_step_checked() {
             let toggled = built.content.report.get("toggled").cloned();
             let expected = match example.id {
                 "shaft-diameters" | "molding-defects" => vec![],
-                "fill-weights" | "spot-welding" => vec!["data".to_owned()],
+                "fill-weights" | "spot-welding" | "pump-noise" => vec!["data".to_owned()],
                 _ => vec!["data".to_owned(), format!("e-example-resin-strength-{}-02", if lang == Lang::En { "en" } else { "es" })],
             };
             assert_eq!(toggled, Some(Js::Array(expected.into_iter().map(Js::String).collect())), "{}", example.id);
