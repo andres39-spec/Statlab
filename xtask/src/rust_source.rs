@@ -37,6 +37,9 @@ pub fn module_of(command: &str) -> Option<&'static str> {
         "stat.quality.tolerance-intervals" | "stat.quality.acceptance-sampling" => "tolerance_sampling",
         "stat.quality.gage.vda-5" => "vda5",
         "stat.control-charts.acceptance" => "acceptance_chart",
+        // P5's dominant-cause tools.
+        "stat.dominant-cause.components-search" | "stat.dominant-cause.variables-search" => "dominant_search",
+        "stat.dominant-cause.concentration" => "concentration",
         "stat.quality.cause-effect" | "stat.quality.chunky-data" | "stat.quality.run-chart" => "quality_tools",
         "stat.quality.pareto" => "pareto",
         "stat.quality.gage.run-chart" => "gage_run",

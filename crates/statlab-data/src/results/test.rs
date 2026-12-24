@@ -260,6 +260,32 @@ fn is_surface(plot: Option<&Js>) -> bool {
             }))
 }
 
+/// The concentration chart's map (P5): a grid of counts over cells, X across and Y up, the cells'
+/// edges rising along each axis (one more edge than cells), every count 0 or more.
+fn is_heatmap(plot: Option<&Js>) -> bool {
+    let numbers = |key| array(get(plot, key)).map_or(Vec::new(), |items| items.iter().map(|v| number(Some(v))).collect::<Vec<_>>());
+    let rising = |values: &[Option<f64>]| values.iter().all(|v| v.is_some_and(f64::is_finite)) && values.windows(2).all(|w| w[0] < w[1]);
+    let (xs, ys) = (numbers("xEdges"), numbers("yEdges"));
+    is_object(plot)
+        && is_message(get(plot, "title"), 0)
+        && is_message(get(plot, "xTitle"), 0)
+        && is_message(get(plot, "yTitle"), 0)
+        && is_message(get(plot, "keyTitle"), 0)
+        && is_message(get(plot, "key"), 0)
+        && (2..=101).contains(&xs.len())
+        && (2..=101).contains(&ys.len())
+        && rising(&xs)
+        && rising(&ys)
+        && array(get(plot, "counts")).is_some_and(|rows| {
+            rows.len() + 1 == ys.len()
+                && rows.iter().all(|row| {
+                    array(Some(row)).is_some_and(|row| {
+                        row.len() + 1 == xs.len() && row.iter().all(|v| number(Some(v)).is_some_and(|c| c.is_finite() && c >= 0.0))
+                    })
+                })
+        })
+}
+
 /// Whether a value read from a project file is a complete result of a P2 test.
 pub fn is_test_result(value: Option<&Js>) -> bool {
     if !is_object(value) || text(get(value, "kind")) != Some("test") {
@@ -281,6 +307,7 @@ pub fn is_test_result(value: Option<&Js>) -> bool {
         && (v("bars").is_none() || every(v("bars"), is_bars))
         && (v("effects").is_none() || every(v("effects"), is_effects))
         && (v("surfaces").is_none() || every(v("surfaces"), is_surface))
+        && (v("heatmaps").is_none() || every(v("heatmaps"), is_heatmap))
         && every(v("glossary"), |pair| array(pair).is_some_and(|pair| pair.len() == 2 && pair.iter().all(|part| is_message(Some(part), 0))))
 }
 

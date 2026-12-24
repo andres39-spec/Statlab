@@ -180,6 +180,14 @@ fn sample(id: &str) -> Json {
             "readings": 0, "reference": 10, "lsl": 9, "usl": 12, "tolerance": null, "k": 2,
             "qMsLimit": 0.15, "qMpLimit": 0.3, "resolutionLimit": 0.05,
         }),
+        // P5's dominant-cause tools.
+        "stat.dominant-cause.components-search" | "stat.dominant-cause.variables-search" => {
+            json!({ "stage": 3, "name": 2, "best": 0, "worst": 1 })
+        }
+        "stat.dominant-cause.concentration" => json!({
+            "layout": "zones", "zones": 5, "x": -1, "y": -1, "counts": 6, "areas": -1, "columns": 4, "rows": 3,
+            "xFrom": null, "xTo": null, "yFrom": null, "yTo": null, "seed": 1, "simulations": 10000,
+        }),
         "stat.control-charts.acceptance" => json!({
             "columns": [0], "layout": "column", "subgroup": { "kind": "number", "value": 5 }, "lsl": 9, "usl": 12,
             "sigma": null, "sigmaMethod": "pooled", "p1": 0.001, "alpha": 0.05, "p2": null, "beta": 0.1,
@@ -401,7 +409,7 @@ fn changed(id: &str, change: Json) -> Outcome {
 
 #[test]
 fn keep_their_settings_by_column_name_and_run_them_again_wherever_the_columns_moved() {
-    assert_eq!(ANALYSES.len(), 130);
+    assert_eq!(ANALYSES.len(), 133);
     let (sheet, moved) = (sheet(), moved());
     for (id, _) in ANALYSES {
         let first = first_run(id, &sheet);

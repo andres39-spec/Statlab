@@ -29,7 +29,7 @@ use serde_json::{Map, Value};
 
 use super::descriptive::statistic as stat_text;
 use super::results::{
-    CurveName, CurvePlot, EffectsPlot, MeansPlot, SurfacePlot, TestBars, TestChart, TestHistogram, TestMessage, TestResult, TestTable,
+    CurveName, CurvePlot, EffectsPlot, HeatmapPlot, MeansPlot, SurfacePlot, TestBars, TestChart, TestHistogram, TestMessage, TestResult, TestTable,
 };
 use super::{
     GlossaryEntry, ResultView, Say, TableData, ViewGraph, ViewTable, chart_decimal, comma, entry, list_separator, numeric_column,
@@ -1445,6 +1445,40 @@ fn surface_view(writer: &Writer, plot: &SurfacePlot) -> Option<ViewGraph> {
     Some(ViewGraph { title, drawing, parts: Vec::new(), key: Some(writer.message(&plot.key)) })
 }
 
+/// The concentration chart's map: the grid's cells shaded by their counts.
+fn heatmap_view(writer: &Writer, plot: &HeatmapPlot) -> Option<ViewGraph> {
+    let (nx, ny) = (plot.x_edges.len(), plot.y_edges.len());
+    if nx < 2 || ny < 2 || plot.counts.len() + 1 != ny || plot.counts.iter().any(|row| row.len() + 1 != nx) {
+        return None;
+    }
+    let title = writer.message(&plot.title);
+    let (x_title, y_title, key_title) = (writer.message(&plot.x_title), writer.message(&plot.y_title), writer.message(&plot.key_title));
+    let tip = |i: usize, j: usize| {
+        let n = |v: f64| writer.number("sig6", Some(v));
+        format!(
+            "{x_title} {} – {}, {y_title} {} – {}: {key_title} {}",
+            n(plot.x_edges[i]),
+            n(plot.x_edges[i + 1]),
+            n(plot.y_edges[j]),
+            n(plot.y_edges[j + 1]),
+            js::number_to_string(plot.counts[j][i])
+        )
+    };
+    let drawing = crate::charts::heatmap::heatmap_drawing(&crate::charts::heatmap::HeatmapInput {
+        title: title.clone(),
+        x_title: x_title.clone(),
+        y_title: y_title.clone(),
+        key_title: key_title.clone(),
+        label: title.clone(),
+        x_edges: &plot.x_edges,
+        y_edges: &plot.y_edges,
+        counts: &plot.counts,
+        decimal: chart_decimal(writer.regional),
+        tip: &tip,
+    });
+    Some(ViewGraph { title, drawing, parts: Vec::new(), key: Some(writer.message(&plot.key)) })
+}
+
 /// A histogram of resampled statistics, with a dashed line at each named value.
 fn histogram_view(writer: &Writer, histogram: &TestHistogram) -> Option<ViewGraph> {
     if histogram.edges.len() < 2 || histogram.counts.len() + 1 != histogram.edges.len() {
@@ -1541,6 +1575,7 @@ pub fn test_view(result: &TestResult, regional: Regional, lang: Lang) -> ResultV
         .filter_map(|chart| chart_view(&writer, chart))
         .chain(result.effects.iter().filter_map(|plot| effects_view(&writer, plot)))
         .chain(result.surfaces.iter().filter_map(|plot| surface_view(&writer, plot)))
+        .chain(result.heatmaps.iter().filter_map(|plot| heatmap_view(&writer, plot)))
         .chain(result.plots.iter().filter_map(|plot| plot_view(&writer, plot)))
         .chain(result.curves.iter().filter_map(|curve| curve_view(&writer, curve)))
         .chain(result.histograms.iter().filter_map(|histogram| histogram_view(&writer, histogram)))

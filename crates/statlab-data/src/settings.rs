@@ -426,6 +426,68 @@ fn acceptance_chart_shape() -> Shape {
     ])
 }
 
+/// Components search and variables search (P5): the columns of each run's stage, what was swapped
+/// and the two results.
+fn dominant_search_shape() -> Shape {
+    obj(vec![("stage", Shape::Column), ("name", Shape::Column), ("best", Shape::Column), ("worst", Shape::Column)])
+}
+
+/// The four columns told apart.
+fn dominant_search_ok(s: &Js) -> bool {
+    let columns = [n(s, "stage"), n(s, "name"), n(s, "best"), n(s, "worst")];
+    columns.iter().enumerate().all(|(i, a)| columns[i + 1..].iter().all(|b| a != b))
+}
+
+/// The concentration chart (P5): zones, or x and y on a grid of columns × rows over the part's
+/// extent, with optional counts and zone areas, and the seed and simulations of the small-count p-value.
+fn concentration_shape() -> Shape {
+    obj(vec![
+        ("layout", choice(&["zones", "grid"])),
+        ("zones", Shape::OptionalColumn),
+        ("x", Shape::OptionalColumn),
+        ("y", Shape::OptionalColumn),
+        ("counts", Shape::OptionalColumn),
+        ("areas", Shape::OptionalColumn),
+        ("columns", whole(1.0, 100.0)),
+        ("rows", whole(1.0, 100.0)),
+        ("xFrom", nullable(num())),
+        ("xTo", nullable(num())),
+        ("yFrom", nullable(num())),
+        ("yTo", nullable(num())),
+        ("seed", whole(0.0, 9_007_199_254_740_991.0)),
+        ("simulations", whole(100.0, 1_000_000.0)),
+    ])
+}
+
+/// The columns each layout needs, told apart from the counts and areas; each extent given in full
+/// and in order; at least 2 cells.
+fn concentration_ok(s: &Js) -> bool {
+    let given = |key: &str| n(s, key) >= 0.0;
+    let extent = |from: &str, to: &str| match (maybe(field(s, from)), maybe(field(s, to))) {
+        (Some(a), Some(b)) => a < b,
+        (None, None) => true,
+        _ => false,
+    };
+    let counts = n(s, "counts");
+    match word(s, "layout") {
+        "zones" => {
+            let zones = n(s, "zones");
+            given("zones") && counts != zones && (!given("areas") || (n(s, "areas") != zones && n(s, "areas") != counts))
+        }
+        _ => {
+            let (x, y) = (n(s, "x"), n(s, "y"));
+            given("x")
+                && given("y")
+                && x != y
+                && counts != x
+                && counts != y
+                && n(s, "columns") * n(s, "rows") >= 2.0
+                && extent("xFrom", "xTo")
+                && extent("yFrom", "yTo")
+        }
+    }
+}
+
 /// The data as the time-weighted charts take them; a limit, both in order; σ, α and β above 0; a
 /// rejectable fraction above the acceptable one.
 fn acceptance_chart_ok(s: &Js) -> bool {
@@ -1269,6 +1331,9 @@ pub fn shape_of(id: &str) -> Option<Shape> {
         "stat.quality.acceptance-sampling" => acceptance_shape(),
         "stat.quality.gage.vda-5" => vda5_shape(),
         "stat.control-charts.acceptance" => acceptance_chart_shape(),
+        // P5's dominant-cause tools.
+        "stat.dominant-cause.components-search" | "stat.dominant-cause.variables-search" => dominant_search_shape(),
+        "stat.dominant-cause.concentration" => concentration_shape(),
         "stat.basic.descriptive" => obj(vec![("columns", columns(1, MANY))]),
         "stat.basic.graphical-summary" => obj(vec![("columns", columns(1, MANY)), ("confidence", Shape::Percent { min: 1.0, max: 99.99 })]),
         "stat.basic.normality" => obj(vec![("column", Shape::Column), ("test", choice(NORMALITY_TESTS))]),
@@ -1727,6 +1792,9 @@ pub fn valid(id: &str, s: &Js) -> bool {
         "stat.quality.acceptance-sampling" => acceptance_ok(s),
         "stat.quality.gage.vda-5" => vda5_ok(s),
         "stat.control-charts.acceptance" => acceptance_chart_ok(s),
+        // P5's dominant-cause tools.
+        "stat.dominant-cause.components-search" | "stat.dominant-cause.variables-search" => dominant_search_ok(s),
+        "stat.dominant-cause.concentration" => concentration_ok(s),
         "stat.basic.one-z" | "stat.basic.one-t" | "stat.basic.two-t" | "stat.basic.paired-t" => means_data_ok(id, s),
         id if basic_shape(id).is_some() => basic_ok(id, s),
         "stat.basic.poisson-fit" => n(s, "frequencies") != n(s, "column") && maybe(field(s, "historical")).is_none_or(|mean| mean > 0.0),

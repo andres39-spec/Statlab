@@ -59,6 +59,9 @@ const SCRIPTS: &[(&str, &str)] = &[
     ("capabilityMore.py", "src/analyses/references/capability-more.json"),
     ("toleranceSampling.py", "src/analyses/references/tolerance-sampling.json"),
     ("vda5Acceptance.py", "src/analyses/references/vda5-acceptance.json"),
+    // P5's dominant-cause tools.
+    ("dominantSearch.py", "src/analyses/references/dominant-search.json"),
+    ("concentrationChart.py", "src/analyses/references/concentration-chart.json"),
 ];
 
 fn script(name: &str) -> Result<()> {
@@ -145,5 +148,7 @@ scripts!(
     "multivariateCharts.py",
     "capabilityMore.py",
     "toleranceSampling.py",
-    "vda5Acceptance.py"
+    "vda5Acceptance.py",
+    "dominantSearch.py",
+    "concentrationChart.py"
 );
