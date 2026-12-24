@@ -1101,7 +1101,7 @@ StatLab da la probabilidad bilateral exacta P(T ≥ t) cuando los grupos no difi
 P(T ≥ t) ≈ 2pq · Σ(s ≥ t) Σ(a = 1 a s − 1) pᵃ q^(s − a)      (t/2ᵗ cuando p = q)
 ```
 
-Los conteos críticos de Tukey son 7, 10 y 13 para niveles bilaterales cercanos a 0.05, 0.01 y 0.001. Con n₁ el tamaño menor, cuando 3 + 4n₁/3 ≤ n₂ ≤ 2n₁ resta uno al conteo antes de compararlo; pasado n₂ = 2n₁ los conteos críticos no aplican. La confianza de Bhote lee el mismo conteo (después de la corrección de Tukey): 6 como 90%, 7 como 95%, 10 como 99% y 13 como 99.9%. Las comparaciones pareadas y la búsqueda de producto/proceso calculan T de cada columna entre las unidades buenas y las malas y ordenan las columnas por T y luego por P.
+Los conteos críticos de Tukey son 7, 10 y 13 para niveles bilaterales cercanos a 0.05, 0.01 y 0.001. Con n₁ el tamaño menor, cuando 3 + 4n₁/3 < n₂ < 2n₁ su corrección resta uno al conteo antes de compararlo, y desde n₂ = 2n₁ resta ⌊(n₂ − n₁ + 1)/n₁⌋ (como la da Sachs); el veredicto de StatLab usa la P exacta. La confianza de Bhote lee el mismo conteo (después de la corrección de Tukey): 6 como 90%, 7 como 95%, 10 como 99% y 13 como 99.9%. Las comparaciones pareadas y la búsqueda de producto/proceso calculan T de cada columna entre las unidades buenas y las malas y ordenan las columnas por T y luego por P.
 
 La prueba B vs C ordena juntas las n_B unidades mejores y las n_C actuales. Si cada B le gana a cada C, la probabilidad de eso cuando B y C son iguales es
 

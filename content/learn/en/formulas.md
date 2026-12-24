@@ -1101,7 +1101,7 @@ StatLab gives the exact two-sided chance P(T ≥ t) when the groups do not diffe
 P(T ≥ t) ≈ 2pq · Σ(s ≥ t) Σ(a = 1 to s − 1) pᵃ q^(s − a)      (t/2ᵗ when p = q)
 ```
 
-Tukey's critical counts are 7, 10 and 13 for two-sided levels near 0.05, 0.01 and 0.001. With n₁ the smaller size, when 3 + 4n₁/3 ≤ n₂ ≤ 2n₁ he takes one off the count before comparing it; past n₂ = 2n₁ the critical counts do not apply. Bhote's confidence reads the same count (after Tukey's correction): 6 as 90%, 7 as 95%, 10 as 99% and 13 as 99.9%. Paired comparisons and product/process search work out T for each column between the good and the bad units and rank the columns by T, then by P.
+Tukey's critical counts are 7, 10 and 13 for two-sided levels near 0.05, 0.01 and 0.001. With n₁ the smaller size, when 3 + 4n₁/3 < n₂ < 2n₁ his correction takes one off the count before comparing it, and from n₂ = 2n₁ on ⌊(n₂ − n₁ + 1)/n₁⌋ (as Sachs gives it); StatLab's verdict takes the exact P. Bhote's confidence reads the same count (after Tukey's correction): 6 as 90%, 7 as 95%, 10 as 99% and 13 as 99.9%. Paired comparisons and product/process search work out T for each column between the good and the bad units and rank the columns by T, then by P.
 
 The B vs C test ranks the n_B better and n_C current units together. If every B beats every C, the chance of that when B and C are alike is
 

@@ -181,6 +181,14 @@ def components():
         counts.append(len(cellsof))
         dfs.append(df)
         effects.append(effect)
+    # A term with no degrees of freedom (a factor with one level, and the interactions it enters)
+    # has no mean square: it is left out of the model.
+    dropped = [list(term) for term, df in zip(terms, dfs) if df < 0.5]
+    kept_terms = [t for t, df in enumerate(dfs) if df >= 0.5]
+    terms = [terms[t] for t in kept_terms]
+    effects = [effects[t] for t in kept_terms]
+    counts = [counts[t] for t in kept_terms]
+    dfs = [dfs[t] for t in kept_terms]
     ss = [math.fsum(e * e for e in (effects[t][key(r, term)] for r in range(n))) for t, term in enumerate(terms)]
     residuals = []
     for r in range(n):
@@ -216,7 +224,7 @@ def components():
         for t, term in enumerate(terms)
     ]
     error = {"term": error_term, "df": error_df, "ss": scale(error_ss), "ms": scale(error_ms), "estimate": scale(error_ms), "variance": scale(error_ms), "share": share(error_ms)}
-    return {"model": model, "sources": sources, "error": error, "total": scale(total)}, None
+    return {"model": model, "sources": sources, "error": error, "total": scale(total), "dropped": dropped}, None
 
 
 found, missing = components()

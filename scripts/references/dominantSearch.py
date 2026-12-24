@@ -6,8 +6,11 @@ its best level) and of the worst; D = |median(best) − median(worst)|, d = the 
 ranges; stage 1 passes when every best reading beats every worst reading and D/d ≥ 1.25. Decision
 limits: each median ± t(0.975, 2(m − 1))·d/d₂*, with d₂* = √(d₂² + d₃²/2) for the average of two
 ranges of m values (1.81 for m = 3, as Bhote takes it with t = 2.776 on 4 degrees of freedom).
-Each swap: inside both limits, unimportant; a complete reversal (the best-built result at or past
-the worst's band and the worst-built result at or past the best's), dominant; otherwise important.
+Each swap: inside both limits, unimportant; a complete reversal (each result outside its own band,
+toward the other unit, and at or past the other unit's band), dominant; otherwise important. When D
+is at most twice the half-width the bands overlap (bandsOverlap), and a result inside its own band
+may lie inside the other's too: it is still unimportant, never a reversal. Swaps holding a member
+whose own verdict is unknown, unresolved or the capping run's alone are left out of the factorial.
 A swap's name may list members joined by +, a comma, a semicolon or &. With one to four important
 members, every result is a cell of a 2^k factorial in them; when every cell has a result, each
 effect is (1/2^(k−1))·Σ ±mean, its standard error d/d₂*·√(Σ 1/n)/2^(k−1), and its t test.
@@ -102,6 +105,7 @@ def search(kind, runs):
     fl = lambda q: mpf(q.numerator) / q.denominator
     bb = [fl(mb) - half, fl(mb) + half]
     wb = [fl(mw) - half, fl(mw) + half]
+    overlap = bb[0] <= wb[1] and wb[0] <= bb[1]
 
     def place(x, band, toward_low):
         if x is None:
@@ -129,10 +133,10 @@ def search(kind, runs):
         wrev = w is not None and (w >= bb[0] if higher else w <= bb[1])
         if 'missing' in (bp, wp):
             verdict = 'unknown'
-        elif brev and wrev:
-            verdict = 'dominant'
         elif bp == wp == 'inside':
             verdict = 'unimportant'
+        elif bp == wp == 'toward' and brev and wrev:
+            verdict = 'dominant'
         else:
             verdict = 'important'
         swaps.append({'row': row, 'stage': r[0], 'name': (r[1] or '').strip(), 'members': members, 'best': b, 'worst': w,
@@ -163,6 +167,10 @@ def search(kind, runs):
         else:
             verdicts.append('capping')
     important = [i for i, v in enumerate(verdicts) if v in ('important', 'dominant')]
+    # Only the swaps whose every member has a verdict of its own enter the factorial.
+    unsure = {i for i, v in enumerate(verdicts) if v in ('unknown', 'unresolved', 'capping')}
+    left_out = sum(1 for _, mem, _, _, _ in swapped if unsure & set(mem))
+    swapped = [s for s in swapped if not unsure & set(s[1])]
     factorial = None
     k = len(important)
     if 0 < k <= 4:
@@ -190,14 +198,14 @@ def search(kind, runs):
                                 'p': 2 * t_sf(abs(tt), df) if tt is not None else None})
         factorial = {'factors': important, 'tooMany': False, 'complete': complete,
                      'cells': [{'levels': [bool(c >> j & 1) for j in range(k)], 'n': len(results[c]), 'mean': means[c]} for c in range(cells)],
-                     'missing': sum(x is None for x in means), 'effects': effects}
+                     'missing': sum(x is None for x in means), 'leftOut': left_out, 'effects': effects}
     elif k > 4:
-        factorial = {'factors': important, 'tooMany': True}
+        factorial = {'factors': important, 'tooMany': True, 'leftOut': left_out}
     return {
         'kind': kind, 'readings': m, 'best': best, 'worst': worst, 'medianBest': mb, 'medianWorst': mw, 'rangeBest': rb,
         'rangeWorst': rw, 'higherBetter': higher, 'bigD': big_d, 'smallD': small_d, 'ratio': ratio, 'ratioNeeded': 1.25,
         'separated': separated, 'passes': passes, 'd2': d2, 'df': df, 't': t, 'sigma': sigma, 'halfWidth': half,
-        'bestLimits': bb, 'worstLimits': wb, 'swaps': swaps, 'items': items, 'itemVerdicts': verdicts, 'important': important,
+        'bestLimits': bb, 'worstLimits': wb, 'bandsOverlap': overlap, 'swaps': swaps, 'items': items, 'itemVerdicts': verdicts, 'important': important,
         'dominant': [i for i, v in enumerate(verdicts) if v == 'dominant'], 'factorial': factorial,
     }
 
@@ -261,7 +269,23 @@ def main():
         (1, None, 100.0, 90.0), (1, None, 101.0, 89.0), (1, None, 99.5, 90.5), (1, None, 100.5, 89.5), (1, None, 100.2, 90.2),
         (2, 'A', 97.0, 90.1), (2, 'B', 100.3, 99.0), (2, 'C', 103.5, 89.9)])
 
+    # D/d 1.4: the bands overlap, so a result inside its own band also lies past the other's.
+    case('Overlapping bands: inside its own band is no reversal', 'components', [
+        (1, None, 20.0, 17.2), (1, None, 21.0, 18.2), (1, None, 22.0, 19.2),
+        (2, 'Housing', 21.0, 18.2), (2, 'Rotor', 19.5, 19.6), (2, 'Gear', 17.5, 19.0), (2, 'Shaft', 17.0, 22.4),
+        (3, 'Shaft', 17.1, 22.2)])
+    case('Overlapping bands, lower is better', 'variables', [
+        (1, None, 5.0, 7.0), (1, None, 6.0, 8.0), (1, None, 5.5, 7.4),
+        (2, 'A', 6.4, 6.6), (2, 'B', 8.9, 4.0), (2, 'C', 5.4, 7.5)])
+    case('An unknown swap left out of the factorial', 'components', [
+        (1, None, 50.0, 40.0), (1, None, 50.6, 40.4), (1, None, 49.8, 39.9),
+        (2, 'P', 46.0, 41.5), (2, 'Q', None, 43.0), (2, 'P + Q', 44.0, 45.0), (2, 'R + S', 46.5, 44.0), (3, 'P + T', 40.5, 49.7)])
+
     out = {c['name']: c['output'] for c in cases}
+    lap = out['Overlapping bands: inside its own band is no reversal']
+    check(lap['bandsOverlap'] and [s['verdict'] for s in lap['swaps']] == ['unimportant', 'unimportant', 'important', 'dominant', 'dominant'],
+          f"overlap verdicts {[s['verdict'] for s in lap['swaps']]}")
+    check(not pump['bandsOverlap'] if (pump := out['The gear pumps (the components search article)']) else False, 'pump bands apart')
     pump = out['The gear pumps (the components search article)']
     check(pump['bigD'] == 0.49 and abs(pump['smallD'] - 0.04) < 1e-15 and round(pump['ratio'], 2) == 12.25, 'pump D, d')
     check(round(pump['d2'], 2) == 1.81 and pump['df'] == 4 and round(pump['t'], 3) == 2.776, 'pump t, d2')

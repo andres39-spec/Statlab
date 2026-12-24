@@ -83,6 +83,7 @@ words! {
     csGlossCappingText: "the important parts or settings swapped together; a complete reversal confirms they carry the whole difference.", "las piezas o ajustes importantes intercambiados juntos; una inversión completa confirma que llevan toda la diferencia.";
     csReadPass: "Stage 1 passes: D/d is at least 1.25 and the two sides are apart.", "La etapa 1 pasa: D/d es al menos 1.25 y los dos lados están separados.";
     csReadFail: "Stage 1 does not pass, so the swaps' verdicts cannot be trusted.", "La etapa 1 no pasa, así que los veredictos de los intercambios no son confiables.";
+    csReadOverlap: "The two decision bands overlap, so a reversal is harder to tell from noise.", "Las dos bandas de decisión se traslapan, así que una inversión es más difícil de distinguir del ruido.";
     csReadDominant: "Dominant: {list}.", "Dominante: {list}.";
     csReadImportant: "Important: {list}.", "Importante: {list}.";
 
@@ -99,6 +100,7 @@ words! {
     plainCsStopComponents: "Until stage 1 passes, swapping parts would not give a clear answer: the difference may come from how the units are put together or measured rather than from a part.", "Mientras la etapa 1 no pase, intercambiar piezas no daría una respuesta clara: la diferencia puede venir de cómo se arman o se miden las unidades y no de una pieza.";
     plainCsStopVariables: "Until stage 1 passes, swapping settings would not give a clear answer: the best and marginal levels may be too close, or the cause may be missing from the list.", "Mientras la etapa 1 no pase, intercambiar ajustes no daría una respuesta clara: los niveles mejor y marginal pueden estar demasiado cerca, o la causa puede faltar en la lista.";
     plainCsLimits: "From that noise each side gets a band of ordinary results, wide enough that the noise alone would rarely push a result outside it: from {bl} to {bu} for the best side and from {wl} to {wu} for the worst.", "Con ese ruido cada lado recibe una banda de resultados ordinarios, lo bastante ancha para que el ruido solo rara vez saque un resultado de ella: de {bl} a {bu} para el lado mejor y de {wl} a {wu} para el peor.";
+    plainCsBandsOverlap: "The two bands overlap, because the gap between the sides is small next to that noise, so a result can sit inside both: a result counts as moved only when it leaves its own band, and a complete turnaround is harder to tell from noise than when the bands stand apart, so repeat any swap that looks decisive before acting on it.", "Las dos bandas se traslapan, porque la diferencia entre los lados es pequeña frente a ese ruido, así que un resultado puede quedar dentro de ambas: un resultado cuenta como movido solo cuando sale de su propia banda, y una inversión completa es más difícil de distinguir del ruido que cuando las bandas están separadas, así que repite cualquier intercambio que parezca decisivo antes de actuar.";
     plainCsUntrusted: "The swaps are listed in the tables, but their verdicts cannot be trusted until stage 1 passes.", "Los intercambios aparecen en las tablas, pero sus veredictos no son confiables mientras la etapa 1 no pase.";
     plainCsDominantOne: "Swapping {list} turned the results around completely, the best side becoming bad and the worst good, so {list} carries the problem by itself: it is the dominant cause.", "Intercambiar {list} invirtió los resultados por completo, el lado mejor se volvió malo y el peor bueno, así que {list} lleva el problema por sí sola: es la causa dominante.";
     plainCsDominantMany: "Each of {list} turned the results around completely when swapped, so each carries the problem by itself.", "Cada uno de {list} invirtió los resultados por completo al intercambiarlo, así que cada uno lleva el problema por sí solo.";
@@ -135,7 +137,9 @@ words! {
     detailsCsYes: "yes", "sí";
     detailsCsNo: "no", "no";
     detailsCsLimits: "Decision limits: median ± t(0.975, {df})·d/d₂* = ± {t} × {d}/{d2} = ± {half}, with d₂* = √(d₂² + d₃²/2) for the average of two ranges of {m} values (MSA manual's table).", "Límites de decisión: mediana ± t(0.975, {df})·d/d₂* = ± {t} × {d}/{d2} = ± {half}, con d₂* = √(d₂² + d₃²/2) para el promedio de dos rangos de {m} valores (tabla del manual MSA).";
-    detailsCsRules: "A swap is unimportant when both results stay inside their own limits, a dominant cause on a complete reversal (the best-built result at or past the worst's band and the worst-built result at or past the best's), and important otherwise; a member of a group that stayed inside, or of one that a smaller swap without it reproduced within the half-width, is cleared.", "Un intercambio es sin importancia cuando ambos resultados quedan dentro de sus propios límites, causa dominante con una inversión completa (el resultado de la armada con lo mejor en o más allá de la banda de la peor y el de la armada con lo peor en o más allá de la de la mejor), e importante en otro caso; un miembro de un grupo que quedó dentro, o de uno que un intercambio menor sin él reprodujo dentro del semiancho, queda descartado.";
+    detailsCsRules: "A swap is unimportant when both results stay inside their own limits, a dominant cause on a complete reversal (each result outside its own band, toward the other side and at or past the other side's band), and important otherwise; a member of a group that stayed inside, or of one that a smaller swap without it reproduced within the half-width, is cleared.", "Un intercambio es sin importancia cuando ambos resultados quedan dentro de sus propios límites, causa dominante con una inversión completa (cada resultado fuera de su propia banda, hacia el otro lado y en o más allá de la banda del otro lado), e importante en otro caso; un miembro de un grupo que quedó dentro, o de uno que un intercambio menor sin él reprodujo dentro del semiancho, queda descartado.";
+    detailsCsOverlap: "The bands overlap: D = {bigD} is at most twice the half-width {half}. A result inside its own band counts as inside even where it also lies inside the other band, and a reversal needs both results outside their own bands, toward the other side.", "Las bandas se traslapan: D = {bigD} es a lo más el doble del semiancho {half}. Un resultado dentro de su propia banda cuenta como dentro aunque también quede dentro de la otra banda, y una inversión requiere ambos resultados fuera de sus propias bandas, hacia el otro lado.";
+    detailsCsLeftOut: "{n} of the swaps are left out of the factorial: each holds a member whose own verdict is unknown, unresolved or only from the capping run, which might matter, so its results would not belong to the cells the important members alone set.", "{n} de los intercambios quedan fuera del factorial: cada uno contiene un miembro cuyo propio veredicto es desconocido, sin resolver o solo de la corrida de confirmación, que podría importar, así que sus resultados no pertenecerían a las celdas que fijan solo los miembros importantes.";
     detailsCsFactorial: "Every result as a 2^{k} factorial in {list}: each effect (1/2^(k − 1))·Σ ±ȳ over the {cells} cell means, its standard error σ̂·√(Σ 1/n)/2^(k − 1) = {se} with σ̂ = d/d₂* = {sigma}, and t on {df} degrees of freedom.", "Cada resultado como un factorial 2^{k} en {list}: cada efecto (1/2^(k − 1))·Σ ±ȳ sobre las {cells} medias de celda, su error estándar σ̂·√(Σ 1/n)/2^(k − 1) = {se} con σ̂ = d/d₂* = {sigma}, y t con {df} grados de libertad.";
 
     // The concentration chart: tables, charts and readings.
@@ -239,6 +243,9 @@ pub fn search_readings(_meta: &Value, value: &Value) -> Vec<Value> {
     let passes = value["passes"] == json!(true);
     let mut out = vec![p(if passes { "csReadPass" } else { "csReadFail" })];
     if passes {
+        if value["bandsOverlap"] == json!(true) {
+            out.push(p("csReadOverlap"));
+        }
         let (dominant, important) = (with_verdict(value, &["dominant"]), with_verdict(value, &["important"]));
         if !dominant.is_empty() {
             out.push(m("csReadDominant", &[("list", list(names(value, &dominant)))]));
@@ -276,7 +283,7 @@ pub fn search_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
         stage.push(p(pick("plainCsStopComponents", "plainCsStopVariables")));
     }
     plain.push(join(stage));
-    plain.push(m(
+    let limits = m(
         "plainCsLimits",
         &[
             ("bl", stat_of(&value["bestLimits"][0])),
@@ -284,7 +291,9 @@ pub fn search_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
             ("wl", stat_of(&value["worstLimits"][0])),
             ("wu", stat_of(&value["worstLimits"][1])),
         ],
-    ));
+    );
+    let overlap = value["bandsOverlap"] == json!(true);
+    plain.push(if overlap && passes { join(vec![limits, p("plainCsBandsOverlap")]) } else { limits });
 
     // The swaps.
     let swaps = value["swaps"].as_array().cloned().unwrap_or_default();
@@ -397,10 +406,16 @@ pub fn search_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
             ],
         ),
     ];
+    if overlap {
+        details.push(m("detailsCsOverlap", &[("bigD", sig(f(&value["bigD"]))), ("half", sig(f(&value["halfWidth"])))]));
+    }
     if !swaps.is_empty() {
         details.push(p("detailsCsRules"));
     }
     let factorial = &value["factorial"];
+    if factorial["leftOut"].as_f64().is_some_and(|n| n > 0.0) {
+        details.push(m("detailsCsLeftOut", &[("n", num("count", f(&factorial["leftOut"])))]));
+    }
     if factorial["complete"] == json!(true) && indices(&factorial["factors"]).len() >= 2 {
         let factors = indices(&factorial["factors"]);
         details.push(m(

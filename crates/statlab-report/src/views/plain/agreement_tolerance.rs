@@ -118,6 +118,8 @@ words! {
     plainTpShare: "The band takes up {pct}% of the room between the specification limits; the rest is what is left for {x} to move.", "La banda ocupa el {pct}% del espacio entre los límites de especificación; el resto es lo que le queda a {x} para moverse.";
     plainTpBeyond: "Part of that range lies beyond the settings you tried, where the straight line is only a guess: confirm it with a few parts there.", "Parte de ese rango queda más allá de los ajustes que probaste, donde la recta es solo una suposición: confírmalo con unas pocas piezas ahí.";
     plainTpNext: "Next: write the range for {x} into the process instructions and check it with a few runs at its two ends.", "Siguiente paso: escribe el rango de {x} en las instrucciones del proceso y compruébalo con unas pocas corridas en sus dos extremos.";
+    plainTpNextWeak: "Next: before writing a range for {x} into the process instructions, check that {x} really drives {y}: set it on purpose, high and low, a few times each, and see whether {y} follows.", "Siguiente paso: antes de escribir un rango de {x} en las instrucciones del proceso, comprueba que {x} realmente mueva {y}: fíjalo a propósito, alto y bajo, unas cuantas veces cada uno, y mira si {y} lo sigue.";
+    plainTpNextFlat: "Next: {x} need not be held tightly within the range tried; if {y} must be steadier still, look for what does drive it.", "Siguiente paso: no hace falta mantener {x} estrecho dentro del rango probado; si {y} debe ser aún más estable, busca qué es lo que sí la mueve.";
     plainTpNextNone: "Next: look for the other causes behind the scatter around the line, then repeat this study.", "Siguiente paso: busca las otras causas detrás de la dispersión alrededor de la recta y luego repite este estudio.";
 
     // The details.
@@ -285,7 +287,17 @@ pub fn parallelogram_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Valu
         }
     }
     plain.push(join(said));
-    plain.push(if fits && slope != 0.0 { m("plainTpNext", &[("x", x.clone())]) } else { p("plainTpNextNone") });
+    // The next step: a range to write down only where the slope stands out from chance.
+    let shown = value["pSlope"].as_f64().is_none_or(|pv| pv < 0.05);
+    plain.push(if !fits {
+        p("plainTpNextNone")
+    } else if slope == 0.0 {
+        m("plainTpNextFlat", &[("x", x.clone())])
+    } else if shown {
+        m("plainTpNext", &[("x", x.clone())])
+    } else {
+        m("plainTpNextWeak", &[("x", x.clone()), ("y", y.clone())])
+    });
 
     details.push(m(
         "detailsTpMethod",

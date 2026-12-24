@@ -218,6 +218,20 @@ fn edges(referee: &mut Referee) -> Result<()> {
     ] {
         check(referee, command, columns.clone(), &settings, &format!("{command} by text levels"))?;
     }
+    // A factor with one level: it and the interactions it enters have no degrees of freedom and
+    // are left out, the rest solved without them (Part 99.45% of the reviewer's study, not 0%).
+    for (shape, repeats) in [(vec![1, 3], 2), (vec![1, 3], 1), (vec![2, 1, 3], 2), (vec![3, 1, 2], 2), (vec![2, 3, 1], 3)] {
+        let rows = layout(&shape, repeats);
+        let values: Vec<Option<f64>> = rows
+            .iter()
+            .enumerate()
+            .map(|(i, row)| Some(1.0 + 9.5 * row[shape.len() - 1] as f64 + 0.5 * row[0] as f64 + wobble[i % wobble.len()]))
+            .collect();
+        for (command, option) in [(MULTI_VARI, "mean"), (VARIABILITY, "crossed"), (VARIABILITY, "nested")] {
+            let (columns, settings) = study(shape.len(), &rows, &values, command, option, true);
+            check(referee, command, columns, &settings, &format!("{command} {option}, levels {shape:?}, {repeats} a cell"))?;
+        }
+    }
     // A crossed model with an empty combination: no components, both sides alike.
     let mut gappy = layout(&[3, 3], 2);
     gappy.retain(|row| row != &vec![2, 2]);

@@ -164,17 +164,18 @@ def tail(first, second, count):
 
 
 def levels(n1, n2, count):
+    """Tukey's correction for unequal sizes (as Sachs gives it) and Bhote's confidence."""
     small, large = min(n1, n2), max(n1, n2)
-    beyond = large > 2 * small
-    adjusted = not beyond and 3 * large >= 9 + 4 * small
-    effective = max(count - 1, 0) if adjusted else count
+    past = 3 * large > 9 + 4 * small
+    beyond = past and large >= 2 * small
+    correction = 0 if not past else (large - small + 1) // small if beyond else 1
+    effective = max(count - correction, 0)
     confidence = None
-    if not beyond:
-        for c, level in ((13, 0.999), (10, 0.99), (7, 0.95), (6, 0.90)):
-            if effective >= c:
-                confidence = level
-                break
-    return adjusted, beyond, effective, confidence
+    for c, level in ((13, 0.999), (10, 0.99), (7, 0.95), (6, 0.90)):
+        if effective >= c:
+            confidence = level
+            break
+    return correction, beyond, effective, confidence
 
 
 def np_median(values):
@@ -191,9 +192,9 @@ def end_count_of(first, second):
     top, bottom, high = ends(first, second)
     count = top + bottom
     p, exact = tail(first, second, count)
-    adjusted, beyond, effective, confidence = levels(len(first), len(second), count)
-    return {'high': high, 'top': top, 'bottom': bottom, 'count': count, 'p': p, 'exact': exact, 'adjusted': adjusted,
-            'beyond': beyond, 'effective': effective, 'confidence': confidence,
+    correction, beyond, effective, confidence = levels(len(first), len(second), count)
+    return {'high': high, 'top': top, 'bottom': bottom, 'count': count, 'p': p, 'exact': exact, 'adjusted': correction > 0,
+            'beyond': beyond, 'correction': correction, 'effective': effective, 'confidence': confidence,
             'medianDiff': np_median(first) - np_median(second)}
 
 
@@ -285,6 +286,16 @@ def main():
     for t in (7, 10, 13):
         check(abs(large_tail(t, Fraction(1, 2)) - mpf(t) / 2 ** t) < mpf(10) ** -35, f'large {t}')
 
+    # Tukey's correction for unequal sizes, as Sachs gives it: none while N ≤ 3 + 4n/3, one below 2n,
+    # then ⌊(N − n + 1)/n⌋, which keeps the exact chance of a corrected 7 near 5% out to N = 8n.
+    check([levels(6, N, 7)[0] for N in (10, 11, 12, 13, 18, 24, 30)] == [0, 0, 1, 1, 2, 3, 4], 'the correction for n = 6')
+    check([levels(4, N, 7)[0] for N in (8, 9, 12)] == [0, 1, 2], 'the correction for n = 4')
+    for n in (5, 8, 10, 15, 20):
+        for N in (3 * n, 4 * n, 8 * n):
+            t = 7 + levels(n, N, 7)[0]
+            chance = Fraction(high_ways([1] * (n + N), n, 2 * t) + high_ways([1] * (n + N), N, 2 * t), comb(n + N, n))
+            check(Fraction(49, 1000) < chance < Fraction(58, 1000), f'a corrected 7 for {n} and {N}: {float(chance)}')
+
     # The Learn article's capping heads: B high, 5 above A's highest and 3 of A below B's lowest.
     heads = case('The capping heads (the Learn article)', 'end-count', {
         'first': [14.2, 15.1, 13.8, 14.6, 15.4, 14.0, 14.9, 13.5],
@@ -305,6 +316,12 @@ def main():
     case('Unequal groups of 4 and 12, past Tukey', 'end-count', {
         'first': [9.0, 9.5, 8.8, 9.2],
         'second': [8.0, 8.1, 8.3, 8.2, 8.4, 8.5, 8.6, 8.7, 8.9, 7.9, 7.8, 8.05]})
+    case("Groups of 6 and 11, at Tukey's first bound", 'end-count', {
+        'first': [5.1, 5.4, 5.3, 5.8, 5.6, 5.2],
+        'second': [4.2, 4.6, 4.4, 5.0, 4.8, 4.9, 4.1, 5.5, 4.3, 4.7, 4.5]})
+    case('Groups of 5 and 40, four off the count', 'end-count', {
+        'first': [9.0, 9.5, 8.8, 9.2, 9.7],
+        'second': [7.0 + 0.05 * i for i in range(39)] + [9.1]})
     case('One value each', 'end-count', {'first': [1.5], 'second': [2.5]})
     case('A billion off', 'end-count', {'first': [1e9 + v for v in (0.11, 0.13, 0.12, 0.17, 0.15)],
                                         'second': [1e9 + v for v in (0.16, 0.18, 0.21, 0.19, 0.14)]})
@@ -350,6 +367,12 @@ def main():
     case('Units of no status and missing values', 'search', {
         'features': [[1.0, 2.0, None, 4.0, 5.0, 6.0, 7.0], [3.0, 3.0, 3.0, 2.0, 9.0, 1.0, 5.0], [0.5, 0.4, 0.6, 0.9, 0.8, 0.7, 0.3]],
         'bad': [False, False, False, None, True, True, True]})
+    # A perfect split of 3 good units against 20 bad: the correction takes 6 off its 23.
+    split = case('A perfect split of 3 good against 20 bad', 'search', {
+        'features': [[1.0, 1.2, 1.1] + [2.0 + 0.1 * i for i in range(20)], [5.0, 3.0, 4.0] + [4.5 - 0.05 * i for i in range(20)]],
+        'bad': [False] * 3 + [True] * 20})
+    check(split['features'][0]['count'] == 23 and split['features'][0]['correction'] == 6
+          and split['features'][0]['confidence'] == 0.999, 'the perfect split')
     case('Ranks tied by count, then chance', 'search', {
         'features': [[1.0, 2.0, 3.0, 4.0, 5.0, 6.0], [1.0, 2.0, 3.0, 4.0, 5.0, 6.0], [6.0, 5.0, 4.0, 3.0, 2.0, 1.0]],
         'bad': [False, False, False, True, True, True]})

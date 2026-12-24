@@ -16,7 +16,7 @@ use crate::Result;
 
 pub const TESTS: &[super::Test] = &[
     ("Pre-Control and OEE calculator: the reference cases", references),
-    ("Pre-Control and OEE calculator: 80 seeded random settings", random),
+    ("Pre-Control and OEE calculator: 100 seeded random settings", random),
     ("Pre-Control and OEE calculator: the edges", edges),
 ];
 
@@ -146,6 +146,25 @@ fn random(referee: &mut Referee) -> Result<()> {
         };
         check(referee, PRE_CONTROL, vec![numeric("Readings", readings)], &settings, &format!("random Pre-Control {n}"))?;
     }
+    // Limits and readings written to two decimals, many of the readings on the lines.
+    for n in 0..20 {
+        let lsl = (random.next() * 2000.0).round() / 100.0 - 5.0;
+        let width = 0.04 * (1.0 + (random.next() * 30.0).floor());
+        let usl = ((lsl + width) * 100.0).round() / 100.0;
+        let quarter = (usl - lsl) / 4.0;
+        let readings: Vec<Option<f64>> = (0..30)
+            .map(|_| {
+                let x = match (random.next() * 4.0).floor() as u8 {
+                    0 => lsl + quarter,
+                    1 => usl - quarter,
+                    _ => lsl + (usl - lsl) * random.next() * 1.2 - 0.1 * (usl - lsl),
+                };
+                Some((x * 100.0).round() / 100.0)
+            })
+            .collect();
+        let settings = pre_control_settings(json!(lsl), json!(usl), Value::Null);
+        check(referee, PRE_CONTROL, vec![numeric("Readings", readings)], &settings, &format!("random Pre-Control on two decimals {n}"))?;
+    }
     for n in 0..40 {
         let rows = 1 + (random.next() * 12.0).floor() as usize;
         let unit = UNITS[n % 3];
@@ -248,6 +267,47 @@ fn edges(referee: &mut Referee) -> Result<()> {
         readings(&[2.0, 6.0, 0.0, 8.0, 4.0, 4.0, 4.0, 4.0, 4.0, 2.0, 6.0]),
         &lines,
         "Pre-Control readings on the lines and limits",
+    )?;
+    // Two-decimal limits whose lines as doubles are a unit in the last place off the readings
+    // written on them (13.66 − 0.03 is 13.629999999999999): each is green, as on paper.
+    for (l, u, on) in [
+        (13.54, 13.66, [13.63, 13.57]),
+        (0.1, 0.7, [0.55, 0.25]),
+        (1.11, 1.23, [1.14, 1.2]),
+        (2.3, 2.9, [2.45, 2.75]),
+        (-2.9, -2.3, [-2.45, -2.75]),
+    ] {
+        let mut values = vec![on[0], on[1], on[0], on[1], on[0], on[0], on[0], on[1], on[1], u, l];
+        values.extend([on[0], on[1]]);
+        check(
+            referee,
+            PRE_CONTROL,
+            readings(&values),
+            &pre_control_settings(json!(l), json!(u), Value::Null),
+            &format!("Pre-Control readings on the lines of {l} to {u}"),
+        )?;
+    }
+    check(
+        referee,
+        PRE_CONTROL,
+        readings(&[0.06, 0.06, 0.05, 0.05, 0.05, 0.06, 0.07]),
+        &pre_control_settings(Value::Null, json!(0.1), json!(0.02)),
+        "Pre-Control readings on the line of 0.02 to 0.1",
+    )?;
+    check(
+        referee,
+        PRE_CONTROL,
+        readings(&[20.15, 20.15, 20.3, 20.3, 20.3, 20.15, 20.1]),
+        &pre_control_settings(json!(20.0), Value::Null, json!(20.3)),
+        "Pre-Control readings on the line of 20 with a target of 20.3",
+    )?;
+    // Limits thirty powers of ten apart: the line 2.5e29 + 7.5e-31, a reading of 2.5e29 just below it.
+    check(
+        referee,
+        PRE_CONTROL,
+        readings(&[2.5e29, 2.5e29, 5e29, 5e29, 5e29, 5e29, 5e29, 7.5e29, 7.5e29]),
+        &pre_control_settings(json!(1e-30), json!(1e30), Value::Null),
+        "Pre-Control limits sixty powers of ten apart",
     )?;
     check(referee, PRE_CONTROL, readings(&[]), &lines, "Pre-Control with no readings")?;
     let bad = pre_control_settings(json!(5), json!(1), Value::Null);

@@ -17,7 +17,9 @@
 //!   term itself. Each mean square's expectation is σ²_e + Σ_{U ⊇ T} (N/cells_U)·σ²_U (every factor
 //!   random, as Searle, Casella and McCulloch's Variance Components, 1992, ch. 4, give it for
 //!   balanced data), solved from the largest term down; an estimate below 0 is shown as 0, as the
-//!   gage studies do, and the shares are of the total of the components so kept.
+//!   gage studies do, and the shares are of the total of the components so kept. A term with no
+//!   degrees of freedom (a factor with one level, and the interactions it enters) is left out of
+//!   the model and named (`dropped`).
 //!
 //! The values are worked as departures from the first one (so values a billion off keep the digits
 //! that differ), in units of a power of two past 2^±128, every sum correctly rounded (`fsum`), so the
@@ -139,6 +141,9 @@ pub struct Components {
     pub sources: Vec<Source>,
     pub error: Source,
     pub total: f64,
+    /// The terms with no degrees of freedom (a factor with one level, or one level within each
+    /// group of the factor before it, and the interactions it enters), left out of the model.
+    pub dropped: Vec<Vec<usize>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -441,6 +446,14 @@ fn components(
         dfs.push(df);
         effects.push(effect);
     }
+    // A term with no degrees of freedom (a factor with one level, or with one level in each group
+    // of the factor before it, and every interaction it enters) has no mean square: it is left out.
+    let dropped: Vec<Vec<usize>> = terms.iter().zip(&dfs).filter(|(_, df)| **df < 0.5).map(|(term, _)| term.clone()).collect();
+    let keep: Vec<bool> = dfs.iter().map(|df| *df >= 0.5).collect();
+    let terms: Vec<Vec<usize>> = terms.into_iter().zip(&keep).filter(|(_, k)| **k).map(|(t, _)| t).collect();
+    let effects: Vec<BTreeMap<Vec<usize>, f64>> = effects.into_iter().zip(&keep).filter(|(_, k)| **k).map(|(e, _)| e).collect();
+    let counts: Vec<usize> = counts.into_iter().zip(&keep).filter(|(_, k)| **k).map(|(c, _)| c).collect();
+    let dfs: Vec<f64> = dfs.into_iter().filter(|df| *df >= 0.5).collect();
     let sources_ss: Vec<f64> =
         terms.iter().enumerate().map(|(t, term)| fsum((0..n).map(|row| effects[t][&key(row, term)]).map(|e| e * e))).collect();
     let residuals: Vec<f64> = (0..n)
@@ -492,5 +505,5 @@ fn components(
         variance: error_ms,
         share: share(error_ms),
     };
-    Ok(Components { model: model.to_owned(), sources, error, total })
+    Ok(Components { model: model.to_owned(), sources, error, total, dropped })
 }

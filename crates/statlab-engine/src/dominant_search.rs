@@ -15,15 +15,17 @@
 //! - **Stage 2**: each swap (a component exchanged between the two units, or a variable set to its
 //!   other level) gives the best-built result and the worst-built result. Inside both limits the
 //!   swap is unimportant; one or both outside, important; a complete reversal (the best-built result
-//!   at or past the worst's band, and the worst-built result at or past the best's) is a dominant
-//!   cause. A swap may name several members, joined by +, a comma, a semicolon or &, as when a list
+//!   outside its own band, toward the worst and at or past the worst's band, and the worst-built
+//!   result likewise past the best's) is a dominant cause. When D is at most twice the half-width
+//!   the two bands overlap, and the result says so (`bandsOverlap`). A swap may name several members, joined by +, a comma, a semicolon or &, as when a list
 //!   is halved; each member alone takes the verdict of its own swap, or is cleared by a group that
 //!   stayed inside its limits.
 //! - **Stage 3**, the capping run: the important members swapped together; a complete reversal
 //!   confirms that they carry the whole difference.
 //! - **The factorial**: with one to four important members, every result is a run of a 2ᵏ factorial
 //!   in them (each member from the best unit, +, or the worst, −; the unimportant ones left as they
-//!   are). When every cell has a result, each effect is (1/2ᵏ⁻¹)·Σ ±ȳ_cell, its standard error
+//!   are; a swap holding a member whose own verdict is unknown, unresolved or only the capping run's
+//!   is left out, `leftOut` counting them). When every cell has a result, each effect is (1/2ᵏ⁻¹)·Σ ±ȳ_cell, its standard error
 //!   σ̂·√(Σ 1/n_cell)/2ᵏ⁻¹ with σ̂ = d/d₂*, and its t test on ν degrees of freedom.
 
 use serde::Deserialize;
@@ -163,6 +165,9 @@ pub fn search(input: &SearchInput) -> Result<Value, EngineError> {
     let half = t * sigma;
     let best_band = [median_best - half, median_best + half];
     let worst_band = [median_worst - half, median_worst + half];
+    // The two bands overlap when D is at most twice the half-width (D/d below about 3.07 for three
+    // readings each): a result can then lie inside both, and a reversal is harder to tell from noise.
+    let bands_overlap = best_band[0] <= worst_band[1] && worst_band[0] <= best_band[1];
 
     // The members swapped, in the order they first appear.
     let mut items: Vec<String> = Vec::new();
@@ -199,10 +204,13 @@ pub fn search(input: &SearchInput) -> Result<Value, EngineError> {
         let worst_place = place(run.worst, worst_band, !higher_better);
         let best_reversed = run.best.map(|x| if higher_better { x <= worst_band[1] } else { x >= worst_band[0] });
         let worst_reversed = run.worst.map(|x| if higher_better { x >= best_band[0] } else { x <= best_band[1] });
+        // Inside both bands first: where the bands overlap, a result inside its own band may also lie
+        // inside the other's, which is no reversal. A reversal needs each result outside its own band,
+        // toward the other unit, and at or past the other unit's band.
         let verdict = match (best_place, worst_place) {
             ("missing", _) | (_, "missing") => "unknown",
-            _ if best_reversed == Some(true) && worst_reversed == Some(true) => "dominant",
             ("inside", "inside") => "unimportant",
+            ("toward", "toward") if best_reversed == Some(true) && worst_reversed == Some(true) => "dominant",
             _ => "important",
         };
         swaps.push(json!({
@@ -251,7 +259,13 @@ pub fn search(input: &SearchInput) -> Result<Value, EngineError> {
     let important: Vec<usize> = (0..items.len()).filter(|&i| matches!(item_verdicts[i], "important" | "dominant")).collect();
     let dominant: Vec<usize> = (0..items.len()).filter(|&i| item_verdicts[i] == "dominant").collect();
 
-    let factorial = factorial(&important, &best, &worst, &swapped, sigma, df);
+    // The factorial takes only the swaps whose every member has a verdict of its own: a member whose
+    // swap lacks a result, that was only swapped in groups, or only in the capping run might matter,
+    // and its swaps would otherwise count as if it did not.
+    let (used, left_out): (Vec<Swapped>, Vec<Swapped>) = swapped
+        .into_iter()
+        .partition(|(_, members, ..)| members.iter().all(|&i| !matches!(item_verdicts[i], "unknown" | "unresolved" | "capping")));
+    let factorial = factorial(&important, &best, &worst, &used, left_out.len(), sigma, df);
     Ok(json!({
         "kind": input.kind,
         "readings": m,
@@ -275,6 +289,7 @@ pub fn search(input: &SearchInput) -> Result<Value, EngineError> {
         "halfWidth": half,
         "bestLimits": best_band,
         "worstLimits": worst_band,
+        "bandsOverlap": bands_overlap,
         "swaps": swaps,
         "items": items,
         "itemVerdicts": item_verdicts,
@@ -314,13 +329,13 @@ fn run_worst(runs: &[(usize, &Run)]) -> Vec<f64> {
 
 /// The 2ᵏ factorial in the important members, from every result: each cell's results and mean, and,
 /// when every cell has one, each effect with its standard error from stage 1's noise.
-fn factorial(important: &[usize], best: &[f64], worst: &[f64], swapped: &[Swapped], sigma: f64, df: usize) -> Value {
+fn factorial(important: &[usize], best: &[f64], worst: &[f64], swapped: &[Swapped], left_out: usize, sigma: f64, df: usize) -> Value {
     let k = important.len();
     if k == 0 {
         return Value::Null;
     }
     if k > MOST_FACTORS {
-        return json!({ "factors": important, "tooMany": true });
+        return json!({ "factors": important, "tooMany": true, "leftOut": left_out });
     }
     let cells = 1usize << k;
     // A cell's index: bit j set when the j-th factor comes from the best unit (or level).
@@ -385,6 +400,7 @@ fn factorial(important: &[usize], best: &[f64], worst: &[f64], swapped: &[Swappe
         "complete": complete,
         "cells": cell_rows,
         "missing": means.iter().filter(|m| m.is_none()).count(),
+        "leftOut": left_out,
         "effects": effects,
     })
 }

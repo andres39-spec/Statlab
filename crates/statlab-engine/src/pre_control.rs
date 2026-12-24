@@ -8,7 +8,10 @@
 //!   bound the green zone, the middle half of the tolerance; yellow runs from a line to its
 //!   limit, red lies beyond the limits. With one limit, the line lies halfway between the limit
 //!   and the target (0 for an upper limit when no target is given), green on the safe side.
-//!   A reading on a line is green, one on a limit yellow.
+//!   A reading on a line is green, one on a limit yellow. A reading is set against a line in
+//!   decimal, exactly, from the shortest digits of the reading and the limits as they are written,
+//!   so 13.63 lies on the line of 13.54 to 13.66 as on paper, where the doubles' line is
+//!   13.629999999999999.
 //! - Qualification, at the start and after every adjustment or stop: five greens in a row start
 //!   production; a yellow starts the count again, and a second yellow in a row or a red calls for
 //!   an adjustment, after which qualification starts over.
@@ -54,13 +57,94 @@ fn err(message: &str) -> EngineError {
     EngineError::new(message)
 }
 
+/// A pre-control line as k·line = Σ cᵢ·vᵢ over the limits (and target) as written, with the line
+/// as a double for the output: the upper line of two limits is 4·line = 3·USL + LSL.
+#[derive(Debug, Clone, Copy)]
+struct Line {
+    value: f64,
+    k: i128,
+    terms: [(i128, f64); 2],
+}
+
+impl Line {
+    fn new(value: f64, k: i128, terms: [(i128, f64); 2]) -> Self {
+        Line { value, k, terms }
+    }
+
+    /// How x compares with the line, worked exactly in decimal from the shortest digits of x and of
+    /// the values the line comes from: k·x against Σ cᵢ·vᵢ, each side a whole number of the smallest
+    /// power of ten among them.
+    fn compare(&self, x: f64) -> std::cmp::Ordering {
+        let parts = [(self.k, x), (-self.terms[0].0, self.terms[0].1), (-self.terms[1].0, self.terms[1].1)];
+        let written: Vec<(i128, i32)> = parts.iter().map(|&(_, v)| crate::gage_accuracy::written(v)).collect();
+        let base = written.iter().filter(|(d, _)| *d != 0).map(|(_, e)| *e).min().unwrap_or(0);
+        let (mut above, mut below) = (Vec::new(), Vec::new());
+        for (&(c, _), &(d, e)) in parts.iter().zip(&written) {
+            let product = c * d;
+            if product == 0 {
+                continue;
+            }
+            let side = if product > 0 { &mut above } else { &mut below };
+            *side = add(side, &scaled(product.unsigned_abs(), (e - base) as u32));
+        }
+        magnitude(&above, &below)
+    }
+}
+
+/// Base 10⁹, least significant limb first.
+const LIMB: u64 = 1_000_000_000;
+
+/// n·10^shift as limbs of base 10⁹.
+fn scaled(mut n: u128, shift: u32) -> Vec<u64> {
+    let mut limbs = vec![0u64; (shift / 9) as usize];
+    let factor = 10u128.pow(shift % 9);
+    let mut carry: u128 = 0;
+    // n·factor may pass 128 bits, so multiply limb by limb.
+    let mut digits = Vec::new();
+    while n > 0 {
+        digits.push((n % u128::from(LIMB)) as u64);
+        n /= u128::from(LIMB);
+    }
+    for digit in digits {
+        let value = u128::from(digit) * factor + carry;
+        limbs.push((value % u128::from(LIMB)) as u64);
+        carry = value / u128::from(LIMB);
+    }
+    while carry > 0 {
+        limbs.push((carry % u128::from(LIMB)) as u64);
+        carry /= u128::from(LIMB);
+    }
+    limbs
+}
+
+fn add(a: &[u64], b: &[u64]) -> Vec<u64> {
+    let mut sum = Vec::with_capacity(a.len().max(b.len()) + 1);
+    let mut carry = 0;
+    for i in 0..a.len().max(b.len()) {
+        let value = a.get(i).copied().unwrap_or(0) + b.get(i).copied().unwrap_or(0) + carry;
+        sum.push(value % LIMB);
+        carry = value / LIMB;
+    }
+    if carry > 0 {
+        sum.push(carry);
+    }
+    sum
+}
+
+/// How two whole numbers in limbs compare.
+fn magnitude(a: &[u64], b: &[u64]) -> std::cmp::Ordering {
+    let trim = |x: &[u64]| x.len() - x.iter().rev().take_while(|&&limb| limb == 0).count();
+    let (la, lb) = (trim(a), trim(b));
+    la.cmp(&lb).then_with(|| a[..la].iter().rev().cmp(b[..lb].iter().rev()))
+}
+
 /// The zones: the limits and pre-control lines, each side present or not.
 #[derive(Debug, Clone, Copy)]
 struct Zones {
     lsl: Option<f64>,
     usl: Option<f64>,
-    lower_line: Option<f64>,
-    upper_line: Option<f64>,
+    lower_line: Option<Line>,
+    upper_line: Option<Line>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -99,9 +183,9 @@ impl Zones {
             Zone::RedHigh
         } else if self.lsl.is_some_and(|l| x < l) {
             Zone::RedLow
-        } else if self.upper_line.is_some_and(|u| x > u) {
+        } else if self.upper_line.is_some_and(|u| u.compare(x).is_gt()) {
             Zone::YellowHigh
-        } else if self.lower_line.is_some_and(|l| x < l) {
+        } else if self.lower_line.is_some_and(|l| l.compare(x).is_lt()) {
             Zone::YellowLow
         } else {
             Zone::Green
@@ -193,7 +277,8 @@ pub fn pre_control(input: &PreControlInput) -> Result<Value, EngineError> {
                 return Err(err("The tolerance is too wide or too narrow to work with."));
             }
             let offsets = Offsets { lsl: Some(0.0), lower: Some(quarter), upper: Some(3.0 * quarter), usl: Some(4.0 * quarter) };
-            (Zones { lsl, usl, lower_line: Some(l + quarter), upper_line: Some(u - quarter) }, "both", l + 2.0 * quarter, offsets, l)
+            let lines = (Line::new(l + quarter, 4, [(3, l), (1, u)]), Line::new(u - quarter, 4, [(3, u), (1, l)]));
+            (Zones { lsl, usl, lower_line: Some(lines.0), upper_line: Some(lines.1) }, "both", l + 2.0 * quarter, offsets, l)
         }
         (None, Some(u)) => {
             let base = target.unwrap_or(0.0);
@@ -205,7 +290,8 @@ pub fn pre_control(input: &PreControlInput) -> Result<Value, EngineError> {
                 return Err(err("The tolerance is too wide or too narrow to work with."));
             }
             let offsets = Offsets { lsl: None, lower: None, upper: Some(half), usl: Some(2.0 * half) };
-            (Zones { lsl: None, usl, lower_line: None, upper_line: Some(base + half) }, "upper", base, offsets, base)
+            let line = Line::new(base + half, 2, [(1, base), (1, u)]);
+            (Zones { lsl: None, usl, lower_line: None, upper_line: Some(line) }, "upper", base, offsets, base)
         }
         (Some(l), None) => {
             let Some(base) = target.filter(|t| *t > l) else {
@@ -216,7 +302,8 @@ pub fn pre_control(input: &PreControlInput) -> Result<Value, EngineError> {
                 return Err(err("The tolerance is too wide or too narrow to work with."));
             }
             let offsets = Offsets { lsl: Some(0.0), lower: Some(half), upper: None, usl: None };
-            (Zones { lsl, usl: None, lower_line: Some(l + half), upper_line: None }, "lower", base, offsets, l)
+            let line = Line::new(l + half, 2, [(1, l), (1, base)]);
+            (Zones { lsl, usl: None, lower_line: Some(line), upper_line: None }, "lower", base, offsets, l)
         }
     };
     if input.readings.len() > MOST_READINGS {
@@ -372,8 +459,8 @@ pub fn pre_control(input: &PreControlInput) -> Result<Value, EngineError> {
         "lsl": lsl,
         "usl": usl,
         "center": center,
-        "lowerLine": zones.lower_line,
-        "upperLine": zones.upper_line,
+        "lowerLine": zones.lower_line.map(|line| line.value),
+        "upperLine": zones.upper_line.map(|line| line.value),
         "zones": zone_of,
         "steps": steps,
         "readings": present.len(),

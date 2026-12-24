@@ -80,6 +80,7 @@ sigma = small_d / d2_star
 half = t * sigma
 best_band = [median_best - half, median_best + half]
 worst_band = [median_worst - half, median_worst + half]
+bands_overlap = best_band[0] <= worst_band[1] and worst_band[0] <= best_band[1]
 
 # Each swap's verdict.
 items, keys, swaps, swapped = [], [], [], []
@@ -102,12 +103,13 @@ for row, r in kept:
     best_place, worst_place = place(b, best_band, higher_better), place(w, worst_band, not higher_better)
     best_reversed = b is not None and (b <= worst_band[1] if higher_better else b >= worst_band[0])
     worst_reversed = w is not None and (w >= best_band[0] if higher_better else w <= best_band[1])
+    # Inside both bands first: where the bands overlap, a result inside its own band is no reversal.
     if "missing" in (best_place, worst_place):
         verdict = "unknown"
-    elif best_reversed and worst_reversed:
-        verdict = "dominant"
     elif best_place == worst_place == "inside":
         verdict = "unimportant"
+    elif best_place == worst_place == "toward" and best_reversed and worst_reversed:
+        verdict = "dominant"
     else:
         verdict = "important"
     swaps.append({"row": row, "stage": r[0], "name": name, "members": members, "best": b, "worst": w,
@@ -145,6 +147,11 @@ for i in range(len(items)):
         verdicts.append("capping")
 important = [i for i, v in enumerate(verdicts) if v in ("important", "dominant")]
 
+# Only the swaps whose every member has a verdict of its own enter the factorial.
+unsure = {i for i, v in enumerate(verdicts) if v in ("unknown", "unresolved", "capping")}
+left_out = sum(1 for _, mem, _, _, _ in swapped if unsure & set(mem))
+swapped = [s for s in swapped if not unsure & set(s[1])]
+
 # The factorial of the important members over every result: each cell from the best (bit set) or
 # the worst unit for each member.
 factorial = None
@@ -175,16 +182,16 @@ if 0 < k <= 4:
                             "p": 2 * float(stats.t.sf(abs(tt), df)) if tt is not None else None})
     factorial = {"factors": important, "tooMany": False, "complete": complete,
                  "cells": [{"levels": [bool(c >> j & 1) for j in range(k)], "n": len(results[c]), "mean": means[c]} for c in range(cells)],
-                 "missing": sum(x is None for x in means), "effects": effects}
+                 "missing": sum(x is None for x in means), "leftOut": left_out, "effects": effects}
 elif k > 4:
-    factorial = {"factors": important, "tooMany": True}
+    factorial = {"factors": important, "tooMany": True, "leftOut": left_out}
 
 result = {
     "kind": kind, "readings": m, "best": best, "worst": worst, "medianBest": median_best, "medianWorst": median_worst,
     "rangeBest": range_best, "rangeWorst": range_worst, "higherBetter": higher_better, "bigD": big_d, "smallD": small_d,
     "ratio": ratio if math.isfinite(ratio) else None, "ratioNeeded": 1.25, "separated": separated, "passes": passes,
     "d2": d2_star, "df": df, "t": t, "sigma": sigma, "halfWidth": half, "bestLimits": best_band, "worstLimits": worst_band,
-    "swaps": swaps, "items": items, "itemVerdicts": verdicts, "important": important,
+    "bandsOverlap": bands_overlap, "swaps": swaps, "items": items, "itemVerdicts": verdicts, "important": important,
     "dominant": [i for i, v in enumerate(verdicts) if v == "dominant"], "factorial": factorial,
 }
 print(f"D = {big_d:.6g}, d = {small_d:.6g}, D/d = {ratio:.4g}: stage 1 {'passes' if passes else 'does not pass'}")
