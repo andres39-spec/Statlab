@@ -110,17 +110,15 @@ pub fn search(input: &SearchInput) -> Result<Value, EngineError> {
         return Err(EngineError::new(format!("A search takes at most {MOST_RUNS} runs.")));
     }
     // Blank rows are skipped; every other row needs its stage.
-    let runs: Vec<(usize, &Run)> = input
-        .runs
-        .iter()
-        .enumerate()
-        .filter(|(_, run)| run.stage.is_some() || run.best.is_some() || run.worst.is_some())
-        .collect();
+    let runs: Vec<(usize, &Run)> =
+        input.runs.iter().enumerate().filter(|(_, run)| run.stage.is_some() || run.best.is_some() || run.worst.is_some()).collect();
     let mut stage_of = Vec::with_capacity(runs.len());
     for (_, run) in &runs {
         match run.stage {
             Some(s) if s == 1.0 || s == 2.0 || s == 3.0 => stage_of.push(s as u8),
-            _ => return Err(err("Each run's stage must be 1 (the best and worst as built and rebuilt), 2 (a swap) or 3 (the capping run).")),
+            _ => {
+                return Err(err("Each run's stage must be 1 (the best and worst as built and rebuilt), 2 (a swap) or 3 (the capping run)."));
+            }
         }
     }
     if [run_best(&runs), run_worst(&runs)].iter().flatten().any(|v| !v.is_finite()) {
@@ -235,7 +233,10 @@ pub fn search(input: &SearchInput) -> Result<Value, EngineError> {
                 .max_by_key(|verdict| severity(verdict));
             match alone {
                 Some(verdict) if verdict != "unknown" => verdict,
-                _ if swapped.iter().any(|(stage, members, verdict, ..)| *stage == 2 && members.contains(&i) && *verdict == "unimportant") => {
+                _ if swapped
+                    .iter()
+                    .any(|(stage, members, verdict, ..)| *stage == 2 && members.contains(&i) && *verdict == "unimportant") =>
+                {
                     "cleared"
                 }
                 _ if swapped.iter().any(|group| swapped.iter().any(|sub| reproduced(i, group, sub, half))) => "cleared",
@@ -311,14 +312,7 @@ fn run_worst(runs: &[(usize, &Run)]) -> Vec<f64> {
 
 /// The 2ᵏ factorial in the important members, from every result: each cell's results and mean, and,
 /// when every cell has one, each effect with its standard error from stage 1's noise.
-fn factorial(
-    important: &[usize],
-    best: &[f64],
-    worst: &[f64],
-    swapped: &[Swapped],
-    sigma: f64,
-    df: usize,
-) -> Value {
+fn factorial(important: &[usize], best: &[f64], worst: &[f64], swapped: &[Swapped], sigma: f64, df: usize) -> Value {
     let k = important.len();
     if k == 0 {
         return Value::Null;

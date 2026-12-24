@@ -216,9 +216,8 @@ pub fn search_script(worksheet: &Worksheet, settings: &SearchSettings) -> Result
     );
     let rows = stage.len().max(name.len()).max(best.len()).max(worst.len());
     let number = |column: &[CellValue], row: usize| column.get(row).and_then(finite);
-    let runs: Vec<(Option<f64>, Option<String>, Option<f64>, Option<f64>)> = (0..rows)
-        .map(|row| (number(stage, row), cell_text(name.get(row)), number(best, row), number(worst, row)))
-        .collect();
+    let runs: Vec<(Option<f64>, Option<String>, Option<f64>, Option<f64>)> =
+        (0..rows).map(|row| (number(stage, row), cell_text(name.get(row)), number(best, row), number(worst, row))).collect();
     let title = if settings.kind == "variables" { "Variables search" } else { "Components search" };
     let literal = runs
         .iter()
@@ -369,8 +368,7 @@ pub fn read_search(meta: &statlab_data::json::Js, value: Option<&statlab_data::j
     if factorial["complete"] == json!(true) {
         let factors = indices(&factorial["factors"]);
         let factor_name = |j: usize| items.get(factors[j]).and_then(Value::as_str).unwrap_or("").to_owned();
-        let (from_best, from_worst) =
-            if variables { ("csLevelBest", "csLevelMarginal") } else { ("csLevelBestUnit", "csLevelWorstUnit") };
+        let (from_best, from_worst) = if variables { ("csLevelBest", "csLevelMarginal") } else { ("csLevelBestUnit", "csLevelWorstUnit") };
         let mut columns: Vec<(Value, &str)> = (0..factors.len()).map(|j| (text(&factor_name(j)), "text")).collect();
         columns.extend([(p("testN"), "count"), (p("csMean"), "stat")]);
         let rows: Vec<Vec<Value>> = factorial["cells"]
@@ -413,12 +411,8 @@ pub fn read_search(meta: &statlab_data::json::Js, value: Option<&statlab_data::j
     }
     let count = best_ys.len();
     let xs: Vec<f64> = (1..=count).map(|x| x as f64).collect();
-    let marks: Vec<Value> = xs
-        .iter()
-        .zip(&best_ys)
-        .chain(xs.iter().zip(&worst_ys))
-        .filter_map(|(x, y)| y.as_f64().map(|y| json!([x, y])))
-        .collect();
+    let marks: Vec<Value> =
+        xs.iter().zip(&best_ys).chain(xs.iter().zip(&worst_ys)).filter_map(|(x, y)| y.as_f64().map(|y| json!([x, y]))).collect();
     let ends = vec![1.0, count as f64];
     let band = |y: &Value| vec![y.clone(); 2];
     let curves = vec![json!({

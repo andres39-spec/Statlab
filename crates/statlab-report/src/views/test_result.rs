@@ -29,7 +29,8 @@ use serde_json::{Map, Value};
 
 use super::descriptive::statistic as stat_text;
 use super::results::{
-    CurveName, CurvePlot, EffectsPlot, HeatmapPlot, MeansPlot, SurfacePlot, TestBars, TestChart, TestHistogram, TestMessage, TestResult, TestTable,
+    CurveName, CurvePlot, EffectsPlot, HeatmapPlot, MeansPlot, SurfacePlot, TestBars, TestChart, TestHistogram, TestMessage, TestResult,
+    TestTable,
 };
 use super::{
     GlossaryEntry, ResultView, Say, TableData, ViewGraph, ViewTable, chart_decimal, comma, entry, list_separator, numeric_column,

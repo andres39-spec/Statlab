@@ -189,7 +189,12 @@ fn python_list(values: &[Option<f64>]) -> String {
 }
 
 /// The run of a concentration chart: its Python, its meta and the engine's input.
-pub fn concentration_script(worksheet: &Worksheet, settings: &ConcentrationSettings, regional: Regional, natural: Natural) -> Result<Built, String> {
+pub fn concentration_script(
+    worksheet: &Worksheet,
+    settings: &ConcentrationSettings,
+    regional: Regional,
+    natural: Natural,
+) -> Result<Built, String> {
     let counts = numbers(worksheet, settings.counts);
     let mut code = "# Concentration chart, as computed by StatLab (https://statlab.cc).\n# Runs as is with Python 3, NumPy and SciPy.\nimport math\n\nimport numpy as np\nfrom scipy import stats\n\n".to_owned();
     code.push_str(&format!("layout = {}\n", super::json_text(&settings.layout)));
@@ -222,7 +227,9 @@ pub fn concentration_script(worksheet: &Worksheet, settings: &ConcentrationSetti
     } else {
         let (x, y) = (settings.x.ok_or("Choose the x and y columns.")?, settings.y.ok_or("Choose the x and y columns.")?);
         let (xs, ys) = (numbers(worksheet, Some(x)).unwrap_or_default(), numbers(worksheet, Some(y)).unwrap_or_default());
-        let range = |r: Option<[f64; 2]>| r.map_or_else(|| "None".to_owned(), |[a, b]| format!("[{}, {}]", js::number_to_string(a), js::number_to_string(b)));
+        let range = |r: Option<[f64; 2]>| {
+            r.map_or_else(|| "None".to_owned(), |[a, b]| format!("[{}, {}]", js::number_to_string(a), js::number_to_string(b)))
+        };
         code.push_str(&format!(
             "# Each defect's position: {} across and {} up (None where one is missing).\nxs = {}\nys = {}\n# Each row's count of defects (None for one defect a row).\ncounts = {}\n# The grid's columns and rows, and the part's extent (None for the data's range).\ncolumns, rows = {}, {}\nx_range, y_range = {}, {}\n",
             variable_name(worksheet, x).replace('\n', " "),
@@ -269,7 +276,9 @@ pub(crate) fn zone_names(meta: &Value, value: &Value) -> Option<Vec<Value>> {
         let columns = value["grid"]["columns"].as_u64()? as usize;
         (columns > 0).then(|| {
             (0..k)
-                .map(|i| m("cnCell", &[("column", json!(((i % columns) + 1).to_string())), ("row", json!(((i / columns) + 1).to_string()))]))
+                .map(|i| {
+                    m("cnCell", &[("column", json!(((i % columns) + 1).to_string())), ("row", json!(((i / columns) + 1).to_string()))])
+                })
                 .collect()
         })
     }

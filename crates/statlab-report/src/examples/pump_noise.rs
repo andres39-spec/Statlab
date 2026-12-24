@@ -99,7 +99,13 @@ pub fn pump_noise() -> Example {
             numeric("settingBest", named("Best settings dB(A)", "Ajustes mejores dB(A)"), &some(&SETTING_BEST)),
             numeric("settingMarginal", named("Marginal settings dB(A)", "Ajustes marginales dB(A)"), &some(&SETTING_MARGINAL)),
             words("zone", named("Zone", "Zona"), ZONES),
-            ExampleColumn { key: "leaks", name: named("Leaks", "Fugas"), kind: ColumnType::Numeric, values: Some(same(&LEAKS)), formula: None },
+            ExampleColumn {
+                key: "leaks",
+                name: named("Leaks", "Fugas"),
+                kind: ColumnType::Numeric,
+                values: Some(same(&LEAKS)),
+                formula: None,
+            },
             ExampleColumn {
                 key: "area",
                 name: named("Area cm²", "Área cm²"),
@@ -112,7 +118,12 @@ pub fn pump_noise() -> Example {
         items: vec![
             INTRO,
             step("stat.dominant-cause.components-search", |c, _| {
-                object([("stage", text(c("partStage"))), ("name", text(c("part"))), ("best", text(c("partBest"))), ("worst", text(c("partWorst")))])
+                object([
+                    ("stage", text(c("partStage"))),
+                    ("name", text(c("part"))),
+                    ("best", text(c("partBest"))),
+                    ("worst", text(c("partWorst"))),
+                ])
             }),
             COMPONENTS,
             step("stat.dominant-cause.variables-search", |c, _| {

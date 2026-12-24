@@ -158,7 +158,10 @@ pub fn concentration(input: &ConcentrationInput) -> Result<Value, EngineError> {
             };
         }
         "grid" => {
-            let (x, y) = (input.x.as_ref().ok_or_else(|| err("Choose the x and y columns."))?, input.y.as_ref().ok_or_else(|| err("Choose the x and y columns."))?);
+            let (x, y) = (
+                input.x.as_ref().ok_or_else(|| err("Choose the x and y columns."))?,
+                input.y.as_ref().ok_or_else(|| err("Choose the x and y columns."))?,
+            );
             let (columns, rows) = (input.columns, input.rows);
             if !(1..=MOST_SIDE).contains(&columns) || !(1..=MOST_SIDE).contains(&rows) || columns * rows < 2 {
                 return Err(EngineError::new(format!("The grid takes from 1 to {MOST_SIDE} columns and rows, at least 2 cells in all.")));
@@ -191,7 +194,9 @@ pub fn concentration(input: &ConcentrationInput) -> Result<Value, EngineError> {
             let yr = input.y_range.unwrap_or_else(|| range_of(&ys));
             for r in [xr, yr] {
                 if !(r[0].is_finite() && r[1].is_finite() && r[0] < r[1] && (r[1] - r[0]).is_finite()) {
-                    return Err(err("The part's extent must run from a lower to a higher number on each side; give it when every defect sits on one line."));
+                    return Err(err(
+                        "The part's extent must run from a lower to a higher number on each side; give it when every defect sits on one line.",
+                    ));
                 }
             }
             let mut counts = vec![vec![0.0; columns]; rows];

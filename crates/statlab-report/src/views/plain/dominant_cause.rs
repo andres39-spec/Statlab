@@ -225,9 +225,7 @@ fn names(value: &Value, which: &[usize]) -> Vec<Value> {
 fn with_verdict(value: &Value, kinds: &[&str]) -> Vec<usize> {
     value["itemVerdicts"]
         .as_array()
-        .map(|verdicts| {
-            verdicts.iter().enumerate().filter(|(_, v)| kinds.iter().any(|k| v.as_str() == Some(k))).map(|(i, _)| i).collect()
-        })
+        .map(|verdicts| verdicts.iter().enumerate().filter(|(_, v)| kinds.iter().any(|k| v.as_str() == Some(k))).map(|(i, _)| i).collect())
         .unwrap_or_default()
 }
 
@@ -331,8 +329,10 @@ pub fn search_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
                 })
                 .collect();
             let mut said = vec![m("plainCsEffects", &[("list", list(mains))])];
-            if let Some(pair) =
-                effects.iter().filter(|e| indices(&e["term"]).len() == 2).max_by(|a, b| f(&a["effect"]).abs().total_cmp(&f(&b["effect"]).abs()))
+            if let Some(pair) = effects
+                .iter()
+                .filter(|e| indices(&e["term"]).len() == 2)
+                .max_by(|a, b| f(&a["effect"]).abs().total_cmp(&f(&b["effect"]).abs()))
             {
                 let term = indices(&pair["term"]);
                 let shows = pair["p"].as_f64().is_some_and(|pv| pv < 0.05);

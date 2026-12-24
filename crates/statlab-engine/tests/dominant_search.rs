@@ -117,7 +117,8 @@ fn the_pouch_seals_clear_every_suspect_but_c_and_e() {
 
 #[test]
 fn bad_runs_are_refused_with_what_to_do() {
-    let refuse = |runs: Value| search(&serde_json::from_value(json!({ "kind": "components", "runs": runs })).unwrap()).unwrap_err().to_string();
+    let refuse =
+        |runs: Value| search(&serde_json::from_value(json!({ "kind": "components", "runs": runs })).unwrap()).unwrap_err().to_string();
     assert!(refuse(json!([{ "stage": 1, "best": 1, "worst": 0 }])).contains("Stage 1 needs"));
     assert!(refuse(json!([{ "stage": 4, "best": 1, "worst": 0 }])).contains("stage must be"));
     assert!(refuse(json!([{ "stage": 1, "best": 1, "worst": null }, { "stage": 1, "best": 1, "worst": 0 }])).contains("both results"));
@@ -125,5 +126,8 @@ fn bad_runs_are_refused_with_what_to_do() {
         refuse(json!([{ "stage": 1, "best": 1, "worst": 0 }, { "stage": 1, "best": 1.1, "worst": 0.1 }, { "stage": 2, "name": " ", "best": 1, "worst": 0 }]))
             .contains("needs the name")
     );
-    assert!(refuse(json!([{ "stage": 1, "best": 1e308, "worst": -1e308 }, { "stage": 1, "best": 1e308, "worst": -1e308 }])).contains("too large"));
+    assert!(
+        refuse(json!([{ "stage": 1, "best": 1e308, "worst": -1e308 }, { "stage": 1, "best": 1e308, "worst": -1e308 }]))
+            .contains("too large")
+    );
 }

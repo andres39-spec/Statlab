@@ -1279,7 +1279,10 @@ pub const ENGINE_ERRORS: &[(&str, &str)] = &[
         "Stage 1 needs from 2 to {} runs, each with the best one's and the worst one's result (usually 3).",
         "La etapa 1 necesita de 2 a {} corridas, cada una con el resultado de la mejor y el de la peor (normalmente 3).",
     ),
-    ("Each swap (stage 2 or 3) needs the name of what was swapped.", "Cada intercambio (etapa 2 o 3) necesita el nombre de lo que se intercambió."),
+    (
+        "Each swap (stage 2 or 3) needs the name of what was swapped.",
+        "Cada intercambio (etapa 2 o 3) necesita el nombre de lo que se intercambió.",
+    ),
     ("A search takes at most 100 different things swapped.", "Una búsqueda admite como máximo 100 cosas distintas intercambiadas."),
     // P5: the concentration chart (concentration.rs).
     ("The counts must be whole numbers of 0 or more.", "Los conteos deben ser números enteros de 0 en adelante."),
@@ -1302,7 +1305,10 @@ pub const ENGINE_ERRORS: &[(&str, &str)] = &[
         "La extensión de la pieza debe ir de un número menor a uno mayor en cada lado; indícala cuando todos los defectos estén en una línea.",
     ),
     ("The defects are given by zone or on a grid.", "Los defectos se dan por zona o en una cuadrícula."),
-    ("A concentration chart takes at most 1,000,000,000 defects.", "Una gráfica de concentración admite como máximo 1,000,000,000 defectos."),
+    (
+        "A concentration chart takes at most 1,000,000,000 defects.",
+        "Una gráfica de concentración admite como máximo 1,000,000,000 defectos.",
+    ),
     ("There are no defects to chart.", "No hay defectos que graficar."),
     ("The simulations must be a whole number from 100 to 1,000,000.", "Las simulaciones deben ser un número entero de 100 a 1,000,000."),
 ];
