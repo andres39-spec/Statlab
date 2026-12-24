@@ -32,6 +32,7 @@ pub mod capability_more;
 pub mod control;
 pub mod design_power;
 pub mod emp;
+pub mod end_count;
 pub mod equivalence;
 pub mod factorial;
 pub mod fit_regression;
@@ -113,6 +114,7 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         .chain(mixture::WORDS)
         .chain(taguchi::WORDS)
         .chain(surface_plots::WORDS)
+        .chain(end_count::WORDS)
 }
 
 /// In plain words and The details of a result whose view writes them from its own numbers (the

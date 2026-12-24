@@ -887,6 +887,8 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             ("qMpLimit", Js::Number(30.0)),
             ("resolutionLimit", Js::Number(5.0)),
         ],
+        "stat.dominant-cause.end-count" => vec![("first", Js::Null), ("second", Js::Null), ("samples", Js::Null), ("groups", Js::Null)],
+        "stat.dominant-cause.b-vs-c" => vec![("direction", s("higher"))],
         "stat.control-charts.acceptance" => vec![
             ("layout", s("column")),
             ("subgroup", single()),

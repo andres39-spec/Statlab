@@ -59,6 +59,7 @@ const SCRIPTS: &[(&str, &str)] = &[
     ("capabilityMore.py", "src/analyses/references/capability-more.json"),
     ("toleranceSampling.py", "src/analyses/references/tolerance-sampling.json"),
     ("vda5Acceptance.py", "src/analyses/references/vda5-acceptance.json"),
+    ("endCount.py", "src/analyses/references/end-count.json"),
 ];
 
 fn script(name: &str) -> Result<()> {
@@ -145,5 +146,6 @@ scripts!(
     "multivariateCharts.py",
     "capabilityMore.py",
     "toleranceSampling.py",
-    "vda5Acceptance.py"
+    "vda5Acceptance.py",
+    "endCount.py"
 );

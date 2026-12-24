@@ -139,9 +139,8 @@ fn refuses_what_it_cannot_work_out() {
     let ec = |first: Vec<Option<f64>>, second: Vec<Option<f64>>| end_count(&EndCountInput { first, second }).unwrap_err().to_string();
     assert!(ec(vec![None], vec![Some(1.0)]).contains("at least one value"));
     assert!(ec(vec![Some(f64::INFINITY)], vec![Some(1.0)]).contains("finite"));
-    let bc = |better: Vec<Option<f64>>, current: Vec<Option<f64>>| {
-        b_vs_c(&BVsCInput { better, current, higher: true }).unwrap_err().to_string()
-    };
+    let bc =
+        |better: Vec<Option<f64>>, current: Vec<Option<f64>>| b_vs_c(&BVsCInput { better, current, higher: true }).unwrap_err().to_string();
     assert!(bc(vec![], vec![Some(1.0)]).contains("at least one unit"));
     assert!(bc(vec![Some(1.0); 60], vec![Some(2.0); 41]).contains("at most 100"));
     let s = |features: Vec<Vec<Option<f64>>>, bad: Vec<Option<bool>>| search(&SearchInput { features, bad }).unwrap_err().to_string();

@@ -69,7 +69,18 @@ fn one_way(high: &[f64], low: &[f64]) -> Option<(f64, f64)> {
         return None;
     }
     let side = |values: &[f64], beyond: &dyn Fn(f64) -> bool, edge: f64| -> f64 {
-        values.iter().map(|&v| if beyond(v) { 1.0 } else if v == edge { 0.5 } else { 0.0 }).sum()
+        values
+            .iter()
+            .map(|&v| {
+                if beyond(v) {
+                    1.0
+                } else if v == edge {
+                    0.5
+                } else {
+                    0.0
+                }
+            })
+            .sum()
     };
     Some((side(high, &|v| v > low_max, low_max), side(low, &|v| v < high_min, high_min)))
 }
@@ -342,9 +353,7 @@ pub fn b_vs_c(input: &BVsCInput) -> Result<Value, EngineError> {
     check_values(&current)?;
     let total = better.len() + current.len();
     if total > B_VS_C_MOST {
-        return Err(EngineError::new(format!(
-            "A B vs C test takes at most {B_VS_C_MOST} units; for more, use the Mann-Whitney test."
-        )));
+        return Err(EngineError::new(format!("A B vs C test takes at most {B_VS_C_MOST} units; for more, use the Mann-Whitney test.")));
     }
     let test = mann_whitney(&MannWhitneyInput {
         first: better.iter().map(|&v| Some(v)).collect(),
@@ -354,11 +363,8 @@ pub fn b_vs_c(input: &BVsCInput) -> Result<Value, EngineError> {
         level: 0.95,
     })?;
     // The worst B and the best C, and how far the worst B sits beyond the best C.
-    let (worst_better, best_current) = if input.higher {
-        (better[0], current[current.len() - 1])
-    } else {
-        (better[better.len() - 1], current[0])
-    };
+    let (worst_better, best_current) =
+        if input.higher { (better[0], current[current.len() - 1]) } else { (better[better.len() - 1], current[0]) };
     let gap = if input.higher { worst_better - best_current } else { best_current - worst_better };
     let as_good = |c: f64| if input.higher { c >= worst_better } else { c <= worst_better };
     let overlap = current.iter().filter(|&&c| as_good(c)).count();

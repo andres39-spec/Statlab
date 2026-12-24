@@ -150,6 +150,10 @@ pub const ANALYSIS_IDS: &[&str] = &[
     "stat.quality.acceptance-sampling",
     "stat.quality.gage.vda-5",
     "stat.control-charts.acceptance",
+    "stat.dominant-cause.end-count",
+    "stat.dominant-cause.b-vs-c",
+    "stat.dominant-cause.paired-comparisons",
+    "stat.dominant-cause.product-process-search",
 ];
 
 /// `isAnalysisId`.
