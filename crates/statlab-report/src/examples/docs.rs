@@ -3455,6 +3455,82 @@ pub fn notes(id: &str) -> Notes {
                 ),
             ),
         ],
+        "stat.dominant-cause.end-count" => vec![
+            (
+                "first",
+                n(
+                    "The first group's numeric column; null with \"samples\".",
+                    "La columna numérica del primer grupo; null con \"samples\".",
+                ),
+            ),
+            (
+                "second",
+                n(
+                    "The second group's numeric column; null with \"samples\".",
+                    "La columna numérica del segundo grupo; null con \"samples\".",
+                ),
+            ),
+            (
+                "samples",
+                n(
+                    "Both groups in one numeric column, told apart by \"groups\", in place of \"first\" and \"second\"; null otherwise.",
+                    "Ambos grupos en una columna numérica, distinguidos por \"groups\", en lugar de \"first\" y \"second\"; null si no.",
+                ),
+            ),
+            (
+                "groups",
+                n(
+                    "With \"samples\": the column of exactly two groups (text or numbers), the first in sorted order taken as the first group; null otherwise.",
+                    "Con \"samples\": la columna de exactamente dos grupos (texto o números), el primero en orden tomado como primer grupo; null si no.",
+                ),
+            ),
+        ],
+        "stat.dominant-cause.b-vs-c" => vec![
+            (
+                "better",
+                n(
+                    "The numeric column of the units made the better way (B), usually 3.",
+                    "La columna numérica de las unidades hechas de la forma mejor (B), normalmente 3.",
+                ),
+            ),
+            (
+                "current",
+                n(
+                    "The numeric column of the units made the current way (C), usually 3.",
+                    "La columna numérica de las unidades hechas de la forma actual (C), normalmente 3.",
+                ),
+            ),
+            (
+                "direction",
+                n(
+                    "\"higher\" (the default) when a higher value is better, \"lower\" when a lower one is.",
+                    "\"higher\" (por omisión) cuando un valor más alto es mejor, \"lower\" cuando lo es uno más bajo.",
+                ),
+            ),
+        ],
+        "stat.dominant-cause.paired-comparisons" | "stat.dominant-cause.product-process-search" => vec![
+            (
+                "columns",
+                numeric_columns(
+                    "the characteristics (or, for product/process search, the process parameters) to compare, one row per unit",
+                    "las características (o, en la búsqueda de producto/proceso, los parámetros del proceso) a comparar, una fila por unidad",
+                ),
+            ),
+            (
+                "status",
+                n(
+                    "The column with two values that marks each unit good or bad; rows without one are left out.",
+                    "La columna con dos valores que marca cada unidad como buena o mala; las filas sin valor se omiten.",
+                ),
+            ),
+            (
+                "good",
+                n(
+                    "The status column's value that means good, as written there (capitals and spaces at the ends do not matter); the other value means bad.",
+                    "El valor de la columna de estado que significa bueno, como está escrito ahí (no importan las mayúsculas ni los espacios en los extremos); el otro valor significa malo.",
+                ),
+            ),
+        ],
         _ => Vec::new(),
     }
 }
@@ -3729,6 +3805,18 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.control-charts.acceptance" => n(
             "Give \"lsl\", \"usl\" or both, the lower one smaller. With \"column\", one column and a whole subgroup size of at least 1 or an ID column apart from it; with \"rows\", at least two columns. A given σ is above 0; p₂, if given, is above p₁; without a given σ, the subgroups must vary within (or the individual values from one to the next), and with both limits the acceptable levels must not cross.",
             "Da \"lsl\", \"usl\" o ambos, el inferior menor. Con \"column\", una columna y un tamaño de subgrupo entero de al menos 1 o una columna de identificadores distinta; con \"rows\", al menos dos columnas. σ dada es mayor que 0; p₂, si se da, es mayor que p₁; sin σ dada, los subgrupos deben variar por dentro (o los valores individuales de uno al siguiente), y con ambos límites los niveles aceptables no deben cruzarse.",
+        ),
+        "stat.dominant-cause.end-count" => n(
+            "Two different columns, or \"samples\" with a \"groups\" column of exactly two groups apart from it; each group has at least one value; at most 100,000 values.",
+            "Dos columnas distintas, o \"samples\" con una columna \"groups\" de exactamente dos grupos distinta de ella; cada grupo tiene al menos un valor; a lo sumo 100,000 valores.",
+        ),
+        "stat.dominant-cause.b-vs-c" => n(
+            "Two different columns, each with at least one value; at most 100 units in all.",
+            "Dos columnas distintas, cada una con al menos un valor; a lo sumo 100 unidades en total.",
+        ),
+        "stat.dominant-cause.paired-comparisons" | "stat.dominant-cause.product-process-search" => n(
+            "1 to 200 columns, the status column not among them; the status column holds exactly two values, one of them \"good\"; every column has a value for at least one good unit and one bad unit.",
+            "De 1 a 200 columnas, sin la columna de estado entre ellas; la columna de estado tiene exactamente dos valores, uno de ellos \"good\"; cada columna tiene un valor para al menos una unidad buena y una mala.",
         ),
         "stat.quality.tolerance-intervals" => n(
             "Columns or a summary, not both; each column has at least 2 values, not all equal; the coverage and confidence are percents below 100.",

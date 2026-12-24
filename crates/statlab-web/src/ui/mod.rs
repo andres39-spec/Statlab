@@ -24,6 +24,7 @@ mod design_power_dialogs;
 mod dialog;
 mod distribution_dialogs;
 mod doe_dialogs;
+mod end_count_dialogs;
 mod engine;
 mod equal_variances_dialogs;
 mod equivalence_dialogs;

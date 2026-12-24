@@ -2291,6 +2291,58 @@ pub const acdRiskInvalid: Localized =
     Localized { en: "Enter a chance above 0 and below 0.5.", es: "Escribe una probabilidad mayor que 0 y menor que 0.5." };
 pub const acdPercentInvalid: Localized =
     Localized { en: "Enter a percentage from 0.0001 to 49.9.", es: "Escribe un porcentaje de 0.0001 a 49.9." };
+pub const ecdData: Localized = Localized { en: "Data", es: "Datos" };
+pub const ecdTwoColumns: Localized = Localized { en: "Each group in its own column", es: "Cada grupo en su propia columna" };
+pub const ecdStacked: Localized = Localized {
+    en: "Both groups in one column, with a column naming each row's group",
+    es: "Ambos grupos en una columna, con una columna que nombra el grupo de cada fila",
+};
+pub const ecdFirst: Localized = Localized { en: "First group", es: "Primer grupo" };
+pub const ecdSecond: Localized = Localized { en: "Second group", es: "Segundo grupo" };
+pub const ecdTwoHint: Localized = Localized {
+    en: "The test counts how far one group's values reach past the other's at the top and at the bottom.",
+    es: "La prueba cuenta cuánto pasan los valores de un grupo a los del otro arriba y abajo.",
+};
+pub const ecdSame: Localized = Localized { en: "Choose two different columns.", es: "Elige dos columnas distintas." };
+pub const ecdSamples: Localized = Localized { en: "Values", es: "Valores" };
+pub const ecdGroups: Localized = Localized { en: "Groups", es: "Grupos" };
+pub const ecdGroupsHint: Localized = Localized {
+    en: "A column with exactly two values, such as A and B, naming each row's group.",
+    es: "Una columna con exactamente dos valores, como A y B, que nombra el grupo de cada fila.",
+};
+pub const bcdBetter: Localized = Localized { en: "B: units made the better way", es: "B: unidades hechas de la forma mejor" };
+pub const bcdCurrent: Localized = Localized { en: "C: units made the current way", es: "C: unidades hechas de la forma actual" };
+pub const bcdHint: Localized = Localized {
+    en: "Usually 3 of each, made and measured in random order.",
+    es: "Normalmente 3 de cada una, hechas y medidas en orden aleatorio.",
+};
+pub const bcdDirection: Localized = Localized { en: "Better values are", es: "Los valores mejores son" };
+pub const bcdHigher: Localized = Localized { en: "Higher", es: "Más altos" };
+pub const bcdLower: Localized = Localized { en: "Lower", es: "Más bajos" };
+pub const pcdColumns: Localized = Localized { en: "Characteristics", es: "Características" };
+pub const pcdColumnsHint: Localized = Localized {
+    en: "One column for each characteristic measured, one row for each unit.",
+    es: "Una columna por cada característica medida, una fila por cada unidad.",
+};
+pub const psdColumns: Localized = Localized { en: "Process parameters", es: "Parámetros del proceso" };
+pub const psdColumnsHint: Localized = Localized {
+    en: "One column for each setting or reading recorded while each unit was made, one row for each unit.",
+    es: "Una columna por cada ajuste o lectura registrada al hacer cada unidad, una fila por cada unidad.",
+};
+pub const pcdStatus: Localized = Localized { en: "Good/bad column", es: "Columna de bueno/malo" };
+pub const pcdStatusHint: Localized = Localized {
+    en: "A column with two values, one for the good units and one for the bad.",
+    es: "Una columna con dos valores, uno para las unidades buenas y otro para las malas.",
+};
+pub const pcdStatusAmong: Localized =
+    Localized { en: "The good/bad column cannot also be compared.", es: "La columna de bueno/malo no puede compararse también." };
+pub const pcdGood: Localized = Localized { en: "Value that means good", es: "Valor que significa bueno" };
+pub const pcdGoodHint: Localized = Localized {
+    en: "As written in the good/bad column ({values}); capitals do not matter.",
+    es: "Como está escrito en la columna de bueno/malo ({values}); las mayúsculas no importan.",
+};
+pub const pcdGoodMissing: Localized =
+    Localized { en: "Type the value that marks a good unit.", es: "Escribe el valor que marca una unidad buena." };
 pub const DIALOGS: &[(&str, Localized)] = &[
     ("analysisVariables", analysisVariables),
     ("analysisNoNumeric", analysisNoNumeric),
@@ -3440,4 +3492,30 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("acdBetaHint", acdBetaHint),
     ("acdRiskInvalid", acdRiskInvalid),
     ("acdPercentInvalid", acdPercentInvalid),
+    ("ecdData", ecdData),
+    ("ecdTwoColumns", ecdTwoColumns),
+    ("ecdStacked", ecdStacked),
+    ("ecdFirst", ecdFirst),
+    ("ecdSecond", ecdSecond),
+    ("ecdTwoHint", ecdTwoHint),
+    ("ecdSame", ecdSame),
+    ("ecdSamples", ecdSamples),
+    ("ecdGroups", ecdGroups),
+    ("ecdGroupsHint", ecdGroupsHint),
+    ("bcdBetter", bcdBetter),
+    ("bcdCurrent", bcdCurrent),
+    ("bcdHint", bcdHint),
+    ("bcdDirection", bcdDirection),
+    ("bcdHigher", bcdHigher),
+    ("bcdLower", bcdLower),
+    ("pcdColumns", pcdColumns),
+    ("pcdColumnsHint", pcdColumnsHint),
+    ("psdColumns", psdColumns),
+    ("psdColumnsHint", psdColumnsHint),
+    ("pcdStatus", pcdStatus),
+    ("pcdStatusHint", pcdStatusHint),
+    ("pcdStatusAmong", pcdStatusAmong),
+    ("pcdGood", pcdGood),
+    ("pcdGoodHint", pcdGoodHint),
+    ("pcdGoodMissing", pcdGoodMissing),
 ];

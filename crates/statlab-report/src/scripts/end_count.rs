@@ -283,33 +283,35 @@ fn cells(worksheet: &Worksheet, index: usize) -> Vec<Option<f64>> {
     values_of(worksheet, index).iter().map(finite).collect()
 }
 
+/// Two groups' names, their cells and every cell of the data.
+type Groups = (Vec<String>, Vec<Option<f64>>, Vec<Option<f64>>, Vec<CellValue>);
+
 /// An end-count test's run: its Python, its meta and the engine's input.
 pub fn end_count_script(worksheet: &Worksheet, settings: &EndCountSettings, regional: Regional, natural: Natural) -> Result<Built, String> {
-    let (names, first, second, all): (Vec<String>, Vec<Option<f64>>, Vec<Option<f64>>, Vec<CellValue>) =
-        match (settings.samples, settings.groups) {
-            (Some(samples), Some(groups)) => {
-                let (series, _) = grouped_series(worksheet, &[samples], Some(groups), regional, natural);
-                if series.len() != 2 {
-                    return Err(format!(
-                        "An end-count test with a column of groups needs exactly 2 groups; {} has {}.",
-                        statlab_data::source::column_ref(worksheet, groups),
-                        series.len()
-                    ));
-                }
-                let of = |i: usize| series[i].values.iter().map(finite).collect::<Vec<_>>();
-                (series.iter().map(|s| s.group.clone().unwrap_or_default()).collect(), of(0), of(1), values_of(worksheet, samples).to_vec())
+    let (names, first, second, all): Groups = match (settings.samples, settings.groups) {
+        (Some(samples), Some(groups)) => {
+            let (series, _) = grouped_series(worksheet, &[samples], Some(groups), regional, natural);
+            if series.len() != 2 {
+                return Err(format!(
+                    "An end-count test with a column of groups needs exactly 2 groups; {} has {}.",
+                    statlab_data::source::column_ref(worksheet, groups),
+                    series.len()
+                ));
             }
-            _ => {
-                let first = settings.first.ok_or("Choose the first group's column.")?;
-                let second = settings.second.ok_or("Choose the second group's column.")?;
-                (
-                    vec![variable_name(worksheet, first), variable_name(worksheet, second)],
-                    cells(worksheet, first),
-                    cells(worksheet, second),
-                    values_of(worksheet, first).iter().chain(values_of(worksheet, second)).cloned().collect(),
-                )
-            }
-        };
+            let of = |i: usize| series[i].values.iter().map(finite).collect::<Vec<_>>();
+            (series.iter().map(|s| s.group.clone().unwrap_or_default()).collect(), of(0), of(1), values_of(worksheet, samples).to_vec())
+        }
+        _ => {
+            let first = settings.first.ok_or("Choose the first group's column.")?;
+            let second = settings.second.ok_or("Choose the second group's column.")?;
+            (
+                vec![variable_name(worksheet, first), variable_name(worksheet, second)],
+                cells(worksheet, first),
+                cells(worksheet, second),
+                values_of(worksheet, first).iter().chain(values_of(worksheet, second)).cloned().collect(),
+            )
+        }
+    };
     let mut code = header("Tukey end-count test", false);
     code.push_str(&format!(
         "\n# {}: the first group's values, None where one is missing.\nfirst = [\n{}\n]\n# {}: the second group's.\nsecond = [\n{}\n]\n",
@@ -469,7 +471,7 @@ pub fn read_end_count(meta: &statlab_data::json::Js, value: Option<&statlab_data
     }
     let names = [name_of(&meta, 0), name_of(&meta, 1)];
     let group_head =
-        [(p("ecGroup"), "text"), (p("testN"), "count"), (p("ecMedian"), "data"), (p("ecLowest"), "data"), (p("ecHighest"), "data")];
+        [(p("ecGroup"), "text"), (p("testN"), "count"), (p("ecMedian"), "sig6"), (p("ecLowest"), "sig6"), (p("ecHighest"), "sig6")];
     let mut tables = vec![table(
         p("ecGroups"),
         &group_head,
@@ -543,12 +545,12 @@ pub fn read_b_vs_c(meta: &statlab_data::json::Js, value: Option<&statlab_data::j
     };
     let mut tables = vec![table(
         p("bcUnits"),
-        &[(p("ecGroup"), "text"), (p("testN"), "count"), (p("ecMedian"), "data"), (p("bcBest"), "data"), (p("bcWorst"), "data")],
+        &[(p("ecGroup"), "text"), (p("testN"), "count"), (p("ecMedian"), "sig6"), (p("bcBest"), "sig6"), (p("bcWorst"), "sig6")],
         vec![row(names[0].clone(), "bcB", &value["better"]), row(names[1].clone(), "bcC", &value["current"])],
     )];
     tables.push(table(
         p("bcTest"),
-        &[(p("bcAll"), "text"), (p("bcPAll"), "sig4"), (p("bcGap"), "stat"), (p("bcRankSum"), "number"), (p("bcP"), "p")],
+        &[(p("bcAll"), "text"), (p("bcPAll"), "sig4"), (p("bcGap"), "sig6"), (p("bcRankSum"), "number"), (p("bcP"), "p")],
         vec![vec![
             p(if value["allOutrank"] == json!(true) { "ecYes" } else { "ecNo" }),
             value["pAll"].clone(),

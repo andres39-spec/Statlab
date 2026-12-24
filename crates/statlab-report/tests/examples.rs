@@ -54,12 +54,12 @@ fn every_example_builds_in_both_languages_with_every_step_checked() {
             );
             assert_eq!(output[0].get("createdAt"), Some(&Js::String("2027-01-12T05:00:00.000Z".to_owned())));
             // The data, which would open the report of a small worksheet (the resin's, not the
-            // molding cell's or the shafts' with their gage study), stay in the project file; the resin example's message, which its
+            // molding cell's, the shafts' with their gage study or the welds' with their dominant-cause search), stay in the project file; the resin example's message, which its
             // notes refer to, goes into the report.
             let toggled = built.content.report.get("toggled").cloned();
             let expected = match example.id {
-                "shaft-diameters" | "molding-defects" => vec![],
-                "fill-weights" | "spot-welding" => vec!["data".to_owned()],
+                "shaft-diameters" | "molding-defects" | "spot-welding" => vec![],
+                "fill-weights" => vec!["data".to_owned()],
                 _ => vec!["data".to_owned(), format!("e-example-resin-strength-{}-02", if lang == Lang::En { "en" } else { "es" })],
             };
             assert_eq!(toggled, Some(Js::Array(expected.into_iter().map(Js::String).collect())), "{}", example.id);

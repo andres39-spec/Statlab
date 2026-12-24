@@ -818,6 +818,10 @@ const TOOLS: &[(&str, Build)] = &[
     ("stat.quality.acceptance-sampling", super::tolerance_sampling_dialogs::acceptance_sampling),
     ("stat.quality.gage.vda-5", super::vda5_acceptance_dialogs::vda5),
     ("stat.control-charts.acceptance", super::vda5_acceptance_dialogs::acceptance_chart),
+    ("stat.dominant-cause.end-count", super::end_count_dialogs::end_count),
+    ("stat.dominant-cause.b-vs-c", super::end_count_dialogs::b_vs_c),
+    ("stat.dominant-cause.paired-comparisons", super::end_count_dialogs::paired_comparisons),
+    ("stat.dominant-cause.product-process-search", super::end_count_dialogs::product_process_search),
 ];
 
 /// An open dialog, until the app lets go of it.
