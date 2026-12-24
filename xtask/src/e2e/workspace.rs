@@ -13,6 +13,9 @@ pub const TESTS: &[Test] = &[
     ("workspace: attaches analyses to phases and passes and reopens a tollgate", tollgate),
     ("workspace: keeps everything in the project file and in autosave, in Spanish", saves_in_spanish),
     ("workspace: asks for a roadmap before a tool, and stacks the pane on a narrow screen", narrow),
+    ("workspace: puts a removed tool back under a free id, and forgets it with the workspace", undo_ids),
+    ("workspace: shows each column's hint and reads coded columns as words", column_hints),
+    ("workspace: attaches a suggested analysis to its phase, and marks the ones not built yet", suggestions),
 ];
 
 fn sheet() -> Value {
@@ -315,5 +318,169 @@ fn narrow(site: &Site) -> Result<()> {
     // Its close button hides it.
     press_button(&mut page, Some(pane), "Hide the workspace")?;
     page.wait_for("the pane to close", |page| Ok(page.query(None, "region", Name::Is("Project workspace"))?.is_none()))?;
+    page.no_errors()
+}
+
+/// Add a tool of a kind from the pane, name it and close it.
+fn add_named(page: &mut Page, pane: El, kind: &str, dialog_title: &str, title: &str) -> Result<()> {
+    let select = page.find(Some(pane), "combobox", Name::Is("Tool to add"))?;
+    page.select(select, kind)?;
+    press_button(page, Some(pane), "Add")?;
+    let dialog = page.find(None, "dialog", Name::Is(dialog_title))?;
+    if !title.is_empty() {
+        type_into(page, dialog, "Title", title)?;
+    }
+    press_button(page, Some(dialog), "Done")?;
+    closed(page, dialog_title)
+}
+
+fn undo_ids(site: &Site) -> Result<()> {
+    let mut page = open(site, mx())?;
+    let pane = new_workspace(&mut page, &["Project", "New workspace"], "New workspace", "Create", "Project workspace")?;
+    // "Tool to add" lists each tool once, the phase's usual ones first.
+    let values = page.eval("[...document.querySelectorAll('.projectpane__add option')].map(option => option.value)")?;
+    let values: Vec<&str> = values.as_array().into_iter().flatten().filter_map(Value::as_str).collect();
+    let mut unique = values.clone();
+    unique.sort_unstable();
+    unique.dedup();
+    assert_eq!(unique.len(), values.len(), "{values:?}");
+    assert_eq!(values.first(), Some(&"charter"));
+    add_named(&mut page, pane, "sipoc", "SIPOC", "First SIPOC")?;
+    add_named(&mut page, pane, "sipoc", "SIPOC", "Second SIPOC")?;
+    // The first (t1) removed, a new tool takes the id it freed; Undo then gives it another.
+    press_button(&mut page, Some(pane), "Remove “First SIPOC”")?;
+    page.wait_for("the tool to go", |page| Ok(page.query(Some(pane), "button", Name::Is("First SIPOC"))?.is_none()))?;
+    add_named(&mut page, pane, "sipoc", "SIPOC", "")?;
+    press_button(&mut page, Some(pane), "Undo")?;
+    let first = page.find(Some(pane), "button", Name::Is("First SIPOC"))?;
+    page.wait_for("the tool put back to take focus", |page| page.focused(first))?;
+    let session = wait_stored(&mut page, "\"id\":\"t3\"")?;
+    let tools = session["workspace"]["tools"].as_array().cloned().unwrap_or_default();
+    let ids: Vec<&str> = tools.iter().filter_map(|tool| tool["id"].as_str()).collect();
+    let titles: Vec<&str> = tools.iter().filter_map(|tool| tool["title"].as_str()).collect();
+    assert_eq!(titles, ["First SIPOC", "Second SIPOC", "SIPOC"], "{session}");
+    assert_eq!(ids, ["t3", "t2", "t1"], "{session}");
+    // Typing in the one put back leaves the new one as it was.
+    page.click(first)?;
+    let dialog = page.find(None, "dialog", Name::Is("SIPOC"))?;
+    type_into(&mut page, dialog, "Process step, row 1", "Weigh")?;
+    press_button(&mut page, Some(dialog), "Done")?;
+    closed(&mut page, "SIPOC")?;
+    page.wait_for("focus back on the tool", |page| page.focused(first))?;
+    let fresh = page.find(Some(pane), "button", Name::Is("SIPOC"))?;
+    page.click(fresh)?;
+    let dialog = page.find(None, "dialog", Name::Is("SIPOC"))?;
+    let step = page.find(Some(dialog), "textbox", Name::Is("Process step, row 1"))?;
+    assert_eq!(page.prop(step, "value")?, "");
+    press_button(&mut page, Some(dialog), "Done")?;
+    closed(&mut page, "SIPOC")?;
+    let session = wait_stored(&mut page, "Weigh")?;
+    let weighed: Vec<&str> = session["workspace"]["tools"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|tool| tool.to_string().contains("Weigh"))
+        .filter_map(|tool| tool["id"].as_str())
+        .collect();
+    assert_eq!(weighed, ["t3"], "{session}");
+    // A tool removed, then a new workspace: nothing is left to put back.
+    press_button(&mut page, Some(pane), "Remove “Second SIPOC”")?;
+    page.wait_for("the Undo bar", |page| Ok(page.text(pane)?.contains("Removed “Second SIPOC”.")))?;
+    let dialog = open_dialog(&mut page, &["Project", "New workspace"], "New workspace")?;
+    press_button(&mut page, Some(dialog), "Create")?;
+    press_button(&mut page, Some(dialog), "Replace it")?;
+    closed(&mut page, "New workspace")?;
+    let pane = page.find(None, "region", Name::Is("Project workspace"))?;
+    page.wait_for("the Undo bar to go", |page| Ok(!page.text(pane)?.contains("Removed")))?;
+    assert!(page.query(Some(pane), "button", Name::Is("Undo"))?.is_none());
+    page.no_errors()
+}
+
+fn column_hints(site: &Site) -> Result<()> {
+    let mut page = open(site, mx())?;
+    let pane = new_workspace(&mut page, &["Project", "New workspace"], "New workspace", "Create", "Project workspace")?;
+    let select = page.find(Some(pane), "combobox", Name::Is("Tool to add"))?;
+    page.select(select, "pfmea")?;
+    press_button(&mut page, Some(pane), "Add")?;
+    let dialog = page.find(None, "dialog", Name::Is("Process FMEA"))?;
+    // A rating's scale is under its column's name and describes each of its cells.
+    let severity = page.find(Some(dialog), "textbox", Name::Is("Severity (S), row 1"))?;
+    let described = |page: &mut Page, el: El| -> Result<String> {
+        let ids = page.attr(el, "aria-describedby")?.unwrap_or_default();
+        let found =
+            page.eval(&format!("'{ids}'.split(' ').map(id => (document.getElementById(id) || {{}}).textContent || '').join(' ')"))?;
+        Ok(found.as_str().unwrap_or_default().to_owned())
+    };
+    assert!(described(&mut page, severity)?.starts_with("How bad the effect is"), "{}", described(&mut page, severity)?);
+    let more = page.css(Some(dialog), "details.tooled__colmore summary")?;
+    assert!(!more.is_empty());
+    assert_eq!(page.text(more[0])?, "What it means");
+    type_into(&mut page, dialog, "Severity (S), row 1", "9")?;
+    type_into(&mut page, dialog, "Occurrence (O), row 1", "9")?;
+    type_into(&mut page, dialog, "Detection (D), row 1", "9")?;
+    // The action priority reads as a word, with its codes still explained.
+    let priority = status(&mut page, dialog, "Action priority, row 1")?;
+    page.wait_eq("High".to_owned(), |page| page.text(priority))?;
+    assert!(described(&mut page, priority)?.starts_with("3 high"), "{}", described(&mut page, priority)?);
+    let rpn = status(&mut page, dialog, "RPN, row 1")?;
+    assert_eq!(page.text(rpn)?, "729");
+    press_button(&mut page, Some(dialog), "Done")?;
+    closed(&mut page, "Process FMEA")?;
+    // An impact against effort's quadrant reads as words too.
+    let select = page.find(Some(pane), "combobox", Name::Is("Tool to add"))?;
+    page.select(select, "impact-effort")?;
+    press_button(&mut page, Some(pane), "Add")?;
+    let dialog = page.find(None, "dialog", Name::Starts("Impact"))?;
+    let impact = page.find(Some(dialog), "textbox", Name::Is("Impact, row 1"))?;
+    assert!(described(&mut page, impact)?.contains("1 (little) to 10 (a lot)"));
+    assert!(page.text(dialog)?.contains("1 (little) to 10 (a lot)"));
+    type_into(&mut page, dialog, "Impact, row 1", "9")?;
+    type_into(&mut page, dialog, "Effort, row 1", "2")?;
+    let quadrant = status(&mut page, dialog, "Quadrant, row 1")?;
+    page.wait_eq("Quick win".to_owned(), |page| page.text(quadrant))?;
+    page.press("Escape")?;
+    page.wait_for("the editor to close", |page| Ok(page.query(None, "dialog", Name::Starts("Impact"))?.is_none()))?;
+    page.no_errors()
+}
+
+fn suggestions(site: &Site) -> Result<()> {
+    let mut page = open(site, mx())?;
+    let pane = new_workspace(&mut page, &["Project", "New workspace"], "New workspace", "Create", "Project workspace")?;
+    // Define is current; an analysis started from Measure's suggestions goes to Measure.
+    let measure = page.find(Some(pane), "tab", Name::Starts("Measure"))?;
+    page.click(measure)?;
+    press_button(&mut page, Some(pane), "Graphical summary")?;
+    let dialog = page.find(None, "dialog", Name::Is("Graphical summary"))?;
+    press_button(&mut page, Some(dialog), "OK")?;
+    let entry = finished_entry(&mut page)?;
+    let phase = page.find(Some(entry), "combobox", Name::Is("Phase of “Graphical summary”"))?;
+    assert_eq!(page.prop(phase, "value")?, "measure");
+    page.find(Some(pane), "button", Name::Is("Show “Graphical summary” in the output"))?;
+    // The same analysis from the menu goes to the current phase.
+    let dialog = open_dialog(&mut page, &["Stat", "Basic Statistics", "Descriptive statistics"], "Descriptive statistics")?;
+    press_button(&mut page, Some(dialog), "OK")?;
+    page.wait_for("the second result", |page| {
+        let log = output(page)?;
+        Ok(page.query(Some(log), "combobox", Name::Is("Phase of “Descriptive statistics”"))?.is_some())
+    })?;
+    let log = output(&mut page)?;
+    let phase = page.find(Some(log), "combobox", Name::Is("Phase of “Descriptive statistics”"))?;
+    page.wait_eq(json!("define"), |page| page.prop(phase, "value"))?;
+    // A dominant-cause search: its measurement agreement plot comes in P5, so it is no button.
+    let dialog = open_dialog(&mut page, &["Project", "New workspace"], "New workspace")?;
+    let dominant = page.find(Some(dialog), "radio", Name::Is("Dominant-cause search"))?;
+    page.click(dominant)?;
+    press_button(&mut page, Some(dialog), "Create")?;
+    press_button(&mut page, Some(dialog), "Replace it")?;
+    closed(&mut page, "New workspace")?;
+    let pane = page.find(None, "region", Name::Is("Project workspace"))?;
+    let check = page.find(Some(pane), "tab", Name::Starts("Check the measurement"))?;
+    page.click(check)?;
+    page.wait_for("the measurement agreement plot, marked P5", |page| {
+        let planned = page.css(Some(pane), ".projectpane__planned")?;
+        Ok(!planned.is_empty() && page.text(planned[0])?.contains("P5"))
+    })?;
+    assert!(page.query(Some(pane), "button", Name::Starts("Measurement agreement"))?.is_none());
+    page.find(Some(pane), "button", Name::Starts("Gage R&R (crossed)"))?;
     page.no_errors()
 }

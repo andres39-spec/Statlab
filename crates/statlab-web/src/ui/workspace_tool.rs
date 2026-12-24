@@ -13,7 +13,7 @@ use statlab_data::format::{display_number, format_number};
 use statlab_data::json::{self, Js};
 use statlab_data::parse::parse_number;
 use statlab_data::workspace::{
-    FieldDef, FieldKind, MAX_ROWS, Section, TableDef, ToolDef, computed, empty_row, read_data, tool, update_tool, with_field,
+    FieldDef, FieldKind, MAX_ROWS, Section, TableDef, ToolDef, Words, computed, empty_row, read_data, tool, update_tool, with_field,
     workspace_tools,
 };
 use statlab_report::charts::shapes::{APP_PALETTE, drawing_to_svg};
@@ -458,21 +458,34 @@ fn input(
         }
         .into_any(),
         FieldKind::Computed(_) => view! {
-            <output id=id class="tooled__computed" aria-label=label>
+            <output id=id class="tooled__computed" aria-label=label aria-describedby=hint>
                 {move || {
                     editor.version.track();
-                    let Slot::Cell { table, row, .. } = slot else { return shown(None, editor) };
-                    shown(
-                        editor
-                            .with_data(|data| json::array(data.get(table)).and_then(|rows| rows.get(row)).and_then(|item| computed(&kind, item, data)))
-                            .flatten(),
-                        editor,
-                    )
+                    let Slot::Cell { table, row, column } = slot else { return shown(None, editor) };
+                    let value = editor
+                        .with_data(|data| json::array(data.get(table)).and_then(|rows| rows.get(row)).and_then(|item| computed(&kind, item, data)))
+                        .flatten();
+                    // A code reads as its words: "High", not 3.
+                    match value.and_then(|x| crate::phases::coded(editor.def.kind, column, x)) {
+                        Some(words) => say(words, editor.lang()).to_owned(),
+                        None => shown(value, editor),
+                    }
                 }}
             </output>
         }
         .into_any(),
     }
+}
+
+/// The longest hint shown as a line under its column's name; a longer one opens from there.
+const LONG_HINT: usize = 80;
+
+/// What opens a long column hint.
+const COLUMN_HINT: Words = Words::new("What it means", "Qué significa");
+
+/// The id of a table column's hint.
+fn hint_id(editor: Editor, table: &TableDef, column: &FieldDef) -> String {
+    editor.id(&[table.key, "hint", column.key])
 }
 
 fn table_view(editor: Editor, table: &'static TableDef) -> impl IntoView {
@@ -482,8 +495,37 @@ fn table_view(editor: Editor, table: &'static TableDef) -> impl IntoView {
         editor.structure.track();
         editor.with_data(|data| json::array(data.get(table.key)).map_or(0, <[Js]>::len)).unwrap_or(0)
     };
-    let headers =
-        table.columns.iter().map(|column| view! { <th scope="col">{move || say(column.label, editor.lang())}</th> }).collect_view();
+    // A column's hint sits under its name, where it shows on any screen, and describes each of its
+    // cells to a screen reader.
+    let headers = table
+        .columns
+        .iter()
+        .map(|column| {
+            let hint = column.hint.map(|hint| {
+                let line =
+                    view! { <span id=hint_id(editor, table, column) class="tooled__colhint">{move || say(hint, editor.lang())}</span> };
+                // A long hint (a rating scale) opens under its name, so the header stays short; the
+                // cells are described by it all the same.
+                if hint.en.chars().count().max(hint.es.chars().count()) > LONG_HINT {
+                    view! {
+                        <details class="tooled__colmore">
+                            <summary>{move || say(COLUMN_HINT, editor.lang())}</summary>
+                            {line}
+                        </details>
+                    }
+                    .into_any()
+                } else {
+                    line.into_any()
+                }
+            });
+            view! {
+                <th scope="col">
+                    <span class="tooled__colname">{move || say(column.label, editor.lang())}</span>
+                    {hint}
+                </th>
+            }
+        })
+        .collect_view();
     let add = {
         let add_id = add_id.clone();
         move |_: leptos::ev::MouseEvent| {
@@ -567,7 +609,8 @@ fn rows_view(editor: Editor, table: &'static TableDef) -> impl IntoView {
                         &[("column", say(column.label, editor.app.lang.get_untracked())), ("n", &n)],
                     );
                     let slot = Slot::Cell { table: table.key, row, column: column.key };
-                    view! { <td>{input(editor, column.kind, slot, item.get(column.key), id, Some(label), None)}</td> }
+                    let hint = column.hint.map(|_| hint_id(editor, table, column));
+                    view! { <td>{input(editor, column.kind, slot, item.get(column.key), id, Some(label), hint)}</td> }
                 })
                 .collect_view();
             let [up_id, down_id, remove_id] = ["up", "down", "remove"].map(|action| editor.id(&[table.key, &row.to_string(), action]));

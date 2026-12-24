@@ -2616,6 +2616,15 @@ select {
   overflow-wrap: anywhere;
 }
 
+.projectpane__planned {
+  color: var(--text-muted);
+}
+
+.projectpane__planned-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .projectpane__kind {
   color: var(--text-muted);
   font-size: 12px;
@@ -2757,6 +2766,28 @@ select {
   color: var(--text-muted);
   font-size: 12px;
   font-weight: 600;
+}
+
+.tooled__colname {
+  display: block;
+}
+
+.tooled__colhint {
+  display: block;
+  min-width: 9em;
+  max-width: 18em;
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.tooled__colmore summary {
+  margin-top: 2px;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 400;
+  cursor: pointer;
 }
 
 .tooled__table input:not([type='checkbox']),
