@@ -116,7 +116,10 @@ pub(crate) fn concentration(tool: Tool) -> Form {
     let seed = whole_in(seed_text, 0.0, 9_007_199_254_740_991.0);
     let simulations = whole_in(simulations_text, 100.0, 1_000_000.0);
     // Each extent given in full and in order, or not at all; the problem of the second field.
-    let extent_error = |from: Memo<(Option<f64>, Option<String>)>, from_text: RwSignal<String>, to: Memo<(Option<f64>, Option<String>)>, to_text: RwSignal<String>| {
+    let extent_error = |from: Memo<(Option<f64>, Option<String>)>,
+                        from_text: RwSignal<String>,
+                        to: Memo<(Option<f64>, Option<String>)>,
+                        to_text: RwSignal<String>| {
         Signal::derive(move || {
             if let Some(error) = to.with(|(_, error)| error.clone()).or_else(|| from.with(|(_, error)| error.clone())) {
                 return Some(error);
@@ -137,7 +140,15 @@ pub(crate) fn concentration(tool: Tool) -> Form {
         if grid.get() {
             let (x, y) = (x.get(), y.get());
             let cells = columns_number.get().zip(rows_number.get()).is_some_and(|(c, r)| c * r >= 2.0);
-            x >= 0 && y >= 0 && x != y && counts != x && counts != y && cells && x_error.with(Option::is_none) && y_error.with(Option::is_none) && numbers
+            x >= 0
+                && y >= 0
+                && x != y
+                && counts != x
+                && counts != y
+                && cells
+                && x_error.with(Option::is_none)
+                && y_error.with(Option::is_none)
+                && numbers
         } else {
             let (zones, areas) = (zones.get(), areas.get());
             zones >= 0 && counts != zones && (areas < 0 || (areas != zones && areas != counts)) && numbers

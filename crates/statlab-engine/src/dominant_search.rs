@@ -117,7 +117,9 @@ pub fn search(input: &SearchInput) -> Result<Value, EngineError> {
         match run.stage {
             Some(s) if s == 1.0 || s == 2.0 || s == 3.0 => stage_of.push(s as u8),
             _ => {
-                return Err(err("Each run's stage must be 1 (the best and worst as built and rebuilt), 2 (a swap) or 3 (the capping run)."));
+                return Err(err(
+                    "Each run's stage must be 1 (the best and worst as built and rebuilt), 2 (a swap) or 3 (the capping run).",
+                ));
             }
         }
     }

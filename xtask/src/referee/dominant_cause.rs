@@ -50,13 +50,7 @@ fn check(referee: &mut Referee, command: &str, columns: Vec<Column>, settings: &
                     let (Some(a), Some(b)) = (d.python.as_f64(), d.rust.as_f64()) else { return true };
                     let size = a.abs().max(b.abs());
                     let relative = [".ratio", ".t", ".p", ".df", ".d2"].iter().any(|key| d.path.ends_with(key));
-                    let allowed = if command == CONCENTRATION {
-                        1e-11 * size.max(1e-300)
-                    } else if relative {
-                        1e-11 * size.max(1e-300)
-                    } else {
-                        1e-12 * scale.max(size)
-                    };
+                    let allowed = if command == CONCENTRATION || relative { 1e-11 * size.max(1e-300) } else { 1e-12 * scale.max(size) };
                     !super::within(a, b, allowed)
                 })
                 .collect();
@@ -213,7 +207,7 @@ fn random_search(random: &mut impl Random, n: usize) -> Vec<Run> {
     let (center, gap, noise) = ([50.0, 0.5, 2000.0][n % 3], [8.0, 0.2, 60.0][n % 3], [0.6, 0.015, 4.0][n % 3]);
     let decimals = [1, 3, 0][n % 3];
     let round = |value: f64| (value * 10f64.powi(decimals)).round() / 10f64.powi(decimals);
-    let higher = n % 2 == 0;
+    let higher = n.is_multiple_of(2);
     let (good, bad) = if higher { (center + gap / 2.0, center - gap / 2.0) } else { (center - gap / 2.0, center + gap / 2.0) };
     // Each suspect's share of the gap: most none, one to four some, sometimes one all of it.
     let mut share = vec![0.0; items];
@@ -228,7 +222,7 @@ fn random_search(random: &mut impl Random, n: usize) -> Vec<Run> {
         let moved: f64 = members.iter().map(|&i| share[i]).sum::<f64>().min(1.0);
         let best = good + (bad - good) * moved;
         let worst = bad + (good - bad) * moved;
-        let label = members.iter().map(|&i| name(i)).collect::<Vec<_>>().join(if n % 3 == 0 { " + " } else { ", " });
+        let label = members.iter().map(|&i| name(i)).collect::<Vec<_>>().join(if n.is_multiple_of(3) { " + " } else { ", " });
         (Some(stage), Some(label), Some(round(best + noise * random())), Some(round(worst + noise * random())))
     };
     let mut draw = || normal(random);
