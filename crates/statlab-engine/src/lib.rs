@@ -25,6 +25,7 @@ pub mod calc;
 pub mod capability;
 pub mod capability_more;
 pub mod category_graphs;
+pub mod cluster;
 pub mod concentration;
 pub mod control_charts;
 pub mod descriptive;
@@ -194,6 +195,9 @@ pub const COMMANDS: &[&str] = &[
     "stat.dominant-cause.pre-control",
     // P5: the OEE calculator.
     "stat.quality.oee",
+    // P9: cluster observations and cluster variables.
+    "stat.multivariate.cluster-observations",
+    "stat.multivariate.cluster-variables",
     "stat.quality.cause-effect",
     "stat.quality.chunky-data",
     "stat.quality.pareto",
@@ -367,6 +371,9 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.control-charts.acceptance" => run_with(input, |input| acceptance_chart::acceptance_chart(&input)),
         "stat.dominant-cause.pre-control" => run_with(input, |input| pre_control::pre_control(&input)),
         "stat.quality.oee" => run_with(input, |input| oee::oee(&input)),
+        // P9: cluster observations and cluster variables.
+        "stat.multivariate.cluster-observations" => run_with(input, |input| cluster::cluster_observations(&input)),
+        "stat.multivariate.cluster-variables" => run_with(input, |input| cluster::cluster_variables(&input)),
         "stat.quality.cause-effect" => run_with(input, |input| Ok(quality_tools::cause_effect(&input))),
         "stat.quality.chunky-data" => run_with(input, |input| quality_tools::chunky_check(&input)),
         "stat.quality.pareto" => run_with(input, |input| Ok(pareto::pareto_chart(&input))),
