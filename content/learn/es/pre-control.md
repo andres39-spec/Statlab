@@ -58,9 +58,13 @@ Algunas plantas miden B solo cuando A es amarilla; las decisiones son las mismas
 | 1.00 | 86.6% | 13.1% | 2.25% | 48.8% |
 | 1.33 | 95.4% | 4.6% | 0.22% | 79.0% |
 | 1.67 | 98.8% | 1.2% | 0.015% | 94.0% |
-| 2.00 | 99.7% | 0.27% | 0.001% | 98.7% |
+| 2.00 | 99.7% | 0.27% | 0.0007% | 98.7% |
 
 Un proceso capaz rara vez provoca un paro falso. Un proceso con Cp cercano a 1 provoca uno cada 44 pares, más o menos, y muchas veces no logra calificar, que es la forma en que el método te dice que el proceso no es lo bastante capaz para él.
+
+## Cómo hacerlo en StatLab
+
+Escribe las lecturas en una columna en el orden en que se hicieron las piezas: las piezas sueltas de cada calificación y luego las dos piezas de cada muestra, una tras otra. Elige **Estadísticas › Herramientas de causa dominante › Precontrol**, escoge la columna y da los límites inferior y superior de especificación. Para una especificación unilateral da un límite y el objetivo: con solo un límite superior, la zona verde va del objetivo (0 si lo dejas vacío, como en planitud o cabeceo) a medio camino al límite; con solo un límite inferior, de medio camino hasta el objetivo. StatLab recorre las reglas por las lecturas en orden y muestra la zona de cada lectura y la decisión de cada paso (contar, calificado, reiniciar, ajustar, continuar, parar para reducir la variación, parar), los conteos, una gráfica de las lecturas sobre las bandas verde, amarilla y roja, y una tabla de probabilidades para un proceso normal centrado con Cpk de 1.00, 1.33, 1.67 y 2.00 y con la media y la desviación estándar de las propias lecturas. Cuando una señal ha terminado una corrida, cuenta los pares desde la calificación hasta cada señal y compara su promedio con seis, para decir si muestrear más o menos seguido. En la bitácora de abajo encuentra las decisiones del artículo, 4 pares entre calificar y ajustar, así que aconseja revisar un par un poco más seguido, y pone el proceso en un Cpk de 0.99, con el que un par pide actuar el 2.236% de las veces.
 
 ## Ejemplo
 

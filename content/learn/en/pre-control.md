@@ -58,9 +58,13 @@ Some plants measure B only when A is yellow; the decisions are the same.
 | 1.00 | 86.6% | 13.1% | 2.25% | 48.8% |
 | 1.33 | 95.4% | 4.6% | 0.22% | 79.0% |
 | 1.67 | 98.8% | 1.2% | 0.015% | 94.0% |
-| 2.00 | 99.7% | 0.27% | 0.001% | 98.7% |
+| 2.00 | 99.7% | 0.27% | 0.0007% | 98.7% |
 
 A capable process rarely triggers a false stop. A process with Cp near 1 triggers one in about every 44 pairs and often fails to qualify, which is the method telling you the process is not capable enough for it.
+
+## How to do it in StatLab
+
+Type the readings into one column in the order the pieces were made: the single pieces of each qualification, then the two pieces of each sample, one after the other. Choose **Stat › Dominant-Cause Tools › Pre-Control**, pick the column and give the lower and upper specification limits. For a one-sided specification give one limit and the target: with an upper limit alone, the green zone runs from the target (0 if you leave it empty, as for flatness or runout) to halfway to the limit; with a lower limit alone, from halfway up to the target. StatLab walks the rules through the readings in order and shows each reading's zone and each step's decision (count, qualified, restart, adjust, continue, stop to reduce variation, stop), the counts, a chart of the readings over the green, yellow and red bands, and a table of chances for a centered normal process at Cpk 1.00, 1.33, 1.67 and 2.00 and at the readings' own mean and standard deviation. Once a signal has ended a run, it counts the pairs from qualifying to each signal and compares their average with six, to say whether to sample more or less often. On the log below it finds the article's decisions, 4 pairs between qualifying and adjusting, so it advises checking a pair a little more often, and puts the process at a Cpk of 0.99, where a pair calls for action 2.236% of the time.
 
 ## Example
 
