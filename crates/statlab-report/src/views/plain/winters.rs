@@ -120,7 +120,7 @@ pub fn winters_readings(_meta: &Value, value: &Value) -> Vec<Value> {
         out.push(m(
             "winReadForecast",
             &[
-                ("period", last["period"].clone()),
+                ("period", num("count", f(&last["period"]))),
                 ("forecast", sig(&last["forecast"])),
                 ("level", num("percent", f(&value["confidence"]))),
                 ("lower", sig(&last["lower"])),
@@ -153,10 +153,7 @@ pub fn winters_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     } else {
         m("plainWinFitNoShare", &[("mad", num("sig4", f(&acc["mad"])))])
     };
-    plain.push(join(vec![
-        fit,
-        m(if value["optimized"] == json!(true) { "plainWinOptimized" } else { "plainWinWeights" }, &weights),
-    ]));
+    plain.push(join(vec![fit, m(if value["optimized"] == json!(true) { "plainWinOptimized" } else { "plainWinWeights" }, &weights)]));
 
     // Where the series stands.
     let fin = &value["final"];
@@ -189,7 +186,11 @@ pub fn winters_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
         } else {
             m(
                 "plainWinSeasonAdd",
-                &[("hi", num("count", (hi + 1) as f64)), ("lo", num("count", (lo + 1) as f64)), ("gap", num("sig3", seasons[hi] - seasons[lo]))],
+                &[
+                    ("hi", num("count", (hi + 1) as f64)),
+                    ("lo", num("count", (lo + 1) as f64)),
+                    ("gap", num("sig3", seasons[hi] - seasons[lo])),
+                ],
             )
         });
     }

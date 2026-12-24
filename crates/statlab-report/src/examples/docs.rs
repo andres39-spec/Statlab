@@ -3850,7 +3850,13 @@ pub fn notes(id: &str) -> Notes {
                     "La serie, un valor por fila en orden de tiempo; puede haber filas vacías después de su último valor, pero no antes.",
                 ),
             ),
-            ("length", n("The seasonal length: periods in one cycle (12 for months in a year, 4 for quarters).", "La longitud estacional: periodos en un ciclo (12 para meses de un año, 4 para trimestres).")),
+            (
+                "length",
+                n(
+                    "The seasonal length: periods in one cycle (12 for months in a year, 4 for quarters).",
+                    "La longitud estacional: periodos en un ciclo (12 para meses de un año, 4 para trimestres).",
+                ),
+            ),
             (
                 "model",
                 n(
@@ -3868,7 +3874,13 @@ pub fn notes(id: &str) -> Notes {
                     "true para buscar las tres ponderaciones con los menores errores cuadrados a un paso en lugar de tomar las dadas; false por omisión.",
                 ),
             ),
-            ("forecasts", n("How many periods to forecast, up to 10,000; 0 by default.", "Cuántos periodos pronosticar, hasta 10,000; 0 por omisión.")),
+            (
+                "forecasts",
+                n(
+                    "How many periods to forecast, up to 10,000; 0 by default.",
+                    "Cuántos periodos pronosticar, hasta 10,000; 0 por omisión.",
+                ),
+            ),
             (
                 "origin",
                 n(
@@ -3876,7 +3888,13 @@ pub fn notes(id: &str) -> Notes {
                     "La fila desde la que empiezan los pronósticos, o null (por omisión) para el último valor; una fila anterior deja que los valores posteriores pongan a prueba los pronósticos.",
                 ),
             ),
-            ("confidence", n("The confidence level of the prediction limits, in percent; 95 by default.", "El nivel de confianza de los límites de predicción, en porcentaje; 95 por omisión.")),
+            (
+                "confidence",
+                n(
+                    "The confidence level of the prediction limits, in percent; 95 by default.",
+                    "El nivel de confianza de los límites de predicción, en porcentaje; 95 por omisión.",
+                ),
+            ),
         ],
         _ => Vec::new(),
     }

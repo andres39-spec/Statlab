@@ -327,10 +327,7 @@ pub fn winters(input: &WintersInput) -> Result<Value, EngineError> {
         values.pop();
     }
     if let Some(at) = values.iter().position(Option::is_none) {
-        return Err(EngineError::new(format!(
-            "Winters' method needs a value in every row up to the last one; row {} is empty.",
-            at + 1
-        )));
+        return Err(EngineError::new(format!("Winters' method needs a value in every row up to the last one; row {} is empty.", at + 1)));
     }
     let ys: Vec<f64> = values.into_iter().flatten().collect();
     let n = ys.len();

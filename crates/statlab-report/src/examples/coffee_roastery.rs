@@ -122,7 +122,12 @@ pub fn coffee_roastery() -> Example {
             TIME_SERIES,
             // P9: Winters' method.
             step("stat.time-series.winters", |c, _| {
-                object([("column", text(c("sales"))), ("length", number(12.0)), ("model", text("multiplicative")), ("forecasts", number(12.0))])
+                object([
+                    ("column", text(c("sales"))),
+                    ("length", number(12.0)),
+                    ("model", text("multiplicative")),
+                    ("forecasts", number(12.0)),
+                ])
             }),
             WINTERS,
         ],

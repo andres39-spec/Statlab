@@ -330,7 +330,8 @@ pub fn winters_script(worksheet: &Worksheet, settings: &WintersSettings) -> Resu
     let cells = values_of(worksheet, settings.column);
     let values: Vec<Option<f64>> = cells.iter().map(finite).collect();
     let name = variable_name(worksheet, settings.column);
-    let lines: Vec<String> = values.chunks(10).map(|chunk| chunk.iter().map(|v| number_or_none(*v)).collect::<Vec<_>>().join(", ")).collect();
+    let lines: Vec<String> =
+        values.chunks(10).map(|chunk| chunk.iter().map(|v| number_or_none(*v)).collect::<Vec<_>>().join(", ")).collect();
     let mut code = format!(
         "# Winters' method, as computed by StatLab (https://statlab.cc).\n# Runs as is with Python 3.\nimport math\nfrom statistics import NormalDist\n\n# {name}, in time order (None where a value is missing).\nvalues = [\n    {}\n]\n",
         lines.join(",\n    "),
@@ -377,7 +378,7 @@ pub fn read_winters(meta: &statlab_data::json::Js, value: Option<&statlab_data::
     let n = value["n"].as_u64()? as usize;
     value["weights"]["level"].as_f64()?;
     let multiplicative = value["model"] == json!("multiplicative");
-    let name = json!(meta["name"].as_str().unwrap_or(""));
+    let name = m("testText", &[("text", json!(meta["name"].as_str().unwrap_or("")))]);
     let (level, trend, seasonal) = (numbers(&value["level"]), numbers(&value["trend"]), numbers(&value["seasonal"]));
     let (smooth, fits, residuals) = (numbers(&value["smooth"]), numbers(&value["fits"]), numbers(&value["residuals"]));
     if [&level, &trend, &seasonal, &smooth, &fits, &residuals].iter().any(|list| list.len() != n) {
@@ -399,22 +400,34 @@ pub fn read_winters(meta: &statlab_data::json::Js, value: Option<&statlab_data::
     tables.push(table(
         p("winAccuracy"),
         &[(p("winMeasure"), "text"), (p("winValue"), "sig6")],
-        vec![vec![json!("MAPE"), acc["mape"].clone()], vec![json!("MAD"), acc["mad"].clone()], vec![json!("MSD"), acc["msd"].clone()]],
+        vec![
+            vec![m("testText", &[("text", json!("MAPE"))]), acc["mape"].clone()],
+            vec![m("testText", &[("text", json!("MAD"))]), acc["mad"].clone()],
+            vec![m("testText", &[("text", json!("MSD"))]), acc["msd"].clone()],
+        ],
     ));
     let initial = &value["initial"];
     let mut start = vec![vec![p("winStartLevel"), initial["level"].clone()], vec![p("winStartTrend"), initial["trend"].clone()]];
     for (j, s) in numbers(&initial["seasonal"]).into_iter().enumerate() {
-        start.push(vec![m("winStartSeason", &[("season", json!(j + 1))]), s]);
+        start.push(vec![m("winStartSeason", &[("season", crate::views::plain::num("count", (j + 1) as f64))]), s]);
     }
-    tables.push(table(p(if multiplicative { "winStartMult" } else { "winStartAdd" }), &[(p("winItem"), "text"), (p("winValue"), "sig6")], start));
+    tables.push(table(
+        p(if multiplicative { "winStartMult" } else { "winStartAdd" }),
+        &[(p("winItem"), "text"), (p("winValue"), "sig6")],
+        start,
+    ));
     let forecasts = numbers(&value["forecasts"]);
     if !forecasts.is_empty() {
-        let rows = forecasts
-            .iter()
-            .map(|f| vec![f["period"].clone(), f["forecast"].clone(), f["lower"].clone(), f["upper"].clone()])
-            .collect();
+        let rows =
+            forecasts.iter().map(|f| vec![f["period"].clone(), f["forecast"].clone(), f["lower"].clone(), f["upper"].clone()]).collect();
         tables.push(table(
-            m("winForecasts", &[("origin", value["origin"].clone()), ("level", crate::views::plain::num("percent", value["confidence"].as_f64().unwrap_or(0.95)))]),
+            m(
+                "winForecasts",
+                &[
+                    ("origin", crate::views::plain::num("count", value["origin"].as_f64().unwrap_or(0.0))),
+                    ("level", crate::views::plain::num("percent", value["confidence"].as_f64().unwrap_or(0.95))),
+                ],
+            ),
             &[(p("winPeriod"), "count"), (p("winForecast"), "stat"), (p("winLower"), "stat"), (p("winUpper"), "stat")],
             rows,
         ));
@@ -466,6 +479,7 @@ pub fn read_winters(meta: &statlab_data::json::Js, value: Option<&statlab_data::
         "xTitle": p("winPeriod"),
         "yTitle": name,
         "series": series,
+        "marks": [],
         "fitY": true,
     });
 

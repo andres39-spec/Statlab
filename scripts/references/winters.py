@@ -163,7 +163,9 @@ def optimal_weights(ys, p, model, initial):
                     best = r
     for _ in range(3):
         best = minimize(f, best.x, method='L-BFGS-B', bounds=[(0, 1)] * 3, options={'ftol': 1e-16, 'gtol': 1e-13, 'maxiter': 5000})
-    return [float(min(1.0, max(0.0, x))) for x in best.x]
+    # Kept to 9 digits, so that the last bits of the search, which can follow the processor's
+    # vector code, do not reach the file; the sum of squares is flat at its minimum.
+    return [float(f'{min(1.0, max(0.0, x)):.9g}') for x in best.x]
 
 
 def d_m(theta, m):

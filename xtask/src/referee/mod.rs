@@ -68,6 +68,8 @@ mod vda5_acceptance;
 // P5: the multi-vari and variability charts, the measurement agreement plot and the tolerance parallelogram.
 mod agreement_tolerance;
 mod multi_vari;
+// P9: Winters' method.
+mod winters;
 
 use std::io::{BufRead, BufReader, Write};
 use std::panic::AssertUnwindSafe;
@@ -510,6 +512,8 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(multi_vari::TESTS);
     tests.extend_from_slice(agreement_tolerance::TESTS);
     tests.extend_from_slice(pre_control_oee::TESTS);
+    // P9: Winters' method.
+    tests.extend_from_slice(winters::TESTS);
     tests.extend_from_slice(end_count::TESTS);
     tests.extend_from_slice(probability_plot::TESTS);
     tests.extend_from_slice(distribution_plot::TESTS);
