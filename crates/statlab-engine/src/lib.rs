@@ -44,6 +44,7 @@ pub mod gage_run;
 pub mod glm;
 pub mod graphical_summary;
 pub mod graphs;
+pub mod item_analysis;
 pub mod means_tests;
 pub mod measurement_agreement;
 pub mod mixture;
@@ -57,6 +58,7 @@ pub mod pareto;
 pub mod parts;
 pub mod power;
 pub mod pre_control;
+pub mod principal_components;
 pub mod probability_plot;
 pub mod quality_tools;
 pub mod rare_events;
@@ -235,6 +237,9 @@ pub const COMMANDS: &[&str] = &[
     "stat.control-charts.multivariate.t-squared",
     "stat.control-charts.multivariate.generalized-variance",
     "stat.control-charts.multivariate.mewma",
+    // P9: principal components and item analysis.
+    "stat.multivariate.principal-components",
+    "stat.multivariate.item",
     // P5's dominant-cause tools.
     "stat.dominant-cause.components-search",
     "stat.dominant-cause.variables-search",
@@ -367,6 +372,9 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.control-charts.acceptance" => run_with(input, |input| acceptance_chart::acceptance_chart(&input)),
         "stat.dominant-cause.pre-control" => run_with(input, |input| pre_control::pre_control(&input)),
         "stat.quality.oee" => run_with(input, |input| oee::oee(&input)),
+        // P9: principal components and item analysis.
+        "stat.multivariate.principal-components" => run_with(input, |input| principal_components::principal_components(&input)),
+        "stat.multivariate.item" => run_with(input, |input| item_analysis::item_analysis(&input)),
         "stat.quality.cause-effect" => run_with(input, |input| Ok(quality_tools::cause_effect(&input))),
         "stat.quality.chunky-data" => run_with(input, |input| quality_tools::chunky_check(&input)),
         "stat.quality.pareto" => run_with(input, |input| Ok(pareto::pareto_chart(&input))),
