@@ -46,6 +46,7 @@ mod time_weighted;
 mod tolerance_sampling;
 mod tools;
 mod updates;
+mod variation;
 mod vda5_acceptance;
 mod workspace;
 
@@ -245,6 +246,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(tolerance_sampling::TESTS);
     tests.extend_from_slice(vda5_acceptance::TESTS);
     tests.extend_from_slice(dominant_cause::TESTS);
+    tests.extend_from_slice(variation::TESTS);
     tests.extend_from_slice(pre_control_oee::TESTS);
     tests.extend_from_slice(end_count::TESTS);
     tests.extend_from_slice(time_weighted::TESTS);

@@ -65,6 +65,7 @@ mod time_weighted_dialogs;
 mod tolerance_sampling_dialogs;
 mod tools;
 mod updates;
+mod variation_dialogs;
 mod vda5_acceptance_dialogs;
 mod workspace;
 mod workspace_tool;

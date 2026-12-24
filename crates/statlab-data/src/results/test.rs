@@ -312,6 +312,52 @@ fn is_heatmap(plot: Option<&Js>) -> bool {
         })
 }
 
+/// A chart of variation by nested or crossed factors (P5's multi-vari and variability charts):
+/// 1 to 1,000 slots, rows of labels each spanning slots in order, each slot's values (or none),
+/// lines at slots within the range, and an optional lower panel on the same slots.
+fn is_variation(plot: Option<&Js>) -> bool {
+    let slots = number(get(plot, "slots")).filter(|n| n.fract() == 0.0 && (1.0..=1000.0).contains(n)).unwrap_or(0.0);
+    let is_line = |line: Option<&Js>| {
+        let width = array(get(line, "xs")).map_or(0, <[Js]>::len);
+        is_object(line)
+            && (get(line, "name").is_none() || is_null(get(line, "name")) || is_message(get(line, "name"), 0))
+            && width > 0
+            && every(get(line, "xs"), |x| number(x).is_some_and(|x| x.is_finite() && x >= -0.5 && x <= slots - 0.5))
+            && array(get(line, "ys")).is_some_and(|ys| ys.len() == width)
+            && every(get(line, "ys"), is_stat)
+            && ["dashed", "marks"].iter().all(|key| get(line, key).is_none() || matches!(get(line, key), Some(Js::Bool(_))))
+            && (get(line, "color").is_none() || number(get(line, "color")).is_some_and(|k| k >= 0.0 && k.fract() == 0.0 && k < 64.0))
+    };
+    let is_row = |row: Option<&Js>| {
+        is_object(row)
+            && is_text(get(row, "name"))
+            && every(get(row, "labels"), |span| {
+                let end = |key| number(get(span, key)).filter(|v| v.fract() == 0.0 && *v >= 0.0 && *v < slots);
+                is_object(span) && is_text(get(span, "text")) && end("from").zip(end("to")).is_some_and(|(a, b)| a <= b)
+            })
+    };
+    let reference = |panel| {
+        (get(panel, "reference").is_none() || is_null(get(panel, "reference")) || is_number(get(panel, "reference")))
+            && (get(panel, "referenceName").is_none() || is_message(get(panel, "referenceName"), 0))
+    };
+    let lower = get(plot, "lower");
+    slots > 0.0
+        && is_object(plot)
+        && is_message(get(plot, "title"), 0)
+        && is_message(get(plot, "yTitle"), 0)
+        && array(get(plot, "rows")).is_some_and(|rows| (1..=4).contains(&rows.len()) && rows.iter().all(|row| is_row(Some(row))))
+        && (get(plot, "points").is_none()
+            || array(get(plot, "points")).is_some_and(|points| {
+                (points.is_empty() || points.len() as f64 == slots)
+                    && points.iter().all(|values| array(Some(values)).is_some_and(|values| values.iter().all(|v| is_number(Some(v)))))
+            }))
+        && every(get(plot, "lines"), is_line)
+        && reference(plot)
+        && (lower.is_none()
+            || is_null(lower)
+            || (is_object(lower) && is_message(get(lower, "yTitle"), 0) && every(get(lower, "lines"), is_line) && reference(lower)))
+}
+
 /// Whether a value read from a project file is a complete result of a P2 test.
 pub fn is_test_result(value: Option<&Js>) -> bool {
     if !is_object(value) || text(get(value, "kind")) != Some("test") {
@@ -335,6 +381,7 @@ pub fn is_test_result(value: Option<&Js>) -> bool {
         && (v("surfaces").is_none() || every(v("surfaces"), is_surface))
         && (v("heatmaps").is_none() || every(v("heatmaps"), is_heatmap))
         && (v("zones").is_none() || every(v("zones"), is_zones))
+        && (v("variation").is_none() || every(v("variation"), is_variation))
         && every(v("glossary"), |pair| array(pair).is_some_and(|pair| pair.len() == 2 && pair.iter().all(|part| is_message(Some(part), 0))))
 }
 

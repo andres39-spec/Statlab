@@ -45,7 +45,9 @@ pub mod glm;
 pub mod graphical_summary;
 pub mod graphs;
 pub mod means_tests;
+pub mod measurement_agreement;
 pub mod mixture;
+pub mod multi_vari;
 pub mod multivariate;
 pub mod nonparametrics;
 pub mod normality;
@@ -69,6 +71,7 @@ pub mod surface_grid;
 pub mod tables;
 pub mod taguchi;
 pub mod time_weighted;
+pub mod tolerance_parallelogram;
 pub mod tolerance_sampling;
 pub mod vda5;
 
@@ -203,6 +206,10 @@ pub const COMMANDS: &[&str] = &[
     "stat.quality.gage.attribute",
     "stat.quality.gage.emp",
     "stat.quality.attribute-agreement",
+    "stat.quality.multi-vari",
+    "stat.quality.variability",
+    "stat.dominant-cause.measurement-agreement",
+    "stat.dominant-cause.tolerance-parallelogram",
     "stat.regression.fitted-line",
     "stat.regression.fit",
     "stat.anova.glm",
@@ -353,6 +360,10 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.quality.tolerance-intervals" => run_with(input, |input| tolerance_sampling::tolerance(&input)),
         "stat.quality.acceptance-sampling" => run_with(input, |input| tolerance_sampling::acceptance_sampling(&input)),
         "stat.quality.gage.vda-5" => run_with(input, |input| vda5::vda5(&input)),
+        "stat.quality.multi-vari" => run_with(input, |input| multi_vari::multi_vari(&input)),
+        "stat.quality.variability" => run_with(input, |input| multi_vari::variability(&input)),
+        "stat.dominant-cause.measurement-agreement" => run_with(input, |input| measurement_agreement::measurement_agreement(&input)),
+        "stat.dominant-cause.tolerance-parallelogram" => run_with(input, |input| tolerance_parallelogram::tolerance_parallelogram(&input)),
         "stat.control-charts.acceptance" => run_with(input, |input| acceptance_chart::acceptance_chart(&input)),
         "stat.dominant-cause.pre-control" => run_with(input, |input| pre_control::pre_control(&input)),
         "stat.quality.oee" => run_with(input, |input| oee::oee(&input)),

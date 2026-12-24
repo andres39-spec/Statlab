@@ -887,6 +887,14 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             ("qMpLimit", Js::Number(30.0)),
             ("resolutionLimit", Js::Number(5.0)),
         ],
+        "stat.quality.multi-vari" => vec![("center", s("mean"))],
+        "stat.quality.variability" => vec![("model", s("nested")), ("sdChart", Js::Bool(true))],
+        "stat.dominant-cause.measurement-agreement" => {
+            vec![("band", s("range")), ("level", Js::Number(95.0)), ("guide", Js::Number(6.0))]
+        }
+        "stat.dominant-cause.tolerance-parallelogram" => {
+            vec![("lsl", Js::Null), ("usl", Js::Null), ("band", s("sigma")), ("k", Js::Number(3.0)), ("level", Js::Number(95.0))]
+        }
         // P5's dominant-cause tools.
         "stat.dominant-cause.concentration" => vec![
             ("layout", s("zones")),

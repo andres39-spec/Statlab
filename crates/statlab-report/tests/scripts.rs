@@ -133,6 +133,12 @@ fn settings(id: &str) -> Value {
         "stat.quality.tolerance-intervals" => {
             json!({ "columns": [0], "summary": null, "coverage": 0.95, "confidence": 0.95, "interval": "two-sided" })
         }
+        "stat.quality.multi-vari" => json!({ "response": 0, "factors": [1], "center": "median" }),
+        "stat.quality.variability" => json!({ "response": 0, "factors": [1], "model": "crossed", "sdChart": true }),
+        "stat.dominant-cause.measurement-agreement" => json!({ "first": 0, "second": 2, "band": "sd", "level": 0.9, "guide": 6 }),
+        "stat.dominant-cause.tolerance-parallelogram" => {
+            json!({ "x": 2, "y": 0, "lsl": 9.5, "usl": 11, "band": "prediction", "k": 3, "level": 0.95 })
+        }
         "stat.quality.gage.vda-5" => json!({
             "components": [
                 { "name": "Calibration", "stage": "ms", "kind": "expanded", "value": 0.02, "k": 2 },
@@ -353,7 +359,7 @@ fn settings(id: &str) -> Value {
 
 #[test]
 fn every_command_builds_its_python_and_engine_input() {
-    assert_eq!(ANALYSES.len(), 139);
+    assert_eq!(ANALYSES.len(), 143);
     for (id, file_name) in ANALYSES {
         let output = call(
             "build.run",

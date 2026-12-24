@@ -5,7 +5,7 @@ slug: measurement-agreement-plot
 category: dominant-cause
 tools: stat.dominant-cause.measurement-agreement
 related: measurement-system-analysis-explained, gage-rr-crossed, type-1-gage-study, scatterplot, dominant-cause-search-explained
-updated: 2026-12-02
+updated: 2026-12-24
 ---
 
 A **measurement agreement plot** checks whether a measurement system can tell parts apart. You measure each of a set of parts twice, plot the second reading against the first, and look at the cloud of points around the 45° line. The length of the cloud along the line shows how much the parts differ; its width across the line shows how much the measurement disagrees with itself. If the length is several times the width (a ratio of 6 or more is a common guide), the gage is good enough to study the process. The method appears in Keki and Adi Bhote's *World Class Quality* (2nd ed., 2000) as the first check of a [dominant-cause search](learn:dominant-cause-search-explained).
@@ -80,6 +80,7 @@ The gauge passes: the band is about 12 times longer than it is wide, twice the g
 - **No bias between readings.** The average difference of 0.002 mm is tiny compared with the differences themselves, so the band sits on the 45° line.
 - **What a failing plot looks like.** If the readings disagreed by up to ±0.10 mm, the band would be about three times wider and the ratio would drop to about 4. The points would look like a fat cloud rather than a thin line, and the measurement would need work before any process study.
 - **Look for odd points.** A single point far from the line points to a misread, a moved part or a setup problem on that reading. Find out which before you trust the rest.
+- **What StatLab prints.** Stat › Dominant-Cause Tools › Measurement agreement plot with Reading 1 and Reading 2 gives Δp = 0.52326 mm, Δm = 0.04243 mm and Δp/Δm = 12.33 for the band enclosing every point (10.59 for six standard deviations), the measurement's standard deviation 0.01586 mm against the tubes' 0.11821 mm, 13.29% of a single reading's, and the mean difference 0.00200 mm with a paired t of 0.35 on 14 degrees of freedom, p = 0.735: no sign that the second readings run higher or lower than the first.
 
 ## Common mistakes
 

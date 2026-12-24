@@ -24,3 +24,4 @@ pub mod shapes;
 pub mod summary_plot;
 pub mod surface_plot;
 pub mod time_series;
+pub mod variation_plot;

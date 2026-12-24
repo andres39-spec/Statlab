@@ -5,7 +5,7 @@ slug: grafica-multi-vari
 category: quality-tools
 tools: stat.quality.multi-vari
 related: variability-chart, dominant-cause-search-explained, components-search, concentration-chart, main-effects-plot
-updated: 2026-12-02
+updated: 2026-12-24
 ---
 
 Una **gráfica multi-vari** muestra cómo varía una medición en varios niveles a la vez: dentro de una pieza, de pieza a pieza y de un periodo de tiempo a otro. Al graficar los tres niveles juntos, muestra cuál **familia de variación** es la mayor, y eso te dice dónde buscar la causa. Es una de las primeras herramientas de una [búsqueda de causa dominante](learn:dominant-cause-search-explained), porque reduce la lista de sospechosos sin modificar el proceso.
@@ -81,6 +81,7 @@ La mayor parte de la variación está dentro de cada flecha: cada flecha es unos
 - **La variación de tiempo a tiempo es pequeña.** Los promedios de los periodos difieren solo 0.0012 mm. El desgaste de la herramienta y el calentamiento, las razones detrás de tantos ajustes de compensación, no son el problema. Mover la compensación desplaza los dos extremos juntos y no puede eliminar una conicidad.
 - **La variación de pieza a pieza es la segunda.** Unos 0.004 mm de variación entre ejes consecutivos es real, pero mucho menor que la conicidad.
 - **Dónde buscar después.** Una conicidad constante en un torno que trabaja entre puntos apunta a la alineación del contrapunto con el eje del husillo, o a que la pieza se flexiona más en un extremo. El ingeniero revisa la alineación del contrapunto y la encuentra desplazada. Después de corregirla, la dispersión restante (de pieza a pieza más de tiempo a tiempo) queda muy dentro de la tolerancia de 0.020 mm.
+- **Lo que imprime StatLab.** Estadísticas › Herramientas de calidad › Gráfica multi-vari con Diámetro como respuesta y Hora, Eje y Extremo como factores dibuja los dos extremos de cada eje, une los promedios de los ejes dentro de cada hora y los promedios de las horas entre sí, y da estas tres familias: hora 0.001167 mm, eje dentro de la hora 0.004125 mm y extremo dentro del eje 0.013500 mm. Sus componentes de varianza dan al extremo dentro del eje el 100% de la varianza: con una lectura en cada extremo, esa familia hace las veces del error, y los componentes de la hora y del eje, estimados por debajo de 0, se muestran como 0.
 
 ## Errores comunes
 

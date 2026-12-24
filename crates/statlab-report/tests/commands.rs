@@ -175,6 +175,12 @@ fn sample(id: &str) -> Json {
         "stat.quality.tolerance-intervals" => {
             json!({ "columns": [0], "summary": null, "coverage": 0.95, "confidence": 0.95, "interval": "two-sided" })
         }
+        "stat.quality.multi-vari" => json!({ "response": 0, "factors": [2], "center": "mean" }),
+        "stat.quality.variability" => json!({ "response": 0, "factors": [2], "model": "nested", "sdChart": true }),
+        "stat.dominant-cause.measurement-agreement" => json!({ "first": 0, "second": 6, "band": "range", "level": 0.95, "guide": 6 }),
+        "stat.dominant-cause.tolerance-parallelogram" => {
+            json!({ "x": 1, "y": 0, "lsl": 9, "usl": 12, "band": "sigma", "k": 3, "level": 0.95 })
+        }
         "stat.quality.gage.vda-5" => json!({
             "components": [{ "name": "Calibration", "stage": "ms", "kind": "expanded", "value": 0.02, "k": 2 }],
             "readings": 0, "reference": 10, "lsl": 9, "usl": 12, "tolerance": null, "k": 2,
@@ -421,7 +427,7 @@ fn changed(id: &str, change: Json) -> Outcome {
 
 #[test]
 fn keep_their_settings_by_column_name_and_run_them_again_wherever_the_columns_moved() {
-    assert_eq!(ANALYSES.len(), 139);
+    assert_eq!(ANALYSES.len(), 143);
     let (sheet, moved) = (sheet(), moved());
     for (id, _) in ANALYSES {
         let first = first_run(id, &sheet);

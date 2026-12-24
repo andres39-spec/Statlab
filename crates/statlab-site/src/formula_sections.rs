@@ -216,6 +216,19 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         tools: &["stat.quality.attribute-agreement"],
     },
     FormulaSection { heading: Localized { en: "VDA 5 study", es: "Estudio VDA 5" }, tools: &["stat.quality.gage.vda-5"] },
+    // P5: the charts of variation and two dominant-cause tools.
+    FormulaSection {
+        heading: Localized { en: "Multi-vari and variability charts", es: "Gráficas multi-vari y de variabilidad" },
+        tools: &["stat.quality.multi-vari", "stat.quality.variability"],
+    },
+    FormulaSection {
+        heading: Localized { en: "Measurement agreement plot", es: "Gráfica de concordancia de mediciones" },
+        tools: &["stat.dominant-cause.measurement-agreement"],
+    },
+    FormulaSection {
+        heading: Localized { en: "Realistic tolerance parallelogram", es: "Paralelogramo de tolerancia realista" },
+        tools: &["stat.dominant-cause.tolerance-parallelogram"],
+    },
     FormulaSection {
         heading: Localized { en: "Fitted line plot", es: "Gráfica de línea ajustada" },
         tools: &["stat.regression.fitted-line"],

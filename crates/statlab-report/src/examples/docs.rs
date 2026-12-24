@@ -3486,6 +3486,107 @@ pub fn notes(id: &str) -> Notes {
                 ),
             ),
         ],
+        "stat.quality.multi-vari" | "stat.quality.variability" => {
+            let mut notes = vec![
+                ("response", n("The numeric column measured, one value a row.", "La columna numérica medida, un valor por fila.")),
+                (
+                    "factors",
+                    n(
+                        "1 to 4 columns that sort the values (text or numbers, up to 100 levels each), the largest grouping first: a nested chart takes each factor within the one before it, such as hour, then shaft, then position on the shaft.",
+                        "De 1 a 4 columnas que ordenan los valores (texto o números, hasta 100 niveles cada una), la agrupación más grande primero: una gráfica anidada toma cada factor dentro del anterior, como hora, luego eje, luego posición en el eje.",
+                    ),
+                ),
+            ];
+            if id == "stat.quality.multi-vari" {
+                notes.push((
+                    "center",
+                    n(
+                        "What the lines join at each level: \"mean\" (the default) or \"median\".",
+                        "Lo que unen las líneas en cada nivel: \"mean\" (por omisión) o \"median\".",
+                    ),
+                ));
+            } else {
+                notes.push((
+                    "model",
+                    n(
+                        "How the factors relate for the variance components: \"nested\" (the default; each factor's levels within the one before it) or \"crossed\" (every level of each factor with every level of the others).",
+                        "Cómo se relacionan los factores para los componentes de varianza: \"nested\" (por omisión; los niveles de cada factor dentro del anterior) o \"crossed\" (cada nivel de cada factor con cada nivel de los otros).",
+                    ),
+                ));
+                notes.push((
+                    "sdChart",
+                    n(
+                        "true (the default) to draw each cell's standard deviation in a panel under the chart.",
+                        "true (por omisión) para dibujar la desviación estándar de cada celda en un panel bajo la gráfica.",
+                    ),
+                ));
+            }
+            notes
+        }
+        "stat.dominant-cause.measurement-agreement" => vec![
+            ("first", n("The column of each part's first reading.", "La columna con la primera lectura de cada pieza.")),
+            (
+                "second",
+                n(
+                    "The column of each part's second reading, on the same row: the same gauge again, or a second gauge or operator.",
+                    "La columna con la segunda lectura de cada pieza, en la misma fila: el mismo instrumento otra vez, o un segundo instrumento u operador.",
+                ),
+            ),
+            (
+                "band",
+                n(
+                    "The band about the line of agreement: \"range\" (the default; the box enclosing every point, as Bhote draws it) or \"sd\" (±3 standard deviations along and across).",
+                    "La banda alrededor de la línea de concordancia: \"range\" (por omisión; la caja que encierra todos los puntos, como la dibuja Bhote) o \"sd\" (±3 desviaciones estándar a lo largo y a lo ancho).",
+                ),
+            ),
+            (
+                "level",
+                n(
+                    "The confidence level of the bias's interval, in percent from 50 to 99.99; 95 by default.",
+                    "El nivel de confianza del intervalo del sesgo, en porcentaje de 50 a 99.99; 95 por omisión.",
+                ),
+            ),
+            (
+                "guide",
+                n(
+                    "The least ratio of the band's length to its width that passes, 1 to 100; 6 by default, Bhote's guide.",
+                    "El cociente mínimo entre el largo y el ancho de la banda que pasa, de 1 a 100; 6 por omisión, la guía de Bhote.",
+                ),
+            ),
+        ],
+        "stat.dominant-cause.tolerance-parallelogram" => vec![
+            (
+                "x",
+                n(
+                    "The column of the cause, the setting whose tolerance is wanted (such as a temperature).",
+                    "La columna de la causa, el ajuste cuya tolerancia se busca (como una temperatura).",
+                ),
+            ),
+            ("y", n("The column of the output, measured on the same rows.", "La columna de la salida, medida en las mismas filas.")),
+            ("lsl", n("The output's lower specification limit, or null.", "El límite inferior de especificación de la salida, o null.")),
+            ("usl", n("The output's upper specification limit, or null.", "El límite superior de especificación de la salida, o null.")),
+            (
+                "band",
+                n(
+                    "The band's half-width about the fitted line: \"sigma\" (the default; k residual standard deviations), \"enclose\" (the largest residual, so every point lies inside, as Bhote draws it) or \"prediction\" (the prediction interval's half-width at the mean of the cause).",
+                    "El semiancho de la banda alrededor de la recta ajustada: \"sigma\" (por omisión; k desviaciones estándar de los residuos), \"enclose\" (el residuo más grande, así que todos los puntos quedan dentro, como la dibuja Bhote) o \"prediction\" (el semiancho del intervalo de predicción en la media de la causa).",
+                ),
+            ),
+            (
+                "k",
+                n(
+                    "With \"sigma\", how many residual standard deviations, 0.1 to 10; 3 by default.",
+                    "Con \"sigma\", cuántas desviaciones estándar de los residuos, de 0.1 a 10; 3 por omisión.",
+                ),
+            ),
+            (
+                "level",
+                n(
+                    "With \"prediction\", the prediction interval's level in percent from 50 to 99.99; 95 by default.",
+                    "Con \"prediction\", el nivel del intervalo de predicción en porcentaje de 50 a 99.99; 95 por omisión.",
+                ),
+            ),
+        ],
         "stat.control-charts.acceptance" => vec![
             (
                 "columns",
@@ -4018,6 +4119,18 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.quality.oee" => n(
             "With \"columns\", the planned time, total and good counts as columns and the ideal cycle time as a column or \"cycleValue\"; with \"numbers\", those numbers and \"cycleValue\". Downtime or its breakdowns and setups, not both. Each row: planned time above 0, downtime below it, a cycle time and total above 0, good from 0 to the total.",
             "Con \"columns\", el tiempo planificado y las cantidades total y buena como columnas y el tiempo de ciclo ideal como columna o \"cycleValue\"; con \"numbers\", esos números y \"cycleValue\". El tiempo de paro o sus averías y preparaciones, no ambos. Cada fila: tiempo planificado mayor que 0, paro menor que él, tiempo de ciclo y total mayores que 0, buenas de 0 al total.",
+        ),
+        "stat.quality.multi-vari" | "stat.quality.variability" => n(
+            "1 to 4 factor columns, none of them the response nor given twice; at least one row with a value and every factor's level. Variance components need balanced data, and the crossed model every combination of the levels.",
+            "De 1 a 4 columnas de factores, ninguna la respuesta ni repetida; al menos una fila con un valor y el nivel de cada factor. Los componentes de varianza necesitan datos balanceados, y el modelo cruzado todas las combinaciones de niveles.",
+        ),
+        "stat.dominant-cause.measurement-agreement" => n(
+            "Two different columns with at least 3 parts read in both, up to 10,000.",
+            "Dos columnas distintas con al menos 3 piezas leídas en ambas, hasta 10,000.",
+        ),
+        "stat.dominant-cause.tolerance-parallelogram" => n(
+            "Two different columns with at least 3 pairs in which the cause takes more than one value; \"lsl\", \"usl\" or both, the lower one smaller.",
+            "Dos columnas distintas con al menos 3 pares en los que la causa toma más de un valor; \"lsl\", \"usl\" o ambos, el inferior menor.",
         ),
         "stat.control-charts.acceptance" => n(
             "Give \"lsl\", \"usl\" or both, the lower one smaller. With \"column\", one column and a whole subgroup size of at least 1 or an ID column apart from it; with \"rows\", at least two columns. A given σ is above 0; p₂, if given, is above p₁; without a given σ, the subgroups must vary within (or the individual values from one to the next), and with both limits the acceptable levels must not cross.",

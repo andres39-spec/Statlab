@@ -5,7 +5,7 @@ slug: realistic-tolerance-parallelogram
 category: dominant-cause
 tools: stat.dominant-cause.tolerance-parallelogram
 related: fitted-line-plot, regression-analysis, scatterplot, variables-search, pre-control, dominant-cause-search-explained
-updated: 2026-12-02
+updated: 2026-12-24
 ---
 
 The **realistic tolerance parallelogram** sets a tolerance for an input variable (a cause) from data, so that the output stays within its specification. You plot the output against the cause, draw a band around the trend line, and project the output's specification limits through the band onto the cause's axis. The band is a parallelogram, and the stretch of the cause's axis it allows is the realistic tolerance. The method comes from Keki and Adi Bhote's *World Class Quality* (2nd ed., 2000), where it follows the discovery of a dominant cause; this article explains it in its own words.
@@ -75,6 +75,7 @@ To keep every bracket between 8 and 12 micrometers, the current density must sta
 - **The new tolerance is narrower but workable.** A window of about 0.95 A/dm² is a realistic target for a plating rectifier with closed-loop control.
 - **See how the tolerance is shared.** The band takes 6s = 1.2 µm of the 4 µm thickness tolerance; that is the part caused by everything except current density. The remaining 2.8 µm is what the slope allows current density to use (0.95 × 2.944).
 - **Control the cause, not just the output.** Monitoring current density within 2.22 to 3.17 A/dm², for example with [Pre-Control](learn:pre-control), prevents thickness problems instead of finding them at inspection.
+- **What StatLab prints.** Stat › Dominant-Cause Tools › Realistic tolerance parallelogram with Current density as the cause, Thickness as the output and the limits 8 and 12 gives the line 2.05366 + 2.9439 × current density, S = 0.199831 µm and R² = 98.19%, and, with the band at ±3 S (0.599494 µm), a realistic tolerance of 2.22353 to 3.17499 A/dm²; with the band enclosing every point (0.319009 µm), 2.12825 to 3.27027 A/dm².
 
 ## Common mistakes
 
