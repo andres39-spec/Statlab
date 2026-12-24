@@ -43,6 +43,12 @@ donde m es el número de periodos con pronóstico. Una longitud corta reacciona 
 
 Un promedio de los periodos anteriores no es lo mismo que uno centrado. Un promedio móvil centrado, como el de la [descomposición](learn:decomposition), coloca el promedio a la mitad de su ventana para mostrar la tendencia; no sirve para pronosticar, porque necesita valores futuros.
 
+Los límites de predicción de 95% del pronóstico son F ± 1.96·√MSD: √MSD estima la desviación estándar de los errores a un paso, y 1.96 de ellas a cada lado contienen cerca del 95% de los errores normales. Tienen el mismo ancho para todos los periodos por venir, una guía aproximada que supone que la serie sigue comportándose como hasta ahora.
+
+## Cómo hacerlo en StatLab
+
+Pon las observaciones en una columna en orden de tiempo, una por periodo, sin huecos. Elige **Estadísticas › Series de tiempo › Promedio móvil**, escoge la columna y da la longitud. Marca **Centrar los promedios móviles** para mostrar cada promedio en medio de su ventana, como imagen del nivel; los ajustes y los pronósticos son los promedios de los periodos anteriores en cualquier caso. Da el número de pronósticos, y un periodo desde el cual pronosticar si quieres ver cómo le habría ido al método desde un punto anterior (déjalo vacío para el último periodo). StatLab muestra el promedio móvil, el ajuste y el residuo (el error) de cada periodo, MAPE, MAD y MSD sobre los periodos que pudo ajustar, los pronósticos con sus límites de predicción de 95% y una gráfica de los datos, los ajustes y los pronósticos. Con los kits de sellos de abajo y longitud 4 pronostica 131 kits para la semana 21, con límites de 118.9 a 143.1 kits.
+
 ## Ejemplo
 
 Un almacén de mantenimiento registra el uso semanal de un kit de sellos hidráulicos durante 20 semanas:
@@ -62,7 +68,7 @@ Con k = 4, el pronóstico de la semana 5 es (124 + 130 + 124 + 104) / 4 = 120.5.
 
 De la semana 5 a la 20, el pronóstico de 4 semanas tiene MAPE de 3.81%, MAD de 4.92 kits y MSD de 38.19. El pronóstico de la semana 21, y de todas las siguientes hasta que lleguen datos nuevos, es la media de las semanas 17 a 20: (135 + 131 + 126 + 132) / 4 = 131.0 kits.
 
-La gráfica muestra la principal debilidad. El uso promedió 122.8 kits por semana en las semanas 1 a 12 y 131.8 en las semanas 13 a 20, después de que una segunda línea de producción empezó a usar el mismo kit. El pronóstico quedó por debajo del uso real en las semanas 13 a 16 y tardó unas cuatro semanas, una ventana completa, en alcanzarlo.
+La gráfica muestra la principal debilidad. El uso promedió 122.8 kits por semana en las semanas 1 a 12 y 131.8 en las semanas 13 a 20, después de que una segunda línea de producción empezó a usar el mismo kit. El pronóstico quedó por debajo del uso real en las semanas 13 a 16 y tardó unas cuatro semanas, una ventana completa, en alcanzarlo. Los límites de predicción de 95%, 131 ± 1.96·√38.19, van de 118.9 a 143.1 kits.
 
 Para elegir la longitud, el almacén compara varias en las mismas semanas (7 a 20):
 
@@ -72,6 +78,8 @@ Para elegir la longitud, el almacén compara varias en las mismas semanas (7 a 2
 | 3 | 3.52 | 4.52 | 33.17 |
 | 4 | 3.62 | 4.68 | 35.23 |
 | 6 | 4.12 | 5.30 | 41.45 |
+
+StatLab da las medidas de cada longitud sobre todos los periodos que esa longitud puede ajustar, las semanas 5 a 20 para la longitud 4 (3.81, 4.92 y 38.19 arriba); la tabla toma los residuos de las semanas 7 a 20 de la tabla de StatLab para cada longitud, así que todas se juzgan en las mismas semanas.
 
 Las longitudes 3 y 4 funcionan casi igual. La longitud 2 persigue el ruido, como la baja de la semana 7, y la longitud 6 tarda en seguir el escalón. El almacén conserva k = 4 porque suaviza un poco más con casi la misma exactitud, y fija el punto de reorden con el pronóstico de 131 kits más un inventario de seguridad.
 

@@ -36,8 +36,14 @@ F(t+h) = Lₜ + h·Tₜ
 El nivel mezcla la nueva observación con lo que el nivel y la tendencia anteriores decían que valdría. La tendencia mezcla el último cambio de nivel con la tendencia anterior. El pronóstico a h periodos extiende el nivel actual h pasos con la tendencia actual.
 
 - **α** controla qué tan rápido reacciona el nivel; **γ** controla qué tan rápido reacciona la pendiente. Un γ pequeño mantiene estable la pendiente; uno grande la hace oscilar con cada bache.
-- **Valores iniciales.** Este artículo parte de una recta de mínimos cuadrados por los primeros seis periodos: L₀ es su intercepto en el periodo 0 y T₀ su pendiente. Otros arranques, como la primera diferencia o una recta con todos los datos, también son comunes.
-- **Elección de los pesos.** Este artículo elige el par que minimiza la suma de los errores cuadrados a un paso, buscando ambos en pasos de 0.01.
+- **Valores iniciales.** L₀ y T₀ son el intercepto en el periodo 0 y la pendiente de una recta de mínimos cuadrados. Con los pesos que tú das, StatLab ajusta la recta con todos los datos, como lo hace el software de calidad habitual. Cuando elige los pesos ajusta la recta por los primeros seis periodos: un arranque con todos los datos ya sabe dónde termina la serie, así que la búsqueda preferiría pesos cercanos a 0, una recta fija, en lugar de un pronóstico que se adapta.
+- **Elección de los pesos.** StatLab elige el par entre 0 y 1 que minimiza la suma de los errores cuadrados a un paso, resuelto de forma exacta en lugar de en una cuadrícula. El software de calidad habitual los estima con un modelo ARIMA(0,2,2); los dos pueden diferir, y StatLab dice cuál usó.
+
+El pronóstico a h periodos tiene límites de predicción de 95% de F ± 1.96·dₕ·MAD, donde dₕ = 1.25·cₕ/c₁ y cₕ² = 1 + β/(1 + δ)³·[(1 + 4δ + 5δ²) + 2β(1 + 3δ)h + 2β²h²], con β el mayor de α y γ y δ = 1 − β. Se ensanchan con h, porque un error en la pendiente crece con cada paso.
+
+## Cómo hacerlo en StatLab
+
+Pon las observaciones en una columna en orden de tiempo, una por periodo, sin huecos. Elige **Estadísticas › Series de tiempo › Suavización exponencial doble** y escoge la columna. Deja **Ponderaciones** en **Óptimas** para que StatLab elija α y γ, o elige **Dadas** y escribe ambos. Da el número de pronósticos, y un periodo desde el cual pronosticar si quieres ver cómo le habría ido al método desde un punto anterior (déjalo vacío para el último periodo). StatLab muestra α y γ, el nivel y la tendencia iniciales, MAPE, MAD y MSD, el nivel, la tendencia, el ajuste y el residuo (el error) de cada periodo, los pronósticos con sus límites de predicción de 95% y una gráfica de los datos, los ajustes y los pronósticos. Con las conexiones de abajo elige α = 0.406 y γ = 0.144 y pronostica 403.9 pedidos para el mes 25, con límites de 386.4 a 421.4.
 
 ## Ejemplo
 
@@ -50,31 +56,31 @@ Un distribuidor registra los pedidos mensuales de una conexión hidráulica dura
 | 13–18 | 351, 361, 353, 361, 370, 383 |
 | 19–24 | 371, 372, 380, 394, 391, 405 |
 
-La recta por los primeros seis meses da L₀ = 304.47 y T₀ = 1.486. Los mejores pesos son α = 0.41 y γ = 0.14 (suma de errores cuadrados 1790.6). El primer paso:
+La recta por los primeros seis meses da L₀ = 304.47 y T₀ = 1.486. Los mejores pesos son α = 0.406 y γ = 0.144 (suma de errores cuadrados 1790.5). El primer paso:
 
 - Pronóstico del mes 1: 304.47 + 1.486 = 305.95. Real: 298.
-- L₁ = 0.41 × 298 + 0.59 × 305.95 = 302.69.
-- T₁ = 0.14 × (302.69 − 304.47) + 0.86 × 1.486 = 1.03.
-- Pronóstico del mes 2: 302.69 + 1.03 = 303.72.
+- L₁ = 0.406 × 298 + 0.594 × 305.95 = 302.73.
+- T₁ = 0.144 × (302.73 − 304.47) + 0.856 × 1.486 = 1.02.
+- Pronóstico del mes 2: 302.73 + 1.02 = 303.75.
 
 ```chart
-{"type": "lines", "title": "Pedidos mensuales de conexiones y pronósticos de Holt a un paso", "x": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24"], "series": [{"name": "Pedidos", "y": [298, 312, 323, 302, 308, 315, 332, 333, 343, 344, 346, 350, 351, 361, 353, 361, 370, 383, 371, 372, 380, 394, 391, 405]}, {"name": "Pronóstico, α = 0.41, γ = 0.14", "y": [306.0, 303.7, 308.6, 316.8, 312.2, 311.7, 314.5, 324.1, 330.7, 339.4, 345.2, 349.5, 353.7, 356.4, 362.4, 362.1, 365.1, 370.9, 380.3, 380.4, 380.4, 383.7, 391.9, 395.5]}], "xLabel": "Mes", "yLabel": "Pedidos"}
+{"type": "lines", "title": "Pedidos mensuales de conexiones y pronósticos de Holt a un paso", "x": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24"], "series": [{"name": "Pedidos", "y": [298, 312, 323, 302, 308, 315, 332, 333, 343, 344, 346, 350, 351, 361, 353, 361, 370, 383, 371, 372, 380, 394, 391, 405]}, {"name": "Pronóstico, α = 0.406, γ = 0.144", "y": [306.0, 303.7, 308.6, 316.8, 312.3, 311.8, 314.5, 324.0, 330.6, 339.3, 345.2, 349.5, 353.8, 356.5, 362.5, 362.2, 365.2, 371.0, 380.3, 380.5, 380.5, 383.7, 391.9, 395.5]}], "xLabel": "Mes", "yLabel": "Pedidos"}
 ```
 
-La pendiente empieza baja, porque los primeros seis meses resultan ruidosos, y sube a unos 4 pedidos por mes hacia el mes 10, conforme los datos muestran un crecimiento constante. En el mes 24 el nivel es 399.40 y la tendencia es 4.51 pedidos por mes. Exactitud y pronósticos:
+La pendiente empieza baja, porque los primeros seis meses resultan ruidosos, y sube a unos 4 pedidos por mes hacia el mes 10, conforme los datos muestran un crecimiento constante. En el mes 24 el nivel es 399.36 y la tendencia es 4.52 pedidos por mes. Exactitud y pronósticos:
 
 | Pesos | MAPE | MAD | MSD | Meses 25–30 |
 | --- | --- | --- | --- | --- |
-| α = 0.41, γ = 0.14 | 2.08 | 7.14 | 74.61 | 403.9, 408.4, 412.9, 417.4, 421.9, 426.4 |
-| α = 0.30, γ = 0.10 | 2.19 | 7.53 | 79.90 | 401.9, 406.1, 410.2, 414.3, 418.5, 422.6 |
+| α = 0.406, γ = 0.144 (óptimos) | 2.08 | 7.14 | 74.61 | 403.9, 408.4, 412.9, 417.5, 422.0, 426.5 |
+| α = 0.30, γ = 0.10 (dados) | 1.90 | 6.50 | 60.27 | 402.8, 407.1, 411.4, 415.6, 419.9, 424.2 |
 
-Para el mes 25: 399.40 + 4.51 = 403.9. Los dos pares de pesos difieren en menos de 4 pedidos a seis meses, así que el pronóstico no es sensible a los pesos exactos. El distribuidor planea sus compras de la conexión en unos 404 a 426 por mes para el siguiente semestre.
+Para el mes 25: 399.36 + 4.52 = 403.9, con límites de predicción de 95% de 386.4 a 421.4; para el mes 30 se ensanchan a 400.0 a 453.0. Los pesos dados parten de la recta con los 24 meses (L₀ = 297.78, T₀ = 4.171), que ya sabe dónde termina la serie, así que sus errores menores no son una comparación justa con el par óptimo; compara los pesos dados entre sí. Los pronósticos de los dos pares difieren en menos de 3 pedidos a seis meses, así que el pronóstico no es sensible a los pesos exactos. El distribuidor planea sus compras de la conexión en unos 404 a 427 por mes para el siguiente semestre.
 
 ## Cómo interpretar los resultados
 
 ### En palabras sencillas
 
-Al final de los dos años los pedidos están en unos 399 al mes y crecen unos 4.5 pedidos por mes. Continuar esa subida da pronósticos de unos 404 pedidos el próximo mes, hasta unos 426 en seis meses. Los pronósticos a un paso sobre los datos pasados fallaron en promedio cerca del 2%. Probar otros pesos movió los pronósticos a seis meses menos de 4 pedidos, así que el resultado no depende de un ajuste fino. Planea las compras en unos 404 a 426 al mes, y espera que los pronósticos más lejanos fallen más.
+Al final de los dos años los pedidos están en unos 399 al mes y crecen unos 4.5 pedidos por mes. Continuar esa subida da pronósticos de unos 404 pedidos el próximo mes, hasta unos 427 en seis meses. Los pronósticos a un paso sobre los datos pasados fallaron en promedio cerca del 2%. Probar otros pesos movió los pronósticos a seis meses menos de 3 pedidos, así que el resultado no depende de un ajuste fino. Planea las compras en unos 404 a 427 al mes, y espera que los pronósticos más lejanos fallen más.
 
 ### Los detalles
 
@@ -94,7 +100,7 @@ Al final de los dos años los pedidos están en unos 399 al mes y crecen unos 4.
 
 ### ¿Qué diferencia hay entre la suavización exponencial doble y el análisis de tendencia?
 
-El análisis de tendencia ajusta una sola recta a todos los datos, con el mismo peso para cada periodo. La suavización exponencial doble deja cambiar el nivel y la pendiente, y da más peso a los datos recientes. Aquí una recta con los 24 meses tiene pendiente de 4.17 pedidos por mes, mientras que la tendencia suavizada actual es 4.51.
+El análisis de tendencia ajusta una sola recta a todos los datos, con el mismo peso para cada periodo. La suavización exponencial doble deja cambiar el nivel y la pendiente, y da más peso a los datos recientes. Aquí una recta con los 24 meses tiene pendiente de 4.17 pedidos por mes, mientras que la tendencia suavizada actual es 4.52.
 
 ### ¿Debo amortiguar la tendencia?
 
@@ -102,7 +108,7 @@ Una tendencia amortiguada reduce poco a poco la pendiente en los pronósticos a 
 
 ### ¿Qué relación tiene con ARIMA?
 
-El método de Holt da los mismos pronósticos que un modelo [ARIMA](learn:arima)(0,2,2) con coeficientes equivalentes. Ajustar ese modelo ARIMA da intervalos de predicción.
+El método de Holt da los mismos pronósticos que un modelo [ARIMA](learn:arima)(0,2,2) con coeficientes equivalentes. Ajustar ese modelo ARIMA da intervalos de predicción; el software de calidad habitual elige los pesos de esa manera, mientras que StatLab minimiza directamente los errores cuadrados a un paso.
 
 ### ¿Por qué se llama "doble"?
 

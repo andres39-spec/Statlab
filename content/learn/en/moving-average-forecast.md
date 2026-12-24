@@ -43,6 +43,12 @@ where m is the number of periods with a forecast. A short length reacts quickly 
 
 A trailing average is not the same as a centered one. A centered moving average, used in [decomposition](learn:decomposition), puts the average in the middle of its window to show the trend; it cannot forecast, because it needs future values.
 
+The forecast's 95% prediction limits are F ± 1.96·√MSD: √MSD estimates the standard deviation of the one-step errors, and 1.96 of them on each side hold about 95% of normal errors. They are the same width for every period ahead, a rough guide that assumes the series keeps behaving as it did.
+
+## How to do it in StatLab
+
+Put the observations in one column in time order, one per period, with no gaps. Choose **Stat › Time Series › Moving average**, pick the column and give the length. Tick **Center the moving averages** to show each average in the middle of its window, as a picture of the level; the fits and the forecasts are the trailing averages either way. Give the number of forecasts, and a period to forecast from if you want to see how the method would have done from an earlier point (leave it empty for the last period). StatLab shows each period's moving average, fit and residual (the error), MAPE, MAD and MSD over the periods it could fit, the forecasts with their 95% prediction limits, and a chart of the data, the fits and the forecasts. On the seal kits below with length 4 it forecasts 131 kits for week 21, with limits from 118.9 to 143.1 kits.
+
 ## Example
 
 A maintenance storeroom tracks weekly use of a hydraulic seal kit for 20 weeks:
@@ -62,7 +68,7 @@ With k = 4, the forecast for week 5 is (124 + 130 + 124 + 104) / 4 = 120.5. Week
 
 Over weeks 5 to 20, the 4-week forecast has MAPE 3.81%, MAD 4.92 kits and MSD 38.19. The forecast for week 21, and for every week after it until new data arrive, is the mean of weeks 17 to 20: (135 + 131 + 126 + 132) / 4 = 131.0 kits.
 
-The chart shows the main weakness. Use averaged 122.8 kits a week in weeks 1 to 12 and 131.8 in weeks 13 to 20, after a second production line started using the same kit. The forecast stayed below the actual use for weeks 13 to 16 and needed about four weeks, one full window, to catch up.
+The chart shows the main weakness. Use averaged 122.8 kits a week in weeks 1 to 12 and 131.8 in weeks 13 to 20, after a second production line started using the same kit. The forecast stayed below the actual use for weeks 13 to 16 and needed about four weeks, one full window, to catch up. The 95% prediction limits, 131 ± 1.96·√38.19, run from 118.9 to 143.1 kits.
 
 To choose the length, the storeroom compares several on the same weeks (7 to 20):
 
@@ -72,6 +78,8 @@ To choose the length, the storeroom compares several on the same weeks (7 to 20)
 | 3 | 3.52 | 4.52 | 33.17 |
 | 4 | 3.62 | 4.68 | 35.23 |
 | 6 | 4.12 | 5.30 | 41.45 |
+
+StatLab gives each length's measures over all the periods that length can fit, weeks 5 to 20 for length 4 (3.81, 4.92 and 38.19 above); the table takes the residuals of weeks 7 to 20 from StatLab's table for every length, so each is judged on the same weeks.
 
 Lengths 3 and 4 do about equally well. Length 2 chases noise, such as the dip in week 7, and length 6 is slow to follow the step up. The storeroom keeps k = 4 because it smooths a little more with almost the same accuracy, and sets the reorder point from the 131-kit forecast plus safety stock.
 
