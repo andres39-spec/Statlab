@@ -50,6 +50,7 @@ pub mod optimizer;
 pub mod pareto;
 pub mod parts;
 pub mod power;
+pub mod pre_control;
 pub mod probability_plot;
 pub mod quality_tools;
 pub mod rare_events;
@@ -182,6 +183,8 @@ pub const COMMANDS: &[&str] = &[
     "stat.quality.acceptance-sampling",
     "stat.quality.gage.vda-5",
     "stat.control-charts.acceptance",
+    // P5: Pre-Control.
+    "stat.dominant-cause.pre-control",
     "stat.quality.cause-effect",
     "stat.quality.chunky-data",
     "stat.quality.pareto",
@@ -337,6 +340,7 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.quality.acceptance-sampling" => run_with(input, |input| tolerance_sampling::acceptance_sampling(&input)),
         "stat.quality.gage.vda-5" => run_with(input, |input| vda5::vda5(&input)),
         "stat.control-charts.acceptance" => run_with(input, |input| acceptance_chart::acceptance_chart(&input)),
+        "stat.dominant-cause.pre-control" => run_with(input, |input| pre_control::pre_control(&input)),
         "stat.quality.cause-effect" => run_with(input, |input| Ok(quality_tools::cause_effect(&input))),
         "stat.quality.chunky-data" => run_with(input, |input| quality_tools::chunky_check(&input)),
         "stat.quality.pareto" => run_with(input, |input| Ok(pareto::pareto_chart(&input))),

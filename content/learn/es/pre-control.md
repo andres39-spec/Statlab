@@ -56,7 +56,7 @@ Algunas plantas miden B solo cuando A es amarilla; las decisiones son las mismas
 | Cp | Verde | Amarillo | Probabilidad de que un par pida paro o ajuste | Probabilidad de que las primeras 5 piezas sean verdes |
 | --- | --- | --- | --- | --- |
 | 1.00 | 86.6% | 13.1% | 2.25% | 48.8% |
-| 1.33 | 95.4% | 4.6% | 0.23% | 79.0% |
+| 1.33 | 95.4% | 4.6% | 0.22% | 79.0% |
 | 1.67 | 98.8% | 1.2% | 0.015% | 94.0% |
 | 2.00 | 99.7% | 0.27% | 0.001% | 98.7% |
 
