@@ -323,7 +323,21 @@ fn phases(site: &Site) -> Result<()> {
     page.click(builder)?;
     let log = page.find(None, "log", Name::Is("Output"))?;
     page.wait_for("the planned command in the log", |page| Ok(page.text(log)?.contains("It is planned for phase P10.")))?;
-    page.menu(&["Stat", "Predictive Analytics"])?;
+    // The Stat menu is long and Predictive Analytics near its end: open it again if the submenu
+    // closed before its items appeared (seen on CI's slower runners).
+    let mut tries = 0;
+    loop {
+        page.menu(&["Stat", "Predictive Analytics"])?;
+        let open = page.wait_until(std::time::Duration::from_secs(4), |page| {
+            Ok(page.query(None, "menuitem", Name::Starts("Decision tree"))?.is_some())
+        })?;
+        tries += 1;
+        if open || tries == 3 {
+            break;
+        }
+        page.press("Escape")?;
+        page.press("Escape")?;
+    }
     phase_item(&mut page, "Decision tree", "coming in a later release")?;
     page.no_errors()
 }

@@ -439,6 +439,20 @@ impl Page {
         }
     }
 
+    /// Wait up to `limit` for `ready` to hold, and say whether it did (no error when it did not).
+    pub fn wait_until(&mut self, limit: Duration, mut ready: impl FnMut(&mut Page) -> Result<bool>) -> Result<bool> {
+        let start = Instant::now();
+        loop {
+            if ready(self).unwrap_or(false) {
+                return Ok(true);
+            }
+            if start.elapsed() >= limit {
+                return Ok(false);
+            }
+            std::thread::sleep(Duration::from_millis(25));
+        }
+    }
+
     /// Wait until `value` gives `expected`, and fail with the last value given if it never does.
     pub fn wait_eq<T: PartialEq + std::fmt::Debug>(&mut self, expected: T, mut value: impl FnMut(&mut Page) -> Result<T>) -> Result<()> {
         let start = Instant::now();

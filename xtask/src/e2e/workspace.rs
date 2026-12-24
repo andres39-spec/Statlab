@@ -48,15 +48,21 @@ fn closed(page: &mut Page, title: &str) -> Result<()> {
 
 /// The session autosave stored, once it holds `text`.
 fn wait_stored(page: &mut Page, text: &str) -> Result<Value> {
+    wait_stored_all(page, &[text])
+}
+
+/// The session autosave stored, once it holds every one of `texts` at once.
+fn wait_stored_all(page: &mut Page, texts: &[&str]) -> Result<Value> {
     let mut found = Value::Null;
-    page.wait_for(&format!("autosave to keep {text}"), |page| {
+    page.wait_for(&format!("autosave to keep {texts:?}"), |page| {
         let stored = stored_session(page)?;
         let record: Value = serde_json::from_str(&stored).unwrap_or(Value::Null);
         let session = match &record["value"] {
             Value::String(text) => serde_json::from_str(text).unwrap_or(Value::Null),
             value => value.clone(),
         };
-        if session.to_string().contains(text) {
+        let written = session.to_string();
+        if texts.iter().all(|text| written.contains(text)) {
             found = session;
             return Ok(true);
         }
@@ -358,7 +364,8 @@ fn undo_ids(site: &Site) -> Result<()> {
     press_button(&mut page, Some(pane), "Undo")?;
     let first = page.find(Some(pane), "button", Name::Is("First SIPOC"))?;
     page.wait_for("the tool put back to take focus", |page| page.focused(first))?;
-    let session = wait_stored(&mut page, "\"id\":\"t3\"")?;
+    // Autosave may still hold the moment before Undo: wait for the new tool and the one put back.
+    let session = wait_stored_all(&mut page, &["\"id\":\"t3\"", "\"title\":\"First SIPOC\""])?;
     let tools = session["workspace"]["tools"].as_array().cloned().unwrap_or_default();
     let ids: Vec<&str> = tools.iter().filter_map(|tool| tool["id"].as_str()).collect();
     let titles: Vec<&str> = tools.iter().filter_map(|tool| tool["title"].as_str()).collect();
