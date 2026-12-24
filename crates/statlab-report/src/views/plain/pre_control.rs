@@ -9,14 +9,14 @@ words! {
     // Tables.
     pcZones: "Zones", "Zonas";
     pcItem: "Item", "Elemento";
-    pcValue: "Value", "Valor";
+    preValue: "Value", "Valor";
     pcLsl: "Lower specification limit", "Límite inferior de especificación";
     pcUsl: "Upper specification limit", "Límite superior de especificación";
     pcLowerLine: "Lower pre-control line", "Línea inferior de precontrol";
     pcUpperLine: "Upper pre-control line", "Línea superior de precontrol";
     pcTargetUpper: "Target (0 if none given)", "Objetivo (0 si no se indica)";
     pcTargetLower: "Target", "Objetivo";
-    pcCounts: "Counts", "Conteos";
+    preCounts: "Counts", "Conteos";
     pcReadings: "Readings", "Lecturas";
     pcGreens: "In the green zone", "En la zona verde";
     pcYellows: "In a yellow zone", "En una zona amarilla";
@@ -130,7 +130,7 @@ words! {
     plainPcNextQualify: "Next: find out why the readings will not settle in green, then qualify again.", "Siguiente: averigua por qué las lecturas no se asientan en verde y luego califica de nuevo.";
 
     // The details.
-    detailsPcMethod: "Pre-Control after Satterthwaite (\"A simple, effective process control method\", Rath & Strong report 54-1, 1954) as Bhote and Bhote give it (World Class Quality, 2nd ed., 2000, ch. 15). Qualification needs 5 consecutive greens (a yellow restarts the count; a second consecutive yellow or a red calls for an adjustment); in running, two consecutive pieces: GG or GY continue, YY on one side adjust, YY on opposite sides stop to reduce variation, any R stops; every signal returns to qualification.", "Precontrol según Satterthwaite (\"A simple, effective process control method\", informe 54-1 de Rath & Strong, 1954) como lo dan Bhote y Bhote (World Class Quality, 2.ª ed., 2000, cap. 15). La calificación pide 5 verdes consecutivas (una amarilla reinicia la cuenta; una segunda amarilla consecutiva o una roja piden un ajuste); en marcha, dos piezas consecutivas: VV o VA continúan, AA del mismo lado ajustan, AA en lados opuestos paran para reducir la variación, cualquier R para; toda señal vuelve a la calificación.";
+    detailsPreMethod: "Pre-Control after Satterthwaite (\"A simple, effective process control method\", Rath & Strong report 54-1, 1954) as Bhote and Bhote give it (World Class Quality, 2nd ed., 2000, ch. 15). Qualification needs 5 consecutive greens (a yellow restarts the count; a second consecutive yellow or a red calls for an adjustment); in running, two consecutive pieces: GG or GY continue, YY on one side adjust, YY on opposite sides stop to reduce variation, any R stops; every signal returns to qualification.", "Precontrol según Satterthwaite (\"A simple, effective process control method\", informe 54-1 de Rath & Strong, 1954) como lo dan Bhote y Bhote (World Class Quality, 2.ª ed., 2000, cap. 15). La calificación pide 5 verdes consecutivas (una amarilla reinicia la cuenta; una segunda amarilla consecutiva o una roja piden un ajuste); en marcha, dos piezas consecutivas: VV o VA continúan, AA del mismo lado ajustan, AA en lados opuestos paran para reducir la variación, cualquier R para; toda señal vuelve a la calificación.";
     detailsPcLinesBoth: "T = USL − LSL = {tol}; the PC lines at LSL + T/4 = {lower} and USL − T/4 = {upper}. A reading on a PC line counts as green, one on a limit as yellow.", "T = LSE − LIE = {tol}; las líneas PC en LIE + T/4 = {lower} y LSE − T/4 = {upper}. Una lectura sobre una línea PC cuenta como verde, una sobre un límite como amarilla.";
     detailsPcLinesUpper: "One-sided: the PC line at (target + USL)/2 = {upper}, the target {target} (0 when none is given).", "Unilateral: la línea PC en (objetivo + LSE)/2 = {upper}, con objetivo {target} (0 si no se indica).";
     detailsPcLinesLower: "One-sided: the PC line at (LSL + target)/2 = {lower}, the target {target}.", "Unilateral: la línea PC en (LIE + objetivo)/2 = {lower}, con objetivo {target}.";
@@ -286,7 +286,7 @@ pub fn pre_control_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>
     }));
 
     // The details.
-    let mut details = vec![p("detailsPcMethod")];
+    let mut details = vec![p("detailsPreMethod")];
     details.push(match sides {
         "both" => m("detailsPcLinesBoth", &[("tol", stat(usl - lsl)), ("lower", stat(lower)), ("upper", stat(upper))]),
         "upper" => m("detailsPcLinesUpper", &[("upper", stat(upper)), ("target", stat(center))]),

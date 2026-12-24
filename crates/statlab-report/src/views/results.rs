@@ -497,6 +497,7 @@ pub struct TestResult {
     pub surfaces: Vec<SurfacePlot>,
     #[serde(default)]
     pub heatmaps: Vec<HeatmapPlot>,
+    #[serde(default)]
     pub zones: Vec<ZonesChart>,
     pub readings: Vec<TestMessage>,
     pub glossary: Vec<(TestMessage, TestMessage)>,

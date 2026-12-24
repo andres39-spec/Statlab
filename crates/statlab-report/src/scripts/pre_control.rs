@@ -331,7 +331,7 @@ pub fn read_pre_control(meta: &statlab_data::json::Js, value: Option<&statlab_da
     if value["sides"] != "both" {
         limits.push(vec![p(if value["sides"] == "upper" { "pcTargetUpper" } else { "pcTargetLower" }), value["center"].clone()]);
     }
-    let mut tables = vec![table(p("pcZones"), &[(p("pcItem"), "text"), (p("pcValue"), "stat")], limits)];
+    let mut tables = vec![table(p("pcZones"), &[(p("pcItem"), "text"), (p("preValue"), "stat")], limits)];
 
     // The counts.
     let count = |field: &str| value[field].clone();
@@ -351,7 +351,7 @@ pub fn read_pre_control(meta: &statlab_data::json::Js, value: Option<&statlab_da
     if value["pairsBetween"].is_number() {
         counts.push(vec![p("pcPairsBetween"), value["pairsBetween"].clone()]);
     }
-    tables.push(table(p("pcCounts"), &[(p("pcItem"), "text"), (p("pcValue"), "sig6")], counts));
+    tables.push(table(p("preCounts"), &[(p("pcItem"), "text"), (p("preValue"), "sig6")], counts));
 
     // The steps.
     let step_rows: Vec<Vec<Value>> = steps
