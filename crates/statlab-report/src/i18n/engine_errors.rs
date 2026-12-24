@@ -708,6 +708,25 @@ pub const ENGINE_ERRORS: &[(&str, &str)] = &[
         "A sample takes either its values or its n, mean and standard deviation.",
         "Una muestra lleva sus valores, o bien su n, su media y su desviación estándar.",
     ),
+    // measurement_agreement.rs
+    (
+        "A measurement agreement plot needs two readings of each part.",
+        "Una gráfica de concordancia de mediciones necesita dos lecturas de cada pieza.",
+    ),
+    (
+        "A measurement agreement plot needs at least 3 parts read twice.",
+        "Una gráfica de concordancia de mediciones necesita al menos 3 piezas leídas dos veces.",
+    ),
+    ("A measurement agreement plot takes at most {} parts.", "Una gráfica de concordancia de mediciones admite como máximo {} piezas."),
+    (
+        "A measurement agreement plot needs finite readings no larger than 1e150 in size.",
+        "Una gráfica de concordancia de mediciones necesita lecturas finitas no mayores que 1e150 en tamaño.",
+    ),
+    (
+        "A measurement agreement plot's band encloses every point or spans 6 standard deviations.",
+        "La banda de una gráfica de concordancia de mediciones encierra todos los puntos o abarca 6 desviaciones estándar.",
+    ),
+    ("The guide for the ratio must be a number above 0.", "La guía para el cociente debe ser un número mayor que 0."),
     // mixture.rs
     ("An amount cannot be below 0.", "Una cantidad no puede ser menor que 0."),
     (
@@ -739,6 +758,43 @@ pub const ENGINE_ERRORS: &[(&str, &str)] = &[
         "El modelo tiene {} términos, así que el diseño necesita al menos {} corridas.",
     ),
     ("The special cubic model needs at least three components.", "El modelo cúbico especial necesita al menos tres componentes."),
+    // multi_vari.rs
+    ("A multi-vari chart joins each group's mean or median.", "Una gráfica multi-vari une la media o la mediana de cada grupo."),
+    ("A variability chart's model is nested or crossed.", "El modelo de una gráfica de variabilidad es anidado o cruzado."),
+    ("{} takes 1 to {} factors.", "{} admite de 1 a {} factores."),
+    ("{} takes 1 to {} levels a factor.", "{} admite de 1 a {} niveles por factor."),
+    ("{} needs each value's level of every factor.", "{} necesita el nivel de cada valor en cada factor."),
+    ("{} needs at least one value.", "{} necesita al menos un valor."),
+    ("{} takes at most {} values.", "{} admite como máximo {} valores."),
+    ("{} needs finite values.", "{} necesita valores finitos."),
+    ("{} draws at most {} cells; these data have {}.", "{} dibuja como máximo {} celdas; estos datos tienen {}."),
+    // The same messages with each chart's name spelled out, so that the name reads in Spanish too.
+    ("A multi-vari chart takes 1 to {} factors.", "Una gráfica multi-vari admite de 1 a {} factores."),
+    ("A variability chart takes 1 to {} factors.", "Una gráfica de variabilidad admite de 1 a {} factores."),
+    ("A multi-vari chart takes 1 to {} levels a factor.", "Una gráfica multi-vari admite de 1 a {} niveles por factor."),
+    ("A variability chart takes 1 to {} levels a factor.", "Una gráfica de variabilidad admite de 1 a {} niveles por factor."),
+    (
+        "A multi-vari chart needs each value's level of every factor.",
+        "Una gráfica multi-vari necesita el nivel de cada valor en cada factor.",
+    ),
+    (
+        "A variability chart needs each value's level of every factor.",
+        "Una gráfica de variabilidad necesita el nivel de cada valor en cada factor.",
+    ),
+    ("A multi-vari chart needs at least one value.", "Una gráfica multi-vari necesita al menos un valor."),
+    ("A variability chart needs at least one value.", "Una gráfica de variabilidad necesita al menos un valor."),
+    ("A multi-vari chart takes at most {} values.", "Una gráfica multi-vari admite como máximo {} valores."),
+    ("A variability chart takes at most {} values.", "Una gráfica de variabilidad admite como máximo {} valores."),
+    ("A multi-vari chart needs finite values.", "Una gráfica multi-vari necesita valores finitos."),
+    ("A variability chart needs finite values.", "Una gráfica de variabilidad necesita valores finitos."),
+    (
+        "A multi-vari chart draws at most {} cells; these data have {}.",
+        "Una gráfica multi-vari dibuja como máximo {} celdas; estos datos tienen {}.",
+    ),
+    (
+        "A variability chart draws at most {} cells; these data have {}.",
+        "Una gráfica de variabilidad dibuja como máximo {} celdas; estos datos tienen {}.",
+    ),
     // multivariate.rs
     ("A chart takes at most {} points.", "Una gráfica admite como máximo {} puntos."),
     ("A given covariance matrix is symmetric.", "Una matriz de covarianza dada es simétrica."),
@@ -1164,6 +1220,30 @@ pub const ENGINE_ERRORS: &[(&str, &str)] = &[
     (
         "The weight is above 0 and at most 1, and the limits' width above 0.",
         "El peso es mayor que 0 y como máximo 1, y el ancho de los límites mayor que 0.",
+    ),
+    // tolerance_parallelogram.rs
+    (
+        "A realistic tolerance parallelogram needs an output for each value of the cause.",
+        "Un paralelogramo de tolerancia realista necesita una salida para cada valor de la causa.",
+    ),
+    ("A realistic tolerance parallelogram needs at least 3 pairs.", "Un paralelogramo de tolerancia realista necesita al menos 3 pares."),
+    ("A realistic tolerance parallelogram takes at most {} pairs.", "Un paralelogramo de tolerancia realista admite como máximo {} pares."),
+    (
+        "A realistic tolerance parallelogram needs finite values no larger than 1e150 in size.",
+        "Un paralelogramo de tolerancia realista necesita valores finitos no mayores que 1e150 en tamaño.",
+    ),
+    (
+        "A realistic tolerance parallelogram needs the output's lower or upper specification limit.",
+        "Un paralelogramo de tolerancia realista necesita el límite de especificación inferior o superior de la salida.",
+    ),
+    ("The band's number of standard deviations must be above 0.", "El número de desviaciones estándar de la banda debe ser mayor que 0."),
+    (
+        "A realistic tolerance parallelogram's band is k standard deviations, the largest residual or a prediction interval.",
+        "La banda de un paralelogramo de tolerancia realista es de k desviaciones estándar, el residuo más grande o un intervalo de predicción.",
+    ),
+    (
+        "A realistic tolerance parallelogram needs the cause to take more than one value.",
+        "Un paralelogramo de tolerancia realista necesita que la causa tome más de un valor.",
     ),
     // tolerance_sampling.rs
     ("A sample is no larger than the lot.", "Una muestra no es mayor que el lote."),
