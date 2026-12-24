@@ -384,6 +384,35 @@ pub struct TestBars {
     pub series: Vec<BarSeries>,
 }
 
+/// A Pre-Control chart (P5): the readings in order with their zones, the limits and pre-control
+/// lines the zones have, where production started and the readings that brought a signal.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ZonesChart {
+    pub title: TestMessage,
+    pub x_title: TestMessage,
+    pub y_title: TestMessage,
+    pub key: TestMessage,
+    /// The zones' names: green, yellow and red.
+    pub names: Vec<TestMessage>,
+    /// The lines' names: the lower limit, the lower and upper pre-control lines, the upper limit.
+    pub lines: Vec<TestMessage>,
+    pub values: Vec<Option<f64>>,
+    pub zones: Vec<Option<String>>,
+    #[serde(default)]
+    pub lsl: Option<f64>,
+    #[serde(default)]
+    pub usl: Option<f64>,
+    #[serde(default)]
+    pub lower_line: Option<f64>,
+    #[serde(default)]
+    pub upper_line: Option<f64>,
+    #[serde(default)]
+    pub qualified: Vec<usize>,
+    #[serde(default)]
+    pub signals: Vec<usize>,
+}
+
 /// An effects plot of a factorial design: a Pareto chart of the effects' sizes, or the effects
 /// against their normal or half-normal scores, with the significant ones marked.
 #[derive(Clone, Debug, Deserialize)]
@@ -451,6 +480,8 @@ pub struct TestResult {
     pub effects: Vec<EffectsPlot>,
     #[serde(default)]
     pub surfaces: Vec<SurfacePlot>,
+    #[serde(default)]
+    pub zones: Vec<ZonesChart>,
     pub readings: Vec<TestMessage>,
     pub glossary: Vec<(TestMessage, TestMessage)>,
     /// In plain words, a paragraph a message (none in results saved before P3).

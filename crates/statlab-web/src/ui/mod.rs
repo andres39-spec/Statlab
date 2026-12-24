@@ -63,6 +63,7 @@ mod tolerance_sampling_dialogs;
 mod tools;
 mod updates;
 mod vda5_acceptance_dialogs;
+mod pre_control_oee_dialogs;
 mod workspace;
 mod workspace_tool;
 

@@ -30,6 +30,7 @@ use serde_json::{Map, Value};
 use super::descriptive::statistic as stat_text;
 use super::results::{
     CurveName, CurvePlot, EffectsPlot, MeansPlot, SurfacePlot, TestBars, TestChart, TestHistogram, TestMessage, TestResult, TestTable,
+    ZonesChart,
 };
 use super::{
     GlossaryEntry, ResultView, Say, TableData, ViewGraph, ViewTable, chart_decimal, comma, entry, list_separator, numeric_column,
@@ -41,6 +42,7 @@ use crate::charts::effects_plot::{EffectsInput, EffectsKind, effects_drawing};
 use crate::charts::histogram::{Bins, HistogramInput, histogram_panel};
 use crate::charts::means_plot::{MeansLineInput, MeansPanelInput, MeansPlotInput, means_plot_panels};
 use crate::charts::power_curve::{CurveLineInput, PowerCurveInput, power_curve_drawing};
+use crate::charts::pre_control::{PreControlInput, ZoneKind, pre_control_drawing};
 use crate::charts::shapes::CATEGORY_FILLS;
 use crate::charts::shapes::stack_drawings;
 use crate::charts::shapes::{ColorRole, Drawing, Shape};
@@ -1101,6 +1103,12 @@ pub fn known(result: &TestResult) -> bool {
             && message_known(&bars.y_title)
             && bars.categories.iter().all(message_known)
             && bars.series.iter().all(|line| message_known(&line.name))
+    }) && result.zones.iter().all(|chart| {
+        message_known(&chart.title)
+            && message_known(&chart.x_title)
+            && message_known(&chart.y_title)
+            && message_known(&chart.key)
+            && chart.names.iter().chain(&chart.lines).all(message_known)
     }) && result.readings.iter().all(message_known)
         && result.plain.iter().all(message_known)
         && result.details.iter().all(message_known)
@@ -1245,6 +1253,46 @@ fn chart_view(writer: &Writer, chart: &TestChart) -> Option<ViewGraph> {
     let drawing = stack_drawings(&drawings, &title)?;
     let key = chart.key.as_ref().map_or_else(|| say(anomKey).to_owned(), |key| writer.message(key));
     Some(ViewGraph { title, drawing, parts: Vec::new(), key: Some(key) })
+}
+
+/// A Pre-Control chart: the readings over their zones.
+fn zones_view(writer: &Writer, chart: &ZonesChart) -> Option<ViewGraph> {
+    let width = chart.values.len();
+    if width == 0 || chart.zones.len() != width || chart.names.len() != 3 || chart.lines.len() != 4 {
+        return None;
+    }
+    let title = writer.message(&chart.title);
+    let y_title = writer.message(&chart.y_title);
+    let names: Vec<String> = chart.names.iter().map(|name| writer.message(name)).collect();
+    let line = |at: Option<f64>, k: usize| at.map(|at| (at, format!("{}={}", writer.message(&chart.lines[k]), writer.number("stat", Some(at)))));
+    let zones: Vec<Option<ZoneKind>> = chart.zones.iter().map(|zone| zone.as_deref().and_then(ZoneKind::of)).collect();
+    let tip = |i: usize| {
+        let zone = match zones[i] {
+            Some(ZoneKind::Green) => &names[0],
+            Some(ZoneKind::Yellow) => &names[1],
+            Some(ZoneKind::Red) => &names[2],
+            None => "",
+        };
+        format!("{}: {} = {} ({zone})", i + 1, y_title, writer.number("stat", chart.values[i]))
+    };
+    let drawing = pre_control_drawing(&PreControlInput {
+        title: title.clone(),
+        x_title: writer.message(&chart.x_title),
+        y_title: y_title.clone(),
+        label: title.clone(),
+        values: chart.values.clone(),
+        zones: zones.clone(),
+        lsl: line(chart.lsl, 0),
+        lower_line: line(chart.lower_line, 1),
+        upper_line: line(chart.upper_line, 2),
+        usl: line(chart.usl, 3),
+        zone_names: [names[0].clone(), names[1].clone(), names[2].clone()],
+        qualified: chart.qualified.clone(),
+        signals: chart.signals.clone(),
+        decimal: chart_decimal(writer.regional),
+        tip: &tip,
+    });
+    Some(ViewGraph { title, drawing, parts: Vec::new(), key: Some(writer.message(&chart.key)) })
 }
 
 /// A chart of clustered bars: a group of bars per category, a color per series, with a legend.
@@ -1545,6 +1593,7 @@ pub fn test_view(result: &TestResult, regional: Regional, lang: Lang) -> ResultV
         .chain(result.curves.iter().filter_map(|curve| curve_view(&writer, curve)))
         .chain(result.histograms.iter().filter_map(|histogram| histogram_view(&writer, histogram)))
         .chain(result.bars.iter().filter_map(|bars| bars_view(&writer, bars)))
+        .chain(result.zones.iter().filter_map(|chart| zones_view(&writer, chart)))
         .collect();
     let paragraphs = |messages: &[TestMessage]| -> Vec<String> {
         messages.iter().map(|message| writer.message(message)).filter(|text| !text.is_empty()).collect()

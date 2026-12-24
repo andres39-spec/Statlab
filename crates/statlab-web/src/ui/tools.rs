@@ -818,6 +818,8 @@ const TOOLS: &[(&str, Build)] = &[
     ("stat.quality.acceptance-sampling", super::tolerance_sampling_dialogs::acceptance_sampling),
     ("stat.quality.gage.vda-5", super::vda5_acceptance_dialogs::vda5),
     ("stat.control-charts.acceptance", super::vda5_acceptance_dialogs::acceptance_chart),
+    ("stat.dominant-cause.pre-control", super::pre_control_oee_dialogs::pre_control),
+    ("stat.quality.oee", super::pre_control_oee_dialogs::oee),
 ];
 
 /// An open dialog, until the app lets go of it.

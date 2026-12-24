@@ -405,7 +405,7 @@ const STAT: MenuEntry = submenu(
                 command("tolerance-intervals", "Tolerance intervals…", "Intervalos de tolerancia…"),
                 command("acceptance-sampling", "Acceptance sampling…", "Muestreo de aceptación…"),
                 SEP,
-                leaf("oee", "OEE calculator", "Calculadora de OEE", "P5"),
+                command("oee", "OEE calculator…", "Calculadora de OEE…"),
             ],
         ),
         submenu(
@@ -424,7 +424,7 @@ const STAT: MenuEntry = submenu(
                 SEP,
                 leaf("tolerance-parallelogram", "Realistic tolerance parallelogram", "Paralelogramo de tolerancia realista", "P5"),
                 leaf("measurement-agreement", "Measurement agreement plot", "Gráfica de concordancia de mediciones", "P5"),
-                leaf("pre-control", "Pre-Control", "Precontrol", "P5"),
+                command("pre-control", "Pre-Control…", "Precontrol…"),
             ],
         ),
         SEP,

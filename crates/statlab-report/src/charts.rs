@@ -16,6 +16,7 @@ pub mod means_plot;
 pub mod pareto;
 pub mod pie_chart;
 pub mod power_curve;
+pub mod pre_control;
 pub mod probability_plot;
 pub mod scatter;
 pub mod shapes;

@@ -1482,6 +1482,8 @@ pub fn read(id: &str, meta: &Js, value: Option<&Js>) -> Option<Js> {
         "stat.quality.acceptance-sampling" => super::tolerance_sampling::read_acceptance(meta, value),
         "stat.quality.gage.vda-5" => super::vda5::read_vda5(meta, value),
         "stat.control-charts.acceptance" => super::acceptance_chart::read_acceptance_chart(meta, value),
+        "stat.dominant-cause.pre-control" => super::pre_control::read_pre_control(meta, value),
+        "stat.quality.oee" => super::oee::read_oee(meta, value),
         id if id.starts_with("stat.control-charts.") => read_control_chart(value, meta),
         _ => None,
     }
