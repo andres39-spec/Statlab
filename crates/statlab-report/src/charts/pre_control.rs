@@ -62,7 +62,8 @@ const WIDTH: f64 = 640.0;
 const HEIGHT: f64 = 380.0;
 
 pub fn pre_control_drawing(input: &PreControlInput) -> Drawing {
-    let levels: Vec<f64> = [&input.lsl, &input.usl, &input.lower_line, &input.upper_line].iter().filter_map(|l| l.as_ref().map(|l| l.0)).collect();
+    let levels: Vec<f64> =
+        [&input.lsl, &input.usl, &input.lower_line, &input.upper_line].iter().filter_map(|l| l.as_ref().map(|l| l.0)).collect();
     let mut lo = f64::INFINITY;
     let mut hi = f64::NEG_INFINITY;
     for v in input.values.iter().flatten().chain(&levels) {
@@ -80,8 +81,14 @@ pub fn pre_control_drawing(input: &PreControlInput) -> Drawing {
         .iter()
         .filter_map(|l| l.as_ref().map(|l| text_width(&l.1, 11.0)))
         .fold(0.0, f64::max);
-    let mut options =
-        FrameOptions::new(WIDTH, HEIGHT, 12.0, AxisSpec::Linear { lo: 1.0, hi: count as f64, pad: Some(0.03), zero: false, integer: true }, AxisSpec::linear(lo, hi, 0.08), input.decimal);
+    let mut options = FrameOptions::new(
+        WIDTH,
+        HEIGHT,
+        12.0,
+        AxisSpec::Linear { lo: 1.0, hi: count as f64, pad: Some(0.03), zero: false, integer: true },
+        AxisSpec::linear(lo, hi, 0.08),
+        input.decimal,
+    );
     options.title = Some(input.title.clone());
     options.x_title = Some(input.x_title.clone());
     options.y_title = Some(input.y_title.clone());
@@ -95,7 +102,10 @@ pub fn pre_control_drawing(input: &PreControlInput) -> Drawing {
         let (top, bottom) = (f.y(a.max(b)).max(f.top), f.y(a.min(b)).min(f.bottom));
         if bottom - top >= 14.0 {
             shapes.push(
-                Shape::text(f.left + 6.0, (top + bottom) / 2.0 + 4.0, name.to_owned(), kind.color()).anchor(Anchor::Start).size(11.0).part("zone"),
+                Shape::text(f.left + 6.0, (top + bottom) / 2.0 + 4.0, name.to_owned(), kind.color())
+                    .anchor(Anchor::Start)
+                    .size(11.0)
+                    .part("zone"),
             );
         }
     };

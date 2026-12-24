@@ -226,11 +226,29 @@ fn random(referee: &mut Referee) -> Result<()> {
 fn edges(referee: &mut Referee) -> Result<()> {
     let readings = |values: &[f64]| vec![numeric("Readings", values.iter().map(|&x| Some(x)).collect())];
     let both = pre_control_settings(json!(-1e-200), json!(1e-200), Value::Null);
-    check(referee, PRE_CONTROL, readings(&[0.0, 1e-201, -2e-201, 3e-201, 0.0, 4e-201, 6e-201, 1.1e-200]), &both, "Pre-Control near 1e-200")?;
+    check(
+        referee,
+        PRE_CONTROL,
+        readings(&[0.0, 1e-201, -2e-201, 3e-201, 0.0, 4e-201, 6e-201, 1.1e-200]),
+        &both,
+        "Pre-Control near 1e-200",
+    )?;
     let far = pre_control_settings(json!(1e15 - 4.0), json!(1e15 + 4.0), Value::Null);
-    check(referee, PRE_CONTROL, readings(&[1e15, 1e15 + 1.0, 1e15 - 1.0, 1e15, 1e15 + 3.0, 1e15 + 3.0, 1e15 - 3.0]), &far, "Pre-Control 1e15 off")?;
+    check(
+        referee,
+        PRE_CONTROL,
+        readings(&[1e15, 1e15 + 1.0, 1e15 - 1.0, 1e15, 1e15 + 3.0, 1e15 + 3.0, 1e15 - 3.0]),
+        &far,
+        "Pre-Control 1e15 off",
+    )?;
     let lines = pre_control_settings(json!(0), json!(8), Value::Null);
-    check(referee, PRE_CONTROL, readings(&[2.0, 6.0, 0.0, 8.0, 4.0, 4.0, 4.0, 4.0, 4.0, 2.0, 6.0]), &lines, "Pre-Control readings on the lines and limits")?;
+    check(
+        referee,
+        PRE_CONTROL,
+        readings(&[2.0, 6.0, 0.0, 8.0, 4.0, 4.0, 4.0, 4.0, 4.0, 2.0, 6.0]),
+        &lines,
+        "Pre-Control readings on the lines and limits",
+    )?;
     check(referee, PRE_CONTROL, readings(&[]), &lines, "Pre-Control with no readings")?;
     let bad = pre_control_settings(json!(5), json!(1), Value::Null);
     check(referee, PRE_CONTROL, readings(&[3.0]), &bad, "Pre-Control limits the wrong way round")?;

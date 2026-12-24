@@ -266,7 +266,8 @@ pub fn pre_control(input: &PreControlInput) -> Result<Value, EngineError> {
             k += 1;
         } else {
             if k + 1 >= present.len() {
-                steps.push(json!({ "phase": "running", "readings": [present[k].0], "decision": "incomplete", "count": null, "side": null }));
+                steps
+                    .push(json!({ "phase": "running", "readings": [present[k].0], "decision": "incomplete", "count": null, "side": null }));
                 break;
             }
             let ((i, a), (j, b)) = (present[k], present[k + 1]);

@@ -3420,7 +3420,10 @@ pub fn notes(id: &str) -> Notes {
                     "\"columns\" (por omisión): una fila por turno, día o línea; \"numbers\": un juego de números escritos en \"numbers\".",
                 ),
             ),
-            ("labels", n("A column naming each row (a shift, a day), or null.", "Una columna que nombra cada fila (un turno, un día), o null.")),
+            (
+                "labels",
+                n("A column naming each row (a shift, a day), or null.", "Una columna que nombra cada fila (un turno, un día), o null."),
+            ),
             ("planned", n("The column of planned production time.", "La columna del tiempo de producción planificado.")),
             (
                 "downtime",
@@ -3438,8 +3441,20 @@ pub fn notes(id: &str) -> Notes {
                     "La columna del tiempo perdido en paradas menores y en vacío, o null; el resto de la pérdida de velocidad es velocidad reducida.",
                 ),
             ),
-            ("cycle", n("The column of ideal cycle times, or null to give \"cycleValue\".", "La columna de tiempos de ciclo ideales, o null para dar \"cycleValue\".")),
-            ("cycleValue", n("One ideal cycle time for every row, above 0, or null.", "Un tiempo de ciclo ideal para todas las filas, mayor que 0, o null.")),
+            (
+                "cycle",
+                n(
+                    "The column of ideal cycle times, or null to give \"cycleValue\".",
+                    "La columna de tiempos de ciclo ideales, o null para dar \"cycleValue\".",
+                ),
+            ),
+            (
+                "cycleValue",
+                n(
+                    "One ideal cycle time for every row, above 0, or null.",
+                    "Un tiempo de ciclo ideal para todas las filas, mayor que 0, o null.",
+                ),
+            ),
             ("total", n("The column of total counts (good and rejected).", "La columna de cantidades totales (buenas y rechazadas).")),
             ("good", n("The column of good counts.", "La columna de cantidades buenas.")),
             (
@@ -3456,8 +3471,20 @@ pub fn notes(id: &str) -> Notes {
                     "Con \"numbers\": {\"planned\", \"downtime\", \"breakdowns\", \"setups\", \"smallStops\", \"total\", \"good\", \"startupRejects\"}, cada uno un número o null.",
                 ),
             ),
-            ("timeUnit", n("The unit of the times: \"minutes\" (the default), \"hours\" or \"seconds\".", "La unidad de los tiempos: \"minutes\" (por omisión), \"hours\" o \"seconds\".")),
-            ("cycleUnit", n("The unit of the ideal cycle time: \"seconds\" (the default), \"minutes\" or \"hours\".", "La unidad del tiempo de ciclo ideal: \"seconds\" (por omisión), \"minutes\" o \"hours\".")),
+            (
+                "timeUnit",
+                n(
+                    "The unit of the times: \"minutes\" (the default), \"hours\" or \"seconds\".",
+                    "La unidad de los tiempos: \"minutes\" (por omisión), \"hours\" o \"seconds\".",
+                ),
+            ),
+            (
+                "cycleUnit",
+                n(
+                    "The unit of the ideal cycle time: \"seconds\" (the default), \"minutes\" or \"hours\".",
+                    "La unidad del tiempo de ciclo ideal: \"seconds\" (por omisión), \"minutes\" o \"hours\".",
+                ),
+            ),
         ],
         "stat.control-charts.acceptance" => vec![
             (

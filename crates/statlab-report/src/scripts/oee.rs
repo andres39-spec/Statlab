@@ -177,11 +177,7 @@ pub fn oee_script(worksheet: &Worksheet, settings: &OeeSettings) -> Result<Built
     let read = |index: usize| -> Vec<Option<f64>> { values_of(worksheet, index).iter().map(finite).collect() };
     let typed = settings.entry == "numbers";
     let required = |column: Option<usize>, value: Option<f64>, what: &str| -> Result<Vec<Option<f64>>, String> {
-        if typed {
-            Ok(vec![value])
-        } else {
-            column.map(read).ok_or_else(|| format!("Choose the column of {what}."))
-        }
+        if typed { Ok(vec![value]) } else { column.map(read).ok_or_else(|| format!("Choose the column of {what}.")) }
     };
     let optional = |column: Option<usize>, value: Option<f64>| -> Option<Vec<Option<f64>>> {
         if typed { value.map(|v| vec![Some(v)]) } else { column.map(read) }
@@ -218,10 +214,13 @@ pub fn oee_script(worksheet: &Worksheet, settings: &OeeSettings) -> Result<Built
     let labels: Vec<String> = match settings.labels.filter(|_| !typed) {
         Some(index) => (0..rows)
             .map(|i| {
-                values_of(worksheet, index).get(i).and_then(|cell| cell.as_ref()).map_or_else(|| (i + 1).to_string(), |v| match v {
-                    statlab_data::worksheet::Value::Number(x) => js::number_to_string(*x),
-                    statlab_data::worksheet::Value::Text(text) => text.clone(),
-                })
+                values_of(worksheet, index).get(i).and_then(|cell| cell.as_ref()).map_or_else(
+                    || (i + 1).to_string(),
+                    |v| match v {
+                        statlab_data::worksheet::Value::Number(x) => js::number_to_string(*x),
+                        statlab_data::worksheet::Value::Text(text) => text.clone(),
+                    },
+                )
             })
             .collect(),
         None => (1..=rows).map(|i| i.to_string()).collect(),

@@ -1264,7 +1264,8 @@ fn zones_view(writer: &Writer, chart: &ZonesChart) -> Option<ViewGraph> {
     let title = writer.message(&chart.title);
     let y_title = writer.message(&chart.y_title);
     let names: Vec<String> = chart.names.iter().map(|name| writer.message(name)).collect();
-    let line = |at: Option<f64>, k: usize| at.map(|at| (at, format!("{}={}", writer.message(&chart.lines[k]), writer.number("stat", Some(at)))));
+    let line =
+        |at: Option<f64>, k: usize| at.map(|at| (at, format!("{}={}", writer.message(&chart.lines[k]), writer.number("stat", Some(at)))));
     let zones: Vec<Option<ZoneKind>> = chart.zones.iter().map(|zone| zone.as_deref().and_then(ZoneKind::of)).collect();
     let tip = |i: usize| {
         let zone = match zones[i] {

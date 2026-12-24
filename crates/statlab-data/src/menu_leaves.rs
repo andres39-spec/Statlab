@@ -256,6 +256,8 @@ pub const MENU_LEAVES: &[(&str, Option<&str>)] = &[
     ("project.risk.dfmea", None),
     ("project.risk.pfmea", None),
     ("project.risk.control-plan", None),
+    ("project.risk.key-settings-lock", None),
+    ("project.risk.process-certification", None),
     ("project.risk.monte-carlo", None),
     ("project.decisions.pugh", None),
     ("project.decisions.desirability", None),

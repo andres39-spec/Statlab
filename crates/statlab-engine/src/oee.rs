@@ -261,7 +261,8 @@ pub fn oee(input: &OeeInput) -> Result<Value, EngineError> {
     let best = (0..rows.len()).fold(0, |b, i| if oees[i] > oees[b] { i } else { b });
     let worst = (0..rows.len()).fold(0, |w, i| if oees[i] < oees[w] { i } else { w });
     let fast: Vec<usize> = rows.iter().filter(|r| r.net > r.run).map(|r| r.index).collect();
-    let stops: Vec<usize> = rows.iter().filter(|r| r.net <= r.run && r.small_stops.is_some_and(|s| s > r.run - r.net)).map(|r| r.index).collect();
+    let stops: Vec<usize> =
+        rows.iter().filter(|r| r.net <= r.run && r.small_stops.is_some_and(|s| s > r.run - r.net)).map(|r| r.index).collect();
 
     Ok(json!({
         "rows": row_values,

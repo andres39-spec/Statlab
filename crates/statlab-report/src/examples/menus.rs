@@ -668,6 +668,8 @@ const PROJECT: MenuEntry = submenu(
                 command("dfmea", "Design FMEA…", "AMEF de diseño…"),
                 command("pfmea", "Process FMEA…", "AMEF de proceso…"),
                 command("control-plan", "Control plan…", "Plan de control…"),
+                command("key-settings-lock", "Key-settings lock plan…", "Plan de bloqueo de ajustes clave…"),
+                command("process-certification", "Process certification…", "Certificación del proceso…"),
                 command("monte-carlo", "Monte Carlo simulation…", "Simulación Monte Carlo…"),
             ],
         ),

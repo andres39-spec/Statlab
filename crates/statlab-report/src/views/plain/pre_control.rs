@@ -184,7 +184,9 @@ pub fn pre_control_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>
     let (lsl, usl, lower, upper, center) =
         (f(&value["lsl"]), f(&value["usl"]), f(&value["lowerLine"]), f(&value["upperLine"]), f(&value["center"]));
     let intro = match sides {
-        "both" => m("plainPcIntroBoth", &[("name", name), ("lower", stat(lower)), ("upper", stat(upper)), ("lsl", stat(lsl)), ("usl", stat(usl))]),
+        "both" => {
+            m("plainPcIntroBoth", &[("name", name), ("lower", stat(lower)), ("upper", stat(upper)), ("lsl", stat(lsl)), ("usl", stat(usl))])
+        }
         "upper" => m("plainPcIntroUpper", &[("name", name), ("usl", stat(usl)), ("upper", stat(upper)), ("target", stat(center))]),
         _ => m("plainPcIntroLower", &[("name", name), ("lsl", stat(lsl)), ("lower", stat(lower)), ("target", stat(center))]),
     };
@@ -193,7 +195,12 @@ pub fn pre_control_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>
     // What the log did.
     let mut log = vec![m(
         "plainPcCounts",
-        &[("n", count(&value["readings"])), ("green", count(&value["greens"])), ("yellow", count(&value["yellows"])), ("red", count(&value["reds"]))],
+        &[
+            ("n", count(&value["readings"])),
+            ("green", count(&value["greens"])),
+            ("yellow", count(&value["yellows"])),
+            ("red", count(&value["reds"])),
+        ],
     )];
     let qualified = f(&value["qualified"]);
     log.push(if qualified == 0.0 {

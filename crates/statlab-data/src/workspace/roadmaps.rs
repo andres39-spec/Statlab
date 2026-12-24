@@ -360,7 +360,7 @@ static DOMINANT_CAUSE: Roadmap = Roadmap {
                 w("Pre-Control watches the output", "El precontrol vigila la salida"),
                 w("The owner has signed off", "El dueño dio su firma"),
             ],
-            tools: &["control-plan", "standard-work", "handoff", "lessons"],
+            tools: &["key-settings-lock", "process-certification", "control-plan", "standard-work", "handoff", "lessons"],
             analyses: &["stat.dominant-cause.pre-control"],
         },
     ],

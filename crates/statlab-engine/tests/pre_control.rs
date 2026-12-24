@@ -37,16 +37,15 @@ fn worst(path: &str, got: &Value, expected: &Value, out: &mut (f64, String)) {
                 return;
             };
             // A chance near 1 is held against 1 (1 − p keeps the doubles' own rounding).
-            let scale = if path.contains(".p") { want.abs().max(1e-300).max(if want > 0.5 { 1.0 } else { 0.0 }) } else { want.abs().max(1e-300) };
+            let scale =
+                if path.contains(".p") { want.abs().max(1e-300).max(if want > 0.5 { 1.0 } else { 0.0 }) } else { want.abs().max(1e-300) };
             let gap = (have - want).abs() / scale;
             if gap > out.0 {
                 *out = (gap, format!("{path}: {have} against {want}"));
             }
         }
         Value::Bool(want) if got.as_bool() != Some(*want) => *out = (f64::INFINITY, format!("{path}: {got} against {want}")),
-        Value::String(want) if got.as_str() != Some(want.as_str()) => {
-            *out = (f64::INFINITY, format!("{path}: {got} against {want}"))
-        }
+        Value::String(want) if got.as_str() != Some(want.as_str()) => *out = (f64::INFINITY, format!("{path}: {got} against {want}")),
         Value::Null if !got.is_null() => *out = (f64::INFINITY, format!("{path}: {got} where the reference has none")),
         _ => {}
     }
@@ -74,8 +73,8 @@ fn matches_the_reference_cases() {
 #[test]
 fn traces_the_learn_articles_log() {
     let shafts = [
-        12.036, 12.021, 12.008, 11.992, 12.017, 12.004, 12.011, 11.994, 12.019, 12.034, 12.025, 12.016, 12.038, 12.044, 12.002,
-        11.996, 12.009, 11.989, 12.005, 11.998, 12.007,
+        12.036, 12.021, 12.008, 11.992, 12.017, 12.004, 12.011, 11.994, 12.019, 12.034, 12.025, 12.016, 12.038, 12.044, 12.002, 11.996,
+        12.009, 11.989, 12.005, 11.998, 12.007,
     ];
     let out = run(&json!({ "readings": shafts, "lsl": 11.94, "usl": 12.06 }));
     let decisions: Vec<&str> = out["steps"].as_array().unwrap().iter().map(|s| s["decision"].as_str().unwrap()).collect();

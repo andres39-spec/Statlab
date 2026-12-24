@@ -259,7 +259,8 @@ pub fn pre_control_script(worksheet: &Worksheet, settings: &PreControlSettings) 
     }
     let readings: Vec<Option<f64>> = cells.iter().map(finite).collect();
     let name = variable_name(worksheet, settings.column);
-    let mut code = "# Pre-Control, as computed by StatLab (https://statlab.cc).\n# Runs as is with Python 3 and SciPy.\nimport math\n\n".to_owned();
+    let mut code =
+        "# Pre-Control, as computed by StatLab (https://statlab.cc).\n# Runs as is with Python 3 and SciPy.\nimport math\n\n".to_owned();
     code.push_str(&format!(
         "# {}: the readings in production order, None where one is missing.\nreadings = [{}]\nlsl, usl = {}, {}\ntarget = {}  # with one limit, the best value (0 for an upper limit alone if None)\n",
         name.replace('\n', " "),
@@ -357,7 +358,8 @@ pub fn read_pre_control(meta: &statlab_data::json::Js, value: Option<&statlab_da
         .iter()
         .enumerate()
         .map(|(k, step)| {
-            let places: Vec<usize> = step["readings"].as_array().map(|r| r.iter().filter_map(|i| i.as_u64().map(|i| i as usize)).collect()).unwrap_or_default();
+            let places: Vec<usize> =
+                step["readings"].as_array().map(|r| r.iter().filter_map(|i| i.as_u64().map(|i| i as usize)).collect()).unwrap_or_default();
             let reading = |n: usize| places.get(n).map_or(Value::Null, |&i| readings.get(i).cloned().unwrap_or(Value::Null));
             let zone = |n: usize| places.get(n).map_or(json!(""), |&i| zone_word(&zones[i]));
             vec![
@@ -425,11 +427,8 @@ pub fn read_pre_control(meta: &statlab_data::json::Js, value: Option<&statlab_da
     ));
 
     // The chart.
-    let qualified: Vec<usize> = steps
-        .iter()
-        .filter(|s| s["decision"] == "qualified")
-        .filter_map(|s| s["readings"][0].as_u64().map(|i| i as usize))
-        .collect();
+    let qualified: Vec<usize> =
+        steps.iter().filter(|s| s["decision"] == "qualified").filter_map(|s| s["readings"][0].as_u64().map(|i| i as usize)).collect();
     let signals: Vec<usize> = steps
         .iter()
         .filter(|s| matches!(s["decision"].as_str(), Some("adjust" | "stop" | "stopVariation")))

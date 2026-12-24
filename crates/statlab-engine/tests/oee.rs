@@ -44,9 +44,7 @@ fn worst(path: &str, got: &Value, expected: &Value, out: &mut (f64, String)) {
             }
         }
         Value::Bool(want) if got.as_bool() != Some(*want) => *out = (f64::INFINITY, format!("{path}: {got} against {want}")),
-        Value::String(want) if got.as_str() != Some(want.as_str()) => {
-            *out = (f64::INFINITY, format!("{path}: {got} against {want}"))
-        }
+        Value::String(want) if got.as_str() != Some(want.as_str()) => *out = (f64::INFINITY, format!("{path}: {got} against {want}")),
         Value::Null if !got.is_null() => *out = (f64::INFINITY, format!("{path}: {got} where the reference has none")),
         _ => {}
     }

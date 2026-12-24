@@ -46,9 +46,11 @@ use super::mixture::{MixtureModel, MixtureSettings, mixture_script};
 use super::multivariate::{MultivariateSettings, multivariate_script};
 use super::nonparametrics::{NonparametricSettings, nonparametric_script};
 use super::normality::normality_script;
+use super::oee::{OeeNumbers, OeeSettings, oee_script};
 use super::optimizer::{OptimizerGoal, OptimizerSettings, optimizer_script};
 use super::pareto::{ParetoSettings, pareto_script};
 use super::power::{PowerSettings, power_script};
+use super::pre_control::{PreControlSettings, pre_control_script};
 use super::probability_plot::probability_plot_script;
 use super::rare_events::{RareEventSettings, rare_event_script};
 use super::readers::{finished_status, read};
@@ -66,8 +68,6 @@ use super::taguchi::{TaguchiSettings, taguchi_script};
 use super::time_weighted::{TimeWeightedSettings, time_weighted_script};
 use super::tolerance_sampling::{AcceptanceSettings, ToleranceIntervalSettings, acceptance_script, tolerance_interval_script};
 use super::vda5::{Vda5Component, Vda5Settings, vda5_script};
-use super::pre_control::{PreControlSettings, pre_control_script};
-use super::oee::{OeeNumbers, OeeSettings, oee_script};
 use super::{Built, Natural, PythonScript};
 
 /// Every analysis by its menu id, with its file name for "Download .py", in v1's order.

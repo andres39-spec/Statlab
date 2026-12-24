@@ -30,6 +30,7 @@ mod live;
 mod means;
 mod menubar;
 mod nonparametrics;
+mod pre_control_oee;
 mod projects;
 mod quality;
 mod rare_multivariate;
@@ -241,6 +242,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(capability_more::TESTS);
     tests.extend_from_slice(tolerance_sampling::TESTS);
     tests.extend_from_slice(vda5_acceptance::TESTS);
+    tests.extend_from_slice(pre_control_oee::TESTS);
     tests.extend_from_slice(time_weighted::TESTS);
     tests.extend_from_slice(anom::TESTS);
     tests.extend_from_slice(equal_variances::TESTS);

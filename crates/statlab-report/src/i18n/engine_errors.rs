@@ -1241,15 +1241,15 @@ pub const ENGINE_ERRORS: &[(&str, &str)] = &[
         "Con solo un límite superior, el objetivo (0 si no se indica) debe estar por debajo de él.",
     ),
     ("With only a lower limit, give a target above it.", "Con solo un límite inferior, indica un objetivo por encima de él."),
-    ("The tolerance is too wide or too narrow to work with.", "La tolerancia es demasiado ancha o demasiado estrecha para trabajar con ella."),
+    (
+        "The tolerance is too wide or too narrow to work with.",
+        "La tolerancia es demasiado ancha o demasiado estrecha para trabajar con ella.",
+    ),
     ("Pre-Control takes at most {} readings.", "El precontrol admite como máximo {} lecturas."),
     ("Give at least one reading.", "Indica al menos una lectura."),
     // oee.rs
     ("The time units are seconds, minutes or hours.", "Las unidades de tiempo son segundos, minutos u horas."),
-    (
-        "Give the downtime or its breakdowns and setups, not both.",
-        "Indica el tiempo de paro o sus averías y preparaciones, no ambos.",
-    ),
+    ("Give the downtime or its breakdowns and setups, not both.", "Indica el tiempo de paro o sus averías y preparaciones, no ambos."),
     ("The columns must have the same number of rows.", "Las columnas deben tener el mismo número de filas."),
     ("The calculator takes at most {} rows.", "La calculadora admite como máximo {} filas."),
     ("In row {}, the planned time must be above 0.", "En la fila {}, el tiempo planificado debe ser mayor que 0."),
@@ -1268,7 +1268,10 @@ pub const ENGINE_ERRORS: &[(&str, &str)] = &[
         "In row {}, the startup rejects are more than all the rejects.",
         "En la fila {}, los rechazos de arranque son más que todos los rechazos.",
     ),
-    ("In row {}, the small stops take more than the run time.", "En la fila {}, las paradas menores ocupan más que el tiempo de operación."),
+    (
+        "In row {}, the small stops take more than the run time.",
+        "En la fila {}, las paradas menores ocupan más que el tiempo de operación.",
+    ),
     ("In row {}, the numbers are too large to work with.", "En la fila {}, los números son demasiado grandes para trabajar con ellos."),
     (
         "Give at least one row with the planned time, the ideal cycle time and the total and good counts.",

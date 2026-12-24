@@ -45,6 +45,7 @@ mod normality;
 mod optimizer;
 mod pareto;
 mod power;
+mod pre_control_oee;
 mod probability_plot;
 mod quality_tools;
 mod rare_multivariate;
@@ -62,7 +63,6 @@ mod taguchi;
 mod time_weighted;
 mod tolerance_sampling;
 mod vda5_acceptance;
-mod pre_control_oee;
 
 use std::io::{BufRead, BufReader, Write};
 use std::panic::AssertUnwindSafe;
