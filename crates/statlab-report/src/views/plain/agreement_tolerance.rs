@@ -53,6 +53,7 @@ words! {
     tpRSq: "R-sq (%)", "R-cuad. (%)";
     tpTolerance: "The realistic tolerance", "La tolerancia realista";
     tpBand: "Band", "Banda";
+    tpBandShare: "Band's share of the tolerance (%)", "Parte de la tolerancia que ocupa la banda (%)";
     tpHalf: "Half-width h", "Semiancho h";
     tpLow: "Lowest {name}", "{name} mínimo";
     tpHigh: "Highest {name}", "{name} máximo";
@@ -276,7 +277,7 @@ pub fn parallelogram_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Valu
             said.push(m("plainTpFalling", &[("y", y.clone()), ("x", x.clone())]));
         }
         if let Some(share) = value["bandShare"].as_f64() {
-            said.push(m("plainTpShare", &[("pct", num("fixed1", share * 100.0)), ("x", x.clone())]));
+            said.push(m("plainTpShare", &[("pct", num("fixed2", share * 100.0)), ("x", x.clone())]));
         }
         let (x_min, x_max) = (f(value, "xMin"), f(value, "xMax"));
         if low.is_some_and(|l| l < x_min) || high.is_some_and(|h| h > x_max) {

@@ -284,7 +284,10 @@ fn is_variation(plot: Option<&Js>) -> bool {
                 is_object(span) && is_text(get(span, "text")) && end("from").zip(end("to")).is_some_and(|(a, b)| a <= b)
             })
     };
-    let reference = |panel| get(panel, "reference").is_none() || is_null(get(panel, "reference")) || is_number(get(panel, "reference"));
+    let reference = |panel| {
+        (get(panel, "reference").is_none() || is_null(get(panel, "reference")) || is_number(get(panel, "reference")))
+            && (get(panel, "referenceName").is_none() || is_message(get(panel, "referenceName"), 0))
+    };
     let lower = get(plot, "lower");
     slots > 0.0
         && is_object(plot)

@@ -2,14 +2,16 @@
 //! Descriptive statistics, normality, a sign test, graphs over time, variables control charts, a run
 //! chart, a runs test, the
 //! chunky-data check, a gage R&R study of the micrometer, an attribute study of the snap gauge and
-//! capability analysis.
+//! capability analysis, then a dominant-cause search: a measurement agreement plot, a multi-vari
+//! chart, a variability chart and a realistic tolerance parallelogram.
 
 use statlab_data::json::Js;
 use statlab_data::worksheet::ColumnType;
 
 use super::data::{
-    SHAFT_BLOCK, SHAFT_BLOCK_READING, SHAFT_CALIPER, SHAFT_COOLANT, SHAFT_DIAMETER, SHAFT_GAGE, SHAFT_RING, SHAFT_RUNOUT,
-    SHAFT_SNAP_ACCEPTED, SHAFT_SNAP_REFERENCE, numbers,
+    SHAFT_BLOCK, SHAFT_BLOCK_READING, SHAFT_CALIPER, SHAFT_COOLANT, SHAFT_DIAMETER, SHAFT_FIRST_READING, SHAFT_GAGE, SHAFT_MV_DIAMETER,
+    SHAFT_RING, SHAFT_RUNOUT, SHAFT_SECOND_READING, SHAFT_SNAP_ACCEPTED, SHAFT_SNAP_REFERENCE, SHAFT_SPINDLE, SHAFT_SPINDLE_DIAMETER,
+    numbers,
 };
 use super::example::{ColumnValues, Example, ExampleColumn, list, names, number, number_cells, object, step, text, text_cells};
 use super::notes::shaft as N;
@@ -22,6 +24,9 @@ const HOUR: f64 = 3_600_000.0;
 /// The gage study: 10 shafts, 3 operators, 2 rounds.
 const GAGE_PARTS: usize = 10;
 const GAGE_READINGS: usize = 60;
+/// The multi-vari study: 5 hours, 5 consecutive shafts an hour, 3 positions a shaft.
+const MV_READINGS: usize = 75;
+const MV_POSITIONS: [f64; 3] = [20.0, 60.0, 100.0];
 
 /// 30 November 2026, 06:00, when the first shift starts.
 fn start() -> f64 {
@@ -55,8 +60,8 @@ pub fn shaft_diameters() -> Example {
         file: named("shaft-diameters", "diametros-de-ejes"),
         title: named("Shaft diameters on a CNC lathe", "Diámetros de ejes en un torno CNC"),
         summary: named(
-            "Is a lathe stable and capable? 125 pump shafts in 25 hourly subgroups: descriptive statistics, normality, a sign test of the median, control charts that catch a chipped insert, a runs test, a caliper too coarse for the job, a gage R&R study of the micrometer, Cp and Cpk against 25.000 ± 0.050 mm with the drift between hours counted, and the capability of the shafts' skewed runout by a Weibull fit, a Box-Cox transformation and the data's own percentiles.",
-            "¿El torno es estable y capaz? 125 ejes de bomba en 25 subgrupos por hora: estadística descriptiva, normalidad, una prueba de los signos de la mediana, gráficas de control que detectan un inserto despostillado, una prueba de corridas, un calibrador demasiado burdo para el trabajo, un estudio R&R del micrómetro, Cp y Cpk contra 25.000 ± 0.050 mm contando la deriva entre horas, y la capacidad del cabeceo sesgado de los ejes con un ajuste de Weibull, una transformación de Box-Cox y los percentiles de los propios datos.",
+            "Is a lathe stable and capable? 125 pump shafts in 25 hourly subgroups: descriptive statistics, normality, a sign test of the median, control charts that catch a chipped insert, a runs test, a caliper too coarse for the job, a gage R&R study of the micrometer, Cp and Cpk against 25.000 ± 0.050 mm with the drift between hours counted, the capability of the shafts' skewed runout by a Weibull fit, a Box-Cox transformation and the data's own percentiles, and a dominant-cause search: a measurement agreement plot, a multi-vari chart and a variability chart that point to the morning's drift, and a tolerance parallelogram for the spindle's temperature.",
+            "¿El torno es estable y capaz? 125 ejes de bomba en 25 subgrupos por hora: estadística descriptiva, normalidad, una prueba de los signos de la mediana, gráficas de control que detectan un inserto despostillado, una prueba de corridas, un calibrador demasiado burdo para el trabajo, un estudio R&R del micrómetro, Cp y Cpk contra 25.000 ± 0.050 mm contando la deriva entre horas, la capacidad del cabeceo sesgado de los ejes con un ajuste de Weibull, una transformación de Box-Cox y los percentiles de los propios datos, y una búsqueda de la causa dominante: una gráfica de concordancia de mediciones, una gráfica multi-vari y una de variabilidad que apuntan a la deriva de la mañana, y un paralelogramo de tolerancia para la temperatura del husillo.",
         ),
         columns: vec![
             ExampleColumn {
@@ -169,6 +174,62 @@ pub fn shaft_diameters() -> Example {
                 name: named("Snap gauge passes", "Pases del calibre"),
                 kind: ColumnType::Numeric,
                 values: Some(ColumnValues::Same(number_cells(numbers(SHAFT_SNAP_ACCEPTED)))),
+                formula: None,
+            },
+            ExampleColumn {
+                key: "mvHour",
+                name: named("Study hour", "Hora del estudio"),
+                kind: ColumnType::Numeric,
+                values: Some(ColumnValues::Same(number_cells((0..MV_READINGS).map(|i| (i / 15 + 1) as f64)))),
+                formula: None,
+            },
+            ExampleColumn {
+                key: "mvShaft",
+                name: named("Shaft in the hour", "Eje de la hora"),
+                kind: ColumnType::Numeric,
+                values: Some(ColumnValues::Same(number_cells((0..MV_READINGS).map(|i| (i / 3 % 5 + 1) as f64)))),
+                formula: None,
+            },
+            ExampleColumn {
+                key: "mvPosition",
+                name: named("Position (mm)", "Posición (mm)"),
+                kind: ColumnType::Numeric,
+                values: Some(ColumnValues::Same(number_cells((0..MV_READINGS).map(|i| MV_POSITIONS[i % 3])))),
+                formula: None,
+            },
+            ExampleColumn {
+                key: "mvDiameter",
+                name: named("Diameter at position", "Diámetro en la posición"),
+                kind: ColumnType::Numeric,
+                values: Some(ColumnValues::Same(number_cells(numbers(SHAFT_MV_DIAMETER)))),
+                formula: None,
+            },
+            ExampleColumn {
+                key: "firstReading",
+                name: named("First reading", "Primera lectura"),
+                kind: ColumnType::Numeric,
+                values: Some(ColumnValues::Same(number_cells(numbers(SHAFT_FIRST_READING)))),
+                formula: None,
+            },
+            ExampleColumn {
+                key: "secondReading",
+                name: named("Second reading", "Segunda lectura"),
+                kind: ColumnType::Numeric,
+                values: Some(ColumnValues::Same(number_cells(numbers(SHAFT_SECOND_READING)))),
+                formula: None,
+            },
+            ExampleColumn {
+                key: "spindle",
+                name: named("Spindle temperature", "Temperatura del husillo"),
+                kind: ColumnType::Numeric,
+                values: Some(ColumnValues::Same(number_cells(numbers(SHAFT_SPINDLE)))),
+                formula: None,
+            },
+            ExampleColumn {
+                key: "spindleDiameter",
+                name: named("Diameter at temperature", "Diámetro a esa temperatura"),
+                kind: ColumnType::Numeric,
+                values: Some(ColumnValues::Same(number_cells(numbers(SHAFT_SPINDLE_DIAMETER)))),
                 formula: None,
             },
         ],
@@ -385,6 +446,22 @@ pub fn shaft_diameters() -> Example {
             N::runoutBoxCox,
             step("stat.quality.capability.nonparametric", |c, _| object([("columns", names(c, ["runout"])), ("usl", number(20.0))])),
             N::runoutNonparametric,
+            step("stat.dominant-cause.measurement-agreement", |c, _| {
+                object([("first", text(c("firstReading"))), ("second", text(c("secondReading")))])
+            }),
+            N::measurementAgreement,
+            step("stat.quality.multi-vari", |c, _| {
+                object([("response", text(c("mvDiameter"))), ("factors", names(c, ["mvHour", "mvShaft", "mvPosition"]))])
+            }),
+            N::multiVari,
+            step("stat.quality.variability", |c, _| {
+                object([("response", text(c("mvDiameter"))), ("factors", names(c, ["mvHour", "mvPosition"])), ("model", text("crossed"))])
+            }),
+            N::variability,
+            step("stat.dominant-cause.tolerance-parallelogram", |c, _| {
+                object([("x", text(c("spindle"))), ("y", text(c("spindleDiameter"))), ("lsl", number(24.95)), ("usl", number(25.05))])
+            }),
+            N::parallelogram,
             N::conclusion,
         ],
     }

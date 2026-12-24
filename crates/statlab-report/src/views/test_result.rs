@@ -1340,7 +1340,10 @@ fn variation_view(writer: &Writer, plot: &VariationPlot) -> Option<ViewGraph> {
         return None;
     }
     let title = writer.message(&plot.title);
-    let reference = |at: Option<f64>| at.map(|at| (at, format!("{} = {}", writer.say.t(fpReference), writer.number("stat", Some(at)))));
+    let reference = |at: Option<f64>, name: Option<&TestMessage>| {
+        let name = name.map_or_else(|| writer.say.t(fpReference).to_string(), |name| writer.message(name));
+        at.map(|at| (at, format!("{name} = {}", writer.number("stat", Some(at)))))
+    };
     let lines = |lines: &[VariationLine]| -> Vec<VariationLineInput> {
         lines
             .iter()
@@ -1362,10 +1365,10 @@ fn variation_view(writer: &Writer, plot: &VariationPlot) -> Option<ViewGraph> {
         })
         .collect();
     let tip = |slot: usize, value: f64| format!("{}: {}", names.get(slot).map_or("", String::as_str), writer.number("stat", Some(value)));
-    let panel = |y_title: &TestMessage, line_set: &[VariationLine], at: Option<f64>| VariationPanelInput {
+    let panel = |y_title: &TestMessage, line_set: &[VariationLine], at: Option<f64>, name: Option<&TestMessage>| VariationPanelInput {
         y_title: writer.message(y_title),
         lines: lines(line_set),
-        reference: reference(at),
+        reference: reference(at, name),
     };
     let drawings = variation_plot_panels(&VariationPlotInput {
         title: title.clone(),
@@ -1380,8 +1383,11 @@ fn variation_view(writer: &Writer, plot: &VariationPlot) -> Option<ViewGraph> {
             })
             .collect(),
         points: plot.points.clone(),
-        upper: panel(&plot.y_title, &plot.lines, plot.reference),
-        lower: plot.lower.as_ref().map(|lower: &VariationPanel| panel(&lower.y_title, &lower.lines, lower.reference)),
+        upper: panel(&plot.y_title, &plot.lines, plot.reference, plot.reference_name.as_ref()),
+        lower: plot
+            .lower
+            .as_ref()
+            .map(|lower: &VariationPanel| panel(&lower.y_title, &lower.lines, lower.reference, lower.reference_name.as_ref())),
         decimal: chart_decimal(writer.regional),
         tip: &tip,
     });

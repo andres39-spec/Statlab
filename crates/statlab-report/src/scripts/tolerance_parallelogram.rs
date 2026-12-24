@@ -219,8 +219,15 @@ pub fn read_parallelogram(meta: &statlab_data::json::Js, value: Option<&statlab_
             (p("tpHalf"), "sig6"),
             (m("tpLow", &[("name", x_name.clone())]), "sig6"),
             (m("tpHigh", &[("name", x_name.clone())]), "sig6"),
+            (p("tpBandShare"), "fixed2"),
         ],
-        vec![vec![band_name.clone(), value["half"].clone(), value["low"].clone(), value["high"].clone()]],
+        vec![vec![
+            band_name.clone(),
+            value["half"].clone(),
+            value["low"].clone(),
+            value["high"].clone(),
+            json!(value["bandShare"].as_f64().map(|share| share * 100.0)),
+        ]],
     );
     let mut readings = vec![m(
         "tpReadLine",

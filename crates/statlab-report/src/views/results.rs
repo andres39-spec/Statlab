@@ -469,6 +469,9 @@ pub struct VariationPanel {
     pub lines: Vec<VariationLine>,
     #[serde(default)]
     pub reference: Option<f64>,
+    /// The reference line's name; "Overall mean" when left out.
+    #[serde(default)]
+    pub reference_name: Option<TestMessage>,
 }
 
 /// A chart of variation by nested or crossed factors (P5's multi-vari and variability charts):
@@ -486,6 +489,9 @@ pub struct VariationPlot {
     pub lines: Vec<VariationLine>,
     #[serde(default)]
     pub reference: Option<f64>,
+    /// The reference line's name; "Overall mean" when left out.
+    #[serde(default)]
+    pub reference_name: Option<TestMessage>,
     #[serde(default)]
     pub lower: Option<VariationPanel>,
 }

@@ -165,7 +165,12 @@ fn panel(input: &VariationPlotInput, panel: &VariationPanelInput, first: bool, l
                     .anchor(Anchor::End)
                     .size(small),
             );
-            for span in &row.labels {
+            // A row whose labels do not fit their slots keeps its name alone; the tooltips name each slot.
+            let crowded = row.labels.iter().any(|span| {
+                let (a, b) = (f.x(span.from as f64 - 0.5), f.x(span.to as f64 + 0.5));
+                text_width(&span.text, small) > b - a - 4.0
+            });
+            for span in row.labels.iter().filter(|_| !crowded) {
                 let (a, b) = (f.x(span.from as f64 - 0.5), f.x(span.to as f64 + 0.5));
                 shapes.push(Shape::line(a, y - ROW + 7.0, a, y + 3.0, ColorRole::Grid, 1.0));
                 shapes.push(

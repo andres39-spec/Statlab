@@ -43,6 +43,8 @@ words! {
     mvLineMedian: "Medians of {name}", "Medianas de {name}";
     mvLineSd: "Standard deviation of each cell", "Desviación estándar de cada celda";
     mvSdAxis: "StDev", "Desv.Est.";
+    mvReferenceMedian: "Overall median", "Mediana general";
+    mvReferencePooled: "Pooled StDev", "Desv.Est. combinada";
     mvFamilyTerm: "Family of variation", "Familia de variación";
     mvComponentTerm: "Variance component", "Componente de varianza";
     glossaryMvFamily: "the variation from one level of a factor to the next within the same level of the factor above it (Seder's positional, cyclical and temporal families); its size here is the range of those levels' centers, averaged over the groups.", "la variación de un nivel de un factor al siguiente dentro del mismo nivel del factor de arriba (las familias posicional, cíclica y temporal de Seder); su tamaño aquí es el rango de los centros de esos niveles, promediado sobre los grupos.";
@@ -79,7 +81,9 @@ words! {
     plainVcSpreadCells: "The combination with the widest scatter is {worst}, where values typically sit {high} from their own average, against {low} in {best}.", "La combinación con la mayor dispersión es {worst}, donde los valores suelen quedar a {high} de su propio promedio, frente a {low} en {best}.";
     plainVcSpreadUneven: "That is a big difference: something about {worst} makes its values less steady, so check it first.", "Esa es una diferencia grande: algo en {worst} hace sus valores menos estables, así que revísalo primero.";
     plainVcSpreadEven: "The combinations scatter about as much as each other.", "Las combinaciones se dispersan más o menos lo mismo entre sí.";
+    plainVcSpreadFew: "With only {n} values in some combinations, a gap this size between the steadiest and the least steady can come from luck alone; measure more before blaming one combination.", "Con solo {n} valores en algunas combinaciones, una diferencia de este tamaño entre la más estable y la menos estable puede venir solo del azar; mide más antes de culpar a una combinación.";
     plainMvPath: "{list}", "{list}";
+    plainMvTogether: "{names} together", "{names} juntos";
 
     // The details.
     detailsMvMethod: "Multi-vari chart of {response}: {n} values in {cells} cells of {factors}, each factor nested in the one before it; the chart joins the {center} of each group across its children at every level.", "Gráfica multi-vari de {response}: {n} valores en {cells} celdas de {factors}, cada factor anidado en el anterior; la gráfica une la {center} de cada grupo a través de sus hijos en cada nivel.";
@@ -87,12 +91,12 @@ words! {
     detailsMvCenterMean: "mean", "media";
     detailsMvCenterMedian: "median", "mediana";
     detailsMvFamilies: "Families of variation, each the range of the children's centers within a group of the level above, averaged over the groups with two or more (and within the cells, the average range of the cells with 2 values or more): {list}.", "Familias de variación, cada una el rango de los centros de los hijos dentro de un grupo del nivel de arriba, promediado sobre los grupos con dos o más (y dentro de las celdas, el rango promedio de las celdas con 2 valores o más): {list}.";
-    detailsMvFamilyItem: "{name} R̄ = {range} over {groups}", "{name} R̄ = {range} sobre {groups}";
+    detailsMvFamilyItem: "{name} R̄ = {range} (groups: {groups})", "{name} R̄ = {range} (grupos: {groups})";
     detailsMvComponents: "Variance components by the {model} random-effects analysis of variance on balanced data: each term's effects are its cell means less the effects of the terms inside it, SS = Σ e² over the values, MS = SS/DF, and the components solve E(MS_T) = σ²_e + Σ_{U ⊇ T} (N/c_U)·σ²_U, c_U the cells of U; the total is {total}: {list}.", "Componentes de varianza por el análisis de varianza de efectos aleatorios {model} con datos balanceados: los efectos de cada término son sus medias de celda menos los efectos de los términos dentro de él, SC = Σ e² sobre los valores, CM = SC/GL, y los componentes resuelven E(CM_T) = σ²_e + Σ_{U ⊇ T} (N/c_U)·σ²_U, c_U las celdas de U; el total es {total}: {list}.";
     detailsMvModelNested: "nested", "anidados";
     detailsMvModelCrossed: "crossed", "cruzados";
     detailsMvComponentItem: "{name} σ̂² = {variance} ({pct}%)", "{name} σ̂² = {variance} ({pct}%)";
-    detailsMvNegative: "{list} came out below 0 and are shown as 0: their mean squares are smaller than the terms within them explain, a sign that they add nothing measurable.", "{list} salieron por debajo de 0 y se muestran como 0: sus cuadrados medios son menores de lo que explican los términos dentro de ellos, señal de que no agregan nada medible.";
+    detailsMvNegative: "Estimated below 0 and shown as 0: {list}. A mean square smaller than the terms within it explain is a sign that the source adds nothing measurable.", "Estimados por debajo de 0 y mostrados como 0: {list}. Un cuadrado medio menor de lo que explican los términos dentro de él es señal de que la fuente no agrega nada medible.";
     detailsMvNegativeItem: "{name} ({estimate})", "{name} ({estimate})";
     detailsMvNoComponentsUnbalanced: "The cells or groups are unbalanced, so the components, whose expected mean squares above hold for balanced data, are not given.", "Las celdas o los grupos no están balanceados, así que no se dan los componentes, cuyos cuadrados medios esperados arriba valen para datos balanceados.";
     detailsMvNoComponentsNotCrossed: "Some combinations of the levels are empty, so the crossed model cannot be fitted; the nested model needs only each factor's levels within the one before it.", "Algunas combinaciones de niveles están vacías, así que no se puede ajustar el modelo cruzado; el modelo anidado solo necesita los niveles de cada factor dentro del anterior.";
@@ -130,6 +134,15 @@ fn next_message(largest: &Largest, factors: &[String]) -> Value {
         Largest::Family(depth) => m("plainMvNextInner", &[("inner", json!(factors[*depth])), ("outer", json!(factors[depth - 1]))]),
         Largest::Within => p("plainMvNextWithin"),
         Largest::Crossed(_) => p("plainMvNextCrossed"),
+    }
+}
+
+/// A source's name in plain words: a crossed term of several factors as those factors together.
+fn plain_term(term: &[usize], factors: &[String], nested: bool) -> Value {
+    if !nested && term.len() > 1 {
+        m("plainMvTogether", &[("names", list(term.iter().map(|&f| json!(factors[f])).collect()))])
+    } else {
+        term_name(term, factors, nested)
     }
 }
 
@@ -215,13 +228,13 @@ pub fn variation_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) 
             .as_array()
             .into_iter()
             .flatten()
-            .map(|s| (term_of(s), s["share"].as_f64().unwrap_or(0.0), term_name(&term_of(s).unwrap_or_default(), &factors, nested)))
+            .map(|s| (term_of(s), s["share"].as_f64().unwrap_or(0.0), plain_term(&term_of(s).unwrap_or_default(), &factors, nested)))
             .collect();
         let error = &components["error"];
         sources.push((term_of(error), error["share"].as_f64().unwrap_or(0.0), error_name(error, &factors, nested)));
         let items: Vec<Value> = sources
             .iter()
-            .map(|(_, share, name)| m("plainMvShareItem", &[("name", name.clone()), ("pct", num("fixed1", share * 100.0))]))
+            .map(|(_, share, name)| m("plainMvShareItem", &[("name", name.clone()), ("pct", num("fixed2", share * 100.0))]))
             .collect();
         said.push(m("plainMvShares", &[("list", list(items))]));
         let best = sources.iter().enumerate().fold(0, |best, (i, s)| if s.1 > sources[best].1 { i } else { best });
@@ -232,7 +245,7 @@ pub fn variation_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) 
             Some(term) if nested => Largest::Family(term.len() - 1),
             Some(term) => Largest::Crossed(term.clone()),
         };
-        said.push(m("plainMvLargest", &[("pct", num("fixed1", share * 100.0)), ("family", from_message(&largest, &factors))]));
+        said.push(m("plainMvLargest", &[("pct", num("fixed2", share * 100.0)), ("family", from_message(&largest, &factors))]));
         Some(largest)
     } else {
         said.push(p(match value["missing"].as_str() {
@@ -274,7 +287,14 @@ pub fn variation_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) 
                 "plainVcSpreadCells",
                 &[("worst", path_name(worst)), ("high", num("stat", high)), ("low", num("stat", low)), ("best", path_name(best))],
             ));
-            said.push(if high > 2.0 * low { m("plainVcSpreadUneven", &[("worst", path_name(worst))]) } else { p("plainVcSpreadEven") });
+            let fewest = cells.iter().filter_map(|cell| cell["n"].as_f64()).fold(f64::INFINITY, f64::min);
+            said.push(if high <= 2.0 * low {
+                p("plainVcSpreadEven")
+            } else if fewest < 10.0 {
+                m("plainVcSpreadFew", &[("n", num("count", fewest))])
+            } else {
+                m("plainVcSpreadUneven", &[("worst", path_name(worst))])
+            });
         }
     }
     if !said.is_empty() {

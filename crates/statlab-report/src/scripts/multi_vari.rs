@@ -694,6 +694,9 @@ fn variation_plot(
         "lines": lines,
         "reference": if center_key == "center" { value["median"].clone() } else { value["mean"].clone() },
     });
+    if center_key == "center" {
+        plot["referenceName"] = p("mvReferenceMedian");
+    }
     if variability && meta["sdChart"].as_bool() == Some(true) {
         let items: Vec<(usize, f64, f64)> =
             cells.iter().enumerate().filter_map(|(i, cell)| Some((parent_of(i, k - 1), i as f64, cell["sd"].as_f64()?))).collect();
@@ -707,6 +710,7 @@ fn variation_plot(
                 "yTitle": p("mvSdAxis"),
                 "lines": [{ "name": p("mvLineSd"), "xs": xs, "ys": ys, "color": 2, "marks": true }],
                 "reference": pooled,
+                "referenceName": p("mvReferencePooled"),
             });
         }
     }
