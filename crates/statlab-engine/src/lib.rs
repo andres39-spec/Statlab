@@ -73,6 +73,9 @@ pub mod taguchi;
 pub mod time_weighted;
 pub mod tolerance_parallelogram;
 pub mod tolerance_sampling;
+// P9: trend analysis and decomposition.
+pub mod decomposition;
+pub mod trend_analysis;
 pub mod vda5;
 
 /// Why a command gave no result: its input was not of its shape, or the command does not exist.
@@ -194,6 +197,9 @@ pub const COMMANDS: &[&str] = &[
     "stat.dominant-cause.pre-control",
     // P5: the OEE calculator.
     "stat.quality.oee",
+    // P9: trend analysis and decomposition.
+    "stat.time-series.trend",
+    "stat.time-series.decomposition",
     "stat.quality.cause-effect",
     "stat.quality.chunky-data",
     "stat.quality.pareto",
@@ -367,6 +373,9 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.control-charts.acceptance" => run_with(input, |input| acceptance_chart::acceptance_chart(&input)),
         "stat.dominant-cause.pre-control" => run_with(input, |input| pre_control::pre_control(&input)),
         "stat.quality.oee" => run_with(input, |input| oee::oee(&input)),
+        // P9: trend analysis and decomposition.
+        "stat.time-series.trend" => run_with(input, |input| trend_analysis::trend_analysis(&input)),
+        "stat.time-series.decomposition" => run_with(input, |input| decomposition::decomposition(&input)),
         "stat.quality.cause-effect" => run_with(input, |input| Ok(quality_tools::cause_effect(&input))),
         "stat.quality.chunky-data" => run_with(input, |input| quality_tools::chunky_check(&input)),
         "stat.quality.pareto" => run_with(input, |input| Ok(pareto::pareto_chart(&input))),
