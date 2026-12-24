@@ -227,7 +227,8 @@ for j, c in enumerate(cols):
 z = []
 for c in cols:
     sd = math.sqrt(fsum(dv * dv for dv in c.scaled) / (n - 1))
-    z.append([dv / sd for dv in c.scaled])
+    # A column with one value is standardized only when it is not used.
+    z.append([dv / sd for dv in c.scaled] if sd > 0 else [math.nan] * n)
 # The data's own departures, every column in units of one power of two.
 raw_power = exponent([u for c in cols for u in c.shifted])
 raw = [[math.ldexp(u, -raw_power) for u in c.shifted] for c in cols]
@@ -555,7 +556,7 @@ pub fn read_cluster(meta: &statlab_data::json::Js, value: Option<&statlab_data::
         ],
         step_rows,
     ));
-    let cluster_name = |g: usize| m("clClusterName", &[("k", json!(g + 1))]);
+    let cluster_name = |g: usize| m("clClusterName", &[("k", json!({ "f": "count", "v": g + 1 }))]);
     if variables {
         let rows: Vec<Vec<Value>> = groups
             .iter()
@@ -626,16 +627,16 @@ pub fn read_cluster(meta: &statlab_data::json::Js, value: Option<&statlab_data::
     let mut readings = vec![m(
         if variables { "clReadVariables" } else { "clReadObservations" },
         &[
-            ("n", json!(value["n"])),
-            ("p", json!(names.len())),
+            ("n", json!({ "f": "count", "v": value["n"] })),
+            ("p", json!({ "f": "count", "v": names.len() })),
             ("linkage", linkage_name(meta["linkage"].as_str().unwrap_or("single"))),
             ("distance", distance_name(meta["distance"].as_str().unwrap_or("euclidean"))),
-            ("k", json!(groups.len())),
+            ("k", json!({ "f": "count", "v": groups.len() })),
         ],
     )];
     let left = value["leftOut"].as_array().map_or(0, Vec::len);
     if left > 0 {
-        readings.push(m("clReadLeftOut", &[("count", json!(left))]));
+        readings.push(m("clReadLeftOut", &[("count", json!({ "f": "count", "v": left }))]));
     }
     if value["monotone"].as_bool() == Some(false) {
         readings.push(p("clReadInversion"));

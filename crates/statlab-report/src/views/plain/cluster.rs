@@ -322,16 +322,15 @@ pub fn cluster_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     );
     details.push(p("detailsClRecursion"));
     details.push(p("detailsClTies"));
-    let partition_values = [
-        ("k", num("count", k as f64)),
-        ("done", num("count", done as f64)),
-        ("steps", num("count", steps.len() as f64)),
-        ("level", num("sig6", meta["similarity"].as_f64().unwrap_or(f64::NAN))),
-    ];
-    details.push(m(
-        if meta["partition"].as_str() == Some("similarity") { "detailsClPartitionSimilarity" } else { "detailsClPartitionClusters" },
-        &partition_values,
-    ));
+    let partition_values = [("k", num("count", k as f64)), ("done", num("count", done as f64)), ("steps", num("count", steps.len() as f64))];
+    match meta["similarity"].as_f64().filter(|_| meta["partition"].as_str() == Some("similarity")) {
+        Some(level) => {
+            let mut values = partition_values.to_vec();
+            values.push(("level", num("sig6", level)));
+            details.push(m("detailsClPartitionSimilarity", &values));
+        }
+        None => details.push(m("detailsClPartitionClusters", &partition_values)),
+    }
     if !variables {
         details.push(m(
             "detailsClWss",
