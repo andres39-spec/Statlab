@@ -535,17 +535,15 @@ pub fn read_smoothing(meta: &statlab_data::json::Js, value: Option<&statlab_data
         "double" => "smChartDouble",
         _ => "smChartSingle",
     };
-    let mut curve = json!({
+    let curve = json!({
         "title": m(title_key, &[("name", json!(name))]),
         "xTitle": p("smPeriod"),
         "yTitle": m("smName", &[("name", json!(name))]),
         "series": series,
         "fitY": true,
         "key": p("smChartKey"),
+        "marks": marks,
     });
-    if !marks.is_empty() {
-        curve["marks"] = json!(marks);
-    }
 
     let readings = crate::views::plain::smoothing::smoothing_readings(&value);
     let (plain, details) = crate::views::plain::smoothing::smoothing_story(&meta, &value);

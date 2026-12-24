@@ -68,6 +68,8 @@ mod vda5_acceptance;
 // P5: the multi-vari and variability charts, the measurement agreement plot and the tolerance parallelogram.
 mod agreement_tolerance;
 mod multi_vari;
+// P9: moving average, single and double exponential smoothing.
+mod smoothing;
 
 use std::io::{BufRead, BufReader, Write};
 use std::panic::AssertUnwindSafe;
@@ -516,6 +518,8 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(examples::TESTS);
     // P5's dominant-cause tools.
     tests.extend_from_slice(dominant_cause::TESTS);
+    // P9: moving average, single and double exponential smoothing.
+    tests.extend_from_slice(smoothing::TESTS);
     tests
 }
 

@@ -67,6 +67,8 @@ const SCRIPTS: &[(&str, &str)] = &[
     ("endCount.py", "src/analyses/references/end-count.json"),
     ("multiVari.py", "src/analyses/references/multi-vari.json"),
     ("agreementTolerance.py", "src/analyses/references/agreement-tolerance.json"),
+    // P9: moving average, single and double exponential smoothing.
+    ("smoothing.py", "src/analyses/references/smoothing.json"),
 ];
 
 fn script(name: &str) -> Result<()> {
@@ -160,5 +162,6 @@ scripts!(
     "oee.py",
     "endCount.py",
     "multiVari.py",
-    "agreementTolerance.py"
+    "agreementTolerance.py",
+    "smoothing.py"
 );

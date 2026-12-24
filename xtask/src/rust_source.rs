@@ -42,6 +42,8 @@ pub fn module_of(command: &str) -> Option<&'static str> {
         "stat.dominant-cause.concentration" => "concentration",
         "stat.dominant-cause.pre-control" => "pre_control",
         "stat.quality.oee" => "oee",
+        // P9: moving average, single and double exponential smoothing.
+        "stat.time-series.moving-average" | "stat.time-series.single-exponential" | "stat.time-series.double-exponential" => "smoothing",
         "stat.dominant-cause.end-count"
         | "stat.dominant-cause.b-vs-c"
         | "stat.dominant-cause.paired-comparisons"

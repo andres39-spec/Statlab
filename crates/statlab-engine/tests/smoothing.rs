@@ -83,17 +83,72 @@ fn holds_the_learn_articles() {
     let out = smoothing(&input(json!({ "method": "moving-average", "values": seals, "length": 4, "forecasts": 1 }))).unwrap();
     assert_eq!(out.fits[4], Some(120.5));
     assert_eq!(format!("{:.2} {:.2} {:.2}", out.mape.unwrap(), out.mad, out.msd), "3.81 4.92 38.19");
-    assert_eq!(out.forecasts[0].forecast, 131.0);
+    let f = &out.forecasts[0];
+    assert_eq!(f.forecast, 131.0);
+    assert_eq!(format!("{:.1} {:.1}", f.lower, f.upper), "118.9 143.1");
+    // The weeks before and after the second line started.
+    assert_eq!(format!("{:.1} {:.1}", seals[..12].iter().sum::<f64>() / 12.0, seals[12..].iter().sum::<f64>() / 8.0), "122.8 131.8");
+    // Each length's measures over weeks 7 to 20, from its residuals.
+    let on_common_weeks: Vec<String> = [2, 3, 4, 6]
+        .into_iter()
+        .map(|k| {
+            let out = smoothing(&input(json!({ "method": "moving-average", "values": seals, "length": k }))).unwrap();
+            let errors: Vec<(f64, f64)> = (6..20).map(|t| (out.residuals[t].unwrap(), seals[t])).collect();
+            let m = errors.len() as f64;
+            let mape = 100.0 * errors.iter().map(|(e, y)| (e / y).abs()).sum::<f64>() / m;
+            let mad = errors.iter().map(|(e, _)| e.abs()).sum::<f64>() / m;
+            let msd = errors.iter().map(|(e, _)| e * e).sum::<f64>() / m;
+            format!("{k}: {mape:.2} {mad:.2} {msd:.2}")
+        })
+        .collect();
+    assert_eq!(on_common_weeks, ["2: 4.20 5.32 42.52", "3: 3.52 4.52 33.17", "4: 3.62 4.68 35.23", "6: 4.12 5.30 41.45"]);
+
+    let inserts = [
+        218.0, 219.0, 213.0, 204.0, 204.0, 208.0, 210.0, 194.0, 190.0, 213.0, 200.0, 203.0, 210.0, 205.0, 198.0, 200.0, 178.0, 204.0,
+        193.0, 188.0,
+    ];
+    let out = smoothing(&input(json!({ "method": "single", "values": inserts, "optimal": true, "forecasts": 1 }))).unwrap();
+    let alpha = out.alpha.unwrap();
+    assert_eq!(format!("{alpha:.3} {} {:.1}", out.initial.unwrap(), out.sse), "0.311 211 1727.5");
+    assert_eq!(format!("{:.2} {:.2} {:.2}", out.mape.unwrap(), out.mad, out.msd), "3.66 7.22 86.38");
+    let f = &out.forecasts[0];
+    assert_eq!(format!("{:.1} {:.1} {:.1}", f.forecast, f.lower, f.upper), "193.6 175.9 211.3");
+    assert_eq!(format!("{:.2}", out.smoothed.as_ref().unwrap()[0]), "213.17");
+    let weights: Vec<String> = (0..4).map(|k| format!("{:.3}", alpha * (1.0 - alpha).powi(k))).collect();
+    assert_eq!(weights, ["0.311", "0.214", "0.148", "0.102"]);
+    let fits: Vec<String> = out.fits.iter().map(|f| format!("{:.2}", f.unwrap())).collect();
+    assert_eq!(fits[..4], ["211.00", "213.17", "214.98", "214.37"]);
+    assert_eq!(fits[19], "196.08");
+    for (alpha, expected) in [(0.2, "3.73 7.33 89.65 196.0"), (0.3, "3.66 7.22 86.40 193.7"), (0.45, "3.74 7.41 89.06 191.9")] {
+        let out = smoothing(&input(json!({ "method": "single", "values": inserts, "alpha": alpha, "forecasts": 1 }))).unwrap();
+        let line = format!("{:.2} {:.2} {:.2} {:.1}", out.mape.unwrap(), out.mad, out.msd, out.forecasts[0].forecast);
+        assert_eq!(line, expected);
+    }
+    assert_eq!(format!("{:.1} {:.1}", inserts[..10].iter().sum::<f64>() / 10.0, inserts[10..].iter().sum::<f64>() / 10.0), "207.3 197.9");
 
     let fittings = [
         298.0, 312.0, 323.0, 302.0, 308.0, 315.0, 332.0, 333.0, 343.0, 344.0, 346.0, 350.0, 351.0, 361.0, 353.0, 361.0, 370.0, 383.0,
         371.0, 372.0, 380.0, 394.0, 391.0, 405.0,
     ];
     let out = smoothing(&input(json!({ "method": "double", "values": fittings, "optimal": true, "forecasts": 6 }))).unwrap();
-    assert_eq!(format!("{:.2} {:.2} {:.1}", out.alpha.unwrap(), out.gamma.unwrap(), out.sse), "0.41 0.14 1790.5");
+    assert_eq!(format!("{:.3} {:.3} {:.1}", out.alpha.unwrap(), out.gamma.unwrap(), out.sse), "0.406 0.144 1790.5");
     assert_eq!(format!("{:.2} {:.3}", out.initial.unwrap(), out.initial_trend.unwrap()), "304.47 1.486");
     assert_eq!(format!("{:.2} {:.2} {:.2}", out.mape.unwrap(), out.mad, out.msd), "2.08 7.14 74.61");
-    assert_eq!(format!("{:.1}", out.forecasts[0].forecast), "403.9");
+    let (levels, trends) = (out.smoothed.as_ref().unwrap(), out.trend.as_ref().unwrap());
+    assert_eq!(format!("{:.2} {:.2} {:.2} {:.2}", levels[0], trends[0], levels[23], trends[23]), "302.73 1.02 399.36 4.52");
+    assert_eq!(format!("{:.2}", trends[9]), "3.96");
+    let fits: Vec<String> = out.fits.iter().map(|f| format!("{:.1}", f.unwrap())).collect();
+    assert_eq!(fits[..2], ["306.0", "303.7"]);
+    assert_eq!(fits[23], "395.5");
+    let forecasts: Vec<String> = out.forecasts.iter().map(|f| format!("{:.1}", f.forecast)).collect();
+    assert_eq!(forecasts, ["403.9", "408.4", "412.9", "417.5", "422.0", "426.5"]);
+    let (first, last) = (&out.forecasts[0], &out.forecasts[5]);
+    assert_eq!(format!("{:.1} {:.1} {:.1} {:.1}", first.lower, first.upper, last.lower, last.upper), "386.4 421.4 400.0 453.0");
+    let out = smoothing(&input(json!({ "method": "double", "values": fittings, "alpha": 0.3, "gamma": 0.1, "forecasts": 6 }))).unwrap();
+    assert_eq!(format!("{:.2} {:.3}", out.initial.unwrap(), out.initial_trend.unwrap()), "297.78 4.171");
+    assert_eq!(format!("{:.2} {:.2} {:.2}", out.mape.unwrap(), out.mad, out.msd), "1.90 6.50 60.27");
+    let forecasts: Vec<String> = out.forecasts.iter().map(|f| format!("{:.1}", f.forecast)).collect();
+    assert_eq!(forecasts, ["402.8", "407.1", "411.4", "415.6", "419.9", "424.2"]);
 }
 
 /// The e-Handbook of Statistical Methods, sections 6.4.3.1 to 6.4.3.4, with its own starts.
