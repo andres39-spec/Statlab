@@ -35,7 +35,7 @@ total(input) = Σ over the outputs of weight(output) × score(input, output)
 
 ## How to fill it in StatLab
 
-Choose **Project › Ideas and Causes › Cause-and-effect matrix…**. In the **outputs** table, write each output and its **weight** (1 to 10). In the **inputs** table, each row has its **step**, its **input** and a score against each output in order (output 1 to output 6); StatLab works out each input's **total** as the outputs' weights times the scores, added up. When the project already has a fishbone, a new matrix starts with every cause on it as an input, its category as the step, so nothing from the brainstorm is lost. Later, a new process FMEA starts from the inputs whose totals are at or above the average total (at most fifteen), each as a cause with its step.
+Choose **Project › Ideas and Causes › Cause-and-effect matrix…**. In the **outputs** table, write each output and its **weight** (1 to 10), at most six. In the **inputs** table, each row has its **step**, its **input** and a score against each output in order (output 1 to output 6), 0, 1, 3 or 9; StatLab works out each input's **total** as the outputs' weights times the scores, added up, and leaves it blank for an input with no score yet. Under the table it adds up **all inputs** and gives the **mean total**, the average over the inputs that have at least one score, and it draws the inputs ranked by their totals. When the project already has a fishbone, a new matrix starts with every cause on it as an input, its category as the step, so nothing from the brainstorm is lost. Later, a new process FMEA starts from the last matrix's scored inputs whose totals are at or above that mean total, highest first and at most fifteen, each as a cause with its step.
 
 ## Example: thin coating on powder-coated brackets
 
@@ -53,7 +53,7 @@ The coating line from the [SIPOC](learn:sipoc-diagram) example has a project on 
 | Environment | Booth humidity | 3 | 1 | 0 | 38 |
 | Measurements | Thickness gauge calibration | 3 | 0 | 0 | 30 |
 
-For gun voltage: 10 × 9 + 8 × 3 + 4 × 1 = 90 + 24 + 4 = 118. The nine totals add up to 722, an average of 80.2.
+For gun voltage: 10 × 9 + 8 × 3 + 4 × 1 = 90 + 24 + 4 = 118. The nine totals add up to 722; every input has a score, so the mean total StatLab shows is 722 ÷ 9 = 80.2.
 
 ```chart
 {"type": "pareto", "title": "C&E matrix totals by input", "categories": ["Gun voltage", "Gun distance", "Line speed", "Cure temperature", "Powder lot", "Conversion coating", "Operator training", "Booth humidity", "Gauge calibration"], "counts": [118, 110, 102, 94, 90, 82, 58, 38, 30], "yLabel": "Total score"}
@@ -68,7 +68,7 @@ Three settings of the spray booth come out on top: the gun's voltage, how far th
 ### The details
 
 - **Ranking:** gun voltage (118), gun distance (110) and line speed (102) lead; all three score 9 on the output weighted 10, which is what drives their totals.
-- **Cut-off for the FMEA:** six inputs are at or above the average total of 80.2 (from gun voltage at 118 to conversion coating weight at 82); those six seed the process FMEA's causes, with their steps.
+- **Cut-off for the FMEA:** six inputs are at or above the mean total of 80.2 (from gun voltage at 118 to conversion coating weight at 82); those six seed the process FMEA's causes, with their steps.
 - **Sensitivity:** the ranking depends on the weights. With gloss weighted 8 instead of 4, powder lot would rise to 3 × 10 + 3 × 8 + 9 × 8 = 126 and lead the table, so the weights deserve as much discussion as the scores.
 - **Gauge calibration** scores low on effect, but a doubtful gauge undermines every other measurement; check the measurement system before the study regardless of its rank.
 - The matrix is the team's judgment. Confirm the top inputs with data, such as a [multi-vari chart](learn:multi-vari-chart), a designed experiment or a regression.
@@ -85,7 +85,7 @@ Three settings of the spray booth come out on top: the gun's voltage, how far th
 
 1. *Weights 10, 8 and 4; scores 3, 3 and 1. What is the total?* 30 + 24 + 4 = 58.
 2. *Why 0, 1, 3 and 9 rather than 0 to 3?* The wider gap at the top separates strong effects from the rest.
-3. *In the example, which inputs seed the process FMEA?* The six at or above the average total of 80.2.
+3. *In the example, which inputs seed the process FMEA?* The six at or above the mean total of 80.2.
 
 ## Frequently asked questions
 

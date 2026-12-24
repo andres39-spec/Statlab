@@ -38,7 +38,7 @@ El ciclo del operador debe quedar en el takt time o por debajo. Si queda muy por
 
 ## Cómo hacerlo en StatLab
 
-Abre el espacio de trabajo del proyecto y elige **Proyecto › Lean › Trabajo estandarizado**. Captura el takt time (o el tiempo disponible y la demanda) y luego una fila por elemento con su descripción, su tiempo manual, su tiempo de caminata, cualquier revisión de calidad o punto de seguridad, y el inventario estándar en proceso. StatLab suma los tiempos manuales y de caminata en el ciclo del operador, lo compara con el takt y dibuja los elementos en orden contra la línea del takt. Para el tiempo del trabajo manual contra el tiempo de máquina, usa la [hoja de combinación de trabajo estandarizado](learn:standard-work-combination-chart).
+Abre el espacio de trabajo del proyecto y elige **Proyecto › Lean › Trabajo estandarizado**. Escribe el trabajo, el área, la unidad de tiempo y el takt time; calcula el takt time a partir del tiempo disponible y la demanda, o deja que StatLab lo tome, con su unidad, del último [balanceo de línea](learn:line-balancing) del proyecto cuando agregas el trabajo estandarizado. Agrega el inventario estándar en proceso y quién aprobó la hoja. Luego agrega una fila por paso en orden, con las caminatas como pasos propios, con sus puntos clave, por qué importan, una marca cuando tiene un punto de seguridad, y su tiempo. StatLab suma el **tiempo total**, lo da como **porcentaje del takt time** y cuenta los **pasos con punto de seguridad**. La hoja es una tabla, sin dibujo: la distribución y el recorrido del operador quedan en la hoja publicada. Para el tiempo del trabajo manual contra el tiempo de máquina, usa la [hoja de combinación de trabajo estandarizado](learn:standard-work-combination-chart), que empieza con los pasos de esta hoja.
 
 ## Ejemplo: una celda de cuerpos de válvula
 
@@ -66,7 +66,7 @@ takt time = 27,000 / 375 = 72 s
 ciclo del operador = 43 + 14 = 57 s, por debajo del takt time de 72 s
 ```
 
-Inventario estándar en proceso: un cuerpo en el torno, uno en el taladro y uno esperando en el calibre, tres en total.
+Inventario estándar en proceso: un cuerpo en el torno, uno en el taladro y uno esperando en el calibre, tres en total. En StatLab las diez filas dan un tiempo total de 57 s, 79.2% del takt time, con 3 pasos que tienen punto de seguridad (el chuck, la guarda y los guantes).
 
 ## Cómo interpretar los resultados
 
@@ -89,7 +89,7 @@ El cliente necesita un cuerpo de válvula cada 72 segundos, y un operador que si
 - **Promedios que esconden esperas.** Separa el tiempo manual, la caminata y las esperas, o el desperdicio queda invisible.
 - **Usarlo para juzgar a las personas.** Es una herramienta para encontrar problemas en el proceso.
 
-## Pon a prueba lo que aprendiste
+## Comprueba lo aprendido
 
 1. ¿Cuáles son los tres elementos del trabajo estandarizado? *El takt time, la secuencia de trabajo y el inventario estándar en proceso.*
 2. El ciclo del operador es de 80 s y el takt de 72 s. ¿Qué significa? *Que la celda no puede cumplir la demanda con esa plantilla; hay que reducir o repartir el trabajo.*

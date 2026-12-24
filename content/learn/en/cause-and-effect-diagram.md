@@ -79,7 +79,7 @@ The diagram is a list of suspects, not a verdict. The team picked three suspects
 
 ## In the project workspace
 
-Besides the diagram under **Stat › Quality Tools**, a project workspace has its own fishbone: **Project › Ideas and Causes › Fishbone…**. Write the **effect**, then one row per **cause** with its **category** (the six categories above, or "other") and, if you like, notes on how to check it. The project's fishbone feeds the next tools: a new [cause-and-effect matrix](learn:cause-and-effect-matrix) starts with every cause on it as an input, its category as the step, so the team can score and rank them; the matrix's top inputs then start the process FMEA, and the FMEA's causes start the control plan. The fishbone sits in the Analyze phase of DMAIC, D4 of an 8D, the root cause phase of an A3 and the Plan step of PDCA.
+Besides the diagram under **Stat › Quality Tools**, a project workspace has its own fishbone: **Project › Ideas and Causes › Fishbone…**. Write the **effect**, then one row per **cause** with its **category** (one of the six categories above or one of your own; each becomes a branch) and, if you like, notes on how to check it. StatLab counts the causes and the categories and draws the fishbone, a branch for each category. The project's fishbone feeds the next tools: a new [cause-and-effect matrix](learn:cause-and-effect-matrix) starts with every cause on the project's fishbones as an input, its category as the step, so the team can score and rank them; the matrix's top-scoring inputs then start the process FMEA, and the FMEA's causes start the control plan. The fishbone sits in the Analyze phase of DMAIC, D4 of an 8D, the root cause phase of an A3 and the Plan step of PDCA.
 
 ## Common mistakes
 

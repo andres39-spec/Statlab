@@ -437,11 +437,33 @@ The **Project** menu lists the tools by family: Define and Plan, Maps, Ideas and
 
 A tool opens in its own window. Its fields are labelled boxes; a table has **Add row**, and each row can move up or down or be removed with the buttons at its end. Values worked out from the others (such as the gap between a charter's baseline and goal) are shown as they are worked out, never typed, and a table's totals sit beneath it. The tool's title, at the top, names it in the pane and in reports. Under the title is what the tool is for and, below its buttons, a link to its lesson in Learn. What you type is kept as you go, with the project: **Done** closes the window.
 
+Coded values, such as an FMEA's action priority, a Kano category or an idea's quadrant, are shown as words. Many tools draw a picture of what you typed beneath their fields, as the Output pane draws charts, and the storyboard report carries it: the fishbone, mind map, CT tree and CTQ tree as trees; the cause-and-effect matrix, Pugh matrix, house of quality, Kano analysis and the FMEAs as bars (an FMEA's by RPN, colored by action priority, with a mark at the RPN after the action); the stakeholder analysis and impact vs. effort as grids; the SWOT as its four quadrants; the project plan as a Gantt chart; the process map and value stream map as flows; line balancing, quick changeover, the 5S audit and the work combination chart as bars; and the Monte Carlo simulation as a histogram.
+
+A new tool starts from what the project already holds, where one tool feeds another:
+
+- A **cause-and-effect matrix** starts with every cause on the project's fishbones as an input, its category as the step, and three outputs to weigh.
+- A **process FMEA** starts with the last cause-and-effect matrix's inputs that scored at or above the mean total (the mean over the inputs that have at least one score), highest first, at most 15.
+- A **control plan** starts with the last process FMEA's process as its part and a row for each failure mode with a cause, its controls as the control method.
+- A **CTQ tree** starts with each voice's need and CTQ from the voice of the customer.
+- A **solution desirability matrix** starts with the last Pugh matrix's concepts.
+- A **pilot plan** starts with the charter's metric, unit, baseline and goal.
+- A **handoff checklist** starts with the action plans' actions not yet done, with their owners and dates.
+- **Standard work** takes its takt time from the last line balance, and a **work combination chart** its steps and takt from the last standard work (or the takt from the last line balance).
+- A new **5S audit** of an area starts with the last audit's area, with its scores kept as an earlier audit.
+
+The FMEAs' **action priority** (high, medium or low, from severity, occurrence and detection) follows StatLab's own criteria, written out in the [FMEA lesson](https://statlab.cc/learn/fmea-explained/), not the AIAG-VDA handbook's table; a plant that holds a license to that table can use it beside the ratings.
+
+The **Monte Carlo simulation** (**Project › Risk and Control**) draws each input from its own distribution (normal, uniform, triangular or lognormal) and works out the output's formula, written as in the calculator (such as `Housing - (A + B + C)`), run by run: 10 to 1,000,000 runs (10,000 when blank) from a seed (1 when blank), so the same seed gives the same result. It gives the output's mean, standard deviation, percentiles, the parts per million outside the specification limits, Pp and Ppk, and each input's share of the variation, with the output's histogram against the limits.
+
 ### Attaching analyses {#workspace-analyses}
 
 While a workspace is open, each analysis in the Output pane has a **Phase** list beside its title. Choose the phase the result belongs to, or **No phase**. An analysis you run while a workspace is open goes to the current phase by itself, so the evidence for each tollgate collects as you work.
 
-The workspace is saved in the `.statlab` file with everything else, and autosaved in this browser. **Project › Storyboard report…** opens **File › Report** for now; the report's own sections for the workspace come later.
+The workspace is saved in the `.statlab` file with everything else, and autosaved in this browser.
+
+### Storyboard report {#workspace-storyboard}
+
+When the project has a workspace, **File › Report** writes it as a storyboard, the project told phase by phase; **Project › Storyboard report…** opens the same dialog. Its item **Storyboard: the project phase by phase, with its tools** is ticked to start; untick it for the plain report of the analyses. The storyboard opens with the roadmap and a table of its phases, then takes each phase in order: its status (passed, by whom and when, or open), its tollgate, the checklist's answers and notes, each tool filed in the phase with what it is for, its fields and tables (worked-out values included, empty fields and rows left out) and its drawing, and the analyses attached to the phase. What is attached to no phase follows, then the data. It comes in every format File › Report writes: HTML, Markdown, PDF and the rest.
 
 ## Changing your data: the Data menu {#data}
 

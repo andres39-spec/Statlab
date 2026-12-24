@@ -36,11 +36,11 @@ La respuesta es una estimación: otra semilla aleatoria da un conteo un poco dis
 
 Abre el espacio de trabajo del proyecto y elige **Proyecto › Riesgo y control › Simulación Monte Carlo**. La herramienta queda en la fase actual del proyecto, normalmente Analizar o Mejorar, así que la revisión de fase y el reporte storyboard la incluyen.
 
-- **Entradas:** una fila por entrada, con su nombre, su distribución y los números que la describen.
-- **Resultado:** la fórmula que combina las entradas, y los límites de especificación inferior y superior si los hay.
-- **Ensayos y semilla:** cuántos juegos aleatorios sacar, y la semilla que hace repetible la corrida. La misma semilla siempre da los mismos números, así que un reporte se puede revisar después.
+- **Entradas:** una fila por entrada, con su nombre (letras, dígitos y _, empezando con letra), su distribución (normal, uniforme, triangular o lognormal) y los números que la describen.
+- **Resultado:** su nombre y unidad, la fórmula que combina las entradas, escrita como en la calculadora, y los límites de especificación inferior y superior si los hay. Para el ejemplo de abajo, con entradas llamadas Carcasa, A, B y C, la fórmula es `Carcasa - (A + B + C)`; funciones como SQRT, EXP e IF funcionan corrida por corrida.
+- **Corridas y semilla:** cuántos juegos aleatorios sacar, de 10 a 1,000,000 (10,000 en blanco), y la semilla que hace repetible la corrida (1 en blanco). La misma semilla siempre da los mismos números, así que un reporte se puede revisar después.
 
-El resultado muestra la media y la desviación estándar del resultado, su histograma contra los límites y la proporción de ensayos fuera de ellos. Guarda una copia de la herramienta para el proceso actual y otra para la propuesta, y compáralas lado a lado.
+El resultado da la media, la desviación estándar, el percentil 0.135, la mediana y el percentil 99.865 del resultado, las partes por millón abajo, arriba y fuera de los límites, Pp y Ppk, y las corridas en que la fórmula no dio un número; la **parte de la variación** de cada entrada es su correlación al cuadrado con el resultado sobre la suma de todas las entradas, exacta para una suma de entradas independientes y una guía en otro caso. El dibujo es el histograma del resultado contra los límites, con la parte de cada entrada debajo. Para comparar el proceso actual con una propuesta, agrega una segunda simulación a la misma fase y cambia ahí las entradas.
 
 ## Ejemplo: la holgura en la tapa de una caja de engranes
 
@@ -54,20 +54,20 @@ Una planta ensambla la tapa de una caja de engranes en la que tres piezas van de
 | Pieza C | 14.70 | 0.02 |
 
 ```formula
-holgura = carcasa − (A + B + C)
+holgura = Carcasa - (A + B + C)
 media de la holgura = 50.00 − (20.00 + 15.00 + 14.70) = 0.30 mm
 ```
 
 **Peor caso.** Si cada pieza estuviera en su media ± 3 desviaciones estándar, la holgura podría ir de 0.30 − 0.36 = −0.06 mm a 0.30 + 0.36 = 0.66 mm, fuera de los límites por ambos lados. El peor caso dice que el diseño no funciona.
 
-**Simulación.** Una corrida de 100,000 ensayos saca cada dimensión al azar y calcula cada holgura. Las holguras promedian 0.300 mm con una desviación estándar de unos 0.0616 mm. Unos 118 de los 100,000 ensayos quedan fuera de los límites, cerca de las **1,177 PPM** que da la fórmula normal, ya que para entradas normales independientes las desviaciones estándar se suman en cuadratura:
+**Simulación.** Una corrida de 100,000 ensayos con semilla 1 saca cada dimensión al azar y calcula cada holgura. Las holguras promedian 0.2999 mm con una desviación estándar de 0.0614 mm. 110 de los 100,000 ensayos quedan fuera de los límites, 1,100 PPM (520 abajo y 580 arriba), cerca de las **1,177 PPM** que da la fórmula normal, ya que para entradas normales independientes las desviaciones estándar se suman en cuadratura:
 
 ```formula
 s(holgura) = √(0.04² + 0.03² + 0.03² + 0.02²) = √0.0038 = 0.0616 mm
 z = (0.50 − 0.30) / 0.0616 = 3.24, P(fuera) = 2 × 0.000588 = 0.00118
 ```
 
-**Qué pasaría si.** La carcasa tiene la mayor dispersión. El equipo pregunta al proveedor cuánto costaría una desviación estándar de 0.02 mm y vuelve a correr la simulación: la desviación estándar de la holgura baja a 0.0510 mm y la proporción fuera a unas **88 PPM**, trece veces menos.
+**Qué pasaría si.** La carcasa tiene la mayor dispersión. El equipo pregunta al proveedor cuánto costaría una desviación estándar de 0.02 mm y vuelve a correr la simulación: la desviación estándar de la holgura baja a 0.0508 mm y la proporción fuera a **80 PPM** en la simulación (la fórmula normal da unas 88 PPM para 0.0510 mm), más de diez veces menos.
 
 ```chart
 {"type": "curve", "title": "Holgura entre las piezas, carcasa actual", "mean": 0.30, "sd": 0.0616, "from": 0.10, "to": 0.50, "xLabel": "Holgura (mm)"}
@@ -77,13 +77,13 @@ z = (0.50 − 0.30) / 0.0616 = 3.24, P(fuera) = 2 × 0.000588 = 0.00118
 
 ### En palabras sencillas
 
-La holgura entre las piezas casi siempre va a quedar bien: unas 12 tapas de cada 10,000 tendrán una holgura demasiado chica o demasiado grande, no el desastre que sugería el peor caso. La carcasa es la pieza cuyo largo varía más, así que es la que hay que atacar. Si el proveedor puede hacer la carcasa con el doble de precisión, fallará menos de 1 tapa de cada 10,000. El siguiente paso es preguntar cuánto cuesta eso y compararlo con lo que cuestan hoy las tapas que fallan.
+La holgura entre las piezas casi siempre va a quedar bien: unas 11 o 12 tapas de cada 10,000 tendrán una holgura demasiado chica o demasiado grande, no el desastre que sugería el peor caso. La carcasa es la pieza cuyo largo varía más, así que es la que hay que atacar. Si el proveedor puede hacer la carcasa con el doble de precisión, fallará menos de 1 tapa de cada 10,000. El siguiente paso es preguntar cuánto cuesta eso y compararlo con lo que cuestan hoy las tapas que fallan.
 
 ### Los detalles
 
-- **Media y dispersión.** La media simulada (0.300 mm) y la desviación estándar (0.0616 mm) coinciden con el cálculo de raíz de la suma de cuadrados, como debe ser en una suma lineal de entradas normales independientes. Para una función no lineal, o entradas que no son normales, solo la simulación da la respuesta.
-- **Proporción fuera.** 1,177 PPM corresponden a una z de 3.24 en cada límite, un Ppk de alrededor de 1.08 para la holgura. Una corrida de 100,000 ensayos la estima con más o menos 20 fallas, alrededor de ±18%.
-- **Sensibilidad.** Cada entrada aporta su varianza a la de la holgura: la carcasa aporta 0.0016 de 0.0038 mm², 42%; las piezas A y B 24% cada una; la pieza C 11%. Reducir a la mitad la desviación estándar del mayor contribuyente da la mayor ganancia.
+- **Media y dispersión.** La media simulada (0.2999 mm) y la desviación estándar (0.0614 mm) coinciden con el cálculo de raíz de la suma de cuadrados (0.300 y 0.0616 mm) dentro del azar propio de la corrida, como debe ser en una suma lineal de entradas normales independientes. Para una función no lineal, o entradas que no son normales, solo la simulación da la respuesta.
+- **Proporción fuera.** 1,177 PPM corresponden a una z de 3.24 en cada límite, un Ppk de alrededor de 1.08 para la holgura; la simulación da 1,100 PPM y un Ppk de 1.085. Una corrida de 100,000 ensayos estima la proporción con más o menos 20 fallas, alrededor de ±18%.
+- **Sensibilidad.** Cada entrada aporta su varianza a la de la holgura: la carcasa aporta 0.0016 de 0.0038 mm², 42%; las piezas A y B 24% cada una; la pieza C 11%. Las partes que da StatLab con la simulación son 42.4%, 24.0%, 23.5% y 10.2%. Reducir a la mitad la desviación estándar del mayor contribuyente da la mayor ganancia.
 - **Supuestos.** Se supone que las entradas son independientes. Si dos piezas salen de la misma herramienta y se desvían juntas, modela esa relación, o la simulación será optimista.
 
 ## Errores comunes
@@ -94,7 +94,7 @@ La holgura entre las piezas casi siempre va a quedar bien: unas 12 tapas de cada
 - **Reportar una sola corrida como exacta.** Di cuántos ensayos y qué semilla, y espera que otra semilla difiera un poco.
 - **Confundir la tolerancia con la dispersión.** Una tolerancia de plano de ±0.12 mm no es una desviación estándar de 0.12 mm.
 
-## Pon a prueba lo que aprendiste
+## Comprueba lo aprendido
 
 1. ¿Por qué el peor caso exagera el riesgo de la holgura? *Porque supone que todas las piezas están en su extremo al mismo tiempo, lo que casi nunca pasa con piezas independientes.*
 2. La simulación encuentra 3 fallas en 1,000 ensayos. ¿La tasa de fallas es de 3,000 PPM? *Esa es la estimación, pero es burda: con solo 3 fallas la tasa real podría ser fácilmente la mitad o el doble. Corre más ensayos.*

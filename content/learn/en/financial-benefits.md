@@ -35,7 +35,7 @@ payback (months) = one-time costs ÷ (yearly saving ÷ 12)
 
 ## How to fill it in StatLab
 
-Choose **Project › Define and Plan › Financial benefits…**. List each source of savings on its own row (scrap, rework, overtime, material, and any soft savings marked as such), with the volume and cost behind it, and list the one-time costs. Keep the units on every row (dollars a year, hours a month), and write in the notes where each cost per unit comes from, so finance can check it. The worksheet belongs to the Define phase and is updated at later tollgates; the storyboard report carries the latest figures.
+Choose **Project › Define and Plan › Financial benefits…**. Write the currency; every cost and saving is a year's. Then list each source of savings on its own row: whether it is hard (it shows in the accounts) or soft (real but not booked), a description, its cost a year now and after the project, and any one-time cost. StatLab works out each row's **saving a year** and adds up the hard savings, the soft savings and the one-time costs; below, it gives the **payback** in months, the one-time costs over the hard savings a month (soft savings left out), and the **first year's net**, with who in finance checked the figures, when, and the assumptions, such as where each cost per unit comes from. The worksheet belongs to the Define phase and is updated at later tollgates; the storyboard report carries the latest figures. For the example below, one hard row with a cost of $35,904 a year now (4.8% of 220,000 hoses at $3.40), $11,220 after (1.5%) and a one-time cost of $7,700 gives a saving of $24,684 a year, a payback of 3.74 months and a first year's net of $16,984.
 
 ## Example: scrap on a crimping line
 

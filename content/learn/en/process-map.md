@@ -34,7 +34,7 @@ Ask five people how a process works and you get five stories. A process map draw
 
 ## How to fill it in StatLab
 
-Choose **Project › Maps › Process map…**. Name the lanes, then add the steps in order, each with its lane, whether it is a step or a decision, its work time and the wait before the next step, and whether it adds value. StatLab draws the map with its swimlanes and adds up the work and wait times, so the share of time spent working is in front of the team. In DMAIC the map belongs to Measure; in a kaizen event, to the current state.
+Choose **Project › Maps › Process map…**. Write the process, where it starts and ends, and the time unit every step's time is in. Name the lanes, then add the steps in order, each with its number, its lane, its kind (start or end, task, decision, wait, inspection or transport), a description, the steps that follow when it is not simply the next one (as 3, 5 after a decision), a tick when it adds value, and its time. A wait is a step of its own, of kind wait, with its time. StatLab draws the map with its swimlanes, each kind in its own shape, and under the table counts the steps and adds up the **total time**, the **value-adding time** and the **value-adding share**, so how little of the time adds value is in front of the team. In DMAIC the map belongs to Measure; in a kaizen event, to the current state.
 
 ## Example: handling a customer return
 
@@ -52,6 +52,8 @@ A plant that makes control valves takes 6 days, on average, to issue a credit fo
 | **Total** | | **80** | **150** | |
 
 The work adds up to 80 minutes; the waits to 150 hours. The whole return takes 150 hours and 80 minutes, about 151.3 hours or 6.3 days, and people are working on it for **less than 1% of that time** (80 minutes out of 9,080). The longest wait, 72 hours, is the customer shipping the part back, which the plant cannot shorten much. But the 30 hours between inspection and the report, and the 20 hours a received part waits for quality, are internal queues. The map also shows a handoff the procedure did not mention: when a defect is not confirmed, the part goes back to customer service, who calls the customer, and the loop restarts.
+
+In StatLab, with minutes as the time unit, the seven steps and the six waits (as wait steps of 240, 4,320, 1,200, 1,800, 960 and 480 minutes) make 13 steps and a total time of 9,080 minutes. The three value-adding steps take 34 minutes, a value-adding share of 0.374%: even the 80 minutes of work are mostly steps the customer would not pay for.
 
 The team targets the two internal queues and the loop, and plans to measure the time stamps already in the claims system as its baseline (see the [data collection plan](learn:data-collection-plan)).
 

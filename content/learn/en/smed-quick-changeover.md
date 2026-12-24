@@ -36,7 +36,7 @@ reduction = (time before − time after) / time before
 
 ## How to do it in StatLab
 
-Open the project workspace and choose **Project › Lean › Quick changeover (SMED)**. List each step of the changeover with its time before, whether it is internal or external, and its time after the improvement and its new type. StatLab adds up the internal and external time before and after, works out the reduction of the stopped time, and draws the steps as a bar for each, so the largest remaining internal steps show first. Use [PDCA](learn:pdca-cycle) to test the new method before it becomes the standard.
+Open the project workspace and choose **Project › Lean › Quick changeover (SMED)**. Write the machine, what it changes from and to, and the time unit, then list each activity of the changeover with its time and whether it is internal (machine stopped) or external (machine running). For each one, say how it changes, its new type (internal, external or removed) and its new time; a blank new type or time keeps the old one. StatLab adds up the internal and external time before and after and works out the **changeover time cut**, the share of the stopped time removed, and draws the changeover before and after as two bars, each stacked by internal and external time. Use [PDCA](learn:pdca-cycle) to test the new method before it becomes the standard.
 
 ## Example: a mold change on an injection press
 
@@ -88,7 +88,7 @@ The press used to stand still for 96 minutes at every mold change; now it stands
 - **Improving one shift's method only.** Every crew must use the new method, or the average barely moves.
 - **Spending the saved time on nothing.** Plan whether the gain goes to output or to smaller batches.
 
-## Check yourself
+## Quick check
 
 1. Is preheating the mold internal or external work? *It can be external, if the mold is preheated beside the press while the press still runs.*
 2. A changeover falls from 80 to 30 minutes. What is the reduction? *(80 − 30) / 80 = 62.5%.*

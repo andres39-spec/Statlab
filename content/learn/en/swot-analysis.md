@@ -39,7 +39,7 @@ Before a big decision, it helps to take stock honestly. A SWOT puts four lists o
 
 ## How to do it in StatLab
 
-Open the project workspace and choose **Project › Decisions › SWOT**. Write the objective, then the items of each list; StatLab draws the four quadrants with your items, and a strategies table holds each pairing with its owner. The SWOT can sit in the Define phase of a project or in the Plan step of an A3 or PDCA roadmap.
+Open the project workspace and choose **Project › Decisions › SWOT**. Write what is assessed, then the items of each of the four lists, each with its evidence or notes. StatLab draws the four quadrants with your items, and the strategies table holds each pairing: whether it is SO, WO, ST or WT, the strategy, the items it builds on (as S1 and O2) and its owner. The SWOT can sit in the Define phase of a project or in the Plan step of an A3 or PDCA roadmap.
 
 ## Example: bringing powder coating in-house
 
@@ -84,7 +84,7 @@ The plant has room and skilled maintenance people, and customers want faster del
 - **Stopping at the four lists.** The strategies are the point.
 - **Wishful strengths.** Ask an outsider whether each strength is real.
 
-## Check yourself
+## Quick check
 
 1. Is "our operators lack training on the new line" a weakness or a threat? *A weakness: it is inside the plant and within its control.*
 2. What is a TOWS matrix? *The pairing of the four lists into strategies, such as using a strength to seize an opportunity.*

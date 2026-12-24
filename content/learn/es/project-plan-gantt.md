@@ -31,7 +31,7 @@ Un plan del proyecto responde "¿quién hace qué, y cuándo?". Cada tarea tiene
 
 ## Cómo llenarlo en StatLab
 
-Elige **Proyecto › Definir y planear › Plan del proyecto (Gantt)…**. Agrega un renglón por tarea con la **tarea**, su **fase**, su **responsable**, sus fechas de **inicio** y **fin** y el **porcentaje hecho**. StatLab dibuja el diagrama de Gantt a partir de los renglones: una barra por tarea sobre un calendario, agrupadas por fase, con la parte hecha sombreada. El plan pertenece a Definir; actualízalo antes de cada revisión de fase, y el reporte storyboard lo muestra tal como esté.
+Elige **Proyecto › Definir y planear › Plan del proyecto (Gantt)…**. Agrega un renglón por tarea con la **tarea**, su **fase**, su **responsable**, sus fechas de **inicio** y **fin** y el **porcentaje hecho**; un porcentaje en blanco cuenta como 0% hecho. StatLab cuenta los días de cada tarea y da el **hecho en total**, cada tarea pesada por sus días, y los días de calendario del primer inicio al último fin. Dibuja el diagrama de Gantt a partir de los renglones: una barra por tarea a lo largo de un calendario, bajo el nombre de su fase, con la parte hecha sombreada. El plan pertenece a Definir; actualízalo antes de cada revisión de fase, y el reporte storyboard lo muestra como esté.
 
 ## Ejemplo: el plan del proyecto de engargolado
 

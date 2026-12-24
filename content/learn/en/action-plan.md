@@ -32,7 +32,7 @@ Meetings end with good intentions: "someone should check the sensor", "we need a
 
 ## How to fill it in StatLab
 
-Choose **Project › Define and Plan › Action plan…**. Add one row per action with the **action**, its **owner**, its **due** date, its **status** (open, doing or done) and **notes**. Sort or scan by status and due date at each review: an open action past its due date is the first thing to discuss. The action plan can sit in any phase of a roadmap; it is the main tool of the countermeasures phase of an A3, the follow-up of a kaizen event and the plan of a just-do-it project.
+Choose **Project › Define and Plan › Action plan…**. Add one row per action with the **action**, its **owner**, its **due** date, its **status** (open, in progress or done) and **notes**. StatLab counts the actions and those done, with the share done. Scan by status and due date at each review: an open action past its due date is the first thing to discuss. When the project hands off, a new [handoff checklist](learn:project-handoff) starts with the actions not yet done. The action plan can sit in any phase of a roadmap; it is the main tool of the countermeasures phase of an A3, the follow-up of a kaizen event and the plan of a just-do-it project.
 
 ## Example: actions from a seized bearing review
 

@@ -36,7 +36,7 @@ A brainstorm leaves a team with many ideas and little time. This chart asks two 
 
 ## How to do it in StatLab
 
-Open the project workspace and choose **Project › Decisions › Impact vs. effort**. Enter one row per idea with its impact and effort ratings and, if you like, an owner. StatLab puts each idea in its quadrant and draws the grid with every idea labelled, so the picture goes straight into the storyboard report. Quick wins can then be copied into the project's action plan.
+Open the project workspace and choose **Project › Decisions › Impact vs. effort**. Enter one row per idea with its impact and effort, each from 1 (little) to 10 (a lot), and, if you like, an owner. StatLab puts each idea in its quadrant, with a score above 5.5 counting as high: quick win, major project, fill-in, or thankless task (the "drop" corner above). It draws the grid with every idea labelled, so the picture goes straight into the storyboard report. Write the quick wins into the project's [action plan](learn:action-plan), each with its owner and date.
 
 ## Example: downtime in a machining cell
 
@@ -76,7 +76,7 @@ Three ideas are quick wins: a board for the setup tools, spare inserts at the ma
 - **Doing only the quick wins.** They are easy, but the major projects often hold most of the gain.
 - **Never measuring the impact afterwards.** Check that the quick wins actually reduced the problem.
 
-## Check yourself
+## Quick check
 
 1. An idea scores impact 8 and effort 9. What should the team do? *Plan it as a major project, with a scope, an owner and a check of its impact first.*
 2. Why rate ideas against each other rather than on an absolute scale? *Because the aim is to sort this list; relative ratings are quicker and more consistent.*

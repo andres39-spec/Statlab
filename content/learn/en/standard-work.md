@@ -38,7 +38,7 @@ The operator's cycle must be at or below the takt time. If it is well below, the
 
 ## How to do it in StatLab
 
-Open the project workspace and choose **Project › Lean › Standard work**. Enter the takt time (or the available time and demand), then one row per element with its description, its manual time, its walking time, any quality check or safety point, and the standard work in process. StatLab adds the manual and walking times into the operator's cycle, compares it with takt and draws the elements in order against the takt line. For the timing of manual work against machine time, use the [standard work combination chart](learn:standard-work-combination-chart).
+Open the project workspace and choose **Project › Lean › Standard work**. Write the job, the area, the time unit and the takt time; work the takt time out from the available time and the demand, or let StatLab take it, with its unit, from the project's last [line balancing](learn:line-balancing) when you add the standard work. Add the standard work in process and who approved the sheet. Then add one row per step in order, walks included as steps of their own, with its key points, why they matter, a tick when it has a safety point, and its time. StatLab adds up the **total time**, gives it as a **percent of the takt time**, and counts the **steps with a safety point**. The sheet is a table, with no drawing: the layout and the operator's path stay on the posted sheet. For the timing of manual work against machine time, use the [standard work combination chart](learn:standard-work-combination-chart), which starts from this sheet's steps.
 
 ## Example: a valve body cell
 
@@ -66,7 +66,7 @@ takt time = 27,000 / 375 = 72 s
 operator cycle = 43 + 14 = 57 s, below the takt time of 72 s
 ```
 
-Standard work in process: one body in the lathe, one in the drill, and one waiting at the gauge, three in all.
+Standard work in process: one body in the lathe, one in the drill, and one waiting at the gauge, three in all. In StatLab the ten rows give a total time of 57 s, 79.2% of the takt time, with 3 steps that have a safety point (the chuck, the guard and the gloves).
 
 ## How to read the results
 
@@ -89,7 +89,7 @@ The customer needs a valve body every 72 seconds, and one operator working throu
 - **Averages that hide waiting.** Separate manual, walking and waiting time, or the waste is invisible.
 - **Using it to judge people.** It is a tool to find problems in the process.
 
-## Check yourself
+## Quick check
 
 1. What are the three elements of standard work? *Takt time, the work sequence and the standard work in process.*
 2. The operator's cycle is 80 s and takt is 72 s. What does that mean? *The cell cannot meet demand as staffed; the work must be reduced or shared.*

@@ -34,7 +34,7 @@ For each measure, write down:
 
 ## How to fill it in StatLab
 
-Choose **Project › Maps › Data collection plan…**. Add one row per measure with what is measured and why, its operational definition, the instrument, the sample size and frequency, the factors recorded with it, who collects it, and when. StatLab keeps the plan in the Measure phase next to the process map, and the worksheet columns the team creates for the data can follow the plan's names, so the analyses linked to the phase (a gage study, a baseline chart) read as the plan said.
+Choose **Project › Maps › Data collection plan…**. Write the question the data answer and when collection starts and ends. Then add one row per measure with what is measured, its operational definition, its data type (continuous, a count, or an attribute such as pass or fail), where, the gauge or method, the sample size, how often, who records it and how, and the state of its measurement system (not checked yet, study planned, accepted, marginal or not acceptable). StatLab counts the measures and those with an accepted measurement system, so the Measure tollgate sees at once which data can be trusted yet. Keep the plan in the Measure phase next to the process map, and name the worksheet's columns as the plan does, so the analyses attached to the phase (a gage study, a baseline chart) read as the plan said.
 
 ## Example: the crimping project's baseline
 

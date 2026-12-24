@@ -31,7 +31,7 @@ A customer says "the bracket must fit". That is true but too vague to work on. A
 
 ## How to fill it in StatLab
 
-Choose **Project › Define and Plan › CTQ tree…**. Write the need, then add rows for its drivers and, under each, the CTQ with its unit, target and lower and upper limits where they apply. StatLab draws the tree from left to right, need to drivers to CTQs, so the team and the sponsor can read it at a glance. The CTQ the project will work on usually becomes the charter's primary metric, and its limits become the specification for the capability analyses in Measure.
+Choose **Project › Define and Plan › CTQ tree…**. Write the product or service, then add one row per requirement: its need (repeated on each of its rows), its driver, the requirement (CTQ) with its measure and unit, and its target and lower and upper limits where they apply; StatLab works out the **tolerance** between the limits. It draws the tree from left to right, need to drivers to CTQs, so the team and the sponsor can read it at a glance. When the project already has a [voice of the customer](learn:voice-of-the-customer), a new CTQ tree starts with each of its voices' need and CTQ. The CTQ the project will work on usually becomes the charter's primary metric, and its limits become the specification for the capability analyses in Measure.
 
 ## Example: brackets that must fit the first time
 

@@ -31,7 +31,7 @@ A project plan answers "who does what, and when?". Each task gets an owner, a st
 
 ## How to fill it in StatLab
 
-Choose **Project › Define and Plan › Project plan (Gantt)…**. Add one row per task with the **task**, its **phase**, its **owner**, its **start** and **end** dates and the **percent done**. StatLab draws the Gantt chart from the rows: one bar per task along a calendar, grouped by phase, with the part done shaded. The plan belongs to Define; update it before each tollgate review, and the storyboard report shows it as it stands.
+Choose **Project › Define and Plan › Project plan (Gantt)…**. Add one row per task with the **task**, its **phase**, its **owner**, its **start** and **end** dates and the **percent done**; a blank percent counts as 0% done. StatLab counts each task's days and gives the **done overall**, each task weighed by its days, and the calendar days from the first start to the last end. It draws the Gantt chart from the rows: one bar per task along a calendar, under its phase's name, with the part done shaded. The plan belongs to Define; update it before each tollgate review, and the storyboard report shows it as it stands.
 
 ## Example: the crimping project's plan
 

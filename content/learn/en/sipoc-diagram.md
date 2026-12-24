@@ -96,7 +96,7 @@ The start point (request received in purchasing) and end point (delivery date co
 
 ## In the project workspace
 
-In StatLab, choose **Project › Define and Plan › SIPOC…** inside a project workspace. Write the process's name and where it **starts** and **ends**, then fill one row per line of the diagram with its supplier, input, process step, output and customer; StatLab draws the five columns. The SIPOC belongs to the Define phase of DMAIC, next to the [project charter](learn:project-charter) and the [voice of the customer](learn:voice-of-the-customer), and its steps are the starting point for the detailed [process map](learn:process-map) in Measure.
+In StatLab, choose **Project › Define and Plan › SIPOC…** inside a project workspace. Write the process's name and where it **starts** and **ends**, then fill one row per line of the diagram with its supplier, input, process step, output and customer. The table's five columns are the diagram; StatLab draws no separate picture, and the storyboard report prints the table as it is. The SIPOC belongs to the Define phase of DMAIC, next to the [project charter](learn:project-charter) and the [voice of the customer](learn:voice-of-the-customer), and its steps are the starting point for the detailed [process map](learn:process-map) in Measure.
 
 ## Common mistakes
 

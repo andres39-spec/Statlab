@@ -32,7 +32,7 @@ Customers rarely speak in numbers. They say "the brackets are hard to fit" or "t
 
 ## How to fill it in StatLab
 
-Choose **Project › Define and Plan › Voice of the customer…**. Enter one row per voice: where it came from (a complaint, an interview, a survey, a specification), the customer's own words, the need it expresses and how important it is. Rows that share a need are counted together, which shows at a glance which needs come up most. The needs with their importance then feed the [CTQ tree](learn:ctq-tree), and in a design project the [house of quality](learn:qfd-explained). The tool belongs to Define in DMAIC and to Measure in DMADV.
+Choose **Project › Define and Plan › Voice of the customer…**. Under **Sources**, write how the team listened: who was asked, how many and when (interviews, surveys, complaints, returns, visits, warranty claims). Then enter one row per voice: the customer segment, their words, word for word, the need behind them, the CTQ, a requirement you can measure with its target, and its priority (high, medium or low). StatLab counts the **voices of high priority**. A new [CTQ tree](learn:ctq-tree) starts with each voice's need and CTQ, and in a design project the needs feed the [house of quality](learn:qfd-explained). The tool belongs to Define in DMAIC and to Measure in DMADV.
 
 ## Example: a bracket supplier listens to its customers
 

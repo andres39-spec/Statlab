@@ -39,7 +39,7 @@ value-added time = sum of the cycle times
 
 ## How to fill it in StatLab
 
-Choose **Project › Maps › Value stream map…**. Enter the customer's daily demand and the available working time per day; StatLab works out the **takt time**. Then add one row per process with its cycle time, operators, changeover and uptime, and the inventory waiting before it in pieces. StatLab turns each inventory into days of demand, adds up the **lead time** and the **value-added time**, and marks every process whose cycle time is above takt. It draws the map with the timeline underneath. Keep the current state and the future state as two maps in the same phase so the storyboard report shows both.
+Choose **Project › Maps › Value stream map…**. Enter the product family, the customer, the demand in units a day and the available working time in seconds a day; StatLab works out the **takt time**. Choose whether inventory is counted in units or in days of demand, and enter the finished goods waiting to ship. Then add one row per process, in order, with the inventory waiting before it, its cycle time in seconds, changeover, uptime and operators. StatLab turns each inventory into days of demand and gives each cycle time as a percent of takt. Under the table it adds up the **days of inventory**, before every process and in finished goods, and the **process time**, the sum of the cycle times; the **lead time** is the days of inventory plus the process time counted in working days of the available time, and the **process cycle efficiency** is the process time's share of the lead time, in working time. It draws the map with the timeline underneath, every process above takt marked. Keep the current state and the future state as two maps in the same phase so the storyboard report shows both.
 
 ## Example: a bracket line
 
@@ -60,22 +60,25 @@ A plant makes a family of welded steel brackets. The customer takes **460 bracke
 {"type": "bar", "title": "Cycle time of each process against takt time (117.4 s)", "categories": ["Cut", "Weld", "Paint", "Assemble", "Pack"], "values": [40, 105, 60, 125, 30], "yLabel": "Cycle time (s)"}
 ```
 
-- **Lead time:** 5.0 + 3.0 + 2.0 + 2.5 + 1.0 + 4.0 = **17.5 days**.
-- **Value-added time:** 40 + 105 + 60 + 125 + 30 = 360 seconds, **6 minutes**.
-- **Value-added share:** 6 minutes in 17.5 calendar days (25,200 minutes) is about **0.024%**.
+In StatLab, with inventory counted in units, the raw steel goes in as a first row with 2,300 pieces (5 days of demand) and no cycle time, and the 1,840 finished brackets as the finished goods.
+
+- **Days of inventory:** 5.0 + 3.0 + 2.0 + 2.5 + 1.0 + 4.0 = 17.5 days.
+- **Value-added time:** 40 + 105 + 60 + 125 + 30 = 360 seconds, **6 minutes**, the process time.
+- **Lead time:** 17.5 days plus 360 ÷ 54,000 = 0.0067 days of processing, **17.5067 working days**.
+- **Value-added share:** 360 seconds of 17.5067 × 54,000 = 945,360 working seconds is about **0.0381%**, StatLab's process cycle efficiency. Counted on calendar time, 6 minutes in 17.5 days of 24 hours, it would be 0.024%.
 - **Assemble** takes 125 s against a takt of 117.4 s: it cannot keep up with demand in the time available, so it runs overtime or the plant ships late.
 
 ## How to read the results
 
 ### In plain words
 
-A bracket spends about seventeen and a half days in the plant, and somebody works on it for only six minutes of that time. Nearly all of its life is spent waiting in piles between machines, and the biggest piles are the raw steel and the finished brackets. The customer's demand gives the plant just under two minutes for each bracket, and assembly needs a little more than two, so assembly is the step that holds the whole line back. The first things to work on are assembly's time, so it fits within the customer's pace, and the size of the piles, which mostly hide problems rather than solve them.
+A bracket spends about seventeen and a half working days in the plant, and somebody works on it for only six minutes of that time. Nearly all of its life is spent waiting in piles between machines, and the biggest piles are the raw steel and the finished brackets. The customer's demand gives the plant just under two minutes for each bracket, and assembly needs a little more than two, so assembly is the step that holds the whole line back. The first things to work on are assembly's time, so it fits within the customer's pace, and the size of the piles, which mostly hide problems rather than solve them.
 
 ### The details
 
 - **Takt time** is 117.4 s; assembly's cycle time of 125 s exceeds it by 7.6 s (6.5%), so at one operator it produces at most 54,000 ÷ 125 = 432 brackets a day against a demand of 460.
-- **Lead time** of 17.5 days is dominated by raw material (5.0 days) and finished goods (4.0 days); the work-in-process between cut and assemble holds another 8.5 days.
-- **Value-added ratio** of 0.024% (on calendar time) is typical of a batch-and-queue flow; the future-state map should aim to cut the lead time, not the cycle times, which are already small.
+- **Lead time** of 17.5067 working days is dominated by raw material (5.0 days) and finished goods (4.0 days); the work-in-process between cut and assemble holds another 8.5 days.
+- **Process cycle efficiency** of 0.0381% (on working time) is typical of a batch-and-queue flow; the future-state map should aim to cut the lead time, not the cycle times, which are already small.
 - A future state might rebalance the assembly work below takt, as the [kaizen event](learn:kaizen-event) example does, replace the piles between weld, paint and assemble with a small supermarket, and pull from shipping.
 
 ## Common mistakes

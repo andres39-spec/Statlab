@@ -35,7 +35,7 @@ total(entrada) = Σ sobre las salidas de peso(salida) × calificación(entrada, 
 
 ## Cómo llenarla en StatLab
 
-Elige **Proyecto › Ideas y causas › Matriz causa-efecto…**. En la tabla de **salidas**, escribe cada salida y su **peso** (1 a 10). En la tabla de **entradas**, cada renglón lleva su **paso**, su **entrada** y una calificación contra cada salida en orden (salida 1 a salida 6); StatLab calcula el **total** de cada entrada como los pesos de las salidas por las calificaciones, sumados. Si el proyecto ya tiene una espina de pescado, una matriz nueva empieza con cada causa de ella como entrada y su categoría como paso, para no perder nada de la lluvia de ideas. Después, un AMEF de proceso nuevo empieza con las entradas cuyo total está en el promedio de los totales o por encima de él (quince como máximo), cada una como causa con su paso.
+Elige **Proyecto › Ideas y causas › Matriz causa-efecto…**. En la tabla de **salidas**, escribe cada salida y su **peso** (1 a 10), seis como máximo. En la tabla de **entradas**, cada renglón lleva su **paso**, su **entrada** y una calificación contra cada salida en orden (salida 1 a salida 6), 0, 1, 3 o 9; StatLab calcula el **total** de cada entrada como los pesos de las salidas por las calificaciones, sumados, y lo deja en blanco para una entrada que todavía no tiene calificación. Debajo de la tabla suma **todas las entradas** y da el **total promedio**, el promedio sobre las entradas que tienen al menos una calificación, y dibuja las entradas ordenadas por su total. Si el proyecto ya tiene una espina de pescado, una matriz nueva empieza con cada causa de ella como entrada y su categoría como paso, para no perder nada de la lluvia de ideas. Después, un AMEF de proceso nuevo empieza con las entradas calificadas de la última matriz cuyo total está en ese total promedio o por encima de él, de mayor a menor y quince como máximo, cada una como causa con su paso.
 
 ## Ejemplo: película delgada en soportes pintados con pintura en polvo
 
@@ -53,7 +53,7 @@ La línea de pintura del ejemplo del [SIPOC](learn:sipoc-diagram) tiene un proye
 | Entorno | Humedad de la cabina | 3 | 1 | 0 | 38 |
 | Mediciones | Calibración del medidor de espesor | 3 | 0 | 0 | 30 |
 
-Para el voltaje de la pistola: 10 × 9 + 8 × 3 + 4 × 1 = 90 + 24 + 4 = 118. Los nueve totales suman 722, un promedio de 80.2.
+Para el voltaje de la pistola: 10 × 9 + 8 × 3 + 4 × 1 = 90 + 24 + 4 = 118. Los nueve totales suman 722; todas las entradas tienen calificación, así que el total promedio que muestra StatLab es 722 ÷ 9 = 80.2.
 
 ```chart
 {"type": "pareto", "title": "Totales de la matriz C&E por entrada", "categories": ["Voltaje de la pistola", "Distancia de la pistola", "Velocidad de la línea", "Temperatura de curado", "Lote de pintura", "Capa de conversión", "Capacitación", "Humedad de la cabina", "Calibración del medidor"], "counts": [118, 110, 102, 94, 90, 82, 58, 38, 30], "yLabel": "Puntaje total"}
@@ -68,7 +68,7 @@ Tres ajustes de la cabina de pintura quedan arriba: el voltaje de la pistola, qu
 ### Los detalles
 
 - **Orden:** voltaje de la pistola (118), distancia de la pistola (110) y velocidad de la línea (102) van al frente; los tres califican 9 en la salida con peso 10, que es lo que impulsa sus totales.
-- **Corte para el AMEF:** seis entradas están en el promedio de los totales, 80.2, o por encima (del voltaje de la pistola con 118 al peso de la capa de conversión con 82); esas seis inician las causas del AMEF de proceso, con sus pasos.
+- **Corte para el AMEF:** seis entradas están en el total promedio, 80.2, o por encima (del voltaje de la pistola con 118 al peso de la capa de conversión con 82); esas seis inician las causas del AMEF de proceso, con sus pasos.
 - **Sensibilidad:** el orden depende de los pesos. Con el brillo ponderado en 8 en lugar de 4, el lote de pintura subiría a 3 × 10 + 3 × 8 + 9 × 8 = 126 y encabezaría la tabla, así que los pesos merecen tanta discusión como las calificaciones.
 - **La calibración del medidor** califica bajo en efecto, pero un medidor dudoso debilita todas las demás mediciones; revisa el sistema de medición antes del estudio sin importar su lugar.
 - La matriz es el juicio del equipo. Confirma las entradas de arriba con datos, como una [gráfica multi-vari](learn:multi-vari-chart), un experimento diseñado o una regresión.
@@ -85,7 +85,7 @@ Tres ajustes de la cabina de pintura quedan arriba: el voltaje de la pistola, qu
 
 1. *Pesos 10, 8 y 4; calificaciones 3, 3 y 1. ¿Cuál es el total?* 30 + 24 + 4 = 58.
 2. *¿Por qué 0, 1, 3 y 9 en lugar de 0 a 3?* La distancia mayor arriba separa los efectos fuertes del resto.
-3. *En el ejemplo, ¿qué entradas inician el AMEF de proceso?* Las seis que están en el promedio de los totales, 80.2, o por encima.
+3. *En el ejemplo, ¿qué entradas inician el AMEF de proceso?* Las seis que están en el total promedio, 80.2, o por encima.
 
 ## Preguntas frecuentes
 

@@ -35,7 +35,7 @@ For a defect rate, a [2 proportions test](learn:two-proportions-test) compares t
 
 ## How to do it in StatLab
 
-Open the project workspace and choose **Project › Improve and Hand Off › Pilot plan**. The tool holds the pilot's scope, its dates, the measure, the baseline, the target and the success criteria, a table of risks with their safeguards and owners, and a table of tasks for the preparation. Run the comparison itself in the Stat menu (for example **Stat › Basic Statistics › 2 proportions**) and attach the result to the same Improve phase, so the tollgate review shows the plan and its evidence together.
+Open the project workspace and choose **Project › Improve and Hand Off › Pilot plan**. The tool holds the pilot's scope, what changes and its dates (StatLab counts the days); the metric with its unit, the success criteria, the baseline, the goal and, once the pilot has run, its result; a table of risks with how each is limited and its owner; and the decision (go, adjust and pilot again, or stop), who took it, when and why. When the project has a [charter](learn:project-charter), a new pilot plan starts with its metric, unit, baseline and goal. From the result StatLab works out the **change** from the baseline, the change as a **percent of the baseline**, and the **way to the goal**, the share of the gap between baseline and goal the pilot closed (100% when it reached the goal). These are plain arithmetic, not a test: run the comparison itself in the Stat menu (for example **Stat › Basic Statistics › 2 proportions**) and attach the result to the same Improve phase, so the tollgate review shows the plan and its evidence together.
 
 ## Example: a new torque sequence
 
@@ -58,6 +58,8 @@ baseline = 300 / 12,500 = 2.40%
 pilot = 19 / 3,200 = 0.59%
 difference = 1.81 percentage points, 95% CI 1.43 to 2.18
 ```
+
+In the pilot plan, with a baseline of 2.4, a goal of 1.0 and a result of 0.59, StatLab shows a change of −1.81 points, −75.4% of the baseline, and 129% of the way to the goal: the pilot went past it. The interval comes from **Stat › Basic Statistics › 2 proportions**, attached to the phase.
 
 ```chart
 {"type": "bar", "title": "Leak rate before and during the pilot", "categories": ["Baseline (12,500 pumps)", "Pilot (3,200 pumps)"], "values": [2.4, 0.59], "yLabel": "Leaks (%)"}
@@ -84,7 +86,7 @@ Before the change, about 1 pump in 40 leaked; during the pilot, about 1 in 170. 
 - **Changing several things at once.** Then no one knows which change helped.
 - **No decision at the end.** Pilots that drift into permanent use without a review never get standardized properly.
 
-## Check yourself
+## Quick check
 
 1. Why write the success criteria before the pilot starts? *So that the result cannot be reinterpreted to fit the hopes of the team.*
 2. A pilot of 200 units has 2 defects (1%) against a baseline of 2.4%. Is that proof? *No: with 200 units, 2 defects is well within what chance could give even at the old rate.*

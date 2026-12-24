@@ -36,7 +36,7 @@ reducción = (tiempo antes − tiempo después) / tiempo antes
 
 ## Cómo hacerlo en StatLab
 
-Abre el espacio de trabajo del proyecto y elige **Proyecto › Lean › Cambio rápido (SMED)**. Lista cada paso del cambio con su tiempo antes, si es interno o externo, y su tiempo y su nuevo tipo después de la mejora. StatLab suma el tiempo interno y externo antes y después, calcula la reducción del tiempo parado y dibuja los pasos como barras, para que primero se vean los pasos internos más largos que quedan. Usa un [PDCA](learn:pdca-cycle) para probar el método nuevo antes de que se vuelva el estándar.
+Abre el espacio de trabajo del proyecto y elige **Proyecto › Lean › Cambio rápido (SMED)**. Escribe la máquina, de qué y a qué cambia, y la unidad de tiempo, y luego lista cada actividad del cambio con su tiempo y si es interna (máquina parada) o externa (máquina en marcha). Para cada una, di cómo cambia, su nuevo tipo (interna, externa o eliminada) y su nuevo tiempo; un nuevo tipo o tiempo en blanco conserva el anterior. StatLab suma el tiempo interno y externo antes y después, calcula el **recorte del tiempo de cambio**, la parte del tiempo parado que se elimina, y dibuja el cambio antes y después como dos barras, cada una apilada por tiempo interno y externo. Usa un [PDCA](learn:pdca-cycle) para probar el método nuevo antes de que se vuelva el estándar.
 
 ## Ejemplo: cambio de molde en una inyectora
 
@@ -88,7 +88,7 @@ La máquina se quedaba parada 96 minutos en cada cambio de molde; ahora se queda
 - **Mejorar solo el método de un turno.** Todas las cuadrillas deben usar el método nuevo, o el promedio apenas se mueve.
 - **No aprovechar el tiempo ahorrado.** Planea si la ganancia va a producción o a lotes más chicos.
 
-## Pon a prueba lo que aprendiste
+## Comprueba lo aprendido
 
 1. ¿Precalentar el molde es trabajo interno o externo? *Puede ser externo, si el molde se precalienta junto a la máquina mientras ésta sigue trabajando.*
 2. Un cambio baja de 80 a 30 minutos. ¿Cuál es la reducción? *(80 − 30) / 80 = 62.5%.*

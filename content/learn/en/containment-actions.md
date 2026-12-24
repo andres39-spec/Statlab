@@ -35,7 +35,7 @@ When a customer finds bad parts, the first job is not to find out why; it is to 
 
 ## How to do it in StatLab
 
-Open the project workspace and choose **Project › Improve and Hand Off › Containment actions**. The tool holds a description of the problem and the suspect population, and a table with one row per location: what was found there, how many were sorted, how many were rejected, who did it and when, and the action taken. StatLab adds the parts sorted and rejected and works out the reject rate for each location and overall, so the team can see where the bad parts concentrate. Put it in the first phase of an 8D roadmap, or in Define or Measure of a DMAIC project that starts from a complaint.
+Open the project workspace and choose **Project › Improve and Hand Off › Containment actions**. Describe the suspect product (which parts, lots or dates may be affected, and why those) and tick whether the customer has been informed. Then add one row per action: what was done, where (at the customer, in transit, in stock, on the line), the quantity checked, the quantity found bad, the owner, the date and a tick once the action is verified. StatLab works out each row's **share bad** and, under the table, the parts checked and found bad in all, the overall share bad and how many actions are verified, so the team can see where the bad parts concentrate. Put it in the first phase of an 8D roadmap, or in Define or Measure of a DMAIC project that starts from a complaint.
 
 ## Example: cracked mounting brackets
 
@@ -76,7 +76,7 @@ About one bracket in every 200 that might have been affected was cracked, 34 out
 - **Containment that becomes permanent.** A 100% inspection "for now" can last for years if no one owns the permanent fix.
 - **No clean point.** Without a mark, the customer cannot tell sorted stock from new production.
 
-## Check yourself
+## Quick check
 
 1. What is the difference between containment and corrective action? *Containment protects the customer now; corrective action removes the cause so the problem does not return.*
 2. Why plant known defects in a sorted batch? *To prove the sorting method and people can find the defect.*

@@ -39,7 +39,7 @@ Antes de una decisión grande ayuda hacer un inventario honesto. Un FODA pone cu
 
 ## Cómo hacerlo en StatLab
 
-Abre el espacio de trabajo del proyecto y elige **Proyecto › Decisiones › FODA**. Escribe el objetivo y luego los elementos de cada lista; StatLab dibuja los cuatro cuadrantes con tus elementos, y una tabla de estrategias guarda cada emparejamiento con su responsable. El FODA puede ir en la fase Definir de un proyecto o en el paso Planear de una hoja de ruta A3 o PDCA.
+Abre el espacio de trabajo del proyecto y elige **Proyecto › Decisiones › FODA**. Escribe qué se evalúa y luego los elementos de cada una de las cuatro listas, cada uno con su evidencia o notas. StatLab dibuja los cuatro cuadrantes con tus elementos, y la tabla de estrategias guarda cada emparejamiento: si es FO, DO, FA o DA, la estrategia, los elementos en que se apoya (como F1 y O2) y su responsable. El FODA puede ir en la fase Definir de un proyecto o en el paso Planear de una hoja de ruta A3 o PDCA.
 
 ## Ejemplo: traer la pintura en polvo a la planta
 
@@ -84,7 +84,7 @@ La planta tiene espacio y buena gente de mantenimiento, y los clientes quieren e
 - **Quedarse en las cuatro listas.** Las estrategias son el objetivo.
 - **Fortalezas imaginarias.** Pregúntale a alguien de fuera si cada fortaleza es real.
 
-## Pon a prueba lo que aprendiste
+## Comprueba lo aprendido
 
 1. ¿"Nuestros operadores no están capacitados en la línea nueva" es una debilidad o una amenaza? *Una debilidad: está dentro de la planta y bajo su control.*
 2. ¿Qué es una matriz FODA cruzada? *El emparejamiento de las cuatro listas para formar estrategias, como usar una fortaleza para aprovechar una oportunidad.*

@@ -31,7 +31,7 @@ Cuando un equipo tiene varias ideas para resolver un problema, es difícil compa
 
 ## Cómo hacerlo en StatLab
 
-Abre el espacio de trabajo del proyecto y elige **Proyecto › Decisiones › Matriz de Pugh**. La herramienta tiene una tabla de criterios, cada uno con un peso opcional, y una columna por concepto con su marca en cada criterio. La referencia es uno de los conceptos, y su columna se queda en "igual". StatLab cuenta los más, los menos y los iguales de cada concepto y calcula el neto y el neto ponderado, y su dibujo muestra la matriz con los totales. Ponla en la fase Mejorar, donde la revisión de fase pregunta cómo se eligió la solución.
+Abre el espacio de trabajo del proyecto y elige **Proyecto › Decisiones › Matriz de Pugh**. Nombra la referencia, por lo general el diseño actual o el favorito, y hasta seis conceptos para comparar con ella. Luego agrega una fila por criterio con su peso (en blanco cuenta como 1) y la marca de cada concepto contra la referencia: + mejor, S igual o − peor. La referencia es un nombre, no una columna: cada marca ya es relativa a ella. Debajo de la tabla StatLab da el **número de +**, el **número de −**, la **suma** (más menos menos, el neto de arriba) y la **suma ponderada** de cada concepto, y dibuja como barras los más de cada concepto, sus menos debajo de cero y su suma ponderada, para que destaquen el concepto más fuerte y las debilidades por corregir. Una [matriz de deseabilidad de soluciones](learn:solution-desirability-matrix) nueva empieza con los conceptos como sus soluciones. Ponla en la fase Mejorar, donde la revisión de fase pregunta cómo se eligió la solución.
 
 ## Ejemplo: etiquetas chuecas en una línea de embotellado
 
@@ -80,7 +80,7 @@ Las guías con tope fijo salen claramente adelante: colocan las etiquetas mejor 
 - **Marcar + por diferencias pequeñas.** Usa S a menos que la diferencia sea clara; si no, la matriz premia el optimismo.
 - **Quedarse en una ronda.** El método de Pugh espera que el equipo combine conceptos y vuelva a correr la matriz.
 
-## Pon a prueba lo que aprendiste
+## Comprueba lo aprendido
 
 1. ¿Por qué la referencia califica S en todo? *Porque todos los conceptos se comparan con ella; es el cero de la escala.*
 2. El concepto A tiene dos más y tres menos. ¿Hay que descartarlo? *No automáticamente: pregunta si sus fortalezas se pueden agregar a un concepto mejor.*

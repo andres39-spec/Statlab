@@ -33,11 +33,11 @@ Cada proyecto enseña algo: un atajo que funcionó, un retraso que nadie vio ven
 
 ## Cómo hacerlo en StatLab
 
-Abre el espacio de trabajo del proyecto y elige **Proyecto › Mejorar y entregar › Lecciones aprendidas**. La herramienta guarda una tabla de lecciones, cada una con su categoría (lo que funcionó o lo que hay que mejorar), su tema, la situación, la recomendación, quién debe saberla y una acción con su responsable y fecha. StatLab cuenta las lecciones por categoría y tema y lista aquellas cuya acción sigue abierta, y el reporte storyboard las incluye al final del proyecto.
+Abre el espacio de trabajo del proyecto y elige **Proyecto › Mejorar y entregar › Lecciones aprendidas**. La herramienta guarda tres tablas sencillas: **Lo que salió bien**, cada lección con por qué funcionó; **Qué cambiar la próxima vez**, cada una con qué hacer en su lugar; y **Qué aprovechar en otro lado**, cada una con dónde más aplica y quién la comparte. StatLab no agrega conteos ni categorías propias: las tres tablas son las categorías. Escribe la acción de cada lección, con su responsable y fecha, en el [plan de acción](learn:action-plan) del proyecto, para darle seguimiento con las demás; el reporte storyboard incluye las lecciones con la fase en que están archivadas, por lo general la última.
 
 ## Ejemplo: el proyecto de reducción de fugas
 
-Al final del proyecto de la línea de bombas (consulta el [plan piloto](learn:pilot-plan) y la [entrega](learn:project-handoff)), el equipo hace una revisión de una hora y registra seis lecciones:
+Al final del proyecto de la línea de bombas (consulta el [plan piloto](learn:pilot-plan) y la [entrega](learn:project-handoff)), el equipo hace una revisión de una hora y registra seis lecciones. En StatLab las dos que funcionaron van en **Lo que salió bien** y las cuatro por mejorar en **Qué cambiar la próxima vez**, cada recomendación como qué hacer en su lugar; la lección del AMEF va también en **Qué aprovechar en otro lado**, para las dos familias de bombas parecidas, y las acciones van en el plan de acción:
 
 | Categoría | Tema | Lección y recomendación | Acción |
 | --- | --- | --- | --- |
@@ -73,7 +73,7 @@ El equipo aprendió seis cosas, dos que vale la pena repetir y cuatro que vale l
 - **Culpas.** Si la gente teme ser nombrada, las lecciones reales no se dicen.
 - **Esperar hasta el final** de un proyecto largo, cuando los detalles ya se olvidaron. Haz revisiones cortas en cada revisión de fase.
 
-## Pon a prueba lo que aprendiste
+## Comprueba lo aprendido
 
 1. ¿Qué hace que una lección le sirva a otro equipo? *Que diga la situación, lo que pasó, el efecto y una recomendación concreta.*
 2. ¿Por qué ligar una acción a cada lección? *Para que la lección cambie un estándar, una plantilla o un AMEF, en lugar de olvidarse.*

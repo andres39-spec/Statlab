@@ -1,6 +1,6 @@
 ---
 title: Auditoría 5S: clasificar, ordenar, limpiar, estandarizar, sostener
-description: Cómo una auditoría 5S califica un área de trabajo en clasificar, ordenar, limpiar, estandarizar y sostener, con preguntas originales, un ejemplo y cómo convertir la calificación en acciones.
+description: Cómo una auditoría 5S califica un área en clasificar, ordenar, limpiar, estandarizar y sostener, con las preguntas fijas de StatLab, un ejemplo y cómo convertir la calificación en acciones.
 slug: auditoria-5s
 category: improvement
 tools: project.lean.five-s
@@ -23,25 +23,25 @@ Un lugar de trabajo ordenado es más seguro y más rápido: las herramientas est
 
 ## Cómo funciona
 
-1. **Elige las preguntas.** De cuatro a seis por cada S, escritas para el área, cada una observable en un recorrido. La lista inicial de StatLab (abajo) es propia, escrita para esta herramienta; adáptala al área.
-2. **Califica cada pregunta** en una sola escala, como de 0 (no se hace) a 4 (se hace y se mantiene, con evidencia).
+1. **Usa un juego fijo de preguntas.** Cuatro por cada S, cada una observable en un recorrido, para que una auditoría se pueda comparar con la siguiente. Las veinte preguntas de StatLab (abajo) son propias, escritas para esta herramienta.
+2. **Califica cada pregunta** en una sola escala: 0 nada, 1 poco, 2 en parte, 3 casi siempre, 4 por completo y siempre.
 3. **Suma las calificaciones** de cada S y de toda la auditoría, y da cada una como proporción del máximo posible.
 4. **Registra los hallazgos** con fotos, y convierte cada calificación baja en una acción con responsable.
-5. **Repite** con un calendario fijo, y grafica los totales a lo largo del tiempo.
+5. **Repite** con un calendario fijo, y grafica las calificaciones a lo largo del tiempo.
 
-Las preguntas iniciales de StatLab, calificadas de 0 a 4:
+Las preguntas de StatLab, calificadas de 0 a 4:
 
 | S | Preguntas |
 | --- | --- |
-| Clasificar | En el área solo están los artículos que se necesitan para el trabajo de hoy. Los artículos innecesarios llevan una etiqueta roja con fecha. Nada se guarda encima de los gabinetes ni debajo de las mesas sin un lugar marcado. Los artículos etiquetados en la auditoría anterior ya se atendieron. |
-| Ordenar | Cada herramienta y material tiene un lugar marcado con su nombre o su silueta. Los artículos están al alcance de donde se usan. Cualquiera puede ver de un vistazo si falta algo. Los pasillos y el equipo de emergencia están marcados y despejados. |
-| Limpiar | Pisos, máquinas y mesas están limpios. Las fugas, guardas flojas y daños están etiquetados y reportados. Las tareas de limpieza tienen responsable y calendario. Los materiales de limpieza se guardan en su propio lugar. |
-| Estandarizar | Una foto o un dibujo muestra cómo debe verse el área. Etiquetas, colores y marcas siguen el estándar de la planta. Las rutinas de limpieza y revisión están escritas en el lugar de trabajo. Los últimos cambios del área ya están en su estándar. |
-| Sostener | Las acciones de la auditoría anterior están cerradas. La gente del área puede explicar el estándar. Las auditorías se hacen a tiempo. La calificación del área está publicada donde la gente la ve. |
+| Clasificar | En el área solo está lo que el trabajo actual necesita. Lo que nadie necesita se etiqueta y se lleva a un lugar de espera con fecha para decidir. Pasillos, bancos y pisos no tienen nada que no pertenezca ahí. No se guarda nada roto ni obsoleto en cajones, gabinetes o estantes. |
+| Ordenar | Cada herramienta y material tiene un lugar marcado, y está en él. Las etiquetas le dicen a cualquiera qué va dónde y cuántos. Lo que más se usa está más cerca de donde se usa. Lo que falta se ve de un vistazo, como una silueta vacía o un hueco. |
+| Limpiar | Pisos, máquinas y bancos están limpios. Se sabe de dónde vienen la suciedad, las fugas y la viruta, y se está atendiendo. Limpiar también sirve para inspeccionar: se reportan partes flojas, gastadas o dañadas. Los artículos de limpieza están a la mano y en su lugar. |
+| Estandarizar | Las tres primeras S están escritas como rutinas sencillas: quién hace qué, y cuándo. Colores, etiquetas y marcas en el piso siguen las mismas reglas en toda el área. Una foto o una lista muestra cómo se ve el área cuando está bien. Lo que está fuera de lugar se nota fácilmente porque el estado normal está definido. |
+| Sostener | Auditorías como esta se hacen a tiempo y sus resultados se publican. Las acciones de la auditoría anterior están hechas o en curso. La gente cumple las rutinas sin que se lo recuerden. Los líderes recorren el área y hablan de lo que ven. |
 
 ## Cómo hacerlo en StatLab
 
-Abre el espacio de trabajo del proyecto y elige **Proyecto › Lean › Auditoría 5S**. Captura el área, la fecha y el auditor, y luego califica cada pregunta; la herramienta empieza con la lista de arriba, y puedes editar o agregar preguntas. StatLab suma la calificación de cada S y el total, da cada uno como proporción del máximo posible y dibuja una barra por S, para que destaque la práctica más débil. Guarda cada auditoría como su propia copia de la herramienta para compararlas a lo largo del tiempo.
+Abre el espacio de trabajo del proyecto y elige **Proyecto › Lean › Auditoría 5S**. Captura el área, el auditor y la fecha, y luego califica cada una de las veinte preguntas de arriba de 0 a 4. Las preguntas son fijas, cuatro por cada S, así que cada auditoría pregunta lo mismo y las calificaciones se comparan; escribe lo que una pregunta significa para esta área, y la evidencia, en las notas de la fase o en el plan de acción. StatLab da la calificación de cada S como sus puntos sobre el máximo posible de las preguntas contestadas, y la calificación **general** como el total de puntos sobre el máximo posible, las dos en porcentaje; una pregunta en blanco queda fuera. Las auditorías anteriores van en la tabla **Auditorías anteriores** con su fecha, auditor y el porcentaje de cada S, y el dibujo muestra una barra por S para esta auditoría y las anteriores (las últimas cinco), para que destaquen la práctica más débil y la tendencia. Para la siguiente auditoría, agrega otra auditoría 5S al espacio de trabajo: empieza con el área de esta y sus calificaciones como una auditoría anterior más, lista para calificar de nuevo.
 
 ## Ejemplo: un taller de mantenimiento
 
@@ -55,6 +55,8 @@ Un taller de mantenimiento se audita con las veinte preguntas de arriba, calific
 | Estandarizar | 6 | 12 |
 | Sostener | 5 | 11 |
 | **Total (de 80)** | **45 (56.3%)** | **66 (82.5%)** |
+
+StatLab da cada S como porcentaje de sus 16 puntos: 75%, 56.3%, 81.3%, 37.5% y 31.3% en la primera auditoría, 93.8%, 87.5%, 87.5%, 75% y 68.8% tres meses después, con una calificación general de 56.3% y luego 82.5%.
 
 ```formula
 primera: 12 + 9 + 13 + 6 + 5 = 45, 45 / 80 = 56.3%
@@ -81,12 +83,12 @@ En la primera visita el taller estaba bastante limpio y ya había sacado casi to
 ## Errores comunes
 
 - **Auditar para culpar.** Si la auditoría se vuelve una nota para el equipo, la gente ordena para la auditoría y para nada más.
-- **Preguntas vagas.** "¿El área está limpia?" invita a opinar. "¿Las fugas están etiquetadas y reportadas?" se puede comprobar.
+- **Calificar por opinión.** "El área se ve limpia" invita a discutir. "Se sabe de dónde vienen la suciedad, las fugas y la viruta, y se está atendiendo" se puede comprobar.
 - **Tratar las 5S como limpieza.** Limpiar es una de las S; el valor está en los estándares y los hábitos.
 - **Calificación sin acciones.** Una auditoría que no cambia nada es un ritual.
-- **Copiar la lista de otra planta.** Escribe preguntas para el trabajo de esta área.
+- **Calificar sin mirar.** Cada pregunta se califica por lo que el auditor ve en el recorrido de ese día, con una foto o una nota como evidencia, no por lo que la gente dice que se hace por lo general.
 
-## Pon a prueba lo que aprendiste
+## Comprueba lo aprendido
 
 1. ¿Qué dos S suelen quedarse atrás después de un evento 5S? *Estandarizar y Sostener.*
 2. Una auditoría de 20 preguntas calificadas de 0 a 4 suma 52. ¿Qué proporción es? *52 / 80 = 65%.*
@@ -100,7 +102,7 @@ Seiri (clasificar), seiton (ordenar), seiso (limpiar), seiketsu (estandarizar) y
 
 ### ¿6S es distinto?
 
-Muchas plantas agregan la Seguridad como sexta S. Las preguntas de seguridad también se pueden repartir entre las otras cinco, como aquí los pasillos y el equipo de emergencia.
+Muchas plantas agregan la Seguridad como sexta S. La seguridad también se puede repartir entre las otras cinco, como aquí los pasillos despejados en Clasificar y la limpieza que reporta partes dañadas en Limpiar.
 
 ### ¿Cada cuánto hay que auditar un área?
 

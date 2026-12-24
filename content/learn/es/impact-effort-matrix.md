@@ -36,7 +36,7 @@ Una lluvia de ideas deja a un equipo con muchas ideas y poco tiempo. Esta gráfi
 
 ## Cómo hacerlo en StatLab
 
-Abre el espacio de trabajo del proyecto y elige **Proyecto › Decisiones › Impacto vs. esfuerzo**. Captura una fila por idea con sus calificaciones de impacto y esfuerzo y, si quieres, un responsable. StatLab pone cada idea en su cuadrante y dibuja la cuadrícula con cada idea rotulada, así que el dibujo pasa directo al reporte storyboard. Los logros rápidos se pueden copiar después al plan de acción del proyecto.
+Abre el espacio de trabajo del proyecto y elige **Proyecto › Decisiones › Impacto vs. esfuerzo**. Captura una fila por idea con su impacto y su esfuerzo, cada uno de 1 (poco) a 10 (mucho), y, si quieres, un responsable. StatLab pone cada idea en su cuadrante, con una calificación mayor que 5.5 contando como alta: victoria rápida, proyecto mayor, relleno o tarea ingrata (la esquina de "descartar" de arriba). Dibuja la cuadrícula con cada idea rotulada, así que el dibujo pasa directo al reporte storyboard. Escribe los logros rápidos en el [plan de acción](learn:action-plan) del proyecto, cada uno con su responsable y fecha.
 
 ## Ejemplo: paros en una celda de maquinado
 
@@ -76,7 +76,7 @@ Tres ideas son logros rápidos: un tablero para las herramientas de ajuste, inse
 - **Hacer solo los logros rápidos.** Son fáciles, pero los proyectos mayores suelen tener la mayor parte de la ganancia.
 - **No medir nunca el impacto después.** Comprueba que los logros rápidos sí redujeron el problema.
 
-## Pon a prueba lo que aprendiste
+## Comprueba lo aprendido
 
 1. Una idea califica impacto 8 y esfuerzo 9. ¿Qué debe hacer el equipo? *Planearla como proyecto mayor, con alcance, responsable y una revisión previa de su impacto.*
 2. ¿Por qué calificar las ideas unas contra otras y no en una escala absoluta? *Porque el objetivo es ordenar esta lista; las calificaciones relativas son más rápidas y más consistentes.*

@@ -40,7 +40,7 @@ If the cycle time is above takt, the cell cannot meet demand. If the operator wa
 
 ## How to do it in StatLab
 
-Open the project workspace and choose **Project › Lean › Standard work combination chart**. Enter the takt time and one row per element with its manual, walking and automatic times. StatLab works out the operator's loop, each machine's cycle, the cycle time and the waiting per cycle, and draws the chart: one row per element, its bars on the time scale, and the takt line, so you can see where the operator waits and which machine sets the pace.
+Open the project workspace and choose **Project › Lean › Standard work combination chart**. Enter the job, the time unit and the takt time, then one row per step with its manual time, the machine's automatic time if the step starts one, and the walk to the next step (the last step's walk is back to the first). StatLab adds up the **manual time** and the **walking time** into the **operator's loop**, and gives the **cycle time**, the longest of the operator's loop and each step's manual plus automatic time, with the cycle time less the takt time and as a percent of it. Each machine's own cycle and the waiting per cycle are not listed: the waiting is the cycle time less the operator's loop, and the machine that sets the pace is the one whose manual plus automatic time equals the cycle time. The chart has a row for each step on one time scale, manual work as a solid bar, the machine's time as a dashed line after it and walking as a wavy line, with the takt time and the cycle time as lines down the chart. When the project has a [standard work](learn:standard-work) sheet, a new chart starts with its steps' times as manual work, its takt time and its unit.
 
 ## Example: one operator, two machines
 
@@ -66,6 +66,8 @@ M2 cycle = 8 + 40 = 48 s
 cycle time = max(39, 41, 48) = 48 s
 waiting per cycle = 48 − 39 = 9 s
 ```
+
+StatLab shows the manual time, 29 s, the walking time, 10 s, the operator's loop, 39 s, and the cycle time, 48 s, 12 s below the takt time and 80% of it.
 
 Following the operator once the cell is running: M2 is started and runs for 40 s. Before coming back to it, the operator walks to the bench (3 s), deburrs and checks (15 s), walks to M1 (4 s), reloads it (6 s) and walks to M2 (3 s), 31 s in all. The operator arrives 9 s before M2 finishes, and waits. M1, meanwhile, has 42 s between loads (3 + 8 + 9 + 3 + 15 + 4), more than its 35 s run, so it is always ready. In every cycle the operator waits about **9 s at M2**.
 
@@ -94,7 +96,7 @@ The customer needs a part every 60 seconds, and the cell makes one every 48 seco
 - **Using the machine's ideal time.** Use the measured time from start to "ready to unload", including any ramp or cooling.
 - **Assuming the operator is the bottleneck.** The chart often shows that a machine is.
 
-## Check yourself
+## Quick check
 
 1. The operator's loop is 39 s and the slowest machine's cycle is 48 s. What is the cycle time? *48 s, set by the machine.*
 2. Can 5 s of extra work be added without slowing the cell? *Yes: the operator waits 9 s per cycle, so 5 s fits.*

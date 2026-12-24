@@ -96,7 +96,7 @@ El punto de inicio (la solicitud llega a compras) y el de fin (fecha de entrega 
 
 ## En el espacio de trabajo del proyecto
 
-En StatLab, elige **Proyecto › Definir y planear › SIPOC…** dentro de un espacio de trabajo de proyecto. Escribe el nombre del proceso y dónde **empieza** y dónde **termina**, y luego llena un renglón por línea del diagrama con su proveedor, entrada, paso del proceso, salida y cliente; StatLab dibuja las cinco columnas. El SIPOC pertenece a la fase Definir de DMAIC, junto al [acta del proyecto](learn:project-charter) y la [voz del cliente](learn:voice-of-the-customer), y sus pasos son el punto de partida del [mapa de proceso](learn:process-map) detallado en Medir.
+En StatLab, elige **Proyecto › Definir y planear › SIPOC…** dentro de un espacio de trabajo de proyecto. Escribe el nombre del proceso y dónde **empieza** y dónde **termina**, y luego llena un renglón por línea del diagrama con su proveedor, entrada, paso del proceso, salida y cliente. Las cinco columnas de la tabla son el diagrama; StatLab no dibuja una imagen aparte, y el reporte storyboard imprime la tabla tal como está. El SIPOC pertenece a la fase Definir de DMAIC, junto al [acta del proyecto](learn:project-charter) y la [voz del cliente](learn:voice-of-the-customer), y sus pasos son el punto de partida del [mapa de proceso](learn:process-map) detallado en Medir.
 
 ## Errores comunes
 

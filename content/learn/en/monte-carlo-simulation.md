@@ -36,11 +36,11 @@ The answer is an estimate: a different random seed gives a slightly different co
 
 Open the project workspace and choose **Project › Risk and Control › Monte Carlo simulation**. The tool sits in the project's current phase, usually Analyze or Improve, so the tollgate review and the storyboard report pick it up.
 
-- **Inputs:** one row for each input, with its name, its distribution and the numbers that describe it.
-- **Output:** the formula that combines the inputs, and the lower and upper specification limits if there are any.
-- **Trials and seed:** how many random sets to draw, and the seed that makes the run repeatable. The same seed always gives the same numbers, so a report can be checked later.
+- **Inputs:** one row for each input, with its name (letters, digits and _, starting with a letter), its distribution (normal, uniform, triangular or lognormal) and the numbers that describe it.
+- **Output:** its name and unit, the formula that combines the inputs, written as in the calculator, and the lower and upper specification limits if there are any. For the example below, with inputs named Housing, A, B and C, the formula is `Housing - (A + B + C)`; functions such as SQRT, EXP and IF work run by run.
+- **Runs and seed:** how many random sets to draw, from 10 to 1,000,000 (10,000 when blank), and the seed that makes the run repeatable (1 when blank). The same seed always gives the same numbers, so a report can be checked later.
 
-The result shows the output's mean and standard deviation, its histogram against the limits, and the share of trials outside them. Save one copy of the tool for the current process and another for the proposal, and compare them side by side.
+The result gives the output's mean, standard deviation, 0.135th percentile, median and 99.865th percentile, the parts per million below, above and outside the limits, Pp and Ppk, and the runs where the formula gave no number; each input's **share of the variation** is its squared correlation with the output over the sum for all inputs, exact for a sum of independent inputs and a guide otherwise. The drawing is the output's histogram against the limits, with each input's share beneath it. To compare the current process with a proposal, add a second simulation to the same phase and change the inputs there.
 
 ## Example: a gap in a gearbox cover
 
@@ -54,20 +54,20 @@ A plant assembles a gearbox cover in which three parts sit in a housing. The gap
 | Part C | 14.70 | 0.02 |
 
 ```formula
-gap = housing − (A + B + C)
+gap = Housing - (A + B + C)
 mean of the gap = 50.00 − (20.00 + 15.00 + 14.70) = 0.30 mm
 ```
 
 **Worst case.** If every part sits at its mean ± 3 standard deviations, the gap could range from 0.30 − 0.36 = −0.06 mm to 0.30 + 0.36 = 0.66 mm, outside the limits at both ends. The worst case says the design does not work.
 
-**Simulation.** A run of 100,000 trials draws each dimension at random and works out each gap. The gaps average 0.300 mm with a standard deviation of about 0.0616 mm. About 118 of the 100,000 trials fall outside the limits, close to the **1,177 PPM** the normal formula gives, since for independent normal inputs the standard deviations add as squares:
+**Simulation.** A run of 100,000 trials with seed 1 draws each dimension at random and works out each gap. The gaps average 0.2999 mm with a standard deviation of 0.0614 mm. 110 of the 100,000 trials fall outside the limits, 1,100 PPM (520 below and 580 above), close to the **1,177 PPM** the normal formula gives, since for independent normal inputs the standard deviations add as squares:
 
 ```formula
 s(gap) = √(0.04² + 0.03² + 0.03² + 0.02²) = √0.0038 = 0.0616 mm
 z = (0.50 − 0.30) / 0.0616 = 3.24, P(outside) = 2 × 0.000588 = 0.00118
 ```
 
-**What if.** The housing has the largest spread. The team asks the supplier what a standard deviation of 0.02 mm would cost and runs the simulation again: the gap's standard deviation falls to 0.0510 mm and the share outside to about **88 PPM**, thirteen times fewer.
+**What if.** The housing has the largest spread. The team asks the supplier what a standard deviation of 0.02 mm would cost and runs the simulation again: the gap's standard deviation falls to 0.0508 mm and the share outside to **80 PPM** in the simulation (the normal formula gives about 88 PPM for 0.0510 mm), more than ten times fewer.
 
 ```chart
 {"type": "curve", "title": "Gap between the parts, current housing", "mean": 0.30, "sd": 0.0616, "from": 0.10, "to": 0.50, "xLabel": "Gap (mm)"}
@@ -77,13 +77,13 @@ z = (0.50 − 0.30) / 0.0616 = 3.24, P(outside) = 2 × 0.000588 = 0.00118
 
 ### In plain words
 
-The gap between the parts will almost always fit: about 12 covers in every 10,000 will have a gap that is too small or too large, not the disaster the worst case suggested. The housing is the part whose length varies most, so it is the one to work on. If the supplier can hold the housing twice as tightly, fewer than 1 cover in 10,000 will fail. The next step is to ask what that costs and compare it with the cost of the covers that fail today.
+The gap between the parts will almost always fit: about 11 or 12 covers in every 10,000 will have a gap that is too small or too large, not the disaster the worst case suggested. The housing is the part whose length varies most, so it is the one to work on. If the supplier can hold the housing twice as tightly, fewer than 1 cover in 10,000 will fail. The next step is to ask what that costs and compare it with the cost of the covers that fail today.
 
 ### The details
 
-- **Mean and spread.** The simulated mean (0.300 mm) and standard deviation (0.0616 mm) match the root-sum-of-squares calculation, as they should for a linear sum of independent normal inputs. For a non-linear function, or inputs that are not normal, only the simulation gives the answer.
-- **Share outside.** 1,177 PPM corresponds to a z of 3.24 at each limit, a Ppk of about 1.08 for the gap. A run of 100,000 trials estimates it to within about ±20 failures, roughly ±18%.
-- **Sensitivity.** Each input contributes its variance to the gap's: the housing gives 0.0016 of 0.0038 mm², 42%; parts A and B 24% each; part C 11%. Halving the largest contributor's standard deviation gives the biggest gain.
+- **Mean and spread.** The simulated mean (0.2999 mm) and standard deviation (0.0614 mm) match the root-sum-of-squares calculation (0.300 and 0.0616 mm) within the run's own randomness, as they should for a linear sum of independent normal inputs. For a non-linear function, or inputs that are not normal, only the simulation gives the answer.
+- **Share outside.** 1,177 PPM corresponds to a z of 3.24 at each limit, a Ppk of about 1.08 for the gap; the simulation gives 1,100 PPM and a Ppk of 1.085. A run of 100,000 trials estimates the share to within about ±20 failures, roughly ±18%.
+- **Sensitivity.** Each input contributes its variance to the gap's: the housing gives 0.0016 of 0.0038 mm², 42%; parts A and B 24% each; part C 11%. StatLab's shares from the simulation are 42.4%, 24.0%, 23.5% and 10.2%. Halving the largest contributor's standard deviation gives the biggest gain.
 - **Assumptions.** The inputs are assumed independent. If two parts come from the same tool and drift together, model that link, or the simulation will be optimistic.
 
 ## Common mistakes
@@ -94,7 +94,7 @@ The gap between the parts will almost always fit: about 12 covers in every 10,00
 - **Reporting a single run as exact.** Say how many trials and which seed, and expect another seed to differ a little.
 - **Confusing the tolerance with the spread.** A drawing tolerance of ±0.12 mm is not a standard deviation of 0.12 mm.
 
-## Check yourself
+## Quick check
 
 1. Why does the worst case overstate the risk of the gap? *Because it assumes every part is at its extreme at the same time, which almost never happens with independent parts.*
 2. The simulation finds 3 failures in 1,000 trials. Is the failure rate 3,000 PPM? *That is the estimate, but it is rough: with only 3 failures the true rate could easily be half or double. Run more trials.*

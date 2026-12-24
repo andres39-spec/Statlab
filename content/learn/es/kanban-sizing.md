@@ -38,7 +38,7 @@ El inventario máximo dividido entre la demanda da los días de inventario que p
 
 ## Cómo hacerlo en StatLab
 
-Abre el espacio de trabajo del proyecto y elige **Proyecto › Lean › Dimensionamiento de kanban y supermercado**. Captura una fila por número de parte con su demanda diaria, su tiempo de reposición en días, el factor de seguridad y la cantidad por contenedor. StatLab calcula el número de kanbans, el mayor inventario que puede guardar el circuito y los días de inventario que representa, y los dibuja como barras por parte, para que destaquen los circuitos que guardan más inventario. Copia la herramienta para mostrar el efecto de un tiempo de reposición más corto.
+Abre el espacio de trabajo del proyecto y elige **Proyecto › Lean › Dimensionamiento de kanban y supermercado**. Captura una fila por número de parte con su demanda diaria, su tiempo de reposición en días, el factor de seguridad en porcentaje y la cantidad por contenedor. StatLab calcula el **número de kanbans** de cada parte, redondeado hacia arriba, y su **mayor inventario en el circuito**, los kanbans por el contenedor; debajo de la tabla suma los kanbans de todos los circuitos y lo más que puede guardar el supermercado. La herramienta es una tabla, sin dibujo; para ver los días de inventario, divide el mayor inventario entre la demanda. Para mostrar el efecto de un tiempo de reposición más corto, agrega un segundo dimensionamiento de kanban a la misma fase con el nuevo tiempo, o una segunda fila para la misma parte.
 
 ## Ejemplo: soportes entre estampado y soldadura
 
@@ -81,7 +81,7 @@ La celda de soldadura necesita 44 tarjetas, cada una para un contenedor de 50 so
 - **Tarjetas perdidas o retenidas.** Una tarjeta que falta es un contenedor que falta; audita el circuito con regularidad.
 - **Usar kanban para piezas erráticas y de bajo volumen.** Esas suelen convenir más bajo pedido.
 
-## Pon a prueba lo que aprendiste
+## Comprueba lo aprendido
 
 1. La demanda es de 800 al día, la reposición de 2 días, la seguridad de 25% y los contenedores llevan 40. ¿Cuántas tarjetas? *⌈800 × 2 × 1.25 / 40⌉ = ⌈50⌉ = 50.*
 2. ¿Por qué redondear hacia arriba y no al entero más cercano? *Porque un circuito con muy pocas tarjetas se vacía; una tarjeta de más solo agrega un poco de inventario.*

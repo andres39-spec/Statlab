@@ -32,7 +32,7 @@ Los clientes casi nunca hablan en números. Dicen "los soportes cuestan trabajo 
 
 ## Cómo llenarla en StatLab
 
-Elige **Proyecto › Definir y planear › Voz del cliente…**. Anota un renglón por voz: de dónde vino (una queja, una entrevista, una encuesta, una especificación), las palabras del cliente, la necesidad que expresa y qué tan importante es. Los renglones que comparten una necesidad se cuentan juntos, lo que muestra de un vistazo qué necesidades aparecen más. Las necesidades con su importancia alimentan después el [árbol CTQ](learn:ctq-tree) y, en un proyecto de diseño, la [casa de la calidad](learn:qfd-explained). La herramienta pertenece a Definir en DMAIC y a Medir en DMADV.
+Elige **Proyecto › Definir y planear › Voz del cliente…**. En **Fuentes**, escribe cómo escuchó el equipo: a quién se preguntó, a cuántos y cuándo (entrevistas, encuestas, quejas, devoluciones, visitas, reclamos de garantía). Luego anota un renglón por voz: el segmento de clientes, sus palabras tal cual, la necesidad detrás de ellas, la CTQ, un requisito que se pueda medir con su objetivo, y su prioridad (alta, media o baja). StatLab cuenta las **voces de prioridad alta**. Un [árbol CTQ](learn:ctq-tree) nuevo empieza con la necesidad y la CTQ de cada voz, y en un proyecto de diseño las necesidades alimentan la [casa de la calidad](learn:qfd-explained). La herramienta pertenece a Definir en DMAIC y a Medir en DMADV.
 
 ## Ejemplo: un proveedor de soportes escucha a sus clientes
 

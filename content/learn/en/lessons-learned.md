@@ -33,11 +33,11 @@ Every project teaches something: a shortcut that worked, a delay nobody saw comi
 
 ## How to do it in StatLab
 
-Open the project workspace and choose **Project › Improve and Hand Off › Lessons learned**. The tool holds a table of lessons, each with its category (what worked or what to improve), its topic, the situation, the recommendation, who should know, and an action with its owner and date. StatLab counts the lessons by category and topic and lists those whose action is still open, and the storyboard report includes them at the end of the project.
+Open the project workspace and choose **Project › Improve and Hand Off › Lessons learned**. The tool holds three plain tables: **What went well**, each lesson with why it worked; **What to change next time**, each with what to do instead; and **What to reuse elsewhere**, each with where else it applies and who shares it. StatLab adds no counts or categories of its own: the three tables are the categories. Write each lesson's action, with its owner and date, in the project's [action plan](learn:action-plan), so it is followed up with the rest; the storyboard report includes the lessons with the phase they are filed in, usually the last.
 
 ## Example: the leak reduction project
 
-At the end of the pump line project (see the [pilot plan](learn:pilot-plan) and [handoff](learn:project-handoff)), the team holds a one-hour review and records six lessons:
+At the end of the pump line project (see the [pilot plan](learn:pilot-plan) and [handoff](learn:project-handoff)), the team holds a one-hour review and records six lessons. In StatLab the two that worked go in **What went well** and the four to improve in **What to change next time**, each recommendation as what to do instead; the PFMEA lesson also goes in **What to reuse elsewhere**, for the two similar pump families, and the actions go in the action plan:
 
 | Category | Topic | Lesson and recommendation | Action |
 | --- | --- | --- | --- |
@@ -73,7 +73,7 @@ The team learned six things, two worth repeating and four worth fixing. The most
 - **Blame.** If people fear being named, the real lessons stay unspoken.
 - **Waiting until the very end** of a long project, when details are forgotten. Hold short reviews at each tollgate.
 
-## Check yourself
+## Quick check
 
 1. What makes a lesson useful to another team? *It states the situation, what happened, the effect and a specific recommendation.*
 2. Why attach an action to each lesson? *So the lesson changes a standard, a template or an FMEA, rather than being forgotten.*

@@ -42,7 +42,7 @@ A line whose cycle time is above the takt time cannot meet demand; one far below
 
 ## How to do it in StatLab
 
-Open the project workspace and choose **Project › Lean › Line balancing**. Enter the available time and the demand, then one row per task with its time and its station. StatLab works out the takt time, the work content, the minimum number of stations, each station's load, the cycle time, the balance efficiency and the balance delay, and draws a bar for each station's load against a line at the takt time (a yamazumi chart), so overloaded stations stand out. Copy the tool to compare the current balance with a proposed one.
+Open the project workspace and choose **Project › Lean › Line balancing**. Enter the time unit, the available time per shift and the demand per shift; StatLab works out the **takt time**. Then add one row per work element with its station and its time, and list the stations with their operators. StatLab adds up each station's time from its elements and gives its share of takt time, and works out the **work content**, the **fewest stations for takt time**, the **stations used**, the **bottleneck's time** (the line's cycle time) with its share of takt time, and the **balance efficiency**; the balance delay is 100% less the efficiency. It draws a bar for each station's time against a line at the takt time (a yamazumi chart), so overloaded stations stand out. To compare the current balance with a proposed one, add a second line balancing to the same phase.
 
 ## Example: assembling a pump housing
 
@@ -53,7 +53,7 @@ available time = 2 × 7.5 × 3600 = 54,000 s
 takt time = 54,000 / 900 = 60 s
 ```
 
-The ten tasks, in the order they must be done, with their times in seconds:
+In StatLab, per shift, that is 27,000 s and 450 housings: the same 60 s. The ten tasks, in the order they must be done, with their times in seconds:
 
 | Task | A | B | C | D | E | F | G | H | I | J |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -111,7 +111,7 @@ The customers need a housing every 60 seconds. Today five people share the work,
 - **Not updating the times.** After an improvement, the old times overstate the work.
 - **Forgetting the people.** A rebalanced line needs new [standard work](learn:standard-work) and training at each station.
 
-## Check yourself
+## Quick check
 
 1. Available time is 27,000 s and demand 450 units. What is the takt time? *60 s.*
 2. The work content is 210 s and the takt time 60 s. What is the fewest number of stations? *Four, since 210 / 60 = 3.5 rounds up to 4.*
