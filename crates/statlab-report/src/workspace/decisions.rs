@@ -212,7 +212,9 @@ fn house_of_quality(data: &Js, lang: &str) -> Option<Drawing> {
         })
         .collect();
     let label = match lang {
-        "es" => format!("Importancia relativa de {}", count_of(lang, used.len(), ("", ""), ("requisito de diseño", "requisitos de diseño"))),
+        "es" => {
+            format!("Importancia relativa de {}", count_of(lang, used.len(), ("", ""), ("requisito de diseño", "requisitos de diseño")))
+        }
         _ => format!("Relative importance of {}", count_of(lang, used.len(), ("design requirement", "design requirements"), ("", ""))),
     };
     Some(bar_chart_drawing(&BarChartInput {
@@ -392,7 +394,10 @@ fn kano(data: &Js, lang: &str) -> Option<Drawing> {
         })
         .collect();
     let label = match lang {
-        "es" => format!("Categorías de Kano de {} según la encuesta", count_of(lang, counted.len(), ("", ""), ("característica", "características"))),
+        "es" => format!(
+            "Categorías de Kano de {} según la encuesta",
+            count_of(lang, counted.len(), ("", ""), ("característica", "características"))
+        ),
         _ => format!("Kano categories of {} from the survey", count_of(lang, counted.len(), ("feature", "features"), ("", ""))),
     };
     Some(bar_chart_drawing(&BarChartInput {

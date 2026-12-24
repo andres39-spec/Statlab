@@ -598,8 +598,9 @@ fn tables_of_two_thousand_rows_work_out_quickly() {
     use std::time::Instant;
     let started = Instant::now();
     // A mind map that is one chain of 2,000 nodes: each node one level below the one before.
-    let nodes: Vec<String> =
-        (0..2000).map(|i| format!(r#"{{"node":"N{i}","parent":"{}"}}"#, if i == 0 { String::new() } else { format!("n{}", i - 1) })).collect();
+    let nodes: Vec<String> = (0..2000)
+        .map(|i| format!(r#"{{"node":"N{i}","parent":"{}"}}"#, if i == 0 { String::new() } else { format!("n{}", i - 1) }))
+        .collect();
     let map = js(&format!(r#"{{"topic":"Scrap","nodes":[{}]}}"#, nodes.join(",")));
     let levels = every_computed("mind-map", "nodes", &map);
     assert_eq!(levels[0], [Some(1.0)]);
@@ -619,7 +620,8 @@ fn tables_of_two_thousand_rows_work_out_quickly() {
     // A line of 2,000 elements at 100 stations, each element 1 s: each station 20 s.
     let elements: Vec<String> = (0..2000).map(|i| format!(r#"{{"station":"S{}","element":"E{i}","time":1}}"#, i % 100)).collect();
     let stations: Vec<String> = (0..2000).map(|i| format!(r#"{{"station":"s{}"}}"#, i % 100)).collect();
-    let line = js(&format!(r#"{{"available":27000,"demand":450,"elements":[{}],"stations":[{}]}}"#, elements.join(","), stations.join(",")));
+    let line =
+        js(&format!(r#"{{"available":27000,"demand":450,"elements":[{}],"stations":[{}]}}"#, elements.join(","), stations.join(",")));
     let times = every_computed("line-balancing", "stations", &line);
     assert!(times.iter().all(|row| row[0] == Some(20.0)), "{:?}", &times[..3]);
     // 2,000 solutions with impacts 1 to 5 in turn: 400 of each, so impact 5 ranks 1st and 4 401st.

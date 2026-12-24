@@ -49,7 +49,9 @@ fn finite(drawing: &Drawing) -> bool {
             ok(width) && points.iter().all(|p| p[0].is_finite() && p[1].is_finite())
         }
         Kind::Circle { cx, cy, r, width, .. } => [cx, cy, r, width].into_iter().all(ok),
-        Kind::Text { x, y, size, rotate, .. } => ok(x) && ok(y) && size.is_none_or(|s| s.is_finite()) && rotate.is_none_or(|r| r.is_finite()),
+        Kind::Text { x, y, size, rotate, .. } => {
+            ok(x) && ok(y) && size.is_none_or(|s| s.is_finite()) && rotate.is_none_or(|r| r.is_finite())
+        }
     })
 }
 

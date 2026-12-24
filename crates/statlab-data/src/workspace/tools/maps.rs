@@ -49,13 +49,7 @@ fn total_time(data: &Js, _: &Js) -> Option<f64> {
 /// The sum of the times of the steps that add value.
 fn value_adding_time(data: &Js, _: &Js) -> Option<f64> {
     total_time(data, data)?;
-    Some(
-        rows(data, "steps")
-            .iter()
-            .filter(|row| matches!(row.get("valueAdding"), Some(Js::Bool(true))))
-            .filter_map(step_time)
-            .sum(),
-    )
+    Some(rows(data, "steps").iter().filter(|row| matches!(row.get("valueAdding"), Some(Js::Bool(true)))).filter_map(step_time).sum())
 }
 
 /// The value-adding time's share of the total, in percent.
@@ -407,7 +401,9 @@ mod tests {
         let zero = js(r#"{"steps":[{"description":"Cut","time":0}]}"#);
         assert_eq!(value_adding_share(&zero, &zero), None, "no share of no time");
         // A negative time is invalid: flagged and not added, 10 + 5 = 15 of which 10 adds value.
-        let negative = js(r#"{"steps":[{"description":"Cut","time":10,"valueAdding":true},{"description":"Typo","time":-4,"valueAdding":true},{"description":"Wait","time":5}]}"#);
+        let negative = js(
+            r#"{"steps":[{"description":"Cut","time":10,"valueAdding":true},{"description":"Typo","time":-4,"valueAdding":true},{"description":"Wait","time":5}]}"#,
+        );
         assert_eq!(process_totals(&negative), (3, Some(15.0), Some(10.0), Some(100.0 * 10.0 / 15.0)));
         let def = crate::workspace::tool("process-map").unwrap();
         let flagged: Vec<(&str, usize)> =

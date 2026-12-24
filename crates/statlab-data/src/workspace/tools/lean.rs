@@ -529,7 +529,8 @@ pub static TOOLS: &[ToolDef] = &[
                             "El turno menos descansos y paros planeados, en la unidad de tiempo de arriba: 7.5 horas son 27000 s.",
                         ),
                     ),
-                    field("demand", "Demand per shift (units)", "Demanda por turno (unidades)", FieldKind::Number).checked(super::zero_or_more),
+                    field("demand", "Demand per shift (units)", "Demanda por turno (unidades)", FieldKind::Number)
+                        .checked(super::zero_or_more),
                     field("takt", "Takt time", "Tiempo takt", FieldKind::Computed(takt)),
                 ],
             },
@@ -634,7 +635,8 @@ pub static TOOLS: &[ToolDef] = &[
                         "Tiempo nuevo",
                         FieldKind::Number,
                         Words::new("Blank keeps the time it had.", "En blanco conserva el tiempo que tenía."),
-                    ).checked(super::zero_or_more),
+                    )
+                    .checked(super::zero_or_more),
                 ],
                 start_rows: 6,
                 totals: &[],
@@ -700,7 +702,8 @@ pub static TOOLS: &[ToolDef] = &[
                             "From the moment a card is freed until its full container is back, waiting included.",
                             "Desde que se libera una tarjeta hasta que su contenedor vuelve lleno, con las esperas.",
                         ),
-                    ).checked(super::zero_or_more),
+                    )
+                    .checked(super::zero_or_more),
                     hinted(
                         "safety",
                         "Safety, %",
@@ -710,7 +713,8 @@ pub static TOOLS: &[ToolDef] = &[
                             "Extra stock for swings in demand or supply; blank is 0.",
                             "Inventario extra por variaciones de demanda o surtido; en blanco es 0.",
                         ),
-                    ).checked(super::zero_or_more),
+                    )
+                    .checked(super::zero_or_more),
                     field("container", "Container quantity", "Cantidad por contenedor", FieldKind::Number).checked(positive_number),
                     field("kanbans", "Kanbans", "Kanbans", FieldKind::Computed(kanbans)),
                     field("maxInventory", "Most in the supermarket", "Máximo en el supermercado", FieldKind::Computed(max_inventory)),
@@ -986,14 +990,16 @@ pub static TOOLS: &[ToolDef] = &[
                             "The machine runs on its own after the manual work.",
                             "La máquina trabaja sola después del trabajo manual.",
                         ),
-                    ).checked(super::zero_or_more),
+                    )
+                    .checked(super::zero_or_more),
                     hinted(
                         "walk",
                         "Walk to the next step",
                         "Caminata al siguiente paso",
                         FieldKind::Number,
                         Words::new("The last step's walk is back to the first.", "La caminata del último paso es de regreso al primero."),
-                    ).checked(super::zero_or_more),
+                    )
+                    .checked(super::zero_or_more),
                 ],
                 start_rows: 5,
                 totals: &[],
@@ -1233,7 +1239,13 @@ mod tests {
         assert!(crate::workspace::invalid_entries(def, &fixed).is_empty());
         // The article's workshop: 12 + 9 + 13 + 6 + 5 = 45 of 80 is 56.25%.
         let mut cells = Vec::new();
-        for (prefix, points) in [("sort", [3.0, 3.0, 3.0, 3.0]), ("order", [3.0, 2.0, 2.0, 2.0]), ("shine", [4.0, 3.0, 3.0, 3.0]), ("standardize", [2.0, 2.0, 1.0, 1.0]), ("sustain", [2.0, 1.0, 1.0, 1.0])] {
+        for (prefix, points) in [
+            ("sort", [3.0, 3.0, 3.0, 3.0]),
+            ("order", [3.0, 2.0, 2.0, 2.0]),
+            ("shine", [4.0, 3.0, 3.0, 3.0]),
+            ("standardize", [2.0, 2.0, 1.0, 1.0]),
+            ("sustain", [2.0, 1.0, 1.0, 1.0]),
+        ] {
             for (k, score) in points.iter().enumerate() {
                 cells.push((format!("{prefix}{}", k + 1), Js::Number(*score)));
             }

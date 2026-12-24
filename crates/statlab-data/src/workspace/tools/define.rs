@@ -19,7 +19,8 @@ fn gap_percent(data: &Js, _: &Js) -> Option<f64> {
 /// The team rows with something typed in them; `None` (left out) when there are none, so a new
 /// charter's three empty rows count no one.
 fn team_size(data: &Js, _: &Js) -> Option<f64> {
-    let filled = rows(data, "team").iter().filter(|row| ["name", "role", "area"].iter().any(|key| !txt(row, key).trim().is_empty())).count();
+    let filled =
+        rows(data, "team").iter().filter(|row| ["name", "role", "area"].iter().any(|key| !txt(row, key).trim().is_empty())).count();
     (filled > 0).then_some(filled as f64)
 }
 

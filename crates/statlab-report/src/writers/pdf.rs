@@ -937,7 +937,8 @@ impl Writer {
                             None => data.head.get(column),
                             Some(row) => data.rows.get(row).and_then(|cells| cells.get(column)),
                         };
-                        let mut lines = Writer::wrap(&[Run { text: text.map_or("", String::as_str), style, url: None }], widths[i] - 2.0 * pad);
+                        let mut lines =
+                            Writer::wrap(&[Run { text: text.map_or("", String::as_str), style, url: None }], widths[i] - 2.0 * pad);
                         if lines.len() > most_lines {
                             lines.truncate(most_lines);
                             if let Some(last) = lines.last_mut().and_then(|line| line.last_mut()) {
@@ -948,7 +949,8 @@ impl Writer {
                     })
                     .collect()
             };
-            let height_of = |cells: &[Vec<Vec<Segment>>]| cells.iter().map(Vec::len).max().unwrap_or(1).max(1) as f64 * line_height + size * 0.5;
+            let height_of =
+                |cells: &[Vec<Vec<Segment>>]| cells.iter().map(Vec::len).max().unwrap_or(1).max(1) as f64 * line_height + size * 0.5;
             let draw_row = |writer: &mut Writer, row: Option<usize>, cells: &[Vec<Vec<Segment>>]| {
                 let header = row.is_none();
                 let height = height_of(cells);

@@ -120,9 +120,7 @@ impl FieldDef {
     /// never invalid.
     pub fn is_invalid(&self, row: &Js) -> bool {
         match (self.kind, self.check) {
-            (FieldKind::Number, Some(check)) => {
-                crate::json::number(row.get(self.key)).is_some_and(|x| x.is_finite() && !check(x, row))
-            }
+            (FieldKind::Number, Some(check)) => crate::json::number(row.get(self.key)).is_some_and(|x| x.is_finite() && !check(x, row)),
             _ => false,
         }
     }

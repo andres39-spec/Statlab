@@ -196,7 +196,8 @@ const OCCURRENCE_AFTER: Column = hinted("occurrenceAfter", "O after", "O despué
 const DETECTION_AFTER: Column = hinted("detectionAfter", "D after", "D después", FieldKind::Number, AFTER_HINT).checked(rating_1_to_10);
 const RPN_AFTER: Column = field("rpnAfter", "RPN after", "NPR después", FieldKind::Computed(rpn_after));
 const PRIORITY_AFTER: Column =
-    hinted("priorityAfter", "Priority after", "Prioridad después", FieldKind::Computed(priority_after), PRIORITY_HINT).coded(PRIORITY_CODES);
+    hinted("priorityAfter", "Priority after", "Prioridad después", FieldKind::Computed(priority_after), PRIORITY_HINT)
+        .coded(PRIORITY_CODES);
 
 const FMEA_TOTALS: &[(Words, super::Compute)] = &[
     (Words::new("Highest RPN", "NPR más alto"), highest_rpn),

@@ -1,8 +1,8 @@
 //! The drawings of the workspace's Maps tools: the process map as swimlanes and the value stream map
 //! with its timeline.
 
-use crate::charts::axes::{clip, text_width};
 use super::count_of;
+use crate::charts::axes::{clip, text_width};
 use crate::charts::shapes::{Anchor, ColorRole, Drawing, Point, Shape};
 use statlab_data::js;
 use statlab_data::json::Js;

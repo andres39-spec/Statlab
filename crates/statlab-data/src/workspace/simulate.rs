@@ -449,12 +449,15 @@ fn formula_problem(code: FormulaErrorCode, position: usize, detail: Option<Strin
 /// as -, the multiplication sign × as * and the division sign ÷ as /. Each is one character for
 /// one, so a position the formula language reports still points at the same character.
 pub fn typed_signs(formula: &str) -> String {
-    formula.chars().map(|c| match c {
-        '\u{2212}' => '-',
-        '\u{00d7}' => '*',
-        '\u{00f7}' => '/',
-        other => other,
-    }).collect()
+    formula
+        .chars()
+        .map(|c| match c {
+            '\u{2212}' => '-',
+            '\u{00d7}' => '*',
+            '\u{00f7}' => '/',
+            other => other,
+        })
+        .collect()
 }
 
 /// The output's name: the formula's `name =`, or the tool's output field.
@@ -743,7 +746,8 @@ mod tests {
 
     #[test]
     fn the_minus_and_times_signs_read_as_the_formula_language_s() {
-        let inputs = r#"{"name":"Housing","distribution":"normal","p1":10,"p2":0.1},{"name":"Shaft","distribution":"normal","p1":9,"p2":0.1}"#;
+        let inputs =
+            r#"{"name":"Housing","distribution":"normal","p1":10,"p2":0.1},{"name":"Shaft","distribution":"normal","p1":9,"p2":0.1}"#;
         let plain = run(&data(inputs, "Gap = (Housing - Shaft) * 2 / 4", 500, 7, "")).unwrap();
         let typed = run(&data(inputs, "Gap = (Housing \u{2212} Shaft) \u{00d7} 2 \u{00f7} 4", 500, 7, "")).unwrap();
         assert_eq!(plain.values, typed.values);
