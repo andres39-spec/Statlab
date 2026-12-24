@@ -363,7 +363,7 @@ Los datos que le das a un asistente de IA van a la empresa que lo opera, así qu
 Para ejecutar una receta sin abrir la app, por ejemplo con cada archivo nuevo que escribe un banco de pruebas, usa la línea de comandos de StatLab. Necesita [Node.js](https://nodejs.org/) 22 o posterior; npm, que viene con Node.js, la obtiene de statlab.cc:
 
 ```
-npx -y https://statlab.cc/cli/statlab-2.2.0.tgz run semanal.recipe.json lote-12.csv -o lote-12.pdf
+npx -y https://statlab.cc/cli/statlab-2.3.0.tgz run semanal.recipe.json lote-12.csv -o lote-12.pdf
 ```
 
 O instálala una vez con `npm install -g https://statlab.cc/cli/statlab.tgz` y escribe `statlab` (vuelve a instalarla para actualizarla).
@@ -395,11 +395,11 @@ Los plugins de este repositorio no se actualizan solos a menos que lo actives en
 En otras apps, agrega el servidor tú mismo:
 
 ```
-claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.2.0.tgz mcp --lang es
-codex mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.2.0.tgz mcp --lang es
+claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.3.0.tgz mcp --lang es
+codex mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.3.0.tgz mcp --lang es
 ```
 
-Otras apps aceptan el mismo comando en su configuración: `npx` con los argumentos `-y`, `https://statlab.cc/cli/statlab-2.2.0.tgz`, `mcp`, `--lang` y `es` (sin `--lang es`, los reportes salen en el idioma de la computadora). `npx` conserva la copia que descarga la primera vez de una dirección, así que la dirección lleva la versión: cuando salga una nueva, esta guía mostrará su dirección y tendrás que agregar el servidor de nuevo con ella. Para estar al día sin eso, instala la línea de comandos una vez con `npm install -g https://statlab.cc/cli/statlab.tgz` (vuelve a ejecutarlo para actualizar) y agrega `statlab mcp` como servidor, por ejemplo `claude mcp add statlab -- statlab mcp --lang es`.
+Otras apps aceptan el mismo comando en su configuración: `npx` con los argumentos `-y`, `https://statlab.cc/cli/statlab-2.3.0.tgz`, `mcp`, `--lang` y `es` (sin `--lang es`, los reportes salen en el idioma de la computadora). `npx` conserva la copia que descarga la primera vez de una dirección, así que la dirección lleva la versión: cuando salga una nueva, esta guía mostrará su dirección y tendrás que agregar el servidor de nuevo con ella. Para estar al día sin eso, instala la línea de comandos una vez con `npm install -g https://statlab.cc/cli/statlab.tgz` (vuelve a ejecutarlo para actualizar) y agrega `statlab mcp` como servidor, por ejemplo `claude mcp add statlab -- statlab mcp --lang es`.
 
 Luego pide a la app que use StatLab con tu pregunta. Recibe cuatro herramientas:
 
