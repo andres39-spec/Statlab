@@ -151,6 +151,36 @@ const SHORT_SHOTS: [f64; 24] = [
 const STOP_HOURS: [f64; 20] =
     [41.5, 12.2, 88.0, 33.7, 5.9, 61.3, 27.4, 19.8, 104.6, 46.1, 8.3, 72.9, 36.0, 23.5, 55.2, 14.7, 3.1, 2.4, 1.6, 0.4];
 
+/// A week of shifts on the press, Monday to Friday, three shifts a day: the planned time, the
+/// breakdowns, the setups and adjustments and the small stops in minutes, the caps molded, the
+/// good caps and the caps scrapped while starting up. Wednesday's night shift lost 95 minutes to a
+/// failing heater band.
+const WEEK: [[f64; 7]; 15] = [
+    [450.0, 12.0, 35.0, 18.0, 6150.0, 5985.0, 40.0],
+    [450.0, 0.0, 20.0, 22.0, 6480.0, 6330.0, 25.0],
+    [450.0, 8.0, 20.0, 30.0, 6020.0, 5810.0, 30.0],
+    [450.0, 5.0, 40.0, 15.0, 6100.0, 5950.0, 45.0],
+    [450.0, 10.0, 20.0, 20.0, 6390.0, 6240.0, 28.0],
+    [450.0, 15.0, 20.0, 35.0, 5850.0, 5620.0, 35.0],
+    [450.0, 0.0, 25.0, 16.0, 6560.0, 6420.0, 30.0],
+    [450.0, 6.0, 20.0, 19.0, 6420.0, 6280.0, 26.0],
+    [450.0, 95.0, 20.0, 28.0, 4720.0, 4510.0, 60.0],
+    [450.0, 4.0, 45.0, 17.0, 6050.0, 5900.0, 50.0],
+    [450.0, 0.0, 20.0, 21.0, 6510.0, 6370.0, 24.0],
+    [450.0, 12.0, 20.0, 33.0, 5900.0, 5680.0, 32.0],
+    [450.0, 8.0, 30.0, 18.0, 6260.0, 6110.0, 38.0],
+    [450.0, 3.0, 20.0, 20.0, 6470.0, 6330.0, 25.0],
+    [450.0, 10.0, 20.0, 31.0, 5960.0, 5740.0, 33.0],
+];
+
+/// The press's ideal cycle time for one cap: a 14-second shot of a four-cavity mold, in seconds.
+pub const CAP_CYCLE: f64 = 3.5;
+
+fn week_shift(i: usize, lang: Lang) -> String {
+    let days = if lang == Lang::En { ["Mon", "Tue", "Wed", "Thu", "Fri"] } else { ["Lun", "Mar", "Mié", "Jue", "Vie"] };
+    format!("{} {}", days[i / 3], i % 3 + 1)
+}
+
 fn named(en: &'static str, es: &'static str) -> Localized {
     Localized { en, es }
 }
@@ -261,6 +291,27 @@ pub fn molding_defects() -> Example {
         values: Some(ColumnValues::ByLang(Box::new(|lang| text_cells(study_rows().map(|(cap, _, _)| verdict(LAB.as_bytes()[cap], lang)))))),
         formula: None,
     });
+    columns.push(ExampleColumn {
+        key: "pressShift",
+        name: named("Press shift", "Turno de la prensa"),
+        kind: ColumnType::Text,
+        values: Some(ColumnValues::ByLang(Box::new(|lang| text_cells((0..WEEK.len()).map(|i| week_shift(i, lang)))))),
+        formula: None,
+    });
+    for (k, (key, en, es)) in [
+        ("planned", "Planned min", "Min planificados"),
+        ("breakdowns", "Breakdown min", "Min de averías"),
+        ("setups", "Setup min", "Min de preparación"),
+        ("smallStops", "Small stop min", "Min de paradas menores"),
+        ("molded", "Caps molded", "Tapas moldeadas"),
+        ("good", "Good caps", "Tapas buenas"),
+        ("startup", "Startup scrap", "Desecho de arranque"),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        columns.push(numeric(key, named(en, es), WEEK.iter().map(|row| row[k]).collect()));
+    }
     let cavity = (0..weight.len()).map(|i| (i % 4 + 1) as f64).collect();
     columns.push(numeric("weight", named("Weight", "Peso"), weight));
     columns.push(numeric("cavity", named("Cavity", "Cavidad"), cavity));
@@ -270,11 +321,11 @@ pub fn molding_defects() -> Example {
         file: named("molding-defects", "defectos-de-moldeo"),
         title: named("Defects in an injection-molding cell", "Defectos en una celda de moldeo por inyección"),
         summary: named(
-            "Where do the defects come from? 25 days of inspection data from a cap-molding cell: P, NP, C and U charts that find one bad day, Pareto charts by count and by cost, bar and pie charts by shift, tests of the proportion defective and of the rates of blemishes and short shots, logistic and Poisson regressions of the rejects and surface defects on the barrel temperature, a tally of one shift's rejects, chi-square tests of the defect mix and of its link to the shift, a cause-and-effect diagram, an agreement study of the cap inspectors against the lab, G and T charts of the caps and hours between short shots and stops, and cap weights by mold cavity.",
-            "¿De dónde vienen los defectos? 25 días de inspección en una celda que moldea tapas: gráficas P, NP, C y U que encuentran un mal día, diagramas de Pareto por cantidad y por costo, gráficas de barras y circulares por turno, pruebas de la proporción defectuosa y de las tasas de manchas y de piezas incompletas, regresiones logística y de Poisson de los rechazos y los defectos de superficie sobre la temperatura del barril, un recuento de los rechazos de un turno, pruebas de chi-cuadrada de la mezcla de defectos y de su relación con el turno, un diagrama de causa y efecto, un estudio de concordancia de los inspectores de tapas frente al laboratorio, gráficas G y T de las tapas y las horas entre piezas incompletas y entre paros, y el peso de las tapas por cavidad.",
+            "Where do the defects come from? 25 days of inspection data from a cap-molding cell: P, NP, C and U charts that find one bad day, Pareto charts by count and by cost, bar and pie charts by shift, tests of the proportion defective and of the rates of blemishes and short shots, logistic and Poisson regressions of the rejects and surface defects on the barrel temperature, a tally of one shift's rejects, chi-square tests of the defect mix and of its link to the shift, a cause-and-effect diagram, an agreement study of the cap inspectors against the lab, G and T charts of the caps and hours between short shots and stops, the OEE of a week of shifts, and cap weights by mold cavity.",
+            "¿De dónde vienen los defectos? 25 días de inspección en una celda que moldea tapas: gráficas P, NP, C y U que encuentran un mal día, diagramas de Pareto por cantidad y por costo, gráficas de barras y circulares por turno, pruebas de la proporción defectuosa y de las tasas de manchas y de piezas incompletas, regresiones logística y de Poisson de los rechazos y los defectos de superficie sobre la temperatura del barril, un recuento de los rechazos de un turno, pruebas de chi-cuadrada de la mezcla de defectos y de su relación con el turno, un diagrama de causa y efecto, un estudio de concordancia de los inspectores de tapas frente al laboratorio, gráficas G y T de las tapas y las horas entre piezas incompletas y entre paros, la OEE de una semana de turnos, y el peso de las tapas por cavidad.",
         ),
         columns,
-        givens: &["4.2", "500", "610", "200", "1.10", "0.42"],
+        givens: &["4.2", "500", "610", "200", "1.10", "0.42", "3.5", "14"],
         items: vec![
             N::intro,
             step("stat.control-charts.attributes.p", |c, _| {
@@ -352,6 +403,20 @@ pub fn molding_defects() -> Example {
             N::gChart,
             step("stat.control-charts.rare-events.t", |c, _| object([("columns", names(c, ["stopHours"])), ("baseline", number(16.0))])),
             N::tChart,
+            step("stat.quality.oee", |c, _| {
+                object([
+                    ("labels", text(c("pressShift"))),
+                    ("planned", text(c("planned"))),
+                    ("breakdowns", text(c("breakdowns"))),
+                    ("setups", text(c("setups"))),
+                    ("smallStops", text(c("smallStops"))),
+                    ("cycleValue", number(CAP_CYCLE)),
+                    ("total", text(c("molded"))),
+                    ("good", text(c("good"))),
+                    ("startupRejects", text(c("startup"))),
+                ])
+            }),
+            N::oee,
             step("stat.regression.binary-logistic", |c, _| {
                 object([
                     ("response", text(c("defective"))),

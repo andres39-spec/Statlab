@@ -145,6 +145,13 @@ fn settings(id: &str) -> Value {
             "columns": [0], "layout": "column", "subgroup": { "kind": "number", "value": 4 }, "lsl": 9, "usl": 12,
             "sigma": null, "sigmaMethod": "pooled", "p1": 0.001, "alpha": 0.05, "p2": 0.02, "beta": 0.1,
         }),
+        "stat.dominant-cause.pre-control" => json!({ "column": 0, "lsl": 9, "usl": 11, "target": null }),
+        "stat.quality.oee" => json!({
+            "entry": "columns", "labels": 1, "planned": 3, "downtime": 2, "breakdowns": -1, "setups": -1, "smallStops": -1,
+            "cycle": 0, "cycleValue": null, "total": 3, "good": 2, "startupRejects": -1,
+            "numbers": { "planned": null, "downtime": null, "breakdowns": null, "setups": null, "smallStops": null, "total": null, "good": null, "startupRejects": null },
+            "timeUnit": "minutes", "cycleUnit": "seconds",
+        }),
         "stat.quality.acceptance-sampling" => json!({
             "kind": "attributes", "mode": "create", "distribution": "binomial", "sigma": "unknown", "aql": 0.01, "rql": 0.05,
             "alpha": 0.05, "beta": 0.1, "lot": 2000, "sizes": [], "acceptance": [],
@@ -341,7 +348,7 @@ fn settings(id: &str) -> Value {
 
 #[test]
 fn every_command_builds_its_python_and_engine_input() {
-    assert_eq!(ANALYSES.len(), 133);
+    assert_eq!(ANALYSES.len(), 135);
     for (id, file_name) in ANALYSES {
         let output = call(
             "build.run",

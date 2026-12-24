@@ -501,6 +501,84 @@ fn acceptance_chart_ok(s: &Js) -> bool {
     time_weighted_ok(s) && limits && p1 > 0.0 && p1 < 0.5 && n(s, "alpha") > 0.0 && n(s, "beta") > 0.0 && p2_ok
 }
 
+/// Pre-Control (P5): a column of readings in production order, the specification limits and, with
+/// one limit, the target.
+fn pre_control_shape() -> Shape {
+    obj(vec![("column", Shape::Column), ("lsl", nullable(num())), ("usl", nullable(num())), ("target", nullable(num()))])
+}
+
+/// A limit at least; both in order, with no target; an upper limit alone above the target (0 if
+/// none); a lower limit alone below a target.
+fn pre_control_ok(s: &Js) -> bool {
+    let target = maybe(field(s, "target"));
+    match (maybe(field(s, "lsl")), maybe(field(s, "usl"))) {
+        (Some(l), Some(u)) => l < u && target.is_none(),
+        (None, Some(u)) => target.unwrap_or(0.0) < u,
+        (Some(l), None) => target.is_some_and(|t| t > l),
+        (None, None) => false,
+    }
+}
+
+/// The OEE calculator's time units.
+pub const OEE_UNITS: &[&str] = &["minutes", "hours", "seconds"];
+/// The units of its ideal cycle time.
+pub const OEE_CYCLE_UNITS: &[&str] = &["seconds", "minutes", "hours"];
+
+/// The OEE calculator (P5): rows of planned time, downtime (or its breakdowns and setups), small
+/// stops, the ideal cycle time (a column or one number), total and good counts and startup rejects,
+/// or one set of numbers typed in.
+fn oee_shape() -> Shape {
+    let typed = || nullable(num_from(0.0, f64::INFINITY));
+    obj(vec![
+        ("entry", choice(&["columns", "numbers"])),
+        ("labels", Shape::OptionalColumn),
+        ("planned", Shape::OptionalColumn),
+        ("downtime", Shape::OptionalColumn),
+        ("breakdowns", Shape::OptionalColumn),
+        ("setups", Shape::OptionalColumn),
+        ("smallStops", Shape::OptionalColumn),
+        ("cycle", Shape::OptionalColumn),
+        ("cycleValue", typed()),
+        ("total", Shape::OptionalColumn),
+        ("good", Shape::OptionalColumn),
+        ("startupRejects", Shape::OptionalColumn),
+        (
+            "numbers",
+            obj(vec![
+                ("planned", typed()),
+                ("downtime", typed()),
+                ("breakdowns", typed()),
+                ("setups", typed()),
+                ("smallStops", typed()),
+                ("total", typed()),
+                ("good", typed()),
+                ("startupRejects", typed()),
+            ]),
+        ),
+        ("timeUnit", choice(OEE_UNITS)),
+        ("cycleUnit", choice(OEE_CYCLE_UNITS)),
+    ])
+}
+
+/// With columns: the planned time, total and good counts, and the ideal cycle time as a column or
+/// a number above 0, the downtime not given with its breakdowns or setups. With numbers: the
+/// planned time, the counts and the cycle time.
+fn oee_ok(s: &Js) -> bool {
+    let cycle_value = maybe(field(s, "cycleValue")).is_some_and(|c| c > 0.0);
+    if word(s, "entry") == "numbers" {
+        let typed = field(s, "numbers");
+        let has = |key| maybe(field(typed, key)).is_some();
+        let split = has("breakdowns") || has("setups");
+        return cycle_value && has("planned") && has("total") && has("good") && !(split && has("downtime"));
+    }
+    let split = is_column(s, "breakdowns") || is_column(s, "setups");
+    is_column(s, "planned")
+        && is_column(s, "total")
+        && is_column(s, "good")
+        && (is_column(s, "cycle") || cycle_value)
+        && !(split && is_column(s, "downtime"))
+}
+
 /// The capability analyses beyond the normal (P8d), by their menu id.
 fn capability_more_kind(id: &str) -> Option<&str> {
     match id {
@@ -1334,6 +1412,8 @@ pub fn shape_of(id: &str) -> Option<Shape> {
         // P5's dominant-cause tools.
         "stat.dominant-cause.components-search" | "stat.dominant-cause.variables-search" => dominant_search_shape(),
         "stat.dominant-cause.concentration" => concentration_shape(),
+        "stat.dominant-cause.pre-control" => pre_control_shape(),
+        "stat.quality.oee" => oee_shape(),
         "stat.basic.descriptive" => obj(vec![("columns", columns(1, MANY))]),
         "stat.basic.graphical-summary" => obj(vec![("columns", columns(1, MANY)), ("confidence", Shape::Percent { min: 1.0, max: 99.99 })]),
         "stat.basic.normality" => obj(vec![("column", Shape::Column), ("test", choice(NORMALITY_TESTS))]),
@@ -1795,6 +1875,8 @@ pub fn valid(id: &str, s: &Js) -> bool {
         // P5's dominant-cause tools.
         "stat.dominant-cause.components-search" | "stat.dominant-cause.variables-search" => dominant_search_ok(s),
         "stat.dominant-cause.concentration" => concentration_ok(s),
+        "stat.dominant-cause.pre-control" => pre_control_ok(s),
+        "stat.quality.oee" => oee_ok(s),
         "stat.basic.one-z" | "stat.basic.one-t" | "stat.basic.two-t" | "stat.basic.paired-t" => means_data_ok(id, s),
         id if basic_shape(id).is_some() => basic_ok(id, s),
         "stat.basic.poisson-fit" => n(s, "frequencies") != n(s, "column") && maybe(field(s, "historical")).is_none_or(|mean| mean > 0.0),

@@ -1487,6 +1487,8 @@ pub fn read(id: &str, meta: &Js, value: Option<&Js>) -> Option<Js> {
             super::dominant_search::read_search(meta, value)
         }
         "stat.dominant-cause.concentration" => super::concentration::read_concentration(meta, value),
+        "stat.dominant-cause.pre-control" => super::pre_control::read_pre_control(meta, value),
+        "stat.quality.oee" => super::oee::read_oee(meta, value),
         id if id.starts_with("stat.control-charts.") => read_control_chart(value, meta),
         _ => None,
     }

@@ -52,7 +52,7 @@ pre { background: #f5f6f7; border: 1px solid #e1e4e8; border-radius: 4px; paddin
 </head>
 <body>
 <h1>Fill weights on a two-head filler</h1>
-<p>Is the filler on target, and do its two heads fill alike? 30 jars of coffee from each head: descriptive statistics, a boxplot, Grubbs’ and Dixon’s outlier tests, a 1-sample Z test of each head against the 502 g target, Head 1’s moving average, EWMA and CUSUM charts, a 2-sample t test between the heads, equivalence tests, the Wilcoxon and Mann-Whitney tests of their medians, bootstraps and a randomization test, and the tests of their spread.</p>
+<p>Is the filler on target, and do its two heads fill alike? 30 jars of coffee from each head: descriptive statistics, a boxplot, Grubbs’ and Dixon’s outlier tests, a 1-sample Z test of each head against the 502 g target, Head 1’s moving average, EWMA and CUSUM charts and Pre-Control, a 2-sample t test between the heads, equivalence tests, the Wilcoxon and Mann-Whitney tests of their medians, bootstraps and a randomization test, and the tests of their spread.</p>
 <p class="meta">Prepared by StatLab, Ana · December 3, 2026</p>
 <p class="meta">Project file: fill-weights.statlab</p>
 <h2>Data</h2>
@@ -119,6 +119,11 @@ pre { background: #f5f6f7; border: 1px solid #e1e4e8; border-radius: 4px; paddin
 <h2>Note</h2>
 <p class="meta">by StatLab · Jan 12, 2027, 5:00 AM</p>
 <p>A CUSUM chart (Stat › Control Charts › Time-weighted charts › CUSUM chart) adds up how far each jar lies above 502 g beyond an allowance of half a standard deviation. The upper sum climbs from the first jar and passes its decision limit of 6 g at jar 23, and puts Head 1’s mean at about 503.013 g: the head has run high from the start, not drifted, which is what bringing its setting down fixes.</p>
+<h2>Pre-Control</h2>
+<p class="meta">by StatLab · Jan 12, 2027, 5:00 AM</p>
+<h2>Note</h2>
+<p class="meta">by StatLab · Jan 12, 2027, 5:00 AM</p>
+<p>On the line itself, an operator needs a rule simpler than a chart. Pre-Control (Stat › Dominant-Cause Tools › Pre-Control) splits the label's 497 to 507 g into zones: green from 499.5 to 504.5 g, the middle half; yellow in the outer quarters; red beyond. Taking Head 1's jars as the operator would weigh them, the first five are all green, so the head qualifies; from then on the jars come in pairs, and all 12 pairs say continue: 28 of the 30 jars are green, and the two yellows, 504.8 g and 498.8 g, each come with a green partner. The last jar waits for its pair. With the head's own spread and offset, a Cpk of 1.11, a pair calls for an adjustment 0.7787% of the time and a stop 0.1663%.</p>
 <h2>2-sample t</h2>
 <p class="meta">by StatLab · Jan 12, 2027, 5:00 AM</p>
 <h2>Note</h2>

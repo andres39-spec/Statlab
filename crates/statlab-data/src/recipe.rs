@@ -916,6 +916,32 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             ("p2", Js::Null),
             ("beta", Js::Number(0.1)),
         ],
+        "stat.dominant-cause.pre-control" => vec![("lsl", Js::Null), ("usl", Js::Null), ("target", Js::Null)],
+        "stat.quality.oee" => vec![
+            ("entry", s("columns")),
+            ("labels", Js::Null),
+            ("planned", Js::Null),
+            ("downtime", Js::Null),
+            ("breakdowns", Js::Null),
+            ("setups", Js::Null),
+            ("smallStops", Js::Null),
+            ("cycle", Js::Null),
+            ("cycleValue", Js::Null),
+            ("total", Js::Null),
+            ("good", Js::Null),
+            ("startupRejects", Js::Null),
+            (
+                "numbers",
+                Js::Object(
+                    ["planned", "downtime", "breakdowns", "setups", "smallStops", "total", "good", "startupRejects"]
+                        .iter()
+                        .map(|key| ((*key).to_owned(), Js::Null))
+                        .collect(),
+                ),
+            ),
+            ("timeUnit", s("minutes")),
+            ("cycleUnit", s("seconds")),
+        ],
         "stat.quality.capability.normal" | "stat.quality.capability.summary" => vec![
             ("layout", s("column")),
             ("lsl", Js::Null),

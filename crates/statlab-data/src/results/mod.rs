@@ -154,6 +154,10 @@ pub const ANALYSIS_IDS: &[&str] = &[
     "stat.dominant-cause.components-search",
     "stat.dominant-cause.variables-search",
     "stat.dominant-cause.concentration",
+    // P5: Pre-Control.
+    "stat.dominant-cause.pre-control",
+    // P5: the OEE calculator.
+    "stat.quality.oee",
 ];
 
 /// `isAnalysisId`.

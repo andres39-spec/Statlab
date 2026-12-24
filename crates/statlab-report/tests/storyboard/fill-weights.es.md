@@ -1,6 +1,6 @@
 # Pesos de llenado en una llenadora de dos cabezales
 
-¿La llenadora está en su objetivo y sus dos cabezales llenan igual? 30 frascos de café de cada cabezal: estadística descriptiva, una gráfica de caja, las pruebas de valores atípicos de Grubbs y de Dixon, una prueba Z de 1 muestra de cada cabezal contra el objetivo de 502 g, las gráficas de promedio móvil, EWMA y CUSUM del cabezal 1, una prueba t de 2 muestras entre los cabezales, pruebas de equivalencia, las pruebas de Wilcoxon y de Mann-Whitney de sus medianas, bootstraps y una prueba de aleatorización, y las pruebas de su dispersión.
+¿La llenadora está en su objetivo y sus dos cabezales llenan igual? 30 frascos de café de cada cabezal: estadística descriptiva, una gráfica de caja, las pruebas de valores atípicos de Grubbs y de Dixon, una prueba Z de 1 muestra de cada cabezal contra el objetivo de 502 g, las gráficas de promedio móvil, EWMA y CUSUM y el precontrol del cabezal 1, una prueba t de 2 muestras entre los cabezales, pruebas de equivalencia, las pruebas de Wilcoxon y de Mann-Whitney de sus medianas, bootstraps y una prueba de aleatorización, y las pruebas de su dispersión.
 
 *Preparado por StatLab, Ana · 3 de diciembre de 2026*
 
@@ -167,6 +167,16 @@ Una gráfica EWMA (Estadísticas › Gráficas de control › Gráficas ponderad
 *por StatLab · 12 ene 2027, 5:00*
 
 Una gráfica CUSUM (Estadísticas › Gráficas de control › Gráficas ponderadas en el tiempo › Gráfica CUSUM) suma cuánto queda cada frasco arriba de 502 g más allá de una holgura de media desviación estándar. La suma superior sube desde el primer frasco y pasa su límite de decisión de 6 g en el frasco 23, y pone la media del cabezal 1 cerca de 503.013 g: el cabezal ha llenado alto desde el inicio, no se desvió con el tiempo, y eso es lo que corrige bajar su ajuste.
+
+## Precontrol
+
+*por StatLab · 12 ene 2027, 5:00*
+
+## Nota
+
+*por StatLab · 12 ene 2027, 5:00*
+
+En la línea misma, un operador necesita una regla más simple que una gráfica. El precontrol (Estadísticas › Herramientas de causa dominante › Precontrol) divide los 497 a 507 g de la etiqueta en zonas: verde de 499.5 a 504.5 g, la mitad central; amarilla en los cuartos exteriores; roja más allá. Tomando los frascos del cabezal 1 como el operador los pesaría, los primeros cinco son todos verdes, así que el cabezal califica; desde ahí los frascos van en pares, y los 12 pares dicen continuar: 28 de los 30 frascos son verdes, y los dos amarillos, 504.8 g y 498.8 g, vienen cada uno con un compañero verde. El último frasco espera su par. Con la dispersión y el desvío propios del cabezal, un Cpk de 1.11, un par pide un ajuste el 0.7787% de las veces y un paro el 0.1663%.
 
 ## t de 2 muestras
 

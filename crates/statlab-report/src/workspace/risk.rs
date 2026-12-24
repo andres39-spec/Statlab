@@ -18,7 +18,7 @@ pub fn draw(kind: &str, data: &Js, lang: &str) -> Option<Drawing> {
     match kind {
         "dfmea" | "pfmea" => fmea_drawing(kind, data, lang),
         "monte-carlo" => monte_carlo_drawing(data, lang),
-        _ => None,
+        _ => super::lock::draw(kind, data, lang),
     }
 }
 

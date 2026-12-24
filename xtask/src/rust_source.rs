@@ -40,6 +40,8 @@ pub fn module_of(command: &str) -> Option<&'static str> {
         // P5's dominant-cause tools.
         "stat.dominant-cause.components-search" | "stat.dominant-cause.variables-search" => "dominant_search",
         "stat.dominant-cause.concentration" => "concentration",
+        "stat.dominant-cause.pre-control" => "pre_control",
+        "stat.quality.oee" => "oee",
         "stat.quality.cause-effect" | "stat.quality.chunky-data" | "stat.quality.run-chart" => "quality_tools",
         "stat.quality.pareto" => "pareto",
         "stat.quality.gage.run-chart" => "gage_run",

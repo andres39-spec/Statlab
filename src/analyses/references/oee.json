@@ -1,0 +1,1852 @@
+{
+ "source": "scripts/references/oee.py (exact fractions)",
+ "cases": [
+  {
+   "name": "Nakajima’s worked example",
+   "input": {
+    "planned": [
+     460
+    ],
+    "breakdowns": [
+     20
+    ],
+    "setups": [
+     40
+    ],
+    "cycle": [
+     0.5
+    ],
+    "total": [
+     400
+    ],
+    "good": [
+     392
+    ],
+    "timeUnit": "minutes",
+    "cycleUnit": "minutes"
+   },
+   "output": {
+    "rows": [
+     {
+      "planned": 460.0,
+      "breakdowns": 20.0,
+      "setups": 40.0,
+      "downtime": 60.0,
+      "run": 400.0,
+      "smallStops": null,
+      "reducedSpeed": null,
+      "speedLoss": 200.0,
+      "net": 200.0,
+      "startupLoss": null,
+      "productionLoss": null,
+      "qualityLoss": 4.0,
+      "fully": 196.0,
+      "availability": 0.8695652173913043,
+      "performance": 0.5,
+      "quality": 0.98,
+      "oee": 0.4260869565217391,
+      "row": 0,
+      "total": 400.0,
+      "good": 392.0
+     }
+    ],
+    "overall": {
+     "planned": 460.0,
+     "breakdowns": 20.0,
+     "setups": 40.0,
+     "downtime": 60.0,
+     "run": 400.0,
+     "smallStops": null,
+     "reducedSpeed": null,
+     "speedLoss": 200.0,
+     "net": 200.0,
+     "startupLoss": null,
+     "productionLoss": null,
+     "qualityLoss": 4.0,
+     "fully": 196.0,
+     "availability": 0.8695652173913043,
+     "performance": 0.5,
+     "quality": 0.98,
+     "oee": 0.4260869565217391,
+     "total": 400.0,
+     "good": 392.0
+    },
+    "leftOut": [],
+    "split": true,
+    "best": 0,
+    "worst": 0,
+    "fast": [],
+    "stopsOver": [],
+    "timeUnit": "minutes",
+    "cycleUnit": "minutes"
+   }
+  },
+  {
+   "name": "The oee.com shift",
+   "input": {
+    "planned": [
+     420
+    ],
+    "downtime": [
+     47
+    ],
+    "cycle": [
+     1.0
+    ],
+    "total": [
+     19271
+    ],
+    "good": [
+     18848
+    ]
+   },
+   "output": {
+    "rows": [
+     {
+      "planned": 420.0,
+      "breakdowns": null,
+      "setups": null,
+      "downtime": 47.0,
+      "run": 373.0,
+      "smallStops": null,
+      "reducedSpeed": null,
+      "speedLoss": 51.81666666666667,
+      "net": 321.18333333333334,
+      "startupLoss": null,
+      "productionLoss": null,
+      "qualityLoss": 7.05,
+      "fully": 314.1333333333333,
+      "availability": 0.888095238095238,
+      "performance": 0.8610813226094728,
+      "quality": 0.9780499195682631,
+      "oee": 0.7479365079365079,
+      "row": 0,
+      "total": 19271.0,
+      "good": 18848.0
+     }
+    ],
+    "overall": {
+     "planned": 420.0,
+     "breakdowns": null,
+     "setups": null,
+     "downtime": 47.0,
+     "run": 373.0,
+     "smallStops": null,
+     "reducedSpeed": null,
+     "speedLoss": 51.81666666666667,
+     "net": 321.18333333333334,
+     "startupLoss": null,
+     "productionLoss": null,
+     "qualityLoss": 7.05,
+     "fully": 314.1333333333333,
+     "availability": 0.888095238095238,
+     "performance": 0.8610813226094728,
+     "quality": 0.9780499195682631,
+     "oee": 0.7479365079365079,
+     "total": 19271.0,
+     "good": 18848.0
+    },
+    "leftOut": [],
+    "split": false,
+    "best": 0,
+    "worst": 0,
+    "fast": [],
+    "stopsOver": [],
+    "timeUnit": "minutes",
+    "cycleUnit": "seconds"
+   }
+  },
+  {
+   "name": "The Learn article’s press",
+   "input": {
+    "planned": [
+     450
+    ],
+    "breakdowns": [
+     25
+    ],
+    "setups": [
+     22
+    ],
+    "smallStops": [
+     18
+    ],
+    "cycle": [
+     0.5
+    ],
+    "total": [
+     700
+    ],
+    "good": [
+     672
+    ],
+    "timeUnit": "minutes",
+    "cycleUnit": "minutes"
+   },
+   "output": {
+    "rows": [
+     {
+      "planned": 450.0,
+      "breakdowns": 25.0,
+      "setups": 22.0,
+      "downtime": 47.0,
+      "run": 403.0,
+      "smallStops": 18.0,
+      "reducedSpeed": 35.0,
+      "speedLoss": 53.0,
+      "net": 350.0,
+      "startupLoss": null,
+      "productionLoss": null,
+      "qualityLoss": 14.0,
+      "fully": 336.0,
+      "availability": 0.8955555555555555,
+      "performance": 0.8684863523573201,
+      "quality": 0.96,
+      "oee": 0.7466666666666667,
+      "row": 0,
+      "total": 700.0,
+      "good": 672.0
+     }
+    ],
+    "overall": {
+     "planned": 450.0,
+     "breakdowns": 25.0,
+     "setups": 22.0,
+     "downtime": 47.0,
+     "run": 403.0,
+     "smallStops": 18.0,
+     "reducedSpeed": 35.0,
+     "speedLoss": 53.0,
+     "net": 350.0,
+     "startupLoss": null,
+     "productionLoss": null,
+     "qualityLoss": 14.0,
+     "fully": 336.0,
+     "availability": 0.8955555555555555,
+     "performance": 0.8684863523573201,
+     "quality": 0.96,
+     "oee": 0.7466666666666667,
+     "total": 700.0,
+     "good": 672.0
+    },
+    "leftOut": [],
+    "split": true,
+    "best": 0,
+    "worst": 0,
+    "fast": [],
+    "stopsOver": [],
+    "timeUnit": "minutes",
+    "cycleUnit": "minutes"
+   }
+  },
+  {
+   "name": "A week of shifts",
+   "input": {
+    "planned": [
+     450,
+     450,
+     450,
+     null,
+     450,
+     420,
+     480
+    ],
+    "breakdowns": [
+     25,
+     0,
+     40.5,
+     10,
+     12,
+     null,
+     30
+    ],
+    "setups": [
+     22,
+     35,
+     18,
+     20,
+     25,
+     30,
+     15
+    ],
+    "smallStops": [
+     18,
+     3,
+     20,
+     5,
+     35,
+     8,
+     14
+    ],
+    "cycle": [
+     30,
+     30,
+     30,
+     30,
+     30,
+     30,
+     30
+    ],
+    "total": [
+     700,
+     820,
+     690,
+     800,
+     760,
+     790,
+     780
+    ],
+    "good": [
+     672,
+     801,
+     655,
+     790,
+     744,
+     770,
+     751
+    ],
+    "startupRejects": [
+     8,
+     5,
+     12,
+     0,
+     6,
+     null,
+     10
+    ]
+   },
+   "output": {
+    "rows": [
+     {
+      "planned": 450.0,
+      "breakdowns": 25.0,
+      "setups": 22.0,
+      "downtime": 47.0,
+      "run": 403.0,
+      "smallStops": 18.0,
+      "reducedSpeed": 35.0,
+      "speedLoss": 53.0,
+      "net": 350.0,
+      "startupLoss": 4.0,
+      "productionLoss": 10.0,
+      "qualityLoss": 14.0,
+      "fully": 336.0,
+      "availability": 0.8955555555555555,
+      "performance": 0.8684863523573201,
+      "quality": 0.96,
+      "oee": 0.7466666666666667,
+      "row": 0,
+      "total": 700.0,
+      "good": 672.0
+     },
+     {
+      "planned": 450.0,
+      "breakdowns": 0.0,
+      "setups": 35.0,
+      "downtime": 35.0,
+      "run": 415.0,
+      "smallStops": 3.0,
+      "reducedSpeed": 2.0,
+      "speedLoss": 5.0,
+      "net": 410.0,
+      "startupLoss": 2.5,
+      "productionLoss": 7.0,
+      "qualityLoss": 9.5,
+      "fully": 400.5,
+      "availability": 0.9222222222222223,
+      "performance": 0.9879518072289156,
+      "quality": 0.9768292682926829,
+      "oee": 0.89,
+      "row": 1,
+      "total": 820.0,
+      "good": 801.0
+     },
+     {
+      "planned": 450.0,
+      "breakdowns": 40.5,
+      "setups": 18.0,
+      "downtime": 58.5,
+      "run": 391.5,
+      "smallStops": 20.0,
+      "reducedSpeed": 26.5,
+      "speedLoss": 46.5,
+      "net": 345.0,
+      "startupLoss": 6.0,
+      "productionLoss": 11.5,
+      "qualityLoss": 17.5,
+      "fully": 327.5,
+      "availability": 0.87,
+      "performance": 0.8812260536398467,
+      "quality": 0.9492753623188406,
+      "oee": 0.7277777777777777,
+      "row": 2,
+      "total": 690.0,
+      "good": 655.0
+     },
+     {
+      "planned": 450.0,
+      "breakdowns": 12.0,
+      "setups": 25.0,
+      "downtime": 37.0,
+      "run": 413.0,
+      "smallStops": 35.0,
+      "reducedSpeed": -2.0,
+      "speedLoss": 33.0,
+      "net": 380.0,
+      "startupLoss": 3.0,
+      "productionLoss": 5.0,
+      "qualityLoss": 8.0,
+      "fully": 372.0,
+      "availability": 0.9177777777777778,
+      "performance": 0.9200968523002422,
+      "quality": 0.9789473684210527,
+      "oee": 0.8266666666666667,
+      "row": 4,
+      "total": 760.0,
+      "good": 744.0
+     },
+     {
+      "planned": 420.0,
+      "breakdowns": 0.0,
+      "setups": 30.0,
+      "downtime": 30.0,
+      "run": 390.0,
+      "smallStops": 8.0,
+      "reducedSpeed": -13.0,
+      "speedLoss": -5.0,
+      "net": 395.0,
+      "startupLoss": 0.0,
+      "productionLoss": 10.0,
+      "qualityLoss": 10.0,
+      "fully": 385.0,
+      "availability": 0.9285714285714286,
+      "performance": 1.0128205128205128,
+      "quality": 0.9746835443037974,
+      "oee": 0.9166666666666666,
+      "row": 5,
+      "total": 790.0,
+      "good": 770.0
+     },
+     {
+      "planned": 480.0,
+      "breakdowns": 30.0,
+      "setups": 15.0,
+      "downtime": 45.0,
+      "run": 435.0,
+      "smallStops": 14.0,
+      "reducedSpeed": 31.0,
+      "speedLoss": 45.0,
+      "net": 390.0,
+      "startupLoss": 5.0,
+      "productionLoss": 9.5,
+      "qualityLoss": 14.5,
+      "fully": 375.5,
+      "availability": 0.90625,
+      "performance": 0.896551724137931,
+      "quality": 0.9628205128205128,
+      "oee": 0.7822916666666667,
+      "row": 6,
+      "total": 780.0,
+      "good": 751.0
+     }
+    ],
+    "overall": {
+     "planned": 2700.0,
+     "breakdowns": 107.5,
+     "setups": 145.0,
+     "downtime": 252.5,
+     "run": 2447.5,
+     "smallStops": 98.0,
+     "reducedSpeed": 79.5,
+     "speedLoss": 177.5,
+     "net": 2270.0,
+     "startupLoss": 20.5,
+     "productionLoss": 53.0,
+     "qualityLoss": 73.5,
+     "fully": 2196.5,
+     "availability": 0.9064814814814814,
+     "performance": 0.9274770173646578,
+     "quality": 0.9676211453744493,
+     "oee": 0.8135185185185185,
+     "total": 4540.0,
+     "good": 4393.0
+    },
+    "leftOut": [
+     3
+    ],
+    "split": true,
+    "best": 5,
+    "worst": 2,
+    "fast": [
+     5
+    ],
+    "stopsOver": [
+     4
+    ],
+    "timeUnit": "minutes",
+    "cycleUnit": "seconds"
+   }
+  },
+  {
+   "name": "Two lines with different cycle times, in hours",
+   "input": {
+    "planned": [
+     7.5,
+     7.5,
+     8
+    ],
+    "downtime": [
+     0.5,
+     1.25,
+     0.75
+    ],
+    "cycle": [
+     45,
+     20,
+     45
+    ],
+    "total": [
+     520,
+     1180,
+     600
+    ],
+    "good": [
+     505,
+     1150,
+     588
+    ],
+    "timeUnit": "hours",
+    "cycleUnit": "seconds"
+   },
+   "output": {
+    "rows": [
+     {
+      "planned": 7.5,
+      "breakdowns": null,
+      "setups": null,
+      "downtime": 0.5,
+      "run": 7.0,
+      "smallStops": null,
+      "reducedSpeed": null,
+      "speedLoss": 0.5,
+      "net": 6.5,
+      "startupLoss": null,
+      "productionLoss": null,
+      "qualityLoss": 0.1875,
+      "fully": 6.3125,
+      "availability": 0.9333333333333333,
+      "performance": 0.9285714285714286,
+      "quality": 0.9711538461538461,
+      "oee": 0.8416666666666667,
+      "row": 0,
+      "total": 520.0,
+      "good": 505.0
+     },
+     {
+      "planned": 7.5,
+      "breakdowns": null,
+      "setups": null,
+      "downtime": 1.25,
+      "run": 6.25,
+      "smallStops": null,
+      "reducedSpeed": null,
+      "speedLoss": -0.3055555555555556,
+      "net": 6.555555555555555,
+      "startupLoss": null,
+      "productionLoss": null,
+      "qualityLoss": 0.16666666666666666,
+      "fully": 6.388888888888889,
+      "availability": 0.8333333333333334,
+      "performance": 1.048888888888889,
+      "quality": 0.9745762711864406,
+      "oee": 0.8518518518518519,
+      "row": 1,
+      "total": 1180.0,
+      "good": 1150.0
+     },
+     {
+      "planned": 8.0,
+      "breakdowns": null,
+      "setups": null,
+      "downtime": 0.75,
+      "run": 7.25,
+      "smallStops": null,
+      "reducedSpeed": null,
+      "speedLoss": -0.25,
+      "net": 7.5,
+      "startupLoss": null,
+      "productionLoss": null,
+      "qualityLoss": 0.15,
+      "fully": 7.35,
+      "availability": 0.90625,
+      "performance": 1.0344827586206897,
+      "quality": 0.98,
+      "oee": 0.91875,
+      "row": 2,
+      "total": 600.0,
+      "good": 588.0
+     }
+    ],
+    "overall": {
+     "planned": 23.0,
+     "breakdowns": null,
+     "setups": null,
+     "downtime": 2.5,
+     "run": 20.5,
+     "smallStops": null,
+     "reducedSpeed": null,
+     "speedLoss": -0.05555555555555555,
+     "net": 20.555555555555557,
+     "startupLoss": null,
+     "productionLoss": null,
+     "qualityLoss": 0.5041666666666667,
+     "fully": 20.051388888888887,
+     "availability": 0.8913043478260869,
+     "performance": 1.002710027100271,
+     "quality": 0.975472972972973,
+     "oee": 0.8717995169082126,
+     "total": 2300.0,
+     "good": 2243.0
+    },
+    "leftOut": [],
+    "split": false,
+    "best": 2,
+    "worst": 0,
+    "fast": [
+     1,
+     2
+    ],
+    "stopsOver": [],
+    "timeUnit": "hours",
+    "cycleUnit": "seconds"
+   }
+  },
+  {
+   "name": "Downtime as one column, no small stops",
+   "input": {
+    "planned": [
+     480,
+     480
+    ],
+    "downtime": [
+     60,
+     0
+    ],
+    "cycle": [
+     1.2,
+     1.2
+    ],
+    "total": [
+     300,
+     380
+    ],
+    "good": [
+     300,
+     370
+    ],
+    "cycleUnit": "minutes",
+    "timeUnit": "minutes"
+   },
+   "output": {
+    "rows": [
+     {
+      "planned": 480.0,
+      "breakdowns": null,
+      "setups": null,
+      "downtime": 60.0,
+      "run": 420.0,
+      "smallStops": null,
+      "reducedSpeed": null,
+      "speedLoss": 60.000000000000014,
+      "net": 360.0,
+      "startupLoss": null,
+      "productionLoss": null,
+      "qualityLoss": 0.0,
+      "fully": 360.0,
+      "availability": 0.875,
+      "performance": 0.8571428571428571,
+      "quality": 1.0,
+      "oee": 0.75,
+      "row": 0,
+      "total": 300.0,
+      "good": 300.0
+     },
+     {
+      "planned": 480.0,
+      "breakdowns": null,
+      "setups": null,
+      "downtime": 0.0,
+      "run": 480.0,
+      "smallStops": null,
+      "reducedSpeed": null,
+      "speedLoss": 24.000000000000018,
+      "net": 456.0,
+      "startupLoss": null,
+      "productionLoss": null,
+      "qualityLoss": 12.0,
+      "fully": 444.0,
+      "availability": 1.0,
+      "performance": 0.95,
+      "quality": 0.9736842105263158,
+      "oee": 0.9249999999999999,
+      "row": 1,
+      "total": 380.0,
+      "good": 370.0
+     }
+    ],
+    "overall": {
+     "planned": 960.0,
+     "breakdowns": null,
+     "setups": null,
+     "downtime": 60.0,
+     "run": 900.0,
+     "smallStops": null,
+     "reducedSpeed": null,
+     "speedLoss": 84.00000000000003,
+     "net": 816.0,
+     "startupLoss": null,
+     "productionLoss": null,
+     "qualityLoss": 12.0,
+     "fully": 804.0,
+     "availability": 0.9375,
+     "performance": 0.9066666666666666,
+     "quality": 0.9852941176470589,
+     "oee": 0.8375,
+     "total": 680.0,
+     "good": 670.0
+    },
+    "leftOut": [],
+    "split": false,
+    "best": 1,
+    "worst": 0,
+    "fast": [],
+    "stopsOver": [],
+    "timeUnit": "minutes",
+    "cycleUnit": "minutes"
+   }
+  },
+  {
+   "name": "Seconds throughout",
+   "input": {
+    "planned": [
+     28800
+    ],
+    "downtime": [
+     3600
+    ],
+    "smallStops": [
+     1200
+    ],
+    "cycle": [
+     2.5
+    ],
+    "total": [
+     9000
+    ],
+    "good": [
+     8800
+    ],
+    "startupRejects": [
+     50
+    ],
+    "timeUnit": "seconds",
+    "cycleUnit": "seconds"
+   },
+   "output": {
+    "rows": [
+     {
+      "planned": 28800.0,
+      "breakdowns": null,
+      "setups": null,
+      "downtime": 3600.0,
+      "run": 25200.0,
+      "smallStops": 1200.0,
+      "reducedSpeed": 1500.0,
+      "speedLoss": 2700.0,
+      "net": 22500.0,
+      "startupLoss": 125.0,
+      "productionLoss": 375.0,
+      "qualityLoss": 500.0,
+      "fully": 22000.0,
+      "availability": 0.875,
+      "performance": 0.8928571428571429,
+      "quality": 0.9777777777777777,
+      "oee": 0.7638888888888888,
+      "row": 0,
+      "total": 9000.0,
+      "good": 8800.0
+     }
+    ],
+    "overall": {
+     "planned": 28800.0,
+     "breakdowns": null,
+     "setups": null,
+     "downtime": 3600.0,
+     "run": 25200.0,
+     "smallStops": 1200.0,
+     "reducedSpeed": 1500.0,
+     "speedLoss": 2700.0,
+     "net": 22500.0,
+     "startupLoss": 125.0,
+     "productionLoss": 375.0,
+     "qualityLoss": 500.0,
+     "fully": 22000.0,
+     "availability": 0.875,
+     "performance": 0.8928571428571429,
+     "quality": 0.9777777777777777,
+     "oee": 0.7638888888888888,
+     "total": 9000.0,
+     "good": 8800.0
+    },
+    "leftOut": [],
+    "split": false,
+    "best": 0,
+    "worst": 0,
+    "fast": [],
+    "stopsOver": [],
+    "timeUnit": "seconds",
+    "cycleUnit": "seconds"
+   }
+  },
+  {
+   "name": "No good parts",
+   "input": {
+    "planned": [
+     60
+    ],
+    "downtime": [
+     10
+    ],
+    "cycle": [
+     10
+    ],
+    "total": [
+     200
+    ],
+    "good": [
+     0
+    ]
+   },
+   "output": {
+    "rows": [
+     {
+      "planned": 60.0,
+      "breakdowns": null,
+      "setups": null,
+      "downtime": 10.0,
+      "run": 50.0,
+      "smallStops": null,
+      "reducedSpeed": null,
+      "speedLoss": 16.666666666666668,
+      "net": 33.333333333333336,
+      "startupLoss": null,
+      "productionLoss": null,
+      "qualityLoss": 33.333333333333336,
+      "fully": 0.0,
+      "availability": 0.8333333333333334,
+      "performance": 0.6666666666666666,
+      "quality": 0.0,
+      "oee": 0.0,
+      "row": 0,
+      "total": 200.0,
+      "good": 0.0
+     }
+    ],
+    "overall": {
+     "planned": 60.0,
+     "breakdowns": null,
+     "setups": null,
+     "downtime": 10.0,
+     "run": 50.0,
+     "smallStops": null,
+     "reducedSpeed": null,
+     "speedLoss": 16.666666666666668,
+     "net": 33.333333333333336,
+     "startupLoss": null,
+     "productionLoss": null,
+     "qualityLoss": 33.333333333333336,
+     "fully": 0.0,
+     "availability": 0.8333333333333334,
+     "performance": 0.6666666666666666,
+     "quality": 0.0,
+     "oee": 0.0,
+     "total": 200.0,
+     "good": 0.0
+    },
+    "leftOut": [],
+    "split": false,
+    "best": 0,
+    "worst": 0,
+    "fast": [],
+    "stopsOver": [],
+    "timeUnit": "minutes",
+    "cycleUnit": "seconds"
+   }
+  },
+  {
+   "name": "Large counts",
+   "input": {
+    "planned": [
+     525600
+    ],
+    "downtime": [
+     50000
+    ],
+    "cycle": [
+     0.05
+    ],
+    "total": [
+     530000000.0
+    ],
+    "good": [
+     520000000.0
+    ],
+    "timeUnit": "minutes",
+    "cycleUnit": "seconds"
+   },
+   "output": {
+    "rows": [
+     {
+      "planned": 525600.0,
+      "breakdowns": null,
+      "setups": null,
+      "downtime": 50000.0,
+      "run": 475600.0,
+      "smallStops": null,
+      "reducedSpeed": null,
+      "speedLoss": 33933.33333333331,
+      "net": 441666.6666666667,
+      "startupLoss": null,
+      "productionLoss": null,
+      "qualityLoss": 8333.333333333334,
+      "fully": 433333.3333333334,
+      "availability": 0.9048706240487062,
+      "performance": 0.9286515278945894,
+      "quality": 0.9811320754716981,
+      "oee": 0.8244545915778793,
+      "row": 0,
+      "total": 530000000.0,
+      "good": 520000000.0
+     }
+    ],
+    "overall": {
+     "planned": 525600.0,
+     "breakdowns": null,
+     "setups": null,
+     "downtime": 50000.0,
+     "run": 475600.0,
+     "smallStops": null,
+     "reducedSpeed": null,
+     "speedLoss": 33933.33333333331,
+     "net": 441666.6666666667,
+     "startupLoss": null,
+     "productionLoss": null,
+     "qualityLoss": 8333.333333333334,
+     "fully": 433333.3333333334,
+     "availability": 0.9048706240487062,
+     "performance": 0.9286515278945894,
+     "quality": 0.9811320754716981,
+     "oee": 0.8244545915778793,
+     "total": 530000000.0,
+     "good": 520000000.0
+    },
+    "leftOut": [],
+    "split": false,
+    "best": 0,
+    "worst": 0,
+    "fast": [],
+    "stopsOver": [],
+    "timeUnit": "minutes",
+    "cycleUnit": "seconds"
+   }
+  },
+  {
+   "name": "Random shifts, seed 1",
+   "input": {
+    "planned": [
+     480,
+     420,
+     480,
+     480,
+     420
+    ],
+    "breakdowns": [
+     3.0,
+     19.9,
+     36.6,
+     25.1,
+     10.5
+    ],
+    "setups": [
+     7.0,
+     40.1,
+     15.6,
+     20.3,
+     27.3
+    ],
+    "smallStops": [
+     8.4,
+     13.8,
+     13.4,
+     12.6,
+     11.4
+    ],
+    "cycle": [
+     36,
+     24,
+     36,
+     24,
+     24
+    ],
+    "total": [
+     505,
+     457,
+     457,
+     894,
+     646
+    ],
+    "good": [
+     479,
+     430,
+     433,
+     882,
+     623
+    ],
+    "startupRejects": [
+     9,
+     0,
+     2,
+     6,
+     8
+    ]
+   },
+   "output": {
+    "rows": [
+     {
+      "planned": 480.0,
+      "breakdowns": 3.0,
+      "setups": 7.0,
+      "downtime": 10.0,
+      "run": 470.0,
+      "smallStops": 8.4,
+      "reducedSpeed": 158.6,
+      "speedLoss": 167.0,
+      "net": 303.0,
+      "startupLoss": 5.4,
+      "productionLoss": 10.2,
+      "qualityLoss": 15.6,
+      "fully": 287.4,
+      "availability": 0.9791666666666666,
+      "performance": 0.6446808510638298,
+      "quality": 0.9485148514851485,
+      "oee": 0.59875,
+      "row": 0,
+      "total": 505.0,
+      "good": 479.0
+     },
+     {
+      "planned": 420.0,
+      "breakdowns": 19.9,
+      "setups": 40.1,
+      "downtime": 60.0,
+      "run": 360.0,
+      "smallStops": 13.8,
+      "reducedSpeed": 163.4,
+      "speedLoss": 177.2,
+      "net": 182.8,
+      "startupLoss": 0.0,
+      "productionLoss": 10.8,
+      "qualityLoss": 10.8,
+      "fully": 172.0,
+      "availability": 0.8571428571428571,
+      "performance": 0.5077777777777778,
+      "quality": 0.9409190371991247,
+      "oee": 0.4095238095238095,
+      "row": 1,
+      "total": 457.0,
+      "good": 430.0
+     },
+     {
+      "planned": 480.0,
+      "breakdowns": 36.6,
+      "setups": 15.6,
+      "downtime": 52.2,
+      "run": 427.8,
+      "smallStops": 13.4,
+      "reducedSpeed": 140.2,
+      "speedLoss": 153.6,
+      "net": 274.2,
+      "startupLoss": 1.2,
+      "productionLoss": 13.2,
+      "qualityLoss": 14.4,
+      "fully": 259.8,
+      "availability": 0.89125,
+      "performance": 0.6409537166900421,
+      "quality": 0.9474835886214442,
+      "oee": 0.54125,
+      "row": 2,
+      "total": 457.0,
+      "good": 433.0
+     },
+     {
+      "planned": 480.0,
+      "breakdowns": 25.1,
+      "setups": 20.3,
+      "downtime": 45.400000000000006,
+      "run": 434.6,
+      "smallStops": 12.6,
+      "reducedSpeed": 64.39999999999999,
+      "speedLoss": 77.0,
+      "net": 357.6,
+      "startupLoss": 2.4,
+      "productionLoss": 2.4,
+      "qualityLoss": 4.8,
+      "fully": 352.8,
+      "availability": 0.9054166666666666,
+      "performance": 0.8228255867464335,
+      "quality": 0.9865771812080537,
+      "oee": 0.735,
+      "row": 3,
+      "total": 894.0,
+      "good": 882.0
+     },
+     {
+      "planned": 420.0,
+      "breakdowns": 10.5,
+      "setups": 27.3,
+      "downtime": 37.8,
+      "run": 382.2,
+      "smallStops": 11.4,
+      "reducedSpeed": 112.4,
+      "speedLoss": 123.8,
+      "net": 258.4,
+      "startupLoss": 3.2,
+      "productionLoss": 6.0,
+      "qualityLoss": 9.2,
+      "fully": 249.2,
+      "availability": 0.91,
+      "performance": 0.6760858189429618,
+      "quality": 0.9643962848297214,
+      "oee": 0.5933333333333334,
+      "row": 4,
+      "total": 646.0,
+      "good": 623.0
+     }
+    ],
+    "overall": {
+     "planned": 2280.0,
+     "breakdowns": 95.1,
+     "setups": 110.3,
+     "downtime": 205.4,
+     "run": 2074.6,
+     "smallStops": 59.6,
+     "reducedSpeed": 639.0,
+     "speedLoss": 698.6,
+     "net": 1376.0,
+     "startupLoss": 12.2,
+     "productionLoss": 42.6,
+     "qualityLoss": 54.8,
+     "fully": 1321.2,
+     "availability": 0.9099122807017543,
+     "performance": 0.6632603875445869,
+     "quality": 0.9601744186046511,
+     "oee": 0.5794736842105264,
+     "total": 2959.0,
+     "good": 2847.0
+    },
+    "leftOut": [],
+    "split": true,
+    "best": 3,
+    "worst": 1,
+    "fast": [],
+    "stopsOver": [],
+    "timeUnit": "minutes",
+    "cycleUnit": "seconds"
+   }
+  },
+  {
+   "name": "Random shifts, seed 2",
+   "input": {
+    "planned": [
+     420,
+     480,
+     420,
+     420,
+     450,
+     480,
+     450,
+     420
+    ],
+    "breakdowns": [
+     11.7,
+     15.6,
+     24.7,
+     27.9,
+     6.6,
+     9.0,
+     19.1,
+     6.5
+    ],
+    "setups": [
+     29.9,
+     13.7,
+     12.2,
+     39.5,
+     11.3,
+     10.3,
+     8.4,
+     35.5
+    ],
+    "smallStops": [
+     2.8,
+     14.3,
+     10.4,
+     13.0,
+     6.0,
+     4.5,
+     2.8,
+     6.9
+    ],
+    "cycle": [
+     30,
+     36,
+     24,
+     30,
+     36,
+     36,
+     36,
+     36
+    ],
+    "total": [
+     521,
+     830,
+     572,
+     636,
+     487,
+     735,
+     803,
+     549
+    ],
+    "good": [
+     500,
+     791,
+     533,
+     615,
+     478,
+     710,
+     793,
+     531
+    ],
+    "startupRejects": [
+     4,
+     7,
+     7,
+     8,
+     9,
+     9,
+     9,
+     9
+    ]
+   },
+   "output": {
+    "rows": [
+     {
+      "planned": 420.0,
+      "breakdowns": 11.7,
+      "setups": 29.9,
+      "downtime": 41.599999999999994,
+      "run": 378.4,
+      "smallStops": 2.8,
+      "reducedSpeed": 115.10000000000001,
+      "speedLoss": 117.9,
+      "net": 260.5,
+      "startupLoss": 2.0,
+      "productionLoss": 8.5,
+      "qualityLoss": 10.5,
+      "fully": 250.0,
+      "availability": 0.900952380952381,
+      "performance": 0.6884249471458773,
+      "quality": 0.9596928982725528,
+      "oee": 0.5952380952380952,
+      "row": 0,
+      "total": 521.0,
+      "good": 500.0
+     },
+     {
+      "planned": 480.0,
+      "breakdowns": 15.6,
+      "setups": 13.7,
+      "downtime": 29.299999999999997,
+      "run": 450.7,
+      "smallStops": 14.3,
+      "reducedSpeed": -61.6,
+      "speedLoss": -47.3,
+      "net": 498.0,
+      "startupLoss": 4.2,
+      "productionLoss": 19.2,
+      "qualityLoss": 23.4,
+      "fully": 474.6,
+      "availability": 0.9389583333333333,
+      "performance": 1.104947858886177,
+      "quality": 0.9530120481927711,
+      "oee": 0.98875,
+      "row": 1,
+      "total": 830.0,
+      "good": 791.0
+     },
+     {
+      "planned": 420.0,
+      "breakdowns": 24.7,
+      "setups": 12.2,
+      "downtime": 36.9,
+      "run": 383.1,
+      "smallStops": 10.4,
+      "reducedSpeed": 143.9,
+      "speedLoss": 154.3,
+      "net": 228.8,
+      "startupLoss": 2.8,
+      "productionLoss": 12.8,
+      "qualityLoss": 15.6,
+      "fully": 213.2,
+      "availability": 0.9121428571428571,
+      "performance": 0.5972330984077264,
+      "quality": 0.9318181818181818,
+      "oee": 0.5076190476190476,
+      "row": 2,
+      "total": 572.0,
+      "good": 533.0
+     },
+     {
+      "planned": 420.0,
+      "breakdowns": 27.9,
+      "setups": 39.5,
+      "downtime": 67.4,
+      "run": 352.6,
+      "smallStops": 13.0,
+      "reducedSpeed": 21.6,
+      "speedLoss": 34.6,
+      "net": 318.0,
+      "startupLoss": 4.0,
+      "productionLoss": 6.5,
+      "qualityLoss": 10.5,
+      "fully": 307.5,
+      "availability": 0.8395238095238096,
+      "performance": 0.9018718094157686,
+      "quality": 0.9669811320754716,
+      "oee": 0.7321428571428571,
+      "row": 3,
+      "total": 636.0,
+      "good": 615.0
+     },
+     {
+      "planned": 450.0,
+      "breakdowns": 6.6,
+      "setups": 11.3,
+      "downtime": 17.9,
+      "run": 432.1,
+      "smallStops": 6.0,
+      "reducedSpeed": 133.9,
+      "speedLoss": 139.9,
+      "net": 292.2,
+      "startupLoss": 5.4,
+      "productionLoss": 0.0,
+      "qualityLoss": 5.4,
+      "fully": 286.8,
+      "availability": 0.9602222222222222,
+      "performance": 0.6762323536218467,
+      "quality": 0.9815195071868583,
+      "oee": 0.6373333333333333,
+      "row": 4,
+      "total": 487.0,
+      "good": 478.0
+     },
+     {
+      "planned": 480.0,
+      "breakdowns": 9.0,
+      "setups": 10.3,
+      "downtime": 19.3,
+      "run": 460.7,
+      "smallStops": 4.5,
+      "reducedSpeed": 15.2,
+      "speedLoss": 19.7,
+      "net": 441.0,
+      "startupLoss": 5.4,
+      "productionLoss": 9.6,
+      "qualityLoss": 15.0,
+      "fully": 426.0,
+      "availability": 0.9597916666666667,
+      "performance": 0.9572389841545474,
+      "quality": 0.9659863945578231,
+      "oee": 0.8875,
+      "row": 5,
+      "total": 735.0,
+      "good": 710.0
+     },
+     {
+      "planned": 450.0,
+      "breakdowns": 19.1,
+      "setups": 8.4,
+      "downtime": 27.5,
+      "run": 422.5,
+      "smallStops": 2.8,
+      "reducedSpeed": -62.1,
+      "speedLoss": -59.300000000000004,
+      "net": 481.8,
+      "startupLoss": 5.4,
+      "productionLoss": 0.6,
+      "qualityLoss": 6.0,
+      "fully": 475.8,
+      "availability": 0.9388888888888889,
+      "performance": 1.140355029585799,
+      "quality": 0.987546699875467,
+      "oee": 1.0573333333333332,
+      "row": 6,
+      "total": 803.0,
+      "good": 793.0
+     },
+     {
+      "planned": 420.0,
+      "breakdowns": 6.5,
+      "setups": 35.5,
+      "downtime": 42.0,
+      "run": 378.0,
+      "smallStops": 6.9,
+      "reducedSpeed": 41.7,
+      "speedLoss": 48.6,
+      "net": 329.4,
+      "startupLoss": 5.4,
+      "productionLoss": 5.4,
+      "qualityLoss": 10.8,
+      "fully": 318.6,
+      "availability": 0.9,
+      "performance": 0.8714285714285714,
+      "quality": 0.9672131147540983,
+      "oee": 0.7585714285714286,
+      "row": 7,
+      "total": 549.0,
+      "good": 531.0
+     }
+    ],
+    "overall": {
+     "planned": 3540.0,
+     "breakdowns": 121.1,
+     "setups": 160.8,
+     "downtime": 281.9,
+     "run": 3258.1,
+     "smallStops": 60.7,
+     "reducedSpeed": 347.7,
+     "speedLoss": 408.4,
+     "net": 2849.7,
+     "startupLoss": 34.6,
+     "productionLoss": 62.6,
+     "qualityLoss": 97.2,
+     "fully": 2752.5,
+     "availability": 0.920367231638418,
+     "performance": 0.8746508701390381,
+     "quality": 0.965891146436467,
+     "oee": 0.777542372881356,
+     "total": 5133.0,
+     "good": 4951.0
+    },
+    "leftOut": [],
+    "split": true,
+    "best": 6,
+    "worst": 2,
+    "fast": [
+     1,
+     6
+    ],
+    "stopsOver": [],
+    "timeUnit": "minutes",
+    "cycleUnit": "seconds"
+   }
+  },
+  {
+   "name": "Random shifts, seed 3",
+   "input": {
+    "planned": [
+     450,
+     450,
+     480,
+     450,
+     420,
+     450,
+     450,
+     450,
+     450,
+     480,
+     480
+    ],
+    "breakdowns": [
+     1.7,
+     0.9,
+     11.2,
+     6.1,
+     31.6,
+     33.0,
+     13.8,
+     28.1,
+     8.7,
+     29.8,
+     11.1
+    ],
+    "setups": [
+     25.3,
+     10.0,
+     36.9,
+     41.2,
+     5.2,
+     6.0,
+     9.1,
+     26.5,
+     23.7,
+     44.3,
+     43.1
+    ],
+    "smallStops": [
+     2.9,
+     2.0,
+     3.2,
+     9.4,
+     8.6,
+     6.8,
+     11.6,
+     6.5,
+     5.2,
+     1.3,
+     7.0
+    ],
+    "cycle": [
+     24,
+     30,
+     30,
+     24,
+     30,
+     30,
+     36,
+     24,
+     24,
+     30,
+     30
+    ],
+    "total": [
+     580,
+     433,
+     845,
+     572,
+     716,
+     869,
+     801,
+     775,
+     490,
+     533,
+     585
+    ],
+    "good": [
+     570,
+     419,
+     822,
+     549,
+     689,
+     844,
+     761,
+     763,
+     476,
+     506,
+     576
+    ],
+    "startupRejects": [
+     10,
+     5,
+     5,
+     4,
+     2,
+     3,
+     5,
+     7,
+     0,
+     0,
+     9
+    ]
+   },
+   "output": {
+    "rows": [
+     {
+      "planned": 450.0,
+      "breakdowns": 1.7,
+      "setups": 25.3,
+      "downtime": 27.0,
+      "run": 423.0,
+      "smallStops": 2.9,
+      "reducedSpeed": 188.1,
+      "speedLoss": 191.0,
+      "net": 232.0,
+      "startupLoss": 4.0,
+      "productionLoss": 0.0,
+      "qualityLoss": 4.0,
+      "fully": 228.0,
+      "availability": 0.94,
+      "performance": 0.5484633569739953,
+      "quality": 0.9827586206896551,
+      "oee": 0.5066666666666667,
+      "row": 0,
+      "total": 580.0,
+      "good": 570.0
+     },
+     {
+      "planned": 450.0,
+      "breakdowns": 0.9,
+      "setups": 10.0,
+      "downtime": 10.9,
+      "run": 439.1,
+      "smallStops": 2.0,
+      "reducedSpeed": 220.6,
+      "speedLoss": 222.6,
+      "net": 216.5,
+      "startupLoss": 2.5,
+      "productionLoss": 4.5,
+      "qualityLoss": 7.0,
+      "fully": 209.5,
+      "availability": 0.9757777777777777,
+      "performance": 0.4930539740378046,
+      "quality": 0.9676674364896074,
+      "oee": 0.46555555555555556,
+      "row": 1,
+      "total": 433.0,
+      "good": 419.0
+     },
+     {
+      "planned": 480.0,
+      "breakdowns": 11.2,
+      "setups": 36.9,
+      "downtime": 48.099999999999994,
+      "run": 431.9,
+      "smallStops": 3.2,
+      "reducedSpeed": 6.200000000000002,
+      "speedLoss": 9.400000000000002,
+      "net": 422.5,
+      "startupLoss": 2.5,
+      "productionLoss": 9.0,
+      "qualityLoss": 11.5,
+      "fully": 411.0,
+      "availability": 0.8997916666666667,
+      "performance": 0.9782357027089604,
+      "quality": 0.9727810650887574,
+      "oee": 0.85625,
+      "row": 2,
+      "total": 845.0,
+      "good": 822.0
+     },
+     {
+      "planned": 450.0,
+      "breakdowns": 6.1,
+      "setups": 41.2,
+      "downtime": 47.300000000000004,
+      "run": 402.7,
+      "smallStops": 9.4,
+      "reducedSpeed": 164.5,
+      "speedLoss": 173.9,
+      "net": 228.8,
+      "startupLoss": 1.6,
+      "productionLoss": 7.6,
+      "qualityLoss": 9.2,
+      "fully": 219.6,
+      "availability": 0.8948888888888888,
+      "performance": 0.5681648870126645,
+      "quality": 0.9597902097902098,
+      "oee": 0.488,
+      "row": 3,
+      "total": 572.0,
+      "good": 549.0
+     },
+     {
+      "planned": 420.0,
+      "breakdowns": 31.6,
+      "setups": 5.2,
+      "downtime": 36.800000000000004,
+      "run": 383.2,
+      "smallStops": 8.6,
+      "reducedSpeed": 16.599999999999998,
+      "speedLoss": 25.2,
+      "net": 358.0,
+      "startupLoss": 1.0,
+      "productionLoss": 12.5,
+      "qualityLoss": 13.5,
+      "fully": 344.5,
+      "availability": 0.9123809523809524,
+      "performance": 0.9342379958246346,
+      "quality": 0.9622905027932961,
+      "oee": 0.8202380952380952,
+      "row": 4,
+      "total": 716.0,
+      "good": 689.0
+     },
+     {
+      "planned": 450.0,
+      "breakdowns": 33.0,
+      "setups": 6.0,
+      "downtime": 39.0,
+      "run": 411.0,
+      "smallStops": 6.8,
+      "reducedSpeed": -30.3,
+      "speedLoss": -23.5,
+      "net": 434.5,
+      "startupLoss": 1.5,
+      "productionLoss": 11.0,
+      "qualityLoss": 12.5,
+      "fully": 422.0,
+      "availability": 0.9133333333333333,
+      "performance": 1.0571776155717763,
+      "quality": 0.9712313003452244,
+      "oee": 0.9377777777777778,
+      "row": 5,
+      "total": 869.0,
+      "good": 844.0
+     },
+     {
+      "planned": 450.0,
+      "breakdowns": 13.8,
+      "setups": 9.1,
+      "downtime": 22.9,
+      "run": 427.1,
+      "smallStops": 11.6,
+      "reducedSpeed": -65.1,
+      "speedLoss": -53.5,
+      "net": 480.6,
+      "startupLoss": 3.0,
+      "productionLoss": 21.0,
+      "qualityLoss": 24.0,
+      "fully": 456.6,
+      "availability": 0.9491111111111111,
+      "performance": 1.125263404354952,
+      "quality": 0.9500624219725343,
+      "oee": 1.0146666666666666,
+      "row": 6,
+      "total": 801.0,
+      "good": 761.0
+     },
+     {
+      "planned": 450.0,
+      "breakdowns": 28.1,
+      "setups": 26.5,
+      "downtime": 54.6,
+      "run": 395.4,
+      "smallStops": 6.5,
+      "reducedSpeed": 78.9,
+      "speedLoss": 85.4,
+      "net": 310.0,
+      "startupLoss": 2.8,
+      "productionLoss": 2.0,
+      "qualityLoss": 4.8,
+      "fully": 305.2,
+      "availability": 0.8786666666666667,
+      "performance": 0.7840161861406171,
+      "quality": 0.984516129032258,
+      "oee": 0.6782222222222222,
+      "row": 7,
+      "total": 775.0,
+      "good": 763.0
+     },
+     {
+      "planned": 450.0,
+      "breakdowns": 8.7,
+      "setups": 23.7,
+      "downtime": 32.4,
+      "run": 417.6,
+      "smallStops": 5.2,
+      "reducedSpeed": 216.4,
+      "speedLoss": 221.6,
+      "net": 196.0,
+      "startupLoss": 0.0,
+      "productionLoss": 5.6,
+      "qualityLoss": 5.6,
+      "fully": 190.4,
+      "availability": 0.928,
+      "performance": 0.46934865900383144,
+      "quality": 0.9714285714285714,
+      "oee": 0.4231111111111111,
+      "row": 8,
+      "total": 490.0,
+      "good": 476.0
+     },
+     {
+      "planned": 480.0,
+      "breakdowns": 29.8,
+      "setups": 44.3,
+      "downtime": 74.1,
+      "run": 405.9,
+      "smallStops": 1.3,
+      "reducedSpeed": 138.1,
+      "speedLoss": 139.4,
+      "net": 266.5,
+      "startupLoss": 0.0,
+      "productionLoss": 13.5,
+      "qualityLoss": 13.5,
+      "fully": 253.0,
+      "availability": 0.845625,
+      "performance": 0.6565656565656566,
+      "quality": 0.949343339587242,
+      "oee": 0.5270833333333333,
+      "row": 9,
+      "total": 533.0,
+      "good": 506.0
+     },
+     {
+      "planned": 480.0,
+      "breakdowns": 11.1,
+      "setups": 43.1,
+      "downtime": 54.2,
+      "run": 425.8,
+      "smallStops": 7.0,
+      "reducedSpeed": 126.3,
+      "speedLoss": 133.3,
+      "net": 292.5,
+      "startupLoss": 4.5,
+      "productionLoss": 0.0,
+      "qualityLoss": 4.5,
+      "fully": 288.0,
+      "availability": 0.8870833333333333,
+      "performance": 0.6869422263973697,
+      "quality": 0.9846153846153847,
+      "oee": 0.6,
+      "row": 10,
+      "total": 585.0,
+      "good": 576.0
+     }
+    ],
+    "overall": {
+     "planned": 5010.0,
+     "breakdowns": 176.0,
+     "setups": 271.3,
+     "downtime": 447.3,
+     "run": 4562.7,
+     "smallStops": 64.5,
+     "reducedSpeed": 1060.3,
+     "speedLoss": 1124.8,
+     "net": 3437.9,
+     "startupLoss": 23.4,
+     "productionLoss": 86.7,
+     "qualityLoss": 110.1,
+     "fully": 3327.8,
+     "availability": 0.9107185628742515,
+     "performance": 0.7534792995375545,
+     "quality": 0.9679746356787574,
+     "oee": 0.6642315369261477,
+     "total": 7199.0,
+     "good": 6975.0
+    },
+    "leftOut": [],
+    "split": true,
+    "best": 6,
+    "worst": 8,
+    "fast": [
+     5,
+     6
+    ],
+    "stopsOver": [],
+    "timeUnit": "minutes",
+    "cycleUnit": "seconds"
+   }
+  }
+ ]
+}

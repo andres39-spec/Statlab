@@ -2,8 +2,8 @@
 //! messages, which statlab-report's `views/test_result.rs` writes in words. Every table's columns
 //! have a heading, a meaning (or null) and a format, and every row a cell for each column that its
 //! format can write; a result may also carry decision charts (`is_chart`), plots of means (`is_plot`) and
-//! power curves (`is_curve`), histograms of resampled statistics (`is_histogram`) and clustered bars
-//! (`is_bars`). A decision chart may name its own key and its three lines (a control chart's). Whether a message's key names a text is the view's to check, since the texts
+//! power curves (`is_curve`), histograms of resampled statistics (`is_histogram`), clustered bars
+//! (`is_bars`) and Pre-Control charts (`is_zones`). A decision chart may name its own key and its three lines (a control chart's). Whether a message's key names a text is the view's to check, since the texts
 //! are statlab-report's.
 
 use crate::json::{Js, array, every, get, is_count, is_null, is_number, is_object, is_stat, is_text, number, text};
@@ -178,6 +178,32 @@ fn is_curve(curve: Option<&Js>) -> bool {
         && optional_message("key")
 }
 
+/// A Pre-Control chart (P5): each reading or a gap, with its zone (green, yellow or red on either
+/// side, or none where the reading is missing), the specification limits and pre-control lines it
+/// has, and the readings where production started and those that brought a signal.
+fn is_zones(chart: Option<&Js>) -> bool {
+    let width = array(get(chart, "values")).map_or(0, <[Js]>::len);
+    let level = |key| is_null(get(chart, key)) || is_number(get(chart, key));
+    let places = |key| every(get(chart, key), |i| is_count(i) && number(i).is_some_and(|i| i < width as f64));
+    is_object(chart)
+        && width > 0
+        && is_message(get(chart, "title"), 0)
+        && is_message(get(chart, "xTitle"), 0)
+        && is_message(get(chart, "yTitle"), 0)
+        && is_message(get(chart, "key"), 0)
+        && array(get(chart, "names")).is_some_and(|names| names.len() == 3 && names.iter().all(|name| is_message(Some(name), 0)))
+        && array(get(chart, "lines")).is_some_and(|names| names.len() == 4 && names.iter().all(|name| is_message(Some(name), 0)))
+        && every(get(chart, "values"), is_stat)
+        && array(get(chart, "zones")).is_some_and(|zones| zones.len() == width)
+        && every(get(chart, "zones"), |zone| {
+            is_null(zone) || matches!(text(zone), Some("green" | "yellowLow" | "yellowHigh" | "redLow" | "redHigh"))
+        })
+        && ["lsl", "usl", "lowerLine", "upperLine"].iter().all(|key| level(key))
+        && (is_number(get(chart, "lsl")) || is_number(get(chart, "usl")))
+        && places("qualified")
+        && places("signals")
+}
+
 /// A histogram of resampled statistics (bootstrapping and the randomization test): bars over
 /// edges in rising order, one count fewer than edges, and vertical lines at named values (the
 /// observed statistic, an interval's ends).
@@ -308,6 +334,7 @@ pub fn is_test_result(value: Option<&Js>) -> bool {
         && (v("effects").is_none() || every(v("effects"), is_effects))
         && (v("surfaces").is_none() || every(v("surfaces"), is_surface))
         && (v("heatmaps").is_none() || every(v("heatmaps"), is_heatmap))
+        && (v("zones").is_none() || every(v("zones"), is_zones))
         && every(v("glossary"), |pair| array(pair).is_some_and(|pair| pair.len() == 2 && pair.iter().all(|part| is_message(Some(part), 0))))
 }
 

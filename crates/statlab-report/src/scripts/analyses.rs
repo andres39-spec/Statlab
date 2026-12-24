@@ -48,9 +48,11 @@ use super::mixture::{MixtureModel, MixtureSettings, mixture_script};
 use super::multivariate::{MultivariateSettings, multivariate_script};
 use super::nonparametrics::{NonparametricSettings, nonparametric_script};
 use super::normality::normality_script;
+use super::oee::{OeeNumbers, OeeSettings, oee_script};
 use super::optimizer::{OptimizerGoal, OptimizerSettings, optimizer_script};
 use super::pareto::{ParetoSettings, pareto_script};
 use super::power::{PowerSettings, power_script};
+use super::pre_control::{PreControlSettings, pre_control_script};
 use super::probability_plot::probability_plot_script;
 use super::rare_events::{RareEventSettings, rare_event_script};
 use super::readers::{finished_status, read};
@@ -206,6 +208,8 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.dominant-cause.components-search", "components_search.py"),
     ("stat.dominant-cause.variables-search", "variables_search.py"),
     ("stat.dominant-cause.concentration", "concentration_chart.py"),
+    ("stat.dominant-cause.pre-control", "pre_control.py"),
+    ("stat.quality.oee", "oee_calculator.py"),
 ];
 
 // ---- Settings as the builders take them ----
@@ -1372,6 +1376,47 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 },
                 regional,
                 natural,
+            )?
+        }
+        "stat.dominant-cause.pre-control" => pre_control_script(
+            ws,
+            &PreControlSettings {
+                column: column(s, "column")?,
+                lsl: nullable(s, "lsl")?,
+                usl: nullable(s, "usl")?,
+                target: nullable(s, "target")?,
+            },
+        )?,
+        "stat.quality.oee" => {
+            let typed = field(s, "numbers")?;
+            oee_script(
+                ws,
+                &OeeSettings {
+                    entry: text(s, "entry")?,
+                    labels: optional_column(s, "labels")?,
+                    planned: optional_column(s, "planned")?,
+                    downtime: optional_column(s, "downtime")?,
+                    breakdowns: optional_column(s, "breakdowns")?,
+                    setups: optional_column(s, "setups")?,
+                    small_stops: optional_column(s, "smallStops")?,
+                    cycle: optional_column(s, "cycle")?,
+                    cycle_value: nullable(s, "cycleValue")?,
+                    total: optional_column(s, "total")?,
+                    good: optional_column(s, "good")?,
+                    startup_rejects: optional_column(s, "startupRejects")?,
+                    numbers: OeeNumbers {
+                        planned: nullable(typed, "planned")?,
+                        downtime: nullable(typed, "downtime")?,
+                        breakdowns: nullable(typed, "breakdowns")?,
+                        setups: nullable(typed, "setups")?,
+                        small_stops: nullable(typed, "smallStops")?,
+                        total: nullable(typed, "total")?,
+                        good: nullable(typed, "good")?,
+                        startup_rejects: nullable(typed, "startupRejects")?,
+                    },
+                    time_unit: text(s, "timeUnit")?,
+                    cycle_unit: text(s, "cycleUnit")?,
+                },
             )?
         }
         _ if id.starts_with("stat.control-charts.") && ANALYSES.iter().any(|(known, _)| *known == id) => {

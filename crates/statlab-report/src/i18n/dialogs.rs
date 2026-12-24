@@ -2380,6 +2380,69 @@ pub const dcdNoPicture: Localized = Localized {
     es: "StatLab cuenta los defectos por zona o por posición; no los marca sobre una imagen de la pieza.",
 };
 
+// Pre-Control and the OEE calculator (P5).
+pub const pcdColumn: Localized = Localized { en: "Readings in production order", es: "Lecturas en orden de producción" };
+pub const pcdColumnHint: Localized = Localized {
+    en: "Single readings while qualifying, then two consecutive pieces at each sample.",
+    es: "Lecturas sueltas al calificar, luego dos piezas consecutivas en cada muestra.",
+};
+pub const pcdSpec: Localized = Localized { en: "Specification", es: "Especificación" };
+pub const pcdLsl: Localized = Localized { en: "Lower specification limit", es: "Límite inferior de especificación" };
+pub const pcdUsl: Localized = Localized { en: "Upper specification limit", es: "Límite superior de especificación" };
+pub const pcdTarget: Localized = Localized { en: "Target (one limit only)", es: "Objetivo (solo con un límite)" };
+pub const pcdTargetHint: Localized = Localized {
+    en: "With an upper limit alone, the green zone runs from the target (0 if empty) to halfway to the limit; a lower limit alone needs a target.",
+    es: "Con solo un límite superior, la zona verde va del objetivo (0 si está vacío) a medio camino al límite; un límite inferior solo necesita un objetivo.",
+};
+pub const pcdNeedsLimit: Localized =
+    Localized { en: "Give a lower or an upper limit, or both.", es: "Da un límite inferior o superior, o ambos." };
+pub const pcdTargetBoth: Localized =
+    Localized { en: "With both limits, leave the target empty.", es: "Con ambos límites, deja vacío el objetivo." };
+pub const pcdTargetNeeded: Localized =
+    Localized { en: "With only a lower limit, give a target above it.", es: "Con solo un límite inferior, da un objetivo mayor que él." };
+pub const pcdTargetAbove: Localized = Localized {
+    en: "With only an upper limit, the target must be below it.",
+    es: "Con solo un límite superior, el objetivo debe ser menor que él.",
+};
+pub const oedEntry: Localized = Localized { en: "Data", es: "Datos" };
+pub const oedColumns: Localized =
+    Localized { en: "Columns, one row per shift, day or line", es: "Columnas, una fila por turno, día o línea" };
+pub const oedNumbers: Localized = Localized { en: "Numbers for one period", es: "Números de un periodo" };
+pub const oedLabels: Localized = Localized { en: "Row names (optional)", es: "Nombres de las filas (opcional)" };
+pub const oedPlanned: Localized = Localized { en: "Planned production time", es: "Tiempo de producción planificado" };
+pub const oedLossesHow: Localized = Localized { en: "Availability losses", es: "Pérdidas de disponibilidad" };
+pub const oedDowntimeOne: Localized = Localized { en: "Downtime in one figure", es: "Tiempo de paro en una cifra" };
+pub const oedDowntimeSplit: Localized = Localized { en: "Breakdowns and setups apart", es: "Averías y preparaciones por separado" };
+pub const oedDowntime: Localized = Localized { en: "Downtime (optional)", es: "Tiempo de paro (opcional)" };
+pub const oedBreakdowns: Localized = Localized { en: "Breakdowns (optional)", es: "Averías (opcional)" };
+pub const oedSetups: Localized = Localized { en: "Setups and adjustments (optional)", es: "Preparaciones y ajustes (opcional)" };
+pub const oedSmallStops: Localized = Localized { en: "Small stops (optional)", es: "Paradas menores (opcional)" };
+pub const oedSmallStopsHint: Localized = Localized {
+    en: "Time lost to brief stops and idling; the rest of the speed loss is reduced speed.",
+    es: "Tiempo perdido en paradas breves y en vacío; el resto de la pérdida de velocidad es velocidad reducida.",
+};
+pub const oedCycle: Localized = Localized { en: "Ideal cycle time column (optional)", es: "Columna del tiempo de ciclo ideal (opcional)" };
+pub const oedCycleValue: Localized = Localized { en: "Ideal cycle time", es: "Tiempo de ciclo ideal" };
+pub const oedCycleHint: Localized = Localized {
+    en: "The fastest the machine is designed to make one part; one number for every row, or a column above.",
+    es: "Lo más rápido que la máquina está diseñada para hacer una pieza; un número para todas las filas, o una columna arriba.",
+};
+pub const oedTotal: Localized = Localized { en: "Total count", es: "Cantidad total" };
+pub const oedGood: Localized = Localized { en: "Good count", es: "Cantidad buena" };
+pub const oedStartup: Localized = Localized { en: "Startup rejects (optional)", es: "Rechazos de arranque (opcional)" };
+pub const oedTimeUnit: Localized = Localized { en: "Unit of the times", es: "Unidad de los tiempos" };
+pub const oedCycleUnit: Localized = Localized { en: "Unit of the ideal cycle time", es: "Unidad del tiempo de ciclo ideal" };
+pub const oedMinutes: Localized = Localized { en: "Minutes", es: "Minutos" };
+pub const oedHours: Localized = Localized { en: "Hours", es: "Horas" };
+pub const oedSeconds: Localized = Localized { en: "Seconds", es: "Segundos" };
+pub const oedNeedsCycle: Localized =
+    Localized { en: "Give the ideal cycle time: a column or one number.", es: "Da el tiempo de ciclo ideal: una columna o un número." };
+pub const oedGoodOver: Localized =
+    Localized { en: "The good count must not be above the total.", es: "La cantidad buena no debe ser mayor que la total." };
+pub const oedDowntimeOver: Localized =
+    Localized { en: "The downtime must be below the planned time.", es: "El tiempo de paro debe ser menor que el planificado." };
+pub const oedNotNegative: Localized = Localized { en: "Enter a number of 0 or more.", es: "Escribe un número de 0 o más." };
+pub const oedPositive: Localized = Localized { en: "Enter a number above 0.", es: "Escribe un número mayor que 0." };
 pub const DIALOGS: &[(&str, Localized)] = &[
     ("analysisVariables", analysisVariables),
     ("analysisNoNumeric", analysisNoNumeric),
@@ -3570,4 +3633,44 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("dcdSimulationsHint", dcdSimulationsHint),
     ("dcdWholeInvalid", dcdWholeInvalid),
     ("dcdNoPicture", dcdNoPicture),
+    ("pcdColumn", pcdColumn),
+    ("pcdColumnHint", pcdColumnHint),
+    ("pcdSpec", pcdSpec),
+    ("pcdLsl", pcdLsl),
+    ("pcdUsl", pcdUsl),
+    ("pcdTarget", pcdTarget),
+    ("pcdTargetHint", pcdTargetHint),
+    ("pcdNeedsLimit", pcdNeedsLimit),
+    ("pcdTargetBoth", pcdTargetBoth),
+    ("pcdTargetNeeded", pcdTargetNeeded),
+    ("pcdTargetAbove", pcdTargetAbove),
+    ("oedEntry", oedEntry),
+    ("oedColumns", oedColumns),
+    ("oedNumbers", oedNumbers),
+    ("oedLabels", oedLabels),
+    ("oedPlanned", oedPlanned),
+    ("oedLossesHow", oedLossesHow),
+    ("oedDowntimeOne", oedDowntimeOne),
+    ("oedDowntimeSplit", oedDowntimeSplit),
+    ("oedDowntime", oedDowntime),
+    ("oedBreakdowns", oedBreakdowns),
+    ("oedSetups", oedSetups),
+    ("oedSmallStops", oedSmallStops),
+    ("oedSmallStopsHint", oedSmallStopsHint),
+    ("oedCycle", oedCycle),
+    ("oedCycleValue", oedCycleValue),
+    ("oedCycleHint", oedCycleHint),
+    ("oedTotal", oedTotal),
+    ("oedGood", oedGood),
+    ("oedStartup", oedStartup),
+    ("oedTimeUnit", oedTimeUnit),
+    ("oedCycleUnit", oedCycleUnit),
+    ("oedMinutes", oedMinutes),
+    ("oedHours", oedHours),
+    ("oedSeconds", oedSeconds),
+    ("oedNeedsCycle", oedNeedsCycle),
+    ("oedGoodOver", oedGoodOver),
+    ("oedDowntimeOver", oedDowntimeOver),
+    ("oedNotNegative", oedNotNegative),
+    ("oedPositive", oedPositive),
 ];

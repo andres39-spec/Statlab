@@ -482,6 +482,19 @@ n = ⌈((z(α) + z(β)) / (z(p₁) − z(p₂)))²⌉
 
 z(q) es el punto superior q de la normal estándar. Con una fracción rechazable p₂ y un riesgo β de no detectarla, los niveles rechazables quedan z(p₂)σ dentro de los límites y n es el tamaño de subgrupo que cumple ambos riesgos. La fracción esperada de cada media fuera de la especificación es Φ((LIE − x̄)/σ) + Φ((x̄ − LSE)/σ). Con un solo límite la gráfica tiene una sola línea. Consulta [la gráfica de control de aceptación](learn:acceptance-control-chart).
 
+## Precontrol
+
+Con la tolerancia T = LSE − LIE, las líneas de precontrol quedan en LIE + T/4 y LSE − T/4: verde entre ellas, amarillo hasta los límites, rojo más allá. Con solo un límite superior la línea queda a medio camino del objetivo m (0 si no hay) al límite, m + (LSE − m)/2; con solo un límite inferior, a medio camino del límite al objetivo. Para un proceso normal con probabilidades de zona g, y_L, y_U, r_L y r_U y r = r_L + r_U, un par de piezas consecutivas:
+
+```formula
+P(continuar) = g² + 2g(y_L + y_U)
+P(ajustar) = y_L² + y_U²
+P(parar) = 2·y_L·y_U + 1 − (1 − r)²
+P(calificar de inmediato) = g⁵
+```
+
+Centrado en un Cpk dado c, σ = T/(6c), o (LSE − m)/(3c) y (m − LIE)/(3c) con un límite. La probabilidad de detectar una deriva pone la media en la línea de precontrol más cercana: 1 − P(continuar) ahí. La guía busca unos seis pares entre señales. Consulta [precontrol](learn:pre-control).
+
 ## Capacidad de proceso
 
 LIE y LSE son los límites de especificación, T el objetivo y μ la media del proceso. Los índices de capacidad (Cp, Cpk) usan σ dentro; los de desempeño (Pp, Ppk) usan la desviación estándar global s. Con K = 6, la dispersión habitual del proceso:
@@ -584,6 +597,19 @@ Pa(p) = Φ(√n (z_p − k))
 ```
 
 con z_p el punto p superior de la normal estándar, cuando σ se conoce. Cuando σ se estima, Pa(p) = P(T′ > k√n) exactamente, T′ la t no central con n − 1 grados de libertad y no centralidad z_p√n; el plan es la menor n cuyo k con Pa(NCA) = 1 − α da Pa(NCR) ≤ β, buscada desde la aproximación de Wallis n ≈ ((z_α + z_β)/(z_NCA − z_NCR))² (1 + k²/2). Consulta [muestreo de aceptación](learn:acceptance-sampling).
+
+## Calculadora de OEE
+
+Con el tiempo de producción planificado P, el tiempo de paro D, el tiempo de operación R = P − D, el tiempo de ciclo ideal c, la cantidad total N y la cantidad buena G, cada cantidad de piezas convertida en tiempo al ciclo ideal:
+
+```formula
+Disponibilidad = R / P
+Rendimiento = c·N / R
+Calidad = c·G / (c·N)  (G / N con un solo tiempo de ciclo ideal)
+OEE = disponibilidad × rendimiento × calidad = c·G / P
+```
+
+Las cifras globales suman P, R, c·N y c·G sobre las filas antes de dividir. Las pérdidas en tiempo: averías y preparaciones (D); pérdidas de velocidad R − c·N, de las cuales las paradas menores dadas y la velocidad reducida el resto; pérdidas de calidad c·(N − G), de las cuales los rechazos de arranque dados y los rechazos de producción el resto; y el tiempo plenamente productivo c·G. Consulta [la calculadora de OEE](learn:oee-calculator).
 
 ## Gráfica de corridas
 

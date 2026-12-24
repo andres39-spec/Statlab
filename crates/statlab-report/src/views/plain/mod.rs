@@ -46,9 +46,11 @@ pub mod means;
 pub mod mixture;
 pub mod multivariate;
 pub mod nonparametrics;
+pub mod oee;
 pub mod optimizer;
 pub mod plots;
 pub mod power;
+pub mod pre_control;
 pub mod quality;
 pub mod rare_events;
 pub mod regression;
@@ -109,6 +111,8 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         .chain(capability_more::WORDS)
         .chain(tolerance_sampling::WORDS)
         .chain(vda5_acceptance::WORDS)
+        .chain(pre_control::WORDS)
+        .chain(oee::WORDS)
         .chain(multivariate::WORDS)
         .chain(response_surface::WORDS)
         .chain(mixture::WORDS)

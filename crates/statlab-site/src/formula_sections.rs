@@ -161,6 +161,7 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         heading: Localized { en: "Acceptance control chart", es: "Gráfica de control de aceptación" },
         tools: &["stat.control-charts.acceptance"],
     },
+    FormulaSection { heading: Localized { en: "Pre-Control", es: "Precontrol" }, tools: &["stat.dominant-cause.pre-control"] },
     FormulaSection {
         heading: Localized { en: "Process capability", es: "Capacidad de proceso" },
         tools: &[
@@ -179,6 +180,7 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         heading: Localized { en: "Tolerance intervals and acceptance sampling", es: "Intervalos de tolerancia y muestreo de aceptación" },
         tools: &["stat.quality.tolerance-intervals", "stat.quality.acceptance-sampling"],
     },
+    FormulaSection { heading: Localized { en: "OEE calculator", es: "Calculadora de OEE" }, tools: &["stat.quality.oee"] },
     FormulaSection { heading: Localized { en: "Run chart", es: "Gráfica de corridas" }, tools: &["stat.quality.run-chart"] },
     FormulaSection {
         heading: Localized { en: "Chunky-data check", es: "Revisión de resolución de los datos" },

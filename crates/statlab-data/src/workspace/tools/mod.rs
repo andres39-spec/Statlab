@@ -6,6 +6,7 @@ pub mod define;
 pub mod ideas;
 pub mod improve;
 pub mod lean;
+pub mod lock;
 pub mod maps;
 pub mod risk;
 
@@ -206,6 +207,7 @@ pub fn tools() -> impl Iterator<Item = &'static ToolDef> {
         .chain(maps::TOOLS)
         .chain(ideas::TOOLS)
         .chain(risk::TOOLS)
+        .chain(lock::TOOLS)
         .chain(decisions::TOOLS)
         .chain(lean::TOOLS)
         .chain(improve::TOOLS)

@@ -41,6 +41,10 @@ The last line shows why OEE is easy to check: it is the time it would take to ma
 
 Converting each loss to minutes gives the **loss breakdown**, which is often more useful than the three percentages. The losses are commonly grouped into six types: breakdowns and changeovers (availability), small stops and reduced speed (performance), and start-up and production rejects (quality).
 
+## How to do it in StatLab
+
+Put one row per shift, day or line in the worksheet: the planned production time, the downtime (or its breakdowns and setups in two columns), the small stops if you log them, the ideal cycle time (a column, or one number for every row), the total count, the good count and, if you log them, the startup rejects. Choose **Stat › Quality Tools › OEE calculator**, pick the columns, and say whether the times are in minutes, hours or seconds and the cycle time in seconds, minutes or hours. For one period alone, choose **Numbers for one period** and type them in. StatLab gives availability, performance, quality and OEE for the rows together, worked from the summed times and counts so that a long shift weighs more than a short one, and for each row; the losses in time units and as shares of the planned time, the six big losses where you give their parts; and a bar chart from the planned time down to the fully productive time. A row faster than its ideal cycle time is marked, since a performance above 100% means the cycle time given is too slow. On the shift below it gives availability 89.6%, performance 86.8%, quality 96.0% and OEE 74.7%, with 35 minutes of reduced speed, the largest of the losses.
+
 ## Example
 
 A packaging machine runs an 8-hour shift (480 minutes) with 30 minutes of planned breaks. Its ideal cycle time for this carton is 0.5 minutes (120 cartons per hour). The shift log shows:

@@ -482,6 +482,19 @@ n = ⌈((z(α) + z(β)) / (z(p₁) − z(p₂)))²⌉
 
 z(q) is the upper q point of the standard normal. With a rejectable fraction p₂ and a risk β of missing it, the rejectable levels sit z(p₂)σ inside the limits and n is the subgroup size that meets both risks. Each mean's expected fraction beyond the specification is Φ((LSL − x̄)/σ) + Φ((x̄ − USL)/σ). With one limit the chart has one line. See [the acceptance control chart](learn:acceptance-control-chart).
 
+## Pre-Control
+
+With the tolerance T = USL − LSL, the Pre-Control lines sit at LSL + T/4 and USL − T/4: green between them, yellow out to the limits, red beyond. With an upper limit alone the line is halfway from the target m (0 if none) to the limit, m + (USL − m)/2; with a lower limit alone, halfway from the limit to the target. For a normal process with zone chances g, y_L, y_U, r_L and r_U and r = r_L + r_U, a pair of consecutive pieces:
+
+```formula
+P(continue) = g² + 2g(y_L + y_U)
+P(adjust) = y_L² + y_U²
+P(stop) = 2·y_L·y_U + 1 − (1 − r)²
+P(qualify at once) = g⁵
+```
+
+Centered at a given Cpk c, σ = T/(6c), or (USL − m)/(3c) and (m − LSL)/(3c) for one limit. The chance of catching a drift puts the mean on the nearer Pre-Control line: 1 − P(continue) there. The guidance aims for about six pairs between signals. See [Pre-Control](learn:pre-control).
+
 ## Process capability
 
 LSL and USL are the specification limits, T the target and μ the process mean. Capability indices (Cp, Cpk) use σ within; performance indices (Pp, Ppk) use the overall standard deviation s. With K = 6, the usual process spread:
@@ -584,6 +597,19 @@ Pa(p) = Φ(√n (z_p − k))
 ```
 
 with z_p the upper p point of the standard normal, when σ is known. When σ is estimated, Pa(p) = P(T′ > k√n) exactly, T′ the noncentral t with n − 1 degrees of freedom and noncentrality z_p√n; the plan is the smallest n whose k with Pa(AQL) = 1 − α gives Pa(RQL) ≤ β, searched from Wallis's approximation n ≈ ((z_α + z_β)/(z_AQL − z_RQL))² (1 + k²/2). See [acceptance sampling](learn:acceptance-sampling).
+
+## OEE calculator
+
+With the planned production time P, the downtime D, the run time R = P − D, the ideal cycle time c, the total count N and the good count G, each count of parts turned into time at the ideal cycle:
+
+```formula
+Availability = R / P
+Performance = c·N / R
+Quality = c·G / (c·N)  (G / N with one ideal cycle time)
+OEE = availability × performance × quality = c·G / P
+```
+
+The overall figures sum P, R, c·N and c·G over the rows before dividing. The losses in time: breakdowns and setups (D); speed losses R − c·N, of which the small stops given and reduced speed the rest; quality losses c·(N − G), of which the startup rejects given and production rejects the rest; and the fully productive time c·G. See [the OEE calculator](learn:oee-calculator).
 
 ## Run chart
 

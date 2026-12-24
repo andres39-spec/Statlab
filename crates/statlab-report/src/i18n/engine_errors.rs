@@ -1230,6 +1230,53 @@ pub const ENGINE_ERRORS: &[(&str, &str)] = &[
     ("The reference needs at least two readings, each a number.", "La referencia necesita al menos dos lecturas, cada una un número."),
     ("The study takes at most {} readings.", "El estudio admite como máximo {} lecturas."),
     ("The tolerance is too large to work with.", "La tolerancia es demasiado grande para trabajar con ella."),
+    // pre_control.rs
+    ("Give at least one specification limit.", "Indica al menos un límite de especificación."),
+    (
+        "With both limits the zones come from the tolerance; leave the target out.",
+        "Con ambos límites las zonas salen de la tolerancia; deja fuera el objetivo.",
+    ),
+    (
+        "With only an upper limit, the target (0 if none is given) must be below it.",
+        "Con solo un límite superior, el objetivo (0 si no se indica) debe estar por debajo de él.",
+    ),
+    ("With only a lower limit, give a target above it.", "Con solo un límite inferior, indica un objetivo por encima de él."),
+    (
+        "The tolerance is too wide or too narrow to work with.",
+        "La tolerancia es demasiado ancha o demasiado estrecha para trabajar con ella.",
+    ),
+    ("Pre-Control takes at most {} readings.", "El precontrol admite como máximo {} lecturas."),
+    ("Give at least one reading.", "Indica al menos una lectura."),
+    // oee.rs
+    ("The time units are seconds, minutes or hours.", "Las unidades de tiempo son segundos, minutos u horas."),
+    ("Give the downtime or its breakdowns and setups, not both.", "Indica el tiempo de paro o sus averías y preparaciones, no ambos."),
+    ("The columns must have the same number of rows.", "Las columnas deben tener el mismo número de filas."),
+    ("The calculator takes at most {} rows.", "La calculadora admite como máximo {} filas."),
+    ("In row {}, the planned time must be above 0.", "En la fila {}, el tiempo planificado debe ser mayor que 0."),
+    ("In row {}, a loss must be 0 or more.", "En la fila {}, una pérdida debe ser de 0 en adelante."),
+    (
+        "In row {}, the downtime takes the whole planned time or more.",
+        "En la fila {}, el tiempo de paro ocupa todo el tiempo planificado o más.",
+    ),
+    ("In row {}, the ideal cycle time must be above 0.", "En la fila {}, el tiempo de ciclo ideal debe ser mayor que 0."),
+    ("In row {}, the total count must be above 0.", "En la fila {}, la cantidad total debe ser mayor que 0."),
+    (
+        "In row {}, the good count must lie between 0 and the total count.",
+        "En la fila {}, la cantidad buena debe estar entre 0 y la cantidad total.",
+    ),
+    (
+        "In row {}, the startup rejects are more than all the rejects.",
+        "En la fila {}, los rechazos de arranque son más que todos los rechazos.",
+    ),
+    (
+        "In row {}, the small stops take more than the run time.",
+        "En la fila {}, las paradas menores ocupan más que el tiempo de operación.",
+    ),
+    ("In row {}, the numbers are too large to work with.", "En la fila {}, los números son demasiado grandes para trabajar con ellos."),
+    (
+        "Give at least one row with the planned time, the ideal cycle time and the total and good counts.",
+        "Indica al menos una fila con el tiempo planificado, el tiempo de ciclo ideal y las cantidades total y buena.",
+    ),
     // Messages a helper fills with a word of its own, spelled out so that the word reads in Spanish too.
     ("The hypothesized standard deviation is not above 0.", "La desviación estándar hipotética no es mayor que 0."),
     ("The hypothesized ratio is not above 0.", "El cociente hipotético no es mayor que 0."),

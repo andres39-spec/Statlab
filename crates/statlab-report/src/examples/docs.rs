@@ -3394,6 +3394,98 @@ pub fn notes(id: &str) -> Notes {
                 ),
             ),
         ],
+        "stat.dominant-cause.pre-control" => vec![
+            (
+                "column",
+                n(
+                    "The numeric column of readings in production order: single readings while qualifying, then two consecutive pieces at each sample.",
+                    "La columna numérica de lecturas en orden de producción: lecturas sueltas al calificar, luego dos piezas consecutivas en cada muestra.",
+                ),
+            ),
+            ("lsl", n("The lower specification limit, or null.", "El límite inferior de especificación, o null.")),
+            ("usl", n("The upper specification limit, or null.", "El límite superior de especificación, o null.")),
+            (
+                "target",
+                n(
+                    "With one limit only, the best value: the green zone runs from it to halfway to the limit (an upper limit alone takes 0 when null). Null with both limits.",
+                    "Con un solo límite, el mejor valor: la zona verde va de él hasta medio camino al límite (un límite superior solo toma 0 si es null). Null con ambos límites.",
+                ),
+            ),
+        ],
+        "stat.quality.oee" => vec![
+            (
+                "entry",
+                n(
+                    "\"columns\" (the default): one row per shift, day or line; \"numbers\": one set of numbers typed in \"numbers\".",
+                    "\"columns\" (por omisión): una fila por turno, día o línea; \"numbers\": un juego de números escritos en \"numbers\".",
+                ),
+            ),
+            (
+                "labels",
+                n("A column naming each row (a shift, a day), or null.", "Una columna que nombra cada fila (un turno, un día), o null."),
+            ),
+            ("planned", n("The column of planned production time.", "La columna del tiempo de producción planificado.")),
+            (
+                "downtime",
+                n(
+                    "The column of downtime (the availability losses), or null to give \"breakdowns\" and \"setups\" instead, or neither.",
+                    "La columna del tiempo de paro (las pérdidas de disponibilidad), o null para dar \"breakdowns\" y \"setups\" en su lugar, o ninguno.",
+                ),
+            ),
+            ("breakdowns", n("The column of breakdown time, or null.", "La columna del tiempo de averías, o null.")),
+            ("setups", n("The column of setup and adjustment time, or null.", "La columna del tiempo de preparación y ajuste, o null.")),
+            (
+                "smallStops",
+                n(
+                    "The column of time lost to small stops and idling, or null; the rest of the speed loss is reduced speed.",
+                    "La columna del tiempo perdido en paradas menores y en vacío, o null; el resto de la pérdida de velocidad es velocidad reducida.",
+                ),
+            ),
+            (
+                "cycle",
+                n(
+                    "The column of ideal cycle times, or null to give \"cycleValue\".",
+                    "La columna de tiempos de ciclo ideales, o null para dar \"cycleValue\".",
+                ),
+            ),
+            (
+                "cycleValue",
+                n(
+                    "One ideal cycle time for every row, above 0, or null.",
+                    "Un tiempo de ciclo ideal para todas las filas, mayor que 0, o null.",
+                ),
+            ),
+            ("total", n("The column of total counts (good and rejected).", "La columna de cantidades totales (buenas y rechazadas).")),
+            ("good", n("The column of good counts.", "La columna de cantidades buenas.")),
+            (
+                "startupRejects",
+                n(
+                    "The column of rejects made while starting up, or null; the rest of the rejects are production rejects.",
+                    "La columna de rechazos hechos durante el arranque, o null; el resto de los rechazos son rechazos de producción.",
+                ),
+            ),
+            (
+                "numbers",
+                n(
+                    "With \"numbers\": {\"planned\", \"downtime\", \"breakdowns\", \"setups\", \"smallStops\", \"total\", \"good\", \"startupRejects\"}, each a number or null.",
+                    "Con \"numbers\": {\"planned\", \"downtime\", \"breakdowns\", \"setups\", \"smallStops\", \"total\", \"good\", \"startupRejects\"}, cada uno un número o null.",
+                ),
+            ),
+            (
+                "timeUnit",
+                n(
+                    "The unit of the times: \"minutes\" (the default), \"hours\" or \"seconds\".",
+                    "La unidad de los tiempos: \"minutes\" (por omisión), \"hours\" o \"seconds\".",
+                ),
+            ),
+            (
+                "cycleUnit",
+                n(
+                    "The unit of the ideal cycle time: \"seconds\" (the default), \"minutes\" or \"hours\".",
+                    "La unidad del tiempo de ciclo ideal: \"seconds\" (por omisión), \"minutes\" o \"hours\".",
+                ),
+            ),
+        ],
         "stat.control-charts.acceptance" => vec![
             (
                 "columns",
@@ -3842,6 +3934,14 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.quality.gage.vda-5" => n(
             "At least one component of the measurement system, or readings of a reference with its value; both limits with the lower one smaller, or a tolerance above 0; each expanded uncertainty's k above 0.",
             "Al menos un componente del sistema de medición, o lecturas de un patrón con su valor; ambos límites con el inferior menor, o una tolerancia mayor que 0; el k de cada incertidumbre expandida mayor que 0.",
+        ),
+        "stat.dominant-cause.pre-control" => n(
+            "Give \"lsl\", \"usl\" or both, the lower one smaller and no target with both; an upper limit alone above the target (0 if null); a lower limit alone with a target above it. At least one reading.",
+            "Da \"lsl\", \"usl\" o ambos, el inferior menor y sin objetivo con ambos; un límite superior solo mayor que el objetivo (0 si es null); un límite inferior solo con un objetivo mayor. Al menos una lectura.",
+        ),
+        "stat.quality.oee" => n(
+            "With \"columns\", the planned time, total and good counts as columns and the ideal cycle time as a column or \"cycleValue\"; with \"numbers\", those numbers and \"cycleValue\". Downtime or its breakdowns and setups, not both. Each row: planned time above 0, downtime below it, a cycle time and total above 0, good from 0 to the total.",
+            "Con \"columns\", el tiempo planificado y las cantidades total y buena como columnas y el tiempo de ciclo ideal como columna o \"cycleValue\"; con \"numbers\", esos números y \"cycleValue\". El tiempo de paro o sus averías y preparaciones, no ambos. Cada fila: tiempo planificado mayor que 0, paro menor que él, tiempo de ciclo y total mayores que 0, buenas de 0 al total.",
         ),
         "stat.control-charts.acceptance" => n(
             "Give \"lsl\", \"usl\" or both, the lower one smaller. With \"column\", one column and a whole subgroup size of at least 1 or an ID column apart from it; with \"rows\", at least two columns. A given σ is above 0; p₂, if given, is above p₁; without a given σ, the subgroups must vary within (or the individual values from one to the next), and with both limits the acceptable levels must not cross.",

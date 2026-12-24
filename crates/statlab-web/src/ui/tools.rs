@@ -822,6 +822,8 @@ const TOOLS: &[(&str, Build)] = &[
     ("stat.dominant-cause.components-search", super::dominant_cause_dialogs::components_search),
     ("stat.dominant-cause.variables-search", super::dominant_cause_dialogs::variables_search),
     ("stat.dominant-cause.concentration", super::dominant_cause_dialogs::concentration),
+    ("stat.dominant-cause.pre-control", super::pre_control_oee_dialogs::pre_control),
+    ("stat.quality.oee", super::pre_control_oee_dialogs::oee),
 ];
 
 /// An open dialog, until the app lets go of it.

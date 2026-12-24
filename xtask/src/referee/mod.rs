@@ -46,6 +46,7 @@ mod normality;
 mod optimizer;
 mod pareto;
 mod power;
+mod pre_control_oee;
 mod probability_plot;
 mod quality_tools;
 mod rare_multivariate;
@@ -502,6 +503,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(capability_more::TESTS);
     tests.extend_from_slice(tolerance_sampling::TESTS);
     tests.extend_from_slice(vda5_acceptance::TESTS);
+    tests.extend_from_slice(pre_control_oee::TESTS);
     tests.extend_from_slice(probability_plot::TESTS);
     tests.extend_from_slice(distribution_plot::TESTS);
     tests.extend_from_slice(examples::TESTS);
