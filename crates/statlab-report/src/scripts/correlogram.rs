@@ -276,8 +276,7 @@ fn chart(title: Value, y_title: Value, key: Value, limit_line: Value, rows: &[Va
 fn finish(
     command: &str,
     meta: &Value,
-    plain: Vec<Value>,
-    details: Vec<Value>,
+    (plain, details): (Vec<Value>, Vec<Value>),
     tables: Vec<Value>,
     chart: Value,
     readings: Vec<Value>,
@@ -353,12 +352,11 @@ pub fn read_autocorrelation(meta: &statlab_data::json::Js, value: Option<&statla
     );
     let limits = rows.iter().map(|r| r["limit"].as_f64().unwrap_or(f64::NAN)).collect();
     let picture = chart(m("cgAcfChart", &[("name", name)]), p("cgAcfAxis"), p("cgAcfKey"), p("cgLimitLine"), &rows, "r", limits);
-    let (plain_words, details) = plain::acf_story(&meta, &value);
+    let story = plain::acf_story(&meta, &value);
     finish(
         "stat.time-series.autocorrelation",
         &meta,
-        plain_words,
-        details,
+        story,
         vec![first, functions],
         picture,
         plain::acf_readings(&value),
@@ -407,12 +405,11 @@ pub fn read_partial_autocorrelation(
         "phi",
         vec![limit; rows.len()],
     );
-    let (plain_words, details) = plain::pacf_story(&meta, &value);
+    let story = plain::pacf_story(&meta, &value);
     finish(
         "stat.time-series.partial-autocorrelation",
         &meta,
-        plain_words,
-        details,
+        story,
         vec![first, functions],
         picture,
         plain::pacf_readings(&value),
@@ -455,12 +452,11 @@ pub fn read_cross_correlation(meta: &statlab_data::json::Js, value: Option<&stat
         "r",
         vec![limit; rows.len()],
     );
-    let (plain_words, details) = plain::ccf_story(&meta, &value);
+    let story = plain::ccf_story(&meta, &value);
     finish(
         "stat.time-series.cross-correlation",
         &meta,
-        plain_words,
-        details,
+        story,
         vec![first, functions],
         picture,
         plain::ccf_readings(&meta, &value),

@@ -38,7 +38,7 @@ pub fn beyond(value: f64, lower: f64, upper: f64) -> bool {
 pub fn correlogram_drawing(input: &CorrelogramInput) -> Drawing {
     let count = input.lags.len();
     let mut reach = input.values.iter().flatten().chain(&input.upper).chain(&input.lower).fold(0.0_f64, |m, v| m.max(v.abs()));
-    if !(reach > 0.0) || !reach.is_finite() {
+    if reach.is_nan() || reach <= 0.0 || !reach.is_finite() {
         reach = 1.0;
     }
     let reach = reach.min(1.0);
