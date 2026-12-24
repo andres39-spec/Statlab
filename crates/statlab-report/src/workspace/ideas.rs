@@ -2,6 +2,7 @@
 //! diagram's own drawing), the mind map and the CT tree as trees, and the cause-and-effect matrix's
 //! inputs ranked by their totals.
 
+use super::count_of;
 use super::maps::{fmt, say, wrap};
 use crate::charts::axes::{clip, text_width};
 use crate::charts::fishbone::{Branch, FishboneInput, fishbone_drawing};
@@ -42,8 +43,16 @@ fn fishbone(data: &Js, lang: &str) -> Option<Drawing> {
     let total: usize = branches.iter().map(|branch| branch.causes.len()).sum();
     let list = branches.iter().map(|branch| format!("{}: {}", branch.label, branch.causes.join(", "))).collect::<Vec<_>>().join(". ");
     let label = match lang {
-        "es" => format!("{title}: {total} causas en {} ramas. {list}.", branches.len()),
-        _ => format!("{title}: {total} causes on {} branches. {list}.", branches.len()),
+        "es" => format!(
+            "{title}: {} en {}. {list}.",
+            count_of(lang, total, ("", ""), ("causa", "causas")),
+            count_of(lang, branches.len(), ("", ""), ("rama", "ramas"))
+        ),
+        _ => format!(
+            "{title}: {} on {}. {list}.",
+            count_of(lang, total, ("cause", "causes"), ("", "")),
+            count_of(lang, branches.len(), ("branch", "branches"), ("", ""))
+        ),
     };
     let more = |count: usize| match lang {
         "es" => format!("+{count} más"),
@@ -336,8 +345,8 @@ fn ce_matrix(data: &Js, lang: &str) -> Option<Drawing> {
     let mut bottom = top + shown as f64 * row;
     if ranked.len() > shown {
         let more = match lang {
-            "es" => format!("+{} entradas más", ranked.len() - shown),
-            _ => format!("+{} more inputs", ranked.len() - shown),
+            "es" => format!("+{} más", count_of(lang, ranked.len() - shown, ("", ""), ("entrada", "entradas"))),
+            _ => format!("+{} more", count_of(lang, ranked.len() - shown, ("input", "inputs"), ("", ""))),
         };
         shapes.push(Shape::text(left - 8.0, bottom + FONT, more, ColorRole::Muted).part("more").anchor(Anchor::End));
         bottom += row;

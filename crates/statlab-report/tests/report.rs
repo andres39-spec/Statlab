@@ -120,7 +120,7 @@ fn leaves_large_data_out_unless_asked() {
     let long = || Worksheet { columns: vec![numbers("X0", (0..700).map(f64::from))] };
     assert!(item(&english(long(), report_items), "data").default_on);
     let doc = english(long(), |input| build_report(input, &defaults()));
-    let Some(Block::Table { table, note }) = doc.blocks.iter().find(|block| matches!(block, Block::Table { .. })) else { panic!() };
+    let Some(Block::Table { table, note, .. }) = doc.blocks.iter().find(|block| matches!(block, Block::Table { .. })) else { panic!() };
     assert_eq!(table.rows.len(), DATA_MAX_ROWS);
     assert_eq!(
         note.as_deref(),

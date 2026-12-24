@@ -82,6 +82,10 @@ pub enum FieldKind {
     Computed(Compute),
 }
 
+/// Whether a number typed in a field is one it takes: from the value and its row (or the tool's
+/// data, for a field), so a count of parts found bad can be held to the parts checked.
+pub type Check = fn(f64, &Js) -> bool;
+
 /// A field of a tool, or a column of one of its tables.
 #[derive(Clone, Copy)]
 pub struct FieldDef {
@@ -90,6 +94,70 @@ pub struct FieldDef {
     pub kind: FieldKind,
     /// A hint shown under the field, or `None`.
     pub hint: Option<Words>,
+    /// For a number field, which numbers it takes (a rating from 1 to 10, a score from 0 to 4, a
+    /// count of 0 or more); a number it does not take is invalid ([`FieldDef::is_invalid`]), flagged
+    /// in the editor and the report and left out of what the tool works out. `None` takes any.
+    pub check: Option<Check>,
+    /// For a computed field whose number is a code (an action priority, a Kano category, a
+    /// quadrant), each code's words, which the editor and the report show in place of the number.
+    pub codes: &'static [(f64, Words)],
+}
+
+impl FieldDef {
+    /// The field with a check of the numbers it takes.
+    pub const fn checked(mut self, check: Check) -> Self {
+        self.check = Some(check);
+        self
+    }
+
+    /// The computed field with words for its codes.
+    pub const fn coded(mut self, codes: &'static [(f64, Words)]) -> Self {
+        self.codes = codes;
+        self
+    }
+
+    /// Whether the field in a row (or the tool's data) holds a number it does not take. A blank is
+    /// never invalid.
+    pub fn is_invalid(&self, row: &Js) -> bool {
+        match (self.kind, self.check) {
+            (FieldKind::Number, Some(check)) => crate::json::number(row.get(self.key)).is_some_and(|x| x.is_finite() && !check(x, row)),
+            _ => false,
+        }
+    }
+
+    /// A code's words, for a coded computed field; `None` for a number that is not one of its codes
+    /// or a field without codes.
+    pub fn code_words(&self, value: f64) -> Option<Words> {
+        self.codes.iter().find(|(code, _)| *code == value).map(|(_, words)| *words)
+    }
+
+    /// A computed value as the editor and reports write it in words, for a coded field ("High",
+    /// "Must-be"); `None` when the field has no codes, so the caller writes the number.
+    pub fn code_text(&self, value: f64, lang: &str) -> Option<&'static str> {
+        self.code_words(value).map(|words| words.get(lang))
+    }
+}
+
+// Checks shared by the tools.
+
+/// A whole number from 1 to 10, such as an FMEA rating.
+pub fn rating_1_to_10(x: f64, _: &Js) -> bool {
+    x.fract() == 0.0 && (1.0..=10.0).contains(&x)
+}
+
+/// 0 or more, such as a time or a demand.
+pub fn zero_or_more(x: f64, _: &Js) -> bool {
+    x >= 0.0
+}
+
+/// A whole number, 0 or more, such as a count of parts.
+pub fn whole_zero_or_more(x: f64, _: &Js) -> bool {
+    x >= 0.0 && x.fract() == 0.0
+}
+
+/// A percentage from 0 to 100.
+pub fn percent_0_to_100(x: f64, _: &Js) -> bool {
+    (0.0..=100.0).contains(&x)
 }
 
 /// A table's column is a field.
@@ -150,10 +218,10 @@ pub fn tool(kind: &str) -> Option<&'static ToolDef> {
 
 /// Shorthand for a field.
 pub const fn field(key: &'static str, en: &'static str, es: &'static str, kind: FieldKind) -> FieldDef {
-    FieldDef { key, label: Words::new(en, es), kind, hint: None }
+    FieldDef { key, label: Words::new(en, es), kind, hint: None, check: None, codes: &[] }
 }
 
 /// Shorthand for a field with a hint.
 pub const fn hinted(key: &'static str, en: &'static str, es: &'static str, kind: FieldKind, hint: Words) -> FieldDef {
-    FieldDef { key, label: Words::new(en, es), kind, hint: Some(hint) }
+    FieldDef { key, label: Words::new(en, es), kind, hint: Some(hint), check: None, codes: &[] }
 }

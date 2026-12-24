@@ -2,6 +2,7 @@
 //! before and after, the 5S audits' scores, and the standard work combination chart. Their numbers
 //! come from statlab-data's own functions, the ones that work out the tools' computed fields.
 
+use super::count_of;
 use crate::charts::axes::{AxisSpec, Decimal, FrameOptions, clip, format_tick, frame, max_of, nice_ticks, text_width};
 use crate::charts::bar_chart::{BarChartInput, BarSeries, bar_chart_drawing};
 use crate::charts::shapes::{Anchor, CATEGORY_FILLS, ColorRole, Drawing, Shape};
@@ -31,7 +32,8 @@ fn say(lang: &str, en: &'static str, es: &'static str) -> &'static str {
 
 /// A number for a label: at most two decimals, no trailing zeros.
 fn fmt(value: f64) -> String {
-    js::number_to_string(js::round(value * 100.0) / 100.0 + 0.0)
+    let rounded = js::round(value * 100.0) / 100.0 + 0.0;
+    if rounded.is_finite() { js::number_to_string(rounded) } else { super::NO_VALUE.to_owned() }
 }
 
 /// A time with its unit, as "58 s".
@@ -105,7 +107,7 @@ fn line_balance(data: &Js, lang: &str) -> Option<Drawing> {
         shapes.push(Shape::line(f.left, y, f.right, y, ColorRole::Limit, 1.5).dash(true).part("takt"));
         shapes.push(Shape::text(f.right + 4.0, y + small * 0.35, label, ColorRole::Limit).part("takt-label").size(small));
     }
-    let mut parts = vec![format!("{} {}", stations.len(), say(lang, "stations", "estaciones"))];
+    let mut parts = vec![count_of(lang, stations.len(), ("station", "stations"), ("estación", "estaciones"))];
     if let Some(takt) = takt {
         parts.push(format!("{} {}", say(lang, "takt time", "tiempo takt"), timed(takt, unit)));
     }
@@ -394,7 +396,8 @@ fn work_combination(data: &Js, lang: &str) -> Option<Drawing> {
     }
     if more {
         let y = top + shown.len() as f64 * ROW + ROW / 2.0;
-        let text = format!("+{} {}", steps.len() - SHOWN, say(lang, "more steps", "pasos más"));
+        let more = count_of(lang, steps.len() - SHOWN, ("more step", "more steps"), ("paso más", "pasos más"));
+        let text = format!("+{more}");
         shapes.push(Shape::text(30.0, y + small * 0.35, text, ColorRole::Muted).part("more").size(small));
     }
 

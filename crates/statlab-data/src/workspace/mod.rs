@@ -14,11 +14,13 @@ pub mod roadmaps;
 pub mod simulate;
 pub mod tools;
 
+use std::collections::HashSet;
+
 use crate::js;
 use crate::json::{Js, array, get, is_object, number, text};
 
 pub use roadmaps::{PhaseDef, Roadmap, roadmap, roadmaps};
-pub use tools::{Column, Family, FieldDef, FieldKind, Section, TableDef, ToolDef, tool, tools};
+pub use tools::{Check, Column, Family, FieldDef, FieldKind, Section, TableDef, ToolDef, tool, tools};
 
 /// A phrase in both languages.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -52,10 +54,29 @@ fn string(value: &str) -> Js {
     Js::String(value.to_owned())
 }
 
-/// A text of at most `max` UTF-16 units, or `None`.
+/// A text of at most `max` UTF-16 units, or `None`: for identifiers, which a cut would change into
+/// another.
 fn short(value: Option<&Js>, max: usize) -> Option<String> {
     let value = text(value)?;
     (value.len() <= max || js::length(value) <= max).then(|| value.to_owned())
+}
+
+/// A text cut to its first `max` UTF-16 units, never inside a character, or `None` when it is not
+/// a text: what a person wrote is kept as far as the limit rather than lost whole.
+fn clipped(value: Option<&Js>, max: usize) -> Option<String> {
+    let value = text(value)?;
+    if value.len() <= max {
+        return Some(value.to_owned());
+    }
+    let mut units = 0;
+    let end = value
+        .char_indices()
+        .find(|(_, c)| {
+            units += c.len_utf16();
+            units > max
+        })
+        .map_or(value.len(), |(at, _)| at);
+    Some(value[..end].to_owned())
 }
 
 /// An identifier: letters, digits, `-` and `_`, at most 100 characters.
@@ -96,10 +117,36 @@ pub fn is_empty(workspace: &Js) -> bool {
 /// roadmap is unknown. A phase the roadmap lacks, a tool of an unknown kind and a link to a phase
 /// that does not exist are left out; a known tool's data keep only the fields its definition has.
 pub fn read_workspace(data: Option<&Js>) -> Js {
-    if !is_object(data) {
-        return Js::Null;
+    read_workspace_counted(data).0
+}
+
+/// What a saved workspace lost when it was read: whether there was one that could not be read at
+/// all (its roadmap unknown, as from a newer StatLab, or not an object), and how many of its tools
+/// were left out (a kind or phase this StatLab does not know, a damaged or repeated id, or past the
+/// most it keeps), so the person can be told, as with Output entries left out.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct WorkspaceLoss {
+    pub lost: bool,
+    pub tools: usize,
+}
+
+impl WorkspaceLoss {
+    pub fn any(&self) -> bool {
+        self.lost || self.tools > 0
     }
-    let Some(map) = text(get(data, "roadmap")).and_then(roadmap) else { return Js::Null };
+}
+
+/// [`read_workspace`], with what it left out.
+pub fn read_workspace_counted(data: Option<&Js>) -> (Js, WorkspaceLoss) {
+    let saved_tools = array(get(data, "tools")).map_or(0, <[Js]>::len);
+    if data.is_none() || matches!(data, Some(Js::Null)) {
+        return (Js::Null, WorkspaceLoss::default());
+    }
+    let lost = WorkspaceLoss { lost: true, tools: saved_tools };
+    if !is_object(data) {
+        return (Js::Null, lost);
+    }
+    let Some(map) = text(get(data, "roadmap")).and_then(roadmap) else { return (Js::Null, lost) };
     let saved = array(get(data, "phases")).unwrap_or_default();
     let phases: Vec<Js> = map
         .phases
@@ -111,45 +158,56 @@ pub fn read_workspace(data: Option<&Js>) -> Js {
         .collect();
     let has_phase = |id: &str| map.phases.iter().any(|phase| phase.id == id);
     let current = text(get(data, "current")).filter(|id| has_phase(id)).unwrap_or(map.phases[0].id);
-    let mut seen = Vec::new();
+    let mut seen = HashSet::new();
     let tools: Vec<Js> = array(get(data, "tools"))
         .unwrap_or_default()
         .iter()
         .filter_map(|item| {
             let tool = read_tool(item, &has_phase)?;
             let id = text(tool.get("id"))?.to_owned();
-            (!seen.contains(&id)).then(|| {
-                seen.push(id);
-                tool
-            })
+            seen.insert(id).then_some(tool)
         })
         .take(MAX_TOOLS)
         .collect();
-    let links: Vec<Js> = array(get(data, "links"))
+    // Each entry once, the newest link kept: link_entry adds a link at the end.
+    let mut linked = HashSet::new();
+    let mut links: Vec<Js> = array(get(data, "links"))
         .unwrap_or_default()
         .iter()
+        .rev()
         .filter_map(|item| {
             let entry = short(item.get("entry"), 100).filter(|id| !id.is_empty())?;
             let phase = text(item.get("phase")).filter(|id| has_phase(id))?;
-            Some(object(vec![("entry", Js::String(entry)), ("phase", string(phase))]))
+            linked.insert(entry.clone()).then(|| object(vec![("entry", Js::String(entry)), ("phase", string(phase))]))
         })
         .take(MAX_LINKS)
         .collect();
-    object(vec![
+    links.reverse();
+    let loss = WorkspaceLoss { lost: false, tools: saved_tools - tools.len() };
+    let workspace = object(vec![
         ("roadmap", string(map.id)),
         ("current", string(current)),
         ("phases", Js::Array(phases)),
         ("tools", Js::Array(tools)),
         ("links", Js::Array(links)),
-    ])
+    ]);
+    (workspace, loss)
+}
+
+/// A workspace without its links to Output entries that are not among these ids: an entry removed
+/// in a StatLab that kept the link, or left out when the project was read.
+pub fn prune_links(workspace: &Js, entries: &HashSet<&str>) -> Js {
+    let Some(links) = array(workspace.get("links")) else { return workspace.clone() };
+    let kept: Vec<Js> = links.iter().filter(|link| text(link.get("entry")).is_some_and(|entry| entries.contains(entry))).cloned().collect();
+    if kept.len() == links.len() { workspace.clone() } else { with_field(workspace, "links", Js::Array(kept)) }
 }
 
 fn read_phase(phase: &PhaseDef, saved: Option<&Js>) -> Js {
     let status = if text(get(saved, "status")) == Some("passed") { "passed" } else { "open" };
     let checks = array(get(saved, "checks")).unwrap_or_default();
     let checks = (0..phase.checklist.len()).map(|i| Js::Bool(matches!(checks.get(i), Some(Js::Bool(true))))).collect();
-    let field = |key| Js::String(short(get(saved, key), MAX_TEXT).unwrap_or_default());
-    let short_field = |key| Js::String(short(get(saved, key), 200).unwrap_or_default());
+    let field = |key| Js::String(clipped(get(saved, key), MAX_TEXT).unwrap_or_default());
+    let short_field = |key| Js::String(clipped(get(saved, key), 200).unwrap_or_default());
     object(vec![
         ("id", string(phase.id)),
         ("status", string(status)),
@@ -164,7 +222,7 @@ fn read_tool(item: &Js, has_phase: &dyn Fn(&str) -> bool) -> Option<Js> {
     let id = short(item.get("id"), 100).filter(|id| is_id(id))?;
     let def = text(item.get("kind")).and_then(tool)?;
     let phase = text(item.get("phase")).filter(|id| has_phase(id))?;
-    let title = short(item.get("title"), 500).unwrap_or_default();
+    let title = clipped(item.get("title"), 500).unwrap_or_default();
     let mut fields = vec![
         ("id", Js::String(id)),
         ("kind", string(def.kind)),
@@ -192,7 +250,7 @@ fn read_value(kind: &FieldKind, value: Option<&Js>) -> Js {
             Js::String(chosen.unwrap_or_default().to_owned())
         }
         FieldKind::Computed(_) => Js::Null,
-        FieldKind::Text | FieldKind::LongText | FieldKind::Date => Js::String(short(value, MAX_TEXT).unwrap_or_default()),
+        FieldKind::Text | FieldKind::LongText | FieldKind::Date => Js::String(clipped(value, MAX_TEXT).unwrap_or_default()),
     }
 }
 
@@ -268,10 +326,44 @@ pub fn workspace_tools(workspace: &Js) -> &[Js] {
     array(workspace.get("tools")).unwrap_or_default()
 }
 
-/// A fresh identifier for a tool: `t` and the first number no tool has.
+/// A fresh identifier for a tool: `t` and one more than the largest number any tool has, so an id
+/// is not given again while a tool with a larger one is there (undo puts a removed tool back
+/// through [`restore_tool`], which renames it if its id has been taken meanwhile).
 pub fn next_tool_id(workspace: &Js) -> String {
-    let taken: Vec<&str> = workspace_tools(workspace).iter().filter_map(|tool| text(tool.get("id"))).collect();
-    (1..).map(|n| format!("t{n}")).find(|id| !taken.contains(&id.as_str())).unwrap_or_default()
+    let largest = workspace_tools(workspace)
+        .iter()
+        .filter_map(|tool| text(tool.get("id")))
+        .filter_map(|id| id.strip_prefix('t').and_then(|n| n.parse::<u64>().ok()))
+        .max()
+        .unwrap_or(0);
+    format!("t{}", largest.saturating_add(1))
+}
+
+/// A workspace with a removed tool put back at the end (as undo does), checked as a saved tool is,
+/// and the id it has there: its own, or a fresh one when another tool has taken it since. A tool the
+/// workspace cannot hold (an unknown kind, or a phase its roadmap lacks) leaves the workspace as it
+/// was and gives "".
+pub fn restore_tool(workspace: &Js, tool: &Js) -> (Js, String) {
+    restore_tool_at(workspace, tool, usize::MAX)
+}
+
+/// [`restore_tool`] at a place in the list of tools (past the end puts it last).
+pub fn restore_tool_at(workspace: &Js, tool: &Js, index: usize) -> (Js, String) {
+    let Some(map) = workspace_roadmap(workspace) else { return (workspace.clone(), String::new()) };
+    let has_phase = |id: &str| map.phases.iter().any(|phase| phase.id == id);
+    // A tool whose id is missing or damaged is still put back, under a fresh id.
+    let mut candidate = tool.clone();
+    if short(tool.get("id"), 100).filter(|id| is_id(id)).is_none() {
+        candidate = with_field(&candidate, "id", string("t0"));
+    }
+    let Some(read) = read_tool(&candidate, &has_phase) else { return (workspace.clone(), String::new()) };
+    let own = text(read.get("id")).unwrap_or_default().to_owned();
+    let taken = own == "t0" || workspace_tools(workspace).iter().any(|item| text(item.get("id")) == Some(own.as_str()));
+    let id = if taken { next_tool_id(workspace) } else { own };
+    let read = with_field(&read, "id", Js::String(id.clone()));
+    let mut tools = workspace_tools(workspace).to_vec();
+    tools.insert(index.min(tools.len()), read);
+    (with_field(workspace, "tools", Js::Array(tools)), id)
 }
 
 /// A workspace with a field replaced.
@@ -316,10 +408,21 @@ pub fn add_tool(workspace: &Js, kind: &str, phase: &str, title: &str, now: &str)
     Some((with_field(workspace, "tools", Js::Array(tools)), id))
 }
 
-/// A workspace with one tool replaced by `update` of it.
+/// A workspace with one tool replaced by `update` of it: the first with that id, should a damaged
+/// workspace hold two.
 pub fn update_tool(workspace: &Js, id: &str, update: impl Fn(&Js) -> Js) -> Js {
-    let tools =
-        workspace_tools(workspace).iter().map(|item| if text(item.get("id")) == Some(id) { update(item) } else { item.clone() }).collect();
+    let mut done = false;
+    let tools = workspace_tools(workspace)
+        .iter()
+        .map(|item| {
+            if !done && text(item.get("id")) == Some(id) {
+                done = true;
+                update(item)
+            } else {
+                item.clone()
+            }
+        })
+        .collect();
     with_field(workspace, "tools", Js::Array(tools))
 }
 
@@ -367,6 +470,34 @@ pub fn computed(kind: &FieldKind, row: &Js, data: &Js) -> Option<f64> {
     }
 }
 
+/// A number typed in a tool that its field does not take ([`FieldDef::is_invalid`]): the field, and
+/// for a table's cell the table and the row (counted from 0).
+#[derive(Clone, Copy)]
+pub struct Invalid {
+    pub field: &'static FieldDef,
+    pub table: Option<(&'static TableDef, usize)>,
+}
+
+/// Every number typed in a tool's data that its field does not take, in the order of the form.
+pub fn invalid_entries(def: &'static ToolDef, data: &Js) -> Vec<Invalid> {
+    let mut found = Vec::new();
+    for section in def.sections {
+        match section {
+            Section::Fields { fields, .. } => {
+                found.extend(fields.iter().filter(|field| field.is_invalid(data)).map(|field| Invalid { field, table: None }));
+            }
+            Section::Table(table) => {
+                for (at, item) in rows(data, table.key).iter().enumerate() {
+                    for column in table.columns.iter().filter(|column| column.is_invalid(item)) {
+                        found.push(Invalid { field: column, table: Some((table, at)) });
+                    }
+                }
+            }
+        }
+    }
+    found
+}
+
 /// A number in a row or the data, if one is there.
 pub fn num(row: &Js, key: &str) -> Option<f64> {
     number(row.get(key)).filter(|x| x.is_finite())
@@ -380,6 +511,62 @@ pub fn txt<'a>(row: &'a Js, key: &str) -> &'a str {
 /// The rows of a table in a tool's data.
 pub fn rows<'a>(data: &'a Js, key: &str) -> &'a [Js] {
     array(data.get(key)).unwrap_or_default()
+}
+
+/// A fingerprint of some cells of a tool's data: the fields named at the top and, in each row of a
+/// table, the columns named, by FNV-1a over their kind and contents. Two data alike in those cells
+/// share it; anything else in the data does not change it.
+pub(crate) fn fingerprint(data: &Js, fields: &[&str], table: &str, columns: &[&str]) -> u64 {
+    const PRIME: u64 = 0x0000_0100_0000_01b3;
+    fn eat(hash: u64, byte: u8) -> u64 {
+        (hash ^ u64::from(byte)).wrapping_mul(PRIME)
+    }
+    fn cell(mut hash: u64, value: Option<&Js>) -> u64 {
+        match value {
+            Some(Js::String(text)) => {
+                hash = eat(hash, 1);
+                for &byte in text.as_bytes() {
+                    hash = eat(hash, byte);
+                }
+                // The end of the text, so "ab" then "c" is not "a" then "bc".
+                eat(hash, 0xff)
+            }
+            Some(Js::Number(x)) => x.to_bits().to_le_bytes().iter().fold(eat(hash, 2), |hash, &byte| eat(hash, byte)),
+            Some(Js::Bool(b)) => eat(hash, if *b { 3 } else { 4 }),
+            _ => eat(hash, 0),
+        }
+    }
+    let mut hash = 0xcbf2_9ce4_8422_2325;
+    for field in fields {
+        hash = cell(hash, data.get(field));
+    }
+    let table = rows(data, table);
+    hash = cell(hash, Some(&Js::Number(table.len() as f64)));
+    for item in table {
+        for column in columns {
+            hash = cell(hash, item.get(column));
+        }
+    }
+    hash
+}
+
+/// Something worked out once from a tool's data and kept for the next question about the same data,
+/// keyed by its [`fingerprint`]: a computed column is asked for row by row, and each answer may need
+/// the whole table (a mind map's levels, a line's station times, the solutions' ranks).
+pub(crate) type Memo<T> = std::cell::RefCell<Option<(u64, std::rc::Rc<T>)>>;
+
+/// The value kept in a memo for this fingerprint, or `make`'s, kept for next time.
+pub(crate) fn remember<T: 'static>(
+    slot: &'static std::thread::LocalKey<Memo<T>>,
+    fingerprint: u64,
+    make: impl FnOnce() -> T,
+) -> std::rc::Rc<T> {
+    if let Some(kept) = slot.with(|memo| memo.borrow().as_ref().filter(|(key, _)| *key == fingerprint).map(|(_, value)| value.clone())) {
+        return kept;
+    }
+    let value = std::rc::Rc::new(make());
+    slot.with(|memo| *memo.borrow_mut() = Some((fingerprint, value.clone())));
+    value
 }
 
 /// The data of every tool of a kind in a workspace, in order.

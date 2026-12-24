@@ -389,3 +389,36 @@ fn the_report_command_takes_the_workspace_as_json() {
     assert_eq!(doc["blocks"][0]["kind"], "title");
     assert_eq!(doc["blocks"][2]["text"], "Note");
 }
+
+/// A workspace with tools whose computed columns are codes, and a number outside its field's range.
+fn coded_workspace() -> Js {
+    read_workspace(Some(&from_serde(&json!({
+        "roadmap": "dmaic",
+        "tools": [
+            { "id": "t1", "kind": "pfmea", "phase": "analyze", "title": "Filler PFMEA", "data": { "rows": [
+                { "step": "Dose", "mode": "Overfill", "cause": "Worn valve", "severity": 7, "occurrence": 6, "detection": 3, "occurrenceAfter": 11 },
+                { "step": "Weigh", "mode": "Missed jar", "cause": "Sensor dirty", "severity": 4, "occurrence": 2, "detection": 2 },
+            ] } },
+            { "id": "t2", "kind": "impact-effort", "phase": "improve", "title": "", "data": { "ideas": [
+                { "idea": "Clean the sensor each shift", "impact": 8, "effort": 2 },
+            ] } },
+        ],
+    }))))
+}
+
+#[test]
+fn the_storyboard_writes_codes_in_words_and_marks_numbers_a_field_does_not_take() {
+    let workspace = coded_workspace();
+    for (lang, high, low, quick, invalid) in [
+        (Lang::En, "| High |", "| Low |", "| Quick win |", "11 (outside what this field takes)"),
+        (Lang::Es, "| Alta |", "| Baja |", "| Victoria rápida |", "11 (fuera de lo que admite este campo)"),
+    ] {
+        let (md, _) = plain_outputs(lang, Some(&workspace), &defaults());
+        for expected in [high, low, quick, invalid] {
+            assert!(md.contains(expected), "{expected} in {md}");
+        }
+        // The first row: RPN 126, high; its revised occurrence of 11 leaves nothing after.
+        let row = md.lines().find(|line| line.contains("Worn valve")).unwrap();
+        assert!(row.contains(&format!("| 126 {high}")), "{row}");
+    }
+}

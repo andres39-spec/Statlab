@@ -1,6 +1,7 @@
 //! The drawings of the workspace's Maps tools: the process map as swimlanes and the value stream map
 //! with its timeline.
 
+use super::count_of;
 use crate::charts::axes::{clip, text_width};
 use crate::charts::shapes::{Anchor, ColorRole, Drawing, Point, Shape};
 use statlab_data::js;
@@ -26,9 +27,10 @@ pub(super) fn say(lang: &str, en: &'static str, es: &'static str) -> &'static st
     Words::new(en, es).get(lang)
 }
 
-/// A number as a drawing writes it: at most four significant digits.
+/// A number as a drawing writes it: at most four significant digits; a dash for a value past the
+/// largest number (a total that overflows), never "Infinity" or "NaN".
 pub(super) fn fmt(x: f64) -> String {
-    js::to_precision_number(x, 4)
+    if x.is_finite() { js::to_precision_number(x, 4) } else { super::NO_VALUE.to_owned() }
 }
 
 /// Words wrapped to lines of at most `chars` characters, up to `lines` lines, the last cut with "…"
@@ -270,10 +272,7 @@ fn process_map(data: &Js, lang: &str) -> Option<Drawing> {
     shapes.push(Shape::text(second + 20.0, foot, say(lang, "Does not add value", "No agrega valor"), ColorRole::Text).part("key-text"));
     let (count, total, value, share) = process_totals(data);
     let with_unit = |x: f64| if unit.is_empty() { fmt(x) } else { format!("{} {unit}", fmt(x)) };
-    let mut summary = match lang {
-        "es" => format!("{count} pasos"),
-        _ => format!("{count} steps"),
-    };
+    let mut summary = count_of(lang, count, ("step", "steps"), ("paso", "pasos"));
     if let (Some(total), Some(value)) = (total, value) {
         summary.push_str(&match lang {
             "es" => format!(" · tiempo total {} · agrega valor {}", with_unit(total), with_unit(value)),
@@ -295,8 +294,16 @@ fn process_map(data: &Js, lang: &str) -> Option<Drawing> {
         .collect::<Vec<_>>()
         .join("; ");
     let label = match lang {
-        "es" => format!("{title}: {} pasos en {} carriles. {list}. {summary}.", steps.len(), lanes.len()),
-        _ => format!("{title}: {} steps in {} lanes. {list}. {summary}.", steps.len(), lanes.len()),
+        "es" => format!(
+            "{title}: {} en {}. {list}. {summary}.",
+            count_of(lang, steps.len(), ("", ""), ("paso", "pasos")),
+            count_of(lang, lanes.len(), ("", ""), ("carril", "carriles"))
+        ),
+        _ => format!(
+            "{title}: {} in {}. {list}. {summary}.",
+            count_of(lang, steps.len(), ("step", "steps"), ("", "")),
+            count_of(lang, lanes.len(), ("lane", "lanes"), ("", ""))
+        ),
     };
     Some(Drawing { width, height, label, font_size: FONT, shapes })
 }

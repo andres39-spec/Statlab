@@ -4,7 +4,10 @@
 //! number of kanbans, the audit's scores, the cycle time against takt), and the functions that do it
 //! are public, so the drawings in statlab-report use the very same numbers.
 
-use super::super::{Words, data_of, num, rows, txt};
+use std::collections::HashMap;
+use std::rc::Rc;
+
+use super::super::{Memo, Words, data_of, fingerprint, num, remember, rows, txt};
 use super::{FieldKind, Section, TableDef, ToolDef, field, hinted};
 use crate::json::Js;
 
@@ -30,6 +33,11 @@ pub fn round_up(x: f64) -> f64 {
 /// A number typed in a row that is 0 or more.
 fn non_negative(row: &Js, key: &str) -> Option<f64> {
     num(row, key).filter(|x| *x >= 0.0)
+}
+
+/// A number more than 0, such as a container's quantity.
+pub fn positive_number(x: f64, _: &Js) -> bool {
+    x > 0.0
 }
 
 /// A number typed in a row that is more than 0.
@@ -78,29 +86,47 @@ fn station_key(name: &str) -> String {
 /// Each station's time, the elements assigned to it added up, in the order the stations first
 /// appear among the elements; elements with no station are left out.
 pub fn station_times(data: &Js) -> Vec<(String, f64)> {
-    let mut stations: Vec<(String, String, f64)> = Vec::new();
-    for row in rows(data, "elements") {
-        let name = txt(row, "station").trim();
-        if name.is_empty() {
-            continue;
-        }
-        let key = station_key(name);
-        let time = non_negative(row, "time").unwrap_or(0.0);
-        match stations.iter_mut().find(|(k, _, _)| *k == key) {
-            Some((_, _, total)) => *total += time,
-            None => stations.push((key, name.to_owned(), time)),
-        }
-    }
-    stations.into_iter().map(|(_, name, time)| (name, time)).collect()
+    station_totals(data).0.clone()
 }
 
-/// A station's time in the stations table: the elements whose station is this one.
+/// Each station's name and time ([`station_times`]) and where each station's key is among them,
+/// worked out once for the data and kept for the next row asked about it.
+type StationTotals = (Vec<(String, f64)>, HashMap<String, usize>);
+
+thread_local! {
+    static STATIONS: Memo<StationTotals> = const { std::cell::RefCell::new(None) };
+}
+
+fn station_totals(data: &Js) -> Rc<StationTotals> {
+    remember(&STATIONS, fingerprint(data, &[], "elements", &["station", "time"]), || {
+        let mut stations: Vec<(String, f64)> = Vec::new();
+        let mut index: HashMap<String, usize> = HashMap::new();
+        for row in rows(data, "elements") {
+            let name = txt(row, "station").trim();
+            if name.is_empty() {
+                continue;
+            }
+            let time = non_negative(row, "time").unwrap_or(0.0);
+            match index.get(&station_key(name)) {
+                Some(&at) => stations[at].1 += time,
+                None => {
+                    index.insert(station_key(name), stations.len());
+                    stations.push((name.to_owned(), time));
+                }
+            }
+        }
+        (stations, index)
+    })
+}
+
+/// A station's time in the stations table: the elements whose station is this one (0 when none is).
 fn station_time(row: &Js, data: &Js) -> Option<f64> {
     let key = station_key(txt(row, "station"));
     if key.is_empty() {
         return None;
     }
-    Some(station_times(data).iter().filter(|(name, _)| station_key(name) == key).map(|(_, time)| time).sum())
+    let totals = station_totals(data);
+    Some(totals.1.get(&key).map_or(0.0, |&at| totals.0[at].1))
 }
 
 /// A station's time as a share of takt time, in percent: above 100 it cannot keep up.
@@ -230,7 +256,12 @@ fn kanbans(row: &Js, _: &Js) -> Option<f64> {
     let demand = non_negative(row, "demand")?;
     let lead = non_negative(row, "leadTime")?;
     let container = positive(row, "container")?;
-    let safety = non_negative(row, "safety").unwrap_or(0.0);
+    // A blank safety stock is 0; a negative one is invalid, flagged, and gives no count.
+    let safety = match num(row, "safety") {
+        Some(safety) if safety < 0.0 => return None,
+        Some(safety) => safety,
+        None => 0.0,
+    };
     Some(round_up(demand * lead * (1.0 + safety / 100.0) / container))
 }
 
@@ -266,25 +297,50 @@ const SCALE: Words = Words::new(
     "0 nada, 1 poco, 2 en parte, 3 casi siempre, 4 por completo y siempre.",
 );
 
+/// A 5S answer: a whole number from 0 to 4.
+pub fn score_0_to_4(x: f64, _: &Js) -> bool {
+    x.fract() == 0.0 && (0.0..=4.0).contains(&x)
+}
+
 const fn question(key: &'static str, en: &'static str, es: &'static str) -> super::FieldDef {
-    hinted(key, en, es, FieldKind::Number, SCALE)
+    hinted(key, en, es, FieldKind::Number, SCALE).checked(score_0_to_4)
 }
 
-/// One S's score in percent: its answered questions' scores over 4 each. A score outside 0 to 4
-/// is not an answer.
+/// One S's answered questions: their points and how many, or `None` when an answer is not a whole
+/// number from 0 to 4, which is flagged as invalid rather than read as unanswered.
+fn s_points(data: &Js, prefix: &str) -> Option<(f64, usize)> {
+    let mut points = 0.0;
+    let mut answered = 0;
+    for k in 1..=4 {
+        if let Some(score) = num(data, &format!("{prefix}{k}")) {
+            if !score_0_to_4(score, data) {
+                return None;
+            }
+            points += score;
+            answered += 1;
+        }
+    }
+    Some((points, answered))
+}
+
+/// One S's score in percent: its answered questions' points over the largest possible, 4 each.
+/// `None` when none is answered, or when an answer is invalid.
 pub fn s_score(data: &Js, prefix: &str) -> Option<f64> {
-    let scores: Vec<f64> = (1..=4).filter_map(|k| num(data, &format!("{prefix}{k}"))).filter(|score| (0.0..=4.0).contains(score)).collect();
-    (!scores.is_empty()).then(|| 100.0 * scores.iter().sum::<f64>() / (4.0 * scores.len() as f64))
+    let (points, answered) = s_points(data, prefix)?;
+    (answered > 0).then(|| 100.0 * points / (4.0 * answered as f64))
 }
 
-/// The audit's overall score: the mean of the five S that have one, each weighing the same.
+/// The audit's overall score in percent: every answered question's points over the largest possible
+/// (4 for each answered question), so with all twenty answered it is the total of 80. `None` when
+/// nothing is answered or an answer is invalid.
 pub fn overall_score(data: &Js) -> Option<f64> {
-    mean_some(FIVE_S.iter().map(|(prefix, _, _)| s_score(data, prefix)))
-}
-
-fn mean_some(values: impl Iterator<Item = Option<f64>>) -> Option<f64> {
-    let values: Vec<f64> = values.flatten().collect();
-    (!values.is_empty()).then(|| values.iter().sum::<f64>() / values.len() as f64)
+    let (mut points, mut answered) = (0.0, 0);
+    for (prefix, _, _) in FIVE_S {
+        let (p, n) = s_points(data, prefix)?;
+        points += p;
+        answered += n;
+    }
+    (answered > 0).then(|| 100.0 * points / (4.0 * answered as f64))
 }
 
 fn sort_score(data: &Js, _: &Js) -> Option<f64> {
@@ -311,9 +367,14 @@ fn overall(data: &Js, _: &Js) -> Option<f64> {
     overall_score(data)
 }
 
-/// A round's overall score: the mean of its five S that were recorded.
+/// A round's overall score: the mean of its five S that were recorded, each S worth the same, as
+/// each has four questions; `None` when a percentage is outside 0 to 100 (flagged as invalid).
 fn round_overall(row: &Js, _: &Js) -> Option<f64> {
-    mean_some(FIVE_S.iter().map(|(_, column, _)| num(row, column)))
+    let values: Vec<f64> = FIVE_S.iter().filter_map(|(_, column, _)| num(row, column)).collect();
+    if values.iter().any(|x| !super::percent_0_to_100(*x, row)) {
+        return None;
+    }
+    (!values.is_empty()).then(|| values.iter().sum::<f64>() / values.len() as f64)
 }
 
 /// A new audit starts from the last one: its area, its rounds and, as one more round, its own scores.
@@ -468,7 +529,8 @@ pub static TOOLS: &[ToolDef] = &[
                             "El turno menos descansos y paros planeados, en la unidad de tiempo de arriba: 7.5 horas son 27000 s.",
                         ),
                     ),
-                    field("demand", "Demand per shift (units)", "Demanda por turno (unidades)", FieldKind::Number),
+                    field("demand", "Demand per shift (units)", "Demanda por turno (unidades)", FieldKind::Number)
+                        .checked(super::zero_or_more),
                     field("takt", "Takt time", "Tiempo takt", FieldKind::Computed(takt)),
                 ],
             },
@@ -478,7 +540,7 @@ pub static TOOLS: &[ToolDef] = &[
                 columns: &[
                     field("station", "Station", "Estación", FieldKind::Text),
                     field("element", "Work element", "Elemento de trabajo", FieldKind::Text),
-                    field("time", "Time", "Tiempo", FieldKind::Number),
+                    field("time", "Time", "Tiempo", FieldKind::Number).checked(super::zero_or_more),
                 ],
                 start_rows: 6,
                 totals: &[(Words::new("Work content", "Contenido de trabajo"), work_content)],
@@ -548,7 +610,7 @@ pub static TOOLS: &[ToolDef] = &[
                 label: Words::new("Activities", "Actividades"),
                 columns: &[
                     field("activity", "Activity", "Actividad", FieldKind::Text),
-                    field("time", "Time", "Tiempo", FieldKind::Number),
+                    field("time", "Time", "Tiempo", FieldKind::Number).checked(super::zero_or_more),
                     field("type", "Type", "Tipo", FieldKind::Choice(TYPES)),
                     hinted(
                         "change",
@@ -573,7 +635,8 @@ pub static TOOLS: &[ToolDef] = &[
                         "Tiempo nuevo",
                         FieldKind::Number,
                         Words::new("Blank keeps the time it had.", "En blanco conserva el tiempo que tenía."),
-                    ),
+                    )
+                    .checked(super::zero_or_more),
                 ],
                 start_rows: 6,
                 totals: &[],
@@ -629,7 +692,7 @@ pub static TOOLS: &[ToolDef] = &[
                 label: Words::new("Parts", "Partes"),
                 columns: &[
                     field("part", "Part", "Parte", FieldKind::Text),
-                    field("demand", "Daily demand", "Demanda diaria", FieldKind::Number),
+                    field("demand", "Daily demand", "Demanda diaria", FieldKind::Number).checked(super::zero_or_more),
                     hinted(
                         "leadTime",
                         "Replenishment time, days",
@@ -639,7 +702,8 @@ pub static TOOLS: &[ToolDef] = &[
                             "From the moment a card is freed until its full container is back, waiting included.",
                             "Desde que se libera una tarjeta hasta que su contenedor vuelve lleno, con las esperas.",
                         ),
-                    ),
+                    )
+                    .checked(super::zero_or_more),
                     hinted(
                         "safety",
                         "Safety, %",
@@ -649,8 +713,9 @@ pub static TOOLS: &[ToolDef] = &[
                             "Extra stock for swings in demand or supply; blank is 0.",
                             "Inventario extra por variaciones de demanda o surtido; en blanco es 0.",
                         ),
-                    ),
-                    field("container", "Container quantity", "Cantidad por contenedor", FieldKind::Number),
+                    )
+                    .checked(super::zero_or_more),
+                    field("container", "Container quantity", "Cantidad por contenedor", FieldKind::Number).checked(positive_number),
                     field("kanbans", "Kanbans", "Kanbans", FieldKind::Computed(kanbans)),
                     field("maxInventory", "Most in the supermarket", "Máximo en el supermercado", FieldKind::Computed(max_inventory)),
                 ],
@@ -819,11 +884,11 @@ pub static TOOLS: &[ToolDef] = &[
                 columns: &[
                     field("date", "Date", "Fecha", FieldKind::Date),
                     field("auditor", "Auditor", "Auditor", FieldKind::Text),
-                    field("sort", "Sort, %", "Clasificar, %", FieldKind::Number),
-                    field("order", "Set in order, %", "Ordenar, %", FieldKind::Number),
-                    field("shine", "Shine, %", "Limpiar, %", FieldKind::Number),
-                    field("standardize", "Standardize, %", "Estandarizar, %", FieldKind::Number),
-                    field("sustain", "Sustain, %", "Mantener, %", FieldKind::Number),
+                    field("sort", "Sort, %", "Clasificar, %", FieldKind::Number).checked(super::percent_0_to_100),
+                    field("order", "Set in order, %", "Ordenar, %", FieldKind::Number).checked(super::percent_0_to_100),
+                    field("shine", "Shine, %", "Limpiar, %", FieldKind::Number).checked(super::percent_0_to_100),
+                    field("standardize", "Standardize, %", "Estandarizar, %", FieldKind::Number).checked(super::percent_0_to_100),
+                    field("sustain", "Sustain, %", "Mantener, %", FieldKind::Number).checked(super::percent_0_to_100),
                     field("overall", "Overall, %", "General, %", FieldKind::Computed(round_overall)),
                 ],
                 start_rows: 0,
@@ -871,7 +936,7 @@ pub static TOOLS: &[ToolDef] = &[
                     ),
                     field("reasons", "Why", "Por qué", FieldKind::Text),
                     field("safety", "Safety point", "Punto de seguridad", FieldKind::Check),
-                    field("time", "Time", "Tiempo", FieldKind::Number),
+                    field("time", "Time", "Tiempo", FieldKind::Number).checked(super::zero_or_more),
                 ],
                 start_rows: 5,
                 totals: &[(Words::new("Total time", "Tiempo total"), steps_time)],
@@ -915,7 +980,7 @@ pub static TOOLS: &[ToolDef] = &[
                 label: Words::new("Steps", "Pasos"),
                 columns: &[
                     field("step", "Step", "Paso", FieldKind::Text),
-                    field("manual", "Manual time", "Tiempo manual", FieldKind::Number),
+                    field("manual", "Manual time", "Tiempo manual", FieldKind::Number).checked(super::zero_or_more),
                     hinted(
                         "auto",
                         "Automatic time",
@@ -925,14 +990,16 @@ pub static TOOLS: &[ToolDef] = &[
                             "The machine runs on its own after the manual work.",
                             "La máquina trabaja sola después del trabajo manual.",
                         ),
-                    ),
+                    )
+                    .checked(super::zero_or_more),
                     hinted(
                         "walk",
                         "Walk to the next step",
                         "Caminata al siguiente paso",
                         FieldKind::Number,
                         Words::new("The last step's walk is back to the first.", "La caminata del último paso es de regreso al primero."),
-                    ),
+                    )
+                    .checked(super::zero_or_more),
                 ],
                 start_rows: 5,
                 totals: &[],
@@ -982,7 +1049,7 @@ pub static TOOLS: &[ToolDef] = &[
 mod tests {
     use super::*;
     use crate::json;
-    use crate::workspace::{computed, tool};
+    use crate::workspace::{computed, tool, with_field};
 
     fn js(text: &str) -> Js {
         json::parse(text).unwrap()
@@ -1129,6 +1196,12 @@ mod tests {
         // Totals: 11 + 6 + 4 = 21 kanbans, 220 + 300 + 1000 = 1520 parts.
         assert_eq!(totals("kanban", "parts", &data), [Some(21.0), Some(1520.0)]);
         assert_eq!(round_up(4.000_01), 5.0, "past rounding is a whole kanban more");
+        // A negative safety stock is invalid, not read as 0: no kanbans, and it is flagged.
+        let negative = js(r#"{"parts":[{"part":"Nut","demand":100,"leadTime":1,"safety":-10,"container":10}]}"#);
+        assert_eq!(column("kanban", "parts", "kanbans", &negative), [None]);
+        let flagged: Vec<&str> =
+            crate::workspace::invalid_entries(tool("kanban").unwrap(), &negative).iter().map(|e| e.field.key).collect();
+        assert_eq!(flagged, ["safety"]);
         assert_eq!(round_up(0.0), 0.0);
     }
 
@@ -1146,14 +1219,43 @@ mod tests {
         assert!(close(value("five-s", "orderScore", &data), 500.0 / 12.0));
         // Shine: 16 / 16 = 100%.
         assert_eq!(value("five-s", "shineScore", &data), Some(100.0));
-        // Standardize: 7 is not a score, (0 + 1 + 0) / (4 · 3) = 8.333…%.
-        assert!(close(value("five-s", "standardizeScore", &data), 100.0 / 12.0));
+        // Standardize: 7 is not a score from 0 to 4, so it is flagged and Standardize has no score.
+        assert_eq!(value("five-s", "standardizeScore", &data), None);
+        let def = tool("five-s").unwrap();
+        let flagged: Vec<&str> = crate::workspace::invalid_entries(def, &data).iter().map(|entry| entry.field.key).collect();
+        assert_eq!(flagged, ["standardize4"]);
         // Sustain: nothing scored.
         assert_eq!(value("five-s", "sustainScore", &data), None);
-        // Overall: the four S scored, (75 + 41.667 + 100 + 8.333) / 4 = 225 / 4 = 56.25%.
-        assert!(close(value("five-s", "overall", &data), 56.25));
+        // Overall: none while an answer is invalid.
+        assert_eq!(value("five-s", "overall", &data), None);
         // The earlier round: (50 + 25 + 75 + 0) / 4 = 37.5%.
         assert_eq!(column("five-s", "rounds", "overall", &data), [Some(37.5)]);
+        // Without the 7: Standardize (0 + 1 + 0) / (4 · 3) = 8.333…%, and overall the points over
+        // the largest possible, (12 + 5 + 16 + 1) / (4 · 14) = 34 / 56 = 60.714…%, not the mean of
+        // the S percentages (56.25%).
+        let fixed = with_field(&data, "standardize4", Js::Null);
+        assert!(close(value("five-s", "standardizeScore", &fixed), 100.0 / 12.0));
+        assert!(close(value("five-s", "overall", &fixed), 100.0 * 34.0 / 56.0));
+        assert!(crate::workspace::invalid_entries(def, &fixed).is_empty());
+        // The article's workshop: 12 + 9 + 13 + 6 + 5 = 45 of 80 is 56.25%.
+        let mut cells = Vec::new();
+        for (prefix, points) in [
+            ("sort", [3.0, 3.0, 3.0, 3.0]),
+            ("order", [3.0, 2.0, 2.0, 2.0]),
+            ("shine", [4.0, 3.0, 3.0, 3.0]),
+            ("standardize", [2.0, 2.0, 1.0, 1.0]),
+            ("sustain", [2.0, 1.0, 1.0, 1.0]),
+        ] {
+            for (k, score) in points.iter().enumerate() {
+                cells.push((format!("{prefix}{}", k + 1), Js::Number(*score)));
+            }
+        }
+        assert_eq!(value("five-s", "overall", &Js::Object(cells)), Some(56.25));
+        // A score that is not whole is invalid too, and a round's percentage outside 0 to 100.
+        assert_eq!(value("five-s", "sortScore", &with_field(&fixed, "sort1", Js::Number(2.5))), None);
+        let rounds = js(r#"{"rounds":[{"sort":150,"order":50},{"sort":-1},{"sort":40,"order":60}]}"#);
+        assert_eq!(column("five-s", "rounds", "overall", &rounds), [None, None, Some(50.0)]);
+        assert_eq!(crate::workspace::invalid_entries(def, &rounds).len(), 2);
     }
 
     #[test]

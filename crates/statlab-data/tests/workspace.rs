@@ -8,8 +8,8 @@ use statlab_data::json::{self, Js};
 use statlab_data::menu_leaves::MENU_LEAVES;
 use statlab_data::worksheet::Worksheet;
 use statlab_data::workspace::{
-    FieldKind, Section, Words, add_tool, entry_phase, is_id, link_entry, new_workspace, next_tool_id, read_workspace, remove_tool, roadmap,
-    roadmaps, tool, tools, update_phase, update_tool, with_field, workspace_tools,
+    FieldKind, Section, Words, add_tool, entry_phase, is_id, link_entry, new_workspace, next_tool_id, read_workspace, remove_tool,
+    restore_tool, restore_tool_at, roadmap, roadmaps, tool, tools, update_phase, update_tool, with_field, workspace_tools,
 };
 
 fn js(text: &str) -> Js {
@@ -136,6 +136,57 @@ fn a_damaged_workspace_keeps_what_it_can() {
 }
 
 #[test]
+fn what_a_workspace_could_not_read_is_counted_and_long_text_is_cut() {
+    use statlab_data::workspace::{WorkspaceLoss, read_workspace_counted};
+    assert_eq!(read_workspace_counted(None).1, WorkspaceLoss::default());
+    assert_eq!(read_workspace_counted(Some(&Js::Null)).1, WorkspaceLoss::default());
+    // A roadmap from a newer StatLab: the whole workspace, with its two tools.
+    let newer = js(r#"{"roadmap":"six-hats","tools":[{"id":"t1"},{"id":"t2"}]}"#);
+    assert_eq!(read_workspace_counted(Some(&newer)), (Js::Null, WorkspaceLoss { lost: true, tools: 2 }));
+    assert_eq!(read_workspace_counted(Some(&js("[]"))).1, WorkspaceLoss { lost: true, tools: 0 });
+    // A tool of a kind this StatLab does not know, a repeat and one in no phase: three left out.
+    let some = js(r#"{"roadmap":"dmaic","tools":[
+        {"id":"t1","kind":"charter","phase":"define"},{"id":"t2","kind":"time-machine","phase":"define"},
+        {"id":"t1","kind":"sipoc","phase":"define"},{"id":"t3","kind":"sipoc","phase":"nowhere"}]}"#);
+    let (read, loss) = read_workspace_counted(Some(&some));
+    assert_eq!((workspace_tools(&read).len(), loss), (1, WorkspaceLoss { lost: false, tools: 3 }));
+    // The project file says so beside the Output entries it left out.
+    let text = project_to_json(&content(some.clone()), 0.0, "", "test").unwrap();
+    let opened = parse_project(&text).expect("a project");
+    assert_eq!(opened.workspace_loss, WorkspaceLoss { lost: false, tools: 3 });
+    // A text past its limit is cut to it, not dropped: a title of 600 characters keeps its first
+    // 500, and a cut never splits a character written with two UTF-16 units.
+    let long_title = format!("{}{}", "a".repeat(499), "😀".repeat(50));
+    let item = format!(
+        r#"{{"roadmap":"dmaic","phases":[{{"id":"define","signedBy":"{}"}}],"tools":[{{"id":"t1","kind":"charter","phase":"define","title":"{long_title}","data":{{"problem":"{}"}}}}]}}"#,
+        "B".repeat(250),
+        "x".repeat(100_010)
+    );
+    let read = read_workspace(Some(&js(&item)));
+    let tool = &workspace_tools(&read)[0];
+    assert_eq!(json::text(tool.get("title")), Some("a".repeat(499).as_str()), "the emoji would pass 500 units");
+    assert_eq!(json::text(tool.get("data").unwrap().get("problem")).map(str::len), Some(100_000));
+    let phase = &json::array(read.get("phases")).unwrap()[0];
+    assert_eq!(json::text(phase.get("signedBy")).map(str::len), Some(200));
+}
+
+#[test]
+fn the_newest_links_are_kept() {
+    // 5,003 links to 5,002 entries, e-4000 linked twice (the later link wins): the newest 5,000
+    // entries are kept, in their order, so e-0 and e-1 go.
+    let mut links: Vec<String> = (0..5002).map(|i| format!(r#"{{"entry":"e-{i}","phase":"define"}}"#)).collect();
+    links.push(r#"{"entry":"e-4000","phase":"measure"}"#.into());
+    let read = read_workspace(Some(&js(&format!(r#"{{"roadmap":"dmaic","links":[{}]}}"#, links.join(",")))));
+    let kept = json::array(read.get("links")).unwrap();
+    assert_eq!(kept.len(), 5000);
+    assert_eq!(json::text(kept[0].get("entry")), Some("e-2"));
+    assert_eq!(json::text(kept[4999].get("entry")), Some("e-4000"));
+    assert_eq!(json::text(kept[4999].get("phase")), Some("measure"));
+    assert_eq!(entry_phase(&read, "e-4000"), Some("measure"));
+    assert_eq!((entry_phase(&read, "e-0"), entry_phase(&read, "e-1")), (None, None), "the oldest links go");
+}
+
+#[test]
 fn tools_are_added_edited_and_removed() {
     let workspace = new_workspace("dmaic").unwrap();
     assert_eq!(next_tool_id(&workspace), "t1");
@@ -152,8 +203,43 @@ fn tools_are_added_edited_and_removed() {
     assert_eq!(json::text(workspace_tools(&workspace)[0].get("title")), Some("Charter v2"));
     let workspace = remove_tool(&workspace, "t1");
     assert_eq!(workspace_tools(&workspace).len(), 1);
-    assert_eq!(next_tool_id(&workspace), "t1", "a removed tool's id is free again");
+    assert_eq!(next_tool_id(&workspace), "t3", "a removed tool's id is not given again while a later one is there");
     assert!(tool("charter").is_some() && tool("sipoc").is_some());
+}
+
+#[test]
+fn undo_puts_a_removed_tool_back_under_an_id_no_other_tool_has() {
+    let workspace = new_workspace("dmaic").unwrap();
+    let (workspace, _) = add_tool(&workspace, "charter", "define", "Charter", "").unwrap();
+    let (workspace, _) = add_tool(&workspace, "sipoc", "define", "SIPOC", "").unwrap();
+    let removed = workspace_tools(&workspace)[1].clone();
+    let without = remove_tool(&workspace, "t2");
+    // Back in the same workspace, the tool keeps its id.
+    let (back, id) = restore_tool(&without, &removed);
+    assert_eq!(id, "t2");
+    assert_eq!(back, workspace);
+    // Once another tool has taken t2, the restored one gets a fresh id, so no two tools share one.
+    let (taken, new_id) = add_tool(&without, "fishbone", "analyze", "", "").unwrap();
+    assert_eq!(new_id, "t2");
+    let (back, id) = restore_tool(&taken, &removed);
+    assert_eq!(id, "t3");
+    let ids: Vec<_> = workspace_tools(&back).iter().map(|tool| json::text(tool.get("id")).unwrap()).collect();
+    assert_eq!(ids, ["t1", "t2", "t3"]);
+    assert_eq!(json::text(workspace_tools(&back)[2].get("kind")), Some("sipoc"));
+    // Editing t2 now changes only the fishbone.
+    let edited = update_tool(&back, "t2", |tool| with_field(tool, "title", Js::String("Causes".into())));
+    assert_eq!(json::text(workspace_tools(&edited)[2].get("title")), Some("SIPOC"));
+    // At a place, and refused for a tool this roadmap cannot hold.
+    let (first, _) = restore_tool_at(&taken, &removed, 0);
+    assert_eq!(json::text(workspace_tools(&first)[0].get("kind")), Some("sipoc"));
+    let (same, id) = restore_tool(&taken, &js(r#"{"id":"t9","kind":"sipoc","phase":"d4"}"#));
+    assert_eq!((same, id.as_str()), (taken.clone(), ""));
+    let (_, id) = restore_tool(&taken, &js(r#"{"id":"bad id","kind":"sipoc","phase":"define"}"#));
+    assert_eq!(id, "t3");
+    // A damaged workspace with two tools of one id: an edit changes only the first.
+    let twice = with_field(&taken, "tools", Js::Array(vec![removed.clone(), removed.clone()]));
+    let edited = update_tool(&twice, "t2", |tool| with_field(tool, "title", Js::String("Once".into())));
+    assert_eq!(json::text(workspace_tools(&edited)[1].get("title")), Some("SIPOC"));
 }
 
 #[test]
@@ -185,9 +271,16 @@ fn a_project_with_a_workspace_is_version_3_and_one_without_stays_version_2() {
     assert_eq!(parse_project(&text).ok().unwrap().content.workspace, Js::Null);
     let (workspace, _) = add_tool(&new_workspace("8d").unwrap(), "charter", "d1", "Team charter", "").unwrap();
     let workspace = link_entry(&workspace, "e-1", Some("d4"));
-    let text = project_to_json(&content(workspace.clone()), 0.0, "", "test").unwrap();
+    let mut with_note = content(workspace.clone());
+    with_note.output = js(r#"[{"id":"e-1","createdAt":"2026-12-02T10:00:00Z","kind":"note","text":"x"}]"#);
+    let text = project_to_json(&with_note, 0.0, "", "test").unwrap();
     assert!(text.contains(r#""version":3"#), "{text}");
-    assert_eq!(parse_project(&text).ok().unwrap().content.workspace, workspace);
+    let opened = parse_project(&text).ok().unwrap();
+    assert_eq!(opened.content.workspace, workspace);
+    assert!(!opened.workspace_loss.any());
+    // Without the entry in the output, its link goes when the project is read.
+    let text = project_to_json(&content(workspace.clone()), 0.0, "", "test").unwrap();
+    assert_eq!(parse_project(&text).ok().unwrap().content.workspace.get("links"), Some(&js("[]")));
     let newer = text.replace(r#""version":3"#, r#""version":4"#);
     assert!(parse_project(&newer).is_err());
 }
@@ -377,7 +470,7 @@ fn a_ce_matrix_added_after_a_fishbone_takes_its_causes() {
         .iter()
         .map(|item| (json::text(item.get("step")).unwrap(), json::text(item.get("input")).unwrap()))
         .collect();
-    assert_eq!(inputs, [("Machines", "Worn die"), ("Materials", "Wet resin")]);
+    assert_eq!(inputs, [("", "Worn die (Machines)"), ("", "Wet resin (Materials)")], "a category is not a process step");
     assert_eq!(json::array(data.get("inputs")).unwrap()[0].get("s1"), Some(&Js::Null), "the scores start blank");
     assert_eq!(json::array(data.get("outputs")).unwrap().len(), 3);
 }
@@ -390,8 +483,8 @@ fn the_maps_and_ideas_tools_are_in_the_library() {
     }
 }
 
-/// A DMAIC workspace with a fishbone and the cause-and-effect matrix it fed, written as the ideas
-/// tools save them: each fishbone cause an input of the matrix, its category the step.
+/// A DMAIC workspace with a fishbone and the cause-and-effect matrix it fed, its process steps
+/// filled in by the team.
 fn fishbone_fed_workspace() -> Js {
     let tools = js(r#"[
         {"id":"t1","kind":"fishbone","phase":"analyze","title":"Short shots","data":{"effect":"Short shots on cap 12",
@@ -452,7 +545,7 @@ fn the_risk_tools_compute_and_read_back() {
     let value = |key: &str| computed(&table.columns.iter().find(|c| c.key == key).unwrap().kind, row, &data);
     assert_eq!((value("rpn"), value("priority")), (Some(126.0), Some(3.0)));
     assert_eq!((value("rpnAfter"), value("priorityAfter")), (Some(42.0), Some(1.0)));
-    assert_eq!(table.totals.len(), 3);
+    assert_eq!(table.totals.len(), 4);
     for kind in ["dfmea", "pfmea", "control-plan", "monte-carlo"] {
         assert!(tool(kind).is_some(), "{kind}");
     }
@@ -478,4 +571,72 @@ fn every_roadmap_names_only_tools_and_analyses_that_exist() {
             }
         }
     }
+}
+
+/// Every computed column of a table, for every row, as the editor and the storyboard ask for them.
+fn every_computed(kind: &str, table: &str, data: &Js) -> Vec<Vec<Option<f64>>> {
+    use statlab_data::workspace::computed;
+    let def = tool(kind).unwrap();
+    let columns = def
+        .sections
+        .iter()
+        .find_map(|section| match section {
+            Section::Table(t) if t.key == table => Some(t.columns),
+            _ => None,
+        })
+        .unwrap();
+    json::array(data.get(table))
+        .unwrap()
+        .iter()
+        .map(|row| columns.iter().filter(|c| matches!(c.kind, FieldKind::Computed(_))).map(|c| computed(&c.kind, row, data)).collect())
+        .collect()
+}
+
+#[test]
+fn tables_of_two_thousand_rows_work_out_quickly() {
+    use statlab_data::workspace::computed;
+    use std::time::Instant;
+    let started = Instant::now();
+    // A mind map that is one chain of 2,000 nodes: each node one level below the one before.
+    let nodes: Vec<String> = (0..2000)
+        .map(|i| format!(r#"{{"node":"N{i}","parent":"{}"}}"#, if i == 0 { String::new() } else { format!("n{}", i - 1) }))
+        .collect();
+    let map = js(&format!(r#"{{"topic":"Scrap","nodes":[{}]}}"#, nodes.join(",")));
+    let levels = every_computed("mind-map", "nodes", &map);
+    assert_eq!(levels[0], [Some(1.0)]);
+    assert_eq!(levels[1999], [Some(2000.0)]);
+    let Section::Table(nodes_table) = tool("mind-map").unwrap().sections.iter().find(|s| matches!(s, Section::Table(_))).unwrap() else {
+        unreachable!()
+    };
+    let deepest = nodes_table.totals.iter().find(|(words, _)| words.en == "Deepest level").expect("the mind map's deepest level").1;
+    assert_eq!(deepest(&map, &map), Some(2000.0));
+    // Close the chain into a circle: no node has a level, and the answer is not the kept one.
+    let circle = with_field(&map, "nodes", {
+        let mut all = json::array(map.get("nodes")).unwrap().to_vec();
+        all[0] = js(r#"{"node":"N0","parent":"N1999"}"#);
+        Js::Array(all)
+    });
+    assert!(every_computed("mind-map", "nodes", &circle).iter().all(|row| row[0].is_none()));
+    // A line of 2,000 elements at 100 stations, each element 1 s: each station 20 s.
+    let elements: Vec<String> = (0..2000).map(|i| format!(r#"{{"station":"S{}","element":"E{i}","time":1}}"#, i % 100)).collect();
+    let stations: Vec<String> = (0..2000).map(|i| format!(r#"{{"station":"s{}"}}"#, i % 100)).collect();
+    let line =
+        js(&format!(r#"{{"available":27000,"demand":450,"elements":[{}],"stations":[{}]}}"#, elements.join(","), stations.join(",")));
+    let times = every_computed("line-balancing", "stations", &line);
+    assert!(times.iter().all(|row| row[0] == Some(20.0)), "{:?}", &times[..3]);
+    // 2,000 solutions with impacts 1 to 5 in turn: 400 of each, so impact 5 ranks 1st and 4 401st.
+    let solutions: Vec<String> = (0..2000).map(|i| format!(r#"{{"solution":"S{i}","impact":{}}}"#, 5 - i % 5)).collect();
+    let matrix = js(&format!(r#"{{"solutions":[{}]}}"#, solutions.join(",")));
+    let def = tool("desirability").unwrap();
+    let Section::Table(table) = def.sections.iter().find(|s| matches!(s, Section::Table(_))).unwrap() else { unreachable!() };
+    let rank = table.columns.iter().find(|c| c.key == "rank").unwrap();
+    let ranks: Vec<_> = json::array(matrix.get("solutions")).unwrap().iter().map(|row| computed(&rank.kind, row, &matrix)).collect();
+    assert_eq!(&ranks[..5], [Some(1.0), Some(401.0), Some(801.0), Some(1201.0), Some(1601.0)]);
+    // Impact counted as lower is better: the order turns round.
+    let lower = with_field(&matrix, "impactDirection", Js::String("lower".into()));
+    assert_eq!(computed(&rank.kind, &json::array(lower.get("solutions")).unwrap()[0], &lower), Some(1601.0));
+    // Each table's answers take a fingerprint of the table and one pass over it, not a pass for
+    // every row: about 0.1 s in all in a release build, a few seconds unoptimized; the cubic
+    // levels and station times took minutes.
+    assert!(started.elapsed().as_secs_f64() < 20.0, "took {:?}", started.elapsed());
 }

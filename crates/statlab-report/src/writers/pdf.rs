@@ -811,7 +811,11 @@ impl Writer {
         };
     }
 
-    fn table(&mut self, data: &TableData, note: Option<&str>) {
+    /// A table, its columns in groups when they are too wide for the page. A cell too wide for its
+    /// column is cut with "…", unless the table `wrap`s (the storyboard's checklists and tools'
+    /// tables, whose words matter): then each cell runs onto as many lines as it needs, up to what
+    /// fits on a page, and the page's width left over goes to the widest columns.
+    fn table(&mut self, data: &TableData, note: Option<&str>, wrap: bool) {
         let width = self.width;
         let columns = data.head.len();
         let codes: Vec<Vec<Vec<u8>>> =
@@ -847,6 +851,10 @@ impl Writer {
         let row_height = size * 1.75;
         let pad = size * 0.6;
         let ink = self.ink;
+        if wrap {
+            self.wrapped_rows(data, &groups, &natural, size, max_cell);
+            return self.table_note(note);
+        }
         for (index, list) in groups.iter().enumerate() {
             if index > 0 {
                 self.y += 8.0;
@@ -882,12 +890,102 @@ impl Writer {
                 draw_row(self, Some(row));
             }
         }
+        self.table_note(note);
+    }
+
+    /// The space after a table and its note.
+    fn table_note(&mut self, note: Option<&str>) {
         self.y += 6.0;
         if let Some(note) = note.filter(|note| !note.is_empty()) {
             let meta = Style { font: Font::F1, size: 8.5, color: self.muted };
             self.paragraph(note, meta, 11.5, 4.0);
         }
         self.y += 6.0;
+    }
+
+    /// A wrapped table's rows, group by group ([`Writer::table`]).
+    fn wrapped_rows(&mut self, data: &TableData, groups: &[Vec<usize>], natural: &[f64], size: f64, max_cell: f64) {
+        let width = self.width;
+        let pad = size * 0.6;
+        let line_height = size * 1.25;
+        let ink = self.ink;
+        let header_rows = 2.0 * size * 1.75;
+        let most_lines = (((self.bottom - MARGIN_TOP - header_rows) / line_height).floor() as usize).max(1);
+        for (index, list) in groups.iter().enumerate() {
+            if index > 0 {
+                self.y += 8.0;
+            }
+            let mut widths: Vec<f64> =
+                list.iter().map(|&column| js::min(natural.get(column).copied().unwrap_or(0.0) * size, max_cell) + size * 1.2).collect();
+            let used = widths.iter().fold(0.0, |sum, w| sum + w);
+            let capped: Vec<usize> = (0..list.len()).filter(|&i| natural.get(list[i]).copied().unwrap_or(0.0) * size > max_cell).collect();
+            if !capped.is_empty() && used < width {
+                let extra = (width - used) / capped.len() as f64;
+                for i in capped {
+                    let full = natural.get(list[i]).copied().unwrap_or(0.0) * size + size * 1.2;
+                    widths[i] = js::min(widths[i] + extra, full);
+                }
+            }
+            let table_width = widths.iter().fold(0.0, |sum, w| sum + w);
+            // Each cell's lines, the head's in bold.
+            let lines_of = |row: Option<usize>| -> Vec<Vec<Vec<Segment>>> {
+                let style = Style { font: if row.is_none() { Font::F2 } else { Font::F1 }, size, color: ink };
+                list.iter()
+                    .enumerate()
+                    .map(|(i, &column)| {
+                        let text = match row {
+                            None => data.head.get(column),
+                            Some(row) => data.rows.get(row).and_then(|cells| cells.get(column)),
+                        };
+                        let mut lines =
+                            Writer::wrap(&[Run { text: text.map_or("", String::as_str), style, url: None }], widths[i] - 2.0 * pad);
+                        if lines.len() > most_lines {
+                            lines.truncate(most_lines);
+                            if let Some(last) = lines.last_mut().and_then(|line| line.last_mut()) {
+                                last.codes.push(0x85);
+                            }
+                        }
+                        lines
+                    })
+                    .collect()
+            };
+            let height_of =
+                |cells: &[Vec<Vec<Segment>>]| cells.iter().map(Vec::len).max().unwrap_or(1).max(1) as f64 * line_height + size * 0.5;
+            let draw_row = |writer: &mut Writer, row: Option<usize>, cells: &[Vec<Vec<Segment>>]| {
+                let header = row.is_none();
+                let height = height_of(cells);
+                if header {
+                    writer.fill_rect(MARGIN_X, writer.y, table_width, height, SHADE);
+                }
+                let mut x = MARGIN_X;
+                for (i, &column) in list.iter().enumerate() {
+                    for (k, line) in cells[i].iter().enumerate() {
+                        let line_width = line.last().map_or(0.0, |segment| segment.x + segment.width);
+                        let left = if data.is_numeric(column) { x + widths[i] - pad - line_width } else { x + pad };
+                        let baseline = writer.y + size * 0.25 + line_height * k as f64 + line_height / 2.0 + size * 0.35;
+                        for segment in line {
+                            writer.draw_text(left + segment.x, baseline, &segment.codes, segment.style);
+                        }
+                    }
+                    x += widths[i];
+                }
+                writer.y += height;
+                let top = writer.y;
+                writer.rule(MARGIN_X, MARGIN_X + table_width, top, if header { HEAD_RULE } else { RULE }, if header { 0.75 } else { 0.5 });
+            };
+            let head = lines_of(None);
+            let first = data.rows.first().map(|_| lines_of(Some(0)));
+            self.ensure(height_of(&head) + first.as_deref().map_or(0.0, height_of));
+            draw_row(self, None, &head);
+            for row in 0..data.rows.len() {
+                let cells = if row == 0 { first.clone().unwrap_or_default() } else { lines_of(Some(row)) };
+                if self.y + height_of(&cells) > self.bottom {
+                    self.new_page();
+                    draw_row(self, None, &head);
+                }
+                draw_row(self, Some(row), &cells);
+            }
+        }
     }
 
     fn drawing(&mut self, drawing: &Drawing, parts: &[Drawing]) {
@@ -1065,7 +1163,7 @@ pub fn report_pdf(doc: &ReportDoc, paper: Paper, now: f64) -> Result<Vec<u8>, St
                 w.write_lines(&lines, 14.0, text_style.size);
                 w.y += 7.0;
             }
-            Block::Table { table, note } => w.table(table, note.as_deref()),
+            Block::Table { table, note, wrap } => w.table(table, note.as_deref(), *wrap),
             Block::Drawing { drawing, parts, .. } => w.drawing(drawing, parts),
             Block::Code { text, .. } => w.code(text),
         }

@@ -13,26 +13,44 @@ fn object(fields: Vec<(&str, Js)>) -> Js {
 
 // Containment.
 
-/// The share of the parts checked that were found bad, in percent; `None` when nothing was
-/// checked or more were found bad than were checked.
-fn share_bad(row: &Js, _: &Js) -> Option<f64> {
+/// A count found bad: a whole number, 0 or more, and no more than the parts checked when those are
+/// given.
+fn bad_count_ok(x: f64, row: &Js) -> bool {
+    super::whole_zero_or_more(x, row) && num(row, "checked").filter(|checked| *checked >= 0.0).is_none_or(|checked| x <= checked)
+}
+
+/// A row's counts when they make sense: parts checked (more than 0) and found bad, each a whole
+/// number, the bad no more than the checked. A row with a negative count or more bad than checked
+/// is flagged as invalid and left out of the share and of both totals alike.
+fn counts(row: &Js) -> Option<(f64, f64)> {
     let (checked, bad) = (num(row, "checked")?, num(row, "bad")?);
-    (checked > 0.0 && (0.0..=checked).contains(&bad)).then(|| 100.0 * bad / checked)
+    (checked > 0.0 && super::whole_zero_or_more(checked, row) && bad_count_ok(bad, row)).then_some((checked, bad))
+}
+
+/// The share of the parts checked that were found bad, in percent; `None` when nothing was
+/// checked or the counts do not make sense.
+fn share_bad(row: &Js, _: &Js) -> Option<f64> {
+    let (checked, bad) = counts(row)?;
+    Some(100.0 * bad / checked)
+}
+
+/// The rows' counts that make sense, added up: (checked, bad); the same rows as the share.
+fn counted(data: &Js) -> Option<(f64, f64)> {
+    let all: Vec<(f64, f64)> = rows(data, "actions").iter().filter_map(counts).collect();
+    (!all.is_empty()).then(|| all.iter().fold((0.0, 0.0), |(c, b), (checked, bad)| (c + checked, b + bad)))
 }
 
 fn total_checked(data: &Js, _: &Js) -> Option<f64> {
-    Some(rows(data, "actions").iter().filter_map(|row| num(row, "checked")).sum())
+    counted(data).map(|(checked, _)| checked)
 }
 
 fn total_bad(data: &Js, _: &Js) -> Option<f64> {
-    Some(rows(data, "actions").iter().filter_map(|row| num(row, "bad")).sum())
+    counted(data).map(|(_, bad)| bad)
 }
 
-/// The share bad over every row whose counts make sense, in percent.
+/// The share bad over the same rows as the totals, in percent.
 fn overall_share_bad(data: &Js, _: &Js) -> Option<f64> {
-    let counted: Vec<&Js> = rows(data, "actions").iter().filter(|row| share_bad(row, data).is_some()).collect();
-    let checked: f64 = counted.iter().filter_map(|row| num(row, "checked")).sum();
-    let bad: f64 = counted.iter().filter_map(|row| num(row, "bad")).sum();
+    let (checked, bad) = counted(data)?;
     (checked > 0.0).then(|| 100.0 * bad / checked)
 }
 
@@ -163,8 +181,8 @@ pub static TOOLS: &[ToolDef] = &[
                             "En el cliente, en tránsito, en almacén, en la línea…",
                         ),
                     ),
-                    field("checked", "Quantity checked", "Cantidad revisada", FieldKind::Number),
-                    field("bad", "Quantity found bad", "Cantidad mala", FieldKind::Number),
+                    field("checked", "Quantity checked", "Cantidad revisada", FieldKind::Number).checked(super::whole_zero_or_more),
+                    field("bad", "Quantity found bad", "Cantidad mala", FieldKind::Number).checked(bad_count_ok),
                     field("share", "Bad, %", "Malas, %", FieldKind::Computed(share_bad)),
                     field("owner", "Owner", "Responsable", FieldKind::Text),
                     field("date", "Date", "Fecha", FieldKind::Date),
@@ -380,13 +398,22 @@ mod tests {
         assert_eq!(share_bad(&actions[0], &data), Some(1.5));
         assert_eq!(share_bad(&actions[2], &data), None, "more bad than checked");
         assert_eq!(share_bad(&actions[3], &data), None, "nothing checked");
-        // Every count: 400 + 1200 + 10 + 0 = 1610 checked, 6 + 18 + 12 + 0 = 36 bad.
-        assert_eq!(total_checked(&data, &data), Some(1610.0));
-        assert_eq!(total_bad(&data, &data), Some(36.0));
-        // Over the rows that make sense: 24 of 1600 is 1.5%.
+        // The totals and the share use the same rows, those whose counts make sense: 400 + 1200 =
+        // 1600 checked, 6 + 18 = 24 bad, 24 of 1600 is 1.5%; the typo (12 bad of 10) is in none.
+        assert_eq!(total_checked(&data, &data), Some(1600.0));
+        assert_eq!(total_bad(&data, &data), Some(24.0));
         assert_eq!(overall_share_bad(&data, &data), Some(1.5));
         assert_eq!(verified_count(&data, &data), Some(1.0));
         assert_eq!(overall_share_bad(&js("{}"), &js("{}")), None);
+        // The typo is flagged, and so are a negative count and a count that is not whole.
+        let def = crate::workspace::tool("containment").unwrap();
+        let flagged = |data: &Js| -> Vec<(&str, usize)> {
+            crate::workspace::invalid_entries(def, data).iter().map(|e| (e.field.key, e.table.unwrap().1)).collect()
+        };
+        assert_eq!(flagged(&data), [("bad", 2)]);
+        let odd = js(r#"{"actions":[{"checked":-5,"bad":0},{"checked":10,"bad":-1},{"checked":10.5,"bad":1},{"checked":100,"bad":3}]}"#);
+        assert_eq!(flagged(&odd), [("checked", 0), ("bad", 1), ("checked", 2)]);
+        assert_eq!((total_checked(&odd, &odd), total_bad(&odd, &odd), overall_share_bad(&odd, &odd)), (Some(100.0), Some(3.0), Some(3.0)));
     }
 
     #[test]

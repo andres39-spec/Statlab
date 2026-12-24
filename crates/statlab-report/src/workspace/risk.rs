@@ -36,7 +36,7 @@ fn say(lang: &str, en: &str, es: &str) -> String {
 
 /// A number with at most `digits` significant digits, as a label.
 fn short(value: f64, digits: usize) -> String {
-    js::to_precision_number(value, digits)
+    if value.is_finite() { js::to_precision_number(value, digits) } else { super::NO_VALUE.to_owned() }
 }
 
 struct Bar {

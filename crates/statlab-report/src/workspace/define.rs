@@ -26,7 +26,7 @@ fn tr(lang: &str, en: &'static str, es: &'static str) -> &'static str {
 }
 
 fn number(x: f64) -> String {
-    js::number_to_string(x)
+    if x.is_finite() { js::number_to_string(x) } else { super::NO_VALUE.to_owned() }
 }
 
 /// A day number as YYYY-MM-DD.

@@ -3,9 +3,12 @@
 //! and the house of quality) and taking stock (SWOT).
 //!
 //! Every value these tools work out is a number, since a computed field holds one: the impact and
-//! effort quadrant and the Kano category are codes, which their hints spell out.
+//! effort quadrant and the Kano category are codes, which their columns name in words
+//! ([`QUADRANTS`], [`KANO_CATEGORIES`]) for the editor and the reports to show.
 
-use super::super::{Words, data_of, num, row, rows, seeded, txt};
+use std::rc::Rc;
+
+use super::super::{Memo, Words, data_of, fingerprint, num, remember, row, rows, seeded, txt};
 use super::{Compute, Family, FieldDef, FieldKind, Section, TableDef, ToolDef, field, hinted};
 use crate::json::Js;
 
@@ -160,8 +163,30 @@ fn desirability(row: &Js, data: &Js) -> Option<f64> {
 /// A solution's rank by desirability: 1 for the most desirable, ties sharing the better rank.
 fn desirability_rank(row: &Js, data: &Js) -> Option<f64> {
     let own = desirability(row, data)?;
-    let better = rows(data, "solutions").iter().filter_map(|other| desirability(other, data)).filter(|d| *d > own).count();
-    Some(better as f64 + 1.0)
+    let all = desirabilities(data);
+    // Sorted from the highest: the solutions above this one are those before the first not above it.
+    Some(all.partition_point(|d| *d > own) as f64 + 1.0)
+}
+
+thread_local! {
+    static DESIRABILITIES: Memo<Vec<f64>> = const { std::cell::RefCell::new(None) };
+}
+
+/// Every solution's desirability, highest first, worked out once for the data and kept for the
+/// next row asked about it.
+fn desirabilities(data: &Js) -> Rc<Vec<f64>> {
+    let mut fields = Vec::with_capacity(3 * CRITERIA.len());
+    let mut scores = Vec::with_capacity(CRITERIA.len());
+    for c in &CRITERIA {
+        fields.extend([c.weight, c.direction]);
+        fields.extend(c.name);
+        scores.push(c.score);
+    }
+    remember(&DESIRABILITIES, fingerprint(data, &fields, "solutions", &scores), || {
+        let mut all: Vec<f64> = rows(data, "solutions").iter().filter_map(|other| desirability(other, data)).collect();
+        all.sort_by(|a, b| b.total_cmp(a));
+        all
+    })
 }
 
 /// A new desirability matrix: each criterion's usual direction, and the concepts of the latest Pugh
@@ -191,12 +216,30 @@ fn desirability_seed(workspace: &Js) -> Js {
 
 const SCORE_HINT: Words = Words::new("1 to 5", "1 a 5");
 
+/// A desirability score: from 1 to 5.
+fn score_1_to_5(x: f64, _: &Js) -> bool {
+    (1.0..=5.0).contains(&x)
+}
+
+/// An impact or an effort: from 1 to 10.
+fn score_1_to_10(x: f64, _: &Js) -> bool {
+    (1.0..=10.0).contains(&x)
+}
+
 // ---------------------------------------------------------------------------------------------
 // Impact against effort
 // ---------------------------------------------------------------------------------------------
 
 /// Where impact and effort, each scored 1 to 10, count as high: above 5.5, the middle of the scale.
 pub const IMPACT_EFFORT_CUT: f64 = 5.5;
+
+/// The quadrants' codes in words.
+pub const QUADRANTS: &[(f64, Words)] = &[
+    (1.0, Words::new("Quick win", "Victoria rápida")),
+    (2.0, Words::new("Major project", "Proyecto mayor")),
+    (3.0, Words::new("Fill-in", "Relleno")),
+    (4.0, Words::new("Thankless task", "Tarea ingrata")),
+];
 
 /// An idea's quadrant: 1 quick win (high impact, low effort), 2 major project (high impact, high
 /// effort), 3 fill-in (low impact, low effort), 4 thankless task (low impact, high effort). A score
@@ -324,9 +367,19 @@ pub fn kano_worse(row: &Js, data: &Js) -> Option<f64> {
 }
 
 const KANO_CODES: Words = Words::new(
-    "1 attractive, 2 one-dimensional, 3 must-be, 4 indifferent, 5 reverse, 6 questionable.",
-    "1 atractiva, 2 unidimensional, 3 obligatoria, 4 indiferente, 5 inversa, 6 dudosa.",
+    "Attractive, one-dimensional, must-be, indifferent, reverse or questionable (answers that contradict each other).",
+    "Atractiva, unidimensional, obligatoria, indiferente, inversa o dudosa (respuestas que se contradicen).",
 );
+
+/// The Kano categories' codes in words.
+pub const KANO_CATEGORIES: &[(f64, Words)] = &[
+    (ATTRACTIVE, Words::new("Attractive", "Atractiva")),
+    (ONE_DIMENSIONAL, Words::new("One-dimensional (performance)", "Unidimensional (de desempeño)")),
+    (MUST_BE, Words::new("Must-be", "Obligatoria")),
+    (INDIFFERENT, Words::new("Indifferent", "Indiferente")),
+    (REVERSE, Words::new("Reverse", "Inversa")),
+    (QUESTIONABLE, Words::new("Questionable", "Dudosa")),
+];
 
 // ---------------------------------------------------------------------------------------------
 // House of quality
@@ -504,7 +557,7 @@ pub static TOOLS: &[ToolDef] = &[
     },
     ToolDef {
         kind: "desirability",
-        name: Words::new("Solution desirability matrix", "Matriz de conveniencia de soluciones"),
+        name: Words::new("Solution desirability matrix", "Matriz de deseabilidad de soluciones"),
         family: Family::Decisions,
         purpose: Words::new(
             "Scores each candidate solution from 1 to 5 on impact, cost, time to implement, risk and the effort to sustain it, weighs the criteria and ranks the solutions by one desirability from 0 to 100.",
@@ -565,14 +618,14 @@ pub static TOOLS: &[ToolDef] = &[
                 label: Words::new("Solutions and their scores", "Soluciones y sus calificaciones"),
                 columns: &[
                     field("solution", "Solution", "Solución", FieldKind::Text),
-                    hinted("impact", "Impact", "Impacto", FieldKind::Number, SCORE_HINT),
-                    hinted("cost", "Cost", "Costo", FieldKind::Number, SCORE_HINT),
-                    hinted("time", "Time to implement", "Tiempo para implantar", FieldKind::Number, SCORE_HINT),
-                    hinted("risk", "Risk", "Riesgo", FieldKind::Number, SCORE_HINT),
-                    hinted("sustain", "Effort to sustain", "Esfuerzo para sostener", FieldKind::Number, SCORE_HINT),
-                    hinted("extra1", "Criterion 6", "Criterio 6", FieldKind::Number, SCORE_HINT),
-                    hinted("extra2", "Criterion 7", "Criterio 7", FieldKind::Number, SCORE_HINT),
-                    hinted("extra3", "Criterion 8", "Criterio 8", FieldKind::Number, SCORE_HINT),
+                    hinted("impact", "Impact", "Impacto", FieldKind::Number, SCORE_HINT).checked(score_1_to_5),
+                    hinted("cost", "Cost", "Costo", FieldKind::Number, SCORE_HINT).checked(score_1_to_5),
+                    hinted("time", "Time to implement", "Tiempo para implantar", FieldKind::Number, SCORE_HINT).checked(score_1_to_5),
+                    hinted("risk", "Risk", "Riesgo", FieldKind::Number, SCORE_HINT).checked(score_1_to_5),
+                    hinted("sustain", "Effort to sustain", "Esfuerzo para sostener", FieldKind::Number, SCORE_HINT).checked(score_1_to_5),
+                    hinted("extra1", "Criterion 6", "Criterio 6", FieldKind::Number, SCORE_HINT).checked(score_1_to_5),
+                    hinted("extra2", "Criterion 7", "Criterio 7", FieldKind::Number, SCORE_HINT).checked(score_1_to_5),
+                    hinted("extra3", "Criterion 8", "Criterio 8", FieldKind::Number, SCORE_HINT).checked(score_1_to_5),
                     hinted(
                         "desirability",
                         "Weighted desirability",
@@ -605,18 +658,21 @@ pub static TOOLS: &[ToolDef] = &[
             label: Words::new("Ideas", "Ideas"),
             columns: &[
                 field("idea", "Idea", "Idea", FieldKind::Text),
-                hinted("impact", "Impact", "Impacto", FieldKind::Number, Words::new("1 (little) to 10 (a lot)", "1 (poco) a 10 (mucho)")),
-                hinted("effort", "Effort", "Esfuerzo", FieldKind::Number, Words::new("1 (little) to 10 (a lot)", "1 (poco) a 10 (mucho)")),
+                hinted("impact", "Impact", "Impacto", FieldKind::Number, Words::new("1 (little) to 10 (a lot)", "1 (poco) a 10 (mucho)"))
+                    .checked(score_1_to_10),
+                hinted("effort", "Effort", "Esfuerzo", FieldKind::Number, Words::new("1 (little) to 10 (a lot)", "1 (poco) a 10 (mucho)"))
+                    .checked(score_1_to_10),
                 hinted(
                     "quadrant",
                     "Quadrant",
                     "Cuadrante",
                     FieldKind::Computed(quadrant),
                     Words::new(
-                        "1 quick win, 2 major project, 3 fill-in, 4 thankless task. A score above 5.5 counts as high, 5.5 or less as low.",
-                        "1 victoria rápida, 2 proyecto mayor, 3 relleno, 4 tarea ingrata. Una calificación mayor que 5.5 cuenta como alta; 5.5 o menos, como baja.",
+                        "Quick win (high impact, low effort), major project (both high), fill-in (both low) or thankless task (low impact, high effort). A score above 5.5 counts as high, 5.5 or less as low.",
+                        "Victoria rápida (impacto alto, esfuerzo bajo), proyecto mayor (ambos altos), relleno (ambos bajos) o tarea ingrata (impacto bajo, esfuerzo alto). Una calificación mayor que 5.5 cuenta como alta; 5.5 o menos, como baja.",
                     ),
-                ),
+                )
+                .coded(QUADRANTS),
                 field("owner", "Owner", "Responsable", FieldKind::Text),
             ],
             start_rows: 5,
@@ -656,7 +712,7 @@ pub static TOOLS: &[ToolDef] = &[
                         FieldKind::Choice(KANO_ANSWERS),
                         Words::new("How would the customer feel if it did not?", "¿Y cómo se sentiría si no la tuviera?"),
                     ),
-                    hinted("category", "Category", "Categoría", FieldKind::Computed(feature_category), KANO_CODES),
+                    hinted("category", "Category", "Categoría", FieldKind::Computed(feature_category), KANO_CODES).coded(KANO_CATEGORIES),
                     field("attractive", "Survey: attractive", "Encuesta: atractiva", FieldKind::Computed(kano_count::<0>)),
                     field("oneDimensional", "Survey: one-dimensional", "Encuesta: unidimensional", FieldKind::Computed(kano_count::<1>)),
                     field("mustBe", "Survey: must-be", "Encuesta: obligatoria", FieldKind::Computed(kano_count::<2>)),
@@ -701,7 +757,7 @@ pub static TOOLS: &[ToolDef] = &[
                     ),
                     field("functional", "If it has the feature", "Si tiene la característica", FieldKind::Choice(KANO_ANSWERS)),
                     field("dysfunctional", "If it lacks the feature", "Si no tiene la característica", FieldKind::Choice(KANO_ANSWERS)),
-                    hinted("category", "Category", "Categoría", FieldKind::Computed(answer_category), KANO_CODES),
+                    hinted("category", "Category", "Categoría", FieldKind::Computed(answer_category), KANO_CODES).coded(KANO_CATEGORIES),
                 ],
                 start_rows: 0,
                 totals: &[],
@@ -870,6 +926,40 @@ mod tests {
         assert_eq!(txt(&seed, "costDirection"), "lower");
         assert_eq!(txt(&seed, "impactDirection"), "higher");
         assert_eq!(rows(&desirability_seed(&js(r#"{"tools":[]}"#)), "solutions").len(), 3);
+    }
+
+    #[test]
+    fn the_desirability_matrix_has_the_menu_s_and_the_article_s_spanish_name() {
+        assert_eq!(crate::workspace::tool("desirability").unwrap().name.es, "Matriz de deseabilidad de soluciones");
+    }
+
+    #[test]
+    fn coded_columns_name_their_codes_in_both_languages() {
+        let column = |kind: &str, table: &str, key: &str| -> FieldDef {
+            crate::workspace::tool(kind)
+                .unwrap()
+                .sections
+                .iter()
+                .find_map(|section| match section {
+                    Section::Table(def) if def.key == table => def.columns.iter().find(|c| c.key == key).copied(),
+                    _ => None,
+                })
+                .unwrap()
+        };
+        let quadrant = column("impact-effort", "ideas", "quadrant");
+        assert_eq!(quadrant.code_text(1.0, "en"), Some("Quick win"));
+        assert_eq!(quadrant.code_text(4.0, "es"), Some("Tarea ingrata"));
+        assert_eq!(quadrant.code_text(5.0, "en"), None);
+        for (table, key) in [("features", "category"), ("responses", "category")] {
+            let category = column("kano", table, key);
+            let names: Vec<_> = (1..=6).map(|code| category.code_text(f64::from(code), "en").unwrap()).collect();
+            assert_eq!(names, ["Attractive", "One-dimensional (performance)", "Must-be", "Indifferent", "Reverse", "Questionable"]);
+            assert_eq!(category.code_text(MUST_BE, "es"), Some("Obligatoria"));
+        }
+        // Scores outside their scales are flagged.
+        let data = js(r#"{"ideas":[{"impact":0,"effort":5},{"impact":11,"effort":2},{"impact":7,"effort":3}]}"#);
+        let flagged = crate::workspace::invalid_entries(crate::workspace::tool("impact-effort").unwrap(), &data);
+        assert_eq!(flagged.iter().map(|e| e.table.unwrap().1).collect::<Vec<_>>(), [0, 1]);
     }
 
     #[test]

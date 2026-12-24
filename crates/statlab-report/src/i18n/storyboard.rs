@@ -38,6 +38,8 @@ pub const NOTHING_YET: Localized = l("Nothing is recorded in this phase yet.", "
 /// A tool's kind and when it was last edited, under its title.
 pub const EDITED: Localized = l("{kind} · last edited {date}", "{kind} · última edición: {date}");
 /// The head of a tool's table of fields.
+/// A number a field does not take (a rating of 11), as the storyboard writes it.
+pub const INVALID: Localized = l("{value} (outside what this field takes)", "{value} (fuera de lo que admite este campo)");
 pub const FIELD: Localized = l("Field", "Campo");
 pub const VALUE: Localized = l("Value", "Valor");
 /// Where the analyses and notes attached to no phase go.

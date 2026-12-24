@@ -223,6 +223,11 @@ pub enum Block {
         table: TableData,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         note: Option<String>,
+        /// Whether a cell too wide for its column runs onto more lines in the PDF rather than being
+        /// cut with "…": the storyboard's checklists and tools' tables, whose words matter. HTML and
+        /// Markdown always wrap.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        wrap: bool,
     },
     /// `parts` are the same picture in pieces (one per column) that a page break may separate.
     Drawing {
@@ -586,7 +591,7 @@ pub(crate) fn data_blocks(input: &ReportInput) -> Vec<Block> {
     let lang = input.lang;
     let (table, shown, total) = data_table(&input.worksheet, input.regional);
     let note = (shown < total).then(|| t(&ui::reportDataCut, lang, &[("shown", &shown.to_string()), ("total", &total.to_string())]));
-    vec![Block::Heading { text: t(&ui::reportDataHeading, lang, &[]), level: 2 }, Block::Table { table, note }]
+    vec![Block::Heading { text: t(&ui::reportDataHeading, lang, &[]), level: 2 }, Block::Table { table, note, wrap: false }]
 }
 
 /// One entry of the Output as the report writes it (an analysis with its tables, graphs,
@@ -625,7 +630,7 @@ pub(crate) fn entry_blocks(
                     if let Some(caption) = table.caption.as_ref().filter(|caption| !caption.is_empty()) {
                         blocks.push(Block::Heading { text: caption.clone(), level: level + 1 });
                     }
-                    blocks.push(Block::Table { table: table.table.clone(), note: None });
+                    blocks.push(Block::Table { table: table.table.clone(), note: None, wrap: false });
                 }
             }
             if on(&format!("{}#graph", analysis.id)) {
