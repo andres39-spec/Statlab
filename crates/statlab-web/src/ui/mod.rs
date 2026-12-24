@@ -25,6 +25,7 @@ mod dialog;
 mod distribution_dialogs;
 mod doe_dialogs;
 mod dominant_cause_dialogs;
+mod end_count_dialogs;
 mod engine;
 mod equal_variances_dialogs;
 mod equivalence_dialogs;

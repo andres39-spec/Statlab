@@ -1054,6 +1054,30 @@ dᵢ² = (uᵢ − u)² + (vᵢ − v)²,   wᵢ = 1/dᵢ²
 
 Cada ẑ queda entre la Z más chica y la más grande, y la superficie pasa por cada fila. Los niveles de contorno son los múltiplos del paso más chico 1, 2, 2.5 o 5 × 10ᵏ que deja a lo sumo 6 niveles estrictamente entre el nodo más bajo y el más alto, o los que se pidan repartidos por igual entre ellos. StatLab toma cada suma con una suma redondeada correctamente y cada peso como el d² de la fila más cercana entre el de esta fila, para que ninguno se desborde. Consulta la [gráfica de contorno](learn:contour-plot).
 
+## Pruebas de conteo de extremos y B vs C
+
+El conteo de extremos de Tukey compara dos grupos de n₁ y n₂ valores. El grupo que tiene solo él el valor más alto (su máximo arriba del del otro) es el grupo alto, siempre que el otro tenga solo él el valor más bajo; si no, el conteo es 0. Con los valores xᵢ del grupo alto y los yⱼ del otro:
+
+```formula
+T = #{xᵢ > máx y} + ½·#{xᵢ = máx y} + #{yⱼ < mín x} + ½·#{yⱼ = mín x}
+```
+
+StatLab da la probabilidad bilateral exacta P(T ≥ t) cuando los grupos no difieren: cada forma de elegir cuáles n₁ de los N = n₁ + n₂ valores combinados pertenecen al primer grupo es igual de probable, y las reparticiones cuyo conteo llega a t, con cualquier grupo arriba, se cuentan sobre los bloques de valores empatados y se dividen entre C(N, n₁). Pasados 500 valores toma la forma de Tukey (1959) para grupos grandes, con p = n₁/N y q = 1 − p:
+
+```formula
+P(T ≥ t) ≈ 2pq · Σ(s ≥ t) Σ(a = 1 a s − 1) pᵃ q^(s − a)      (t/2ᵗ cuando p = q)
+```
+
+Los conteos críticos de Tukey son 7, 10 y 13 para niveles bilaterales cercanos a 0.05, 0.01 y 0.001. Con n₁ el tamaño menor, cuando 3 + 4n₁/3 ≤ n₂ ≤ 2n₁ resta uno al conteo antes de compararlo; pasado n₂ = 2n₁ los conteos críticos no aplican. La confianza de Bhote lee el mismo conteo (después de la corrección de Tukey): 6 como 90%, 7 como 95%, 10 como 99% y 13 como 99.9%. Las comparaciones pareadas y la búsqueda de producto/proceso calculan T de cada columna entre las unidades buenas y las malas y ordenan las columnas por T y luego por P.
+
+La prueba B vs C ordena juntas las n_B unidades mejores y las n_C actuales. Si cada B le gana a cada C, la probabilidad de eso cuando B y C son iguales es
+
+```formula
+P = 1 / C(n_B + n_C, n_B)      (1/20 para 3 y 3)
+```
+
+Si no, StatLab da la prueba exacta unilateral de Mann-Whitney de la suma de rangos W de B (rangos promedio para empates), P(W ≥ w) donde lo más alto es mejor y P(W ≤ w) donde lo es lo más bajo, de la distribución exacta de las sumas de rangos dados los empates. Consulta la [prueba de conteo de extremos de Tukey](learn:tukey-end-count-test) y la [prueba B vs C](learn:b-vs-c-test).
+
 ## Gráficas de probabilidad
 
 Cada valor se grafica en su rango mediano (i − 0.3)/(N + 0.4), sobre ejes estirados para que una muestra de la distribución elegida caiga en línea recta. La línea ajustada es:

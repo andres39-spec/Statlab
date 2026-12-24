@@ -32,6 +32,10 @@ use super::design_power::{DesignPowerSettings, design_power_script};
 use super::distribution_plot::{DistributionPlotSettings, distribution_plot_script};
 use super::dominant_search::{SearchSettings, search_script};
 use super::emp::{EmpSettings, emp_script};
+use super::end_count::{
+    BVsCSettings, EndCountSettings, SearchSettings as PairedSearchSettings, b_vs_c_script, end_count_script,
+    search_script as paired_search_script,
+};
 use super::equal_variances::{EqualVariancesSettings, equal_variances_script};
 use super::equivalence::{EquivalenceSettings, equivalence_script};
 use super::factor_plots::{FactorPlotSettings, factor_plots_script};
@@ -210,6 +214,10 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.dominant-cause.concentration", "concentration_chart.py"),
     ("stat.dominant-cause.pre-control", "pre_control.py"),
     ("stat.quality.oee", "oee_calculator.py"),
+    ("stat.dominant-cause.end-count", "end_count_test.py"),
+    ("stat.dominant-cause.b-vs-c", "b_vs_c_test.py"),
+    ("stat.dominant-cause.paired-comparisons", "paired_comparisons.py"),
+    ("stat.dominant-cause.product-process-search", "product_process_search.py"),
 ];
 
 // ---- Settings as the builders take them ----
@@ -1419,6 +1427,32 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 },
             )?
         }
+        "stat.dominant-cause.end-count" => end_count_script(
+            ws,
+            &EndCountSettings {
+                first: optional_column(s, "first").ok().flatten(),
+                second: optional_column(s, "second").ok().flatten(),
+                samples: optional_column(s, "samples").ok().flatten(),
+                groups: optional_column(s, "groups").ok().flatten(),
+            },
+            regional,
+            natural,
+        )?,
+        "stat.dominant-cause.b-vs-c" => b_vs_c_script(
+            ws,
+            &BVsCSettings { better: column(s, "better")?, current: column(s, "current")?, higher: text(s, "direction")? != "lower" },
+        )?,
+        "stat.dominant-cause.paired-comparisons" | "stat.dominant-cause.product-process-search" => paired_search_script(
+            ws,
+            &PairedSearchSettings {
+                columns: columns(s, "columns")?,
+                status: column(s, "status")?,
+                good: text(s, "good")?,
+                process: id == "stat.dominant-cause.product-process-search",
+            },
+            regional,
+            natural,
+        )?,
         _ if id.starts_with("stat.control-charts.") && ANALYSES.iter().any(|(known, _)| *known == id) => {
             let kind = id.rsplit('.').next().unwrap_or_default();
             let built = control_chart_script(ws, &chart_settings(kind, s)?, regional);

@@ -19,6 +19,7 @@ mod capability_more;
 mod demos;
 mod dialogs;
 mod dominant_cause;
+mod end_count;
 mod engine;
 mod equal_variances;
 mod equivalence;
@@ -245,6 +246,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(vda5_acceptance::TESTS);
     tests.extend_from_slice(dominant_cause::TESTS);
     tests.extend_from_slice(pre_control_oee::TESTS);
+    tests.extend_from_slice(end_count::TESTS);
     tests.extend_from_slice(time_weighted::TESTS);
     tests.extend_from_slice(anom::TESTS);
     tests.extend_from_slice(equal_variances::TESTS);

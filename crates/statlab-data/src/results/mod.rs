@@ -158,6 +158,10 @@ pub const ANALYSIS_IDS: &[&str] = &[
     "stat.dominant-cause.pre-control",
     // P5: the OEE calculator.
     "stat.quality.oee",
+    "stat.dominant-cause.end-count",
+    "stat.dominant-cause.b-vs-c",
+    "stat.dominant-cause.paired-comparisons",
+    "stat.dominant-cause.product-process-search",
 ];
 
 /// `isAnalysisId`.

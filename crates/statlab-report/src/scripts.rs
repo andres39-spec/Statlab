@@ -30,6 +30,7 @@ pub mod design_power;
 pub mod distribution_plot;
 pub mod dominant_search;
 pub mod emp;
+pub mod end_count;
 pub mod equal_variances;
 pub mod equivalence;
 pub mod factor_plots;

@@ -32,6 +32,7 @@ pub mod design_power;
 pub mod distribution_plot;
 pub mod dominant_search;
 pub mod emp;
+pub mod end_count;
 pub mod equal_variances;
 pub mod equivalence;
 pub mod factor_plots;
@@ -231,6 +232,10 @@ pub const COMMANDS: &[&str] = &[
     "stat.dominant-cause.components-search",
     "stat.dominant-cause.variables-search",
     "stat.dominant-cause.concentration",
+    "stat.dominant-cause.end-count",
+    "stat.dominant-cause.b-vs-c",
+    "stat.dominant-cause.paired-comparisons",
+    "stat.dominant-cause.product-process-search",
 ];
 
 /// The P8 charts that are not one of R3's control charts, though their ids share its families.
@@ -362,6 +367,11 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.quality.gage.type-1" => run_with(input, |input| gage_accuracy::gage_type1(&input)),
         "stat.quality.gage.attribute" => run_with(input, |input| attribute_gage::attribute_gage(&input)),
         "stat.quality.gage.emp" => run_with(input, |input| emp::emp_crossed(&input)),
+        "stat.dominant-cause.end-count" => run_with(input, |input| end_count::end_count(&input)),
+        "stat.dominant-cause.b-vs-c" => run_with(input, |input| end_count::b_vs_c(&input)),
+        "stat.dominant-cause.paired-comparisons" | "stat.dominant-cause.product-process-search" => {
+            run_with(input, |input| end_count::search(&input))
+        }
         "stat.quality.attribute-agreement" => run_with(input, |input| attribute_agreement::attribute_agreement(&input)),
         "stat.regression.fitted-line" => run_with(input, |input| regression::fitted_line(&input)),
         "stat.regression.fit" => run_with(input, |input| fit_regression::fit_regression(&input)),

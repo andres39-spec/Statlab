@@ -141,6 +141,11 @@ fn settings(id: &str) -> Value {
             "readings": 0, "reference": 10, "lsl": 9, "usl": 12, "tolerance": null, "k": 2,
             "qMsLimit": 0.15, "qMpLimit": 0.3, "resolutionLimit": 0.05,
         }),
+        "stat.dominant-cause.end-count" => json!({ "first": -1, "second": -1, "samples": 0, "groups": 1 }),
+        "stat.dominant-cause.b-vs-c" => json!({ "better": 0, "current": 2, "direction": "lower" }),
+        "stat.dominant-cause.paired-comparisons" | "stat.dominant-cause.product-process-search" => {
+            json!({ "columns": [0, 2], "status": 1, "good": "Lot 10" })
+        }
         "stat.control-charts.acceptance" => json!({
             "columns": [0], "layout": "column", "subgroup": { "kind": "number", "value": 4 }, "lsl": 9, "usl": 12,
             "sigma": null, "sigmaMethod": "pooled", "p1": 0.001, "alpha": 0.05, "p2": 0.02, "beta": 0.1,
@@ -348,7 +353,7 @@ fn settings(id: &str) -> Value {
 
 #[test]
 fn every_command_builds_its_python_and_engine_input() {
-    assert_eq!(ANALYSES.len(), 135);
+    assert_eq!(ANALYSES.len(), 139);
     for (id, file_name) in ANALYSES {
         let output = call(
             "build.run",

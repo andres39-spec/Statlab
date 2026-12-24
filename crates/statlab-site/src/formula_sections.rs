@@ -267,6 +267,15 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         heading: Localized { en: "Contour, surface and wireframe plots", es: "Gráficas de contorno, de superficie y de malla" },
         tools: &["graph.3d.contour", "graph.3d.surface", "graph.3d.wireframe"],
     },
+    FormulaSection {
+        heading: Localized { en: "End-count and B vs C tests", es: "Pruebas de conteo de extremos y B vs C" },
+        tools: &[
+            "stat.dominant-cause.end-count",
+            "stat.dominant-cause.b-vs-c",
+            "stat.dominant-cause.paired-comparisons",
+            "stat.dominant-cause.product-process-search",
+        ],
+    },
     FormulaSection { heading: Localized { en: "Probability plots", es: "Gráficas de probabilidad" }, tools: &["graph.probability"] },
     FormulaSection {
         heading: Localized { en: "Graphs", es: "Gráficas" },

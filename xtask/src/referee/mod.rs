@@ -27,6 +27,7 @@ mod design_power;
 mod distribution_plot;
 mod dominant_cause;
 mod emp;
+mod end_count;
 mod equal_variances;
 mod equivalence;
 mod examples;
@@ -504,6 +505,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(tolerance_sampling::TESTS);
     tests.extend_from_slice(vda5_acceptance::TESTS);
     tests.extend_from_slice(pre_control_oee::TESTS);
+    tests.extend_from_slice(end_count::TESTS);
     tests.extend_from_slice(probability_plot::TESTS);
     tests.extend_from_slice(distribution_plot::TESTS);
     tests.extend_from_slice(examples::TESTS);

@@ -42,6 +42,10 @@ pub fn module_of(command: &str) -> Option<&'static str> {
         "stat.dominant-cause.concentration" => "concentration",
         "stat.dominant-cause.pre-control" => "pre_control",
         "stat.quality.oee" => "oee",
+        "stat.dominant-cause.end-count"
+        | "stat.dominant-cause.b-vs-c"
+        | "stat.dominant-cause.paired-comparisons"
+        | "stat.dominant-cause.product-process-search" => "end_count",
         "stat.quality.cause-effect" | "stat.quality.chunky-data" | "stat.quality.run-chart" => "quality_tools",
         "stat.quality.pareto" => "pareto",
         "stat.quality.gage.run-chart" => "gage_run",

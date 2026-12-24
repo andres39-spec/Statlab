@@ -1414,6 +1414,19 @@ pub fn shape_of(id: &str) -> Option<Shape> {
         "stat.dominant-cause.concentration" => concentration_shape(),
         "stat.dominant-cause.pre-control" => pre_control_shape(),
         "stat.quality.oee" => oee_shape(),
+        "stat.dominant-cause.end-count" => obj(vec![
+            ("first", Shape::OptionalColumn),
+            ("second", Shape::OptionalColumn),
+            // Both groups in one column, told apart by a column of two groups.
+            ("samples", Shape::OptionalColumn),
+            ("groups", Shape::OptionalColumn),
+        ]),
+        "stat.dominant-cause.b-vs-c" => {
+            obj(vec![("better", Shape::Column), ("current", Shape::Column), ("direction", choice(&["higher", "lower"]))])
+        }
+        "stat.dominant-cause.paired-comparisons" | "stat.dominant-cause.product-process-search" => {
+            obj(vec![("columns", columns(1, MANY)), ("status", Shape::Column), ("good", Shape::Text(200))])
+        }
         "stat.basic.descriptive" => obj(vec![("columns", columns(1, MANY))]),
         "stat.basic.graphical-summary" => obj(vec![("columns", columns(1, MANY)), ("confidence", Shape::Percent { min: 1.0, max: 99.99 })]),
         "stat.basic.normality" => obj(vec![("column", Shape::Column), ("test", choice(NORMALITY_TESTS))]),
@@ -1877,6 +1890,20 @@ pub fn valid(id: &str, s: &Js) -> bool {
         "stat.dominant-cause.concentration" => concentration_ok(s),
         "stat.dominant-cause.pre-control" => pre_control_ok(s),
         "stat.quality.oee" => oee_ok(s),
+        "stat.dominant-cause.end-count" => {
+            // A column not given is null or −1.
+            let given = |key: &str| n(s, key) >= 0.0;
+            if given("samples") || given("groups") {
+                given("samples") && given("groups") && n(s, "samples") != n(s, "groups") && !given("first") && !given("second")
+            } else {
+                given("first") && given("second") && n(s, "first") != n(s, "second")
+            }
+        }
+        "stat.dominant-cause.b-vs-c" => n(s, "better") != n(s, "current"),
+        "stat.dominant-cause.paired-comparisons" | "stat.dominant-cause.product-process-search" => {
+            let status = n(s, "status");
+            !items(s, "columns").iter().any(|c| maybe(c) == Some(status)) && !crate::js::trim(word(s, "good")).is_empty()
+        }
         "stat.basic.one-z" | "stat.basic.one-t" | "stat.basic.two-t" | "stat.basic.paired-t" => means_data_ok(id, s),
         id if basic_shape(id).is_some() => basic_ok(id, s),
         "stat.basic.poisson-fit" => n(s, "frequencies") != n(s, "column") && maybe(field(s, "historical")).is_none_or(|mean| mean > 0.0),

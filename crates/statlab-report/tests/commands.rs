@@ -188,6 +188,11 @@ fn sample(id: &str) -> Json {
             "layout": "zones", "zones": 5, "x": -1, "y": -1, "counts": 6, "areas": -1, "columns": 4, "rows": 3,
             "xFrom": null, "xTo": null, "yFrom": null, "yTo": null, "seed": 1, "simulations": 10000,
         }),
+        "stat.dominant-cause.end-count" => json!({ "first": 0, "second": 1, "samples": -1, "groups": -1 }),
+        "stat.dominant-cause.b-vs-c" => json!({ "better": 0, "current": 1, "direction": "higher" }),
+        "stat.dominant-cause.paired-comparisons" | "stat.dominant-cause.product-process-search" => {
+            json!({ "columns": [0, 1], "status": 2, "good": "A" })
+        }
         "stat.control-charts.acceptance" => json!({
             "columns": [0], "layout": "column", "subgroup": { "kind": "number", "value": 5 }, "lsl": 9, "usl": 12,
             "sigma": null, "sigmaMethod": "pooled", "p1": 0.001, "alpha": 0.05, "p2": null, "beta": 0.1,
@@ -416,7 +421,7 @@ fn changed(id: &str, change: Json) -> Outcome {
 
 #[test]
 fn keep_their_settings_by_column_name_and_run_them_again_wherever_the_columns_moved() {
-    assert_eq!(ANALYSES.len(), 135);
+    assert_eq!(ANALYSES.len(), 139);
     let (sheet, moved) = (sheet(), moved());
     for (id, _) in ANALYSES {
         let first = first_run(id, &sheet);

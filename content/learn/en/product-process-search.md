@@ -5,7 +5,7 @@ slug: product-process-search
 category: dominant-cause
 tools: stat.dominant-cause.product-process-search
 related: paired-comparisons, tukey-end-count-test, variables-search, dominant-cause-search-explained, b-vs-c-test
-updated: 2026-12-02
+updated: 2026-12-24
 ---
 
 **Product/process search** looks for the process parameter that separates good units from bad ones. Instead of measuring the units, as [paired comparisons](learn:paired-comparisons) do, it compares the conditions under which each unit was made: temperatures, pressures, times, speeds, which tool or lot was used. Each parameter is ranked across good and bad units with Tukey's end count, and the parameters with high counts become the suspects. The method is one of the tools in Keki and Adi Bhote's *World Class Quality* (2nd ed., 2000); this article describes it in its own words.
@@ -28,8 +28,15 @@ When some units come out good and others bad from the same line, the difference 
 3. **Record the parameters for every unit as it is made.** Many machines already log them per cycle. If not, set up a log tied to serial numbers.
 4. **Pick good and bad units once the results are known.** Eight of each is a common choice. Take them from the same period so that slow changes affect both groups.
 5. **Compute the end count for each parameter.** Rank the parameter's values for all units. If the top value comes from one group and the bottom value from the other, count from the top the values of the high group above every value of the other group, and from the bottom the values of the low group below every value of the other group. Ties across the groups at the boundary count as one half.
-6. **Judge each count.** With 8 good and 8 bad units, the exact chance of an end count of at least 7 is 0.040, at least 8 is 0.020, at least 10 is 0.005 and at least 12 is 0.001, if the parameter is unrelated to the result. Tukey's approximate critical values are 7 for 5%, 10 for 1% and 13 for 0.1% (see the [Tukey end-count test](learn:tukey-end-count-test)).
+6. **Judge each count.** With 8 good and 8 bad units, the exact chance of an end count of at least 7 is 0.039, at least 8 is 0.020, at least 10 is 0.005 and at least 12 is 0.001, if the parameter is unrelated to the result. Tukey's approximate critical values are 7 for 5%, 10 for 1% and 13 for 0.1% (see the [Tukey end-count test](learn:tukey-end-count-test)).
 7. **Confirm.** A high end count is an association. Change the parameter on purpose and check that the output follows.
+
+## How to do it in StatLab
+
+1. Put one row per unit: a column for each process parameter logged while it was made and a column saying whether the unit came out good or bad.
+2. Choose **Stat › Dominant-Cause Tools › Product/process search…**, choose the parameters, the good/bad column and type the value that means good.
+3. StatLab works out each parameter's end count between good and bad units with its exact chance, ranks the parameters, largest count first, and gives each one's medians for the good and the bad units, which group runs higher and Bhote's confidence (6 for 90%, 7 for 95%, 10 for 99%, 13 for 99.9%).
+4. Rank-order plots of the leading parameters show where good and bad units part.
 
 ## Example
 
