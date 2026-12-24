@@ -2577,6 +2577,30 @@ pub const pcdGoodHint: Localized = Localized {
 };
 pub const pcdGoodMissing: Localized =
     Localized { en: "Type the value that marks a good unit.", es: "Escribe el valor que marca una unidad buena." };
+// P9: Winters' method.
+pub const windColumn: Localized = Localized { en: "Series in time order", es: "Serie en orden temporal" };
+pub const windColumnHint: Localized = Localized { en: "One value a period, oldest first, with no gaps; empty cells after the last value are left out.", es: "Un valor por periodo, del más antiguo al más reciente, sin huecos; las celdas vacías después del último valor se omiten." };
+pub const windLength: Localized = Localized { en: "Seasonal length", es: "Longitud estacional" };
+pub const windLengthHint: Localized = Localized { en: "Periods in one cycle: 12 for months in a year, 4 for quarters, 7 for days in a week.", es: "Periodos de un ciclo: 12 para los meses de un año, 4 para trimestres, 7 para los días de una semana." };
+pub const windLengthInvalid: Localized = Localized { en: "Enter a whole number of 2 or more.", es: "Escribe un número entero de 2 o más." };
+pub const windModel: Localized = Localized { en: "Model", es: "Modelo" };
+pub const windMultiplicative: Localized = Localized { en: "Multiplicative: the swings grow with the level", es: "Multiplicativo: las oscilaciones crecen con el nivel" };
+pub const windAdditive: Localized = Localized { en: "Additive: the swings keep the same size", es: "Aditivo: las oscilaciones conservan su tamaño" };
+pub const windWeights: Localized = Localized { en: "Weights", es: "Pesos" };
+pub const windLevel: Localized = Localized { en: "Level (α)", es: "Nivel (α)" };
+pub const windTrend: Localized = Localized { en: "Trend (γ)", es: "Tendencia (γ)" };
+pub const windSeasonal: Localized = Localized { en: "Seasonal (δ)", es: "Estacional (δ)" };
+pub const windWeightHint: Localized = Localized { en: "From 0 to 1: near 1 follows new values almost at once, near 0 barely moves.", es: "De 0 a 1: cerca de 1 sigue los valores nuevos casi al instante; cerca de 0 apenas se mueve." };
+pub const windWeightInvalid: Localized = Localized { en: "Enter a number from 0 to 1.", es: "Escribe un número de 0 a 1." };
+pub const windOptimize: Localized = Localized { en: "Find the weights that make the one-step errors smallest", es: "Buscar los pesos que hacen menores los errores a un paso" };
+pub const windOptimizeHint: Localized = Localized { en: "The weights above are then left aside; this is StatLab's own option.", es: "Entonces los pesos de arriba se dejan de lado; es una opción propia de StatLab." };
+pub const windForecasts: Localized = Localized { en: "Number of forecasts", es: "Número de pronósticos" };
+pub const windForecastsHint: Localized = Localized { en: "Periods to forecast beyond the origin; 0 for none.", es: "Periodos a pronosticar después del origen; 0 para ninguno." };
+pub const windForecastsInvalid: Localized = Localized { en: "Enter a whole number from 0 to 10000.", es: "Escribe un número entero de 0 a 10000." };
+pub const windOrigin: Localized = Localized { en: "Origin", es: "Origen" };
+pub const windOriginHint: Localized = Localized { en: "The row the forecasts start from; empty for the last value.", es: "La fila desde la que parten los pronósticos; vacío para el último valor." };
+pub const windOriginInvalid: Localized = Localized { en: "Enter a whole number of 1 or more.", es: "Escribe un número entero de 1 o más." };
+pub const windLevelInvalid: Localized = Localized { en: "Enter a percentage between 50 and 99.99.", es: "Escribe un porcentaje entre 50 y 99.99." };
 pub const DIALOGS: &[(&str, Localized)] = &[
     ("analysisVariables", analysisVariables),
     ("analysisNoNumeric", analysisNoNumeric),
@@ -3876,4 +3900,28 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("pcdGood", pcdGood),
     ("pcdGoodHint", pcdGoodHint),
     ("pcdGoodMissing", pcdGoodMissing),
+    // P9: Winters' method.
+    ("windColumn", windColumn),
+    ("windColumnHint", windColumnHint),
+    ("windLength", windLength),
+    ("windLengthHint", windLengthHint),
+    ("windLengthInvalid", windLengthInvalid),
+    ("windModel", windModel),
+    ("windMultiplicative", windMultiplicative),
+    ("windAdditive", windAdditive),
+    ("windWeights", windWeights),
+    ("windLevel", windLevel),
+    ("windTrend", windTrend),
+    ("windSeasonal", windSeasonal),
+    ("windWeightHint", windWeightHint),
+    ("windWeightInvalid", windWeightInvalid),
+    ("windOptimize", windOptimize),
+    ("windOptimizeHint", windOptimizeHint),
+    ("windForecasts", windForecasts),
+    ("windForecastsHint", windForecastsHint),
+    ("windForecastsInvalid", windForecastsInvalid),
+    ("windOrigin", windOrigin),
+    ("windOriginHint", windOriginHint),
+    ("windOriginInvalid", windOriginInvalid),
+    ("windLevelInvalid", windLevelInvalid),
 ];

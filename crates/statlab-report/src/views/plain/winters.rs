@@ -158,7 +158,7 @@ pub fn winters_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     // Where the series stands.
     let fin = &value["final"];
     let (level, trend) = (f(&fin["level"]), f(&fin["trend"]));
-    let standing = if !(trend.abs() > 1e-9 * level.abs()) {
+    let standing = if trend.is_nan() || trend.abs() <= 1e-9 * level.abs() {
         m("plainWinFlat", &[("origin", num("count", origin)), ("level", num("sig4", level))])
     } else {
         m(
