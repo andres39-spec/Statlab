@@ -6,9 +6,11 @@
 //!   values of the high group above every value of the other plus the values of the low group below
 //!   every value of the first. The high group must hold the highest value alone and the low group
 //!   the lowest alone, else the count is 0; a value tied with the other group's extreme counts one
-//!   half. Tukey's critical counts 7, 10 and 13 give about 5%, 1% and 0.1% two-sided; when the larger
-//!   group holds between 3 + 4n/3 and 2n values (n the smaller's), Tukey takes one off the count
-//!   first, and past 2n his values no longer apply.
+//!   half. Tukey's critical counts 7, 10 and 13 give about 5%, 1% and 0.1% two-sided for groups of
+//!   similar size. With n values in the smaller group and N in the larger, Tukey's correction takes
+//!   one off the count when 3 + 4n/3 < N < 2n and ⌊(N − n + 1)/n⌋ when N ≥ 2n (as Sachs gives it),
+//!   which keeps the chance of a corrected 7 near 5% (0.050 to 0.057 at N = 3n to 8n); the verdict
+//!   itself takes the exact chance below.
 //! - **The exact chance** of a count at least this large, both groups' ways, when the labels fall on
 //!   the pooled values at random: each way of placing the high group's labels over the blocks of tied
 //!   values is counted from the first block holding a value of the low group and the last block
@@ -17,7 +19,8 @@
 //!   Past 500 values the chance is Tukey's for large groups, 2pq·Σ_{s ≥ t} Σ_{a=1}^{s−1} pᵃq^{s−a}
 //!   with p and q the groups' shares, t/2ᵗ for equal groups, which ignores ties.
 //! - **Bhote's confidence** (World Class Quality, 2nd ed., 2000): an end count of 6 gives 90%
-//!   confidence, 7 gives 95%, 10 gives 99% and 13 gives 99.9%, Tukey's counts with one more below.
+//!   confidence, 7 gives 95%, 10 gives 99% and 13 gives 99.9%, Tukey's counts with one more below,
+//!   read from the corrected count.
 //! - **B vs C**: when every unit of B outranks every unit of C, the chance of that by luck is
 //!   1/C(n_B + n_C, n_B); with overlap, the exact one-sided Mann-Whitney test of B's rank sum
 //!   (`nonparametrics.rs`), in the direction that is better.
@@ -250,17 +253,23 @@ fn tail(first: &[f64], second: &[f64], count: f64) -> (f64, bool) {
     ((ways / pascal.c(total, first.len())).min(1.0), true)
 }
 
-/// Tukey's adjustment for unequal sizes and Bhote's confidence: whether one comes off the count,
-/// whether the sizes are past where Tukey's counts apply, the count compared, and the confidence it
+/// Tukey's correction for unequal sizes and Bhote's confidence: what comes off the count (none
+/// while the larger group holds at most 3 + 4n/3 values, n the smaller's; one up to 2n; past that
+/// ⌊(N − n + 1)/n⌋), whether the second form applies, the count compared, and the confidence it
 /// reaches (none below 6).
-fn levels(n1: usize, n2: usize, count: f64) -> (bool, bool, f64, Option<f64>) {
+fn levels(n1: usize, n2: usize, count: f64) -> (usize, bool, f64, Option<f64>) {
     let (small, large) = (n1.min(n2), n1.max(n2));
-    let beyond = large > 2 * small;
-    let adjusted = !beyond && 3 * large >= 9 + 4 * small;
-    let effective = if adjusted { (count - 1.0).max(0.0) } else { count };
-    let confidence = if beyond {
-        None
-    } else if effective >= 13.0 {
+    let past = 3 * large > 9 + 4 * small;
+    let beyond = past && large >= 2 * small;
+    let correction = if !past {
+        0
+    } else if beyond {
+        (large - small + 1) / small
+    } else {
+        1
+    };
+    let effective = (count - correction as f64).max(0.0);
+    let confidence = if effective >= 13.0 {
         Some(0.999)
     } else if effective >= 10.0 {
         Some(0.99)
@@ -271,7 +280,7 @@ fn levels(n1: usize, n2: usize, count: f64) -> (bool, bool, f64, Option<f64>) {
     } else {
         None
     };
-    (adjusted, beyond, effective, confidence)
+    (correction, beyond, effective, confidence)
 }
 
 /// The end-count test of two sorted groups, without their summaries.
@@ -279,7 +288,7 @@ fn end_count_of(first: &[f64], second: &[f64]) -> Value {
     let (top, bottom, high) = ends(first, second);
     let count = top + bottom;
     let (p, exact) = tail(first, second, count);
-    let (adjusted, beyond, effective, confidence) = levels(first.len(), second.len(), count);
+    let (correction, beyond, effective, confidence) = levels(first.len(), second.len(), count);
     json!({
         "high": high,
         "top": top,
@@ -287,8 +296,9 @@ fn end_count_of(first: &[f64], second: &[f64]) -> Value {
         "count": count,
         "p": p,
         "exact": exact,
-        "adjusted": adjusted,
+        "adjusted": correction > 0,
         "beyond": beyond,
+        "correction": correction,
         "effective": effective,
         "confidence": confidence,
         "medianDiff": np_median(first) - np_median(second),
@@ -460,6 +470,24 @@ mod tests {
         let (p, exact) = tail(&a, &b, 8.0);
         assert!(exact);
         assert!((p - 0.0198912198912199).abs() < 1e-15, "{p}");
+    }
+
+    #[test]
+    fn tukeys_correction_follows_the_sizes() {
+        // n = 6: none to N = 11 (3 + 4n/3 = 11), one at 12, then ⌊(N − n + 1)/n⌋; n = 8: one at 14.
+        assert_eq!(levels(6, 11, 7.0), (0, false, 7.0, Some(0.95)));
+        assert_eq!(levels(12, 6, 7.0), (1, true, 6.0, Some(0.90)));
+        assert_eq!(levels(6, 18, 9.0), (2, true, 7.0, Some(0.95)));
+        assert_eq!(levels(6, 24, 9.0), (3, true, 6.0, Some(0.90)));
+        assert_eq!(levels(8, 14, 7.0), (1, false, 6.0, Some(0.90)));
+        assert_eq!(levels(3, 20, 23.0), (6, true, 17.0, Some(0.999)));
+        // At N = 3n two come off and at 4n three: a corrected 7 keeps its chance near 5%.
+        // Distinct values: the chance depends only on the sizes.
+        let values = |n: i32, shift: f64| -> Vec<f64> { (0..n).map(|i| f64::from(i) + shift).collect() };
+        let (p, _) = tail(&values(10, 0.0), &values(30, 0.5), 9.0);
+        assert!((p - 0.054182270476088513).abs() < 1e-14, "{p}");
+        let (p, _) = tail(&values(6, 0.0), &values(24, 0.5), 10.0);
+        assert!((p - 0.05612900509452234).abs() < 1e-14, "{p}");
     }
 
     #[test]

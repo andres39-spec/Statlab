@@ -156,27 +156,27 @@ def tail(first, second, count):
 
 
 def levels(n1, n2, count):
-    """Tukey's adjustment for unequal sizes, whether his counts apply, and Bhote's confidence."""
+    """Tukey's correction for unequal sizes (as Sachs gives it) and Bhote's confidence."""
     small, large = min(n1, n2), max(n1, n2)
-    beyond = large > 2 * small
-    adjusted = not beyond and 3 * large >= 9 + 4 * small
-    effective = max(count - 1, 0.0) if adjusted else count
+    past = 3 * large > 9 + 4 * small
+    beyond = past and large >= 2 * small
+    correction = 0 if not past else (large - small + 1) // small if beyond else 1
+    effective = max(count - correction, 0.0)
     confidence = None
-    if not beyond:
-        for c, level in ((13, 0.999), (10, 0.99), (7, 0.95), (6, 0.90)):
-            if effective >= c:
-                confidence = level
-                break
-    return adjusted, beyond, effective, confidence
+    for c, level in ((13, 0.999), (10, 0.99), (7, 0.95), (6, 0.90)):
+        if effective >= c:
+            confidence = level
+            break
+    return correction, beyond, effective, confidence
 
 
 def end_count_of(first, second):
     top, bottom, high = ends(first, second)
     count = top + bottom
     p, exact = tail(first, second, count)
-    adjusted, beyond, effective, confidence = levels(len(first), len(second), count)
+    correction, beyond, effective, confidence = levels(len(first), len(second), count)
     return {"high": high, "top": top, "bottom": bottom, "count": count, "p": p, "exact": exact,
-            "adjusted": adjusted, "beyond": beyond, "effective": effective, "confidence": confidence,
+            "adjusted": correction > 0, "beyond": beyond, "correction": correction, "effective": effective, "confidence": confidence,
             "medianDiff": median(first) - median(second)}
 "#;
 
@@ -495,9 +495,7 @@ pub fn read_end_count(meta: &statlab_data::json::Js, value: Option<&statlab_data
             value["p"].clone(),
         ]],
     ));
-    if value["beyond"] != json!(true) {
-        tables.push(critical_table(&value));
-    }
+    tables.push(critical_table(&value));
     let readings = crate::views::plain::end_count::end_count_readings(&meta, &value);
     let (plain, details) = crate::views::plain::end_count::end_count_story(&meta, &value);
     let mut result = json!({
@@ -515,10 +513,10 @@ pub fn read_end_count(meta: &statlab_data::json::Js, value: Option<&statlab_data
     finish("stat.dominant-cause.end-count", &meta, result)
 }
 
-/// Tukey's critical counts against the count, one more each where his adjustment takes one off.
+/// Tukey's critical counts against the count, raised by what his correction for unequal sizes takes off.
 fn critical_table(value: &Value) -> Value {
     let effective = f(&value["effective"]);
-    let extra = if value["adjusted"] == json!(true) { 1.0 } else { 0.0 };
+    let extra = f(&value["correction"]);
     let rows: Vec<Vec<Value>> = [(0.05, 7.0), (0.01, 10.0), (0.001, 13.0)]
         .iter()
         .map(|&(level, critical)| vec![json!(level), json!(critical + extra), p(if effective >= critical { "ecYes" } else { "ecNo" })])

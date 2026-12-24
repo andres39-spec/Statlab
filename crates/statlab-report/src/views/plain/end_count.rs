@@ -40,8 +40,7 @@ words! {
     ecReadZero: "End count 0: no group holds the highest value while the other holds the lowest.", "Conteo de extremos 0: ningún grupo tiene el valor más alto mientras el otro tiene el más bajo.";
     ecReadExact: "Exact P(count ≥ {count}), either group on top = {p}.", "P(conteo ≥ {count}) exacta, con cualquier grupo arriba = {p}.";
     ecReadApprox: "P(count ≥ {count}) ≈ {p} by Tukey's form for large groups.", "P(conteo ≥ {count}) ≈ {p} por la forma de Tukey para grupos grandes.";
-    ecReadAdjusted: "Tukey's adjustment for unequal sizes takes one off: {effective} is compared with 7, 10 and 13.", "El ajuste de Tukey por tamaños desiguales resta uno: se compara {effective} con 7, 10 y 13.";
-    ecReadBeyond: "One group has more than twice the other's values: Tukey's critical counts do not apply.", "Un grupo tiene más del doble de valores que el otro: los conteos críticos de Tukey no aplican.";
+    ecReadAdjusted: "Tukey's correction for unequal sizes takes {off} off: {effective} is compared with 7, 10 and 13.", "La corrección de Tukey por tamaños desiguales resta {off}: se compara {effective} con 7, 10 y 13.";
     ecReadConfidence: "Bhote's confidence for this count: {level}.", "Confianza de Bhote para este conteo: {level}.";
 
     // The end-count test: In plain words.
@@ -56,8 +55,7 @@ words! {
     plainEcNo: "That is not rare enough, at the usual cutoff of 5 in 100, to conclude that the groups differ, though that is not proof that they are alike.", "Eso no es lo bastante raro, con el umbral usual de 5 en 100, para concluir que los grupos difieren, aunque eso no prueba que sean iguales.";
     plainEcNoZero: "So the test gives no sign of a difference in level, though that is not proof that the groups are alike: a group that only scatters more can hold both ends.", "Así que la prueba no da señal de una diferencia de nivel, aunque eso no prueba que los grupos sean iguales: un grupo que solo se dispersa más puede tener ambos extremos.";
     plainEcTukey: "Tukey's quick rule needs a count of 7 for that cutoff, 10 for 1 in 100 and 13 for 1 in a thousand.", "La regla rápida de Tukey necesita un conteo de 7 para ese umbral, 10 para 1 en 100 y 13 para 1 en mil.";
-    plainEcTukeyAdjusted: "Because one group is a good deal larger than the other, his rule first takes one off the count, leaving {effective}.", "Como un grupo es bastante más grande que el otro, su regla primero resta uno al conteo, lo que deja {effective}.";
-    plainEcTukeyBeyond: "One group has more than twice as many values as the other, so his quick rule does not apply here and only the counted chance does.", "Un grupo tiene más del doble de valores que el otro, así que su regla rápida no aplica aquí y solo cuenta la probabilidad calculada.";
+    plainEcTukeyAdjusted: "Because one group is a good deal larger than the other, a long end is easier to get by luck, so his rule first takes {off} off the count, leaving {effective}; the answer above uses the counted chance itself.", "Como un grupo es bastante más grande que el otro, un extremo largo sale más fácil por azar, así que su regla primero resta {off} al conteo, lo que deja {effective}; la respuesta de arriba usa la probabilidad calculada misma.";
     plainEcNextYes: "Next: look for what makes {high} different, and confirm it with a planned test, such as a few units made each way in random order.", "Siguiente paso: busca qué hace diferente a {high} y confírmalo con una prueba planeada, como unas pocas unidades hechas de cada forma en orden aleatorio.";
     plainEcNextNo: "Next: if a difference would matter, measure more units, and look at the spread as well, since this test looks only at the level.", "Siguiente paso: si una diferencia importara, mide más unidades y mira también la dispersión, ya que esta prueba solo mira el nivel.";
 
@@ -65,9 +63,9 @@ words! {
     detailsEcMethod: "Tukey's end-count test (Tukey, 1959): the high group's values above the other's maximum plus the low group's values below the other's minimum, ties at the boundary counted ½; T = {top} + {bottom} = {count}.", "Prueba de conteo de extremos de Tukey (Tukey, 1959): los valores del grupo alto arriba del máximo del otro más los valores del grupo bajo abajo del mínimo del otro, los empates en el límite contados ½; T = {top} + {bottom} = {count}.";
     detailsEcExact: "P(T ≥ {count}) = {p}, counted exactly over the splits of the {n} pooled values between groups of {n1} and {n2}, either group on top, given the ties.", "P(T ≥ {count}) = {p}, contada exactamente sobre las reparticiones de los {n} valores combinados entre grupos de {n1} y {n2}, con cualquier grupo arriba, dados los empates.";
     detailsEcApprox: "P(T ≥ {count}) ≈ 2pq·Σ(s ≥ t) Σ(a = 1 to s − 1) pᵃ·q^(s − a) = {p} with p = {share}, Tukey's form for large groups (past 500 values), which ignores ties.", "P(T ≥ {count}) ≈ 2pq·Σ(s ≥ t) Σ(a = 1 to s − 1) pᵃ·q^(s − a) = {p} con p = {share}, la forma de Tukey para grupos grandes (más de 500 valores), que ignora los empates.";
-    detailsEcCritical: "Tukey's critical counts 7, 10 and 13 for two-sided levels near 0.05, 0.01 and 0.001 hold for groups of similar size; the count compared is {effective}.", "Los conteos críticos de Tukey 7, 10 y 13 para niveles bilaterales cercanos a 0.05, 0.01 y 0.001 valen para grupos de tamaño parecido; el conteo comparado es {effective}.";
-    detailsEcAdjusted: "With n₁ = {small} and n₂ = {large}, 3 + 4n₁/3 ≤ n₂ ≤ 2n₁, so Tukey takes one off the count.", "Con n₁ = {small} y n₂ = {large}, 3 + 4n₁/3 ≤ n₂ ≤ 2n₁, así que Tukey resta uno al conteo.";
-    detailsEcBeyond: "With n₂ = {large} > 2n₁ = {twice}, Tukey's critical counts do not apply; the exact P does.", "Con n₂ = {large} > 2n₁ = {twice}, los conteos críticos de Tukey no aplican; la P exacta sí.";
+    detailsEcCritical: "Tukey's critical counts 7, 10 and 13 for two-sided levels near 0.05, 0.01 and 0.001 hold for groups of similar size; the count compared is {effective}, and the verdict takes the exact P.", "Los conteos críticos de Tukey 7, 10 y 13 para niveles bilaterales cercanos a 0.05, 0.01 y 0.001 valen para grupos de tamaño parecido; el conteo comparado es {effective}, y el veredicto usa la P exacta.";
+    detailsEcAdjusted: "With n₁ = {small} and n₂ = {large}, 3 + 4n₁/3 < n₂ < 2n₁, so Tukey's correction takes 1 off the count.", "Con n₁ = {small} y n₂ = {large}, 3 + 4n₁/3 < n₂ < 2n₁, así que la corrección de Tukey resta 1 al conteo.";
+    detailsEcBeyond: "With n₂ = {large} ≥ 2n₁ = {twice}, Tukey's correction (as Sachs gives it) takes ⌊(n₂ − n₁ + 1)/n₁⌋ = {off} off the count, which keeps a corrected 7 near the 0.05 level.", "Con n₂ = {large} ≥ 2n₁ = {twice}, la corrección de Tukey (como la da Sachs) resta ⌊(n₂ − n₁ + 1)/n₁⌋ = {off} al conteo, lo que mantiene un 7 corregido cerca del nivel 0.05.";
     detailsEcBhote: "Bhote's confidence (World Class Quality, 2000): 6 gives 90%, 7 gives 95%, 10 gives 99% and 13 gives 99.9%; here {level}.", "Confianza de Bhote (World Class Quality, 2000): 6 da 90%, 7 da 95%, 10 da 99% y 13 da 99.9%; aquí {level}.";
     detailsEcBhoteNone: "Bhote's confidence (World Class Quality, 2000): 6 gives 90%, 7 gives 95%, 10 gives 99% and 13 gives 99.9%; this count reaches none.", "Confianza de Bhote (World Class Quality, 2000): 6 da 90%, 7 da 95%, 10 da 99% y 13 da 99.9%; este conteo no alcanza ninguna.";
     detailsEcMedians: "Median of {a} {ma}, of {b} {mb}, difference {diff}.", "Mediana de {a} {ma}, de {b} {mb}, diferencia {diff}.";
@@ -107,6 +105,7 @@ words! {
     plainBcWorse: "In fact the new units sit on the worse side, so measuring more will not turn this into a win.", "De hecho las unidades nuevas quedan del lado peor, así que medir más no convertirá esto en un triunfo.";
     plainBcSize: "Their middle values are {mb} and {mc}; with this few units the size of that gap is rough, so measure more production units if its size matters.", "Sus valores del medio son {mb} y {mc}; con tan pocas unidades el tamaño de esa diferencia es aproximado, así que mide más unidades de producción si su tamaño importa.";
     plainBcNextYes: "Next: put the better way into production, and keep checking its results against the target, not only against the old way.", "Siguiente paso: pon la forma mejor en producción y sigue revisando sus resultados contra el objetivo, no solo contra la forma anterior.";
+    plainBcNextTooFew: "Next: make a few more units each way, in random order, and rank them all again: with at least 3 of each, a clean split like this one would be rare enough by luck to settle it.", "Siguiente paso: haz unas pocas unidades más de cada forma, en orden aleatorio, y vuelve a ordenarlas todas: con al menos 3 de cada una, una separación limpia como esta sería lo bastante rara por azar para decidirlo.";
     plainBcNextNo: "Next: look at the units that broke the pattern, then repeat the test with a fresh set made in random order, rather than adding units until it passes.", "Siguiente paso: revisa las unidades que rompieron el patrón y repite la prueba con un juego nuevo hecho en orden aleatorio, en vez de agregar unidades hasta que pase.";
 
     // The B vs C test: The details.
@@ -136,6 +135,7 @@ words! {
     glossaryPcConfidence: "Bhote's reading of an end count: 6 as 90% confidence that the characteristic differs between good and bad units, 7 as 95%, 10 as 99% and 13 as 99.9%.", "la lectura de Bhote de un conteo de extremos: 6 como 90% de confianza de que la característica difiere entre unidades buenas y malas, 7 como 95%, 10 como 99% y 13 como 99.9%.";
     pcReadFlag: "{name}: end count {count}, P = {p}, {level} confidence.", "{name}: conteo de extremos {count}, P = {p}, {level} de confianza.";
     pcReadNone: "No end count reaches 6: the best is {name}'s {count}.", "Ningún conteo de extremos llega a 6: el mejor es el de {name}, {count}.";
+    pcReadNoneCorrected: "No end count reaches 6 after Tukey's correction for unequal sizes: the best is {name}'s {count}, {effective} once corrected.", "Ningún conteo de extremos llega a 6 tras la corrección de Tukey por tamaños desiguales: el mejor es el de {name}, {count}, {effective} ya corregido.";
 
     // Paired comparisons and product/process search: In plain words.
     plainPcIntro: "Paired comparisons set {good} good units against {bad} bad ones, one measured characteristic at a time, to find what sets the bad units apart.", "Las comparaciones pareadas ponen {good} unidades buenas frente a {bad} malas, una característica medida a la vez, para encontrar qué distingue a las unidades malas.";
@@ -146,6 +146,7 @@ words! {
     plainPcAlso: "{list} also stand out, each with an end count of 6 or more.", "{list} también destacan, cada una con un conteo de extremos de 6 o más.";
     plainPcAlsoOne: "{name} also stands out, with an end count of {count}.", "{name} también destaca, con un conteo de extremos de {count}.";
     plainPcNone: "None of them splits the groups clearly: the best end count, {name}'s {count}, is short of the 6 that Bhote takes as a clue, and luck alone would give it {chance}.", "Ninguna separa claramente a los grupos: el mejor conteo de extremos, el de {name} con {count}, no llega al 6 que Bhote toma como pista, y el azar solo lo daría {chance}.";
+    plainPcNoneCorrected: "None of them splits the groups clearly: the best end count, {name}'s {count}, would be a clue, but with one group so much larger than the other a long end comes easily by luck, so {off} comes off it, leaving {effective}, short of the 6 that Bhote takes as a clue; luck alone would give the count {chance}.", "Ninguna separa claramente a los grupos: el mejor conteo de extremos, el de {name} con {count}, sería una pista, pero con un grupo tanto más grande que el otro un extremo largo sale fácil por azar, así que se le resta {off} y queda {effective}, menos del 6 que Bhote toma como pista; el azar solo daría ese conteo {chance}.";
     plainPcCleared: "{count} of them overlap completely, with an end count of 0, so they are unlikely to be the cause.", "{count} de ellas se traslapan por completo, con un conteo de extremos de 0, así que es poco probable que sean la causa.";
     plainPcClearedOne: "One of them overlaps completely, with an end count of 0, so it is unlikely to be the cause.", "Una de ellas se traslapa por completo, con un conteo de extremos de 0, así que es poco probable que sea la causa.";
     plainPcClues: "These are clues, not proof: what differs may be a result of the problem rather than its cause, and when many things are compared, one can stand out by luck.", "Estas son pistas, no pruebas: lo que difiere puede ser un efecto del problema y no su causa, y cuando se comparan muchas cosas, una puede destacar por azar.";
@@ -157,6 +158,7 @@ words! {
     detailsPcMethod: "Paired comparisons (Bhote, World Class Quality): Tukey's end count of each of {k} characteristics between {good} good and {bad} bad units, ranked by count, then by P; Bhote reads 6 as 90% confidence, 7 as 95%, 10 as 99% and 13 as 99.9%.", "Comparaciones pareadas (Bhote, World Class Quality): el conteo de extremos de Tukey de cada una de {k} características entre {good} unidades buenas y {bad} malas, ordenadas por conteo y luego por P; Bhote lee 6 como 90% de confianza, 7 como 95%, 10 como 99% y 13 como 99.9%.";
     detailsPsMethod: "Product/process search (Bhote, World Class Quality): Tukey's end count of each of {k} process parameters between {good} good and {bad} bad units, ranked by count, then by P; Bhote reads 6 as 90% confidence, 7 as 95%, 10 as 99% and 13 as 99.9%.", "Búsqueda de producto/proceso (Bhote, World Class Quality): el conteo de extremos de Tukey de cada uno de {k} parámetros del proceso entre {good} unidades buenas y {bad} malas, ordenados por conteo y luego por P; Bhote lee 6 como 90% de confianza, 7 como 95%, 10 como 99% y 13 como 99.9%.";
     detailsPcLead: "{name}: T = {top} + {bottom} = {count}, P(T ≥ {count}) = {p} ({how}).", "{name}: T = {top} + {bottom} = {count}, P(T ≥ {count}) = {p} ({how}).";
+    detailsPcCorrected: "Bhote's levels are read from the count less Tukey's correction for unequal sizes ({off} here, from {small} and {large} units: none while the larger group has at most 3 + 4n/3, one below 2n, then ⌊(N − n + 1)/n⌋).", "Los niveles de Bhote se leen del conteo menos la corrección de Tukey por tamaños desiguales ({off} aquí, con {small} y {large} unidades: ninguna mientras el grupo mayor tiene a lo más 3 + 4n/3, uno por debajo de 2n, y luego ⌊(N − n + 1)/n⌋).";
     detailsPcMany: "With {k} compared, the chance that at least one reaches a given count by luck is larger than each one's own P.", "Con {k} comparadas, la probabilidad de que al menos una alcance un conteo dado por azar es mayor que la P de cada una.";
     detailsPcUnclassified: "{n} units with no good/bad status are left out.", "Se omiten {n} unidades sin estado de bueno/malo.";
 }
@@ -201,10 +203,7 @@ pub fn end_count_readings(meta: &Value, value: &Value) -> Vec<Value> {
     let key = if value["exact"] == json!(true) { "ecReadExact" } else { "ecReadApprox" };
     out.push(m(key, &[("count", count(total)), ("p", p_shown(f(&value["p"])))]));
     if value["adjusted"] == json!(true) {
-        out.push(m("ecReadAdjusted", &[("effective", count(f(&value["effective"])))]));
-    }
-    if value["beyond"] == json!(true) {
-        out.push(p("ecReadBeyond"));
+        out.push(m("ecReadAdjusted", &[("off", count(f(&value["correction"]))), ("effective", count(f(&value["effective"])))]));
     }
     if let Some(level) = value["confidence"].as_f64() {
         out.push(m("ecReadConfidence", &[("level", percent(level))]));
@@ -264,10 +263,11 @@ pub fn end_count_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) 
             };
             plain.push(join(vec![m(key, &[("chance", chance(pv)), ("p", super::p_value(pv))]), verdict]));
             let mut rule = vec![p("plainEcTukey")];
-            if value["beyond"] == json!(true) {
-                rule.push(p("plainEcTukeyBeyond"));
-            } else if value["adjusted"] == json!(true) {
-                rule.push(m("plainEcTukeyAdjusted", &[("effective", count(f(&value["effective"])))]));
+            if value["adjusted"] == json!(true) {
+                rule.push(m(
+                    "plainEcTukeyAdjusted",
+                    &[("off", count(f(&value["correction"]))), ("effective", count(f(&value["effective"])))],
+                ));
             }
             plain.push(join(rule));
         }
@@ -298,18 +298,19 @@ pub fn end_count_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) 
     });
     let (small, large) = (n1.min(n2), n1.max(n2));
     let mut rule = Vec::new();
+    rule.push(m("detailsEcCritical", &[("effective", count(f(&value["effective"])))]));
     if value["beyond"] == json!(true) {
-        rule.push(m("detailsEcBeyond", &[("large", num("count", large)), ("twice", num("count", 2.0 * small))]));
-    } else {
-        rule.push(m("detailsEcCritical", &[("effective", count(f(&value["effective"])))]));
-        if value["adjusted"] == json!(true) {
-            rule.push(m("detailsEcAdjusted", &[("small", num("count", small)), ("large", num("count", large))]));
-        }
-        rule.push(match value["confidence"].as_f64() {
-            Some(level) => m("detailsEcBhote", &[("level", percent(level))]),
-            None => p("detailsEcBhoteNone"),
-        });
+        rule.push(m(
+            "detailsEcBeyond",
+            &[("large", num("count", large)), ("twice", num("count", 2.0 * small)), ("off", count(f(&value["correction"])))],
+        ));
+    } else if value["adjusted"] == json!(true) {
+        rule.push(m("detailsEcAdjusted", &[("small", num("count", small)), ("large", num("count", large))]));
     }
+    rule.push(match value["confidence"].as_f64() {
+        Some(level) => m("detailsEcBhote", &[("level", percent(level))]),
+        None => p("detailsEcBhoteNone"),
+    });
     details.push(join(rule));
     details.push(m(
         "detailsEcMedians",
@@ -380,7 +381,13 @@ pub fn b_vs_c_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
         passed
     };
     plain.push(m("plainBcSize", &[("mb", stat(f(&value["better"]["median"]))), ("mc", stat(f(&value["current"]["median"])))]));
-    plain.push(p(if passed { "plainBcNextYes" } else { "plainBcNextNo" }));
+    plain.push(p(if passed {
+        "plainBcNextYes"
+    } else if all {
+        "plainBcNextTooFew"
+    } else {
+        "plainBcNextNo"
+    }));
 
     let details = vec![
         m(
@@ -421,7 +428,14 @@ pub fn search_readings(meta: &Value, value: &Value) -> Vec<Value> {
         return flagged;
     }
     let best = ranked.first().copied().unwrap_or(0);
-    vec![m("pcReadNone", &[("name", name(meta, best)), ("count", count(f(&features[best]["count"])))])]
+    let row = &features[best];
+    if f(&row["count"]) >= 6.0 {
+        return vec![m(
+            "pcReadNoneCorrected",
+            &[("name", name(meta, best)), ("count", count(f(&row["count"]))), ("effective", count(f(&row["effective"])))],
+        )];
+    }
+    vec![m("pcReadNone", &[("name", name(meta, best)), ("count", count(f(&row["count"])))])]
 }
 
 /// In plain words and The details of a paired comparison or product/process search.
@@ -460,6 +474,18 @@ pub fn search_story(meta: &Value, value: &Value, process: bool) -> (Vec<Value>, 
             many => seen.push(m("plainPcAlso", &[("list", list(many.iter().map(|&i| name(meta, i)).collect()))])),
         }
         plain.push(join(seen));
+    } else if f(&row["count"]) >= 6.0 {
+        // A count of 6 or more short of Bhote's levels only once Tukey's correction comes off it.
+        plain.push(m(
+            "plainPcNoneCorrected",
+            &[
+                ("name", name(meta, lead)),
+                ("count", count(f(&row["count"]))),
+                ("off", count(f(&row["correction"]))),
+                ("effective", count(f(&row["effective"]))),
+                ("chance", chance(f(&row["p"]))),
+            ],
+        ));
     } else {
         plain.push(m("plainPcNone", &[("name", name(meta, lead)), ("count", count(f(&row["count"]))), ("chance", chance(f(&row["p"])))]));
     }
@@ -508,6 +534,10 @@ pub fn search_story(meta: &Value, value: &Value, process: bool) -> (Vec<Value>, 
         .collect();
     if !leads.is_empty() {
         details.push(join(leads));
+    }
+    let (small, large) = (good.min(bad), good.max(bad));
+    if let Some(off) = features.iter().map(|row| f(&row["correction"])).filter(|c| *c > 0.0).reduce(f64::max) {
+        details.push(m("detailsPcCorrected", &[("off", count(off)), ("small", num("count", small)), ("large", num("count", large))]));
     }
     if k > 1.0 {
         details.push(m("detailsPcMany", &[("k", num("count", k))]));
