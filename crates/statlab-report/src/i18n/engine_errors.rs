@@ -436,6 +436,27 @@ pub const ENGINE_ERRORS: &[(&str, &str)] = &[
         "La probabilidad de una falsa alarma para los límites de decisión debe ser mayor que 0 y menor que 1.",
     ),
     ("The measurement increment must be a positive number.", "El incremento de medición debe ser un número positivo."),
+    // end_count.rs
+    ("Each group needs at least one value.", "Cada grupo necesita al menos un valor."),
+    ("Every value must be a finite number.", "Cada valor debe ser un número finito."),
+    ("The end-count test takes at most {} values.", "La prueba de conteo de extremos admite como máximo {} valores."),
+    ("B and C each need at least one unit.", "B y C necesitan al menos una unidad cada uno."),
+    (
+        "A B vs C test takes at most {} units; for more, use the Mann-Whitney test.",
+        "Una prueba B vs C admite como máximo {} unidades; para más, usa la prueba de Mann-Whitney.",
+    ),
+    ("Choose at least one characteristic to compare.", "Elige al menos una característica para comparar."),
+    ("At most {} characteristics can be compared at once.", "Se pueden comparar como máximo {} características a la vez."),
+    (
+        "Every characteristic needs one value a unit, as the good/bad column has.",
+        "Cada característica necesita un valor por unidad, como la columna de bueno/malo.",
+    ),
+    ("The comparison needs at least one good unit and one bad unit.", "La comparación necesita al menos una unidad buena y una mala."),
+    ("The comparison takes at most {} units.", "La comparación admite como máximo {} unidades."),
+    (
+        "Characteristic {} needs a value for at least one good unit and one bad unit.",
+        "La característica {} necesita un valor de al menos una unidad buena y una mala.",
+    ),
     // equal_variances.rs
     (
         "Each level needs at least two values, to estimate its spread.",
