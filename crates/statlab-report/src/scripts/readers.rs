@@ -1496,6 +1496,8 @@ pub fn read(id: &str, meta: &Js, value: Option<&Js>) -> Option<Js> {
         "stat.dominant-cause.concentration" => super::concentration::read_concentration(meta, value),
         "stat.dominant-cause.pre-control" => super::pre_control::read_pre_control(meta, value),
         "stat.quality.oee" => super::oee::read_oee(meta, value),
+        // P9: cluster observations and cluster variables.
+        "stat.multivariate.cluster-observations" | "stat.multivariate.cluster-variables" => super::cluster::read_cluster(meta, value),
         id if id.starts_with("stat.control-charts.") => read_control_chart(value, meta),
         _ => None,
     }

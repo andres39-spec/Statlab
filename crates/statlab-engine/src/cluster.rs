@@ -272,7 +272,7 @@ fn exponent(values: impl Iterator<Item = f64>) -> i32 {
 }
 
 /// The joins as the result gives them: numbers from 1 (`ids`), the distance in the data's units.
-fn steps_json(joins: &[Join], ids: &[usize], scale: f64, dmax: f64) -> (Vec<Value>, Vec<f64>) {
+fn steps_json(joins: &[Join], ids: &[usize], scale: impl Fn(f64) -> f64, dmax: f64) -> (Vec<Value>, Vec<f64>) {
     let n = ids.len();
     let mut similarities = Vec::with_capacity(joins.len());
     let steps = joins
@@ -283,7 +283,7 @@ fn steps_json(joins: &[Join], ids: &[usize], scale: f64, dmax: f64) -> (Vec<Valu
             similarities.push(s);
             json!({
                 "joined": [ids[join.a], ids[join.b]],
-                "distance": join.distance * scale,
+                "distance": scale(join.distance),
                 "similarity": s,
                 "clusters": n - step - 1,
                 "size": join.size,
@@ -414,7 +414,7 @@ pub fn cluster_observations(input: &ObservationsInput) -> Result<Value, EngineEr
     }
     let joins = amalgamate(n, d, &input.linkage);
     let ids: Vec<usize> = used.iter().map(|i| i + 1).collect();
-    let (steps, similarities) = steps_json(&joins, &ids, scale_d(1.0), dmax);
+    let (steps, similarities) = steps_json(&joins, &ids, scale_d, dmax);
     let done = steps_done(n, &similarities, &input.partition, input.clusters, input.similarity)?;
     let groups = final_clusters(n, &joins, done);
 
@@ -520,7 +520,7 @@ pub fn cluster_variables(input: &VariablesInput) -> Result<Value, EngineError> {
     let dmax = if absolute { 1.0 } else { 2.0 };
     let joins = amalgamate(p, d, &input.linkage);
     let ids: Vec<usize> = (1..=p).collect();
-    let (steps, similarities) = steps_json(&joins, &ids, 1.0, dmax);
+    let (steps, similarities) = steps_json(&joins, &ids, |d| d, dmax);
     let done = steps_done(p, &similarities, &input.partition, input.clusters, input.similarity)?;
     let groups = final_clusters(p, &joins, done);
     let monotone = joins.windows(2).all(|w| w[1].distance >= w[0].distance);

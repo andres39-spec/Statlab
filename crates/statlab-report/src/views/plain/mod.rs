@@ -30,6 +30,7 @@ pub mod basic;
 pub mod best_subsets;
 pub mod binary_factorial;
 pub mod capability_more;
+pub mod cluster;
 pub mod control;
 pub mod design_power;
 pub mod dominant_cause;
@@ -116,6 +117,7 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         .chain(vda5_acceptance::WORDS)
         .chain(pre_control::WORDS)
         .chain(oee::WORDS)
+        .chain(cluster::WORDS)
         .chain(multivariate::WORDS)
         .chain(response_surface::WORDS)
         .chain(mixture::WORDS)

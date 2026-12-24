@@ -3412,6 +3412,91 @@ pub fn notes(id: &str) -> Notes {
                 ),
             ),
         ],
+        // P9: cluster observations and cluster variables.
+        "stat.multivariate.cluster-observations" => vec![
+            (
+                "columns",
+                n(
+                    "2 to 50 numeric columns, one measurement each; a row with a missing value is left out.",
+                    "De 2 a 50 columnas numéricas, una medición cada una; una fila con un valor faltante se deja fuera.",
+                ),
+            ),
+            ("labels", n("A column naming each observation (a part, a lot), or null for row numbers.", "Una columna que nombra cada observación (una pieza, un lote), o null para los números de fila.")),
+            (
+                "standardize",
+                n(
+                    "true to put each column on the same footing, (x − mean)/s, before measuring distances; false (the default) uses the data's own units.",
+                    "true para poner cada columna en igualdad de condiciones, (x − media)/s, antes de medir distancias; false (por omisión) usa las unidades de los datos.",
+                ),
+            ),
+            (
+                "distance",
+                n(
+                    "\"euclidean\" (the default), \"squaredEuclidean\", \"manhattan\", \"pearson\" (each squared difference over its column's variance) or \"squaredPearson\".",
+                    "\"euclidean\" (por omisión), \"squaredEuclidean\", \"manhattan\", \"pearson\" (cada diferencia al cuadrado entre la varianza de su columna) o \"squaredPearson\".",
+                ),
+            ),
+            (
+                "linkage",
+                n(
+                    "How the distance between two clusters is found: \"single\" (the closest pair, the default), \"complete\" (the farthest pair), \"average\", \"centroid\", \"median\", \"mcquitty\" or \"ward\".",
+                    "Cómo se halla la distancia entre dos conglomerados: \"single\" (el par más cercano, por omisión), \"complete\" (el par más lejano), \"average\", \"centroid\", \"median\", \"mcquitty\" o \"ward\".",
+                ),
+            ),
+            (
+                "partition",
+                n(
+                    "The final partition: \"clusters\" (stop at a number of clusters) or \"similarity\" (stop at a similarity level).",
+                    "La partición final: \"clusters\" (parar en un número de conglomerados) o \"similarity\" (parar en un nivel de similitud).",
+                ),
+            ),
+            ("clusters", n("With \"clusters\", how many clusters to keep (1 by default).", "Con \"clusters\", cuántos conglomerados conservar (1 por omisión).")),
+            (
+                "similarity",
+                n(
+                    "With \"similarity\", the level from 0 to 100: the joins are carried out in order while their similarity is at least this; null otherwise.",
+                    "Con \"similarity\", el nivel de 0 a 100: las uniones se hacen en orden mientras su similitud sea al menos esta; null si no.",
+                ),
+            ),
+        ],
+        "stat.multivariate.cluster-variables" => vec![
+            (
+                "columns",
+                n(
+                    "2 to 50 numeric columns, the variables to group; a row with a missing value is left out.",
+                    "De 2 a 50 columnas numéricas, las variables que agrupar; una fila con un valor faltante se deja fuera.",
+                ),
+            ),
+            (
+                "distance",
+                n(
+                    "\"correlation\" (1 − r, the default: variables that rise together are close) or \"absolute\" (1 − |r|: opposite variables are close too).",
+                    "\"correlation\" (1 − r, por omisión: las variables que suben juntas quedan cerca) o \"absolute\" (1 − |r|: las opuestas también quedan cerca).",
+                ),
+            ),
+            (
+                "linkage",
+                n(
+                    "How the distance between two clusters is found: \"single\" (the closest pair, the default), \"complete\" (the farthest pair), \"average\", \"centroid\", \"median\", \"mcquitty\" or \"ward\".",
+                    "Cómo se halla la distancia entre dos conglomerados: \"single\" (el par más cercano, por omisión), \"complete\" (el par más lejano), \"average\", \"centroid\", \"median\", \"mcquitty\" o \"ward\".",
+                ),
+            ),
+            (
+                "partition",
+                n(
+                    "The final partition: \"clusters\" (stop at a number of clusters) or \"similarity\" (stop at a similarity level).",
+                    "La partición final: \"clusters\" (parar en un número de conglomerados) o \"similarity\" (parar en un nivel de similitud).",
+                ),
+            ),
+            ("clusters", n("With \"clusters\", how many clusters to keep (1 by default).", "Con \"clusters\", cuántos conglomerados conservar (1 por omisión).")),
+            (
+                "similarity",
+                n(
+                    "With \"similarity\", the level from 0 to 100: the joins are carried out in order while their similarity is at least this; null otherwise.",
+                    "Con \"similarity\", el nivel de 0 a 100: las uniones se hacen en orden mientras su similitud sea al menos esta; null si no.",
+                ),
+            ),
+        ],
         "stat.quality.oee" => vec![
             (
                 "entry",
@@ -4115,6 +4200,11 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.dominant-cause.pre-control" => n(
             "Give \"lsl\", \"usl\" or both, the lower one smaller and no target with both; an upper limit alone above the target (0 if null); a lower limit alone with a target above it. At least one reading.",
             "Da \"lsl\", \"usl\" o ambos, el inferior menor y sin objetivo con ambos; un límite superior solo mayor que el objetivo (0 si es null); un límite inferior solo con un objetivo mayor. Al menos una lectura.",
+        ),
+        // P9: cluster observations and cluster variables.
+        "stat.multivariate.cluster-observations" | "stat.multivariate.cluster-variables" => n(
+            "2 to 50 different columns (the labels not among them) and at least 2 rows with a value in each; standardizing or Pearson distance needs every column to vary, and so do variables; a similarity level when the partition is by one, and no more clusters than items.",
+            "De 2 a 50 columnas distintas (las etiquetas no entre ellas) y al menos 2 filas con un valor en cada una; estandarizar o la distancia de Pearson necesitan que cada columna varíe, igual que las variables; un nivel de similitud si la partición es por uno, y no más conglomerados que elementos.",
         ),
         "stat.quality.oee" => n(
             "With \"columns\", the planned time, total and good counts as columns and the ideal cycle time as a column or \"cycleValue\"; with \"numbers\", those numbers and \"cycleValue\". Downtime or its breakdowns and setups, not both. Each row: planned time above 0, downtime below it, a cycle time and total above 0, good from 0 to the total.",

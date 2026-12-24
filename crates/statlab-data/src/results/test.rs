@@ -312,6 +312,40 @@ fn is_heatmap(plot: Option<&Js>) -> bool {
         })
 }
 
+/// A dendrogram (P9's cluster analyses): 2 to 2,000 items' names, one join fewer, each of two
+/// nodes made before it (the items, then the joins in order) at a finite height, each node joined
+/// once; each item's final cluster if given, and the cut's height.
+fn is_dendrogram(plot: Option<&Js>) -> bool {
+    let n = array(get(plot, "labels")).map_or(0, <[Js]>::len);
+    let joins = array(get(plot, "joins")).map_or(&[][..], |j| j);
+    let mut used = vec![false; (2 * n).saturating_sub(1)];
+    let tree = (2..=2000).contains(&n)
+        && joins.len() + 1 == n
+        && joins.iter().enumerate().all(|(i, join)| {
+            let Some([a, b, h]) = array(Some(join)).and_then(|j| <&[Js; 3]>::try_from(j).ok()) else { return false };
+            let node = |v: &Js| number(Some(v)).filter(|x| x.fract() == 0.0 && *x >= 0.0 && *x < (n + i) as f64).map(|x| x as usize);
+            match (node(a), node(b), number(Some(h))) {
+                (Some(a), Some(b), Some(h)) if a != b && h.is_finite() && !used[a] && !used[b] => {
+                    used[a] = true;
+                    used[b] = true;
+                    true
+                }
+                _ => false,
+            }
+        });
+    is_object(plot)
+        && is_message(get(plot, "title"), 0)
+        && is_message(get(plot, "yTitle"), 0)
+        && is_message(get(plot, "key"), 0)
+        && every(get(plot, "labels"), is_text)
+        && tree
+        && (get(plot, "groups").is_none()
+            || array(get(plot, "groups")).is_some_and(|g| {
+                g.len() == n && g.iter().all(|v| number(Some(v)).is_some_and(|k| k.fract() == 0.0 && (0.0..2000.0).contains(&k)))
+            }))
+        && (get(plot, "cut").is_none() || is_null(get(plot, "cut")) || number(get(plot, "cut")).is_some_and(f64::is_finite))
+}
+
 /// A chart of variation by nested or crossed factors (P5's multi-vari and variability charts):
 /// 1 to 1,000 slots, rows of labels each spanning slots in order, each slot's values (or none),
 /// lines at slots within the range, and an optional lower panel on the same slots.
@@ -382,6 +416,7 @@ pub fn is_test_result(value: Option<&Js>) -> bool {
         && (v("heatmaps").is_none() || every(v("heatmaps"), is_heatmap))
         && (v("zones").is_none() || every(v("zones"), is_zones))
         && (v("variation").is_none() || every(v("variation"), is_variation))
+        && (v("dendrograms").is_none() || every(v("dendrograms"), is_dendrogram))
         && every(v("glossary"), |pair| array(pair).is_some_and(|pair| pair.len() == 2 && pair.iter().all(|part| is_message(Some(part), 0))))
 }
 

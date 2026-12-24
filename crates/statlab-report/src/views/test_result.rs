@@ -29,7 +29,7 @@ use serde_json::{Map, Value};
 
 use super::descriptive::statistic as stat_text;
 use super::results::{
-    CurveName, CurvePlot, EffectsPlot, HeatmapPlot, MeansPlot, SurfacePlot, TestBars, TestChart, TestHistogram, TestMessage, TestResult,
+    CurveName, CurvePlot, DendrogramPlot, EffectsPlot, HeatmapPlot, MeansPlot, SurfacePlot, TestBars, TestChart, TestHistogram, TestMessage, TestResult,
     TestTable, ZonesChart,
 };
 use super::results::{VariationLine, VariationPanel, VariationPlot};
@@ -1113,6 +1113,8 @@ pub fn known(result: &TestResult) -> bool {
             && message_known(&plot.y_title)
             && lines_known(&plot.lines)
             && plot.lower.iter().all(|lower| message_known(&lower.y_title) && lines_known(&lower.lines))
+    }) && result.dendrograms.iter().all(|plot| {
+        message_known(&plot.title) && message_known(&plot.y_title) && message_known(&plot.key)
     }) && result.zones.iter().all(|chart| {
         message_known(&chart.title)
             && message_known(&chart.x_title)
@@ -1601,6 +1603,38 @@ fn heatmap_view(writer: &Writer, plot: &HeatmapPlot) -> Option<ViewGraph> {
     Some(ViewGraph { title, drawing, parts: Vec::new(), key: Some(writer.message(&plot.key)) })
 }
 
+/// A dendrogram: each join a bracket at its distance, the final clusters in their colors.
+fn dendrogram_view(writer: &Writer, plot: &DendrogramPlot) -> Option<ViewGraph> {
+    let title = writer.message(&plot.title);
+    let y_title = writer.message(&plot.y_title);
+    let tip = |i: usize| {
+        let (left, right, height) = plot.joins[i];
+        let say = |key: &str, values: &[(&str, String)]| {
+            writer.message(&TestMessage {
+                key: key.to_owned(),
+                values: values.iter().map(|(name, value)| ((*name).to_owned(), Value::String(value.clone()))).collect(),
+            })
+        };
+        let name = |node: usize| {
+            plot.labels.get(node).cloned().unwrap_or_else(|| say("clJoinNode", &[("step", (node - plot.labels.len() + 1).to_string())]))
+        };
+        say("clJoinTip", &[("left", name(left)), ("right", name(right)), ("height", writer.number("sig6", Some(height)))])
+    };
+    let groups = if plot.groups.len() == plot.labels.len() { plot.groups.as_slice() } else { &[] };
+    let drawing = crate::charts::dendrogram::dendrogram_drawing(&crate::charts::dendrogram::DendrogramInput {
+        title: title.clone(),
+        y_title,
+        label: title.clone(),
+        labels: &plot.labels,
+        joins: &plot.joins,
+        groups,
+        cut: plot.cut,
+        decimal: chart_decimal(writer.regional),
+        tip: &tip,
+    })?;
+    Some(ViewGraph { title, drawing, parts: Vec::new(), key: Some(writer.message(&plot.key)) })
+}
+
 /// A histogram of resampled statistics, with a dashed line at each named value.
 fn histogram_view(writer: &Writer, histogram: &TestHistogram) -> Option<ViewGraph> {
     if histogram.edges.len() < 2 || histogram.counts.len() + 1 != histogram.edges.len() {
@@ -1698,6 +1732,7 @@ pub fn test_view(result: &TestResult, regional: Regional, lang: Lang) -> ResultV
         .chain(result.effects.iter().filter_map(|plot| effects_view(&writer, plot)))
         .chain(result.surfaces.iter().filter_map(|plot| surface_view(&writer, plot)))
         .chain(result.heatmaps.iter().filter_map(|plot| heatmap_view(&writer, plot)))
+        .chain(result.dendrograms.iter().filter_map(|plot| dendrogram_view(&writer, plot)))
         .chain(result.plots.iter().filter_map(|plot| plot_view(&writer, plot)))
         .chain(result.variation.iter().filter_map(|plot| variation_view(&writer, plot)))
         .chain(result.curves.iter().filter_map(|curve| curve_view(&writer, curve)))

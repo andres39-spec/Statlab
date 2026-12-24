@@ -18,6 +18,7 @@ pub mod capability;
 pub mod capability_more;
 pub mod capability_python;
 pub mod category_graphs;
+pub mod cluster;
 pub mod cause_effect;
 pub mod chunky;
 pub mod commands;
