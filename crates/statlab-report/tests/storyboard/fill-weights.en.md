@@ -1,6 +1,6 @@
 # Fill weights on a two-head filler
 
-Is the filler on target, and do its two heads fill alike? 30 jars of coffee from each head: descriptive statistics, a boxplot, Grubbs’ and Dixon’s outlier tests, a 1-sample Z test of each head against the 502 g target, Head 1’s moving average, EWMA and CUSUM charts, a 2-sample t test between the heads, equivalence tests, the Wilcoxon and Mann-Whitney tests of their medians, bootstraps and a randomization test, and the tests of their spread.
+Is the filler on target, and do its two heads fill alike? 30 jars of coffee from each head: descriptive statistics, a boxplot, Grubbs’ and Dixon’s outlier tests, a 1-sample Z test of each head against the 502 g target, Head 1’s moving average, EWMA and CUSUM charts and Pre-Control, a 2-sample t test between the heads, equivalence tests, the Wilcoxon and Mann-Whitney tests of their medians, bootstraps and a randomization test, and the tests of their spread.
 
 *Prepared by StatLab, Ana · December 3, 2026*
 
@@ -43,7 +43,7 @@ Is the filler on target, and do its two heads fill alike? 30 jars of coffee from
 
 ## Note
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 A two-head filler puts ground coffee into jars labelled 500 g. The line aims at 502 g so that almost no jar weighs less than its label, and the checkweigher’s long record puts the filler’s standard deviation at 1.5 g. Quality pulled 30 jars from each head (Head 1 and Head 2) and weighed them.
 
@@ -51,7 +51,7 @@ The questions: is each head on its 502 g target, and do the two heads fill alike
 
 ## Descriptive statistics
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 | Variable | N | N\* | Mean | SE Mean | StDev | Minimum | Q1 | Median | Q3 | Maximum |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -84,243 +84,253 @@ Learn more: [Descriptive statistics](<https://statlab.cc/learn/descriptive-stati
 
 ## Note
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 The numbers first (Stat › Basic Statistics › Descriptive statistics). Head 1 averages 502.797 g and Head 2 501.757 g, with standard deviations of 1.262 and 1.378 g, in line with the filler’s 1.5 g. Head 1’s lightest jar, 498.8 g, is flagged as unusually low, though still above the label.
 
 ## Boxplot
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 ## Note
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 A boxplot of both columns (Graph › Boxplot) puts Head 1’s median, 502.950 g, above Head 2’s, 501.750 g, with boxes of about the same height. A picture can’t tell whether a gap of about a gram is more than chance; the tests below can.
 
 ## Outlier test
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 ## Note
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 Is Head 1’s 498.8 g jar an outlier, or just the light end of the head? Grubbs’ test (Stat › Basic Statistics › Outlier test) measures the most extreme value of each column in standard deviations from its mean. Head 1’s lightest jar, 498.800 g in row 25, gives G = 3.167 and p = 0.01444: an outlier at α = 0.05. Head 2’s most extreme, 505.000 g in row 1, gives G = 2.354 and p = 0.415, not an outlier. A flag is a question, not a reason to delete: the jar stays in the tests below, and the checkweigher’s record for it is the next thing to read.
 
 ## Outlier test
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 ## Note
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 Dixon’s ratio test asks the same question another way (Stat › Basic Statistics › Outlier test, Test: Dixon’s r₂₂): the gap from the extreme jar to the third-nearest, over the range with the two at the other end left out. Head 1’s 498.800 g is 2.1 g below the third-lightest jar, 500.9 g: r₂₂ = 0.382 and p = 0.0901, not an outlier at α = 0.05. Head 2’s 505.000 g gives r₂₂ = 0.360 and p = 0.130. The tests part ways because Head 1’s second-lightest jar, 500.1 g, is light too: r₂₂ looks past it by design, so that two outliers together cannot hide each other, while Grubbs’ test weighs all 30 jars through the mean and standard deviation. With 30 values Grubbs’ test is the sharper one; Dixon’s ratios are made for samples of about 3 to 25.
 
 ## 1-sample Z
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 ## Note
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 Is each head on target? The 1-sample Z test (Stat › Basic Statistics › 1-sample Z) takes the filler’s known standard deviation, 1.5 g, rather than estimating it from 30 jars, and tests each head’s mean against 502 g. Head 1: Z = 2.91 and p = 0.004, with its mean between 502.2599 and 503.3334 g at 95% confidence, so it runs high. Head 2: Z = −0.89 and p = 0.374, so the data do not show it off target: its mean is between 501.2199 and 502.2934 g, which holds 502 g.
 
 ## 1-sample Z
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 ## Note
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 How large an offset could 30 jars find? Power and sample size for the 1-sample Z test (Stat › Power and Sample Size › 1-sample Z), with the filler’s 1.5 g and α = 0.05, gives the chance of finding an offset in either direction: 0.446690 for 0.5 g and 0.954631 for 1 g. Head 1’s offset of about a gram was all but sure to show; an offset of half a gram in Head 2 would be missed more often than found, so its Z test says little about offsets that small.
 
 ## Moving average chart
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 ## Note
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 Head 1’s 30 jars were filled one after another, so its weights can show whether it drifted off target or sat high all along. A moving average chart (Stat › Control Charts › Time-weighted charts › Moving average chart) averages each jar with the four before it, against the 502 g target and the filler’s 1.5 g. Its limits settle at 499.988 and 504.012 g, and no average passes them: a shift of half a standard deviation is too small for five jars at a time to show.
 
 ## EWMA chart
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 ## Note
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 An EWMA chart (Stat › Control Charts › Time-weighted charts › EWMA chart) remembers further back: each point gives the newest jar a weight of 0.1 and the rest to all the jars before it, with limits 2.7 standard deviations of the average wide. It passes its upper limit at jars 12 and 24.
 
 ## CUSUM chart
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 ## Note
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 A CUSUM chart (Stat › Control Charts › Time-weighted charts › CUSUM chart) adds up how far each jar lies above 502 g beyond an allowance of half a standard deviation. The upper sum climbs from the first jar and passes its decision limit of 6 g at jar 23, and puts Head 1’s mean at about 503.013 g: the head has run high from the start, not drifted, which is what bringing its setting down fixes.
 
-## 2-sample t
+## Pre-Control
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 ## Note
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
+
+On the line itself, an operator needs a rule simpler than a chart. Pre-Control (Stat › Dominant-Cause Tools › Pre-Control) splits the label's 497 to 507 g into zones: green from 499.5 to 504.5 g, the middle half; yellow in the outer quarters; red beyond. Taking Head 1's jars as the operator would weigh them, the first five are all green, so the head qualifies; from then on the jars come in pairs, and all 12 pairs say continue: 28 of the 30 jars are green, and the two yellows, 504.8 g and 498.8 g, each come with a green partner. The last jar waits for its pair. With the head's own spread and offset, a Cpk of 1.11, a pair calls for an adjustment 0.7787% of the time and a stop 0.1663%.
+
+## 2-sample t
+
+*by StatLab · Jan 13, 2027, 5:00 AM*
+
+## Note
+
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 Do the two heads differ? The 2-sample t test (Stat › Basic Statistics › 2-sample t), by Welch’s method since nothing says the heads vary alike, puts Head 1 1.04 g above Head 2, with a 95% interval from 0.357 to 1.723 g. T is 3.05 with 57.56 degrees of freedom and p = 0.003: the data give strong evidence that the heads differ.
 
 ## 2-sample t
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 ## Note
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 How many jars would the next comparison of the heads need? Power and sample size for the 2-sample t test (Stat › Power and Sample Size › 2-sample t) finds the smallest number from each head that gives power 0.9 at α = 0.05: 49 for a difference of 1 g, whose power is then 0.904339, and 191 for 0.5 g, power 0.901347. Halving the difference to find takes about four times the jars.
 
 ## 1-sample
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 ## Note
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 The Z test found no offset in Head 2, but finding none is not showing there is none: with fewer jars any test finds nothing. The 1-sample equivalence test (Stat › Equivalence Tests › 1-sample) asks the question the other way round: is Head 2 within 1 g of the target, a limit set before weighing? Its mean minus 502 g is −0.24 g, and the 90% interval, from −0.67 to 0.18 g, lies inside ±1 g, so both one-sided tests reject (p = 0.003): Head 2 is shown to be on target within 1 g.
 
 ## 2-sample
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 ## Note
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 Could the heads count as filling alike, within 1 g of each other? The 2-sample equivalence test (Stat › Equivalence Tests › 2-sample) puts Head 2 1.04 g below Head 1 (−1.04), with a 90% interval from −1.61 to −0.47 g that reaches past −1 g, and p = 0.546: the heads are not shown to be equivalent. Moving Head 1 to the target fixes this too.
 
 ## 1-sample Wilcoxon
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 ## Note
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 The Z and t tests assume roughly normal weights, and Head 1 has a light jar. The 1-sample Wilcoxon test (Stat › Nonparametrics › 1-sample Wilcoxon) tests each head’s median against 502 g without that assumption, only symmetry. Head 1: p = 0.0007769, with its median between 502.500 and 503.300 g at 95.03% confidence. Head 2: p = 0.2446, with its median between 501.200 and 502.250 g. The same verdicts as the Z test: Head 1 runs high, and Head 2 shows no offset. Head 2 tests 29 jars, not 30: one weighs exactly 502 g, and the test leaves it out.
 
 ## Mann-Whitney
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 ## Note
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 The Mann-Whitney test (Stat › Nonparametrics › Mann-Whitney) compares the heads by ranks: W = 1136.5, with an exact p-value of 0.0008274. It puts Head 1’s median 1.200 g above Head 2’s, between 0.500 and 1.900 g at 95.04% confidence, close to the t test’s 1.04 g.
 
 ## 2-sample bootstrap
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 ## Note
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 The bootstrap puts an interval on the difference of the medians without ranks or a normal curve. The 2-sample bootstrap (Stat › Resampling › 2-sample bootstrap) draws 30 jars from each head’s own 30, with replacement, 10,000 times, and takes the difference of the medians each time: Head 1’s median, 502.95 g, is 1.200 g above Head 2’s, 501.75 g, and 95% of the resampled differences fall between 0.550 and 2.150 g, all above 0. The seed, 2026, makes the same resamples every time the project runs.
 
 ## Randomization test
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 ## Note
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 If the heads filled alike, which jar came from which head would not matter. The randomization test (Stat › Resampling › Randomization test) shuffles the 60 jars between the heads 10,000 times: only 30 shuffles parted the means by as much as the 1.040 g the heads show, p = 0.003, with a standard error of 0.00055 from the shuffling. The same verdict as the 2-sample t test, with no assumption about the shape of the weights.
 
 ## 1 variance
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 ## Note
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 Is each head’s spread within the filler’s 1.5 g? The 1 variance test (Stat › Basic Statistics › 1 variance) tests each head’s standard deviation against it, by Bonett’s method, which does not need normal data, and by the chi-square test, which does. Head 1, at 1.2620 g, gives p = 0.444 by Bonett’s method and 0.249 by chi-square; Head 2, at 1.3778 g, 0.590 and 0.589. Neither head’s spread differs from the filler’s record. Head 1’s Bonett interval, 0.8524 to 1.9992 g, is wider than its chi-square one, 1.0051 to 1.6966 g: Bonett’s method allows for the long tail its light jar gives, where the chi-square test assumes normal data.
 
 ## 1-sample bootstrap
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 ## Note
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 The 1-sample bootstrap (Stat › Resampling › 1-sample bootstrap) gives each head’s standard deviation an interval without assuming normal data, from 10,000 resamples of its 30 jars: Head 1’s 1.2620 g lies between 0.7681 and 1.6617 g, Head 2’s 1.3778 g between 0.9866 and 1.6900 g. Both hold the filler’s 1.5 g, as the tests above found.
 
 ## 1 variance
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 ## Note
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 Would 30 jars notice a head whose spread had grown? Power and sample size for 1 variance (Stat › Power and Sample Size › 1 variance), for the chi-square test that the standard deviation is above the filler’s, gives power 0.558949 if it were 1.25 times the filler’s and 0.923468 if 1.5 times: a large growth would show, a modest one only about half the time.
 
 ## 2 variances
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 ## Note
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 Do the heads vary alike? The 2 variances test (Stat › Basic Statistics › 2 variances) puts the ratio of their standard deviations at 0.915966, and neither Bonett’s test (p = 0.713) nor Levene’s (p = 0.422) finds a difference. Welch’s t test above did not need equal spreads, and the heads have them anyway: moving Head 1’s mean is the whole fix.
 
 ## 2 variances
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 ## Note
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 How different must the heads’ spreads be for 30 jars each to show it? Power and sample size for 2 variances (Stat › Power and Sample Size › 2 variances), for Levene’s test with power 0.8, finds the ratios of standard deviations it detects: below 0.552012 or above 1.81155. The heads’ ratio, 0.915966, is far inside that range, so the test above could not have told a ratio this close to 1 from equal spreads either way.
 
 ## Sample size for tolerance intervals
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 ## Note
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 To promise customers a range that holds 95% of jars, with 95% confidence, a tolerance interval needs enough jars. Sample size for tolerance intervals (Stat › Power and Sample Size › Sample size for tolerance intervals) shows what 30 and 100 jars a head would give. With 30, a normal interval covers more than 99.776% of jars only 5% of the time, so it is wide; and one without the normal assumption, from the lightest jar to the heaviest, covers 95% with only 44.65% confidence. With 100 jars the normal interval’s 99.776% drops to 98.6914%, and the other reaches 96.29% confidence.
 
 ## Tolerance intervals
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 ## Note
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 With the 30 jars a head already weighed, a tolerance interval (Stat › Quality Tools › Tolerance intervals) gives the range itself: with 95% confidence, at least 95% of Head 1's jars weigh between 499.572 and 506.021 g, and of Head 2's between 498.236 and 505.277 g. Each is the mean plus or minus 2.55489 standard deviations, wider than the jars' own scatter because 30 jars only estimate it. Without the normal assumption, the lightest to the heaviest of Head 1's jars, 498.8 to 504.8 g, cover 95% with far less confidence, as the sample size study warned.
 
 ## Note
 
-*by StatLab · Jan 12, 2027, 5:00 AM*
+*by StatLab · Jan 13, 2027, 5:00 AM*
 
 Findings and actions:
 

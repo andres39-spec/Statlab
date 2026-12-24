@@ -5,7 +5,7 @@ slug: prueba-b-vs-c
 category: dominant-cause
 tools: stat.dominant-cause.b-vs-c
 related: tukey-end-count-test, mann-whitney-test, two-sample-t-test, variables-search, dominant-cause-search-explained, hypothesis-testing-explained
-updated: 2026-12-02
+updated: 2026-12-24
 ---
 
 La **prueba B vs C** comprueba si un proceso o diseño propuesto como **mejor** (B, del inglés *better*) realmente supera al **actual** (C, del inglés *current*), con muy pocas unidades. En su forma básica haces 3 unidades con B y 3 con C, en orden aleatorio, y ordenas las seis por la salida. Si las tres unidades B quedan mejor que las tres C, la probabilidad de que eso pasara por suerte es de 1 en 20, así que puedes afirmar la mejora con 95% de confianza. Es el paso de confirmación de una [búsqueda de causa dominante](learn:dominant-cause-search-explained), como la describen Keki y Adi Bhote en *World Class Quality* (2.ª ed., 2000).
@@ -47,6 +47,13 @@ Otros tamaños de muestra funcionan igual. Cuando cada B debe superar a cada C:
 | 5 | 5 | 0.004 |
 
 La línea "1 B y 19 C" es útil cuando ya existen datos de C: una unidad nueva que supera a 19 unidades actuales da la misma confianza del 95%. Las muestras más grandes también permiten cierto traslape entre B y C; entonces usa un conteo de extremos (consulta la [prueba de conteo de extremos de Tukey](learn:tukey-end-count-test)) o una [prueba de Mann-Whitney](learn:mann-whitney-test).
+
+## Cómo hacerlo en StatLab
+
+1. Pon los resultados de las unidades B en una columna y los de las C en otra (lo usual es 3 y 3; hasta 100 unidades en total).
+2. Elige **Estadísticas › Herramientas de causa dominante › Prueba B vs C…**, elige la columna de B y la de C, y di si los valores mejores son los **más altos** o los **más bajos**.
+3. StatLab ordena todas las unidades juntas y dice si cada B le gana a cada C. Si es así, la probabilidad de que ocurra por azar es 1/C(n_B + n_C, n_B): 1/20 = 0.05 para 3 y 3, 1/70 para 4 y 4. Si los grupos se traslapan, da la prueba exacta unilateral de Mann-Whitney de la suma de rangos de B en la dirección mejor, con los empates en su rango promedio.
+4. También da la distancia entre la peor B y la mejor C (en la dirección mejor) y la diferencia entre sus medianas, con una gráfica de las unidades en orden de rango.
 
 ## Ejemplo
 

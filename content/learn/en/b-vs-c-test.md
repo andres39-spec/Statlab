@@ -5,7 +5,7 @@ slug: b-vs-c-test
 category: dominant-cause
 tools: stat.dominant-cause.b-vs-c
 related: tukey-end-count-test, mann-whitney-test, two-sample-t-test, variables-search, dominant-cause-search-explained, hypothesis-testing-explained
-updated: 2026-12-02
+updated: 2026-12-24
 ---
 
 The **B vs C test** checks whether a proposed **better** process or design (B) really outperforms the **current** one (C), using very few units. In its basic form you make 3 units with B and 3 with C, in random order, and rank all six by the output. If all three B units rank better than all three C units, the chance that this happened by luck is 1 in 20, so you can claim the improvement with 95% confidence. It is the confirmation step of a [dominant-cause search](learn:dominant-cause-search-explained), as described in Keki and Adi Bhote's *World Class Quality* (2nd ed., 2000).
@@ -47,6 +47,13 @@ Other sample sizes work the same way. When every B must outrank every C:
 | 5 | 5 | 0.004 |
 
 The "1 B and 19 C" line is handy when C data already exist: one new unit that beats 19 current units gives the same 95% confidence. Larger samples also allow some overlap between B and C; then use an end count (see the [Tukey end-count test](learn:tukey-end-count-test)) or a [Mann-Whitney test](learn:mann-whitney-test).
+
+## How to do it in StatLab
+
+1. Put the B units' results in one column and the C units' in another (3 and 3 is usual; up to 100 units in all).
+2. Choose **Stat › Dominant-Cause Tools › B vs C test…**, choose the B column and the C column, and say whether **higher** or **lower** values are better.
+3. StatLab ranks all the units together and says whether every B beats every C. If so, the chance of that by luck is 1/C(n_B + n_C, n_B): 1/20 = 0.05 for 3 and 3, 1/70 for 4 and 4. If the groups overlap, it gives the exact one-sided Mann-Whitney test of B's rank sum in the better direction, with ties given their average rank.
+4. It also gives the gap between the worst B and the best C (in the better direction) and the difference between their medians, with a plot of the units in rank order.
 
 ## Example
 

@@ -887,6 +887,33 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             ("qMpLimit", Js::Number(30.0)),
             ("resolutionLimit", Js::Number(5.0)),
         ],
+        "stat.quality.multi-vari" => vec![("center", s("mean"))],
+        "stat.quality.variability" => vec![("model", s("nested")), ("sdChart", Js::Bool(true))],
+        "stat.dominant-cause.measurement-agreement" => {
+            vec![("band", s("range")), ("level", Js::Number(95.0)), ("guide", Js::Number(6.0))]
+        }
+        "stat.dominant-cause.tolerance-parallelogram" => {
+            vec![("lsl", Js::Null), ("usl", Js::Null), ("band", s("sigma")), ("k", Js::Number(3.0)), ("level", Js::Number(95.0))]
+        }
+        // P5's dominant-cause tools.
+        "stat.dominant-cause.concentration" => vec![
+            ("layout", s("zones")),
+            ("zones", Js::Null),
+            ("x", Js::Null),
+            ("y", Js::Null),
+            ("counts", Js::Null),
+            ("areas", Js::Null),
+            ("columns", Js::Number(4.0)),
+            ("rows", Js::Number(3.0)),
+            ("xFrom", Js::Null),
+            ("xTo", Js::Null),
+            ("yFrom", Js::Null),
+            ("yTo", Js::Null),
+            ("seed", Js::Number(1.0)),
+            ("simulations", Js::Number(10000.0)),
+        ],
+        "stat.dominant-cause.end-count" => vec![("first", Js::Null), ("second", Js::Null), ("samples", Js::Null), ("groups", Js::Null)],
+        "stat.dominant-cause.b-vs-c" => vec![("direction", s("higher"))],
         "stat.control-charts.acceptance" => vec![
             ("layout", s("column")),
             ("subgroup", single()),
@@ -898,6 +925,32 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             ("alpha", Js::Number(0.05)),
             ("p2", Js::Null),
             ("beta", Js::Number(0.1)),
+        ],
+        "stat.dominant-cause.pre-control" => vec![("lsl", Js::Null), ("usl", Js::Null), ("target", Js::Null)],
+        "stat.quality.oee" => vec![
+            ("entry", s("columns")),
+            ("labels", Js::Null),
+            ("planned", Js::Null),
+            ("downtime", Js::Null),
+            ("breakdowns", Js::Null),
+            ("setups", Js::Null),
+            ("smallStops", Js::Null),
+            ("cycle", Js::Null),
+            ("cycleValue", Js::Null),
+            ("total", Js::Null),
+            ("good", Js::Null),
+            ("startupRejects", Js::Null),
+            (
+                "numbers",
+                Js::Object(
+                    ["planned", "downtime", "breakdowns", "setups", "smallStops", "total", "good", "startupRejects"]
+                        .iter()
+                        .map(|key| ((*key).to_owned(), Js::Null))
+                        .collect(),
+                ),
+            ),
+            ("timeUnit", s("minutes")),
+            ("cycleUnit", s("seconds")),
         ],
         "stat.quality.capability.normal" | "stat.quality.capability.summary" => vec![
             ("layout", s("column")),

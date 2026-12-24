@@ -150,6 +150,22 @@ pub const ANALYSIS_IDS: &[&str] = &[
     "stat.quality.acceptance-sampling",
     "stat.quality.gage.vda-5",
     "stat.control-charts.acceptance",
+    "stat.quality.multi-vari",
+    "stat.quality.variability",
+    "stat.dominant-cause.measurement-agreement",
+    "stat.dominant-cause.tolerance-parallelogram",
+    // P5's dominant-cause tools.
+    "stat.dominant-cause.components-search",
+    "stat.dominant-cause.variables-search",
+    "stat.dominant-cause.concentration",
+    // P5: Pre-Control.
+    "stat.dominant-cause.pre-control",
+    // P5: the OEE calculator.
+    "stat.quality.oee",
+    "stat.dominant-cause.end-count",
+    "stat.dominant-cause.b-vs-c",
+    "stat.dominant-cause.paired-comparisons",
+    "stat.dominant-cause.product-process-search",
 ];
 
 /// `isAnalysisId`.

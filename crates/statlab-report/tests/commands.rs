@@ -175,14 +175,40 @@ fn sample(id: &str) -> Json {
         "stat.quality.tolerance-intervals" => {
             json!({ "columns": [0], "summary": null, "coverage": 0.95, "confidence": 0.95, "interval": "two-sided" })
         }
+        "stat.quality.multi-vari" => json!({ "response": 0, "factors": [2], "center": "mean" }),
+        "stat.quality.variability" => json!({ "response": 0, "factors": [2], "model": "nested", "sdChart": true }),
+        "stat.dominant-cause.measurement-agreement" => json!({ "first": 0, "second": 6, "band": "range", "level": 0.95, "guide": 6 }),
+        "stat.dominant-cause.tolerance-parallelogram" => {
+            json!({ "x": 1, "y": 0, "lsl": 9, "usl": 12, "band": "sigma", "k": 3, "level": 0.95 })
+        }
         "stat.quality.gage.vda-5" => json!({
             "components": [{ "name": "Calibration", "stage": "ms", "kind": "expanded", "value": 0.02, "k": 2 }],
             "readings": 0, "reference": 10, "lsl": 9, "usl": 12, "tolerance": null, "k": 2,
             "qMsLimit": 0.15, "qMpLimit": 0.3, "resolutionLimit": 0.05,
         }),
+        // P5's dominant-cause tools.
+        "stat.dominant-cause.components-search" | "stat.dominant-cause.variables-search" => {
+            json!({ "stage": 3, "name": 2, "best": 0, "worst": 1 })
+        }
+        "stat.dominant-cause.concentration" => json!({
+            "layout": "zones", "zones": 5, "x": -1, "y": -1, "counts": 6, "areas": -1, "columns": 4, "rows": 3,
+            "xFrom": null, "xTo": null, "yFrom": null, "yTo": null, "seed": 1, "simulations": 10000,
+        }),
+        "stat.dominant-cause.end-count" => json!({ "first": 0, "second": 1, "samples": -1, "groups": -1 }),
+        "stat.dominant-cause.b-vs-c" => json!({ "better": 0, "current": 1, "direction": "higher" }),
+        "stat.dominant-cause.paired-comparisons" | "stat.dominant-cause.product-process-search" => {
+            json!({ "columns": [0, 1], "status": 2, "good": "A" })
+        }
         "stat.control-charts.acceptance" => json!({
             "columns": [0], "layout": "column", "subgroup": { "kind": "number", "value": 5 }, "lsl": 9, "usl": 12,
             "sigma": null, "sigmaMethod": "pooled", "p1": 0.001, "alpha": 0.05, "p2": null, "beta": 0.1,
+        }),
+        "stat.dominant-cause.pre-control" => json!({ "column": 0, "lsl": 9.5, "usl": 11.5, "target": null }),
+        "stat.quality.oee" => json!({
+            "entry": "columns", "labels": 2, "planned": 1, "downtime": 6, "breakdowns": -1, "setups": -1, "smallStops": -1,
+            "cycle": 3, "cycleValue": null, "total": 1, "good": 0, "startupRejects": -1,
+            "numbers": { "planned": null, "downtime": null, "breakdowns": null, "setups": null, "smallStops": null, "total": null, "good": null, "startupRejects": null },
+            "timeUnit": "minutes", "cycleUnit": "seconds",
         }),
         "stat.quality.acceptance-sampling" => json!({
             "kind": "attributes", "mode": "create", "distribution": "binomial", "sigma": "unknown", "aql": 0.01, "rql": 0.05,
@@ -401,7 +427,7 @@ fn changed(id: &str, change: Json) -> Outcome {
 
 #[test]
 fn keep_their_settings_by_column_name_and_run_them_again_wherever_the_columns_moved() {
-    assert_eq!(ANALYSES.len(), 130);
+    assert_eq!(ANALYSES.len(), 143);
     let (sheet, moved) = (sheet(), moved());
     for (id, _) in ANALYSES {
         let first = first_run(id, &sheet);

@@ -29,8 +29,10 @@ use serde_json::{Map, Value};
 
 use super::descriptive::statistic as stat_text;
 use super::results::{
-    CurveName, CurvePlot, EffectsPlot, MeansPlot, SurfacePlot, TestBars, TestChart, TestHistogram, TestMessage, TestResult, TestTable,
+    CurveName, CurvePlot, EffectsPlot, HeatmapPlot, MeansPlot, SurfacePlot, TestBars, TestChart, TestHistogram, TestMessage, TestResult,
+    TestTable, ZonesChart,
 };
+use super::results::{VariationLine, VariationPanel, VariationPlot};
 use super::{
     GlossaryEntry, ResultView, Say, TableData, ViewGraph, ViewTable, chart_decimal, comma, entry, list_separator, numeric_column,
     text_column, tick,
@@ -41,10 +43,14 @@ use crate::charts::effects_plot::{EffectsInput, EffectsKind, effects_drawing};
 use crate::charts::histogram::{Bins, HistogramInput, histogram_panel};
 use crate::charts::means_plot::{MeansLineInput, MeansPanelInput, MeansPlotInput, means_plot_panels};
 use crate::charts::power_curve::{CurveLineInput, PowerCurveInput, power_curve_drawing};
+use crate::charts::pre_control::{PreControlInput, ZoneKind, pre_control_drawing};
 use crate::charts::shapes::CATEGORY_FILLS;
 use crate::charts::shapes::stack_drawings;
 use crate::charts::shapes::{ColorRole, Drawing, Shape};
 use crate::charts::surface_plot::{SurfaceChartInput, SurfaceKind, surface_drawing};
+use crate::charts::variation_plot::{
+    LevelRowInput, SpanInput, VariationLineInput, VariationPanelInput, VariationPlotInput, variation_plot_panels,
+};
 use crate::i18n::{Lang, Localized};
 use statlab_data::js;
 use statlab_data::regional::Regional;
@@ -1101,6 +1107,18 @@ pub fn known(result: &TestResult) -> bool {
             && message_known(&bars.y_title)
             && bars.categories.iter().all(message_known)
             && bars.series.iter().all(|line| message_known(&line.name))
+    }) && result.variation.iter().all(|plot| {
+        let lines_known = |lines: &[VariationLine]| lines.iter().flat_map(|line| &line.name).all(message_known);
+        message_known(&plot.title)
+            && message_known(&plot.y_title)
+            && lines_known(&plot.lines)
+            && plot.lower.iter().all(|lower| message_known(&lower.y_title) && lines_known(&lower.lines))
+    }) && result.zones.iter().all(|chart| {
+        message_known(&chart.title)
+            && message_known(&chart.x_title)
+            && message_known(&chart.y_title)
+            && message_known(&chart.key)
+            && chart.names.iter().chain(&chart.lines).all(message_known)
     }) && result.readings.iter().all(message_known)
         && result.plain.iter().all(message_known)
         && result.details.iter().all(message_known)
@@ -1247,6 +1265,47 @@ fn chart_view(writer: &Writer, chart: &TestChart) -> Option<ViewGraph> {
     Some(ViewGraph { title, drawing, parts: Vec::new(), key: Some(key) })
 }
 
+/// A Pre-Control chart: the readings over their zones.
+fn zones_view(writer: &Writer, chart: &ZonesChart) -> Option<ViewGraph> {
+    let width = chart.values.len();
+    if width == 0 || chart.zones.len() != width || chart.names.len() != 3 || chart.lines.len() != 4 {
+        return None;
+    }
+    let title = writer.message(&chart.title);
+    let y_title = writer.message(&chart.y_title);
+    let names: Vec<String> = chart.names.iter().map(|name| writer.message(name)).collect();
+    let line =
+        |at: Option<f64>, k: usize| at.map(|at| (at, format!("{}={}", writer.message(&chart.lines[k]), writer.number("stat", Some(at)))));
+    let zones: Vec<Option<ZoneKind>> = chart.zones.iter().map(|zone| zone.as_deref().and_then(ZoneKind::of)).collect();
+    let tip = |i: usize| {
+        let zone = match zones[i] {
+            Some(ZoneKind::Green) => &names[0],
+            Some(ZoneKind::Yellow) => &names[1],
+            Some(ZoneKind::Red) => &names[2],
+            None => "",
+        };
+        format!("{}: {} = {} ({zone})", i + 1, y_title, writer.number("stat", chart.values[i]))
+    };
+    let drawing = pre_control_drawing(&PreControlInput {
+        title: title.clone(),
+        x_title: writer.message(&chart.x_title),
+        y_title: y_title.clone(),
+        label: title.clone(),
+        values: chart.values.clone(),
+        zones: zones.clone(),
+        lsl: line(chart.lsl, 0),
+        lower_line: line(chart.lower_line, 1),
+        upper_line: line(chart.upper_line, 2),
+        usl: line(chart.usl, 3),
+        zone_names: [names[0].clone(), names[1].clone(), names[2].clone()],
+        qualified: chart.qualified.clone(),
+        signals: chart.signals.clone(),
+        decimal: chart_decimal(writer.regional),
+        tip: &tip,
+    });
+    Some(ViewGraph { title, drawing, parts: Vec::new(), key: Some(writer.message(&chart.key)) })
+}
+
 /// A chart of clustered bars: a group of bars per category, a color per series, with a legend.
 fn bars_view(writer: &Writer, bars: &TestBars) -> Option<ViewGraph> {
     let width = bars.categories.len();
@@ -1315,6 +1374,69 @@ fn plot_view(writer: &Writer, plot: &MeansPlot) -> Option<ViewGraph> {
                 lines: panel.series.iter().map(|line| MeansLineInput { name: line.name.clone(), values: line.values.clone() }).collect(),
             })
             .collect(),
+        decimal: chart_decimal(writer.regional),
+        tip: &tip,
+    });
+    let drawing = stack_drawings(&drawings, &title)?;
+    let parts = if drawings.len() > 1 { drawings } else { Vec::new() };
+    Some(ViewGraph { title, drawing, parts, key: None })
+}
+
+/// A chart of variation by nested or crossed factors (the multi-vari and variability charts): every
+/// value in its slot, the lines of centers, the levels in rows under the axis, and the lower panel.
+fn variation_view(writer: &Writer, plot: &VariationPlot) -> Option<ViewGraph> {
+    if plot.slots == 0 || plot.rows.is_empty() {
+        return None;
+    }
+    let title = writer.message(&plot.title);
+    let reference = |at: Option<f64>, name: Option<&TestMessage>| {
+        let name = name.map_or_else(|| writer.say.t(fpReference).to_string(), |name| writer.message(name));
+        at.map(|at| (at, format!("{name} = {}", writer.number("stat", Some(at)))))
+    };
+    let lines = |lines: &[VariationLine]| -> Vec<VariationLineInput> {
+        lines
+            .iter()
+            .map(|line| VariationLineInput {
+                name: line.name.as_ref().map(|name| writer.message(name)).unwrap_or_default(),
+                xs: line.xs.clone(),
+                ys: line.ys.clone(),
+                color: line.color,
+                dashed: line.dashed,
+                marks: line.marks,
+            })
+            .collect()
+    };
+    // A slot's tooltip: its labels from the outermost factor in, and the value.
+    let names: Vec<String> = (0..plot.slots)
+        .map(|slot| {
+            let labels = plot.rows.iter().rev().filter_map(|row| row.labels.iter().find(|span| span.from <= slot && slot <= span.to));
+            labels.map(|span| span.text.clone()).collect::<Vec<_>>().join(" · ")
+        })
+        .collect();
+    let tip = |slot: usize, value: f64| format!("{}: {}", names.get(slot).map_or("", String::as_str), writer.number("stat", Some(value)));
+    let panel = |y_title: &TestMessage, line_set: &[VariationLine], at: Option<f64>, name: Option<&TestMessage>| VariationPanelInput {
+        y_title: writer.message(y_title),
+        lines: lines(line_set),
+        reference: reference(at, name),
+    };
+    let drawings = variation_plot_panels(&VariationPlotInput {
+        title: title.clone(),
+        label: title.clone(),
+        slots: plot.slots,
+        rows: plot
+            .rows
+            .iter()
+            .map(|row| LevelRowInput {
+                name: row.name.clone(),
+                labels: row.labels.iter().map(|span| SpanInput { text: span.text.clone(), from: span.from, to: span.to }).collect(),
+            })
+            .collect(),
+        points: plot.points.clone(),
+        upper: panel(&plot.y_title, &plot.lines, plot.reference, plot.reference_name.as_ref()),
+        lower: plot
+            .lower
+            .as_ref()
+            .map(|lower: &VariationPanel| panel(&lower.y_title, &lower.lines, lower.reference, lower.reference_name.as_ref())),
         decimal: chart_decimal(writer.regional),
         tip: &tip,
     });
@@ -1445,6 +1567,40 @@ fn surface_view(writer: &Writer, plot: &SurfacePlot) -> Option<ViewGraph> {
     Some(ViewGraph { title, drawing, parts: Vec::new(), key: Some(writer.message(&plot.key)) })
 }
 
+/// The concentration chart's map: the grid's cells shaded by their counts.
+fn heatmap_view(writer: &Writer, plot: &HeatmapPlot) -> Option<ViewGraph> {
+    let (nx, ny) = (plot.x_edges.len(), plot.y_edges.len());
+    if nx < 2 || ny < 2 || plot.counts.len() + 1 != ny || plot.counts.iter().any(|row| row.len() + 1 != nx) {
+        return None;
+    }
+    let title = writer.message(&plot.title);
+    let (x_title, y_title, key_title) = (writer.message(&plot.x_title), writer.message(&plot.y_title), writer.message(&plot.key_title));
+    let tip = |i: usize, j: usize| {
+        let n = |v: f64| writer.number("sig6", Some(v));
+        format!(
+            "{x_title} {} – {}, {y_title} {} – {}: {key_title} {}",
+            n(plot.x_edges[i]),
+            n(plot.x_edges[i + 1]),
+            n(plot.y_edges[j]),
+            n(plot.y_edges[j + 1]),
+            js::number_to_string(plot.counts[j][i])
+        )
+    };
+    let drawing = crate::charts::heatmap::heatmap_drawing(&crate::charts::heatmap::HeatmapInput {
+        title: title.clone(),
+        x_title: x_title.clone(),
+        y_title: y_title.clone(),
+        key_title: key_title.clone(),
+        label: title.clone(),
+        x_edges: &plot.x_edges,
+        y_edges: &plot.y_edges,
+        counts: &plot.counts,
+        decimal: chart_decimal(writer.regional),
+        tip: &tip,
+    });
+    Some(ViewGraph { title, drawing, parts: Vec::new(), key: Some(writer.message(&plot.key)) })
+}
+
 /// A histogram of resampled statistics, with a dashed line at each named value.
 fn histogram_view(writer: &Writer, histogram: &TestHistogram) -> Option<ViewGraph> {
     if histogram.edges.len() < 2 || histogram.counts.len() + 1 != histogram.edges.len() {
@@ -1541,10 +1697,13 @@ pub fn test_view(result: &TestResult, regional: Regional, lang: Lang) -> ResultV
         .filter_map(|chart| chart_view(&writer, chart))
         .chain(result.effects.iter().filter_map(|plot| effects_view(&writer, plot)))
         .chain(result.surfaces.iter().filter_map(|plot| surface_view(&writer, plot)))
+        .chain(result.heatmaps.iter().filter_map(|plot| heatmap_view(&writer, plot)))
         .chain(result.plots.iter().filter_map(|plot| plot_view(&writer, plot)))
+        .chain(result.variation.iter().filter_map(|plot| variation_view(&writer, plot)))
         .chain(result.curves.iter().filter_map(|curve| curve_view(&writer, curve)))
         .chain(result.histograms.iter().filter_map(|histogram| histogram_view(&writer, histogram)))
         .chain(result.bars.iter().filter_map(|bars| bars_view(&writer, bars)))
+        .chain(result.zones.iter().filter_map(|chart| zones_view(&writer, chart)))
         .collect();
     let paragraphs = |messages: &[TestMessage]| -> Vec<String> {
         messages.iter().map(|message| writer.message(message)).filter(|text| !text.is_empty()).collect()

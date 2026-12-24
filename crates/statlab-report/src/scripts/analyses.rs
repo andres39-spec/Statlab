@@ -24,12 +24,18 @@ use super::capability_more::{CapabilityMoreSettings, capability_more_script};
 use super::category_graphs::{BarChartSettings, PieChartSettings, bar_chart_script, pie_chart_script};
 use super::cause_effect::{CauseEffectBranchSetting, CauseEffectSettings, cause_effect_script};
 use super::chunky::{ChunkySettings, chunky_script};
+use super::concentration::{ConcentrationSettings, concentration_script};
 use super::control_charts::{ControlChartSettings, Historical, control_chart_script, family_of};
 use super::control_data::SubgroupSpec;
 use super::descriptive::descriptive_script;
 use super::design_power::{DesignPowerSettings, design_power_script};
 use super::distribution_plot::{DistributionPlotSettings, distribution_plot_script};
+use super::dominant_search::{SearchSettings, search_script};
 use super::emp::{EmpSettings, emp_script};
+use super::end_count::{
+    BVsCSettings, EndCountSettings, SearchSettings as PairedSearchSettings, b_vs_c_script, end_count_script,
+    search_script as paired_search_script,
+};
 use super::equal_variances::{EqualVariancesSettings, equal_variances_script};
 use super::equivalence::{EquivalenceSettings, equivalence_script};
 use super::factor_plots::{FactorPlotSettings, factor_plots_script};
@@ -42,13 +48,17 @@ use super::glm::{GlmSettings, glm_script};
 use super::graphical_summary::graphical_summary_script;
 use super::graphs::{grouped_script, grouped_series, histogram_script, time_series_script};
 use super::means_tests::{MeansSettings, Stacked, means_test_script};
+use super::measurement_agreement::{AgreementSettings, agreement_script};
 use super::mixture::{MixtureModel, MixtureSettings, mixture_script};
+use super::multi_vari::{VariationSettings, variation_script};
 use super::multivariate::{MultivariateSettings, multivariate_script};
 use super::nonparametrics::{NonparametricSettings, nonparametric_script};
 use super::normality::normality_script;
+use super::oee::{OeeNumbers, OeeSettings, oee_script};
 use super::optimizer::{OptimizerGoal, OptimizerSettings, optimizer_script};
 use super::pareto::{ParetoSettings, pareto_script};
 use super::power::{PowerSettings, power_script};
+use super::pre_control::{PreControlSettings, pre_control_script};
 use super::probability_plot::probability_plot_script;
 use super::rare_events::{RareEventSettings, rare_event_script};
 use super::readers::{finished_status, read};
@@ -64,6 +74,7 @@ use super::surface_grid::{SurfacePlotKind, SurfacePlotSettings, surface_plot_scr
 use super::tables::{CrossSettings, FitSettings, TallySettings, cross_script, fit_script, tally_script};
 use super::taguchi::{TaguchiSettings, taguchi_script};
 use super::time_weighted::{TimeWeightedSettings, time_weighted_script};
+use super::tolerance_parallelogram::{ParallelogramSettings, parallelogram_script};
 use super::tolerance_sampling::{AcceptanceSettings, ToleranceIntervalSettings, acceptance_script, tolerance_interval_script};
 use super::vda5::{Vda5Component, Vda5Settings, vda5_script};
 use super::{Built, Natural, PythonScript};
@@ -200,6 +211,20 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.quality.acceptance-sampling", "acceptance_sampling.py"),
     ("stat.quality.gage.vda-5", "vda_study.py"),
     ("stat.control-charts.acceptance", "acceptance_control_chart.py"),
+    ("stat.quality.multi-vari", "multi_vari_chart.py"),
+    ("stat.quality.variability", "variability_chart.py"),
+    ("stat.dominant-cause.measurement-agreement", "measurement_agreement_plot.py"),
+    ("stat.dominant-cause.tolerance-parallelogram", "realistic_tolerance_parallelogram.py"),
+    // P5's dominant-cause tools.
+    ("stat.dominant-cause.components-search", "components_search.py"),
+    ("stat.dominant-cause.variables-search", "variables_search.py"),
+    ("stat.dominant-cause.concentration", "concentration_chart.py"),
+    ("stat.dominant-cause.pre-control", "pre_control.py"),
+    ("stat.quality.oee", "oee_calculator.py"),
+    ("stat.dominant-cause.end-count", "end_count_test.py"),
+    ("stat.dominant-cause.b-vs-c", "b_vs_c_test.py"),
+    ("stat.dominant-cause.paired-comparisons", "paired_comparisons.py"),
+    ("stat.dominant-cause.product-process-search", "product_process_search.py"),
 ];
 
 // ---- Settings as the builders take them ----
@@ -1328,6 +1353,145 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 beta: number(s, "beta")?,
             },
             regional,
+        )?,
+        // P5's dominant-cause tools.
+        "stat.dominant-cause.components-search" | "stat.dominant-cause.variables-search" => search_script(
+            ws,
+            &SearchSettings {
+                kind: if id.ends_with("variables-search") { "variables" } else { "components" }.to_owned(),
+                stage: column(s, "stage")?,
+                name: column(s, "name")?,
+                best: column(s, "best")?,
+                worst: column(s, "worst")?,
+            },
+        )?,
+        "stat.dominant-cause.concentration" => {
+            let range = |from: &str, to: &str| -> Result<Option<[f64; 2]>, String> {
+                Ok(match (nullable(s, from)?, nullable(s, to)?) {
+                    (Some(a), Some(b)) => Some([a, b]),
+                    (None, None) => None,
+                    _ => return Err("Give both ends of the part's extent, or neither.".to_owned()),
+                })
+            };
+            concentration_script(
+                ws,
+                &ConcentrationSettings {
+                    layout: text(s, "layout")?,
+                    zones: optional_column(s, "zones")?,
+                    x: optional_column(s, "x")?,
+                    y: optional_column(s, "y")?,
+                    counts: optional_column(s, "counts")?,
+                    areas: optional_column(s, "areas")?,
+                    columns: number(s, "columns")? as usize,
+                    rows: number(s, "rows")? as usize,
+                    x_range: range("xFrom", "xTo")?,
+                    y_range: range("yFrom", "yTo")?,
+                    seed: number(s, "seed")?,
+                    simulations: number(s, "simulations")?,
+                },
+                regional,
+                natural,
+            )?
+        }
+        "stat.dominant-cause.pre-control" => pre_control_script(
+            ws,
+            &PreControlSettings {
+                column: column(s, "column")?,
+                lsl: nullable(s, "lsl")?,
+                usl: nullable(s, "usl")?,
+                target: nullable(s, "target")?,
+            },
+        )?,
+        "stat.quality.oee" => {
+            let typed = field(s, "numbers")?;
+            oee_script(
+                ws,
+                &OeeSettings {
+                    entry: text(s, "entry")?,
+                    labels: optional_column(s, "labels")?,
+                    planned: optional_column(s, "planned")?,
+                    downtime: optional_column(s, "downtime")?,
+                    breakdowns: optional_column(s, "breakdowns")?,
+                    setups: optional_column(s, "setups")?,
+                    small_stops: optional_column(s, "smallStops")?,
+                    cycle: optional_column(s, "cycle")?,
+                    cycle_value: nullable(s, "cycleValue")?,
+                    total: optional_column(s, "total")?,
+                    good: optional_column(s, "good")?,
+                    startup_rejects: optional_column(s, "startupRejects")?,
+                    numbers: OeeNumbers {
+                        planned: nullable(typed, "planned")?,
+                        downtime: nullable(typed, "downtime")?,
+                        breakdowns: nullable(typed, "breakdowns")?,
+                        setups: nullable(typed, "setups")?,
+                        small_stops: nullable(typed, "smallStops")?,
+                        total: nullable(typed, "total")?,
+                        good: nullable(typed, "good")?,
+                        startup_rejects: nullable(typed, "startupRejects")?,
+                    },
+                    time_unit: text(s, "timeUnit")?,
+                    cycle_unit: text(s, "cycleUnit")?,
+                },
+            )?
+        }
+        "stat.dominant-cause.end-count" => end_count_script(
+            ws,
+            &EndCountSettings {
+                first: optional_column(s, "first").ok().flatten(),
+                second: optional_column(s, "second").ok().flatten(),
+                samples: optional_column(s, "samples").ok().flatten(),
+                groups: optional_column(s, "groups").ok().flatten(),
+            },
+            regional,
+            natural,
+        )?,
+        "stat.dominant-cause.b-vs-c" => b_vs_c_script(
+            ws,
+            &BVsCSettings { better: column(s, "better")?, current: column(s, "current")?, higher: text(s, "direction")? != "lower" },
+        )?,
+        "stat.dominant-cause.paired-comparisons" | "stat.dominant-cause.product-process-search" => paired_search_script(
+            ws,
+            &PairedSearchSettings {
+                columns: columns(s, "columns")?,
+                status: column(s, "status")?,
+                good: text(s, "good")?,
+                process: id == "stat.dominant-cause.product-process-search",
+            },
+            regional,
+            natural,
+        )?,
+        "stat.quality.multi-vari" | "stat.quality.variability" => {
+            let variability = id == "stat.quality.variability";
+            let settings = VariationSettings {
+                response: column(s, "response")?,
+                factors: columns(s, "factors")?,
+                center: if variability { "mean".to_owned() } else { text(s, "center")? },
+                model: if variability { text(s, "model")? } else { "nested".to_owned() },
+                sd_chart: variability && flag(s, "sdChart")?,
+            };
+            variation_script(ws, &settings, variability, regional, natural)?
+        }
+        "stat.dominant-cause.measurement-agreement" => agreement_script(
+            ws,
+            &AgreementSettings {
+                first: column(s, "first")?,
+                second: column(s, "second")?,
+                band: text(s, "band")?,
+                level: number(s, "level")?,
+                guide: number(s, "guide")?,
+            },
+        )?,
+        "stat.dominant-cause.tolerance-parallelogram" => parallelogram_script(
+            ws,
+            &ParallelogramSettings {
+                x: column(s, "x")?,
+                y: column(s, "y")?,
+                lsl: nullable(s, "lsl")?,
+                usl: nullable(s, "usl")?,
+                band: text(s, "band")?,
+                k: number(s, "k")?,
+                level: number(s, "level")?,
+            },
         )?,
         _ if id.starts_with("stat.control-charts.") && ANALYSES.iter().any(|(known, _)| *known == id) => {
             let kind = id.rsplit('.').next().unwrap_or_default();

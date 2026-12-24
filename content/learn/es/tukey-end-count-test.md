@@ -5,7 +5,7 @@ slug: prueba-de-conteo-de-extremos-de-tukey
 category: dominant-cause
 tools: stat.dominant-cause.end-count
 related: paired-comparisons, b-vs-c-test, mann-whitney-test, product-process-search, choosing-a-hypothesis-test
-updated: 2026-12-02
+updated: 2026-12-24
 ---
 
 La **prueba de conteo de extremos de Tukey**, también llamada prueba rápida de Tukey, compara dos grupos viendo solo los extremos del ordenamiento conjunto. Cuentas cuántos valores de un grupo quedan por encima de todo el otro grupo, sumas cuántos valores del otro grupo quedan por debajo de todo el primero y comparas el total con unos pocos conteos críticos: cerca de 7 para una significancia del 5%, 10 para el 1% y 13 para el 0.1%. John Tukey la publicó en 1959 como una prueba que se puede hacer de cabeza, y es la herramienta básica de las [comparaciones pareadas](learn:paired-comparisons) y de la [búsqueda de producto/proceso](learn:product-process-search).
@@ -46,12 +46,20 @@ Las probabilidades exactas dependen del tamaño de los grupos. Al enlistar todas
 | Tamaños de los grupos | P(conteo ≥ 7) | P(conteo ≥ 10) | P(conteo ≥ 13) |
 | --- | --- | --- | --- |
 | 6 y 6 | 0.035 | 0.004 | 0 (el máximo es 12) |
-| 8 y 8 | 0.040 | 0.005 | 0.0006 |
+| 8 y 8 | 0.039 | 0.005 | 0.0006 |
 | 10 y 10 | 0.043 | 0.006 | 0.0007 |
 | 12 y 12 | 0.045 | 0.006 | 0.0008 |
 | 6 y 10 | 0.055 | 0.008 | 0.0010 |
 
 Para grupos de tamaño parecido, los valores de Tukey son un poco conservadores. Cuando los tamaños difieren mucho (6 y 10 arriba), el mismo conteo es un poco menos significativo; Tukey dio una corrección para ese caso, o puedes usar las probabilidades exactas.
+
+## Cómo hacerlo en StatLab
+
+1. Pon los dos grupos en dos columnas, o ambos en una columna con una segunda columna que nombre el grupo de cada valor (dos nombres, como A y B).
+2. Elige **Estadísticas › Herramientas de causa dominante › Prueba de conteo de extremos de Tukey…**, elige **Cada grupo en su propia columna** o **Ambos grupos en una columna, con una columna que nombra el grupo de cada fila** y elige las columnas.
+3. StatLab encuentra qué grupo tiene el extremo superior, cuenta ambos extremos (un empate en el límite cuenta ½) y da la probabilidad exacta de un conteo al menos así de grande, con cualquier grupo arriba, contando todas las formas en que los valores pudieron repartirse entre los grupos, empates incluidos. Pasados 500 valores usa en su lugar la fórmula de Tukey para grupos grandes y lo dice.
+4. Una tabla compara el conteo con los 7, 10 y 13 de Tukey. Con n valores en el grupo menor, cuando el grupo mayor tiene más de 3 + 4n/3 valores StatLab aplica la corrección de Tukey por tamaños desiguales, como la da Sachs, y primero resta uno al conteo mientras el grupo mayor tiene menos de 2n valores, y la parte entera de (N − n + 1)/n desde 2n (dos para 3n, tres para 4n), con N el tamaño del grupo mayor. Un conteo corregido de 7 mantiene su probabilidad cerca de 5% (de 0.050 a 0.057 entre 3n y 8n valores). El veredicto usa la probabilidad exacta; la corrección solo dice dónde cae la regla rápida de Tukey. La confianza de Bhote (6 para 90%, 7 para 95%, 10 para 99%, 13 para 99.9%) se lee del conteo corregido.
+5. Una gráfica en orden de rango muestra todos los valores del menor al mayor, cada grupo en su color, para ver de un vistazo el traslape en los extremos.
 
 ## Ejemplo
 

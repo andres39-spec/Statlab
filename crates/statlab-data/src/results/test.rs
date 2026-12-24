@@ -2,8 +2,8 @@
 //! messages, which statlab-report's `views/test_result.rs` writes in words. Every table's columns
 //! have a heading, a meaning (or null) and a format, and every row a cell for each column that its
 //! format can write; a result may also carry decision charts (`is_chart`), plots of means (`is_plot`) and
-//! power curves (`is_curve`), histograms of resampled statistics (`is_histogram`) and clustered bars
-//! (`is_bars`). A decision chart may name its own key and its three lines (a control chart's). Whether a message's key names a text is the view's to check, since the texts
+//! power curves (`is_curve`), histograms of resampled statistics (`is_histogram`), clustered bars
+//! (`is_bars`) and Pre-Control charts (`is_zones`). A decision chart may name its own key and its three lines (a control chart's). Whether a message's key names a text is the view's to check, since the texts
 //! are statlab-report's.
 
 use crate::json::{Js, array, every, get, is_count, is_null, is_number, is_object, is_stat, is_text, number, text};
@@ -178,6 +178,32 @@ fn is_curve(curve: Option<&Js>) -> bool {
         && optional_message("key")
 }
 
+/// A Pre-Control chart (P5): each reading or a gap, with its zone (green, yellow or red on either
+/// side, or none where the reading is missing), the specification limits and pre-control lines it
+/// has, and the readings where production started and those that brought a signal.
+fn is_zones(chart: Option<&Js>) -> bool {
+    let width = array(get(chart, "values")).map_or(0, <[Js]>::len);
+    let level = |key| is_null(get(chart, key)) || is_number(get(chart, key));
+    let places = |key| every(get(chart, key), |i| is_count(i) && number(i).is_some_and(|i| i < width as f64));
+    is_object(chart)
+        && width > 0
+        && is_message(get(chart, "title"), 0)
+        && is_message(get(chart, "xTitle"), 0)
+        && is_message(get(chart, "yTitle"), 0)
+        && is_message(get(chart, "key"), 0)
+        && array(get(chart, "names")).is_some_and(|names| names.len() == 3 && names.iter().all(|name| is_message(Some(name), 0)))
+        && array(get(chart, "lines")).is_some_and(|names| names.len() == 4 && names.iter().all(|name| is_message(Some(name), 0)))
+        && every(get(chart, "values"), is_stat)
+        && array(get(chart, "zones")).is_some_and(|zones| zones.len() == width)
+        && every(get(chart, "zones"), |zone| {
+            is_null(zone) || matches!(text(zone), Some("green" | "yellowLow" | "yellowHigh" | "redLow" | "redHigh"))
+        })
+        && ["lsl", "usl", "lowerLine", "upperLine"].iter().all(|key| level(key))
+        && (is_number(get(chart, "lsl")) || is_number(get(chart, "usl")))
+        && places("qualified")
+        && places("signals")
+}
+
 /// A histogram of resampled statistics (bootstrapping and the randomization test): bars over
 /// edges in rising order, one count fewer than edges, and vertical lines at named values (the
 /// observed statistic, an interval's ends).
@@ -260,6 +286,78 @@ fn is_surface(plot: Option<&Js>) -> bool {
             }))
 }
 
+/// The concentration chart's map (P5): a grid of counts over cells, X across and Y up, the cells'
+/// edges rising along each axis (one more edge than cells), every count 0 or more.
+fn is_heatmap(plot: Option<&Js>) -> bool {
+    let numbers = |key| array(get(plot, key)).map_or(Vec::new(), |items| items.iter().map(|v| number(Some(v))).collect::<Vec<_>>());
+    let rising = |values: &[Option<f64>]| values.iter().all(|v| v.is_some_and(f64::is_finite)) && values.windows(2).all(|w| w[0] < w[1]);
+    let (xs, ys) = (numbers("xEdges"), numbers("yEdges"));
+    is_object(plot)
+        && is_message(get(plot, "title"), 0)
+        && is_message(get(plot, "xTitle"), 0)
+        && is_message(get(plot, "yTitle"), 0)
+        && is_message(get(plot, "keyTitle"), 0)
+        && is_message(get(plot, "key"), 0)
+        && (2..=101).contains(&xs.len())
+        && (2..=101).contains(&ys.len())
+        && rising(&xs)
+        && rising(&ys)
+        && array(get(plot, "counts")).is_some_and(|rows| {
+            rows.len() + 1 == ys.len()
+                && rows.iter().all(|row| {
+                    array(Some(row)).is_some_and(|row| {
+                        row.len() + 1 == xs.len() && row.iter().all(|v| number(Some(v)).is_some_and(|c| c.is_finite() && c >= 0.0))
+                    })
+                })
+        })
+}
+
+/// A chart of variation by nested or crossed factors (P5's multi-vari and variability charts):
+/// 1 to 1,000 slots, rows of labels each spanning slots in order, each slot's values (or none),
+/// lines at slots within the range, and an optional lower panel on the same slots.
+fn is_variation(plot: Option<&Js>) -> bool {
+    let slots = number(get(plot, "slots")).filter(|n| n.fract() == 0.0 && (1.0..=1000.0).contains(n)).unwrap_or(0.0);
+    let is_line = |line: Option<&Js>| {
+        let width = array(get(line, "xs")).map_or(0, <[Js]>::len);
+        is_object(line)
+            && (get(line, "name").is_none() || is_null(get(line, "name")) || is_message(get(line, "name"), 0))
+            && width > 0
+            && every(get(line, "xs"), |x| number(x).is_some_and(|x| x.is_finite() && x >= -0.5 && x <= slots - 0.5))
+            && array(get(line, "ys")).is_some_and(|ys| ys.len() == width)
+            && every(get(line, "ys"), is_stat)
+            && ["dashed", "marks"].iter().all(|key| get(line, key).is_none() || matches!(get(line, key), Some(Js::Bool(_))))
+            && (get(line, "color").is_none() || number(get(line, "color")).is_some_and(|k| k >= 0.0 && k.fract() == 0.0 && k < 64.0))
+    };
+    let is_row = |row: Option<&Js>| {
+        is_object(row)
+            && is_text(get(row, "name"))
+            && every(get(row, "labels"), |span| {
+                let end = |key| number(get(span, key)).filter(|v| v.fract() == 0.0 && *v >= 0.0 && *v < slots);
+                is_object(span) && is_text(get(span, "text")) && end("from").zip(end("to")).is_some_and(|(a, b)| a <= b)
+            })
+    };
+    let reference = |panel| {
+        (get(panel, "reference").is_none() || is_null(get(panel, "reference")) || is_number(get(panel, "reference")))
+            && (get(panel, "referenceName").is_none() || is_message(get(panel, "referenceName"), 0))
+    };
+    let lower = get(plot, "lower");
+    slots > 0.0
+        && is_object(plot)
+        && is_message(get(plot, "title"), 0)
+        && is_message(get(plot, "yTitle"), 0)
+        && array(get(plot, "rows")).is_some_and(|rows| (1..=4).contains(&rows.len()) && rows.iter().all(|row| is_row(Some(row))))
+        && (get(plot, "points").is_none()
+            || array(get(plot, "points")).is_some_and(|points| {
+                (points.is_empty() || points.len() as f64 == slots)
+                    && points.iter().all(|values| array(Some(values)).is_some_and(|values| values.iter().all(|v| is_number(Some(v)))))
+            }))
+        && every(get(plot, "lines"), is_line)
+        && reference(plot)
+        && (lower.is_none()
+            || is_null(lower)
+            || (is_object(lower) && is_message(get(lower, "yTitle"), 0) && every(get(lower, "lines"), is_line) && reference(lower)))
+}
+
 /// Whether a value read from a project file is a complete result of a P2 test.
 pub fn is_test_result(value: Option<&Js>) -> bool {
     if !is_object(value) || text(get(value, "kind")) != Some("test") {
@@ -281,6 +379,9 @@ pub fn is_test_result(value: Option<&Js>) -> bool {
         && (v("bars").is_none() || every(v("bars"), is_bars))
         && (v("effects").is_none() || every(v("effects"), is_effects))
         && (v("surfaces").is_none() || every(v("surfaces"), is_surface))
+        && (v("heatmaps").is_none() || every(v("heatmaps"), is_heatmap))
+        && (v("zones").is_none() || every(v("zones"), is_zones))
+        && (v("variation").is_none() || every(v("variation"), is_variation))
         && every(v("glossary"), |pair| array(pair).is_some_and(|pair| pair.len() == 2 && pair.iter().all(|part| is_message(Some(part), 0))))
 }
 

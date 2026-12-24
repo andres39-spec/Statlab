@@ -25,11 +25,14 @@ pub mod calc;
 pub mod capability;
 pub mod capability_more;
 pub mod category_graphs;
+pub mod concentration;
 pub mod control_charts;
 pub mod descriptive;
 pub mod design_power;
 pub mod distribution_plot;
+pub mod dominant_search;
 pub mod emp;
+pub mod end_count;
 pub mod equal_variances;
 pub mod equivalence;
 pub mod factor_plots;
@@ -42,14 +45,18 @@ pub mod glm;
 pub mod graphical_summary;
 pub mod graphs;
 pub mod means_tests;
+pub mod measurement_agreement;
 pub mod mixture;
+pub mod multi_vari;
 pub mod multivariate;
 pub mod nonparametrics;
 pub mod normality;
+pub mod oee;
 pub mod optimizer;
 pub mod pareto;
 pub mod parts;
 pub mod power;
+pub mod pre_control;
 pub mod probability_plot;
 pub mod quality_tools;
 pub mod rare_events;
@@ -64,6 +71,7 @@ pub mod surface_grid;
 pub mod tables;
 pub mod taguchi;
 pub mod time_weighted;
+pub mod tolerance_parallelogram;
 pub mod tolerance_sampling;
 pub mod vda5;
 
@@ -182,6 +190,10 @@ pub const COMMANDS: &[&str] = &[
     "stat.quality.acceptance-sampling",
     "stat.quality.gage.vda-5",
     "stat.control-charts.acceptance",
+    // P5: Pre-Control.
+    "stat.dominant-cause.pre-control",
+    // P5: the OEE calculator.
+    "stat.quality.oee",
     "stat.quality.cause-effect",
     "stat.quality.chunky-data",
     "stat.quality.pareto",
@@ -194,6 +206,10 @@ pub const COMMANDS: &[&str] = &[
     "stat.quality.gage.attribute",
     "stat.quality.gage.emp",
     "stat.quality.attribute-agreement",
+    "stat.quality.multi-vari",
+    "stat.quality.variability",
+    "stat.dominant-cause.measurement-agreement",
+    "stat.dominant-cause.tolerance-parallelogram",
     "stat.regression.fitted-line",
     "stat.regression.fit",
     "stat.anova.glm",
@@ -219,6 +235,14 @@ pub const COMMANDS: &[&str] = &[
     "stat.control-charts.multivariate.t-squared",
     "stat.control-charts.multivariate.generalized-variance",
     "stat.control-charts.multivariate.mewma",
+    // P5's dominant-cause tools.
+    "stat.dominant-cause.components-search",
+    "stat.dominant-cause.variables-search",
+    "stat.dominant-cause.concentration",
+    "stat.dominant-cause.end-count",
+    "stat.dominant-cause.b-vs-c",
+    "stat.dominant-cause.paired-comparisons",
+    "stat.dominant-cause.product-process-search",
 ];
 
 /// The P8 charts that are not one of R3's control charts, though their ids share its families.
@@ -336,7 +360,13 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.quality.tolerance-intervals" => run_with(input, |input| tolerance_sampling::tolerance(&input)),
         "stat.quality.acceptance-sampling" => run_with(input, |input| tolerance_sampling::acceptance_sampling(&input)),
         "stat.quality.gage.vda-5" => run_with(input, |input| vda5::vda5(&input)),
+        "stat.quality.multi-vari" => run_with(input, |input| multi_vari::multi_vari(&input)),
+        "stat.quality.variability" => run_with(input, |input| multi_vari::variability(&input)),
+        "stat.dominant-cause.measurement-agreement" => run_with(input, |input| measurement_agreement::measurement_agreement(&input)),
+        "stat.dominant-cause.tolerance-parallelogram" => run_with(input, |input| tolerance_parallelogram::tolerance_parallelogram(&input)),
         "stat.control-charts.acceptance" => run_with(input, |input| acceptance_chart::acceptance_chart(&input)),
+        "stat.dominant-cause.pre-control" => run_with(input, |input| pre_control::pre_control(&input)),
+        "stat.quality.oee" => run_with(input, |input| oee::oee(&input)),
         "stat.quality.cause-effect" => run_with(input, |input| Ok(quality_tools::cause_effect(&input))),
         "stat.quality.chunky-data" => run_with(input, |input| quality_tools::chunky_check(&input)),
         "stat.quality.pareto" => run_with(input, |input| Ok(pareto::pareto_chart(&input))),
@@ -348,6 +378,11 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.quality.gage.type-1" => run_with(input, |input| gage_accuracy::gage_type1(&input)),
         "stat.quality.gage.attribute" => run_with(input, |input| attribute_gage::attribute_gage(&input)),
         "stat.quality.gage.emp" => run_with(input, |input| emp::emp_crossed(&input)),
+        "stat.dominant-cause.end-count" => run_with(input, |input| end_count::end_count(&input)),
+        "stat.dominant-cause.b-vs-c" => run_with(input, |input| end_count::b_vs_c(&input)),
+        "stat.dominant-cause.paired-comparisons" | "stat.dominant-cause.product-process-search" => {
+            run_with(input, |input| end_count::search(&input))
+        }
         "stat.quality.attribute-agreement" => run_with(input, |input| attribute_agreement::attribute_agreement(&input)),
         "stat.regression.fitted-line" => run_with(input, |input| regression::fitted_line(&input)),
         "stat.regression.fit" => run_with(input, |input| fit_regression::fit_regression(&input)),
@@ -389,6 +424,16 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.doe.response-surface.analyze" => run_with(input, |input| response_surface::analyze_response_surface(&input)),
         "stat.doe.mixture.analyze" => run_with(input, |input| mixture::analyze_mixture(&input)),
         "stat.doe.taguchi.analyze" => run_with(input, |input| taguchi::analyze_taguchi(&input)),
+        // P5's dominant-cause tools.
+        "stat.dominant-cause.components-search" | "stat.dominant-cause.variables-search" => {
+            run_with(input, |input: dominant_search::SearchInput| {
+                if !command.ends_with(&format!(".{}-search", input.kind)) {
+                    return Err(EngineError::new("The input's search is not the one this command runs."));
+                }
+                dominant_search::search(&input)
+            })
+        }
+        "stat.dominant-cause.concentration" => run_with(input, |input| concentration::concentration(&input)),
         _ => Err(EngineError::new(format!("The Rust engine has no command named {command}."))),
     }
 }

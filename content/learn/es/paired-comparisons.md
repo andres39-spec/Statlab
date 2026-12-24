@@ -5,7 +5,7 @@ slug: comparaciones-pareadas
 category: dominant-cause
 tools: stat.dominant-cause.paired-comparisons
 related: tukey-end-count-test, product-process-search, components-search, dominant-cause-search-explained, mann-whitney-test
-updated: 2026-12-02
+updated: 2026-12-24
 ---
 
 Las **comparaciones pareadas** buscan la característica que separa a las unidades buenas de las malas. Eliges varias unidades buenas y varias malas, hechas más o menos al mismo tiempo, mides en cada una todas las características que se te ocurran y ordenas cada característica con una prueba de conteo de extremos. Una característica en la que las unidades buenas y malas casi no se traslapan es una pista fuerte de la causa dominante. El método es una de las herramientas para generar pistas en *World Class Quality* de Keki y Adi Bhote (2.ª ed., 2000); este artículo lo describe con sus propias palabras.
@@ -40,6 +40,13 @@ Conteo de extremos = (valores del grupo de arriba sobre el máximo del otro grup
 | Probabilidad por azar | 0.069 | 0.035 | 0.017 | 0.004 | 0.002 |
 
 Estos valores salen de enlistar las 924 maneras de dividir 12 valores ordenados en dos grupos de 6. La regla práctica de Tukey, un conteo de 7 o más para una significancia de cerca del 5%, coincide bien aquí.
+
+## Cómo hacerlo en StatLab
+
+1. Pon una fila por unidad: una columna por cada característica que mediste y una columna que diga si la unidad es buena o mala (dos valores, como Buena y Fuga).
+2. Elige **Estadísticas › Herramientas de causa dominante › Comparaciones pareadas…**, elige las características, la columna de bueno/malo y escribe el valor que significa bueno.
+3. StatLab calcula el conteo de extremos de Tukey de cada característica entre las unidades buenas y las malas, con su probabilidad exacta (consulta la [prueba de conteo de extremos de Tukey](learn:tukey-end-count-test)), y las ordena, el conteo mayor primero. Cada fila da las medianas de ambos grupos, qué grupo va más alto y la confianza de Bhote: 6 para 90%, 7 para 95%, 10 para 99% y 13 para 99.9%.
+4. Las gráficas en orden de rango de las primeras características muestran qué tan limpio separa cada una las unidades buenas de las malas.
 
 ## Ejemplo
 

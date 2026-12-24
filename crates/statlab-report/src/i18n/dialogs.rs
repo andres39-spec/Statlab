@@ -2291,6 +2291,292 @@ pub const acdRiskInvalid: Localized =
     Localized { en: "Enter a chance above 0 and below 0.5.", es: "Escribe una probabilidad mayor que 0 y menor que 0.5." };
 pub const acdPercentInvalid: Localized =
     Localized { en: "Enter a percentage from 0.0001 to 49.9.", es: "Escribe un porcentaje de 0.0001 a 49.9." };
+// P5: the multi-vari and variability charts, the measurement agreement plot and the realistic
+// tolerance parallelogram.
+pub const vrdResponse: Localized = Localized { en: "Response", es: "Respuesta" };
+pub const vrdFactors: Localized = Localized { en: "Factors, from the outermost in", es: "Factores, del más externo al más interno" };
+pub const vrdFactorsHint: Localized = Localized {
+    en: "1 to {max} columns, numbers or text; each factor's levels are nested in the one before it, such as hour, then shaft, then position on the shaft.",
+    es: "De 1 a {max} columnas, números o texto; los niveles de cada factor van anidados en el anterior, como hora, luego eje, luego posición en el eje.",
+};
+pub const vrdFactorsHintVariability: Localized = Localized {
+    en: "1 to {max} columns, numbers or text, from the outermost in; the labels under the chart follow this order.",
+    es: "De 1 a {max} columnas, números o texto, del más externo al más interno; las etiquetas bajo la gráfica siguen este orden.",
+};
+pub const vrdTooManyFactors: Localized = Localized { en: "Choose at most {max} factors.", es: "Elige como máximo {max} factores." };
+pub const vrdTooManyLevels: Localized = Localized {
+    en: "{name} has {count} levels; a factor may have at most {max}.",
+    es: "{name} tiene {count} niveles; un factor puede tener como máximo {max}.",
+};
+pub const vrdCenter: Localized = Localized { en: "Join the groups'", es: "Unir las" };
+pub const vrdMeans: Localized = Localized { en: "Means", es: "Medias" };
+pub const vrdMedians: Localized = Localized { en: "Medians", es: "Medianas" };
+pub const vrdModel: Localized = Localized { en: "How the factors relate", es: "Cómo se relacionan los factores" };
+pub const vrdNested: Localized = Localized {
+    en: "Nested (each level belongs to one level of the factor before it)",
+    es: "Anidados (cada nivel pertenece a un nivel del factor anterior)",
+};
+pub const vrdCrossed: Localized = Localized {
+    en: "Crossed (every level meets every level of the others)",
+    es: "Cruzados (cada nivel se combina con cada nivel de los demás)",
+};
+pub const vrdSdChart: Localized = Localized {
+    en: "Chart each combination's standard deviation below",
+    es: "Graficar abajo la desviación estándar de cada combinación",
+};
+pub const mgdFirst: Localized = Localized { en: "First reading", es: "Primera lectura" };
+pub const mgdSecond: Localized = Localized { en: "Second reading", es: "Segunda lectura" };
+pub const mgdSecondHint: Localized = Localized {
+    en: "The same parts measured again, one part a row, in the same order as the first reading.",
+    es: "Las mismas piezas medidas otra vez, una pieza por fila, en el mismo orden que la primera lectura.",
+};
+pub const mgdSame: Localized = Localized { en: "Choose two different columns.", es: "Elige dos columnas diferentes." };
+pub const mgdNeedsTwo: Localized =
+    Localized { en: "This analysis needs two numeric columns.", es: "Este análisis necesita dos columnas numéricas." };
+pub const mgdBand: Localized = Localized { en: "Spread across and along the line", es: "Dispersión a lo ancho y a lo largo de la línea" };
+pub const mgdBandRange: Localized =
+    Localized { en: "The band enclosing every point (Bhote's method)", es: "La banda que encierra todos los puntos (método de Bhote)" };
+pub const mgdBandSd: Localized = Localized { en: "Six standard deviations", es: "Seis desviaciones estándar" };
+pub const mgdGuide: Localized = Localized {
+    en: "Least ratio of the parts' spread to the measurement's",
+    es: "Cociente mínimo de la dispersión de las piezas entre la de la medición",
+};
+pub const mgdGuideHint: Localized = Localized { en: "Bhote asks for 6 or more.", es: "Bhote pide 6 o más." };
+pub const mgdGuideInvalid: Localized = Localized { en: "Enter a number from 1 to 100.", es: "Escribe un número de 1 a 100." };
+pub const mgdLevel: Localized = Localized { en: "Confidence level (%)", es: "Nivel de confianza (%)" };
+pub const mgdLevelInvalid: Localized = Localized { en: "Enter a number from 50 to 99.99.", es: "Escribe un número de 50 a 99.99." };
+pub const tpdCause: Localized = Localized { en: "Cause (X)", es: "Causa (X)" };
+pub const tpdOutput: Localized = Localized { en: "Output (Y)", es: "Salida (Y)" };
+pub const tpdOutputHint: Localized = Localized {
+    en: "The output measured on the same units as the cause, one unit a row.",
+    es: "La salida medida en las mismas unidades que la causa, una unidad por fila.",
+};
+pub const tpdSame: Localized = Localized { en: "Choose two different columns.", es: "Elige dos columnas diferentes." };
+pub const tpdLsl: Localized =
+    Localized { en: "Output's lower specification limit", es: "Límite inferior de especificación de la salida" };
+pub const tpdUsl: Localized =
+    Localized { en: "Output's upper specification limit", es: "Límite superior de especificación de la salida" };
+pub const tpdSpecHint: Localized = Localized { en: "One limit or both.", es: "Un límite o los dos." };
+pub const tpdNeedsLimit: Localized =
+    Localized { en: "Enter at least one specification limit.", es: "Escribe al menos un límite de especificación." };
+pub const tpdOrder: Localized =
+    Localized { en: "The lower limit must be below the upper one.", es: "El límite inferior debe estar abajo del superior." };
+pub const tpdBand: Localized = Localized { en: "Band around the line", es: "Banda alrededor de la recta" };
+pub const tpdBandSigma: Localized =
+    Localized { en: "A multiple of the scatter about the line", es: "Un múltiplo de la dispersión alrededor de la recta" };
+pub const tpdBandEnclose: Localized =
+    Localized { en: "Enclosing every point (Bhote's method)", es: "Que encierre todos los puntos (método de Bhote)" };
+pub const tpdBandPrediction: Localized = Localized { en: "A prediction interval", es: "Un intervalo de predicción" };
+pub const tpdK: Localized = Localized { en: "Multiple of the scatter", es: "Múltiplo de la dispersión" };
+pub const tpdKHint: Localized = Localized {
+    en: "3 takes in nearly every unit when the scatter is normal.",
+    es: "3 abarca casi todas las unidades cuando la dispersión es normal.",
+};
+pub const tpdKInvalid: Localized = Localized { en: "Enter a number from 0.1 to 10.", es: "Escribe un número de 0.1 a 10." };
+// P5's dominant-cause tools: components search, variables search and the concentration chart.
+pub const dcdStage: Localized = Localized { en: "Stage", es: "Etapa" };
+pub const dcdStageHint: Localized = Localized {
+    en: "1 for the best and worst as built and rebuilt, 2 for a swap, 3 for the capping run.",
+    es: "1 para la mejor y la peor tal como se armaron y rearmaron, 2 para un intercambio, 3 para la corrida de confirmación.",
+};
+pub const dcdPart: Localized = Localized { en: "Part swapped", es: "Pieza intercambiada" };
+pub const dcdSetting: Localized = Localized { en: "Setting swapped", es: "Ajuste intercambiado" };
+pub const dcdSwappedHint: Localized = Localized {
+    en: "Blank in stage 1; several names separated by commas or + for a group swapped together.",
+    es: "Vacía en la etapa 1; varios nombres separados por comas o + para un grupo intercambiado junto.",
+};
+pub const dcdBestUnit: Localized = Localized { en: "Best unit's result", es: "Resultado de la mejor unidad" };
+pub const dcdBestUnitHint: Localized = Localized {
+    en: "The best unit as built in stage 1; in a swap, the best unit with the worst unit's part.",
+    es: "La mejor unidad tal como se armó en la etapa 1; en un intercambio, la mejor unidad con la pieza de la peor.",
+};
+pub const dcdWorstUnit: Localized = Localized { en: "Worst unit's result", es: "Resultado de la peor unidad" };
+pub const dcdWorstUnitHint: Localized = Localized {
+    en: "The worst unit as built in stage 1; in a swap, the worst unit with the best unit's part.",
+    es: "La peor unidad tal como se armó en la etapa 1; en un intercambio, la peor unidad con la pieza de la mejor.",
+};
+pub const dcdBestSettings: Localized = Localized { en: "Best settings' result", es: "Resultado de los ajustes mejores" };
+pub const dcdBestSettingsHint: Localized = Localized {
+    en: "Every setting at its best level in stage 1; in a swap, the swapped settings at their marginal level.",
+    es: "Todos los ajustes en su nivel mejor en la etapa 1; en un intercambio, los ajustes intercambiados en su nivel marginal.",
+};
+pub const dcdMarginalSettings: Localized = Localized { en: "Marginal settings' result", es: "Resultado de los ajustes marginales" };
+pub const dcdMarginalSettingsHint: Localized = Localized {
+    en: "Every setting at its marginal level in stage 1; in a swap, the swapped settings at their best level.",
+    es: "Todos los ajustes en su nivel marginal en la etapa 1; en un intercambio, los ajustes intercambiados en su nivel mejor.",
+};
+pub const dcdSearchNote: Localized = Localized {
+    en: "Whether higher or lower is better is read from stage 1: the best side is the one whose results are better.",
+    es: "Si es mejor más alto o más bajo se lee de la etapa 1: el lado mejor es el que tiene mejores resultados.",
+};
+pub const dcdLayout: Localized = Localized { en: "Where the defects are", es: "Dónde están los defectos" };
+pub const dcdZones: Localized = Localized { en: "By zone", es: "Por zona" };
+pub const dcdGrid: Localized = Localized { en: "By position on a grid", es: "Por posición en una cuadrícula" };
+pub const dcdZone: Localized = Localized { en: "Zone", es: "Zona" };
+pub const dcdZoneHint: Localized = Localized {
+    en: "Each defect's zone, or each zone once with its count.",
+    es: "La zona de cada defecto, o cada zona una vez con su conteo.",
+};
+pub const dcdCounts: Localized = Localized { en: "Counts (optional)", es: "Conteos (opcional)" };
+pub const dcdCountsHint: Localized = Localized {
+    en: "How many defects each row stands for; without it, each row is one defect.",
+    es: "Cuántos defectos representa cada fila; sin ella, cada fila es un defecto.",
+};
+pub const dcdAreas: Localized = Localized { en: "Zone areas (optional)", es: "Áreas de las zonas (opcional)" };
+pub const dcdAreasHint: Localized = Localized {
+    en: "Each zone's area, so a larger zone is expected to hold more defects; without it, the zones count alike.",
+    es: "El área de cada zona, para que se espere que una zona más grande tenga más defectos; sin ella, las zonas cuentan igual.",
+};
+pub const dcdX: Localized = Localized { en: "X position", es: "Posición X" };
+pub const dcdY: Localized = Localized { en: "Y position", es: "Posición Y" };
+pub const dcdColumns: Localized = Localized { en: "Grid columns", es: "Columnas de la cuadrícula" };
+pub const dcdRows: Localized = Localized { en: "Grid rows", es: "Filas de la cuadrícula" };
+pub const dcdCellsHint: Localized = Localized {
+    en: "A whole number from 1 to 100; together at least 2 cells.",
+    es: "Un número entero de 1 a 100; juntas al menos 2 celdas.",
+};
+pub const dcdXFrom: Localized = Localized { en: "Part's left edge (optional)", es: "Borde izquierdo de la pieza (opcional)" };
+pub const dcdXTo: Localized = Localized { en: "Part's right edge (optional)", es: "Borde derecho de la pieza (opcional)" };
+pub const dcdYFrom: Localized = Localized { en: "Part's bottom edge (optional)", es: "Borde inferior de la pieza (opcional)" };
+pub const dcdYTo: Localized = Localized { en: "Part's top edge (optional)", es: "Borde superior de la pieza (opcional)" };
+pub const dcdExtentHint: Localized = Localized {
+    en: "Both edges or neither; without them, the grid spans the positions given.",
+    es: "Ambos bordes o ninguno; sin ellos, la cuadrícula abarca las posiciones dadas.",
+};
+pub const dcdExtentOrder: Localized =
+    Localized { en: "Give both edges, the first below the second.", es: "Da ambos bordes, el primero menor que el segundo." };
+pub const dcdSeed: Localized = Localized { en: "Seed", es: "Semilla" };
+pub const dcdSeedHint: Localized = Localized {
+    en: "Any whole number; the same seed gives the same simulated chance.",
+    es: "Cualquier número entero; la misma semilla da la misma probabilidad simulada.",
+};
+pub const dcdSimulations: Localized = Localized { en: "Simulations", es: "Simulaciones" };
+pub const dcdSimulationsHint: Localized = Localized {
+    en: "Used only when some places expect fewer than 5 defects and there are too many to count every way they can fall: from 100 to 1,000,000.",
+    es: "Solo se usan cuando algunos lugares esperan menos de 5 defectos y son demasiados para contar cada forma en que pueden caer: de 100 a 1,000,000.",
+};
+pub const dcdWholeInvalid: Localized =
+    Localized { en: "Enter a whole number in range.", es: "Escribe un número entero dentro del rango." };
+pub const dcdNoPicture: Localized = Localized {
+    en: "StatLab counts defects by zone or by position; it does not mark them on a picture of the part.",
+    es: "StatLab cuenta los defectos por zona o por posición; no los marca sobre una imagen de la pieza.",
+};
+
+// Pre-Control and the OEE calculator (P5).
+pub const pcdColumn: Localized = Localized { en: "Readings in production order", es: "Lecturas en orden de producción" };
+pub const pcdColumnHint: Localized = Localized {
+    en: "Single readings while qualifying, then two consecutive pieces at each sample.",
+    es: "Lecturas sueltas al calificar, luego dos piezas consecutivas en cada muestra.",
+};
+pub const pcdSpec: Localized = Localized { en: "Specification", es: "Especificación" };
+pub const pcdLsl: Localized = Localized { en: "Lower specification limit", es: "Límite inferior de especificación" };
+pub const pcdUsl: Localized = Localized { en: "Upper specification limit", es: "Límite superior de especificación" };
+pub const pcdTarget: Localized = Localized { en: "Target (one limit only)", es: "Objetivo (solo con un límite)" };
+pub const pcdTargetHint: Localized = Localized {
+    en: "With an upper limit alone, the green zone runs from the target (0 if empty) to halfway to the limit; a lower limit alone needs a target.",
+    es: "Con solo un límite superior, la zona verde va del objetivo (0 si está vacío) a medio camino al límite; un límite inferior solo necesita un objetivo.",
+};
+pub const pcdNeedsLimit: Localized =
+    Localized { en: "Give a lower or an upper limit, or both.", es: "Da un límite inferior o superior, o ambos." };
+pub const pcdTargetBoth: Localized =
+    Localized { en: "With both limits, leave the target empty.", es: "Con ambos límites, deja vacío el objetivo." };
+pub const pcdTargetNeeded: Localized =
+    Localized { en: "With only a lower limit, give a target above it.", es: "Con solo un límite inferior, da un objetivo mayor que él." };
+pub const pcdTargetAbove: Localized = Localized {
+    en: "With only an upper limit, the target must be below it.",
+    es: "Con solo un límite superior, el objetivo debe ser menor que él.",
+};
+pub const oedEntry: Localized = Localized { en: "Data", es: "Datos" };
+pub const oedColumns: Localized =
+    Localized { en: "Columns, one row per shift, day or line", es: "Columnas, una fila por turno, día o línea" };
+pub const oedNumbers: Localized = Localized { en: "Numbers for one period", es: "Números de un periodo" };
+pub const oedLabels: Localized = Localized { en: "Row names (optional)", es: "Nombres de las filas (opcional)" };
+pub const oedPlanned: Localized = Localized { en: "Planned production time", es: "Tiempo de producción planificado" };
+pub const oedLossesHow: Localized = Localized { en: "Availability losses", es: "Pérdidas de disponibilidad" };
+pub const oedDowntimeOne: Localized = Localized { en: "Downtime in one figure", es: "Tiempo de paro en una cifra" };
+pub const oedDowntimeSplit: Localized = Localized { en: "Breakdowns and setups apart", es: "Averías y preparaciones por separado" };
+pub const oedDowntime: Localized = Localized { en: "Downtime (optional)", es: "Tiempo de paro (opcional)" };
+pub const oedBreakdowns: Localized = Localized { en: "Breakdowns (optional)", es: "Averías (opcional)" };
+pub const oedSetups: Localized = Localized { en: "Setups and adjustments (optional)", es: "Preparaciones y ajustes (opcional)" };
+pub const oedSmallStops: Localized = Localized { en: "Small stops (optional)", es: "Paradas menores (opcional)" };
+pub const oedSmallStopsHint: Localized = Localized {
+    en: "Time lost to brief stops and idling; the rest of the speed loss is reduced speed.",
+    es: "Tiempo perdido en paradas breves y en vacío; el resto de la pérdida de velocidad es velocidad reducida.",
+};
+pub const oedCycle: Localized = Localized { en: "Ideal cycle time column (optional)", es: "Columna del tiempo de ciclo ideal (opcional)" };
+pub const oedCycleValue: Localized = Localized { en: "Ideal cycle time", es: "Tiempo de ciclo ideal" };
+pub const oedCycleHint: Localized = Localized {
+    en: "The fastest the machine is designed to make one part; one number for every row, or a column above.",
+    es: "Lo más rápido que la máquina está diseñada para hacer una pieza; un número para todas las filas, o una columna arriba.",
+};
+pub const oedTotal: Localized = Localized { en: "Total count", es: "Cantidad total" };
+pub const oedGood: Localized = Localized { en: "Good count", es: "Cantidad buena" };
+pub const oedStartup: Localized = Localized { en: "Startup rejects (optional)", es: "Rechazos de arranque (opcional)" };
+pub const oedTimeUnit: Localized = Localized { en: "Unit of the times", es: "Unidad de los tiempos" };
+pub const oedCycleUnit: Localized = Localized { en: "Unit of the ideal cycle time", es: "Unidad del tiempo de ciclo ideal" };
+pub const oedMinutes: Localized = Localized { en: "Minutes", es: "Minutos" };
+pub const oedHours: Localized = Localized { en: "Hours", es: "Horas" };
+pub const oedSeconds: Localized = Localized { en: "Seconds", es: "Segundos" };
+pub const oedNeedsCycle: Localized =
+    Localized { en: "Give the ideal cycle time: a column or one number.", es: "Da el tiempo de ciclo ideal: una columna o un número." };
+pub const oedGoodOver: Localized =
+    Localized { en: "The good count must not be above the total.", es: "La cantidad buena no debe ser mayor que la total." };
+pub const oedDowntimeOver: Localized =
+    Localized { en: "The downtime must be below the planned time.", es: "El tiempo de paro debe ser menor que el planificado." };
+pub const oedNotNegative: Localized = Localized { en: "Enter a number of 0 or more.", es: "Escribe un número de 0 o más." };
+pub const oedPositive: Localized = Localized { en: "Enter a number above 0.", es: "Escribe un número mayor que 0." };
+pub const ecdData: Localized = Localized { en: "Data", es: "Datos" };
+pub const ecdTwoColumns: Localized = Localized { en: "Each group in its own column", es: "Cada grupo en su propia columna" };
+pub const ecdStacked: Localized = Localized {
+    en: "Both groups in one column, with a column naming each row's group",
+    es: "Ambos grupos en una columna, con una columna que nombra el grupo de cada fila",
+};
+pub const ecdFirst: Localized = Localized { en: "First group", es: "Primer grupo" };
+pub const ecdSecond: Localized = Localized { en: "Second group", es: "Segundo grupo" };
+pub const ecdTwoHint: Localized = Localized {
+    en: "The test counts how far one group's values reach past the other's at the top and at the bottom.",
+    es: "La prueba cuenta cuánto pasan los valores de un grupo a los del otro arriba y abajo.",
+};
+pub const ecdSame: Localized = Localized { en: "Choose two different columns.", es: "Elige dos columnas distintas." };
+pub const ecdSamples: Localized = Localized { en: "Values", es: "Valores" };
+pub const ecdGroups: Localized = Localized { en: "Groups", es: "Grupos" };
+pub const ecdGroupsHint: Localized = Localized {
+    en: "A column with exactly two values, such as A and B, naming each row's group.",
+    es: "Una columna con exactamente dos valores, como A y B, que nombra el grupo de cada fila.",
+};
+pub const bcdBetter: Localized = Localized { en: "B: units made the better way", es: "B: unidades hechas de la forma mejor" };
+pub const bcdCurrent: Localized = Localized { en: "C: units made the current way", es: "C: unidades hechas de la forma actual" };
+pub const bcdHint: Localized = Localized {
+    en: "Usually 3 of each, made and measured in random order.",
+    es: "Normalmente 3 de cada una, hechas y medidas en orden aleatorio.",
+};
+pub const bcdDirection: Localized = Localized { en: "Better values are", es: "Los valores mejores son" };
+pub const bcdHigher: Localized = Localized { en: "Higher", es: "Más altos" };
+pub const bcdLower: Localized = Localized { en: "Lower", es: "Más bajos" };
+pub const pcdColumns: Localized = Localized { en: "Characteristics", es: "Características" };
+pub const pcdColumnsHint: Localized = Localized {
+    en: "One column for each characteristic measured, one row for each unit.",
+    es: "Una columna por cada característica medida, una fila por cada unidad.",
+};
+pub const psdColumns: Localized = Localized { en: "Process parameters", es: "Parámetros del proceso" };
+pub const psdColumnsHint: Localized = Localized {
+    en: "One column for each setting or reading recorded while each unit was made, one row for each unit.",
+    es: "Una columna por cada ajuste o lectura registrada al hacer cada unidad, una fila por cada unidad.",
+};
+pub const pcdStatus: Localized = Localized { en: "Good/bad column", es: "Columna de bueno/malo" };
+pub const pcdStatusHint: Localized = Localized {
+    en: "A column with two values, one for the good units and one for the bad.",
+    es: "Una columna con dos valores, uno para las unidades buenas y otro para las malas.",
+};
+pub const pcdStatusAmong: Localized =
+    Localized { en: "The good/bad column cannot also be compared.", es: "La columna de bueno/malo no puede compararse también." };
+pub const pcdGood: Localized = Localized { en: "Value that means good", es: "Valor que significa bueno" };
+pub const pcdGoodHint: Localized = Localized {
+    en: "As written in the good/bad column ({values}); capitals do not matter.",
+    es: "Como está escrito en la columna de bueno/malo ({values}); las mayúsculas no importan.",
+};
+pub const pcdGoodMissing: Localized =
+    Localized { en: "Type the value that marks a good unit.", es: "Escribe el valor que marca una unidad buena." };
 pub const DIALOGS: &[(&str, Localized)] = &[
     ("analysisVariables", analysisVariables),
     ("analysisNoNumeric", analysisNoNumeric),
@@ -3440,4 +3726,154 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("acdBetaHint", acdBetaHint),
     ("acdRiskInvalid", acdRiskInvalid),
     ("acdPercentInvalid", acdPercentInvalid),
+    // P5: the charts of variation and two dominant-cause tools.
+    ("vrdResponse", vrdResponse),
+    ("vrdFactors", vrdFactors),
+    ("vrdFactorsHint", vrdFactorsHint),
+    ("vrdFactorsHintVariability", vrdFactorsHintVariability),
+    ("vrdTooManyFactors", vrdTooManyFactors),
+    ("vrdTooManyLevels", vrdTooManyLevels),
+    ("vrdCenter", vrdCenter),
+    ("vrdMeans", vrdMeans),
+    ("vrdMedians", vrdMedians),
+    ("vrdModel", vrdModel),
+    ("vrdNested", vrdNested),
+    ("vrdCrossed", vrdCrossed),
+    ("vrdSdChart", vrdSdChart),
+    ("mgdFirst", mgdFirst),
+    ("mgdSecond", mgdSecond),
+    ("mgdSecondHint", mgdSecondHint),
+    ("mgdSame", mgdSame),
+    ("mgdNeedsTwo", mgdNeedsTwo),
+    ("mgdBand", mgdBand),
+    ("mgdBandRange", mgdBandRange),
+    ("mgdBandSd", mgdBandSd),
+    ("mgdGuide", mgdGuide),
+    ("mgdGuideHint", mgdGuideHint),
+    ("mgdGuideInvalid", mgdGuideInvalid),
+    ("mgdLevel", mgdLevel),
+    ("mgdLevelInvalid", mgdLevelInvalid),
+    ("tpdCause", tpdCause),
+    ("tpdOutput", tpdOutput),
+    ("tpdOutputHint", tpdOutputHint),
+    ("tpdSame", tpdSame),
+    ("tpdLsl", tpdLsl),
+    ("tpdUsl", tpdUsl),
+    ("tpdSpecHint", tpdSpecHint),
+    ("tpdNeedsLimit", tpdNeedsLimit),
+    ("tpdOrder", tpdOrder),
+    ("tpdBand", tpdBand),
+    ("tpdBandSigma", tpdBandSigma),
+    ("tpdBandEnclose", tpdBandEnclose),
+    ("tpdBandPrediction", tpdBandPrediction),
+    ("tpdK", tpdK),
+    ("tpdKHint", tpdKHint),
+    ("tpdKInvalid", tpdKInvalid),
+    // P5's dominant-cause tools.
+    ("dcdStage", dcdStage),
+    ("dcdStageHint", dcdStageHint),
+    ("dcdPart", dcdPart),
+    ("dcdSetting", dcdSetting),
+    ("dcdSwappedHint", dcdSwappedHint),
+    ("dcdBestUnit", dcdBestUnit),
+    ("dcdBestUnitHint", dcdBestUnitHint),
+    ("dcdWorstUnit", dcdWorstUnit),
+    ("dcdWorstUnitHint", dcdWorstUnitHint),
+    ("dcdBestSettings", dcdBestSettings),
+    ("dcdBestSettingsHint", dcdBestSettingsHint),
+    ("dcdMarginalSettings", dcdMarginalSettings),
+    ("dcdMarginalSettingsHint", dcdMarginalSettingsHint),
+    ("dcdSearchNote", dcdSearchNote),
+    ("dcdLayout", dcdLayout),
+    ("dcdZones", dcdZones),
+    ("dcdGrid", dcdGrid),
+    ("dcdZone", dcdZone),
+    ("dcdZoneHint", dcdZoneHint),
+    ("dcdCounts", dcdCounts),
+    ("dcdCountsHint", dcdCountsHint),
+    ("dcdAreas", dcdAreas),
+    ("dcdAreasHint", dcdAreasHint),
+    ("dcdX", dcdX),
+    ("dcdY", dcdY),
+    ("dcdColumns", dcdColumns),
+    ("dcdRows", dcdRows),
+    ("dcdCellsHint", dcdCellsHint),
+    ("dcdXFrom", dcdXFrom),
+    ("dcdXTo", dcdXTo),
+    ("dcdYFrom", dcdYFrom),
+    ("dcdYTo", dcdYTo),
+    ("dcdExtentHint", dcdExtentHint),
+    ("dcdExtentOrder", dcdExtentOrder),
+    ("dcdSeed", dcdSeed),
+    ("dcdSeedHint", dcdSeedHint),
+    ("dcdSimulations", dcdSimulations),
+    ("dcdSimulationsHint", dcdSimulationsHint),
+    ("dcdWholeInvalid", dcdWholeInvalid),
+    ("dcdNoPicture", dcdNoPicture),
+    ("pcdColumn", pcdColumn),
+    ("pcdColumnHint", pcdColumnHint),
+    ("pcdSpec", pcdSpec),
+    ("pcdLsl", pcdLsl),
+    ("pcdUsl", pcdUsl),
+    ("pcdTarget", pcdTarget),
+    ("pcdTargetHint", pcdTargetHint),
+    ("pcdNeedsLimit", pcdNeedsLimit),
+    ("pcdTargetBoth", pcdTargetBoth),
+    ("pcdTargetNeeded", pcdTargetNeeded),
+    ("pcdTargetAbove", pcdTargetAbove),
+    ("oedEntry", oedEntry),
+    ("oedColumns", oedColumns),
+    ("oedNumbers", oedNumbers),
+    ("oedLabels", oedLabels),
+    ("oedPlanned", oedPlanned),
+    ("oedLossesHow", oedLossesHow),
+    ("oedDowntimeOne", oedDowntimeOne),
+    ("oedDowntimeSplit", oedDowntimeSplit),
+    ("oedDowntime", oedDowntime),
+    ("oedBreakdowns", oedBreakdowns),
+    ("oedSetups", oedSetups),
+    ("oedSmallStops", oedSmallStops),
+    ("oedSmallStopsHint", oedSmallStopsHint),
+    ("oedCycle", oedCycle),
+    ("oedCycleValue", oedCycleValue),
+    ("oedCycleHint", oedCycleHint),
+    ("oedTotal", oedTotal),
+    ("oedGood", oedGood),
+    ("oedStartup", oedStartup),
+    ("oedTimeUnit", oedTimeUnit),
+    ("oedCycleUnit", oedCycleUnit),
+    ("oedMinutes", oedMinutes),
+    ("oedHours", oedHours),
+    ("oedSeconds", oedSeconds),
+    ("oedNeedsCycle", oedNeedsCycle),
+    ("oedGoodOver", oedGoodOver),
+    ("oedDowntimeOver", oedDowntimeOver),
+    ("oedNotNegative", oedNotNegative),
+    ("oedPositive", oedPositive),
+    ("ecdData", ecdData),
+    ("ecdTwoColumns", ecdTwoColumns),
+    ("ecdStacked", ecdStacked),
+    ("ecdFirst", ecdFirst),
+    ("ecdSecond", ecdSecond),
+    ("ecdTwoHint", ecdTwoHint),
+    ("ecdSame", ecdSame),
+    ("ecdSamples", ecdSamples),
+    ("ecdGroups", ecdGroups),
+    ("ecdGroupsHint", ecdGroupsHint),
+    ("bcdBetter", bcdBetter),
+    ("bcdCurrent", bcdCurrent),
+    ("bcdHint", bcdHint),
+    ("bcdDirection", bcdDirection),
+    ("bcdHigher", bcdHigher),
+    ("bcdLower", bcdLower),
+    ("pcdColumns", pcdColumns),
+    ("pcdColumnsHint", pcdColumnsHint),
+    ("psdColumns", psdColumns),
+    ("psdColumnsHint", psdColumnsHint),
+    ("pcdStatus", pcdStatus),
+    ("pcdStatusHint", pcdStatusHint),
+    ("pcdStatusAmong", pcdStatusAmong),
+    ("pcdGood", pcdGood),
+    ("pcdGoodHint", pcdGoodHint),
+    ("pcdGoodMissing", pcdGoodMissing),
 ];

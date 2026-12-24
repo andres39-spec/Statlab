@@ -1412,7 +1412,14 @@ pub fn read(id: &str, meta: &Js, value: Option<&Js>) -> Option<Js> {
         "stat.quality.gage.type-1" => super::gage_accuracy::read_type1(meta, value),
         "stat.quality.gage.attribute" => super::attribute_gage::read_attribute_gage(meta, value),
         "stat.quality.gage.emp" => super::emp::read_emp(meta, value),
+        "stat.dominant-cause.end-count" => super::end_count::read_end_count(meta, value),
+        "stat.dominant-cause.b-vs-c" => super::end_count::read_b_vs_c(meta, value),
+        "stat.dominant-cause.paired-comparisons" => super::end_count::read_search(meta, value, false),
+        "stat.dominant-cause.product-process-search" => super::end_count::read_search(meta, value, true),
         "stat.quality.attribute-agreement" => super::attribute_agreement::read_attribute_agreement(meta, value),
+        "stat.quality.multi-vari" | "stat.quality.variability" => super::multi_vari::read_variation(meta, value),
+        "stat.dominant-cause.measurement-agreement" => super::measurement_agreement::read_agreement(meta, value),
+        "stat.dominant-cause.tolerance-parallelogram" => super::tolerance_parallelogram::read_parallelogram(meta, value),
         "stat.regression.fitted-line" => super::regression::read_fitted_line(meta, value),
         "stat.regression.fit" | "stat.anova.glm" => super::fit_regression::read_fit_regression(meta, value),
         "stat.regression.best-subsets" => super::best_subsets::read_best_subsets(meta, value),
@@ -1482,6 +1489,13 @@ pub fn read(id: &str, meta: &Js, value: Option<&Js>) -> Option<Js> {
         "stat.quality.acceptance-sampling" => super::tolerance_sampling::read_acceptance(meta, value),
         "stat.quality.gage.vda-5" => super::vda5::read_vda5(meta, value),
         "stat.control-charts.acceptance" => super::acceptance_chart::read_acceptance_chart(meta, value),
+        // P5's dominant-cause tools.
+        "stat.dominant-cause.components-search" | "stat.dominant-cause.variables-search" => {
+            super::dominant_search::read_search(meta, value)
+        }
+        "stat.dominant-cause.concentration" => super::concentration::read_concentration(meta, value),
+        "stat.dominant-cause.pre-control" => super::pre_control::read_pre_control(meta, value),
+        "stat.quality.oee" => super::oee::read_oee(meta, value),
         id if id.starts_with("stat.control-charts.") => read_control_chart(value, meta),
         _ => None,
     }

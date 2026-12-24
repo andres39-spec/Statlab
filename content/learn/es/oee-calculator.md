@@ -41,6 +41,10 @@ La última línea muestra por qué el OEE es fácil de verificar: es el tiempo q
 
 Convertir cada pérdida a minutos da el **desglose de pérdidas**, que muchas veces es más útil que los tres porcentajes. Las pérdidas suelen agruparse en seis tipos: averías y cambios de modelo (disponibilidad), microparos y velocidad reducida (rendimiento), y rechazos de arranque y de producción (calidad).
 
+## Cómo hacerlo en StatLab
+
+Pon una fila por turno, día o línea en la hoja: el tiempo de producción planificado, el tiempo de paro (o sus averías y preparaciones en dos columnas), las paradas menores si las registras, el tiempo de ciclo ideal (una columna, o un número para todas las filas), la cantidad total, la cantidad buena y, si los registras, los rechazos de arranque. Elige **Estadísticas › Herramientas de calidad › Calculadora de OEE**, escoge las columnas y di si los tiempos están en minutos, horas o segundos y el tiempo de ciclo en segundos, minutos u horas. Para un solo periodo, elige **Números de un periodo** y escríbelos. StatLab da la disponibilidad, el rendimiento, la calidad y la OEE de todas las filas juntas, calculadas de los tiempos y cantidades sumados para que un turno largo pese más que uno corto, y de cada fila; las pérdidas en unidades de tiempo y como parte del tiempo planificado, las seis grandes pérdidas cuando das sus partes; y una gráfica de barras desde el tiempo planificado hasta el tiempo plenamente productivo. Una fila más rápida que su tiempo de ciclo ideal se marca, ya que un rendimiento mayor que 100% indica que el tiempo de ciclo dado es demasiado lento. En el turno de abajo da disponibilidad de 89.6%, rendimiento de 86.8%, calidad de 96.0% y OEE de 74.7%, con 35 minutos de velocidad reducida, la mayor de las pérdidas.
+
 ## Ejemplo
 
 Una máquina empacadora trabaja un turno de 8 horas (480 minutos) con 30 minutos de descansos planeados. Su tiempo de ciclo ideal para esta caja es de 0.5 minutos (120 cajas por hora). La bitácora del turno muestra:

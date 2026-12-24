@@ -21,6 +21,7 @@ macro_rules! words {
     };
 }
 
+pub mod agreement_tolerance;
 pub mod anova;
 pub mod association;
 pub mod attribute_agreement;
@@ -31,7 +32,9 @@ pub mod binary_factorial;
 pub mod capability_more;
 pub mod control;
 pub mod design_power;
+pub mod dominant_cause;
 pub mod emp;
+pub mod end_count;
 pub mod equivalence;
 pub mod factorial;
 pub mod fit_regression;
@@ -43,11 +46,14 @@ pub mod glm;
 pub mod graphs;
 pub mod means;
 pub mod mixture;
+pub mod multi_vari;
 pub mod multivariate;
 pub mod nonparametrics;
+pub mod oee;
 pub mod optimizer;
 pub mod plots;
 pub mod power;
+pub mod pre_control;
 pub mod quality;
 pub mod rare_events;
 pub mod regression;
@@ -108,11 +114,17 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         .chain(capability_more::WORDS)
         .chain(tolerance_sampling::WORDS)
         .chain(vda5_acceptance::WORDS)
+        .chain(pre_control::WORDS)
+        .chain(oee::WORDS)
         .chain(multivariate::WORDS)
         .chain(response_surface::WORDS)
         .chain(mixture::WORDS)
+        .chain(multi_vari::WORDS)
+        .chain(agreement_tolerance::WORDS)
         .chain(taguchi::WORDS)
         .chain(surface_plots::WORDS)
+        .chain(dominant_cause::WORDS)
+        .chain(end_count::WORDS)
 }
 
 /// In plain words and The details of a result whose view writes them from its own numbers (the

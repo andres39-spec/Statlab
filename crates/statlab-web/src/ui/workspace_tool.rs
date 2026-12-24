@@ -318,7 +318,12 @@ fn fields_view(
                         <output id=id.clone() class="tooled__computed" aria-describedby=hint_id.clone()>
                             {move || {
                                 editor.version.track();
-                                shown(editor.with_data(|data| computed(&kind, data, data)).flatten(), editor)
+                                let value = editor.with_data(|data| computed(&kind, data, data)).flatten();
+                                // A code reads as its words: "Not yet", not 0.
+                                match value.and_then(|x| field.code_words(x)) {
+                                    Some(words) => say(words, editor.lang()).to_owned(),
+                                    None => shown(value, editor),
+                                }
                             }}
                         </output>
                     }
@@ -486,7 +491,7 @@ fn input(
                         .with_data(|data| json::array(data.get(table)).and_then(|rows| rows.get(row)).and_then(|item| computed(&field.kind, item, data)))
                         .flatten();
                     // A code reads as its words: "High", not 3.
-                    match value.and_then(|x| crate::phases::coded(editor.def.kind, column, x)) {
+                    match value.and_then(|x| field.code_words(x).or_else(|| crate::phases::coded(editor.def.kind, column, x))) {
                         Some(words) => say(words, editor.lang()).to_owned(),
                         None => shown(value, editor),
                     }

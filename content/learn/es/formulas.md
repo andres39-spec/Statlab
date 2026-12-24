@@ -482,6 +482,19 @@ n = ⌈((z(α) + z(β)) / (z(p₁) − z(p₂)))²⌉
 
 z(q) es el punto superior q de la normal estándar. Con una fracción rechazable p₂ y un riesgo β de no detectarla, los niveles rechazables quedan z(p₂)σ dentro de los límites y n es el tamaño de subgrupo que cumple ambos riesgos. La fracción esperada de cada media fuera de la especificación es Φ((LIE − x̄)/σ) + Φ((x̄ − LSE)/σ). Con un solo límite la gráfica tiene una sola línea. Consulta [la gráfica de control de aceptación](learn:acceptance-control-chart).
 
+## Precontrol
+
+Con la tolerancia T = LSE − LIE, las líneas de precontrol quedan en LIE + T/4 y LSE − T/4: verde entre ellas, amarillo hasta los límites, rojo más allá. Con solo un límite superior la línea queda a medio camino del objetivo m (0 si no hay) al límite, m + (LSE − m)/2; con solo un límite inferior, a medio camino del límite al objetivo. Para un proceso normal con probabilidades de zona g, y_L, y_U, r_L y r_U y r = r_L + r_U, un par de piezas consecutivas:
+
+```formula
+P(continuar) = g² + 2g(y_L + y_U)
+P(ajustar) = y_L² + y_U²
+P(parar) = 2·y_L·y_U + 1 − (1 − r)²
+P(calificar de inmediato) = g⁵
+```
+
+Centrado en un Cpk dado c, σ = T/(6c), o (LSE − m)/(3c) y (m − LIE)/(3c) con un límite. La probabilidad de detectar una deriva pone la media en la línea de precontrol más cercana: 1 − P(continuar) ahí. La guía busca unos seis pares entre señales. Consulta [precontrol](learn:pre-control).
+
 ## Capacidad de proceso
 
 LIE y LSE son los límites de especificación, T el objetivo y μ la media del proceso. Los índices de capacidad (Cp, Cpk) usan σ dentro; los de desempeño (Pp, Ppk) usan la desviación estándar global s. Con K = 6, la dispersión habitual del proceso:
@@ -584,6 +597,19 @@ Pa(p) = Φ(√n (z_p − k))
 ```
 
 con z_p el punto p superior de la normal estándar, cuando σ se conoce. Cuando σ se estima, Pa(p) = P(T′ > k√n) exactamente, T′ la t no central con n − 1 grados de libertad y no centralidad z_p√n; el plan es la menor n cuyo k con Pa(NCA) = 1 − α da Pa(NCR) ≤ β, buscada desde la aproximación de Wallis n ≈ ((z_α + z_β)/(z_NCA − z_NCR))² (1 + k²/2). Consulta [muestreo de aceptación](learn:acceptance-sampling).
+
+## Calculadora de OEE
+
+Con el tiempo de producción planificado P, el tiempo de paro D, el tiempo de operación R = P − D, el tiempo de ciclo ideal c, la cantidad total N y la cantidad buena G, cada cantidad de piezas convertida en tiempo al ciclo ideal:
+
+```formula
+Disponibilidad = R / P
+Rendimiento = c·N / R
+Calidad = c·G / (c·N)  (G / N con un solo tiempo de ciclo ideal)
+OEE = disponibilidad × rendimiento × calidad = c·G / P
+```
+
+Las cifras globales suman P, R, c·N y c·G sobre las filas antes de dividir. Las pérdidas en tiempo: averías y preparaciones (D); pérdidas de velocidad R − c·N, de las cuales las paradas menores dadas y la velocidad reducida el resto; pérdidas de calidad c·(N − G), de las cuales los rechazos de arranque dados y los rechazos de producción el resto; y el tiempo plenamente productivo c·G. Consulta [la calculadora de OEE](learn:oee-calculator).
 
 ## Gráfica de corridas
 
@@ -755,6 +781,39 @@ u_MP = √(Σ u² de todos los componentes),   U_MP = k·u_MP,   Q_MP = 2·U_MP 
 ```
 
 TOL es LSE − LIE, o la tolerancia dada; k es 2 por omisión, una cobertura de cerca de 95%. El estudio pasa con Q_MS ≤ 15%, Q_MP ≤ 30% y %RE ≤ 5% salvo que se den otros límites. Consulta [el estudio VDA 5](learn:vda-5-study).
+
+## Gráficas multi-vari y de variabilidad
+
+Los valores se agrupan por los factores, del más externo al más interno, en celdas, una por cada combinación de niveles que tiene valores. Las familias de variación son, en cada factor, el rango de los centros de sus niveles (medias o medianas) dentro de cada nivel del factor de arriba, promediado sobre los grupos con dos niveles o más, y dentro de las celdas el rango promedio de sus valores. Con datos balanceados los componentes de varianza salen del análisis de varianza de efectos aleatorios, con todos los factores aleatorios: el efecto de cada término es la media de sus celdas menos los efectos de los términos dentro de él, y
+
+```formula
+SC_T = Σ sobre las filas de e_T²,   CM_T = SC_T / GL_T
+E(CM_T) = σ²_e + Σ sobre los términos U que contienen a T de (N / celdas_U)·σ²_U
+```
+
+resuelto del término más interno hacia afuera; anidados, cada factor está dentro de los anteriores, y cruzados, cada factor e interacción es un término. Con un valor por celda, el término más profundo hace las veces del error. Una estimación por debajo de 0 se muestra como 0, y cada parte es del total de los componentes así conservados. Consulta la [gráfica multi-vari](learn:multi-vari-chart) y la [gráfica de variabilidad](learn:variability-chart).
+
+## Gráfica de concordancia de mediciones
+
+Cada par de lecturas x₁ y x₂ se gira sobre la línea de concordancia: u = (x₁ + x₂)/√2 a lo largo de ella y v = (x₂ − x₁)/√2 a lo ancho.
+
+```formula
+Banda que encierra todos los puntos:   Δp = máx u − mín u,   Δm = máx v − mín v
+Banda de ±3 desviaciones estándar:   Δp = 6·s_u,   Δm = 6·s_v
+σ_m = s_d / √2,   σ_p = √(s_ā² − σ_m²/2),   t = d̄ / (s_d / √n) con n − 1 grados de libertad
+```
+
+con d = x₂ − x₁ y ā los promedios de los pares; World Class Quality de Bhote pide un Δp/Δm de 6 o más. Consulta la [gráfica de concordancia de mediciones](learn:measurement-agreement-plot).
+
+## Paralelogramo de tolerancia realista
+
+La salida Y se ajusta sobre la causa X por mínimos cuadrados, ŷ = b₀ + b₁x con s con n − 2 grados de libertad, y se trazan dos rectas paralelas a ella a ± h: h = k·s, el residuo más grande en magnitud (que encierra todos los puntos), o la mitad del ancho del intervalo de predicción en x̄, t(1 − α/2, n − 2)·s·√(1 + 1/n). Con b₁ > 0
+
+```formula
+X_inf = x̄ + (LIE + h − ȳ) / b₁,   X_sup = x̄ + (LSE − h − ȳ) / b₁
+```
+
+y con b₁ < 0 los límites cambian de extremo. Cuando 2h es al menos el ancho de la especificación, ninguna X mantiene la banda adentro. Consulta el [paralelogramo de tolerancia realista](learn:realistic-tolerance-parallelogram).
 
 ## Gráfica de línea ajustada
 
@@ -986,6 +1045,36 @@ predicción = T̄ + Σ (Ā_mejor − T̄),   T̄ el promedio general de las corr
 
 Con tantos coeficientes como corridas no queda error y el modelo no da pruebas. La predicción suma las ganancias de los factores, así que solo vale cuando no interactúan. StatLab calcula las sumas de cada corrida redondeadas correctamente, con los valores escalados por el menor o el mayor de ellos para que ninguno se desborde, y resuelve los mínimos cuadrados por QR de Householder en aritmética doble-doble. Consulta [diseños de Taguchi](learn:taguchi-design).
 
+## Búsqueda de componentes y búsqueda de variables
+
+La etapa 1 da m lecturas de cada lado, la mejor unidad o todos los ajustes mejores y la peor unidad o todos los ajustes marginales. Con sus medianas y rangos:
+
+```formula
+D = | mediana(mejor) − mediana(peor) |,   d = (R_mejor + R_peor) / 2
+la etapa 1 pasa cuando cada lectura mejor supera a cada lectura peor y D / d ≥ 1.25
+σ̂ = d / d₂*,   d₂* = √(d₂² + d₃²/2),   ν = 2(m − 1)
+límites de decisión = mediana ± t(0.975, ν) · σ̂
+```
+
+d₂ y d₃ son las constantes del rango para m valores, así que d₂* es la constante de Duncan para el promedio de dos rangos (1.81 para tres lecturas, con t = 2.776 con 4 grados de libertad). Un intercambio no tiene importancia cuando los dos resultados se quedan dentro de los límites de su propio lado, es importante cuando uno o los dos salen de ellos, y es una causa dominante cuando las unidades cambian de lugar: el resultado del lado mejor en la banda del lado peor o más allá, y el del lado peor en la banda del mejor o más allá. Un grupo de miembros que se queda dentro descarta a todos sus miembros; un miembro toma el veredicto de su propio intercambio. Con k = 1 a 4 miembros importantes, cada resultado es una corrida de un factorial 2ᵏ en ellos (+ del lado mejor, − del peor); cuando cada celda tiene un resultado:
+
+```formula
+efecto = Σ ± ȳ_celda / 2ᵏ⁻¹,   EE = σ̂ · √(Σ 1/n_celda) / 2ᵏ⁻¹,   t = efecto / EE con ν grados de libertad
+```
+
+Consulta [búsqueda de componentes](learn:components-search) y [búsqueda de variables](learn:variables-search).
+
+## Gráfica de concentración
+
+Con k zonas (o celdas de una cuadrícula), pᵢ la parte del área de cada una (partes iguales cuando no se dan áreas), Oᵢ su conteo y N todos los defectos:
+
+```formula
+Eᵢ = N · pᵢ,   densidad = Oᵢ / Eᵢ,   desviación estandarizada = (Oᵢ − Eᵢ) / √Eᵢ
+χ² = Σ (Oᵢ − Eᵢ)² / Eᵢ   con k − 1 grados de libertad
+```
+
+Las celdas de una cuadrícula dividen por igual la extensión de la pieza (dada, o el rango de los datos); un punto en el borde lejano cae en la última celda, y los puntos fuera se cuentan aparte. Cuando un conteo esperado es menor que 5, el valor p también se calcula con exactitud, como la probabilidad multinomial de una tabla cuya χ² es al menos la observada, sumada sobre cada forma de repartir N defectos en k zonas cuando son pocas; si no, por simulación, p = (1 + tablas al menos tan extremas) / (1 + simulaciones), cada tabla N defectos repartidos al azar según las partes a partir de la semilla dada. Los lugares más densos, por su densidad, se nombran hasta que tienen al menos la mitad de los defectos. Consulta [gráficas de concentración](learn:concentration-chart).
+
 ## Gráficas de contorno, de superficie y de malla
 
 Se dibujan las filas que tienen X, Y y Z. Cuando cubren cada combinación de los valores de X y de Y (hasta 101 de cada uno), cada nodo es la media de sus filas. Si no, Z se reparte sobre una malla regular de m × m nodos por la ponderación del inverso de la distancia de Shepard, con X y Y escaladas a [0, 1] por su rango:
@@ -997,6 +1086,30 @@ dᵢ² = (uᵢ − u)² + (vᵢ − v)²,   wᵢ = 1/dᵢ²
 ```
 
 Cada ẑ queda entre la Z más chica y la más grande, y la superficie pasa por cada fila. Los niveles de contorno son los múltiplos del paso más chico 1, 2, 2.5 o 5 × 10ᵏ que deja a lo sumo 6 niveles estrictamente entre el nodo más bajo y el más alto, o los que se pidan repartidos por igual entre ellos. StatLab toma cada suma con una suma redondeada correctamente y cada peso como el d² de la fila más cercana entre el de esta fila, para que ninguno se desborde. Consulta la [gráfica de contorno](learn:contour-plot).
+
+## Pruebas de conteo de extremos y B vs C
+
+El conteo de extremos de Tukey compara dos grupos de n₁ y n₂ valores. El grupo que tiene solo él el valor más alto (su máximo arriba del del otro) es el grupo alto, siempre que el otro tenga solo él el valor más bajo; si no, el conteo es 0. Con los valores xᵢ del grupo alto y los yⱼ del otro:
+
+```formula
+T = #{xᵢ > máx y} + ½·#{xᵢ = máx y} + #{yⱼ < mín x} + ½·#{yⱼ = mín x}
+```
+
+StatLab da la probabilidad bilateral exacta P(T ≥ t) cuando los grupos no difieren: cada forma de elegir cuáles n₁ de los N = n₁ + n₂ valores combinados pertenecen al primer grupo es igual de probable, y las reparticiones cuyo conteo llega a t, con cualquier grupo arriba, se cuentan sobre los bloques de valores empatados y se dividen entre C(N, n₁). Pasados 500 valores toma la forma de Tukey (1959) para grupos grandes, con p = n₁/N y q = 1 − p:
+
+```formula
+P(T ≥ t) ≈ 2pq · Σ(s ≥ t) Σ(a = 1 a s − 1) pᵃ q^(s − a)      (t/2ᵗ cuando p = q)
+```
+
+Los conteos críticos de Tukey son 7, 10 y 13 para niveles bilaterales cercanos a 0.05, 0.01 y 0.001. Con n₁ el tamaño menor, cuando 3 + 4n₁/3 < n₂ < 2n₁ su corrección resta uno al conteo antes de compararlo, y desde n₂ = 2n₁ resta ⌊(n₂ − n₁ + 1)/n₁⌋ (como la da Sachs); el veredicto de StatLab usa la P exacta. La confianza de Bhote lee el mismo conteo (después de la corrección de Tukey): 6 como 90%, 7 como 95%, 10 como 99% y 13 como 99.9%. Las comparaciones pareadas y la búsqueda de producto/proceso calculan T de cada columna entre las unidades buenas y las malas y ordenan las columnas por T y luego por P.
+
+La prueba B vs C ordena juntas las n_B unidades mejores y las n_C actuales. Si cada B le gana a cada C, la probabilidad de eso cuando B y C son iguales es
+
+```formula
+P = 1 / C(n_B + n_C, n_B)      (1/20 para 3 y 3)
+```
+
+Si no, StatLab da la prueba exacta unilateral de Mann-Whitney de la suma de rangos W de B (rangos promedio para empates), P(W ≥ w) donde lo más alto es mejor y P(W ≤ w) donde lo es lo más bajo, de la distribución exacta de las sumas de rangos dados los empates. Consulta la [prueba de conteo de extremos de Tukey](learn:tukey-end-count-test) y la [prueba B vs C](learn:b-vs-c-test).
 
 ## Gráficas de probabilidad
 

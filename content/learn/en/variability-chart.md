@@ -5,7 +5,7 @@ slug: variability-chart
 category: quality-tools
 tools: stat.quality.variability
 related: multi-vari-chart, boxplot, test-for-equal-variances, one-way-anova, gage-rr-crossed
-updated: 2026-12-02
+updated: 2026-12-24
 ---
 
 A **variability chart** plots every observation grouped by a hierarchy of factors, such as machine, then head, then part. For each combination of factor levels (a cell) it shows the individual values, their mean and their spread, usually with a second chart of the cell standard deviations underneath. It shows at a glance which groups differ in level, which differ in spread, and at which level of the hierarchy the variation enters.
@@ -73,6 +73,7 @@ One nozzle stands out: nozzle 3 on filler 2 scatters about five times as much as
 - **Within a filler, the good nozzles agree.** Nozzle means on filler 1 range from 500.80 to 501.02 mL, a span smaller than the bottle-to-bottle spread, so there is no evidence of nozzle-to-nozzle differences there.
 - **Two separate actions.** Repair the fill valve on nozzle 3 of filler 2, which attacks the spread. Then bring filler 2 back to the 501.0 mL target, which attacks the level. Both changes reduce the overfill.
 - **Five bottles per cell is a small sample.** A standard deviation from 5 values is rough. A difference of five times is clear, but a difference of 20% would not be. Use a [test for equal variances](learn:test-for-equal-variances) when the gap is less obvious.
+- **What StatLab prints.** Stat › Quality Tools › Variability chart with Volume as the response, Filler and Nozzle as nested factors and the standard deviation chart below gives each nozzle's mean and standard deviation (nozzle 3 of filler 2: 502.5600 and 1.4153 mL; the others 0.2702 to 0.2915 mL), the fillers' means 500.9067 and 501.7200 mL, and the nested model's variance components: filler 28.88%, nozzle within filler 23.01% and bottles within a nozzle 48.10%. The bad nozzle's swings swell both the bottle-to-bottle share and the nozzle's, which is why the chart, not the shares alone, shows where the problem is.
 
 ## Common mistakes
 

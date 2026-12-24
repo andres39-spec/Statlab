@@ -5,7 +5,7 @@ slug: grafica-de-variabilidad
 category: quality-tools
 tools: stat.quality.variability
 related: multi-vari-chart, boxplot, test-for-equal-variances, one-way-anova, gage-rr-crossed
-updated: 2026-12-02
+updated: 2026-12-24
 ---
 
 Una **gráfica de variabilidad** muestra cada observación agrupada en una jerarquía de factores, como máquina, luego cabezal, luego pieza. Para cada combinación de niveles (una celda) muestra los valores individuales, su media y su dispersión, normalmente con una segunda gráfica de las desviaciones estándar de las celdas debajo. Muestra de un vistazo qué grupos difieren en nivel, cuáles difieren en dispersión y en qué nivel de la jerarquía entra la variación.
@@ -73,6 +73,7 @@ Una boquilla destaca: la boquilla 3 de la llenadora 2 se dispersa unas cinco vec
 - **Dentro de una llenadora, las boquillas buenas coinciden.** Las medias de las boquillas de la llenadora 1 van de 500.80 a 501.02 mL, un intervalo menor que la dispersión de botella a botella, así que no hay evidencia de diferencias entre boquillas ahí.
 - **Dos acciones separadas.** Repara la válvula de la boquilla 3 de la llenadora 2, que ataca la dispersión. Luego regresa la llenadora 2 al objetivo de 501.0 mL, que ataca el nivel. Los dos cambios reducen el sobrellenado.
 - **Cinco botellas por celda es una muestra pequeña.** Una desviación estándar de 5 valores es aproximada. Una diferencia de cinco veces es clara, pero una diferencia del 20% no lo sería. Usa una [prueba de varianzas iguales](learn:test-for-equal-variances) cuando la diferencia sea menos obvia.
+- **Lo que imprime StatLab.** Estadísticas › Herramientas de calidad › Gráfica de variabilidad con Volumen como respuesta, Llenadora y Boquilla como factores anidados y la gráfica de desviaciones estándar abajo da la media y la desviación estándar de cada boquilla (boquilla 3 de la llenadora 2: 502.5600 y 1.4153 mL; las demás de 0.2702 a 0.2915 mL), las medias de las llenadoras, 500.9067 y 501.7200 mL, y los componentes de varianza del modelo anidado: llenadora 28.88%, boquilla dentro de la llenadora 23.01% y botellas dentro de una boquilla 48.10%. Los saltos de la boquilla mala inflan tanto la parte de botella a botella como la de la boquilla, por eso es la gráfica, no solo las partes, la que muestra dónde está el problema.
 
 ## Errores comunes
 

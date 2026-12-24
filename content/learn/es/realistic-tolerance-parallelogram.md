@@ -5,7 +5,7 @@ slug: paralelogramo-de-tolerancia-realista
 category: dominant-cause
 tools: stat.dominant-cause.tolerance-parallelogram
 related: fitted-line-plot, regression-analysis, scatterplot, variables-search, pre-control, dominant-cause-search-explained
-updated: 2026-12-02
+updated: 2026-12-24
 ---
 
 El **paralelogramo de tolerancia realista** fija con datos una tolerancia para una variable de entrada (una causa), de modo que la salida se mantenga dentro de su especificación. Graficas la salida contra la causa, trazas una banda alrededor de la línea de tendencia y proyectas los límites de especificación de la salida, a través de la banda, sobre el eje de la causa. La banda es un paralelogramo, y el tramo del eje de la causa que permite es la tolerancia realista. El método viene de *World Class Quality* de Keki y Adi Bhote (2.ª ed., 2000), donde sigue al descubrimiento de una causa dominante; este artículo lo explica con sus propias palabras.
@@ -75,6 +75,7 @@ Para mantener cada soporte entre 8 y 12 micrómetros, la densidad de corriente d
 - **La nueva tolerancia es más estrecha pero alcanzable.** Una ventana de unos 0.95 A/dm² es un objetivo realista para un rectificador de galvanoplastia con control de lazo cerrado.
 - **Mira cómo se reparte la tolerancia.** La banda ocupa 6s = 1.2 µm de los 4 µm de tolerancia del espesor; esa es la parte causada por todo lo que no es la densidad de corriente. Los 2.8 µm restantes son los que la pendiente deja usar a la densidad de corriente (0.95 × 2.944).
 - **Controla la causa, no solo la salida.** Vigilar la densidad de corriente entre 2.22 y 3.17 amperes por decímetro cuadrado, por ejemplo con [precontrol](learn:pre-control), previene los problemas de espesor en lugar de encontrarlos en la inspección.
+- **Lo que imprime StatLab.** Estadísticas › Herramientas de causa dominante › Paralelogramo de tolerancia realista con Densidad de corriente como causa, Espesor como salida y los límites 8 y 12 da la recta 2.05366 + 2.9439 × densidad de corriente, S = 0.199831 µm y R² = 98.19%, y, con la banda a ±3 S (0.599494 µm), una tolerancia realista de 2.22353 a 3.17499 A/dm²; con la banda que encierra todos los puntos (0.319009 µm), de 2.12825 a 3.27027 A/dm².
 
 ## Errores comunes
 

@@ -37,6 +37,15 @@ pub fn module_of(command: &str) -> Option<&'static str> {
         "stat.quality.tolerance-intervals" | "stat.quality.acceptance-sampling" => "tolerance_sampling",
         "stat.quality.gage.vda-5" => "vda5",
         "stat.control-charts.acceptance" => "acceptance_chart",
+        // P5's dominant-cause tools.
+        "stat.dominant-cause.components-search" | "stat.dominant-cause.variables-search" => "dominant_search",
+        "stat.dominant-cause.concentration" => "concentration",
+        "stat.dominant-cause.pre-control" => "pre_control",
+        "stat.quality.oee" => "oee",
+        "stat.dominant-cause.end-count"
+        | "stat.dominant-cause.b-vs-c"
+        | "stat.dominant-cause.paired-comparisons"
+        | "stat.dominant-cause.product-process-search" => "end_count",
         "stat.quality.cause-effect" | "stat.quality.chunky-data" | "stat.quality.run-chart" => "quality_tools",
         "stat.quality.pareto" => "pareto",
         "stat.quality.gage.run-chart" => "gage_run",
@@ -44,6 +53,9 @@ pub fn module_of(command: &str) -> Option<&'static str> {
         "stat.quality.gage.attribute" => "attribute_gage",
         "stat.quality.gage.emp" => "emp",
         "stat.quality.attribute-agreement" => "attribute_agreement",
+        "stat.quality.multi-vari" | "stat.quality.variability" => "multi_vari",
+        "stat.dominant-cause.measurement-agreement" => "measurement_agreement",
+        "stat.dominant-cause.tolerance-parallelogram" => "tolerance_parallelogram",
         "stat.regression.fitted-line" => "regression",
         "stat.regression.fit" | "stat.anova.glm" => "fit_regression",
         "stat.regression.best-subsets" => "fit_regression",

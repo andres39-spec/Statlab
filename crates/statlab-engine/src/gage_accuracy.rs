@@ -190,7 +190,7 @@ fn cross(dx: &[f64], dy: &[f64]) -> f64 {
 
 /// A finite value's shortest digits (those that read back as the same double, as Python's `repr`
 /// writes them) and their power of ten: x = digits × 10^exponent.
-fn written(x: f64) -> (i128, i32) {
+pub(crate) fn written(x: f64) -> (i128, i32) {
     if x == 0.0 {
         return (0, 0);
     }

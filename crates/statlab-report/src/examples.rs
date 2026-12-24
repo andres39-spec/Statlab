@@ -17,6 +17,7 @@ pub mod menus;
 pub mod molding_defects;
 pub mod notes;
 pub mod number_format;
+pub mod pump_noise;
 pub mod recipe_strings;
 pub mod recipe_texts;
 pub mod resin_strength;
@@ -34,11 +35,12 @@ pub fn examples() -> Vec<Example> {
         resin_strength::resin_strength(),
         fill_weights::fill_weights(),
         spot_welding::spot_welding(),
+        pump_noise::pump_noise(),
     ]
 }
 
 /// `EXAMPLES_DATE`: when the examples' notes and results were last brought up to date, the date
 /// their projects and reports carry (12 January 2027, 05:00 UTC), in milliseconds.
 pub fn examples_date() -> f64 {
-    statlab_data::js::date_utc(2027.0, 0.0, 12.0).unwrap_or(f64::NAN) + 5.0 * 60.0 * 60_000.0
+    statlab_data::js::date_utc(2027.0, 0.0, 13.0).unwrap_or(f64::NAN) + 5.0 * 60.0 * 60_000.0
 }

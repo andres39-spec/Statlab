@@ -5,7 +5,9 @@
 //! surface finds the strongest current and weld time; a Taguchi L9 of current, weld time and force
 //! welded on new and worn tips, to find settings that stay strong as the tips wear; then a 2×2 crossover trial of new electrode caps on the 8 weld
 //! guns, tested for equivalence with the current caps; and a nested gage R&R study of the pull
-//! tester, since a pull test destroys the weld it measures.
+//! tester, since a pull test destroys the weld it measures; and, once welds begin to fail the peel test in
+//! production, a dominant-cause search: paired comparisons of passed and failed welds, a product/process
+//! search of the controller's logs, a B vs C test of new caps and an end-count test of two weld schedules.
 
 use statlab_data::worksheet::ColumnType;
 
@@ -188,14 +190,97 @@ fn pull_study() -> Vec<ExampleColumn> {
     ]
 }
 
+/// The dominant-cause search in production, once some welds began to fail the peel test: 8 welds
+/// that passed and 8 that failed, the first 8 rows good, each with what was measured on it (button
+/// diameter and indentation in mm, the sheets' gap in mm, the coating in µm) and what the controller
+/// logged while it was made (the cap's welds since it was changed, the current in kA, the cooling
+/// water in °C, the squeeze time in cycles).
+const SEARCH: [[f64; 16]; 8] = [
+    [6.1, 6.4, 5.9, 6.3, 6.0, 6.6, 6.2, 5.8, 5.2, 5.6, 4.9, 5.5, 5.0, 5.7, 5.3, 5.9],
+    [0.18, 0.22, 0.15, 0.20, 0.17, 0.25, 0.19, 0.21, 0.16, 0.23, 0.19, 0.14, 0.21, 0.18, 0.24, 0.20],
+    [0.10, 0.05, 0.12, 0.08, 0.15, 0.06, 0.09, 0.11, 0.14, 0.18, 0.09, 0.22, 0.16, 0.12, 0.25, 0.19],
+    [10.2, 9.6, 11.1, 10.5, 9.9, 10.8, 10.1, 9.4, 10.6, 9.8, 10.9, 10.3, 9.5, 11.0, 10.0, 10.4],
+    [120.0, 340.0, 80.0, 510.0, 260.0, 190.0, 430.0, 60.0, 1480.0, 1210.0, 890.0, 1650.0, 480.0, 1320.0, 1050.0, 1390.0],
+    [10.02, 9.97, 10.05, 9.99, 10.01, 9.96, 10.03, 10.00, 9.98, 10.04, 9.95, 10.02, 10.00, 9.97, 10.06, 9.99],
+    [22.1, 23.4, 21.8, 24.0, 22.7, 23.1, 21.5, 22.9, 24.2, 23.0, 25.1, 22.4, 24.8, 23.7, 25.6, 22.0],
+    [30.0, 30.0, 32.0, 30.0, 31.0, 30.0, 32.0, 31.0, 31.0, 30.0, 30.0, 32.0, 30.0, 31.0, 30.0, 32.0],
+];
+
+/// A weld's verdict in the peel test: passed or failed.
+fn verdicts(lang: Lang) -> [&'static str; 2] {
+    match lang {
+        Lang::En => ["Pass", "Fail"],
+        Lang::Es => ["Pasa", "Falla"],
+    }
+}
+
+/// The two weld schedules: a single pulse, and the current ramped up over the first cycles.
+fn schedules(lang: Lang) -> [&'static str; 2] {
+    match lang {
+        Lang::En => ["Single pulse", "Upslope"],
+        Lang::Es => ["Pulso único", "Rampa"],
+    }
+}
+
+/// The strength (kN) of 10 welds made with each schedule, at worn caps' end of life, single pulse
+/// first.
+const SCHEDULES: [[f64; 10]; 2] =
+    [[6.02, 6.15, 5.88, 6.21, 5.95, 6.08, 6.30, 5.91, 6.12, 6.04], [6.27, 6.41, 6.19, 6.52, 6.33, 6.12, 6.45, 6.36, 6.25, 6.60]];
+
+/// The dominant-cause search's columns: the 16 welds' measurements, logs and verdicts; three welds'
+/// button diameters with new caps (B) and three with caps at their change (C); and the schedules'
+/// welds stacked, with the schedule of each.
+fn search() -> Vec<ExampleColumn> {
+    const NAMES: [(&str, Localized); 8] = [
+        ("button", Localized { en: "Button diameter", es: "Diámetro del botón" }),
+        ("indent", Localized { en: "Indentation", es: "Indentación" }),
+        ("gap", Localized { en: "Sheet gap", es: "Separación de láminas" }),
+        ("coating", Localized { en: "Coating", es: "Recubrimiento" }),
+        ("capAge", Localized { en: "Cap age", es: "Edad del capuchón" }),
+        ("loggedCurrent", Localized { en: "Current as logged", es: "Corriente registrada" }),
+        ("water", Localized { en: "Cooling water", es: "Agua de enfriamiento" }),
+        ("squeeze", Localized { en: "Squeeze time", es: "Tiempo de presión" }),
+    ];
+    let mut columns: Vec<ExampleColumn> =
+        NAMES.iter().zip(SEARCH).map(|(&(key, name), values)| numeric(key, name, values.to_vec())).collect();
+    columns.push(ExampleColumn {
+        key: "peel",
+        name: named("Peel test", "Prueba de pelado"),
+        kind: ColumnType::Text,
+        values: Some(ColumnValues::ByLang(Box::new(|lang| {
+            let [pass, fail] = verdicts(lang);
+            text_cells((0..16).map(move |row| if row < 8 { pass } else { fail }))
+        }))),
+        formula: None,
+    });
+    columns.push(numeric("newCaps", named("New caps", "Capuchones nuevos"), vec![6.5, 6.3, 6.6]));
+    columns.push(numeric("oldCaps", named("Caps at change", "Capuchones al cambio"), vec![5.4, 5.8, 5.6]));
+    columns.push(ExampleColumn {
+        key: "schedule",
+        name: named("Schedule", "Programa"),
+        kind: ColumnType::Text,
+        values: Some(ColumnValues::ByLang(Box::new(|lang| {
+            let [single, upslope] = schedules(lang);
+            text_cells((0..20).map(move |row| if row < 10 { single } else { upslope }))
+        }))),
+        formula: None,
+    });
+    columns.push(numeric(
+        "scheduleStrength",
+        named("Schedule trial", "Prueba de programas"),
+        SCHEDULES.iter().flatten().copied().collect(),
+    ));
+    columns
+}
+
 pub fn spot_welding() -> Example {
     Example {
         id: "spot-welding",
         file: named("spot-welding", "soldadura-por-puntos"),
         title: named("Settings for a spot weld", "Ajustes de una soldadura por puntos"),
         summary: named(
-            "Which current, weld time and electrode force make the strongest weld? A 2³ factorial with two welds per run: the main effects plot shows what each setting does, and the interaction plot which settings depend on each other, the general linear model how sure each effect is, the Friedman test whether the 8 settings differ, day by day, a Taguchi design which settings stay strong as the electrode tips wear, a crossover trial whether new electrode caps weld as strongly as the current ones, and a nested gage study whether the pull tester, which destroys each weld it measures, is good enough.",
-            "¿Qué corriente, tiempo de soldadura y fuerza del electrodo dan la soldadura más fuerte? Un factorial 2³ con dos soldaduras por corrida: la gráfica de efectos principales muestra qué hace cada ajuste, la gráfica de interacción qué ajustes dependen entre sí, el modelo lineal general qué tan seguro es cada efecto, la prueba de Friedman si los 8 ajustes difieren, día por día, un diseño de Taguchi qué ajustes siguen fuertes cuando se gastan las puntas del electrodo, un ensayo cruzado si los capuchones de electrodo nuevos sueldan tan fuerte como los actuales, y un estudio anidado del sistema de medición si la máquina de tensión, que destruye cada soldadura que mide, es suficientemente buena.",
+            "Which current, weld time and electrode force make the strongest weld? A 2³ factorial with two welds per run: the main effects plot shows what each setting does, and the interaction plot which settings depend on each other, the general linear model how sure each effect is, the Friedman test whether the 8 settings differ, day by day, a Taguchi design which settings stay strong as the electrode tips wear, a crossover trial whether new electrode caps weld as strongly as the current ones, a nested gage study whether the pull tester, which destroys each weld it measures, is good enough, and a dominant-cause search why some welds fail the peel test in production.",
+            "¿Qué corriente, tiempo de soldadura y fuerza del electrodo dan la soldadura más fuerte? Un factorial 2³ con dos soldaduras por corrida: la gráfica de efectos principales muestra qué hace cada ajuste, la gráfica de interacción qué ajustes dependen entre sí, el modelo lineal general qué tan seguro es cada efecto, la prueba de Friedman si los 8 ajustes difieren, día por día, un diseño de Taguchi qué ajustes siguen fuertes cuando se gastan las puntas del electrodo, un ensayo cruzado si los capuchones de electrodo nuevos sueldan tan fuerte como los actuales, un estudio anidado del sistema de medición si la máquina de tensión, que destruye cada soldadura que mide, es suficientemente buena, y una búsqueda de la causa dominante por qué algunas soldaduras fallan la prueba de pelado en producción.",
         ),
         columns: vec![
             column("current", named("Current", "Corriente"), |run, _| run.0),
@@ -219,6 +304,7 @@ pub fn spot_welding() -> Example {
         .chain(pull_study())
         .chain(surface())
         .chain(robust())
+        .chain(search())
         .collect(),
         givens: &[
             "2", "8", "10", "16", "2.5", "3.5", "4.5", "8.5", "15", "10.5", "17", "4", "9.5", "11.5", "14", "20", "5", "13", "3", "9",
@@ -369,6 +455,35 @@ pub fn spot_welding() -> Example {
                 ])
             }),
             N::gageNested,
+            step("stat.dominant-cause.paired-comparisons", |c, lang| {
+                object([
+                    ("columns", names(c, ["button", "indent", "gap", "coating"])),
+                    ("status", text(c("peel"))),
+                    ("good", text(verdicts(lang)[0])),
+                ])
+            }),
+            N::pairedComparisons,
+            step("stat.dominant-cause.product-process-search", |c, lang| {
+                object([
+                    ("columns", names(c, ["capAge", "loggedCurrent", "water", "squeeze"])),
+                    ("status", text(c("peel"))),
+                    ("good", text(verdicts(lang)[0])),
+                ])
+            }),
+            N::processSearch,
+            step("stat.dominant-cause.b-vs-c", |c, _| {
+                object([("better", text(c("newCaps"))), ("current", text(c("oldCaps"))), ("direction", text("higher"))])
+            }),
+            N::bVsC,
+            step("stat.dominant-cause.end-count", |c, _| {
+                object([
+                    ("first", statlab_data::json::Js::Null),
+                    ("second", statlab_data::json::Js::Null),
+                    ("samples", text(c("scheduleStrength"))),
+                    ("groups", text(c("schedule"))),
+                ])
+            }),
+            N::endCount,
             N::conclusion,
         ],
     }

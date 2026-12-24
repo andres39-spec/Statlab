@@ -482,6 +482,19 @@ n = ⌈((z(α) + z(β)) / (z(p₁) − z(p₂)))²⌉
 
 z(q) is the upper q point of the standard normal. With a rejectable fraction p₂ and a risk β of missing it, the rejectable levels sit z(p₂)σ inside the limits and n is the subgroup size that meets both risks. Each mean's expected fraction beyond the specification is Φ((LSL − x̄)/σ) + Φ((x̄ − USL)/σ). With one limit the chart has one line. See [the acceptance control chart](learn:acceptance-control-chart).
 
+## Pre-Control
+
+With the tolerance T = USL − LSL, the Pre-Control lines sit at LSL + T/4 and USL − T/4: green between them, yellow out to the limits, red beyond. With an upper limit alone the line is halfway from the target m (0 if none) to the limit, m + (USL − m)/2; with a lower limit alone, halfway from the limit to the target. For a normal process with zone chances g, y_L, y_U, r_L and r_U and r = r_L + r_U, a pair of consecutive pieces:
+
+```formula
+P(continue) = g² + 2g(y_L + y_U)
+P(adjust) = y_L² + y_U²
+P(stop) = 2·y_L·y_U + 1 − (1 − r)²
+P(qualify at once) = g⁵
+```
+
+Centered at a given Cpk c, σ = T/(6c), or (USL − m)/(3c) and (m − LSL)/(3c) for one limit. The chance of catching a drift puts the mean on the nearer Pre-Control line: 1 − P(continue) there. The guidance aims for about six pairs between signals. See [Pre-Control](learn:pre-control).
+
 ## Process capability
 
 LSL and USL are the specification limits, T the target and μ the process mean. Capability indices (Cp, Cpk) use σ within; performance indices (Pp, Ppk) use the overall standard deviation s. With K = 6, the usual process spread:
@@ -584,6 +597,19 @@ Pa(p) = Φ(√n (z_p − k))
 ```
 
 with z_p the upper p point of the standard normal, when σ is known. When σ is estimated, Pa(p) = P(T′ > k√n) exactly, T′ the noncentral t with n − 1 degrees of freedom and noncentrality z_p√n; the plan is the smallest n whose k with Pa(AQL) = 1 − α gives Pa(RQL) ≤ β, searched from Wallis's approximation n ≈ ((z_α + z_β)/(z_AQL − z_RQL))² (1 + k²/2). See [acceptance sampling](learn:acceptance-sampling).
+
+## OEE calculator
+
+With the planned production time P, the downtime D, the run time R = P − D, the ideal cycle time c, the total count N and the good count G, each count of parts turned into time at the ideal cycle:
+
+```formula
+Availability = R / P
+Performance = c·N / R
+Quality = c·G / (c·N)  (G / N with one ideal cycle time)
+OEE = availability × performance × quality = c·G / P
+```
+
+The overall figures sum P, R, c·N and c·G over the rows before dividing. The losses in time: breakdowns and setups (D); speed losses R − c·N, of which the small stops given and reduced speed the rest; quality losses c·(N − G), of which the startup rejects given and production rejects the rest; and the fully productive time c·G. See [the OEE calculator](learn:oee-calculator).
 
 ## Run chart
 
@@ -755,6 +781,39 @@ u_MP = √(Σ u² over every component),   U_MP = k·u_MP,   Q_MP = 2·U_MP / TO
 ```
 
 TOL is USL − LSL, or the tolerance given; k is 2 by default, about 95% coverage. The study passes at Q_MS ≤ 15%, Q_MP ≤ 30% and %RE ≤ 5% unless other limits are given. See [the VDA 5 study](learn:vda-5-study).
+
+## Multi-vari and variability charts
+
+The values are grouped by the factors, outermost first, into cells, one for each combination of levels that has values. The families of variation are, at each factor, the range of its levels' centers (means or medians) within each level of the factor above it, averaged over the groups with two levels or more, and within the cells the average range of their values. On balanced data the variance components come from the random-effects analysis of variance, every factor random: each term's effect is its cell means less the effects of the terms inside it, and
+
+```formula
+SS_T = Σ over the rows of e_T²,   MS_T = SS_T / DF_T
+E(MS_T) = σ²_e + Σ over the terms U that contain T of (N / cells_U)·σ²_U
+```
+
+solved from the innermost term out; nested, each factor is within the ones before it, and crossed, every factor and interaction is a term. With one value a cell, the deepest term stands in for the error. An estimate below 0 is shown as 0, and each share is of the total of the components so kept. See the [multi-vari chart](learn:multi-vari-chart) and the [variability chart](learn:variability-chart).
+
+## Measurement agreement plot
+
+Each pair of readings x₁ and x₂ is turned onto the line of agreement: u = (x₁ + x₂)/√2 along it and v = (x₂ − x₁)/√2 across it.
+
+```formula
+Band enclosing every point:   Δp = max u − min u,   Δm = max v − min v
+Band of ±3 standard deviations:   Δp = 6·s_u,   Δm = 6·s_v
+σ_m = s_d / √2,   σ_p = √(s_ā² − σ_m²/2),   t = d̄ / (s_d / √n) on n − 1 degrees of freedom
+```
+
+with d = x₂ − x₁ and ā the pairs' averages; Bhote's World Class Quality asks for Δp/Δm of 6 or more. See the [measurement agreement plot](learn:measurement-agreement-plot).
+
+## Realistic tolerance parallelogram
+
+The output Y is fitted on the cause X by least squares, ŷ = b₀ + b₁x with s on n − 2 degrees of freedom, and two lines are drawn parallel to it at ± h: h = k·s, the largest residual in size (enclosing every point), or the prediction interval's half-width at x̄, t(1 − α/2, n − 2)·s·√(1 + 1/n). With b₁ > 0
+
+```formula
+X_low = x̄ + (LSL + h − ȳ) / b₁,   X_high = x̄ + (USL − h − ȳ) / b₁
+```
+
+and with b₁ < 0 the limits swap ends. When 2h is at least the specification's width, no X keeps the band inside. See the [realistic tolerance parallelogram](learn:realistic-tolerance-parallelogram).
 
 ## Fitted line plot
 
@@ -986,6 +1045,36 @@ prediction = T̄ + Σ (Ā_best − T̄),   T̄ the overall average of the runs
 
 With as many coefficients as runs no error is left, and the model gives no tests. The prediction adds the factors' gains, so it holds only when they do not interact. StatLab takes each run's sums correctly rounded, with the values scaled by the smallest or largest of them so that none overflows, and solves the least squares by Householder QR in double-double arithmetic. See [Taguchi designs](learn:taguchi-design).
 
+## Components search and variables search
+
+Stage 1 gives m readings of each side, the best unit or all best settings and the worst unit or all marginal settings. With their medians and ranges:
+
+```formula
+D = | median(best) − median(worst) |,   d = (R_best + R_worst) / 2
+stage 1 passes when every best reading beats every worst one and D / d ≥ 1.25
+σ̂ = d / d₂*,   d₂* = √(d₂² + d₃²/2),   ν = 2(m − 1)
+decision limits = median ± t(0.975, ν) · σ̂
+```
+
+d₂ and d₃ are the range constants for m values, so d₂* is Duncan's constant for the average of two ranges (1.81 for three readings, with t = 2.776 on 4 degrees of freedom). A swap is unimportant when both results stay inside their own side's limits, important when one or both leave them, and a dominant cause when the units trade places: the best side's result at or past the worst side's band, and the worst side's at or past the best's. A group of members that stays inside clears every member; a member takes the verdict of its own swap. With k = 1 to 4 important members, each result is a run of a 2ᵏ factorial in them (+ from the best side, − from the worst); when every cell has a result:
+
+```formula
+effect = Σ ± ȳ_cell / 2ᵏ⁻¹,   SE = σ̂ · √(Σ 1/n_cell) / 2ᵏ⁻¹,   t = effect / SE on ν degrees of freedom
+```
+
+See [components search](learn:components-search) and [variables search](learn:variables-search).
+
+## Concentration chart
+
+With k zones (or cells of a grid), pᵢ each one's share of the area (equal shares when no areas are given), Oᵢ its count and N all the defects:
+
+```formula
+Eᵢ = N · pᵢ,   density = Oᵢ / Eᵢ,   standardized deviation = (Oᵢ − Eᵢ) / √Eᵢ
+χ² = Σ (Oᵢ − Eᵢ)² / Eᵢ   on k − 1 degrees of freedom
+```
+
+A grid's cells split the part's extent (given, or the data's range) evenly; a point on the far edge falls in the last cell, and points outside are counted apart. When an expected count is below 5, the p-value is also worked out exactly, as the multinomial chance of a table whose χ² is at least the observed one's, summed over every way of putting N defects in k zones when there are few enough; otherwise by simulation, p = (1 + tables at least as extreme) / (1 + simulations), each table N defects dropped at random by the shares from the seed given. The densest places, by density, are named until they hold at least half the defects. See [concentration charts](learn:concentration-chart).
+
 ## Contour, surface and wireframe plots
 
 The rows with X, Y and Z all present are drawn. When they cover every pairing of X's and Y's values (up to 101 of each), each node is the mean of its rows. Otherwise Z is spread over a regular mesh of m × m nodes by Shepard's inverse-distance weighting, with X and Y each scaled to [0, 1] by its range:
@@ -997,6 +1086,30 @@ dᵢ² = (uᵢ − u)² + (vᵢ − v)²,   wᵢ = 1/dᵢ²
 ```
 
 Every ẑ lies between the smallest and largest Z, and the surface passes through each row. The contour levels are the multiples of the smallest step 1, 2, 2.5 or 5 × 10ᵏ that puts at most 6 levels strictly between the lowest and highest node, or the number asked for spaced evenly between them. StatLab takes every sum with a correctly rounded sum and each weight as the nearest row's d² over this row's, so none overflows. See the [contour plot](learn:contour-plot).
+
+## End-count and B vs C tests
+
+Tukey's end count compares two groups of n₁ and n₂ values. The group holding the highest value alone (its maximum above the other's) is the high group, provided the other holds the lowest value alone; otherwise the count is 0. With the high group's values xᵢ and the other's yⱼ:
+
+```formula
+T = #{xᵢ > max y} + ½·#{xᵢ = max y} + #{yⱼ < min x} + ½·#{yⱼ = min x}
+```
+
+StatLab gives the exact two-sided chance P(T ≥ t) when the groups do not differ: every way of choosing which n₁ of the N = n₁ + n₂ pooled values belong to the first group is equally likely, and the splits whose count reaches t, with either group on top, are counted over the blocks of tied values and divided by C(N, n₁). Past 500 values it takes Tukey's (1959) form for large groups, with p = n₁/N and q = 1 − p:
+
+```formula
+P(T ≥ t) ≈ 2pq · Σ(s ≥ t) Σ(a = 1 to s − 1) pᵃ q^(s − a)      (t/2ᵗ when p = q)
+```
+
+Tukey's critical counts are 7, 10 and 13 for two-sided levels near 0.05, 0.01 and 0.001. With n₁ the smaller size, when 3 + 4n₁/3 < n₂ < 2n₁ his correction takes one off the count before comparing it, and from n₂ = 2n₁ on ⌊(n₂ − n₁ + 1)/n₁⌋ (as Sachs gives it); StatLab's verdict takes the exact P. Bhote's confidence reads the same count (after Tukey's correction): 6 as 90%, 7 as 95%, 10 as 99% and 13 as 99.9%. Paired comparisons and product/process search work out T for each column between the good and the bad units and rank the columns by T, then by P.
+
+The B vs C test ranks the n_B better and n_C current units together. If every B beats every C, the chance of that when B and C are alike is
+
+```formula
+P = 1 / C(n_B + n_C, n_B)      (1/20 for 3 and 3)
+```
+
+Otherwise StatLab gives the exact one-sided Mann-Whitney test of B's rank sum W (average ranks for ties), P(W ≥ w) where higher is better and P(W ≤ w) where lower is, from the exact distribution of the rank sums given the ties. See the [Tukey end-count test](learn:tukey-end-count-test) and the [B vs C test](learn:b-vs-c-test).
 
 ## Probability plots
 

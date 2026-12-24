@@ -408,6 +408,27 @@ fn vda5_ok(s: &Js) -> bool {
     ms && reference_ok && spec_ok && k_ok
 }
 
+/// The most factors a multi-vari or variability chart takes (P5).
+pub const MOST_VARIATION_FACTORS: usize = 4;
+
+/// Whether a multi-vari or variability chart's factors are distinct and none is the response.
+fn variation_ok(s: &Js) -> bool {
+    let factors: Vec<Option<f64>> = items(s, "factors").iter().map(maybe).collect();
+    let response = Some(n(s, "response"));
+    factors.iter().enumerate().all(|(i, factor)| !factors[..i].contains(factor) && *factor != response)
+}
+
+/// Whether a realistic tolerance parallelogram has a cause apart from its output and at least one
+/// specification limit, the lower below the upper.
+fn parallelogram_ok(s: &Js) -> bool {
+    let limits = match (maybe(field(s, "lsl")), maybe(field(s, "usl"))) {
+        (Some(l), Some(u)) => l < u,
+        (None, None) => false,
+        _ => true,
+    };
+    n(s, "x") != n(s, "y") && limits && n(s, "level") < 1.0
+}
+
 /// The acceptance control chart (P8f): the data as a control chart's, the specification, σ if known
 /// and how it is estimated, the acceptable fraction and α, and a rejectable fraction and β if any.
 fn acceptance_chart_shape() -> Shape {
@@ -426,6 +447,68 @@ fn acceptance_chart_shape() -> Shape {
     ])
 }
 
+/// Components search and variables search (P5): the columns of each run's stage, what was swapped
+/// and the two results.
+fn dominant_search_shape() -> Shape {
+    obj(vec![("stage", Shape::Column), ("name", Shape::Column), ("best", Shape::Column), ("worst", Shape::Column)])
+}
+
+/// The four columns told apart.
+fn dominant_search_ok(s: &Js) -> bool {
+    let columns = [n(s, "stage"), n(s, "name"), n(s, "best"), n(s, "worst")];
+    columns.iter().enumerate().all(|(i, a)| columns[i + 1..].iter().all(|b| a != b))
+}
+
+/// The concentration chart (P5): zones, or x and y on a grid of columns × rows over the part's
+/// extent, with optional counts and zone areas, and the seed and simulations of the small-count p-value.
+fn concentration_shape() -> Shape {
+    obj(vec![
+        ("layout", choice(&["zones", "grid"])),
+        ("zones", Shape::OptionalColumn),
+        ("x", Shape::OptionalColumn),
+        ("y", Shape::OptionalColumn),
+        ("counts", Shape::OptionalColumn),
+        ("areas", Shape::OptionalColumn),
+        ("columns", whole(1.0, 100.0)),
+        ("rows", whole(1.0, 100.0)),
+        ("xFrom", nullable(num())),
+        ("xTo", nullable(num())),
+        ("yFrom", nullable(num())),
+        ("yTo", nullable(num())),
+        ("seed", whole(0.0, 9_007_199_254_740_991.0)),
+        ("simulations", whole(100.0, 1_000_000.0)),
+    ])
+}
+
+/// The columns each layout needs, told apart from the counts and areas; each extent given in full
+/// and in order; at least 2 cells.
+fn concentration_ok(s: &Js) -> bool {
+    let given = |key: &str| n(s, key) >= 0.0;
+    let extent = |from: &str, to: &str| match (maybe(field(s, from)), maybe(field(s, to))) {
+        (Some(a), Some(b)) => a < b,
+        (None, None) => true,
+        _ => false,
+    };
+    let counts = n(s, "counts");
+    match word(s, "layout") {
+        "zones" => {
+            let zones = n(s, "zones");
+            given("zones") && counts != zones && (!given("areas") || (n(s, "areas") != zones && n(s, "areas") != counts))
+        }
+        _ => {
+            let (x, y) = (n(s, "x"), n(s, "y"));
+            given("x")
+                && given("y")
+                && x != y
+                && counts != x
+                && counts != y
+                && n(s, "columns") * n(s, "rows") >= 2.0
+                && extent("xFrom", "xTo")
+                && extent("yFrom", "yTo")
+        }
+    }
+}
+
 /// The data as the time-weighted charts take them; a limit, both in order; σ, α and β above 0; a
 /// rejectable fraction above the acceptable one.
 fn acceptance_chart_ok(s: &Js) -> bool {
@@ -437,6 +520,84 @@ fn acceptance_chart_ok(s: &Js) -> bool {
     let p1 = n(s, "p1");
     let p2_ok = maybe(field(s, "p2")).is_none_or(|p2| p2 > p1 && p2 < 0.5);
     time_weighted_ok(s) && limits && p1 > 0.0 && p1 < 0.5 && n(s, "alpha") > 0.0 && n(s, "beta") > 0.0 && p2_ok
+}
+
+/// Pre-Control (P5): a column of readings in production order, the specification limits and, with
+/// one limit, the target.
+fn pre_control_shape() -> Shape {
+    obj(vec![("column", Shape::Column), ("lsl", nullable(num())), ("usl", nullable(num())), ("target", nullable(num()))])
+}
+
+/// A limit at least; both in order, with no target; an upper limit alone above the target (0 if
+/// none); a lower limit alone below a target.
+fn pre_control_ok(s: &Js) -> bool {
+    let target = maybe(field(s, "target"));
+    match (maybe(field(s, "lsl")), maybe(field(s, "usl"))) {
+        (Some(l), Some(u)) => l < u && target.is_none(),
+        (None, Some(u)) => target.unwrap_or(0.0) < u,
+        (Some(l), None) => target.is_some_and(|t| t > l),
+        (None, None) => false,
+    }
+}
+
+/// The OEE calculator's time units.
+pub const OEE_UNITS: &[&str] = &["minutes", "hours", "seconds"];
+/// The units of its ideal cycle time.
+pub const OEE_CYCLE_UNITS: &[&str] = &["seconds", "minutes", "hours"];
+
+/// The OEE calculator (P5): rows of planned time, downtime (or its breakdowns and setups), small
+/// stops, the ideal cycle time (a column or one number), total and good counts and startup rejects,
+/// or one set of numbers typed in.
+fn oee_shape() -> Shape {
+    let typed = || nullable(num_from(0.0, f64::INFINITY));
+    obj(vec![
+        ("entry", choice(&["columns", "numbers"])),
+        ("labels", Shape::OptionalColumn),
+        ("planned", Shape::OptionalColumn),
+        ("downtime", Shape::OptionalColumn),
+        ("breakdowns", Shape::OptionalColumn),
+        ("setups", Shape::OptionalColumn),
+        ("smallStops", Shape::OptionalColumn),
+        ("cycle", Shape::OptionalColumn),
+        ("cycleValue", typed()),
+        ("total", Shape::OptionalColumn),
+        ("good", Shape::OptionalColumn),
+        ("startupRejects", Shape::OptionalColumn),
+        (
+            "numbers",
+            obj(vec![
+                ("planned", typed()),
+                ("downtime", typed()),
+                ("breakdowns", typed()),
+                ("setups", typed()),
+                ("smallStops", typed()),
+                ("total", typed()),
+                ("good", typed()),
+                ("startupRejects", typed()),
+            ]),
+        ),
+        ("timeUnit", choice(OEE_UNITS)),
+        ("cycleUnit", choice(OEE_CYCLE_UNITS)),
+    ])
+}
+
+/// With columns: the planned time, total and good counts, and the ideal cycle time as a column or
+/// a number above 0, the downtime not given with its breakdowns or setups. With numbers: the
+/// planned time, the counts and the cycle time.
+fn oee_ok(s: &Js) -> bool {
+    let cycle_value = maybe(field(s, "cycleValue")).is_some_and(|c| c > 0.0);
+    if word(s, "entry") == "numbers" {
+        let typed = field(s, "numbers");
+        let has = |key| maybe(field(typed, key)).is_some();
+        let split = has("breakdowns") || has("setups");
+        return cycle_value && has("planned") && has("total") && has("good") && !(split && has("downtime"));
+    }
+    let split = is_column(s, "breakdowns") || is_column(s, "setups");
+    is_column(s, "planned")
+        && is_column(s, "total")
+        && is_column(s, "good")
+        && (is_column(s, "cycle") || cycle_value)
+        && !(split && is_column(s, "downtime"))
 }
 
 /// The capability analyses beyond the normal (P8d), by their menu id.
@@ -1268,7 +1429,50 @@ pub fn shape_of(id: &str) -> Option<Shape> {
         "stat.quality.tolerance-intervals" => tolerance_interval_shape(),
         "stat.quality.acceptance-sampling" => acceptance_shape(),
         "stat.quality.gage.vda-5" => vda5_shape(),
+        "stat.quality.multi-vari" => {
+            obj(vec![("response", Shape::Column), ("factors", columns(1, MOST_VARIATION_FACTORS)), ("center", choice(&["mean", "median"]))])
+        }
+        "stat.quality.variability" => obj(vec![
+            ("response", Shape::Column),
+            ("factors", columns(1, MOST_VARIATION_FACTORS)),
+            ("model", choice(&["nested", "crossed"])),
+            ("sdChart", Shape::Bool),
+        ]),
+        "stat.dominant-cause.measurement-agreement" => obj(vec![
+            ("first", Shape::Column),
+            ("second", Shape::Column),
+            ("band", choice(&["range", "sd"])),
+            ("level", Shape::Percent { min: 50.0, max: 99.99 }),
+            ("guide", num_from(1.0, 100.0)),
+        ]),
+        "stat.dominant-cause.tolerance-parallelogram" => obj(vec![
+            ("x", Shape::Column),
+            ("y", Shape::Column),
+            ("lsl", nullable(num())),
+            ("usl", nullable(num())),
+            ("band", choice(&["sigma", "enclose", "prediction"])),
+            ("k", num_from(0.1, 10.0)),
+            ("level", Shape::Percent { min: 50.0, max: 99.99 }),
+        ]),
         "stat.control-charts.acceptance" => acceptance_chart_shape(),
+        // P5's dominant-cause tools.
+        "stat.dominant-cause.components-search" | "stat.dominant-cause.variables-search" => dominant_search_shape(),
+        "stat.dominant-cause.concentration" => concentration_shape(),
+        "stat.dominant-cause.pre-control" => pre_control_shape(),
+        "stat.quality.oee" => oee_shape(),
+        "stat.dominant-cause.end-count" => obj(vec![
+            ("first", Shape::OptionalColumn),
+            ("second", Shape::OptionalColumn),
+            // Both groups in one column, told apart by a column of two groups.
+            ("samples", Shape::OptionalColumn),
+            ("groups", Shape::OptionalColumn),
+        ]),
+        "stat.dominant-cause.b-vs-c" => {
+            obj(vec![("better", Shape::Column), ("current", Shape::Column), ("direction", choice(&["higher", "lower"]))])
+        }
+        "stat.dominant-cause.paired-comparisons" | "stat.dominant-cause.product-process-search" => {
+            obj(vec![("columns", columns(1, MANY)), ("status", Shape::Column), ("good", Shape::Text(200))])
+        }
         "stat.basic.descriptive" => obj(vec![("columns", columns(1, MANY))]),
         "stat.basic.graphical-summary" => obj(vec![("columns", columns(1, MANY)), ("confidence", Shape::Percent { min: 1.0, max: 99.99 })]),
         "stat.basic.normality" => obj(vec![("column", Shape::Column), ("test", choice(NORMALITY_TESTS))]),
@@ -1726,7 +1930,29 @@ pub fn valid(id: &str, s: &Js) -> bool {
         "stat.quality.tolerance-intervals" => tolerance_interval_ok(s),
         "stat.quality.acceptance-sampling" => acceptance_ok(s),
         "stat.quality.gage.vda-5" => vda5_ok(s),
+        "stat.quality.multi-vari" | "stat.quality.variability" => variation_ok(s),
+        "stat.dominant-cause.measurement-agreement" => n(s, "first") != n(s, "second") && n(s, "level") < 1.0,
+        "stat.dominant-cause.tolerance-parallelogram" => parallelogram_ok(s),
         "stat.control-charts.acceptance" => acceptance_chart_ok(s),
+        // P5's dominant-cause tools.
+        "stat.dominant-cause.components-search" | "stat.dominant-cause.variables-search" => dominant_search_ok(s),
+        "stat.dominant-cause.concentration" => concentration_ok(s),
+        "stat.dominant-cause.pre-control" => pre_control_ok(s),
+        "stat.quality.oee" => oee_ok(s),
+        "stat.dominant-cause.end-count" => {
+            // A column not given is null or −1.
+            let given = |key: &str| n(s, key) >= 0.0;
+            if given("samples") || given("groups") {
+                given("samples") && given("groups") && n(s, "samples") != n(s, "groups") && !given("first") && !given("second")
+            } else {
+                given("first") && given("second") && n(s, "first") != n(s, "second")
+            }
+        }
+        "stat.dominant-cause.b-vs-c" => n(s, "better") != n(s, "current"),
+        "stat.dominant-cause.paired-comparisons" | "stat.dominant-cause.product-process-search" => {
+            let status = n(s, "status");
+            !items(s, "columns").iter().any(|c| maybe(c) == Some(status)) && !crate::js::trim(word(s, "good")).is_empty()
+        }
         "stat.basic.one-z" | "stat.basic.one-t" | "stat.basic.two-t" | "stat.basic.paired-t" => means_data_ok(id, s),
         id if basic_shape(id).is_some() => basic_ok(id, s),
         "stat.basic.poisson-fit" => n(s, "frequencies") != n(s, "column") && maybe(field(s, "historical")).is_none_or(|mean| mean > 0.0),

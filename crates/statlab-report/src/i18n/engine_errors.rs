@@ -436,6 +436,27 @@ pub const ENGINE_ERRORS: &[(&str, &str)] = &[
         "La probabilidad de una falsa alarma para los límites de decisión debe ser mayor que 0 y menor que 1.",
     ),
     ("The measurement increment must be a positive number.", "El incremento de medición debe ser un número positivo."),
+    // end_count.rs
+    ("Each group needs at least one value.", "Cada grupo necesita al menos un valor."),
+    ("Every value must be a finite number.", "Cada valor debe ser un número finito."),
+    ("The end-count test takes at most {} values.", "La prueba de conteo de extremos admite como máximo {} valores."),
+    ("B and C each need at least one unit.", "B y C necesitan al menos una unidad cada uno."),
+    (
+        "A B vs C test takes at most {} units; for more, use the Mann-Whitney test.",
+        "Una prueba B vs C admite como máximo {} unidades; para más, usa la prueba de Mann-Whitney.",
+    ),
+    ("Choose at least one characteristic to compare.", "Elige al menos una característica para comparar."),
+    ("At most {} characteristics can be compared at once.", "Se pueden comparar como máximo {} características a la vez."),
+    (
+        "Every characteristic needs one value a unit, as the good/bad column has.",
+        "Cada característica necesita un valor por unidad, como la columna de bueno/malo.",
+    ),
+    ("The comparison needs at least one good unit and one bad unit.", "La comparación necesita al menos una unidad buena y una mala."),
+    ("The comparison takes at most {} units.", "La comparación admite como máximo {} unidades."),
+    (
+        "Characteristic {} needs a value for at least one good unit and one bad unit.",
+        "La característica {} necesita un valor de al menos una unidad buena y una mala.",
+    ),
     // equal_variances.rs
     (
         "Each level needs at least two values, to estimate its spread.",
@@ -708,6 +729,25 @@ pub const ENGINE_ERRORS: &[(&str, &str)] = &[
         "A sample takes either its values or its n, mean and standard deviation.",
         "Una muestra lleva sus valores, o bien su n, su media y su desviación estándar.",
     ),
+    // measurement_agreement.rs
+    (
+        "A measurement agreement plot needs two readings of each part.",
+        "Una gráfica de concordancia de mediciones necesita dos lecturas de cada pieza.",
+    ),
+    (
+        "A measurement agreement plot needs at least 3 parts read twice.",
+        "Una gráfica de concordancia de mediciones necesita al menos 3 piezas leídas dos veces.",
+    ),
+    ("A measurement agreement plot takes at most {} parts.", "Una gráfica de concordancia de mediciones admite como máximo {} piezas."),
+    (
+        "A measurement agreement plot needs finite readings no larger than 1e150 in size.",
+        "Una gráfica de concordancia de mediciones necesita lecturas finitas no mayores que 1e150 en tamaño.",
+    ),
+    (
+        "A measurement agreement plot's band encloses every point or spans 6 standard deviations.",
+        "La banda de una gráfica de concordancia de mediciones encierra todos los puntos o abarca 6 desviaciones estándar.",
+    ),
+    ("The guide for the ratio must be a number above 0.", "La guía para el cociente debe ser un número mayor que 0."),
     // mixture.rs
     ("An amount cannot be below 0.", "Una cantidad no puede ser menor que 0."),
     (
@@ -739,6 +779,43 @@ pub const ENGINE_ERRORS: &[(&str, &str)] = &[
         "El modelo tiene {} términos, así que el diseño necesita al menos {} corridas.",
     ),
     ("The special cubic model needs at least three components.", "El modelo cúbico especial necesita al menos tres componentes."),
+    // multi_vari.rs
+    ("A multi-vari chart joins each group's mean or median.", "Una gráfica multi-vari une la media o la mediana de cada grupo."),
+    ("A variability chart's model is nested or crossed.", "El modelo de una gráfica de variabilidad es anidado o cruzado."),
+    ("{} takes 1 to {} factors.", "{} admite de 1 a {} factores."),
+    ("{} takes 1 to {} levels a factor.", "{} admite de 1 a {} niveles por factor."),
+    ("{} needs each value's level of every factor.", "{} necesita el nivel de cada valor en cada factor."),
+    ("{} needs at least one value.", "{} necesita al menos un valor."),
+    ("{} takes at most {} values.", "{} admite como máximo {} valores."),
+    ("{} needs finite values.", "{} necesita valores finitos."),
+    ("{} draws at most {} cells; these data have {}.", "{} dibuja como máximo {} celdas; estos datos tienen {}."),
+    // The same messages with each chart's name spelled out, so that the name reads in Spanish too.
+    ("A multi-vari chart takes 1 to {} factors.", "Una gráfica multi-vari admite de 1 a {} factores."),
+    ("A variability chart takes 1 to {} factors.", "Una gráfica de variabilidad admite de 1 a {} factores."),
+    ("A multi-vari chart takes 1 to {} levels a factor.", "Una gráfica multi-vari admite de 1 a {} niveles por factor."),
+    ("A variability chart takes 1 to {} levels a factor.", "Una gráfica de variabilidad admite de 1 a {} niveles por factor."),
+    (
+        "A multi-vari chart needs each value's level of every factor.",
+        "Una gráfica multi-vari necesita el nivel de cada valor en cada factor.",
+    ),
+    (
+        "A variability chart needs each value's level of every factor.",
+        "Una gráfica de variabilidad necesita el nivel de cada valor en cada factor.",
+    ),
+    ("A multi-vari chart needs at least one value.", "Una gráfica multi-vari necesita al menos un valor."),
+    ("A variability chart needs at least one value.", "Una gráfica de variabilidad necesita al menos un valor."),
+    ("A multi-vari chart takes at most {} values.", "Una gráfica multi-vari admite como máximo {} valores."),
+    ("A variability chart takes at most {} values.", "Una gráfica de variabilidad admite como máximo {} valores."),
+    ("A multi-vari chart needs finite values.", "Una gráfica multi-vari necesita valores finitos."),
+    ("A variability chart needs finite values.", "Una gráfica de variabilidad necesita valores finitos."),
+    (
+        "A multi-vari chart draws at most {} cells; these data have {}.",
+        "Una gráfica multi-vari dibuja como máximo {} celdas; estos datos tienen {}.",
+    ),
+    (
+        "A variability chart draws at most {} cells; these data have {}.",
+        "Una gráfica de variabilidad dibuja como máximo {} celdas; estos datos tienen {}.",
+    ),
     // multivariate.rs
     ("A chart takes at most {} points.", "Una gráfica admite como máximo {} puntos."),
     ("A given covariance matrix is symmetric.", "Una matriz de covarianza dada es simétrica."),
@@ -1165,6 +1242,30 @@ pub const ENGINE_ERRORS: &[(&str, &str)] = &[
         "The weight is above 0 and at most 1, and the limits' width above 0.",
         "El peso es mayor que 0 y como máximo 1, y el ancho de los límites mayor que 0.",
     ),
+    // tolerance_parallelogram.rs
+    (
+        "A realistic tolerance parallelogram needs an output for each value of the cause.",
+        "Un paralelogramo de tolerancia realista necesita una salida para cada valor de la causa.",
+    ),
+    ("A realistic tolerance parallelogram needs at least 3 pairs.", "Un paralelogramo de tolerancia realista necesita al menos 3 pares."),
+    ("A realistic tolerance parallelogram takes at most {} pairs.", "Un paralelogramo de tolerancia realista admite como máximo {} pares."),
+    (
+        "A realistic tolerance parallelogram needs finite values no larger than 1e150 in size.",
+        "Un paralelogramo de tolerancia realista necesita valores finitos no mayores que 1e150 en tamaño.",
+    ),
+    (
+        "A realistic tolerance parallelogram needs the output's lower or upper specification limit.",
+        "Un paralelogramo de tolerancia realista necesita el límite de especificación inferior o superior de la salida.",
+    ),
+    ("The band's number of standard deviations must be above 0.", "El número de desviaciones estándar de la banda debe ser mayor que 0."),
+    (
+        "A realistic tolerance parallelogram's band is k standard deviations, the largest residual or a prediction interval.",
+        "La banda de un paralelogramo de tolerancia realista es de k desviaciones estándar, el residuo más grande o un intervalo de predicción.",
+    ),
+    (
+        "A realistic tolerance parallelogram needs the cause to take more than one value.",
+        "Un paralelogramo de tolerancia realista necesita que la causa tome más de un valor.",
+    ),
     // tolerance_sampling.rs
     ("A sample is no larger than the lot.", "Una muestra no es mayor que el lote."),
     ("A sample takes at most 1,000,000 values.", "Una muestra admite como máximo 1,000,000 de valores."),
@@ -1230,6 +1331,53 @@ pub const ENGINE_ERRORS: &[(&str, &str)] = &[
     ("The reference needs at least two readings, each a number.", "La referencia necesita al menos dos lecturas, cada una un número."),
     ("The study takes at most {} readings.", "El estudio admite como máximo {} lecturas."),
     ("The tolerance is too large to work with.", "La tolerancia es demasiado grande para trabajar con ella."),
+    // pre_control.rs
+    ("Give at least one specification limit.", "Indica al menos un límite de especificación."),
+    (
+        "With both limits the zones come from the tolerance; leave the target out.",
+        "Con ambos límites las zonas salen de la tolerancia; deja fuera el objetivo.",
+    ),
+    (
+        "With only an upper limit, the target (0 if none is given) must be below it.",
+        "Con solo un límite superior, el objetivo (0 si no se indica) debe estar por debajo de él.",
+    ),
+    ("With only a lower limit, give a target above it.", "Con solo un límite inferior, indica un objetivo por encima de él."),
+    (
+        "The tolerance is too wide or too narrow to work with.",
+        "La tolerancia es demasiado ancha o demasiado estrecha para trabajar con ella.",
+    ),
+    ("Pre-Control takes at most {} readings.", "El precontrol admite como máximo {} lecturas."),
+    ("Give at least one reading.", "Indica al menos una lectura."),
+    // oee.rs
+    ("The time units are seconds, minutes or hours.", "Las unidades de tiempo son segundos, minutos u horas."),
+    ("Give the downtime or its breakdowns and setups, not both.", "Indica el tiempo de paro o sus averías y preparaciones, no ambos."),
+    ("The columns must have the same number of rows.", "Las columnas deben tener el mismo número de filas."),
+    ("The calculator takes at most {} rows.", "La calculadora admite como máximo {} filas."),
+    ("In row {}, the planned time must be above 0.", "En la fila {}, el tiempo planificado debe ser mayor que 0."),
+    ("In row {}, a loss must be 0 or more.", "En la fila {}, una pérdida debe ser de 0 en adelante."),
+    (
+        "In row {}, the downtime takes the whole planned time or more.",
+        "En la fila {}, el tiempo de paro ocupa todo el tiempo planificado o más.",
+    ),
+    ("In row {}, the ideal cycle time must be above 0.", "En la fila {}, el tiempo de ciclo ideal debe ser mayor que 0."),
+    ("In row {}, the total count must be above 0.", "En la fila {}, la cantidad total debe ser mayor que 0."),
+    (
+        "In row {}, the good count must lie between 0 and the total count.",
+        "En la fila {}, la cantidad buena debe estar entre 0 y la cantidad total.",
+    ),
+    (
+        "In row {}, the startup rejects are more than all the rejects.",
+        "En la fila {}, los rechazos de arranque son más que todos los rechazos.",
+    ),
+    (
+        "In row {}, the small stops take more than the run time.",
+        "En la fila {}, las paradas menores ocupan más que el tiempo de operación.",
+    ),
+    ("In row {}, the numbers are too large to work with.", "En la fila {}, los números son demasiado grandes para trabajar con ellos."),
+    (
+        "Give at least one row with the planned time, the ideal cycle time and the total and good counts.",
+        "Indica al menos una fila con el tiempo planificado, el tiempo de ciclo ideal y las cantidades total y buena.",
+    ),
     // Messages a helper fills with a word of its own, spelled out so that the word reads in Spanish too.
     ("The hypothesized standard deviation is not above 0.", "La desviación estándar hipotética no es mayor que 0."),
     ("The hypothesized ratio is not above 0.", "El cociente hipotético no es mayor que 0."),
@@ -1262,4 +1410,53 @@ pub const ENGINE_ERRORS: &[(&str, &str)] = &[
         "Un estudio EMP necesita que cada operador mida cada pieza el mismo número de veces.",
     ),
     ("An EMP study takes at most {} measurements.", "Un estudio EMP admite como máximo {} mediciones."),
+    // P5: components search and variables search (dominant_search.rs).
+    ("The search is a components search or a variables search.", "La búsqueda es una búsqueda de componentes o una búsqueda de variables."),
+    ("The input's search is not the one this command runs.", "La búsqueda de la entrada no es la que ejecuta este comando."),
+    ("A search takes at most {} runs.", "Una búsqueda admite como máximo {} corridas."),
+    (
+        "Each run's stage must be 1 (the best and worst as built and rebuilt), 2 (a swap) or 3 (the capping run).",
+        "La etapa de cada corrida debe ser 1 (la mejor y la peor tal como se armaron y rearmaron), 2 (un intercambio) o 3 (la corrida de confirmación).",
+    ),
+    ("A result is too large to work with.", "Un resultado es demasiado grande para trabajar con él."),
+    (
+        "Each stage 1 run needs both results, the best one's and the worst one's.",
+        "Cada corrida de la etapa 1 necesita los dos resultados, el de la mejor y el de la peor.",
+    ),
+    (
+        "Stage 1 needs from 2 to {} runs, each with the best one's and the worst one's result (usually 3).",
+        "La etapa 1 necesita de 2 a {} corridas, cada una con el resultado de la mejor y el de la peor (normalmente 3).",
+    ),
+    (
+        "Each swap (stage 2 or 3) needs the name of what was swapped.",
+        "Cada intercambio (etapa 2 o 3) necesita el nombre de lo que se intercambió.",
+    ),
+    ("A search takes at most 100 different things swapped.", "Una búsqueda admite como máximo 100 cosas distintas intercambiadas."),
+    // P5: the concentration chart (concentration.rs).
+    ("The counts must be whole numbers of 0 or more.", "Los conteos deben ser números enteros de 0 en adelante."),
+    ("Choose the column of zones.", "Elige la columna de zonas."),
+    ("A row names a zone the column does not have.", "Una fila nombra una zona que la columna no tiene."),
+    ("A concentration chart needs at least 2 zones.", "Una gráfica de concentración necesita al menos 2 zonas."),
+    ("A concentration chart takes at most {} zones.", "Una gráfica de concentración admite como máximo {} zonas."),
+    ("Each zone's area must be above 0.", "El área de cada zona debe ser mayor que 0."),
+    ("A zone is given two different areas.", "Una zona tiene dos áreas distintas."),
+    ("Give every zone its area, or no areas at all.", "Indica el área de cada zona, o ninguna."),
+    ("Choose the x and y columns.", "Elige las columnas x e y."),
+    (
+        "The grid takes from 1 to {} columns and rows, at least 2 cells in all.",
+        "La cuadrícula admite de 1 a {} columnas y filas, al menos 2 celdas en total.",
+    ),
+    ("A position is too large to work with.", "Una posición es demasiado grande para trabajar con ella."),
+    ("No defect has both its x and its y.", "Ningún defecto tiene a la vez su x y su y."),
+    (
+        "The part's extent must run from a lower to a higher number on each side; give it when every defect sits on one line.",
+        "La extensión de la pieza debe ir de un número menor a uno mayor en cada lado; indícala cuando todos los defectos estén en una línea.",
+    ),
+    ("The defects are given by zone or on a grid.", "Los defectos se dan por zona o en una cuadrícula."),
+    (
+        "A concentration chart takes at most 1,000,000,000 defects.",
+        "Una gráfica de concentración admite como máximo 1,000,000,000 defectos.",
+    ),
+    ("There are no defects to chart.", "No hay defectos que graficar."),
+    ("The simulations must be a whole number from 100 to 1,000,000.", "Las simulaciones deben ser un número entero de 100 a 1,000,000."),
 ];

@@ -133,6 +133,12 @@ fn settings(id: &str) -> Value {
         "stat.quality.tolerance-intervals" => {
             json!({ "columns": [0], "summary": null, "coverage": 0.95, "confidence": 0.95, "interval": "two-sided" })
         }
+        "stat.quality.multi-vari" => json!({ "response": 0, "factors": [1], "center": "median" }),
+        "stat.quality.variability" => json!({ "response": 0, "factors": [1], "model": "crossed", "sdChart": true }),
+        "stat.dominant-cause.measurement-agreement" => json!({ "first": 0, "second": 2, "band": "sd", "level": 0.9, "guide": 6 }),
+        "stat.dominant-cause.tolerance-parallelogram" => {
+            json!({ "x": 2, "y": 0, "lsl": 9.5, "usl": 11, "band": "prediction", "k": 3, "level": 0.95 })
+        }
         "stat.quality.gage.vda-5" => json!({
             "components": [
                 { "name": "Calibration", "stage": "ms", "kind": "expanded", "value": 0.02, "k": 2 },
@@ -141,9 +147,21 @@ fn settings(id: &str) -> Value {
             "readings": 0, "reference": 10, "lsl": 9, "usl": 12, "tolerance": null, "k": 2,
             "qMsLimit": 0.15, "qMpLimit": 0.3, "resolutionLimit": 0.05,
         }),
+        "stat.dominant-cause.end-count" => json!({ "first": -1, "second": -1, "samples": 0, "groups": 1 }),
+        "stat.dominant-cause.b-vs-c" => json!({ "better": 0, "current": 2, "direction": "lower" }),
+        "stat.dominant-cause.paired-comparisons" | "stat.dominant-cause.product-process-search" => {
+            json!({ "columns": [0, 2], "status": 1, "good": "Lot 10" })
+        }
         "stat.control-charts.acceptance" => json!({
             "columns": [0], "layout": "column", "subgroup": { "kind": "number", "value": 4 }, "lsl": 9, "usl": 12,
             "sigma": null, "sigmaMethod": "pooled", "p1": 0.001, "alpha": 0.05, "p2": 0.02, "beta": 0.1,
+        }),
+        "stat.dominant-cause.pre-control" => json!({ "column": 0, "lsl": 9, "usl": 11, "target": null }),
+        "stat.quality.oee" => json!({
+            "entry": "columns", "labels": 1, "planned": 3, "downtime": 2, "breakdowns": -1, "setups": -1, "smallStops": -1,
+            "cycle": 0, "cycleValue": null, "total": 3, "good": 2, "startupRejects": -1,
+            "numbers": { "planned": null, "downtime": null, "breakdowns": null, "setups": null, "smallStops": null, "total": null, "good": null, "startupRejects": null },
+            "timeUnit": "minutes", "cycleUnit": "seconds",
         }),
         "stat.quality.acceptance-sampling" => json!({
             "kind": "attributes", "mode": "create", "distribution": "binomial", "sigma": "unknown", "aql": 0.01, "rql": 0.05,
@@ -316,6 +334,14 @@ fn settings(id: &str) -> Value {
             json!({ "layout": "column", "columns": [0], "subgroup": { "kind": "number", "value": 1 }, "increment": null })
         }
         "stat.quality.capability.normal" | "stat.quality.capability.summary" => capability,
+        // P5's dominant-cause tools.
+        "stat.dominant-cause.components-search" | "stat.dominant-cause.variables-search" => {
+            json!({ "stage": 2, "name": 1, "best": 0, "worst": 3 })
+        }
+        "stat.dominant-cause.concentration" => json!({
+            "layout": "zones", "zones": 1, "x": -1, "y": -1, "counts": 2, "areas": -1, "columns": 4, "rows": 3,
+            "xFrom": null, "xTo": null, "yFrom": null, "yTo": null, "seed": 1, "simulations": 10000,
+        }),
         id if id.starts_with("stat.control-charts.subgroups.") => chart(json!({ "kind": "number", "value": 4 })),
         id if id.starts_with("stat.control-charts.individuals.") => chart(json!({ "kind": "number", "value": 1 })),
         id if id.ends_with(".p") || id.ends_with(".np") || id.ends_with(".u") => {
@@ -333,7 +359,7 @@ fn settings(id: &str) -> Value {
 
 #[test]
 fn every_command_builds_its_python_and_engine_input() {
-    assert_eq!(ANALYSES.len(), 130);
+    assert_eq!(ANALYSES.len(), 143);
     for (id, file_name) in ANALYSES {
         let output = call(
             "build.run",

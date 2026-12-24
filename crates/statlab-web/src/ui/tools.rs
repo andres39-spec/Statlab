@@ -818,6 +818,21 @@ const TOOLS: &[(&str, Build)] = &[
     ("stat.quality.acceptance-sampling", super::tolerance_sampling_dialogs::acceptance_sampling),
     ("stat.quality.gage.vda-5", super::vda5_acceptance_dialogs::vda5),
     ("stat.control-charts.acceptance", super::vda5_acceptance_dialogs::acceptance_chart),
+    // P5's dominant-cause tools.
+    ("stat.dominant-cause.components-search", super::dominant_cause_dialogs::components_search),
+    ("stat.dominant-cause.variables-search", super::dominant_cause_dialogs::variables_search),
+    ("stat.dominant-cause.concentration", super::dominant_cause_dialogs::concentration),
+    ("stat.dominant-cause.pre-control", super::pre_control_oee_dialogs::pre_control),
+    ("stat.quality.oee", super::pre_control_oee_dialogs::oee),
+    ("stat.dominant-cause.end-count", super::end_count_dialogs::end_count),
+    ("stat.dominant-cause.b-vs-c", super::end_count_dialogs::b_vs_c),
+    ("stat.dominant-cause.paired-comparisons", super::end_count_dialogs::paired_comparisons),
+    ("stat.dominant-cause.product-process-search", super::end_count_dialogs::product_process_search),
+    // P5: the charts of variation and two dominant-cause tools.
+    ("stat.quality.multi-vari", super::variation_dialogs::multi_vari),
+    ("stat.quality.variability", super::variation_dialogs::variability),
+    ("stat.dominant-cause.measurement-agreement", super::variation_dialogs::measurement_agreement),
+    ("stat.dominant-cause.tolerance-parallelogram", super::variation_dialogs::tolerance_parallelogram),
 ];
 
 /// An open dialog, until the app lets go of it.

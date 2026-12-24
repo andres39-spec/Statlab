@@ -6,6 +6,7 @@ pub mod define;
 pub mod ideas;
 pub mod improve;
 pub mod lean;
+pub mod lock;
 pub mod maps;
 pub mod risk;
 pub mod storyboard;

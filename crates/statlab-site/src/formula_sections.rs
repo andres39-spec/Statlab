@@ -161,6 +161,7 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         heading: Localized { en: "Acceptance control chart", es: "Gráfica de control de aceptación" },
         tools: &["stat.control-charts.acceptance"],
     },
+    FormulaSection { heading: Localized { en: "Pre-Control", es: "Precontrol" }, tools: &["stat.dominant-cause.pre-control"] },
     FormulaSection {
         heading: Localized { en: "Process capability", es: "Capacidad de proceso" },
         tools: &[
@@ -179,6 +180,7 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         heading: Localized { en: "Tolerance intervals and acceptance sampling", es: "Intervalos de tolerancia y muestreo de aceptación" },
         tools: &["stat.quality.tolerance-intervals", "stat.quality.acceptance-sampling"],
     },
+    FormulaSection { heading: Localized { en: "OEE calculator", es: "Calculadora de OEE" }, tools: &["stat.quality.oee"] },
     FormulaSection { heading: Localized { en: "Run chart", es: "Gráfica de corridas" }, tools: &["stat.quality.run-chart"] },
     FormulaSection {
         heading: Localized { en: "Chunky-data check", es: "Revisión de resolución de los datos" },
@@ -214,6 +216,19 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         tools: &["stat.quality.attribute-agreement"],
     },
     FormulaSection { heading: Localized { en: "VDA 5 study", es: "Estudio VDA 5" }, tools: &["stat.quality.gage.vda-5"] },
+    // P5: the charts of variation and two dominant-cause tools.
+    FormulaSection {
+        heading: Localized { en: "Multi-vari and variability charts", es: "Gráficas multi-vari y de variabilidad" },
+        tools: &["stat.quality.multi-vari", "stat.quality.variability"],
+    },
+    FormulaSection {
+        heading: Localized { en: "Measurement agreement plot", es: "Gráfica de concordancia de mediciones" },
+        tools: &["stat.dominant-cause.measurement-agreement"],
+    },
+    FormulaSection {
+        heading: Localized { en: "Realistic tolerance parallelogram", es: "Paralelogramo de tolerancia realista" },
+        tools: &["stat.dominant-cause.tolerance-parallelogram"],
+    },
     FormulaSection {
         heading: Localized { en: "Fitted line plot", es: "Gráfica de línea ajustada" },
         tools: &["stat.regression.fitted-line"],
@@ -252,9 +267,27 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         heading: Localized { en: "Analyze Taguchi design", es: "Analizar diseño de Taguchi" },
         tools: &["stat.doe.taguchi.analyze"],
     },
+    // P5's dominant-cause tools.
+    FormulaSection {
+        heading: Localized { en: "Components search and variables search", es: "Búsqueda de componentes y búsqueda de variables" },
+        tools: &["stat.dominant-cause.components-search", "stat.dominant-cause.variables-search"],
+    },
+    FormulaSection {
+        heading: Localized { en: "Concentration chart", es: "Gráfica de concentración" },
+        tools: &["stat.dominant-cause.concentration"],
+    },
     FormulaSection {
         heading: Localized { en: "Contour, surface and wireframe plots", es: "Gráficas de contorno, de superficie y de malla" },
         tools: &["graph.3d.contour", "graph.3d.surface", "graph.3d.wireframe"],
+    },
+    FormulaSection {
+        heading: Localized { en: "End-count and B vs C tests", es: "Pruebas de conteo de extremos y B vs C" },
+        tools: &[
+            "stat.dominant-cause.end-count",
+            "stat.dominant-cause.b-vs-c",
+            "stat.dominant-cause.paired-comparisons",
+            "stat.dominant-cause.product-process-search",
+        ],
     },
     FormulaSection { heading: Localized { en: "Probability plots", es: "Gráficas de probabilidad" }, tools: &["graph.probability"] },
     FormulaSection {

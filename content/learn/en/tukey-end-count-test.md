@@ -5,7 +5,7 @@ slug: tukey-end-count-test
 category: dominant-cause
 tools: stat.dominant-cause.end-count
 related: paired-comparisons, b-vs-c-test, mann-whitney-test, product-process-search, choosing-a-hypothesis-test
-updated: 2026-12-02
+updated: 2026-12-24
 ---
 
 The **Tukey end-count test**, also called Tukey's quick test, compares two groups by looking only at the ends of the combined ranking. You count how many values of one group lie above everything in the other group, add how many values of the other group lie below everything in the first, and compare the total with a few critical counts: about 7 for 5% significance, 10 for 1% and 13 for 0.1%. John Tukey published it in 1959 as a test that can be done in your head, and it is the workhorse of [paired comparisons](learn:paired-comparisons) and [product/process search](learn:product-process-search).
@@ -46,12 +46,20 @@ The exact probabilities depend on the group sizes. Listing every way to divide t
 | Group sizes | P(count ≥ 7) | P(count ≥ 10) | P(count ≥ 13) |
 | --- | --- | --- | --- |
 | 6 and 6 | 0.035 | 0.004 | 0 (12 is the maximum) |
-| 8 and 8 | 0.040 | 0.005 | 0.0006 |
+| 8 and 8 | 0.039 | 0.005 | 0.0006 |
 | 10 and 10 | 0.043 | 0.006 | 0.0007 |
 | 12 and 12 | 0.045 | 0.006 | 0.0008 |
 | 6 and 10 | 0.055 | 0.008 | 0.0010 |
 
 For groups of similar size, Tukey's values are slightly conservative. When the sizes differ a lot (6 and 10 above), the same count is a little less significant; Tukey gave a correction for that case, or you can use exact probabilities.
+
+## How to do it in StatLab
+
+1. Put the two groups in two columns, or both in one column with a second column naming each value's group (two names, such as A and B).
+2. Choose **Stat › Dominant-Cause Tools › Tukey end-count test…**, pick **Each group in its own column** or **Both groups in one column, with a column naming each row's group**, and choose the columns.
+3. StatLab finds which group holds the top, counts both ends (a tie at the boundary counts ½) and gives the exact chance of a count at least this large, either group on top, by counting every way the values could split between the groups, ties included. Past 500 values it uses Tukey's formula for large groups instead and says so.
+4. A table compares the count with Tukey's 7, 10 and 13. With n values in the smaller group, when the larger group has more than 3 + 4n/3 values StatLab applies Tukey's correction for unequal sizes, as Sachs gives it, and takes one off the count first while the larger group has fewer than 2n values, and the whole part of (N − n + 1)/n from 2n on (two off for 3n, three for 4n), N the larger group's size. A corrected count of 7 keeps its chance near 5% (0.050 to 0.057 from 3n to 8n values). The verdict takes the exact chance; the correction only says where Tukey's quick rule lands. Bhote's confidence (6 for 90%, 7 for 95%, 10 for 99%, 13 for 99.9%) is read from the corrected count.
+5. A rank-order plot shows every value from lowest to highest, each group in its own color, so the overlap at the ends can be seen at a glance.
 
 ## Example
 

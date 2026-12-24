@@ -25,7 +25,9 @@ mod control_charts;
 mod descriptive;
 mod design_power;
 mod distribution_plot;
+mod dominant_cause;
 mod emp;
+mod end_count;
 mod equal_variances;
 mod equivalence;
 mod examples;
@@ -45,6 +47,7 @@ mod normality;
 mod optimizer;
 mod pareto;
 mod power;
+mod pre_control_oee;
 mod probability_plot;
 mod quality_tools;
 mod rare_multivariate;
@@ -62,6 +65,9 @@ mod taguchi;
 mod time_weighted;
 mod tolerance_sampling;
 mod vda5_acceptance;
+// P5: the multi-vari and variability charts, the measurement agreement plot and the tolerance parallelogram.
+mod agreement_tolerance;
+mod multi_vari;
 
 use std::io::{BufRead, BufReader, Write};
 use std::panic::AssertUnwindSafe;
@@ -501,9 +507,15 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(capability_more::TESTS);
     tests.extend_from_slice(tolerance_sampling::TESTS);
     tests.extend_from_slice(vda5_acceptance::TESTS);
+    tests.extend_from_slice(multi_vari::TESTS);
+    tests.extend_from_slice(agreement_tolerance::TESTS);
+    tests.extend_from_slice(pre_control_oee::TESTS);
+    tests.extend_from_slice(end_count::TESTS);
     tests.extend_from_slice(probability_plot::TESTS);
     tests.extend_from_slice(distribution_plot::TESTS);
     tests.extend_from_slice(examples::TESTS);
+    // P5's dominant-cause tools.
+    tests.extend_from_slice(dominant_cause::TESTS);
     tests
 }
 

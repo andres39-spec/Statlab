@@ -16,7 +16,7 @@ pub const TESTS: &[Test] = &[
     ("workspace: puts a removed tool back under a free id, and forgets it with the workspace", undo_ids),
     ("workspace: says so when a project holds tools this version cannot read", unknown_tools),
     ("workspace: shows each column's hint and reads coded columns as words", column_hints),
-    ("workspace: attaches a suggested analysis to its phase, and marks the ones not built yet", suggestions),
+    ("workspace: attaches a suggested analysis to its phase, and offers every suggested analysis as a button", suggestions),
 ];
 
 fn sheet() -> Value {
@@ -484,7 +484,7 @@ fn suggestions(site: &Site) -> Result<()> {
     let log = output(&mut page)?;
     let phase = page.find(Some(log), "combobox", Name::Is("Phase of “Descriptive statistics”"))?;
     page.wait_eq(json!("define"), |page| page.prop(phase, "value"))?;
-    // A dominant-cause search: its measurement agreement plot comes in P5, so it is no button.
+    // A dominant-cause search: its measurement agreement plot, built in P5, is a button beside the gage R&R.
     let dialog = open_dialog(&mut page, &["Project", "New workspace"], "New workspace")?;
     let dominant = page.find(Some(dialog), "radio", Name::Is("Dominant-cause search"))?;
     page.click(dominant)?;
@@ -494,11 +494,8 @@ fn suggestions(site: &Site) -> Result<()> {
     let pane = page.find(None, "region", Name::Is("Project workspace"))?;
     let check = page.find(Some(pane), "tab", Name::Starts("Check the measurement"))?;
     page.click(check)?;
-    page.wait_for("the measurement agreement plot, marked P5", |page| {
-        let planned = page.css(Some(pane), ".projectpane__planned")?;
-        Ok(!planned.is_empty() && page.text(planned[0])?.contains("P5"))
-    })?;
-    assert!(page.query(Some(pane), "button", Name::Starts("Measurement agreement"))?.is_none());
+    page.find(Some(pane), "button", Name::Starts("Measurement agreement"))?;
+    assert!(page.css(Some(pane), ".projectpane__planned")?.is_empty());
     page.find(Some(pane), "button", Name::Starts("Gage R&R (crossed)"))?;
     page.no_errors()
 }

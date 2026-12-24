@@ -174,7 +174,8 @@ fn examples_listed(site: &Site) -> Result<()> {
             "Defects in an injection-molding cell",
             "Choosing a resin supplier in the lab",
             "Fill weights on a two-head filler",
-            "Settings for a spot weld"
+            "Settings for a spot weld",
+            "Noisy pumps: a dominant-cause search"
         ]
     );
     let pdf = page.find(Some(items[0]), "link", Name::Is("Report (PDF)"))?;
@@ -239,7 +240,8 @@ fn examples_in_spanish(site: &Site) -> Result<()> {
             "/examples/es/defectos-de-moldeo.pdf",
             "/examples/es/resistencia-de-resina.pdf",
             "/examples/es/pesos-de-llenado.pdf",
-            "/examples/es/soldadura-por-puntos.pdf"
+            "/examples/es/soldadura-por-puntos.pdf",
+            "/examples/es/ruido-de-bombas.pdf"
         ]
     );
     page.no_errors()

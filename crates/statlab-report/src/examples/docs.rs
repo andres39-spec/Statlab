@@ -3394,6 +3394,199 @@ pub fn notes(id: &str) -> Notes {
                 ),
             ),
         ],
+        "stat.dominant-cause.pre-control" => vec![
+            (
+                "column",
+                n(
+                    "The numeric column of readings in production order: single readings while qualifying, then two consecutive pieces at each sample.",
+                    "La columna numérica de lecturas en orden de producción: lecturas sueltas al calificar, luego dos piezas consecutivas en cada muestra.",
+                ),
+            ),
+            ("lsl", n("The lower specification limit, or null.", "El límite inferior de especificación, o null.")),
+            ("usl", n("The upper specification limit, or null.", "El límite superior de especificación, o null.")),
+            (
+                "target",
+                n(
+                    "With one limit only, the best value: the green zone runs from it to halfway to the limit (an upper limit alone takes 0 when null). Null with both limits.",
+                    "Con un solo límite, el mejor valor: la zona verde va de él hasta medio camino al límite (un límite superior solo toma 0 si es null). Null con ambos límites.",
+                ),
+            ),
+        ],
+        "stat.quality.oee" => vec![
+            (
+                "entry",
+                n(
+                    "\"columns\" (the default): one row per shift, day or line; \"numbers\": one set of numbers typed in \"numbers\".",
+                    "\"columns\" (por omisión): una fila por turno, día o línea; \"numbers\": un juego de números escritos en \"numbers\".",
+                ),
+            ),
+            (
+                "labels",
+                n("A column naming each row (a shift, a day), or null.", "Una columna que nombra cada fila (un turno, un día), o null."),
+            ),
+            ("planned", n("The column of planned production time.", "La columna del tiempo de producción planificado.")),
+            (
+                "downtime",
+                n(
+                    "The column of downtime (the availability losses), or null to give \"breakdowns\" and \"setups\" instead, or neither.",
+                    "La columna del tiempo de paro (las pérdidas de disponibilidad), o null para dar \"breakdowns\" y \"setups\" en su lugar, o ninguno.",
+                ),
+            ),
+            ("breakdowns", n("The column of breakdown time, or null.", "La columna del tiempo de averías, o null.")),
+            ("setups", n("The column of setup and adjustment time, or null.", "La columna del tiempo de preparación y ajuste, o null.")),
+            (
+                "smallStops",
+                n(
+                    "The column of time lost to small stops and idling, or null; the rest of the speed loss is reduced speed.",
+                    "La columna del tiempo perdido en paradas menores y en vacío, o null; el resto de la pérdida de velocidad es velocidad reducida.",
+                ),
+            ),
+            (
+                "cycle",
+                n(
+                    "The column of ideal cycle times, or null to give \"cycleValue\".",
+                    "La columna de tiempos de ciclo ideales, o null para dar \"cycleValue\".",
+                ),
+            ),
+            (
+                "cycleValue",
+                n(
+                    "One ideal cycle time for every row, above 0, or null.",
+                    "Un tiempo de ciclo ideal para todas las filas, mayor que 0, o null.",
+                ),
+            ),
+            ("total", n("The column of total counts (good and rejected).", "La columna de cantidades totales (buenas y rechazadas).")),
+            ("good", n("The column of good counts.", "La columna de cantidades buenas.")),
+            (
+                "startupRejects",
+                n(
+                    "The column of rejects made while starting up, or null; the rest of the rejects are production rejects.",
+                    "La columna de rechazos hechos durante el arranque, o null; el resto de los rechazos son rechazos de producción.",
+                ),
+            ),
+            (
+                "numbers",
+                n(
+                    "With \"numbers\": {\"planned\", \"downtime\", \"breakdowns\", \"setups\", \"smallStops\", \"total\", \"good\", \"startupRejects\"}, each a number or null.",
+                    "Con \"numbers\": {\"planned\", \"downtime\", \"breakdowns\", \"setups\", \"smallStops\", \"total\", \"good\", \"startupRejects\"}, cada uno un número o null.",
+                ),
+            ),
+            (
+                "timeUnit",
+                n(
+                    "The unit of the times: \"minutes\" (the default), \"hours\" or \"seconds\".",
+                    "La unidad de los tiempos: \"minutes\" (por omisión), \"hours\" o \"seconds\".",
+                ),
+            ),
+            (
+                "cycleUnit",
+                n(
+                    "The unit of the ideal cycle time: \"seconds\" (the default), \"minutes\" or \"hours\".",
+                    "La unidad del tiempo de ciclo ideal: \"seconds\" (por omisión), \"minutes\" o \"hours\".",
+                ),
+            ),
+        ],
+        "stat.quality.multi-vari" | "stat.quality.variability" => {
+            let mut notes = vec![
+                ("response", n("The numeric column measured, one value a row.", "La columna numérica medida, un valor por fila.")),
+                (
+                    "factors",
+                    n(
+                        "1 to 4 columns that sort the values (text or numbers, up to 100 levels each), the largest grouping first: a nested chart takes each factor within the one before it, such as hour, then shaft, then position on the shaft.",
+                        "De 1 a 4 columnas que ordenan los valores (texto o números, hasta 100 niveles cada una), la agrupación más grande primero: una gráfica anidada toma cada factor dentro del anterior, como hora, luego eje, luego posición en el eje.",
+                    ),
+                ),
+            ];
+            if id == "stat.quality.multi-vari" {
+                notes.push((
+                    "center",
+                    n(
+                        "What the lines join at each level: \"mean\" (the default) or \"median\".",
+                        "Lo que unen las líneas en cada nivel: \"mean\" (por omisión) o \"median\".",
+                    ),
+                ));
+            } else {
+                notes.push((
+                    "model",
+                    n(
+                        "How the factors relate for the variance components: \"nested\" (the default; each factor's levels within the one before it) or \"crossed\" (every level of each factor with every level of the others).",
+                        "Cómo se relacionan los factores para los componentes de varianza: \"nested\" (por omisión; los niveles de cada factor dentro del anterior) o \"crossed\" (cada nivel de cada factor con cada nivel de los otros).",
+                    ),
+                ));
+                notes.push((
+                    "sdChart",
+                    n(
+                        "true (the default) to draw each cell's standard deviation in a panel under the chart.",
+                        "true (por omisión) para dibujar la desviación estándar de cada celda en un panel bajo la gráfica.",
+                    ),
+                ));
+            }
+            notes
+        }
+        "stat.dominant-cause.measurement-agreement" => vec![
+            ("first", n("The column of each part's first reading.", "La columna con la primera lectura de cada pieza.")),
+            (
+                "second",
+                n(
+                    "The column of each part's second reading, on the same row: the same gauge again, or a second gauge or operator.",
+                    "La columna con la segunda lectura de cada pieza, en la misma fila: el mismo instrumento otra vez, o un segundo instrumento u operador.",
+                ),
+            ),
+            (
+                "band",
+                n(
+                    "The band about the line of agreement: \"range\" (the default; the box enclosing every point, as Bhote draws it) or \"sd\" (±3 standard deviations along and across).",
+                    "La banda alrededor de la línea de concordancia: \"range\" (por omisión; la caja que encierra todos los puntos, como la dibuja Bhote) o \"sd\" (±3 desviaciones estándar a lo largo y a lo ancho).",
+                ),
+            ),
+            (
+                "level",
+                n(
+                    "The confidence level of the bias's interval, in percent from 50 to 99.99; 95 by default.",
+                    "El nivel de confianza del intervalo del sesgo, en porcentaje de 50 a 99.99; 95 por omisión.",
+                ),
+            ),
+            (
+                "guide",
+                n(
+                    "The least ratio of the band's length to its width that passes, 1 to 100; 6 by default, Bhote's guide.",
+                    "El cociente mínimo entre el largo y el ancho de la banda que pasa, de 1 a 100; 6 por omisión, la guía de Bhote.",
+                ),
+            ),
+        ],
+        "stat.dominant-cause.tolerance-parallelogram" => vec![
+            (
+                "x",
+                n(
+                    "The column of the cause, the setting whose tolerance is wanted (such as a temperature).",
+                    "La columna de la causa, el ajuste cuya tolerancia se busca (como una temperatura).",
+                ),
+            ),
+            ("y", n("The column of the output, measured on the same rows.", "La columna de la salida, medida en las mismas filas.")),
+            ("lsl", n("The output's lower specification limit, or null.", "El límite inferior de especificación de la salida, o null.")),
+            ("usl", n("The output's upper specification limit, or null.", "El límite superior de especificación de la salida, o null.")),
+            (
+                "band",
+                n(
+                    "The band's half-width about the fitted line: \"sigma\" (the default; k residual standard deviations), \"enclose\" (the largest residual, so every point lies inside, as Bhote draws it) or \"prediction\" (the prediction interval's half-width at the mean of the cause).",
+                    "El semiancho de la banda alrededor de la recta ajustada: \"sigma\" (por omisión; k desviaciones estándar de los residuos), \"enclose\" (el residuo más grande, así que todos los puntos quedan dentro, como la dibuja Bhote) o \"prediction\" (el semiancho del intervalo de predicción en la media de la causa).",
+                ),
+            ),
+            (
+                "k",
+                n(
+                    "With \"sigma\", how many residual standard deviations, 0.1 to 10; 3 by default.",
+                    "Con \"sigma\", cuántas desviaciones estándar de los residuos, de 0.1 a 10; 3 por omisión.",
+                ),
+            ),
+            (
+                "level",
+                n(
+                    "With \"prediction\", the prediction interval's level in percent from 50 to 99.99; 95 by default.",
+                    "Con \"prediction\", el nivel del intervalo de predicción en porcentaje de 50 a 99.99; 95 por omisión.",
+                ),
+            ),
+        ],
         "stat.control-charts.acceptance" => vec![
             (
                 "columns",
@@ -3452,6 +3645,199 @@ pub fn notes(id: &str) -> Notes {
                 n(
                     "The risk of missing a mean at a rejectable level, from 0 to 0.5; 0.1 by default.",
                     "El riesgo de no detectar una media en un nivel rechazable, de 0 a 0.5; 0.1 por omisión.",
+                ),
+            ),
+        ],
+        // P5's dominant-cause tools.
+        "stat.dominant-cause.components-search" | "stat.dominant-cause.variables-search" => {
+            let parts = id == "stat.dominant-cause.components-search";
+            vec![
+                (
+                    "stage",
+                    n(
+                        "The column of each run's stage: 1 for the first stage (the best and worst units, or the best and marginal settings, run again and again; 2 to 10 runs, usually 3), 2 for each swap, 3 for a capping run.",
+                        "La columna de la etapa de cada corrida: 1 para la primera etapa (las unidades mejor y peor, o los ajustes mejores y marginales, corridos una y otra vez; de 2 a 10 corridas, normalmente 3), 2 para cada intercambio, 3 para una corrida de confirmación.",
+                    ),
+                ),
+                if parts {
+                    (
+                        "name",
+                        n(
+                            "The column naming the part swapped in each run of stage 2 or 3 (several parts joined with +, a comma, a semicolon or &, as in a capping run).",
+                            "La columna que nombra la pieza intercambiada en cada corrida de la etapa 2 o 3 (varias piezas unidas con +, una coma, un punto y coma o &, como en una corrida de confirmación).",
+                        ),
+                    )
+                } else {
+                    (
+                        "name",
+                        n(
+                            "The column naming the setting swapped in each run of stage 2 or 3 (several settings joined with +, a comma, a semicolon or &, as in a capping run).",
+                            "La columna que nombra el ajuste intercambiado en cada corrida de la etapa 2 o 3 (varios ajustes unidos con +, una coma, un punto y coma o &, como en una corrida de confirmación).",
+                        ),
+                    )
+                },
+                (
+                    "best",
+                    n(
+                        "The numeric column of the result of the best unit or settings (with the swapped part or setting from the worst).",
+                        "La columna numérica del resultado de la unidad o los ajustes mejores (con la pieza o el ajuste intercambiado de los peores).",
+                    ),
+                ),
+                (
+                    "worst",
+                    n(
+                        "The numeric column of the result of the worst unit or marginal settings (with the swapped part or setting from the best).",
+                        "La columna numérica del resultado de la unidad peor o los ajustes marginales (con la pieza o el ajuste intercambiado de los mejores).",
+                    ),
+                ),
+            ]
+        }
+        "stat.dominant-cause.concentration" => vec![
+            (
+                "layout",
+                n(
+                    "\"zones\" (each defect's zone named in a column) or \"grid\" (each defect's x and y position, counted on a grid of equal cells).",
+                    "\"zones\" (la zona de cada defecto nombrada en una columna) o \"grid\" (la posición x e y de cada defecto, contada en una cuadrícula de celdas iguales).",
+                ),
+            ),
+            (
+                "zones",
+                n("With \"zones\", the column naming each defect's zone.", "Con \"zones\", la columna que nombra la zona de cada defecto."),
+            ),
+            (
+                "x",
+                n(
+                    "With \"grid\", the numeric column of each defect's x position.",
+                    "Con \"grid\", la columna numérica de la posición x de cada defecto.",
+                ),
+            ),
+            (
+                "y",
+                n(
+                    "With \"grid\", the numeric column of each defect's y position.",
+                    "Con \"grid\", la columna numérica de la posición y de cada defecto.",
+                ),
+            ),
+            (
+                "counts",
+                n(
+                    "The numeric column of how many defects each row stands for, or null for one defect a row.",
+                    "La columna numérica de cuántos defectos representa cada fila, o null para un defecto por fila.",
+                ),
+            ),
+            (
+                "areas",
+                n(
+                    "With \"zones\", the numeric column of each zone's area (the same on every row of the zone that gives one), or null when the zones are the same size.",
+                    "Con \"zones\", la columna numérica del área de cada zona (la misma en cada fila de la zona que la dé), o null cuando las zonas son del mismo tamaño.",
+                ),
+            ),
+            (
+                "columns",
+                n(
+                    "With \"grid\", the grid's columns across, 1 to 100.",
+                    "Con \"grid\", las columnas de la cuadrícula a lo ancho, de 1 a 100.",
+                ),
+            ),
+            ("rows", n("With \"grid\", the grid's rows up, 1 to 100.", "Con \"grid\", las filas de la cuadrícula a lo alto, de 1 a 100.")),
+            (
+                "xFrom",
+                n(
+                    "The part's left edge, or null to take the data's range (with \"xTo\").",
+                    "El borde izquierdo de la pieza, o null para tomar el rango de los datos (con \"xTo\").",
+                ),
+            ),
+            ("xTo", n("The part's right edge, or null.", "El borde derecho de la pieza, o null.")),
+            (
+                "yFrom",
+                n(
+                    "The part's bottom edge, or null to take the data's range (with \"yTo\").",
+                    "El borde inferior de la pieza, o null para tomar el rango de los datos (con \"yTo\").",
+                ),
+            ),
+            ("yTo", n("The part's top edge, or null.", "El borde superior de la pieza, o null.")),
+            (
+                "seed",
+                n(
+                    "The seed of the simulated p-value, used when the expected counts are small and the exact one would take too long.",
+                    "La semilla del valor p simulado, usado cuando los conteos esperados son pequeños y el exacto tardaría demasiado.",
+                ),
+            ),
+            ("simulations", n("How many simulated layouts, 100 to 1,000,000.", "Cuántas distribuciones simuladas, de 100 a 1,000,000.")),
+        ],
+        "stat.dominant-cause.end-count" => vec![
+            (
+                "first",
+                n(
+                    "The first group's numeric column; null with \"samples\".",
+                    "La columna numérica del primer grupo; null con \"samples\".",
+                ),
+            ),
+            (
+                "second",
+                n(
+                    "The second group's numeric column; null with \"samples\".",
+                    "La columna numérica del segundo grupo; null con \"samples\".",
+                ),
+            ),
+            (
+                "samples",
+                n(
+                    "Both groups in one numeric column, told apart by \"groups\", in place of \"first\" and \"second\"; null otherwise.",
+                    "Ambos grupos en una columna numérica, distinguidos por \"groups\", en lugar de \"first\" y \"second\"; null si no.",
+                ),
+            ),
+            (
+                "groups",
+                n(
+                    "With \"samples\": the column of exactly two groups (text or numbers), the first in sorted order taken as the first group; null otherwise.",
+                    "Con \"samples\": la columna de exactamente dos grupos (texto o números), el primero en orden tomado como primer grupo; null si no.",
+                ),
+            ),
+        ],
+        "stat.dominant-cause.b-vs-c" => vec![
+            (
+                "better",
+                n(
+                    "The numeric column of the units made the better way (B), usually 3.",
+                    "La columna numérica de las unidades hechas de la forma mejor (B), normalmente 3.",
+                ),
+            ),
+            (
+                "current",
+                n(
+                    "The numeric column of the units made the current way (C), usually 3.",
+                    "La columna numérica de las unidades hechas de la forma actual (C), normalmente 3.",
+                ),
+            ),
+            (
+                "direction",
+                n(
+                    "\"higher\" (the default) when a higher value is better, \"lower\" when a lower one is.",
+                    "\"higher\" (por omisión) cuando un valor más alto es mejor, \"lower\" cuando lo es uno más bajo.",
+                ),
+            ),
+        ],
+        "stat.dominant-cause.paired-comparisons" | "stat.dominant-cause.product-process-search" => vec![
+            (
+                "columns",
+                numeric_columns(
+                    "the characteristics (or, for product/process search, the process parameters) to compare, one row per unit",
+                    "las características (o, en la búsqueda de producto/proceso, los parámetros del proceso) a comparar, una fila por unidad",
+                ),
+            ),
+            (
+                "status",
+                n(
+                    "The column with two values that marks each unit good or bad; rows without one are left out.",
+                    "La columna con dos valores que marca cada unidad como buena o mala; las filas sin valor se omiten.",
+                ),
+            ),
+            (
+                "good",
+                n(
+                    "The status column's value that means good, as written there (capitals and spaces at the ends do not matter); the other value means bad.",
+                    "El valor de la columna de estado que significa bueno, como está escrito ahí (no importan las mayúsculas ni los espacios en los extremos); el otro valor significa malo.",
                 ),
             ),
         ],
@@ -3726,9 +4112,41 @@ pub fn rules(id: &str) -> Option<Text> {
             "At least one component of the measurement system, or readings of a reference with its value; both limits with the lower one smaller, or a tolerance above 0; each expanded uncertainty's k above 0.",
             "Al menos un componente del sistema de medición, o lecturas de un patrón con su valor; ambos límites con el inferior menor, o una tolerancia mayor que 0; el k de cada incertidumbre expandida mayor que 0.",
         ),
+        "stat.dominant-cause.pre-control" => n(
+            "Give \"lsl\", \"usl\" or both, the lower one smaller and no target with both; an upper limit alone above the target (0 if null); a lower limit alone with a target above it. At least one reading.",
+            "Da \"lsl\", \"usl\" o ambos, el inferior menor y sin objetivo con ambos; un límite superior solo mayor que el objetivo (0 si es null); un límite inferior solo con un objetivo mayor. Al menos una lectura.",
+        ),
+        "stat.quality.oee" => n(
+            "With \"columns\", the planned time, total and good counts as columns and the ideal cycle time as a column or \"cycleValue\"; with \"numbers\", those numbers and \"cycleValue\". Downtime or its breakdowns and setups, not both. Each row: planned time above 0, downtime below it, a cycle time and total above 0, good from 0 to the total.",
+            "Con \"columns\", el tiempo planificado y las cantidades total y buena como columnas y el tiempo de ciclo ideal como columna o \"cycleValue\"; con \"numbers\", esos números y \"cycleValue\". El tiempo de paro o sus averías y preparaciones, no ambos. Cada fila: tiempo planificado mayor que 0, paro menor que él, tiempo de ciclo y total mayores que 0, buenas de 0 al total.",
+        ),
+        "stat.quality.multi-vari" | "stat.quality.variability" => n(
+            "1 to 4 factor columns, none of them the response nor given twice; at least one row with a value and every factor's level. Variance components need balanced data, and the crossed model every combination of the levels.",
+            "De 1 a 4 columnas de factores, ninguna la respuesta ni repetida; al menos una fila con un valor y el nivel de cada factor. Los componentes de varianza necesitan datos balanceados, y el modelo cruzado todas las combinaciones de niveles.",
+        ),
+        "stat.dominant-cause.measurement-agreement" => n(
+            "Two different columns with at least 3 parts read in both, up to 10,000.",
+            "Dos columnas distintas con al menos 3 piezas leídas en ambas, hasta 10,000.",
+        ),
+        "stat.dominant-cause.tolerance-parallelogram" => n(
+            "Two different columns with at least 3 pairs in which the cause takes more than one value; \"lsl\", \"usl\" or both, the lower one smaller.",
+            "Dos columnas distintas con al menos 3 pares en los que la causa toma más de un valor; \"lsl\", \"usl\" o ambos, el inferior menor.",
+        ),
         "stat.control-charts.acceptance" => n(
             "Give \"lsl\", \"usl\" or both, the lower one smaller. With \"column\", one column and a whole subgroup size of at least 1 or an ID column apart from it; with \"rows\", at least two columns. A given σ is above 0; p₂, if given, is above p₁; without a given σ, the subgroups must vary within (or the individual values from one to the next), and with both limits the acceptable levels must not cross.",
             "Da \"lsl\", \"usl\" o ambos, el inferior menor. Con \"column\", una columna y un tamaño de subgrupo entero de al menos 1 o una columna de identificadores distinta; con \"rows\", al menos dos columnas. σ dada es mayor que 0; p₂, si se da, es mayor que p₁; sin σ dada, los subgrupos deben variar por dentro (o los valores individuales de uno al siguiente), y con ambos límites los niveles aceptables no deben cruzarse.",
+        ),
+        "stat.dominant-cause.end-count" => n(
+            "Two different columns, or \"samples\" with a \"groups\" column of exactly two groups apart from it; each group has at least one value; at most 100,000 values.",
+            "Dos columnas distintas, o \"samples\" con una columna \"groups\" de exactamente dos grupos distinta de ella; cada grupo tiene al menos un valor; a lo sumo 100,000 valores.",
+        ),
+        "stat.dominant-cause.b-vs-c" => n(
+            "Two different columns, each with at least one value; at most 100 units in all.",
+            "Dos columnas distintas, cada una con al menos un valor; a lo sumo 100 unidades en total.",
+        ),
+        "stat.dominant-cause.paired-comparisons" | "stat.dominant-cause.product-process-search" => n(
+            "1 to 200 columns, the status column not among them; the status column holds exactly two values, one of them \"good\"; every column has a value for at least one good unit and one bad unit.",
+            "De 1 a 200 columnas, sin la columna de estado entre ellas; la columna de estado tiene exactamente dos valores, uno de ellos \"good\"; cada columna tiene un valor para al menos una unidad buena y una mala.",
         ),
         "stat.quality.tolerance-intervals" => n(
             "Columns or a summary, not both; each column has at least 2 values, not all equal; the coverage and confidence are percents below 100.",
@@ -3859,6 +4277,15 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.quality.gage.attribute" => n(
             "The part, reference and acceptance columns are different; summarized data need \"trials\" of 1 or more, raw data an \"accept\" answer.",
             "Las columnas de pieza, referencia y aceptaciones son distintas; los datos resumidos necesitan \"trials\" de 1 o más, y los datos sin resumir una respuesta \"accept\".",
+        ),
+        // P5's dominant-cause tools.
+        "stat.dominant-cause.components-search" | "stat.dominant-cause.variables-search" => n(
+            "The stage, name and two result columns are different; 2 to 10 runs of stage 1, each with both results; each swap names what was swapped.",
+            "Las columnas de etapa, nombre y los dos resultados son distintas; de 2 a 10 corridas de la etapa 1, cada una con ambos resultados; cada intercambio nombra lo intercambiado.",
+        ),
+        "stat.dominant-cause.concentration" => n(
+            "With \"zones\", a zones column apart from the counts and areas; with \"grid\", different x and y columns apart from the counts, at least 2 cells, and each edge pair given together with the lower one smaller.",
+            "Con \"zones\", una columna de zonas distinta de los conteos y las áreas; con \"grid\", columnas x e y distintas y distintas de los conteos, al menos 2 celdas, y cada par de bordes dado junto con el menor primero.",
         ),
         "stat.quality.capability.normal" | "stat.quality.capability.summary" => capability_rules(),
         _ => return None,
