@@ -3841,6 +3841,43 @@ pub fn notes(id: &str) -> Notes {
                 ),
             ),
         ],
+        // P9: Winters' method.
+        "stat.time-series.winters" => vec![
+            (
+                "column",
+                n(
+                    "The series, one value a row in time order; empty rows may follow its last value, but not come before it.",
+                    "La serie, un valor por fila en orden de tiempo; puede haber filas vacías después de su último valor, pero no antes.",
+                ),
+            ),
+            ("length", n("The seasonal length: periods in one cycle (12 for months in a year, 4 for quarters).", "La longitud estacional: periodos en un ciclo (12 para meses de un año, 4 para trimestres).")),
+            (
+                "model",
+                n(
+                    "\"multiplicative\" (the default): the seasonal swings grow with the level, every value above 0; \"additive\": they keep the same size.",
+                    "\"multiplicative\" (por omisión): las oscilaciones estacionales crecen con el nivel, todos los valores mayores que 0; \"additive\": conservan su tamaño.",
+                ),
+            ),
+            ("level", n("The level's weight, from 0 to 1; 0.2 by default.", "La ponderación del nivel, de 0 a 1; 0.2 por omisión.")),
+            ("trend", n("The trend's weight, from 0 to 1; 0.2 by default.", "La ponderación de la tendencia, de 0 a 1; 0.2 por omisión.")),
+            ("seasonal", n("The seasonal weight, from 0 to 1; 0.2 by default.", "La ponderación estacional, de 0 a 1; 0.2 por omisión.")),
+            (
+                "optimize",
+                n(
+                    "true to search for the three weights with the least squared one-step errors instead of taking those given; false by default.",
+                    "true para buscar las tres ponderaciones con los menores errores cuadrados a un paso en lugar de tomar las dadas; false por omisión.",
+                ),
+            ),
+            ("forecasts", n("How many periods to forecast, up to 10,000; 0 by default.", "Cuántos periodos pronosticar, hasta 10,000; 0 por omisión.")),
+            (
+                "origin",
+                n(
+                    "The row the forecasts start from, or null (the default) for the last value; an earlier row lets the later values check the forecasts.",
+                    "La fila desde la que empiezan los pronósticos, o null (por omisión) para el último valor; una fila anterior deja que los valores posteriores pongan a prueba los pronósticos.",
+                ),
+            ),
+            ("confidence", n("The confidence level of the prediction limits, in percent; 95 by default.", "El nivel de confianza de los límites de predicción, en porcentaje; 95 por omisión.")),
+        ],
         _ => Vec::new(),
     }
 }
@@ -4143,6 +4180,11 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.dominant-cause.b-vs-c" => n(
             "Two different columns, each with at least one value; at most 100 units in all.",
             "Dos columnas distintas, cada una con al menos un valor; a lo sumo 100 unidades en total.",
+        ),
+        // P9: Winters' method.
+        "stat.time-series.winters" => n(
+            "A value in every row up to the last one, at least two full seasons of them and at most 100,000; every value above 0 for the multiplicative model; the origin a row of the series.",
+            "Un valor en cada fila hasta la última, al menos dos temporadas completas y como máximo 100,000; todos los valores mayores que 0 para el modelo multiplicativo; el origen una fila de la serie.",
         ),
         "stat.dominant-cause.paired-comparisons" | "stat.dominant-cause.product-process-search" => n(
             "1 to 200 columns, the status column not among them; the status column holds exactly two values, one of them \"good\"; every column has a value for at least one good unit and one bad unit.",

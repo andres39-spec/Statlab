@@ -68,6 +68,8 @@ pub mod taguchi;
 pub mod time_weighted;
 pub mod tolerance_sampling;
 pub mod vda5_acceptance;
+// P9: Winters' method.
+pub mod winters;
 pub mod words;
 
 use serde_json::{Value, json};
@@ -125,6 +127,8 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         .chain(surface_plots::WORDS)
         .chain(dominant_cause::WORDS)
         .chain(end_count::WORDS)
+        // P9: Winters' method.
+        .chain(winters::WORDS)
 }
 
 /// In plain words and The details of a result whose view writes them from its own numbers (the

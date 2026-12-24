@@ -1459,4 +1459,32 @@ pub const ENGINE_ERRORS: &[(&str, &str)] = &[
     ),
     ("There are no defects to chart.", "No hay defectos que graficar."),
     ("The simulations must be a whole number from 100 to 1,000,000.", "Las simulaciones deben ser un número entero de 100 a 1,000,000."),
+    // P9: Winters' method (winters.rs).
+    ("The model is multiplicative or additive.", "El modelo es multiplicativo o aditivo."),
+    ("The seasonal length must be a whole number of 2 or more.", "La longitud estacional debe ser un número entero de 2 en adelante."),
+    ("Each weight must lie between 0 and 1.", "Cada ponderación debe estar entre 0 y 1."),
+    ("The confidence level must lie between 0 and 100%.", "El nivel de confianza debe estar entre 0 y 100%."),
+    ("Give at most {} forecasts.", "Indica como máximo {} pronósticos."),
+    (
+        "Winters' method needs a value in every row up to the last one; row {} is empty.",
+        "El método de Winters necesita un valor en cada fila hasta la última; la fila {} está vacía.",
+    ),
+    ("Winters' method takes at most {} values.", "El método de Winters admite como máximo {} valores."),
+    (
+        "Winters' method needs at least two full seasons: {} values for a seasonal length of {}, and the column has {}.",
+        "El método de Winters necesita al menos dos temporadas completas: {} valores para una longitud estacional de {}, y la columna tiene {}.",
+    ),
+    (
+        "The multiplicative model needs every value above 0, and row {} is not; use the additive model.",
+        "El modelo multiplicativo necesita que todos los valores sean mayores que 0, y la fila {} no lo es; usa el modelo aditivo.",
+    ),
+    ("The origin must be a row from 1 to {}.", "El origen debe ser una fila de 1 a {}."),
+    (
+        "The trend line through the data falls to 0 or below, so the multiplicative model has no seasonal ratios; use the additive model.",
+        "La recta de tendencia de los datos baja a 0 o menos, así que el modelo multiplicativo no tiene razones estacionales; usa el modelo aditivo.",
+    ),
+    (
+        "The smoothing ran past the numbers a computer can hold; check the data or use the additive model.",
+        "El suavizado se salió de los números que una computadora puede guardar; revisa los datos o usa el modelo aditivo.",
+    ),
 ];

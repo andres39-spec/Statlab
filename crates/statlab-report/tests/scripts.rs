@@ -157,6 +157,10 @@ fn settings(id: &str) -> Value {
             "sigma": null, "sigmaMethod": "pooled", "p1": 0.001, "alpha": 0.05, "p2": 0.02, "beta": 0.1,
         }),
         "stat.dominant-cause.pre-control" => json!({ "column": 0, "lsl": 9, "usl": 11, "target": null }),
+        "stat.time-series.winters" => json!({
+            "column": 3, "length": 4, "model": "additive", "level": 0.3, "trend": 0.1, "seasonal": 0.2, "optimize": false,
+            "forecasts": 6, "origin": 16, "confidence": 0.9,
+        }),
         "stat.quality.oee" => json!({
             "entry": "columns", "labels": 1, "planned": 3, "downtime": 2, "breakdowns": -1, "setups": -1, "smallStops": -1,
             "cycle": 0, "cycleValue": null, "total": 3, "good": 2, "startupRejects": -1,
@@ -359,7 +363,7 @@ fn settings(id: &str) -> Value {
 
 #[test]
 fn every_command_builds_its_python_and_engine_input() {
-    assert_eq!(ANALYSES.len(), 143);
+    assert_eq!(ANALYSES.len(), 144);
     for (id, file_name) in ANALYSES {
         let output = call(
             "build.run",

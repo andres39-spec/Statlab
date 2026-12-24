@@ -77,6 +77,8 @@ use super::time_weighted::{TimeWeightedSettings, time_weighted_script};
 use super::tolerance_parallelogram::{ParallelogramSettings, parallelogram_script};
 use super::tolerance_sampling::{AcceptanceSettings, ToleranceIntervalSettings, acceptance_script, tolerance_interval_script};
 use super::vda5::{Vda5Component, Vda5Settings, vda5_script};
+// P9: Winters' method.
+use super::winters::{WintersSettings, winters_script};
 use super::{Built, Natural, PythonScript};
 
 /// Every analysis by its menu id, with its file name for "Download .py", in v1's order.
@@ -225,6 +227,8 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.dominant-cause.b-vs-c", "b_vs_c_test.py"),
     ("stat.dominant-cause.paired-comparisons", "paired_comparisons.py"),
     ("stat.dominant-cause.product-process-search", "product_process_search.py"),
+    // P9: Winters' method.
+    ("stat.time-series.winters", "winters_method.py"),
 ];
 
 // ---- Settings as the builders take them ----
@@ -275,6 +279,14 @@ fn as_index(value: &Value, key: &str) -> Result<usize, String> {
     match value.as_f64() {
         Some(x) if x >= 0.0 && x.fract() == 0.0 && x < 1e15 => Ok(x as usize),
         _ => Err(format!("The settings' {key} is not a column.")),
+    }
+}
+
+/// A whole number of 0 or more (P9's Winters' method).
+fn count(s: &Value, key: &str) -> Result<usize, String> {
+    match field(s, key)?.as_f64() {
+        Some(x) if x >= 0.0 && x.fract() == 0.0 && x < 1e15 => Ok(x as usize),
+        _ => Err(format!("The settings' {key} is not a whole number.")),
     }
 }
 
@@ -1459,6 +1471,25 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
             },
             regional,
             natural,
+        )?,
+        // P9: Winters' method.
+        "stat.time-series.winters" => winters_script(
+            ws,
+            &WintersSettings {
+                column: column(s, "column")?,
+                length: count(s, "length")?,
+                model: text(s, "model")?,
+                level: number(s, "level")?,
+                trend: number(s, "trend")?,
+                seasonal: number(s, "seasonal")?,
+                optimize: flag(s, "optimize")?,
+                forecasts: count(s, "forecasts")?,
+                origin: match field(s, "origin")? {
+                    Value::Null => None,
+                    _ => Some(count(s, "origin")?),
+                },
+                confidence: number(s, "confidence")?,
+            },
         )?,
         "stat.quality.multi-vari" | "stat.quality.variability" => {
             let variability = id == "stat.quality.variability";

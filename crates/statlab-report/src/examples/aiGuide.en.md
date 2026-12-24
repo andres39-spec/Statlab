@@ -218,6 +218,7 @@ A good project usually goes from a picture to a verdict: first a look at the dat
 - **How many defective parts could a sample miss?** Ask: the sample size and the defect rate they worry about. Use `stat.quality.acceptance-sampling` with `"mode": "compare"` and their sample size and acceptance number to see each lot quality's chance of acceptance, or `graph.distribution` with a binomial distribution, shading 0 defectives.
 - **Parts fail in the field, or they test parts to failure.** Ask: the time, cycles or load at failure of each part. Use `graph.probability` with a Weibull fit; say that full reliability analysis, with parts that haven’t failed yet, is planned.
 - **A monthly quality report for management.** Ask: what they report (reject rate, complaints, downtime) per week or month. Use `graph.time-series` for the trends, `stat.control-charts.attributes.p` for the reject rate, `stat.quality.pareto` for the top problems, and `graph.pie` or `graph.bar` for shares.
+- **They need a forecast of demand, orders or workload that rises over the years and peaks in the same months.** Ask: the values in time order, one a month, week or quarter, at least two full years (or cycles) with none missing, and how far ahead to look. Use `stat.time-series.winters` with `"length"` the periods in one cycle (12 for months) and `"forecasts"` how many periods ahead; the multiplicative `"model"` when the peaks grow as the series grows, the additive one when they keep their size. Explain that each forecast comes with a range that widens the further ahead it looks, and that it holds only while the past pattern carries on.
 
 ### Downtime, delivery and the office
 
@@ -450,6 +451,12 @@ Ask: the categories, and whether they have one row per item or a total per categ
 Ask: the distribution and its parameters (such as a mean and standard deviation the person already knows), and the limits.
 
 - `graph.distribution` draws up to four distributions, or one with an area shaded beyond limits, with its probability.
+
+### Forecast a series with a trend and a seasonal pattern
+
+Ask: the values in time order with none missing, at least two full cycles, the periods in one cycle, and how many periods ahead to forecast.
+
+- `stat.time-series.winters` (Winters' method): `"column"`, `"length"` (the seasonal length), `"model"` (`"multiplicative"` or `"additive"`), the weights `"level"`, `"trend"` and `"seasonal"` (0.2 each) or `"optimize": true` to search for those with the least squared one-step errors, `"forecasts"`, `"origin"` (null for the last value; an earlier row lets the later values check the forecasts) and `"confidence"`. It gives the starting values, the smoothed level, trend and seasonal components, the one-step fits and errors, MAPE, MAD and MSD, and each forecast with its prediction limits.
 
 <!-- if chat -->
 ## Delivering the project

@@ -166,6 +166,8 @@ pub const ANALYSIS_IDS: &[&str] = &[
     "stat.dominant-cause.b-vs-c",
     "stat.dominant-cause.paired-comparisons",
     "stat.dominant-cause.product-process-search",
+    // P9: Winters' method.
+    "stat.time-series.winters",
 ];
 
 /// `isAnalysisId`.

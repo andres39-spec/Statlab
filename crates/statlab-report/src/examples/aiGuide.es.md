@@ -218,6 +218,7 @@ Un buen proyecto suele ir de una imagen a un veredicto: primero una mirada a los
 - **¿Cuántas piezas defectuosas podría dejar pasar una muestra?** Pregunta: el tamaño de la muestra y la tasa de defectos que les preocupa. Usa `stat.quality.acceptance-sampling` con `"mode": "compare"` y su tamaño de muestra y número de aceptación para ver la probabilidad de aceptación con cada calidad de lote, o `graph.distribution` con una distribución binomial, sombreando 0 defectuosas.
 - **Las piezas fallan en campo, o prueban piezas hasta la falla.** Pregunta: el tiempo, los ciclos o la carga a la falla de cada pieza. Usa `graph.probability` con un ajuste de Weibull; di que el análisis completo de confiabilidad, con piezas que aún no fallan, está planeado.
 - **Un reporte mensual de calidad para la dirección.** Pregunta: qué reportan (tasa de rechazo, quejas, tiempo muerto) por semana o mes. Usa `graph.time-series` para las tendencias, `stat.control-charts.attributes.p` para la tasa de rechazo, `stat.quality.pareto` para los problemas principales, y `graph.pie` o `graph.bar` para las proporciones.
+- **Necesitan un pronóstico de demanda, pedidos o carga de trabajo que sube con los años y tiene su pico en los mismos meses.** Pregunta: los valores en orden de tiempo, uno por mes, semana o trimestre, al menos dos años (o ciclos) completos sin faltantes, y qué tan adelante quieren ver. Usa `stat.time-series.winters` con `"length"` los periodos de un ciclo (12 para meses) y `"forecasts"` cuántos periodos adelante; el `"model"` multiplicativo cuando los picos crecen al crecer la serie, el aditivo cuando conservan su tamaño. Explica que cada pronóstico viene con un rango que se ensancha cuanto más adelante mira, y que vale solo mientras siga el patrón del pasado.
 
 ### Tiempo muerto, entregas y la oficina
 
@@ -450,6 +451,12 @@ Pregunta: las categorías, y si tiene una fila por artículo o un total por cate
 Pregunta: la distribución y sus parámetros (como una media y una desviación estándar que la persona ya conoce), y los límites.
 
 - `graph.distribution` dibuja hasta cuatro distribuciones, o una con un área sombreada más allá de los límites, con su probabilidad.
+
+### Pronosticar una serie con tendencia y patrón estacional
+
+Pregunta: los valores en orden de tiempo sin faltantes, al menos dos ciclos completos, los periodos de un ciclo y cuántos periodos adelante pronosticar.
+
+- `stat.time-series.winters` (método de Winters): `"column"`, `"length"` (la longitud estacional), `"model"` (`"multiplicative"` o `"additive"`), las ponderaciones `"level"`, `"trend"` y `"seasonal"` (0.2 cada una) o `"optimize": true` para buscar las de menores errores cuadrados a un paso, `"forecasts"`, `"origin"` (null para el último valor; una fila anterior deja que los valores posteriores pongan a prueba los pronósticos) y `"confidence"`. Da los valores iniciales, los componentes suavizados de nivel, tendencia y estacional, los ajustes y errores a un paso, MAPE, MAD y MSD, y cada pronóstico con sus límites de predicción.
 
 <!-- if chat -->
 ## Cómo entregar el proyecto

@@ -75,6 +75,8 @@ pub mod time_weighted;
 pub mod tolerance_parallelogram;
 pub mod tolerance_sampling;
 pub mod vda5;
+// P9: Winters' method.
+pub mod winters;
 
 use serde::Serialize;
 use serde_json::Value;
