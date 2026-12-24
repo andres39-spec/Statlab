@@ -34,6 +34,16 @@ def mean(v):
 
 
 n = len(x)
+if n < 3:
+    raise ValueError("A realistic tolerance parallelogram needs at least 3 pairs.")
+if n > 10000:
+    raise ValueError("A realistic tolerance parallelogram takes at most 10000 pairs.")
+if any(abs(v) > 1e150 for v in x + y + [lsl or 0.0, usl or 0.0]):
+    raise ValueError("A realistic tolerance parallelogram needs finite values no larger than 1e150 in size.")
+if lsl is None and usl is None:
+    raise ValueError("A realistic tolerance parallelogram needs the output's lower or upper specification limit.")
+if lsl is not None and usl is not None and lsl >= usl:
+    raise ValueError("The lower specification limit must be below the upper one.")
 # The pairs as departures from the first pair, so values far from 0 keep their digits.
 x0, y0 = x[0], y[0]
 dx = [v - x0 for v in x]

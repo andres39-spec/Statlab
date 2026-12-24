@@ -34,6 +34,12 @@ def sd(v):
 
 
 n = len(first)
+if n < 3:
+    raise ValueError("A measurement agreement plot needs at least 3 parts read twice.")
+if n > 10000:
+    raise ValueError("A measurement agreement plot takes at most 10000 parts.")
+if any(abs(v) > 1e150 for v in first + second):
+    raise ValueError("A measurement agreement plot needs finite readings no larger than 1e150 in size.")
 root2 = math.sqrt(2)
 # The readings as departures from the first one, so readings far from 0 keep their digits.
 origin = first[0]
