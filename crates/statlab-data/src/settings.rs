@@ -1460,6 +1460,22 @@ pub fn shape_of(id: &str) -> Option<Shape> {
         "stat.dominant-cause.concentration" => concentration_shape(),
         "stat.dominant-cause.pre-control" => pre_control_shape(),
         "stat.quality.oee" => oee_shape(),
+        // P9: trend analysis and decomposition.
+        "stat.time-series.trend" => obj(vec![
+            ("column", Shape::Column),
+            ("model", choice(&["linear", "quadratic", "exponential", "scurve"])),
+            ("forecasts", whole(0.0, 1000.0)),
+            ("origin", nullable(whole(1.0, 100_000.0))),
+        ]),
+        "stat.time-series.decomposition" => obj(vec![
+            ("column", Shape::Column),
+            ("length", whole(2.0, 1000.0)),
+            ("model", choice(&["multiplicative", "additive"])),
+            ("components", choice(&["trend", "seasonal"])),
+            ("first", whole(1.0, 1000.0)),
+            ("forecasts", whole(0.0, 1000.0)),
+            ("origin", nullable(whole(1.0, 100_000.0))),
+        ]),
         "stat.dominant-cause.end-count" => obj(vec![
             ("first", Shape::OptionalColumn),
             ("second", Shape::OptionalColumn),
@@ -1939,6 +1955,8 @@ pub fn valid(id: &str, s: &Js) -> bool {
         "stat.dominant-cause.concentration" => concentration_ok(s),
         "stat.dominant-cause.pre-control" => pre_control_ok(s),
         "stat.quality.oee" => oee_ok(s),
+        // P9: decomposition's first value lies within its season.
+        "stat.time-series.decomposition" => n(s, "first") <= n(s, "length"),
         "stat.dominant-cause.end-count" => {
             // A column not given is null or −1.
             let given = |key: &str| n(s, key) >= 0.0;

@@ -140,7 +140,8 @@ fn solve_small(mut a: Vec<Vec<f64>>, mut b: Vec<f64>) -> Option<Vec<f64>> {
 fn fit_curve(y: &[f64], mut theta: Vec<f64>, scales: &[f64], curve: &dyn Fn(&[f64]) -> Option<Curve>) -> Option<(Vec<f64>, bool)> {
     let p = theta.len();
     let sse = |fits: &[f64]| fsum(y.iter().zip(fits).map(|(y, f)| (y - f) * (y - f)));
-    let size = |step: &[f64], theta: &[f64]| step.iter().zip(theta).zip(scales).map(|((d, t), s)| d.abs() / t.abs().max(*s)).fold(0.0, f64::max);
+    let size =
+        |step: &[f64], theta: &[f64]| step.iter().zip(theta).zip(scales).map(|((d, t), s)| d.abs() / t.abs().max(*s)).fold(0.0, f64::max);
     let (mut fits, mut jacobian, _) = curve(&theta)?;
     let mut current = sse(&fits);
     let mut close = false;
@@ -190,9 +191,7 @@ fn fit_curve(y: &[f64], mut theta: Vec<f64>, scales: &[f64], curve: &dyn Fn(&[f6
         let matrix: Vec<Vec<f64>> = (0..p)
             .map(|i| {
                 (0..p)
-                    .map(|k| {
-                        fsum((0..y.len()).map(|n| jacobian[i][n] * jacobian[k][n] - residuals[n] * hessians[n][i * p + k]))
-                    })
+                    .map(|k| fsum((0..y.len()).map(|n| jacobian[i][n] * jacobian[k][n] - residuals[n] * hessians[n][i * p + k])))
                     .collect()
             })
             .collect();

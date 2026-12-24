@@ -3412,6 +3412,88 @@ pub fn notes(id: &str) -> Notes {
                 ),
             ),
         ],
+        // P9: trend analysis and decomposition.
+        "stat.time-series.trend" => vec![
+            (
+                "column",
+                n(
+                    "The numeric column of the series in time order, one period a row.",
+                    "La columna numérica de la serie en orden de tiempo, un periodo por fila.",
+                ),
+            ),
+            (
+                "model",
+                n(
+                    "\"linear\" (the default), \"quadratic\", \"exponential\" (growth by the same share each period) or \"scurve\" (Pearl-Reed logistic, rising or falling toward a level).",
+                    "\"linear\" (por omisión), \"quadratic\", \"exponential\" (crecimiento en la misma proporción cada periodo) o \"scurve\" (logística de Pearl-Reed, que sube o baja hacia un nivel).",
+                ),
+            ),
+            (
+                "forecasts",
+                n(
+                    "How many periods to forecast after the origin, 0 to 1000; 0 by default.",
+                    "Cuántos periodos pronosticar después del origen, de 0 a 1000; 0 por omisión.",
+                ),
+            ),
+            (
+                "origin",
+                n(
+                    "The last row fitted, so the rows after it check the forecasts; null (the default) fits every row.",
+                    "La última fila ajustada, para que las filas después de ella comprueben los pronósticos; null (por omisión) ajusta todas las filas.",
+                ),
+            ),
+        ],
+        "stat.time-series.decomposition" => vec![
+            (
+                "column",
+                n(
+                    "The numeric column of the series in time order, one period a row, with no gaps.",
+                    "La columna numérica de la serie en orden de tiempo, un periodo por fila, sin huecos.",
+                ),
+            ),
+            (
+                "length",
+                n(
+                    "The periods in one season: 12 for months in a year, 4 for quarters, 7 for days in a week.",
+                    "Los periodos de una estación: 12 para meses de un año, 4 para trimestres, 7 para días de una semana.",
+                ),
+            ),
+            (
+                "model",
+                n(
+                    "\"multiplicative\" (the default: seasons as ratios, swings that grow with the level) or \"additive\" (seasons as differences, swings of a fixed size).",
+                    "\"multiplicative\" (por omisión: estaciones como cocientes, oscilaciones que crecen con el nivel) o \"additive\" (estaciones como diferencias, oscilaciones de tamaño fijo).",
+                ),
+            ),
+            (
+                "components",
+                n(
+                    "\"trend\" (the default): a trend line and the seasons; \"seasonal\": the seasons about a constant level.",
+                    "\"trend\" (por omisión): una recta de tendencia y las estaciones; \"seasonal\": las estaciones alrededor de un nivel constante.",
+                ),
+            ),
+            (
+                "first",
+                n(
+                    "The first value's place in the season, 1 (the default) to \"length\".",
+                    "El lugar del primer valor en la estación, de 1 (por omisión) a \"length\".",
+                ),
+            ),
+            (
+                "forecasts",
+                n(
+                    "How many periods to forecast after the origin, 0 to 1000; 0 by default.",
+                    "Cuántos periodos pronosticar después del origen, de 0 a 1000; 0 por omisión.",
+                ),
+            ),
+            (
+                "origin",
+                n(
+                    "The last row decomposed; null (the default) uses every row.",
+                    "La última fila descompuesta; null (por omisión) usa todas las filas.",
+                ),
+            ),
+        ],
         "stat.quality.oee" => vec![
             (
                 "entry",
@@ -4115,6 +4197,15 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.dominant-cause.pre-control" => n(
             "Give \"lsl\", \"usl\" or both, the lower one smaller and no target with both; an upper limit alone above the target (0 if null); a lower limit alone with a target above it. At least one reading.",
             "Da \"lsl\", \"usl\" o ambos, el inferior menor y sin objetivo con ambos; un límite superior solo mayor que el objetivo (0 si es null); un límite inferior solo con un objetivo mayor. Al menos una lectura.",
+        ),
+        // P9: trend analysis and decomposition.
+        "stat.time-series.trend" => n(
+            "At least 3 values before the origin (4 for the quadratic and the S-curve); exponential growth and the S-curve need every value above 0.",
+            "Al menos 3 valores antes del origen (4 para la cuadrática y la curva S); el crecimiento exponencial y la curva S necesitan todos los valores mayores que 0.",
+        ),
+        "stat.time-series.decomposition" => n(
+            "At least two full seasons with no missing value before the origin; the multiplicative model needs every value above 0; \"first\" from 1 to \"length\".",
+            "Al menos dos estaciones completas sin valores faltantes antes del origen; el modelo multiplicativo necesita todos los valores mayores que 0; \"first\" de 1 a \"length\".",
         ),
         "stat.quality.oee" => n(
             "With \"columns\", the planned time, total and good counts as columns and the ideal cycle time as a column or \"cycleValue\"; with \"numbers\", those numbers and \"cycleValue\". Downtime or its breakdowns and setups, not both. Each row: planned time above 0, downtime below it, a cycle time and total above 0, good from 0 to the total.",

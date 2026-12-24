@@ -48,6 +48,7 @@ mod optimizer;
 mod pareto;
 mod power;
 mod pre_control_oee;
+// P9: trend analysis and decomposition.
 mod probability_plot;
 mod quality_tools;
 mod rare_multivariate;
@@ -62,6 +63,7 @@ mod spread_graphs;
 mod surface_grid;
 mod tables;
 mod taguchi;
+mod time_series_trend;
 mod time_weighted;
 mod tolerance_sampling;
 mod vda5_acceptance;
@@ -516,6 +518,8 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(examples::TESTS);
     // P5's dominant-cause tools.
     tests.extend_from_slice(dominant_cause::TESTS);
+    // P9: trend analysis and decomposition.
+    tests.extend_from_slice(time_series_trend::TESTS);
     tests
 }
 

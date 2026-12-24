@@ -218,6 +218,7 @@ Un buen proyecto suele ir de una imagen a un veredicto: primero una mirada a los
 - **¿Cuántas piezas defectuosas podría dejar pasar una muestra?** Pregunta: el tamaño de la muestra y la tasa de defectos que les preocupa. Usa `stat.quality.acceptance-sampling` con `"mode": "compare"` y su tamaño de muestra y número de aceptación para ver la probabilidad de aceptación con cada calidad de lote, o `graph.distribution` con una distribución binomial, sombreando 0 defectuosas.
 - **Las piezas fallan en campo, o prueban piezas hasta la falla.** Pregunta: el tiempo, los ciclos o la carga a la falla de cada pieza. Usa `graph.probability` con un ajuste de Weibull; di que el análisis completo de confiabilidad, con piezas que aún no fallan, está planeado.
 - **Un reporte mensual de calidad para la dirección.** Pregunta: qué reportan (tasa de rechazo, quejas, tiempo muerto) por semana o mes. Usa `graph.time-series` para las tendencias, `stat.control-charts.attributes.p` para la tasa de rechazo, `stat.quality.pareto` para los problemas principales, y `graph.pie` o `graph.bar` para las proporciones.
+- **Quiere pronosticar la demanda, las ventas o la carga de trabajo, que crece y oscila con las estaciones.** Pregunta: un valor por mes, semana o trimestre en orden de tiempo, sin huecos, y cuántos periodos forman una estación (12 meses, 4 trimestres, 7 días). Usa `stat.time-series.decomposition` con `"length"` la estación y `"forecasts"` los periodos por delante (`"model": "multiplicative"` cuando las oscilaciones crecen con el nivel, `"model": "additive"` cuando mantienen su tamaño), y `stat.time-series.trend` cuando no hay estación que valga, con el modelo que siga la forma: `"model": "linear"` para una subida constante, `"model": "exponential"` para un crecimiento en la misma proporción cada periodo, `"model": "scurve"` para un crecimiento que se nivela, `"model": "quadratic"` para una curva. Explica en una nota que los pronósticos prolongan el patrón pasado y no traen rango, y compara modelos por su MAD y su MAPE sobre los mismos datos.
 
 ### Tiempo muerto, entregas y la oficina
 
@@ -259,6 +260,13 @@ Pregunta: si midió una pieza a la vez o subgrupos de piezas hechas juntas (y cu
 - Corridas cortas de distintas partes o productos en una línea, cada uno con su propio objetivo: `stat.control-charts.individuals.z-mr`, con `"part"` la columna que nombra la parte de cada fila.
 - Antes y después de un cambio: una columna de texto que marque cada periodo, dada como `"stage"`, para que cada periodo tenga sus propios límites.
 - Si los valores se repiten mucho, como cuando un instrumento lee en pasos gruesos: primero `stat.quality.chunky-data`, que dice si las mediciones son lo bastante finas para una gráfica de control.
+
+### Pronosticar una serie por su tendencia y sus estaciones
+
+Pregunta: los valores en orden de tiempo, uno por periodo, cuántos periodos forman una estación si la serie oscila con las estaciones, y qué tan lejos pronosticar.
+
+- `stat.time-series.trend`: una curva suave del tiempo a través de la serie, `"model"` `"linear"`, `"quadratic"`, `"exponential"` (crecimiento en la misma proporción cada periodo) o `"scurve"` (que sube o baja hacia un nivel), con `"forecasts"` los periodos por delante y `"origin"` la última fila a ajustar, para que las filas después de ella pongan a prueba los pronósticos. Da la ecuación, el MAPE, el MAD y el MSD, y los pronósticos.
+- `stat.time-series.decomposition`: la serie separada en una recta de tendencia, índices estacionales para una estación de `"length"` periodos y lo que sobra, `"model"` `"multiplicative"` o `"additive"`, `"first"` el lugar del primer valor en la estación. Necesita al menos dos estaciones completas sin huecos, y da los índices, la tendencia, los valores desestacionalizados, el MAPE, el MAD y el MSD y los pronósticos.
 
 ### Seguir piezas defectuosas o defectos
 

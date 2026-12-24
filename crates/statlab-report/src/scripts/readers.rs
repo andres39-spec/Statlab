@@ -1496,6 +1496,9 @@ pub fn read(id: &str, meta: &Js, value: Option<&Js>) -> Option<Js> {
         "stat.dominant-cause.concentration" => super::concentration::read_concentration(meta, value),
         "stat.dominant-cause.pre-control" => super::pre_control::read_pre_control(meta, value),
         "stat.quality.oee" => super::oee::read_oee(meta, value),
+        // P9: trend analysis and decomposition.
+        "stat.time-series.trend" => super::trend_analysis::read_trend(meta, value),
+        "stat.time-series.decomposition" => super::decomposition::read_decomposition(meta, value),
         id if id.starts_with("stat.control-charts.") => read_control_chart(value, meta),
         _ => None,
     }

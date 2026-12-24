@@ -927,6 +927,15 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             ("beta", Js::Number(0.1)),
         ],
         "stat.dominant-cause.pre-control" => vec![("lsl", Js::Null), ("usl", Js::Null), ("target", Js::Null)],
+        // P9: trend analysis and decomposition.
+        "stat.time-series.trend" => vec![("model", s("linear")), ("forecasts", Js::Number(0.0)), ("origin", Js::Null)],
+        "stat.time-series.decomposition" => vec![
+            ("model", s("multiplicative")),
+            ("components", s("trend")),
+            ("first", Js::Number(1.0)),
+            ("forecasts", Js::Number(0.0)),
+            ("origin", Js::Null),
+        ],
         "stat.quality.oee" => vec![
             ("entry", s("columns")),
             ("labels", Js::Null),

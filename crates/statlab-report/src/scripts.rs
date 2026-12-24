@@ -74,6 +74,9 @@ pub mod taguchi;
 pub mod time_weighted;
 pub mod tolerance_parallelogram;
 pub mod tolerance_sampling;
+// P9: trend analysis and decomposition.
+pub mod decomposition;
+pub mod trend_analysis;
 pub mod vda5;
 
 use serde::Serialize;

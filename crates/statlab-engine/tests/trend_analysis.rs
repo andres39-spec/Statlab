@@ -91,7 +91,6 @@ fn matches_the_reference_cases() {
     assert!(!report.iter().any(|line| line.starts_with("FAILED")));
 }
 
-
 fn attempt(input: Value) -> Result<Value, String> {
     let input: TrendInput = serde_json::from_value(input).unwrap();
     trend_analysis(&input).map_err(|e| e.to_string())
@@ -124,4 +123,3 @@ fn takes_10_to_the_a_at_or_above_the_largest_value() {
     assert_eq!(power_of_ten(1.5e-150), -149);
     assert_eq!(power_of_ten(1.7e308), 309);
 }
-

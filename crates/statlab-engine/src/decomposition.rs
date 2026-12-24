@@ -188,9 +188,7 @@ pub fn decomposition(input: &DecompositionInput) -> Result<Value, EngineError> {
     };
     // 4. The seasonally adjusted data and the trend, as departures from the first value.
     let seasonal: Vec<f64> = (0..n).map(|t| indices[season_of(t)]).collect();
-    let adjusted_x: Vec<f64> = (0..n)
-        .map(|t| if multiplicative { y[t] / seasonal[t] - base } else { x[t] - seasonal[t] })
-        .collect();
+    let adjusted_x: Vec<f64> = (0..n).map(|t| if multiplicative { y[t] / seasonal[t] - base } else { x[t] - seasonal[t] }).collect();
     let (coefficients, level, line): (Option<Vec<f64>>, Option<f64>, Box<dyn Fn(f64) -> f64>) = if with_trend {
         let time: Vec<Dd> = (1..=n).map(|t| Dd::new(t as f64)).collect();
         let fit = least_squares(&[vec![Dd::ONE; n], time], &adjusted_x, None);
@@ -206,7 +204,11 @@ pub fn decomposition(input: &DecompositionInput) -> Result<Value, EngineError> {
     let trend_x: Vec<f64> = (1..=n).map(|t| line(t as f64)).collect();
     let trend: Vec<f64> = trend_x.iter().map(|d| (Dd::new(base) + Dd::new(*d)).to_f64()).collect();
     let fit_of = |trend_dep: f64, index: f64| -> f64 {
-        if multiplicative { (Dd::new(base) + Dd::new(trend_dep)).mul_f64(index).to_f64() } else { (Dd::new(base) + Dd::new(trend_dep) + Dd::new(index)).to_f64() }
+        if multiplicative {
+            (Dd::new(base) + Dd::new(trend_dep)).mul_f64(index).to_f64()
+        } else {
+            (Dd::new(base) + Dd::new(trend_dep) + Dd::new(index)).to_f64()
+        }
     };
     let fits: Vec<f64> = (0..n).map(|t| fit_of(trend_x[t], seasonal[t])).collect();
     // Each residual as a departure from the first value less the fit's, in double-double.
@@ -229,9 +231,8 @@ pub fn decomposition(input: &DecompositionInput) -> Result<Value, EngineError> {
         })
         .collect();
     let adjusted: Vec<f64> = (0..n).map(|t| (Dd::new(base) + Dd::new(adjusted_x[t])).to_f64()).collect();
-    let both: Vec<Value> = (0..n)
-        .map(|t| if multiplicative { maybe((fits[t] > 0.0).then(|| y[t] / fits[t])) } else { json!(residuals[t]) })
-        .collect();
+    let both: Vec<Value> =
+        (0..n).map(|t| if multiplicative { maybe((fits[t] > 0.0).then(|| y[t] / fits[t])) } else { json!(residuals[t]) }).collect();
     let observed: Vec<Option<f64>> = y.iter().map(|v| Some(*v)).collect();
     let errors: Vec<Option<f64>> = residuals.iter().map(|e| Some(*e)).collect();
     let (mape, mad, msd) = accuracy(&observed, &errors);

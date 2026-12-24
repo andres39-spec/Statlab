@@ -464,8 +464,8 @@ const STAT: MenuEntry = submenu(
             "Time Series",
             "Series de tiempo",
             &[
-                leaf("trend", "Trend analysis", "Análisis de tendencia", "P9"),
-                leaf("decomposition", "Decomposition", "Descomposición", "P9"),
+                command("trend", "Trend analysis", "Análisis de tendencia"),
+                command("decomposition", "Decomposition", "Descomposición"),
                 leaf("moving-average", "Moving average", "Promedio móvil", "P9"),
                 leaf("single-exponential", "Single exponential smoothing", "Suavización exponencial simple", "P9"),
                 leaf("double-exponential", "Double exponential smoothing", "Suavización exponencial doble", "P9"),

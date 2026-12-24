@@ -166,6 +166,9 @@ pub const ANALYSIS_IDS: &[&str] = &[
     "stat.dominant-cause.b-vs-c",
     "stat.dominant-cause.paired-comparisons",
     "stat.dominant-cause.product-process-search",
+    // P9: trend analysis and decomposition.
+    "stat.time-series.trend",
+    "stat.time-series.decomposition",
 ];
 
 /// `isAnalysisId`.

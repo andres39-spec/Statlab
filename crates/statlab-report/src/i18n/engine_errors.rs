@@ -1459,4 +1459,63 @@ pub const ENGINE_ERRORS: &[(&str, &str)] = &[
     ),
     ("There are no defects to chart.", "No hay defectos que graficar."),
     ("The simulations must be a whole number from 100 to 1,000,000.", "Las simulaciones deben ser un número entero de 100 a 1,000,000."),
+    // trend_analysis.rs and decomposition.rs (P9)
+    (
+        "The model is linear, quadratic, exponential growth or an S-curve.",
+        "El modelo es lineal, cuadrático, de crecimiento exponencial o una curva S.",
+    ),
+    ("The number of forecasts is a whole number, 0 or more.", "El número de pronósticos es un número entero, 0 o más."),
+    ("Ask for at most {} forecasts.", "Pide como máximo {} pronósticos."),
+    ("Trend analysis takes at most {} values.", "El análisis de tendencia admite como máximo {} valores."),
+    ("The forecast origin is a row from 1 to {}, the last value.", "El origen del pronóstico es una fila de 1 a {}, el último valor."),
+    (
+        "This model needs at least {} values before the forecast origin.",
+        "Este modelo necesita al menos {} valores antes del origen del pronóstico.",
+    ),
+    (
+        "Exponential growth and the S-curve need every value above 0.",
+        "El crecimiento exponencial y la curva S necesitan todos los valores mayores que 0.",
+    ),
+    ("The fitted trend is too large to work with.", "La tendencia ajustada es demasiado grande para trabajar con ella."),
+    ("The values are too far apart to work with.", "Los valores están demasiado separados para trabajar con ellos."),
+    (
+        "The values fitted fall at too few distinct times for this model.",
+        "Los valores ajustados caen en muy pocos tiempos distintos para este modelo.",
+    ),
+    ("The exponential growth has no best fit to these data.", "El crecimiento exponencial no tiene un mejor ajuste para estos datos."),
+    (
+        "The S-curve has no best fit to these data: they do not rise or fall toward a level. Try the exponential growth or the quadratic model.",
+        "La curva S no tiene un mejor ajuste para estos datos: no suben ni bajan hacia un nivel. Prueba el crecimiento exponencial o el modelo cuadrático.",
+    ),
+    (
+        "The S-curve has no best fit to these data: they do not rise or fall toward a level.",
+        "La curva S no tiene un mejor ajuste para estos datos: no suben ni bajan hacia un nivel.",
+    ),
+    ("The model is multiplicative or additive.", "El modelo es multiplicativo o aditivo."),
+    (
+        "The components are the trend and the seasonal pattern, or the seasonal pattern only.",
+        "Los componentes son la tendencia y el patrón estacional, o solo el patrón estacional.",
+    ),
+    ("The seasonal length is a whole number from 2 to {}.", "La longitud estacional es un número entero de 2 a {}."),
+    (
+        "The first value's place in the season is a whole number from 1 to {}.",
+        "El lugar del primer valor en la estación es un número entero de 1 a {}.",
+    ),
+    ("Decomposition takes at most {} values.", "La descomposición admite como máximo {} valores."),
+    (
+        "Decomposition needs every value of the series; row {} is missing. Fill it in or start the series after it.",
+        "La descomposición necesita todos los valores de la serie; falta la fila {}. Complétala o empieza la serie después de ella.",
+    ),
+    (
+        "Decomposition needs at least two full seasons, {} values.",
+        "La descomposición necesita al menos dos estaciones completas, {} valores.",
+    ),
+    (
+        "A multiplicative decomposition needs every value above 0; use the additive model.",
+        "Una descomposición multiplicativa necesita todos los valores mayores que 0; usa el modelo aditivo.",
+    ),
+    (
+        "The seasonal medians add up to 0 or less, so they cannot be scaled to average 1.",
+        "Las medianas estacionales suman 0 o menos, así que no se pueden escalar para promediar 1.",
+    ),
 ];

@@ -7,6 +7,8 @@ use statlab_data::worksheet::{CellValue, ColumnType, Value};
 
 use super::example::{ColumnValues, Example, ExampleColumn, ExampleItem, names, note, object, step, text};
 use crate::i18n::Localized;
+// P9: trend analysis and decomposition.
+use super::example::number;
 
 fn named(en: &'static str, es: &'static str) -> Localized {
     Localized { en, es }
@@ -120,6 +122,20 @@ pub fn coffee_roastery() -> Example {
             INTRO,
             step("graph.time-series", |c, _| object([("columns", names(c, ["sales"])), ("stamp", text(c("month")))])),
             TIME_SERIES,
+            // P9: trend analysis and decomposition.
+            step("stat.time-series.trend", |c, _| {
+                object([("column", text(c("sales"))), ("model", text("exponential")), ("forecasts", number(12.0))])
+            }),
+            TREND,
+            step("stat.time-series.decomposition", |c, _| {
+                object([
+                    ("column", text(c("sales"))),
+                    ("length", number(12.0)),
+                    ("model", text("multiplicative")),
+                    ("forecasts", number(12.0)),
+                ])
+            }),
+            DECOMPOSITION,
         ],
     }
 }
@@ -132,4 +148,15 @@ const INTRO: ExampleItem = note(
 const TIME_SERIES: ExampleItem = note(
     "The time series plot (Graph › Time series plot) shows the two things a plan has to account for: sales climb year after year, and every year they peak in November and December, the holiday gifts, and dip in June and July.",
     "La gráfica de series de tiempo (Gráfica › Gráfica de series de tiempo) muestra las dos cosas que un plan tiene que tomar en cuenta: las ventas suben año con año, y cada año tienen su pico en noviembre y diciembre, por los regalos de fin de año, y bajan en junio y julio.",
+);
+
+// P9: trend analysis and decomposition.
+const TREND: ExampleItem = note(
+    "The trend analysis (Stat › Time Series › Trend analysis) fits exponential growth, since each year’s sales are up on the year before by about the same share rather than the same number of bags (the S-curve finds no level for them to settle toward): ŷₜ = 1201.45·1.01208ᵗ, about 1.2% more each month. Carried 12 months forward it gives 2499.68 bags for January 2027 and 2852.74 for December 2027. Its MAPE of 11.2442% and MAD of 218.647 bags are large because one smooth curve cannot follow the holiday peak, which the plot shows as the same misses every year.",
+    "El análisis de tendencia (Estadísticas › Series de tiempo › Análisis de tendencia) ajusta un crecimiento exponencial, pues las ventas de cada año superan a las del anterior en una proporción parecida más que en el mismo número de bolsas (la curva S no encuentra un nivel hacia el cual se asienten): ŷₜ = 1201.45·1.01208ᵗ, cerca de 1.2% más cada mes. Prolongada 12 meses da 2499.68 bolsas para enero de 2027 y 2852.74 para diciembre de 2027. Su MAPE de 11.2442% y su MAD de 218.647 bolsas son grandes porque una sola curva suave no puede seguir el pico de fin de año, que la gráfica muestra como las mismas fallas cada año.",
+);
+
+const DECOMPOSITION: ExampleItem = note(
+    "The multiplicative decomposition (Stat › Time Series › Decomposition) with a season of 12 months separates that peak: December’s seasonal index is 1.44799, sales about 45% above the trend, November’s 1.1692 and October’s 1.10954, while August’s 0.873887 is the lowest. With the seasons taken out the trend is 1201.32 + 18.4475·t bags. Trend and seasons together miss by a MAD of 55.7302 bags and a MAPE of 3.19771%, against 218.647 and 11.2442% for the trend alone, and forecast 2103.64 bags for January 2027 and 3662.75 for December 2027.",
+    "La descomposición multiplicativa (Estadísticas › Series de tiempo › Descomposición) con una estación de 12 meses separa ese pico: el índice estacional de diciembre es 1.44799, ventas cerca de 45% por encima de la tendencia, el de noviembre 1.1692 y el de octubre 1.10954, mientras que el de agosto, 0.873887, es el más bajo. Quitadas las estaciones, la tendencia es 1201.32 + 18.4475·t bolsas. Tendencia y estaciones juntas fallan por un MAD de 55.7302 bolsas y un MAPE de 3.19771%, frente a 218.647 y 11.2442% de la tendencia sola, y pronostican 2103.64 bolsas para enero de 2027 y 3662.75 para diciembre de 2027.",
 );

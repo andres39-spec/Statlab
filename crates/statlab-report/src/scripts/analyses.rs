@@ -55,6 +55,8 @@ use super::multivariate::{MultivariateSettings, multivariate_script};
 use super::nonparametrics::{NonparametricSettings, nonparametric_script};
 use super::normality::normality_script;
 use super::oee::{OeeNumbers, OeeSettings, oee_script};
+// P9: trend analysis and decomposition.
+use super::decomposition::{DecompositionSettings, decomposition_script};
 use super::optimizer::{OptimizerGoal, OptimizerSettings, optimizer_script};
 use super::pareto::{ParetoSettings, pareto_script};
 use super::power::{PowerSettings, power_script};
@@ -76,6 +78,7 @@ use super::taguchi::{TaguchiSettings, taguchi_script};
 use super::time_weighted::{TimeWeightedSettings, time_weighted_script};
 use super::tolerance_parallelogram::{ParallelogramSettings, parallelogram_script};
 use super::tolerance_sampling::{AcceptanceSettings, ToleranceIntervalSettings, acceptance_script, tolerance_interval_script};
+use super::trend_analysis::{TrendSettings, trend_script};
 use super::vda5::{Vda5Component, Vda5Settings, vda5_script};
 use super::{Built, Natural, PythonScript};
 
@@ -225,6 +228,9 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.dominant-cause.b-vs-c", "b_vs_c_test.py"),
     ("stat.dominant-cause.paired-comparisons", "paired_comparisons.py"),
     ("stat.dominant-cause.product-process-search", "product_process_search.py"),
+    // P9: trend analysis and decomposition.
+    ("stat.time-series.trend", "trend_analysis.py"),
+    ("stat.time-series.decomposition", "decomposition.py"),
 ];
 
 // ---- Settings as the builders take them ----
@@ -1479,6 +1485,28 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 band: text(s, "band")?,
                 level: number(s, "level")?,
                 guide: number(s, "guide")?,
+            },
+        )?,
+        // P9: trend analysis and decomposition.
+        "stat.time-series.trend" => trend_script(
+            ws,
+            &TrendSettings {
+                column: column(s, "column")?,
+                model: text(s, "model")?,
+                forecasts: number(s, "forecasts")?,
+                origin: nullable(s, "origin")?,
+            },
+        )?,
+        "stat.time-series.decomposition" => decomposition_script(
+            ws,
+            &DecompositionSettings {
+                column: column(s, "column")?,
+                length: number(s, "length")?,
+                model: text(s, "model")?,
+                components: text(s, "components")?,
+                first: number(s, "first")?,
+                forecasts: number(s, "forecasts")?,
+                origin: nullable(s, "origin")?,
             },
         )?,
         "stat.dominant-cause.tolerance-parallelogram" => parallelogram_script(

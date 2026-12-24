@@ -218,6 +218,7 @@ A good project usually goes from a picture to a verdict: first a look at the dat
 - **How many defective parts could a sample miss?** Ask: the sample size and the defect rate they worry about. Use `stat.quality.acceptance-sampling` with `"mode": "compare"` and their sample size and acceptance number to see each lot quality's chance of acceptance, or `graph.distribution` with a binomial distribution, shading 0 defectives.
 - **Parts fail in the field, or they test parts to failure.** Ask: the time, cycles or load at failure of each part. Use `graph.probability` with a Weibull fit; say that full reliability analysis, with parts that haven’t failed yet, is planned.
 - **A monthly quality report for management.** Ask: what they report (reject rate, complaints, downtime) per week or month. Use `graph.time-series` for the trends, `stat.control-charts.attributes.p` for the reject rate, `stat.quality.pareto` for the top problems, and `graph.pie` or `graph.bar` for shares.
+- **They want to forecast demand, sales or workload that grows and swings with the seasons.** Ask: one value per month, week or quarter in time order, with no gaps, and how many periods make one season (12 months, 4 quarters, 7 days). Use `stat.time-series.decomposition` with `"length"` the season and `"forecasts"` the periods ahead (`"model": "multiplicative"` when the swings grow with the level, `"model": "additive"` when they stay the same size), and `stat.time-series.trend` when there is no season to speak of, with the model that fits the shape: `"model": "linear"` for a steady rise, `"model": "exponential"` for growth by the same share each period, `"model": "scurve"` for growth that levels off, `"model": "quadratic"` for a bend. Explain in a note that the forecasts carry the past pattern forward and come with no range, and compare models by their MAD and MAPE on the same data.
 
 ### Downtime, delivery and the office
 
@@ -259,6 +260,13 @@ Ask: whether they measured one part at a time or subgroups of parts made togethe
 - Short runs of different parts or products on one line, each with its own target: `stat.control-charts.individuals.z-mr`, with `"part"` the column naming each row's part.
 - Before and after a change: a text column marking each period, given as `"stage"`, so each period gets its own limits.
 - If values repeat a lot, as when a gauge reads in coarse steps: `stat.quality.chunky-data` first, which tells whether the measurements are fine enough for a control chart.
+
+### Forecast a series from its trend and seasons
+
+Ask: the values in time order, one per period, how many periods make one season if the series swings with the seasons, and how far ahead to forecast.
+
+- `stat.time-series.trend`: one smooth curve of time through the series, `"model"` `"linear"`, `"quadratic"`, `"exponential"` (growth by the same share each period) or `"scurve"` (rising or falling toward a level), with `"forecasts"` the periods ahead and `"origin"` the last row to fit, so the rows after it test the forecasts. It gives the equation, MAPE, MAD and MSD, and the forecasts.
+- `stat.time-series.decomposition`: the series split into a trend line, seasonal indices for a season of `"length"` periods and what is left, `"model"` `"multiplicative"` or `"additive"`, `"first"` the first value's place in the season. It needs at least two full seasons with no gaps, and gives the indices, the trend, the seasonally adjusted values, MAPE, MAD and MSD and the forecasts.
 
 ### Track defective items or defects
 

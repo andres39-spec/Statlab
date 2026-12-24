@@ -67,6 +67,9 @@ const SCRIPTS: &[(&str, &str)] = &[
     ("endCount.py", "src/analyses/references/end-count.json"),
     ("multiVari.py", "src/analyses/references/multi-vari.json"),
     ("agreementTolerance.py", "src/analyses/references/agreement-tolerance.json"),
+    // P9: trend analysis and decomposition.
+    ("trendAnalysis.py", "src/analyses/references/trend-analysis.json"),
+    ("decomposition.py", "src/analyses/references/decomposition.json"),
 ];
 
 fn script(name: &str) -> Result<()> {
@@ -160,5 +163,8 @@ scripts!(
     "oee.py",
     "endCount.py",
     "multiVari.py",
-    "agreementTolerance.py"
+    "agreementTolerance.py",
+    // P9: trend analysis and decomposition.
+    "trendAnalysis.py",
+    "decomposition.py"
 );
