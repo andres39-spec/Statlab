@@ -25,10 +25,12 @@ pub mod calc;
 pub mod capability;
 pub mod capability_more;
 pub mod category_graphs;
+pub mod concentration;
 pub mod control_charts;
 pub mod descriptive;
 pub mod design_power;
 pub mod distribution_plot;
+pub mod dominant_search;
 pub mod emp;
 pub mod equal_variances;
 pub mod equivalence;
@@ -219,6 +221,10 @@ pub const COMMANDS: &[&str] = &[
     "stat.control-charts.multivariate.t-squared",
     "stat.control-charts.multivariate.generalized-variance",
     "stat.control-charts.multivariate.mewma",
+    // P5's dominant-cause tools.
+    "stat.dominant-cause.components-search",
+    "stat.dominant-cause.variables-search",
+    "stat.dominant-cause.concentration",
 ];
 
 /// The P8 charts that are not one of R3's control charts, though their ids share its families.
@@ -389,6 +395,16 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.doe.response-surface.analyze" => run_with(input, |input| response_surface::analyze_response_surface(&input)),
         "stat.doe.mixture.analyze" => run_with(input, |input| mixture::analyze_mixture(&input)),
         "stat.doe.taguchi.analyze" => run_with(input, |input| taguchi::analyze_taguchi(&input)),
+        // P5's dominant-cause tools.
+        "stat.dominant-cause.components-search" | "stat.dominant-cause.variables-search" => {
+            run_with(input, |input: dominant_search::SearchInput| {
+                if !command.ends_with(&format!(".{}-search", input.kind)) {
+                    return Err(EngineError::new("The input's search is not the one this command runs."));
+                }
+                dominant_search::search(&input)
+            })
+        }
+        "stat.dominant-cause.concentration" => run_with(input, |input| concentration::concentration(&input)),
         _ => Err(EngineError::new(format!("The Rust engine has no command named {command}."))),
     }
 }
