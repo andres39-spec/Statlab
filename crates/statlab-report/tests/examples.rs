@@ -58,7 +58,7 @@ fn every_example_builds_in_both_languages_with_every_step_checked() {
             // notes refer to, goes into the report.
             let toggled = built.content.report.get("toggled").cloned();
             let expected = match example.id {
-                "shaft-diameters" | "molding-defects" | "spot-welding" => vec![],
+                "shaft-diameters" | "molding-defects" | "spot-welding" | "coffee-roastery" => vec![],
                 "fill-weights" | "pump-noise" => vec!["data".to_owned()],
                 _ => vec!["data".to_owned(), format!("e-example-resin-strength-{}-02", if lang == Lang::En { "en" } else { "es" })],
             };

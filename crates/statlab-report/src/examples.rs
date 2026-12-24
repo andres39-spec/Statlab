@@ -8,6 +8,7 @@
 pub mod ai_example;
 pub mod ai_file;
 pub mod build;
+pub mod coffee_roastery;
 pub mod commands;
 pub mod data;
 pub mod docs;
@@ -36,6 +37,7 @@ pub fn examples() -> Vec<Example> {
         fill_weights::fill_weights(),
         spot_welding::spot_welding(),
         pump_noise::pump_noise(),
+        coffee_roastery::coffee_roastery(),
     ]
 }
 
