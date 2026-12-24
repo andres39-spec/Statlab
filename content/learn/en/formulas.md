@@ -1045,6 +1045,33 @@ prediction = T̄ + Σ (Ā_best − T̄),   T̄ the overall average of the runs
 
 With as many coefficients as runs no error is left, and the model gives no tests. The prediction adds the factors' gains, so it holds only when they do not interact. StatLab takes each run's sums correctly rounded, with the values scaled by the smallest or largest of them so that none overflows, and solves the least squares by Householder QR in double-double arithmetic. See [Taguchi designs](learn:taguchi-design).
 
+## Principal components
+
+With n complete rows of p columns, S is the covariance matrix with divisor n − 1 and R = D⁻¹SD⁻¹ the correlation matrix, D holding the standard deviations. The analysis solves
+
+```formula
+A·vₖ = λₖ·vₖ,  λ₁ ≥ λ₂ ≥ … ≥ λₚ,  ‖vₖ‖ = 1
+```
+
+for A = R or S, by Jacobi's rotations in double-double arithmetic. Component k carries λₖ / Σλ of the variation (Σλ = p for R), and each vₖ is signed so that its largest coefficient is positive. Row i's score on component k is
+
+```formula
+scoreᵢₖ = Σⱼ vₖⱼ·zᵢⱼ
+```
+
+with zᵢⱼ = (xᵢⱼ − x̄ⱼ)/sⱼ for R and xᵢⱼ − x̄ⱼ for S, so each component's scores average 0 and have variance λₖ. The loading of column j on component k is vₖⱼ·√λₖ. Eigenvalues within 10⁻⁹·λ₁ of each other are tied, and their eigenvectors and scores are not given. See [principal components](learn:principal-components).
+
+## Item analysis
+
+With k items, their covariance matrix S (divisor n − 1) and the total T, the sum of the items for each row, whose variance is the sum of every entry of S:
+
+```formula
+α = k/(k − 1) · (1 − Σ sᵢᵢ / s²_T)
+α_std = k·r̄ / (1 + (k − 1)·r̄)
+```
+
+where r̄ is the mean of the k(k − 1)/2 correlations between items. For each item i, the total of the others T − xᵢ gives the adjusted mean and standard deviation, the correlation of xᵢ with T − xᵢ, and alpha of the other k − 1 items; the squared multiple correlation is R² of xᵢ regressed on the other items with a constant. Standardizing the items replaces S by the correlation matrix, so α = α_std. See [Cronbach's alpha](learn:item-analysis-cronbachs-alpha).
+
 ## Components search and variables search
 
 Stage 1 gives m readings of each side, the best unit or all best settings and the worst unit or all marginal settings. With their medians and ranges:

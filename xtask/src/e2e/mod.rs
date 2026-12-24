@@ -31,6 +31,8 @@ mod grid;
 mod live;
 mod means;
 mod menubar;
+// P9: principal components and item analysis.
+mod multivariate_pca_item;
 mod nonparametrics;
 mod pre_control_oee;
 mod projects;
@@ -248,6 +250,8 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(dominant_cause::TESTS);
     tests.extend_from_slice(variation::TESTS);
     tests.extend_from_slice(pre_control_oee::TESTS);
+    // P9: principal components and item analysis.
+    tests.extend_from_slice(multivariate_pca_item::TESTS);
     tests.extend_from_slice(end_count::TESTS);
     tests.extend_from_slice(time_weighted::TESTS);
     tests.extend_from_slice(anom::TESTS);

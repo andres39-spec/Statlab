@@ -1045,6 +1045,33 @@ predicción = T̄ + Σ (Ā_mejor − T̄),   T̄ el promedio general de las corr
 
 Con tantos coeficientes como corridas no queda error y el modelo no da pruebas. La predicción suma las ganancias de los factores, así que solo vale cuando no interactúan. StatLab calcula las sumas de cada corrida redondeadas correctamente, con los valores escalados por el menor o el mayor de ellos para que ninguno se desborde, y resuelve los mínimos cuadrados por QR de Householder en aritmética doble-doble. Consulta [diseños de Taguchi](learn:taguchi-design).
 
+## Componentes principales
+
+Con n filas completas de p columnas, S es la matriz de covarianza con divisor n − 1 y R = D⁻¹SD⁻¹ la matriz de correlación, con D las desviaciones estándar. El análisis resuelve
+
+```formula
+A·vₖ = λₖ·vₖ,  λ₁ ≥ λ₂ ≥ … ≥ λₚ,  ‖vₖ‖ = 1
+```
+
+con A = R o S, por las rotaciones de Jacobi en aritmética doble-doble. El componente k lleva λₖ / Σλ de la variación (Σλ = p con R), y cada vₖ lleva el signo que hace positivo su coeficiente más grande. La puntuación de la fila i en el componente k es
+
+```formula
+puntuaciónᵢₖ = Σⱼ vₖⱼ·zᵢⱼ
+```
+
+con zᵢⱼ = (xᵢⱼ − x̄ⱼ)/sⱼ con R y xᵢⱼ − x̄ⱼ con S, así que las puntuaciones de cada componente promedian 0 y tienen varianza λₖ. La carga de la columna j en el componente k es vₖⱼ·√λₖ. Los valores propios a menos de 10⁻⁹·λ₁ uno de otro están empatados, y no se dan sus vectores propios ni sus puntuaciones. Consulta los [componentes principales](learn:principal-components).
+
+## Análisis de ítems
+
+Con k ítems, su matriz de covarianza S (divisor n − 1) y el total T, la suma de los ítems de cada fila, cuya varianza es la suma de todas las entradas de S:
+
+```formula
+α = k/(k − 1) · (1 − Σ sᵢᵢ / s²_T)
+α_est = k·r̄ / (1 + (k − 1)·r̄)
+```
+
+donde r̄ es la media de las k(k − 1)/2 correlaciones entre ítems. Para cada ítem i, el total de los demás T − xᵢ da la media y la desviación estándar ajustadas, la correlación de xᵢ con T − xᵢ y el alfa de los otros k − 1 ítems; la correlación múltiple al cuadrado es el R² de xᵢ con los demás ítems y una constante. Estandarizar los ítems cambia S por la matriz de correlación, así que α = α_est. Consulta el [alfa de Cronbach](learn:item-analysis-cronbachs-alpha).
+
 ## Búsqueda de componentes y búsqueda de variables
 
 La etapa 1 da m lecturas de cada lado, la mejor unidad o todos los ajustes mejores y la peor unidad o todos los ajustes marginales. Con sus medianas y rangos:

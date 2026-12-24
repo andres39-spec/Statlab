@@ -42,6 +42,9 @@ pub fn module_of(command: &str) -> Option<&'static str> {
         "stat.dominant-cause.concentration" => "concentration",
         "stat.dominant-cause.pre-control" => "pre_control",
         "stat.quality.oee" => "oee",
+        // P9: principal components and item analysis.
+        "stat.multivariate.principal-components" => "principal_components",
+        "stat.multivariate.item" => "item_analysis",
         "stat.dominant-cause.end-count"
         | "stat.dominant-cause.b-vs-c"
         | "stat.dominant-cause.paired-comparisons"

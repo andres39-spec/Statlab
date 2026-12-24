@@ -38,6 +38,10 @@ Two item statistics help diagnose problems:
 
 Alpha depends on the number of items and on their average correlation. **Standardized alpha** uses the average inter-item correlation r̄: α_std = k·r̄ / (1 + (k − 1)·r̄). It is useful when items have very different variances.
 
+## How to do it in StatLab
+
+Put one row per person (or part, or audit) and one column per item, with every item scored in the same direction: recode a reverse-worded item first with **Calc › Calculator** (6 − the answer, on a 1 to 5 scale). Choose **Stat › Multivariate › Item analysis**, pick 2 to 50 item columns, and tick **Standardize each item first** if the items are on different scales. Rows with a missing answer are left out, and StatLab says how many. StatLab gives Cronbach's alpha and the standardized alpha with the average correlation between items, each item's mean and standard deviation, the total's, the correlation and covariance matrices, and for each item left out in turn the total's mean and standard deviation without it, its correlation with the total of the others, its squared multiple correlation with the others, and alpha without it; an item whose removal would raise alpha is marked. With the items standardized, every result is worked from the correlation matrix, so alpha equals the standardized alpha. On the recoded data below it gives alpha 0.889, the same standardized alpha, and alpha without Q2 of 0.893, marked as the one item whose removal would raise it.
+
 ## Example
 
 An assembly plant pilots new visual work instructions in one cell. Eight operators rate five statements from 1 (strongly disagree) to 5 (strongly agree):

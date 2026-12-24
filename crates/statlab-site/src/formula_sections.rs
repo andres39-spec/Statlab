@@ -181,6 +181,12 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         tools: &["stat.quality.tolerance-intervals", "stat.quality.acceptance-sampling"],
     },
     FormulaSection { heading: Localized { en: "OEE calculator", es: "Calculadora de OEE" }, tools: &["stat.quality.oee"] },
+    // P9: principal components and item analysis.
+    FormulaSection {
+        heading: Localized { en: "Principal components", es: "Componentes principales" },
+        tools: &["stat.multivariate.principal-components"],
+    },
+    FormulaSection { heading: Localized { en: "Item analysis", es: "Análisis de ítems" }, tools: &["stat.multivariate.item"] },
     FormulaSection { heading: Localized { en: "Run chart", es: "Gráfica de corridas" }, tools: &["stat.quality.run-chart"] },
     FormulaSection {
         heading: Localized { en: "Chunky-data check", es: "Revisión de resolución de los datos" },
