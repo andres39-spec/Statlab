@@ -65,6 +65,8 @@ words! {
     plainMvCells: "Values that share every level differ by {range} on average.", "Los valores que comparten todos los niveles difieren en {range} en promedio.";
     plainMvShares: "Splitting the spread of all the values into where it comes from: {list}.", "Al repartir la dispersión de todos los valores según de dónde viene: {list}.";
     plainMvShareItem: "{name} {pct}%", "{name} {pct}%";
+    plainMvDroppedOne: "{list} has only one level in these data, or one level within each group above it, so no change can come from it here and it is left out of the shares.", "{list} tiene un solo nivel en estos datos, o un solo nivel dentro de cada grupo de arriba, así que aquí no puede venir ningún cambio de ahí y queda fuera del reparto.";
+    plainMvDroppedMany: "{list} each have only one level in these data, or one level within each group above them, so no change can come from them here and they are left out of the shares.", "{list} tienen cada uno un solo nivel en estos datos, o un solo nivel dentro de cada grupo de arriba, así que aquí no puede venir ningún cambio de ahí y quedan fuera del reparto.";
     plainMvLargest: "The largest share, {pct}%, comes from {family}: look there first.", "La parte más grande, {pct}%, viene de {family}: busca ahí primero.";
     plainMvLargestRange: "Judged by these ranges, the largest swing comes from {family}: look there first.", "A juzgar por estos rangos, la mayor oscilación viene de {family}: busca ahí primero.";
     plainMvRangesUnbalanced: "The groups do not all hold the same number of values, so the sources are compared by their ranges alone, a rougher guide.", "Los grupos no tienen todos el mismo número de valores, así que las fuentes se comparan solo por sus rangos, una guía más burda.";
@@ -102,6 +104,7 @@ words! {
     detailsMvNoComponentsUnbalanced: "The cells or groups are unbalanced, so the components, whose expected mean squares above hold for balanced data, are not given.", "Las celdas o los grupos no están balanceados, así que no se dan los componentes, cuyos cuadrados medios esperados arriba valen para datos balanceados.";
     detailsMvNoComponentsNotCrossed: "Some combinations of the levels are empty, so the crossed model cannot be fitted; the nested model needs only each factor's levels within the one before it.", "Algunas combinaciones de niveles están vacías, así que no se puede ajustar el modelo cruzado; el modelo anidado solo necesita los niveles de cada factor dentro del anterior.";
     detailsMvNoComponentsNoError: "With one value a cell and no degrees of freedom left for the error, the components cannot be separated from it.", "Con un valor por celda y sin grados de libertad para el error, los componentes no se pueden separar de él.";
+    detailsMvDropped: "Left out of the model, with 0 degrees of freedom (one level, or one level within each group of the factor before it, and the interactions it enters), so no mean square: {list}.", "Fuera del modelo, con 0 grados de libertad (un solo nivel, o un solo nivel dentro de cada grupo del factor anterior, y las interacciones en que entra), así que sin cuadrado medio: {list}.";
     detailsMvErrorTerm: "With one value a cell, the deepest term, {name}, stands in for the error.", "Con un valor por celda, el término más profundo, {name}, hace las veces del error.";
     detailsMvReference: "Multi-vari charts follow Seder (\"Diagnosis with Diagrams\", Industrial Quality Control, 1950), as Keki and Adi Bhote's World Class Quality (2nd ed., 2000) uses them to narrow a dominant-cause search to one family; the variance components follow Searle, Casella and McCulloch, Variance Components (1992), ch. 4, every factor random.", "Las gráficas multi-vari siguen a Seder (\"Diagnosis with Diagrams\", Industrial Quality Control, 1950), como World Class Quality de Keki y Adi Bhote (2.ª ed., 2000) las usa para acotar la búsqueda de la causa dominante a una familia; los componentes de varianza siguen a Searle, Casella y McCulloch, Variance Components (1992), cap. 4, con todos los factores aleatorios.";
     detailsVcReference: "Variability charts plot each cell's values under the levels of nested or crossed factors; the components follow Searle, Casella and McCulloch, Variance Components (1992), ch. 4, and Montgomery, Design and Analysis of Experiments (8th ed.), sections 13.4 and 14.1, every factor random.", "Las gráficas de variabilidad grafican los valores de cada celda bajo los niveles de factores anidados o cruzados; los componentes siguen a Searle, Casella y McCulloch, Variance Components (1992), cap. 4, y a Montgomery, Design and Analysis of Experiments (8.ª ed.), secciones 13.4 y 14.1, con todos los factores aleatorios.";
@@ -238,6 +241,24 @@ pub fn variation_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) 
             .map(|(_, share, name)| m("plainMvShareItem", &[("name", name.clone()), ("pct", num("fixed2", share * 100.0))]))
             .collect();
         said.push(m("plainMvShares", &[("list", list(items))]));
+        // The factors with one level, left out: in the crossed model each alone (its interactions
+        // go with it), in the nested one the innermost factor of each term.
+        let mut alone: Vec<usize> = components["dropped"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|term| {
+                let term: Vec<usize> = term.as_array()?.iter().filter_map(|f| f.as_u64().map(|f| f as usize)).collect();
+                if nested { term.last().copied() } else { (term.len() == 1).then(|| term[0]) }
+            })
+            .collect();
+        alone.dedup();
+        if !alone.is_empty() {
+            said.push(m(
+                if alone.len() == 1 { "plainMvDroppedOne" } else { "plainMvDroppedMany" },
+                &[("list", list(alone.iter().map(|&f| json!(factors[f])).collect()))],
+            ));
+        }
         let best = sources.iter().enumerate().fold(0, |best, (i, s)| if s.1 > sources[best].1 { i } else { best });
         let (term, share, _) = &sources[best];
         let largest = match term {
@@ -284,10 +305,12 @@ pub fn variation_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) 
                     .collect();
                 m("plainMvPath", &[("list", list(path))])
             };
-            said.push(m(
-                "plainVcSpreadCells",
-                &[("worst", path_name(worst)), ("high", num("stat", high)), ("low", num("stat", low)), ("best", path_name(best))],
-            ));
+            if high > low {
+                said.push(m(
+                    "plainVcSpreadCells",
+                    &[("worst", path_name(worst)), ("high", num("stat", high)), ("low", num("stat", low)), ("best", path_name(best))],
+                ));
+            }
             let fewest = cells.iter().filter_map(|cell| cell["n"].as_f64()).fold(f64::INFINITY, f64::min);
             said.push(if high <= 2.0 * low {
                 p("plainVcSpreadEven")
@@ -406,6 +429,18 @@ pub fn variation_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) 
             .collect();
         if !negative.is_empty() {
             details.push(m("detailsMvNegative", &[("list", list(negative))]));
+        }
+        let dropped: Vec<Value> = components["dropped"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|term| {
+                let term: Vec<usize> = term.as_array().into_iter().flatten().filter_map(|f| f.as_u64().map(|f| f as usize)).collect();
+                term_name(&term, &factors, nested)
+            })
+            .collect();
+        if !dropped.is_empty() {
+            details.push(m("detailsMvDropped", &[("list", list(dropped))]));
         }
         if !components["error"]["term"].is_null() {
             details.push(m("detailsMvErrorTerm", &[("name", error_name(&components["error"], &factors, nested))]));

@@ -188,6 +188,11 @@ def components(k, rows, ys, paths, cv, group_values, model):
     if per == 1:
         terms = [t for t in terms if t != full]
         error_term = list(full)
+    # A term with no degrees of freedom (a factor with one level, and the interactions it enters)
+    # has no mean square; its sum of squares is 0, and it is left out of the model.
+    dropped = [list(t) for t in terms if df[t] == 0]
+    terms = [t for t in terms if df[t] > 0]
+    check(all(ss[tuple(t)] == 0 for t in dropped), 'a dropped term explains nothing')
     total_ss = sum(((y - grand) ** 2 for y in ys), Fraction(0))
     error_ss = total_ss - sum(ss[t] for t in terms)
     error_df = n - 1 - sum(df[t] for t in terms)
@@ -211,7 +216,7 @@ def components(k, rows, ys, paths, cv, group_values, model):
     sources = [dict(term=list(t), df=df[t], ss=ss[t], ms=ms[t], estimate=est[i], variance=kept[i], share=share(kept[i]))
                for i, t in enumerate(terms)]
     error = dict(term=error_term, df=error_df, ss=error_ss, ms=error_ms, estimate=error_ms, variance=error_ms, share=share(mpf(error_ms)))
-    return dict(model=model, sources=sources, error=error, total=total), None
+    return dict(model=model, sources=sources, error=error, total=total, dropped=dropped), None
 
 
 cases = []
@@ -348,6 +353,25 @@ def main():
     case('Fillers, a bottle missing (unbalanced)', 'variability', ff[:-1], fv[:-1])
     case('Fillers a billion off, crossed', 'variability', ff, [1e9 + v - 500 for v in fv], model='crossed')
     case('Fillers near 1e-140', 'variability', ff, [v * 1e-140 for v in fv])
+    # A factor with one level has no degrees of freedom: it and its interactions are left out.
+    one_f = [('A', 1), ('A', 1), ('A', 2), ('A', 2), ('A', 3), ('A', 3)]
+    one_v = [1, 2, 10, 11, 20, 21]
+    out = case('One operator, crossed', 'variability', one_f, one_v, model='crossed')
+    c = out['components']
+    check(c['dropped'] == [[0], [0, 1]] and [s['term'] for s in c['sources']] == [[1]], f"one operator {c['dropped']}")
+    check(abs(c['sources'][0]['share'] - mpf('0.9945')) < 1e-4, f"part share {c['sources'][0]['share']}")
+    out = case('One operator, nested', 'variability', one_f, one_v)
+    check(out['components']['dropped'] == [[0]] and abs(out['components']['sources'][0]['share'] - mpf('0.9945')) < 1e-4, 'nested one')
+    case('One operator, one reading, crossed', 'variability', one_f[::2], one_v[::2], model='crossed')
+    out = case('Three factors crossed, one day', 'variability', [f for f in tf if f[0] == 1], [v for f, v in zip(tf, tv) if f[0] == 1],
+               model='crossed')
+    check(out['components']['dropped'] == [[0], [0, 1], [0, 2], [0, 1, 2]], 'one day crossed')
+    # One shaft an hour: the shafts within hours have no degrees of freedom.
+    sf = [(h, 1, end) for h in (1, 2, 3) for end in ('Head', 'Tail') for _ in (1, 2)]
+    sv = [5.1, 5.2, 4.8, 4.7, 5.6, 5.5, 5.0, 5.1, 4.9, 5.0, 4.6, 4.4]
+    out = case('One shaft an hour, nested', 'multiVari', sf, sv)
+    check(out['components']['dropped'] == [[0, 1]], f"one shaft {out['components']['dropped']}")
+    case('One hour, nested', 'multiVari', [(1, s, e) for _, s, e in lf], lv)
 
     json.dump({'source': 'scripts/references/multiVari.py (mpmath at 40 digits)', 'cases': cases}, sys.stdout, indent=1, ensure_ascii=False)
     sys.stdout.write('\n')
