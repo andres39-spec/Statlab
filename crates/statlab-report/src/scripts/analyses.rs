@@ -24,11 +24,13 @@ use super::capability_more::{CapabilityMoreSettings, capability_more_script};
 use super::category_graphs::{BarChartSettings, PieChartSettings, bar_chart_script, pie_chart_script};
 use super::cause_effect::{CauseEffectBranchSetting, CauseEffectSettings, cause_effect_script};
 use super::chunky::{ChunkySettings, chunky_script};
+use super::concentration::{ConcentrationSettings, concentration_script};
 use super::control_charts::{ControlChartSettings, Historical, control_chart_script, family_of};
 use super::control_data::SubgroupSpec;
 use super::descriptive::descriptive_script;
 use super::design_power::{DesignPowerSettings, design_power_script};
 use super::distribution_plot::{DistributionPlotSettings, distribution_plot_script};
+use super::dominant_search::{SearchSettings, search_script};
 use super::emp::{EmpSettings, emp_script};
 use super::equal_variances::{EqualVariancesSettings, equal_variances_script};
 use super::equivalence::{EquivalenceSettings, equivalence_script};
@@ -200,6 +202,10 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.quality.acceptance-sampling", "acceptance_sampling.py"),
     ("stat.quality.gage.vda-5", "vda_study.py"),
     ("stat.control-charts.acceptance", "acceptance_control_chart.py"),
+    // P5's dominant-cause tools.
+    ("stat.dominant-cause.components-search", "components_search.py"),
+    ("stat.dominant-cause.variables-search", "variables_search.py"),
+    ("stat.dominant-cause.concentration", "concentration_chart.py"),
 ];
 
 // ---- Settings as the builders take them ----
@@ -1329,6 +1335,45 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
             },
             regional,
         )?,
+        // P5's dominant-cause tools.
+        "stat.dominant-cause.components-search" | "stat.dominant-cause.variables-search" => search_script(
+            ws,
+            &SearchSettings {
+                kind: if id.ends_with("variables-search") { "variables" } else { "components" }.to_owned(),
+                stage: column(s, "stage")?,
+                name: column(s, "name")?,
+                best: column(s, "best")?,
+                worst: column(s, "worst")?,
+            },
+        )?,
+        "stat.dominant-cause.concentration" => {
+            let range = |from: &str, to: &str| -> Result<Option<[f64; 2]>, String> {
+                Ok(match (nullable(s, from)?, nullable(s, to)?) {
+                    (Some(a), Some(b)) => Some([a, b]),
+                    (None, None) => None,
+                    _ => return Err("Give both ends of the part's extent, or neither.".to_owned()),
+                })
+            };
+            concentration_script(
+                ws,
+                &ConcentrationSettings {
+                    layout: text(s, "layout")?,
+                    zones: optional_column(s, "zones")?,
+                    x: optional_column(s, "x")?,
+                    y: optional_column(s, "y")?,
+                    counts: optional_column(s, "counts")?,
+                    areas: optional_column(s, "areas")?,
+                    columns: number(s, "columns")? as usize,
+                    rows: number(s, "rows")? as usize,
+                    x_range: range("xFrom", "xTo")?,
+                    y_range: range("yFrom", "yTo")?,
+                    seed: number(s, "seed")?,
+                    simulations: number(s, "simulations")?,
+                },
+                regional,
+                natural,
+            )?
+        }
         _ if id.starts_with("stat.control-charts.") && ANALYSES.iter().any(|(known, _)| *known == id) => {
             let kind = id.rsplit('.').next().unwrap_or_default();
             let built = control_chart_script(ws, &chart_settings(kind, s)?, regional);

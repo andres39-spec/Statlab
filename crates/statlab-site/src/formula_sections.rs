@@ -252,6 +252,15 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         heading: Localized { en: "Analyze Taguchi design", es: "Analizar diseño de Taguchi" },
         tools: &["stat.doe.taguchi.analyze"],
     },
+    // P5's dominant-cause tools.
+    FormulaSection {
+        heading: Localized { en: "Components search and variables search", es: "Búsqueda de componentes y búsqueda de variables" },
+        tools: &["stat.dominant-cause.components-search", "stat.dominant-cause.variables-search"],
+    },
+    FormulaSection {
+        heading: Localized { en: "Concentration chart", es: "Gráfica de concentración" },
+        tools: &["stat.dominant-cause.concentration"],
+    },
     FormulaSection {
         heading: Localized { en: "Contour, surface and wireframe plots", es: "Gráficas de contorno, de superficie y de malla" },
         tools: &["graph.3d.contour", "graph.3d.surface", "graph.3d.wireframe"],

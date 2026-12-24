@@ -16,6 +16,7 @@ With StatLab you can:
 - design and analyze experiments with **Stat › DOE**: two-level factorial, Plackett-Burman, general factorial, response surface, mixture and Taguchi designs, with effects plots and power for designs;
 - check whether a process is stable with **Stat › Control Charts**: the Shewhart charts with the tests for special causes, time-weighted, Laney, Z-MR, zone, rare-event, multivariate and acceptance control charts;
 - measure how well a process meets its specification with **Stat › Quality Tools**: normal, nonnormal, nonparametric, between/within, batch, binomial and Poisson capability, the Box-Cox transformation, tolerance intervals and acceptance sampling, besides the run chart, Pareto chart, cause-and-effect diagram and chunky-data check;
+- find the dominant cause of a difference between good and bad units with **Stat › Dominant-Cause Tools**: components search, variables search and the concentration chart;
 - draw histograms, boxplots and the other graphs of the **Graph** menu, 3D plots among them;
 - read every result twice, **In plain words** and **The details**, and see the Python and Rust code behind it with **Show code**;
 - run an improvement project with the **Project** menu: a [workspace](#workspace) that follows a roadmap such as DMAIC, with its phases, tollgate reviews, tools such as the project charter and SIPOC, and the analyses attached to each phase;
@@ -29,13 +30,14 @@ To see all of it at work, open [Help › Examples](#examples).
 
 ## Examples {#examples}
 
-**Help › Examples** offers five finished projects that together use every tool StatLab has today:
+**Help › Examples** offers six finished projects that together use every tool StatLab has today:
 
 - **Shaft diameters on a CNC lathe:** descriptive statistics, normality, tests of means, control charts for subgroups and individuals, a run chart, the chunky-data check, gage studies (gage R&R, run chart, type 1, linearity and bias, an attribute gage, EMP and a VDA 5 budget), capability within and between subgroups and beyond the normal, the Box-Cox transformation and an acceptance control chart, among others.
 - **Defects in an injection-molding cell:** attributes and Laney charts, rare-event charts, Pareto charts, a cause-and-effect diagram, tests of proportions and Poisson rates, tables and chi-square tests, attribute agreement, binary logistic and Poisson regression, binomial and Poisson capability and acceptance sampling, among others.
 - **Choosing a resin supplier in the lab:** graphs of relations, a probability plot, one-way ANOVA, analysis of means, equal variances, nonparametric tests, regression with stepwise selection and best subsets, the response optimizer, a mixture design, multivariate charts and batch capability, among others.
 - **Fill weights on a two-head filler:** tests of means and variances, outlier tests, nonparametric and equivalence tests, resampling, time-weighted charts and tolerance intervals, among others.
 - **Settings for a spot weld:** main effects and interaction plots, a two-level factorial and its binary response, a general linear model, a response surface design with contour and 3D plots, a Taguchi design, power for designs, a nested gage R&R, a Friedman test and a 2×2 crossover, among others.
+- **Noisy pumps, a dominant-cause search:** a components search on two pumps, a variables search of the assembly settings and a concentration chart of where the test-bench leaks come from.
 
 Each one tells a factory story. Notes between the results explain each analysis (why it was run, what its result shows and what the team decides), and the last note lists the findings and actions.
 
@@ -1445,6 +1447,24 @@ A Taguchi design looks for settings that keep a result good while things you can
 ### Analyze a Taguchi design {#doe-taguchi-analyze}
 
 **Stat › DOE › Taguchi design › Analyze Taguchi design…** analyzes the results of a Taguchi design, whether StatLab wrote it or you typed it in. Choose the **Responses** (one column for each noise condition, a run's results side by side), the **Control factors** (the array's columns, numbers or words) and the **Signal-to-noise ratio** that matches your goal: **Larger is better** (strength), **Smaller is better** (wear, defects), **Nominal is best: 10·log₁₀(mean²/variance)** (a size on target, where the spread grows with the mean) or **Nominal is best: −10·log₁₀(variance)** (the spread alone, when another setting moves the mean); the nominal ratios need at least two responses. The **Significance level (α)** sets the tests. You get each run's ratio, mean and standard deviation; a response table of the ratio, the means and the standard deviations, with each factor's mean at each level, its delta (the largest less the smallest) and its rank; when the array leaves columns free, a linear model of the ratio and of the means with each factor's test; the main effects plots of the ratio and of the means; the best levels, those with the highest ratio; and the ratio and mean predicted there, which add the factors' effects and so hold only when the factors do not interact: confirm the best levels with new runs. The [Learn article](https://statlab.cc/learn/taguchi-design/) works an example.
+
+### Components search {#components-search}
+
+When a good unit and a bad one of the same assembly differ and no one knows why, components search swaps parts between them until the problem follows one part (the method of Bhote's *World Class Quality*). Type the runs in four columns, one row each: the **Stage** (1 for the best and worst units as built and after each disassembly and reassembly, 2 for a swap, 3 for the capping run that swaps every important part at once), the **Part swapped** (blank in stage 1; a group's parts separated by commas or +), the **Best unit's result** (with the worst unit's part, in a swap) and the **Worst unit's result** (with the best unit's part). **Stat › Dominant-Cause Tools › Components search…** takes the four columns.
+
+StatLab reads whether higher or lower is better from stage 1 and checks that every best reading beats every worst one and that D, the gap between the medians, is at least 1.25 times d, the average range of the rebuilds, Bhote's rule. Each unit's decision limits are its median ± t·d/d₂*, with d₂* and t worked out for the number of readings. Each swap reads as unimportant (both stay inside their limits), important (one or both leave them) or the dominant cause (the units trade places), and each part gets its verdict, with a chart of every result against both bands. With up to four important parts, every run is also read as a factorial of them, with each part's effect, their interactions and their tests. The [Learn article](https://statlab.cc/learn/components-search/) works an example, and [Help › Examples](#examples) runs one on two pumps.
+
+### Variables search {#variables-search}
+
+Variables search does the same with process settings: 5 to 20 suspects, each with a best and a marginal level. Type the runs in four columns: the **Stage** (1 for all best and all marginal, 2 for a swap, 3 for the capping run), the **Setting swapped** (blank in stage 1; a group's names separated by commas or +), the **Best settings' result** (the swapped settings at their marginal level, the rest at best) and the **Marginal settings' result** (the swapped settings at best, the rest marginal). **Stat › Dominant-Cause Tools › Variables search…** takes them.
+
+The stage 1 check, the decision limits and the verdicts are those of components search; a setting whose group stayed inside its limits is cleared, one swapped alone and moved is important, and one only ever swapped in groups that moved is left unresolved. With two to four important settings, every run is read as a factorial of them, each combination's runs averaged, with each setting's effect, their interactions and their t tests; with more than four, or a combination no run covers, StatLab says which runs to add. The [Learn article](https://statlab.cc/learn/variables-search/) works an example.
+
+### Concentration chart {#concentration-chart}
+
+A concentration chart shows where on a part the defects fall. StatLab does not take a picture of the part: mark the defects on a drawing as usual, then type what the marks say. **Stat › Dominant-Cause Tools › Concentration chart…** works **By zone**, from a **Zone** column with one row per defect, or each zone once with a **Counts** column, and an optional **Zone areas** column when the zones differ in size; or **By position on a grid**, from **X position** and **Y position** columns with optional **Counts**, the **Grid columns** and **Grid rows** (counted from the left and from the bottom) and, if the positions do not reach the part's edges, the part's left, right, bottom and top edges.
+
+The result gives each zone's or cell's count, share of the area, expected count, density (observed over expected) and standardized deviation, the densest places and how much of the defects they hold, and the chi-square test of an even spread by area. When some places expect fewer than 5 defects, it adds the exact p-value, counting every way the defects can fall, or, when there are too many ways, a simulated one from the **Seed** and **Simulations** you give. By zone the counts are drawn as bars; on a grid, as a heat map shaded from light to dark. The [Learn article](https://statlab.cc/learn/concentration-chart/) works an example.
 
 ### Show the code {#show-code}
 

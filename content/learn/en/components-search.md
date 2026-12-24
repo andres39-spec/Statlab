@@ -5,7 +5,7 @@ slug: components-search
 category: dominant-cause
 tools: stat.dominant-cause.components-search
 related: dominant-cause-search-explained, paired-comparisons, variables-search, b-vs-c-test, multi-vari-chart
-updated: 2026-12-02
+updated: 2026-12-24
 ---
 
 **Components search** finds which part of an assembled product causes the difference between a good unit and a bad one. You take one of the best units and one of the worst, confirm that the difference survives taking them apart and putting them back together, and then swap components between them until the problem moves with one part. It needs only two units and a few dozen measurements, and it often leads straight to the dominant cause. The method is one of the tools described in Keki and Adi Bhote's *World Class Quality* (2nd ed., 2000).
@@ -26,15 +26,17 @@ A good unit and a bad unit look the same from outside, yet one works better. Com
 **Stage 1: check that the difference is in the parts.** Measure the best unit and the worst unit. Take each one apart and reassemble it, then measure again; do this twice, giving three readings per unit. Two conditions must hold:
 
 - All three readings of the best unit are better than all three readings of the worst unit.
-- The gap between the two medians, D, is large compared with the reassembly noise, d, the average of the two ranges of three readings. This article uses D/d ≥ 5 as the guideline.
+- The gap between the two medians, D, is large compared with the reassembly noise, d, the average of the two ranges of three readings. Bhote asks for D/d of at least 1.25; a much larger ratio, as in the example below, leaves no doubt.
 
 If the difference shrinks or flips after reassembly, the problem is in how the unit is assembled, not in its parts, and swapping parts will not find it.
 
-**Decision limits.** From stage 1, set a band around each unit's median. With d₂* = 1.81 for two ranges of three readings, the reassembly noise is σ̂ = d / 1.81, and a 95% band uses t with about 4 degrees of freedom (2.776):
+**Decision limits.** From stage 1, set a band around each unit's median. With d₂* = 1.81 for the average of two ranges of three readings, the reassembly noise is σ̂ = d / 1.81, and a 95% band uses Student's t with 2(3 − 1) = 4 degrees of freedom (2.776):
 
 ```formula
 Decision limits = median ± 2.776 × d / 1.81
 ```
+
+StatLab works d₂* out exactly, √(d₂² + d₃²/2) for two ranges of m readings (1.8054 for three), and t on 2(m − 1) degrees of freedom, so the limits follow any number of readings.
 
 **Stage 2: swap components.** List the components in order of suspicion or ease of swapping. Swap one component (or a group) between the two units, measure both, then swap it back. Read each swap against the decision limits:
 
@@ -45,6 +47,12 @@ Decision limits = median ± 2.776 × d / 1.81
 **Stage 3: capping run.** Swap all the important components together. The units should trade places completely, which confirms that nothing else matters.
 
 **Stage 4: quantify.** The runs already made form a small factorial experiment, from which you can estimate each component's effect and any interaction.
+
+## How to do it in StatLab
+
+1. Put the runs in four columns, one row each: the **stage** (1 for the best and worst units as built and rebuilt, 2 for a swap, 3 for the capping run), the **part swapped** (blank in stage 1; several parts separated by commas or + for a group), and the two results: the **best unit's** (with the worst unit's part, in a swap) and the **worst unit's** (with the best unit's part).
+2. Choose **Stat › Dominant-Cause Tools › Components search…** and pick the four columns.
+3. Press **OK**. StatLab reads whether higher or lower is better from stage 1, checks D/d and the separation, sets each unit's decision limits, gives each swap and each part its verdict (unimportant, important, dominant cause, or cleared with a group that stayed inside), and charts every result against both bands. With up to four important parts it also reads every run as a factorial of them, with each part's effect and their interaction.
 
 ## Example
 
@@ -60,7 +68,7 @@ A plant makes small gear pumps. Flow at 1,000 rpm and fixed pressure varies from
 | Median | 4.82 | 4.33 |
 | Range | 0.04 | 0.04 |
 
-All best readings beat all worst readings. D = 4.82 − 4.33 = 0.49, d = 0.04, and D/d = 12.3, well above 5. The difference lives in the components. The decision limits are ± 2.776 × 0.04 / 1.81 = ± 0.061: 4.76 to 4.88 L/min for the best pump and 4.27 to 4.39 L/min for the worst.
+All best readings beat all worst readings. D = 4.82 − 4.33 = 0.49, d = 0.04, and D/d = 12.25, far above 1.25. The difference lives in the components. The decision limits are ± 2.776 × 0.04 / 1.805 = ± 0.0615: 4.758 to 4.882 L/min for the best pump and 4.268 to 4.392 L/min for the worst.
 
 **Stage 2 and 3.** Swaps, in order of how easy each part is to exchange:
 
@@ -78,18 +86,18 @@ All best readings beat all worst readings. D = 4.82 − 4.33 = 0.49, d = 0.04, a
 {"type": "lines", "title": "Components search on two gear pumps", "x": ["Start", "Reassembly 1", "Reassembly 2", "Relief valve", "Shaft seal", "Idler gear", "End cover", "Housing", "Drive gear", "Capping run"], "series": [{"name": "Best pump", "y": [4.82, 4.79, 4.83, 4.81, 4.80, 4.63, 4.53, 4.84, 4.79, 4.34]}, {"name": "Worst pump", "y": [4.31, 4.35, 4.33, 4.34, 4.32, 4.51, 4.62, 4.30, 4.36, 4.80]}], "xLabel": "Step", "yLabel": "Flow (L/min)"}
 ```
 
-**Stage 4.** Each combination of idler gear (from B or W) and end cover (from B or W) appears in the runs. Averaging the two runs that share a combination gives: B gear with B cover 4.82, W gear with W cover 4.33, W gear with B cover 4.625, B gear with W cover 4.52. The end cover effect is 0.30 L/min, the idler gear effect is 0.19 L/min, and the interaction is close to zero (0.003).
+**Stage 4.** Each combination of idler gear (from B or W) and end cover (from B or W) appears in the runs. The runs with both from B (stage 1's best readings, the best pump in the swaps of the cleared parts and the worst pump in the capping run) average 4.81, both from W 4.331, the W gear with the B cover 4.625 and the B gear with the W cover 4.52. The end cover's effect is 0.292 L/min, the idler gear's 0.187 L/min, and the interaction is close to zero (−0.002, p = 0.887).
 
 ## How to read the results
 
 ### In plain words
 
-Swapping four of the six parts changed nothing, so they can be set aside. The idler gear and the end cover each moved the pumps partway, and swapping both together turned the best pump into the worst and the worst into the best. Their effects simply add: the cover accounts for about 0.30 L/min and the gear for about 0.19, the whole gap of 0.49 L/min. Together the two set the gap at the gear faces, through which oil leaks back, so the next step is to measure that gap on more good and bad pumps.
+Swapping four of the six parts changed nothing, so they can be set aside. The idler gear and the end cover each moved the pumps partway, and swapping both together turned the best pump into the worst and the worst into the best. Their effects simply add: the cover accounts for about 0.29 L/min and the gear for about 0.19, nearly the whole gap of 0.49 L/min. Together the two set the gap at the gear faces, through which oil leaks back, so the next step is to measure that gap on more good and bad pumps.
 
 ### The details
 
 - **Four of six components are cleared.** Their swaps stayed inside the decision limits, so they can be ignored for this problem.
-- **Two components share the difference.** Neither the idler gear nor the end cover reverses the pumps alone, but together they do. Their effects add up (0.30 + 0.19 = 0.49, the whole gap), with no interaction.
+- **Two components share the difference.** Neither the idler gear nor the end cover reverses the pumps alone, but together they do. Their effects add up (0.292 + 0.187 = 0.479, nearly the whole gap of 0.49), with no interaction.
 - **Add the physics.** In a gear pump, the end cover recess and the gear width together set the axial clearance at the gear faces, which controls internal leakage. A deeper recess or a thinner gear lets more oil slip back. The suspect is now a single dimension: the axial clearance.
 - **Go down a level.** Measure gear width and cover recess depth on more good and bad pumps with [paired comparisons](learn:paired-comparisons), then set a tolerance on the clearance with a [realistic tolerance parallelogram](learn:realistic-tolerance-parallelogram).
 

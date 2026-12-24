@@ -3455,6 +3455,123 @@ pub fn notes(id: &str) -> Notes {
                 ),
             ),
         ],
+        // P5's dominant-cause tools.
+        "stat.dominant-cause.components-search" | "stat.dominant-cause.variables-search" => {
+            let parts = id == "stat.dominant-cause.components-search";
+            vec![
+                (
+                    "stage",
+                    n(
+                        "The column of each run's stage: 1 for the first stage (the best and worst units, or the best and marginal settings, run again and again; 2 to 10 runs, usually 3), 2 for each swap, 3 for a capping run.",
+                        "La columna de la etapa de cada corrida: 1 para la primera etapa (las unidades mejor y peor, o los ajustes mejores y marginales, corridos una y otra vez; de 2 a 10 corridas, normalmente 3), 2 para cada intercambio, 3 para una corrida de confirmación.",
+                    ),
+                ),
+                if parts {
+                    (
+                        "name",
+                        n(
+                            "The column naming the part swapped in each run of stage 2 or 3 (several parts joined with +, a comma, a semicolon or &, as in a capping run).",
+                            "La columna que nombra la pieza intercambiada en cada corrida de la etapa 2 o 3 (varias piezas unidas con +, una coma, un punto y coma o &, como en una corrida de confirmación).",
+                        ),
+                    )
+                } else {
+                    (
+                        "name",
+                        n(
+                            "The column naming the setting swapped in each run of stage 2 or 3 (several settings joined with +, a comma, a semicolon or &, as in a capping run).",
+                            "La columna que nombra el ajuste intercambiado en cada corrida de la etapa 2 o 3 (varios ajustes unidos con +, una coma, un punto y coma o &, como en una corrida de confirmación).",
+                        ),
+                    )
+                },
+                (
+                    "best",
+                    n(
+                        "The numeric column of the result of the best unit or settings (with the swapped part or setting from the worst).",
+                        "La columna numérica del resultado de la unidad o los ajustes mejores (con la pieza o el ajuste intercambiado de los peores).",
+                    ),
+                ),
+                (
+                    "worst",
+                    n(
+                        "The numeric column of the result of the worst unit or marginal settings (with the swapped part or setting from the best).",
+                        "La columna numérica del resultado de la unidad peor o los ajustes marginales (con la pieza o el ajuste intercambiado de los mejores).",
+                    ),
+                ),
+            ]
+        }
+        "stat.dominant-cause.concentration" => vec![
+            (
+                "layout",
+                n(
+                    "\"zones\" (each defect's zone named in a column) or \"grid\" (each defect's x and y position, counted on a grid of equal cells).",
+                    "\"zones\" (la zona de cada defecto nombrada en una columna) o \"grid\" (la posición x e y de cada defecto, contada en una cuadrícula de celdas iguales).",
+                ),
+            ),
+            (
+                "zones",
+                n("With \"zones\", the column naming each defect's zone.", "Con \"zones\", la columna que nombra la zona de cada defecto."),
+            ),
+            (
+                "x",
+                n(
+                    "With \"grid\", the numeric column of each defect's x position.",
+                    "Con \"grid\", la columna numérica de la posición x de cada defecto.",
+                ),
+            ),
+            (
+                "y",
+                n(
+                    "With \"grid\", the numeric column of each defect's y position.",
+                    "Con \"grid\", la columna numérica de la posición y de cada defecto.",
+                ),
+            ),
+            (
+                "counts",
+                n(
+                    "The numeric column of how many defects each row stands for, or null for one defect a row.",
+                    "La columna numérica de cuántos defectos representa cada fila, o null para un defecto por fila.",
+                ),
+            ),
+            (
+                "areas",
+                n(
+                    "With \"zones\", the numeric column of each zone's area (the same on every row of the zone that gives one), or null when the zones are the same size.",
+                    "Con \"zones\", la columna numérica del área de cada zona (la misma en cada fila de la zona que la dé), o null cuando las zonas son del mismo tamaño.",
+                ),
+            ),
+            (
+                "columns",
+                n(
+                    "With \"grid\", the grid's columns across, 1 to 100.",
+                    "Con \"grid\", las columnas de la cuadrícula a lo ancho, de 1 a 100.",
+                ),
+            ),
+            ("rows", n("With \"grid\", the grid's rows up, 1 to 100.", "Con \"grid\", las filas de la cuadrícula a lo alto, de 1 a 100.")),
+            (
+                "xFrom",
+                n(
+                    "The part's left edge, or null to take the data's range (with \"xTo\").",
+                    "El borde izquierdo de la pieza, o null para tomar el rango de los datos (con \"xTo\").",
+                ),
+            ),
+            ("xTo", n("The part's right edge, or null.", "El borde derecho de la pieza, o null.")),
+            (
+                "yFrom",
+                n(
+                    "The part's bottom edge, or null to take the data's range (with \"yTo\").",
+                    "El borde inferior de la pieza, o null para tomar el rango de los datos (con \"yTo\").",
+                ),
+            ),
+            ("yTo", n("The part's top edge, or null.", "El borde superior de la pieza, o null.")),
+            (
+                "seed",
+                n(
+                    "The seed of the simulated p-value, used when the expected counts are small and the exact one would take too long.",
+                    "La semilla del valor p simulado, usado cuando los conteos esperados son pequeños y el exacto tardaría demasiado.",
+                ),
+            ),
+            ("simulations", n("How many simulated layouts, 100 to 1,000,000.", "Cuántas distribuciones simuladas, de 100 a 1,000,000.")),
+        ],
         _ => Vec::new(),
     }
 }
@@ -3859,6 +3976,15 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.quality.gage.attribute" => n(
             "The part, reference and acceptance columns are different; summarized data need \"trials\" of 1 or more, raw data an \"accept\" answer.",
             "Las columnas de pieza, referencia y aceptaciones son distintas; los datos resumidos necesitan \"trials\" de 1 o más, y los datos sin resumir una respuesta \"accept\".",
+        ),
+        // P5's dominant-cause tools.
+        "stat.dominant-cause.components-search" | "stat.dominant-cause.variables-search" => n(
+            "The stage, name and two result columns are different; 2 to 10 runs of stage 1, each with both results; each swap names what was swapped.",
+            "Las columnas de etapa, nombre y los dos resultados son distintas; de 2 a 10 corridas de la etapa 1, cada una con ambos resultados; cada intercambio nombra lo intercambiado.",
+        ),
+        "stat.dominant-cause.concentration" => n(
+            "With \"zones\", a zones column apart from the counts and areas; with \"grid\", different x and y columns apart from the counts, at least 2 cells, and each edge pair given together with the lower one smaller.",
+            "Con \"zones\", una columna de zonas distinta de los conteos y las áreas; con \"grid\", columnas x e y distintas y distintas de los conteos, al menos 2 celdas, y cada par de bordes dado junto con el menor primero.",
         ),
         "stat.quality.capability.normal" | "stat.quality.capability.summary" => capability_rules(),
         _ => return None,

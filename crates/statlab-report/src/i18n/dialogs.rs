@@ -2291,6 +2291,95 @@ pub const acdRiskInvalid: Localized =
     Localized { en: "Enter a chance above 0 and below 0.5.", es: "Escribe una probabilidad mayor que 0 y menor que 0.5." };
 pub const acdPercentInvalid: Localized =
     Localized { en: "Enter a percentage from 0.0001 to 49.9.", es: "Escribe un porcentaje de 0.0001 a 49.9." };
+// P5's dominant-cause tools: components search, variables search and the concentration chart.
+pub const dcdStage: Localized = Localized { en: "Stage", es: "Etapa" };
+pub const dcdStageHint: Localized = Localized {
+    en: "1 for the best and worst as built and rebuilt, 2 for a swap, 3 for the capping run.",
+    es: "1 para la mejor y la peor tal como se armaron y rearmaron, 2 para un intercambio, 3 para la corrida de confirmación.",
+};
+pub const dcdPart: Localized = Localized { en: "Part swapped", es: "Pieza intercambiada" };
+pub const dcdSetting: Localized = Localized { en: "Setting swapped", es: "Ajuste intercambiado" };
+pub const dcdSwappedHint: Localized = Localized {
+    en: "Blank in stage 1; several names separated by commas or + for a group swapped together.",
+    es: "Vacía en la etapa 1; varios nombres separados por comas o + para un grupo intercambiado junto.",
+};
+pub const dcdBestUnit: Localized = Localized { en: "Best unit's result", es: "Resultado de la mejor unidad" };
+pub const dcdBestUnitHint: Localized = Localized {
+    en: "The best unit as built in stage 1; in a swap, the best unit with the worst unit's part.",
+    es: "La mejor unidad tal como se armó en la etapa 1; en un intercambio, la mejor unidad con la pieza de la peor.",
+};
+pub const dcdWorstUnit: Localized = Localized { en: "Worst unit's result", es: "Resultado de la peor unidad" };
+pub const dcdWorstUnitHint: Localized = Localized {
+    en: "The worst unit as built in stage 1; in a swap, the worst unit with the best unit's part.",
+    es: "La peor unidad tal como se armó en la etapa 1; en un intercambio, la peor unidad con la pieza de la mejor.",
+};
+pub const dcdBestSettings: Localized = Localized { en: "Best settings' result", es: "Resultado de los ajustes mejores" };
+pub const dcdBestSettingsHint: Localized = Localized {
+    en: "Every setting at its best level in stage 1; in a swap, the swapped settings at their marginal level.",
+    es: "Todos los ajustes en su nivel mejor en la etapa 1; en un intercambio, los ajustes intercambiados en su nivel marginal.",
+};
+pub const dcdMarginalSettings: Localized = Localized { en: "Marginal settings' result", es: "Resultado de los ajustes marginales" };
+pub const dcdMarginalSettingsHint: Localized = Localized {
+    en: "Every setting at its marginal level in stage 1; in a swap, the swapped settings at their best level.",
+    es: "Todos los ajustes en su nivel marginal en la etapa 1; en un intercambio, los ajustes intercambiados en su nivel mejor.",
+};
+pub const dcdSearchNote: Localized = Localized {
+    en: "Whether higher or lower is better is read from stage 1: the best side is the one whose results are better.",
+    es: "Si es mejor más alto o más bajo se lee de la etapa 1: el lado mejor es el que tiene mejores resultados.",
+};
+pub const dcdLayout: Localized = Localized { en: "Where the defects are", es: "Dónde están los defectos" };
+pub const dcdZones: Localized = Localized { en: "By zone", es: "Por zona" };
+pub const dcdGrid: Localized = Localized { en: "By position on a grid", es: "Por posición en una cuadrícula" };
+pub const dcdZone: Localized = Localized { en: "Zone", es: "Zona" };
+pub const dcdZoneHint: Localized = Localized {
+    en: "Each defect's zone, or each zone once with its count.",
+    es: "La zona de cada defecto, o cada zona una vez con su conteo.",
+};
+pub const dcdCounts: Localized = Localized { en: "Counts (optional)", es: "Conteos (opcional)" };
+pub const dcdCountsHint: Localized = Localized {
+    en: "How many defects each row stands for; without it, each row is one defect.",
+    es: "Cuántos defectos representa cada fila; sin ella, cada fila es un defecto.",
+};
+pub const dcdAreas: Localized = Localized { en: "Zone areas (optional)", es: "Áreas de las zonas (opcional)" };
+pub const dcdAreasHint: Localized = Localized {
+    en: "Each zone's area, so a larger zone is expected to hold more defects; without it, the zones count alike.",
+    es: "El área de cada zona, para que se espere que una zona más grande tenga más defectos; sin ella, las zonas cuentan igual.",
+};
+pub const dcdX: Localized = Localized { en: "X position", es: "Posición X" };
+pub const dcdY: Localized = Localized { en: "Y position", es: "Posición Y" };
+pub const dcdColumns: Localized = Localized { en: "Grid columns", es: "Columnas de la cuadrícula" };
+pub const dcdRows: Localized = Localized { en: "Grid rows", es: "Filas de la cuadrícula" };
+pub const dcdCellsHint: Localized = Localized {
+    en: "A whole number from 1 to 100; together at least 2 cells.",
+    es: "Un número entero de 1 a 100; juntas al menos 2 celdas.",
+};
+pub const dcdXFrom: Localized = Localized { en: "Part's left edge (optional)", es: "Borde izquierdo de la pieza (opcional)" };
+pub const dcdXTo: Localized = Localized { en: "Part's right edge (optional)", es: "Borde derecho de la pieza (opcional)" };
+pub const dcdYFrom: Localized = Localized { en: "Part's bottom edge (optional)", es: "Borde inferior de la pieza (opcional)" };
+pub const dcdYTo: Localized = Localized { en: "Part's top edge (optional)", es: "Borde superior de la pieza (opcional)" };
+pub const dcdExtentHint: Localized = Localized {
+    en: "Both edges or neither; without them, the grid spans the positions given.",
+    es: "Ambos bordes o ninguno; sin ellos, la cuadrícula abarca las posiciones dadas.",
+};
+pub const dcdExtentOrder: Localized =
+    Localized { en: "Give both edges, the first below the second.", es: "Da ambos bordes, el primero menor que el segundo." };
+pub const dcdSeed: Localized = Localized { en: "Seed", es: "Semilla" };
+pub const dcdSeedHint: Localized = Localized {
+    en: "Any whole number; the same seed gives the same simulated chance.",
+    es: "Cualquier número entero; la misma semilla da la misma probabilidad simulada.",
+};
+pub const dcdSimulations: Localized = Localized { en: "Simulations", es: "Simulaciones" };
+pub const dcdSimulationsHint: Localized = Localized {
+    en: "Used only when some places expect fewer than 5 defects and there are too many to count every way they can fall: from 100 to 1,000,000.",
+    es: "Solo se usan cuando algunos lugares esperan menos de 5 defectos y son demasiados para contar cada forma en que pueden caer: de 100 a 1,000,000.",
+};
+pub const dcdWholeInvalid: Localized =
+    Localized { en: "Enter a whole number in range.", es: "Escribe un número entero dentro del rango." };
+pub const dcdNoPicture: Localized = Localized {
+    en: "StatLab counts defects by zone or by position; it does not mark them on a picture of the part.",
+    es: "StatLab cuenta los defectos por zona o por posición; no los marca sobre una imagen de la pieza.",
+};
+
 pub const DIALOGS: &[(&str, Localized)] = &[
     ("analysisVariables", analysisVariables),
     ("analysisNoNumeric", analysisNoNumeric),
@@ -3440,4 +3529,45 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("acdBetaHint", acdBetaHint),
     ("acdRiskInvalid", acdRiskInvalid),
     ("acdPercentInvalid", acdPercentInvalid),
+    // P5's dominant-cause tools.
+    ("dcdStage", dcdStage),
+    ("dcdStageHint", dcdStageHint),
+    ("dcdPart", dcdPart),
+    ("dcdSetting", dcdSetting),
+    ("dcdSwappedHint", dcdSwappedHint),
+    ("dcdBestUnit", dcdBestUnit),
+    ("dcdBestUnitHint", dcdBestUnitHint),
+    ("dcdWorstUnit", dcdWorstUnit),
+    ("dcdWorstUnitHint", dcdWorstUnitHint),
+    ("dcdBestSettings", dcdBestSettings),
+    ("dcdBestSettingsHint", dcdBestSettingsHint),
+    ("dcdMarginalSettings", dcdMarginalSettings),
+    ("dcdMarginalSettingsHint", dcdMarginalSettingsHint),
+    ("dcdSearchNote", dcdSearchNote),
+    ("dcdLayout", dcdLayout),
+    ("dcdZones", dcdZones),
+    ("dcdGrid", dcdGrid),
+    ("dcdZone", dcdZone),
+    ("dcdZoneHint", dcdZoneHint),
+    ("dcdCounts", dcdCounts),
+    ("dcdCountsHint", dcdCountsHint),
+    ("dcdAreas", dcdAreas),
+    ("dcdAreasHint", dcdAreasHint),
+    ("dcdX", dcdX),
+    ("dcdY", dcdY),
+    ("dcdColumns", dcdColumns),
+    ("dcdRows", dcdRows),
+    ("dcdCellsHint", dcdCellsHint),
+    ("dcdXFrom", dcdXFrom),
+    ("dcdXTo", dcdXTo),
+    ("dcdYFrom", dcdYFrom),
+    ("dcdYTo", dcdYTo),
+    ("dcdExtentHint", dcdExtentHint),
+    ("dcdExtentOrder", dcdExtentOrder),
+    ("dcdSeed", dcdSeed),
+    ("dcdSeedHint", dcdSeedHint),
+    ("dcdSimulations", dcdSimulations),
+    ("dcdSimulationsHint", dcdSimulationsHint),
+    ("dcdWholeInvalid", dcdWholeInvalid),
+    ("dcdNoPicture", dcdNoPicture),
 ];

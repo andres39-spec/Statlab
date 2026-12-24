@@ -887,6 +887,23 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             ("qMpLimit", Js::Number(30.0)),
             ("resolutionLimit", Js::Number(5.0)),
         ],
+        // P5's dominant-cause tools.
+        "stat.dominant-cause.concentration" => vec![
+            ("layout", s("zones")),
+            ("zones", Js::Null),
+            ("x", Js::Null),
+            ("y", Js::Null),
+            ("counts", Js::Null),
+            ("areas", Js::Null),
+            ("columns", Js::Number(4.0)),
+            ("rows", Js::Number(3.0)),
+            ("xFrom", Js::Null),
+            ("xTo", Js::Null),
+            ("yFrom", Js::Null),
+            ("yTo", Js::Null),
+            ("seed", Js::Number(1.0)),
+            ("simulations", Js::Number(10000.0)),
+        ],
         "stat.control-charts.acceptance" => vec![
             ("layout", s("column")),
             ("subgroup", single()),

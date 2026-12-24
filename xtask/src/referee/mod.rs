@@ -25,6 +25,7 @@ mod control_charts;
 mod descriptive;
 mod design_power;
 mod distribution_plot;
+mod dominant_cause;
 mod emp;
 mod equal_variances;
 mod equivalence;
@@ -504,6 +505,8 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(probability_plot::TESTS);
     tests.extend_from_slice(distribution_plot::TESTS);
     tests.extend_from_slice(examples::TESTS);
+    // P5's dominant-cause tools.
+    tests.extend_from_slice(dominant_cause::TESTS);
     tests
 }
 

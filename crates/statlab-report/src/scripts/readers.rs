@@ -1482,6 +1482,11 @@ pub fn read(id: &str, meta: &Js, value: Option<&Js>) -> Option<Js> {
         "stat.quality.acceptance-sampling" => super::tolerance_sampling::read_acceptance(meta, value),
         "stat.quality.gage.vda-5" => super::vda5::read_vda5(meta, value),
         "stat.control-charts.acceptance" => super::acceptance_chart::read_acceptance_chart(meta, value),
+        // P5's dominant-cause tools.
+        "stat.dominant-cause.components-search" | "stat.dominant-cause.variables-search" => {
+            super::dominant_search::read_search(meta, value)
+        }
+        "stat.dominant-cause.concentration" => super::concentration::read_concentration(meta, value),
         id if id.starts_with("stat.control-charts.") => read_control_chart(value, meta),
         _ => None,
     }

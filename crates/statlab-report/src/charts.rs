@@ -10,6 +10,7 @@ pub mod effects_plot;
 pub mod fishbone;
 pub mod geometry;
 pub mod groups;
+pub mod heatmap;
 pub mod histogram;
 pub mod matrix_plot;
 pub mod means_plot;

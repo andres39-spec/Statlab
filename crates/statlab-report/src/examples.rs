@@ -17,6 +17,7 @@ pub mod menus;
 pub mod molding_defects;
 pub mod notes;
 pub mod number_format;
+pub mod pump_noise;
 pub mod recipe_strings;
 pub mod recipe_texts;
 pub mod resin_strength;
@@ -34,6 +35,7 @@ pub fn examples() -> Vec<Example> {
         resin_strength::resin_strength(),
         fill_weights::fill_weights(),
         spot_welding::spot_welding(),
+        pump_noise::pump_noise(),
     ]
 }
 

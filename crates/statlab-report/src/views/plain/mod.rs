@@ -31,6 +31,7 @@ pub mod binary_factorial;
 pub mod capability_more;
 pub mod control;
 pub mod design_power;
+pub mod dominant_cause;
 pub mod emp;
 pub mod equivalence;
 pub mod factorial;
@@ -113,6 +114,7 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         .chain(mixture::WORDS)
         .chain(taguchi::WORDS)
         .chain(surface_plots::WORDS)
+        .chain(dominant_cause::WORDS)
 }
 
 /// In plain words and The details of a result whose view writes them from its own numbers (the

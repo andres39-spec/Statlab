@@ -1262,4 +1262,53 @@ pub const ENGINE_ERRORS: &[(&str, &str)] = &[
         "Un estudio EMP necesita que cada operador mida cada pieza el mismo número de veces.",
     ),
     ("An EMP study takes at most {} measurements.", "Un estudio EMP admite como máximo {} mediciones."),
+    // P5: components search and variables search (dominant_search.rs).
+    ("The search is a components search or a variables search.", "La búsqueda es una búsqueda de componentes o una búsqueda de variables."),
+    ("The input's search is not the one this command runs.", "La búsqueda de la entrada no es la que ejecuta este comando."),
+    ("A search takes at most {} runs.", "Una búsqueda admite como máximo {} corridas."),
+    (
+        "Each run's stage must be 1 (the best and worst as built and rebuilt), 2 (a swap) or 3 (the capping run).",
+        "La etapa de cada corrida debe ser 1 (la mejor y la peor tal como se armaron y rearmaron), 2 (un intercambio) o 3 (la corrida de confirmación).",
+    ),
+    ("A result is too large to work with.", "Un resultado es demasiado grande para trabajar con él."),
+    (
+        "Each stage 1 run needs both results, the best one's and the worst one's.",
+        "Cada corrida de la etapa 1 necesita los dos resultados, el de la mejor y el de la peor.",
+    ),
+    (
+        "Stage 1 needs from 2 to {} runs, each with the best one's and the worst one's result (usually 3).",
+        "La etapa 1 necesita de 2 a {} corridas, cada una con el resultado de la mejor y el de la peor (normalmente 3).",
+    ),
+    (
+        "Each swap (stage 2 or 3) needs the name of what was swapped.",
+        "Cada intercambio (etapa 2 o 3) necesita el nombre de lo que se intercambió.",
+    ),
+    ("A search takes at most 100 different things swapped.", "Una búsqueda admite como máximo 100 cosas distintas intercambiadas."),
+    // P5: the concentration chart (concentration.rs).
+    ("The counts must be whole numbers of 0 or more.", "Los conteos deben ser números enteros de 0 en adelante."),
+    ("Choose the column of zones.", "Elige la columna de zonas."),
+    ("A row names a zone the column does not have.", "Una fila nombra una zona que la columna no tiene."),
+    ("A concentration chart needs at least 2 zones.", "Una gráfica de concentración necesita al menos 2 zonas."),
+    ("A concentration chart takes at most {} zones.", "Una gráfica de concentración admite como máximo {} zonas."),
+    ("Each zone's area must be above 0.", "El área de cada zona debe ser mayor que 0."),
+    ("A zone is given two different areas.", "Una zona tiene dos áreas distintas."),
+    ("Give every zone its area, or no areas at all.", "Indica el área de cada zona, o ninguna."),
+    ("Choose the x and y columns.", "Elige las columnas x e y."),
+    (
+        "The grid takes from 1 to {} columns and rows, at least 2 cells in all.",
+        "La cuadrícula admite de 1 a {} columnas y filas, al menos 2 celdas en total.",
+    ),
+    ("A position is too large to work with.", "Una posición es demasiado grande para trabajar con ella."),
+    ("No defect has both its x and its y.", "Ningún defecto tiene a la vez su x y su y."),
+    (
+        "The part's extent must run from a lower to a higher number on each side; give it when every defect sits on one line.",
+        "La extensión de la pieza debe ir de un número menor a uno mayor en cada lado; indícala cuando todos los defectos estén en una línea.",
+    ),
+    ("The defects are given by zone or on a grid.", "Los defectos se dan por zona o en una cuadrícula."),
+    (
+        "A concentration chart takes at most 1,000,000,000 defects.",
+        "Una gráfica de concentración admite como máximo 1,000,000,000 defectos.",
+    ),
+    ("There are no defects to chart.", "No hay defectos que graficar."),
+    ("The simulations must be a whole number from 100 to 1,000,000.", "Las simulaciones deben ser un número entero de 100 a 1,000,000."),
 ];

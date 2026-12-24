@@ -431,6 +431,21 @@ pub struct SurfacePlot {
     pub key: TestMessage,
 }
 
+/// The concentration chart's map of counts over a grid of cells (P5).
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HeatmapPlot {
+    pub title: TestMessage,
+    pub x_title: TestMessage,
+    pub y_title: TestMessage,
+    pub key_title: TestMessage,
+    pub x_edges: Vec<f64>,
+    pub y_edges: Vec<f64>,
+    /// counts[j][i]: the cell in column i and row j, row 0 at the bottom.
+    pub counts: Vec<Vec<f64>>,
+    pub key: TestMessage,
+}
+
 /// A test's result: its tables, its charts, its reading and its glossary.
 #[derive(Clone, Debug, Deserialize)]
 pub struct TestResult {
@@ -451,6 +466,8 @@ pub struct TestResult {
     pub effects: Vec<EffectsPlot>,
     #[serde(default)]
     pub surfaces: Vec<SurfacePlot>,
+    #[serde(default)]
+    pub heatmaps: Vec<HeatmapPlot>,
     pub readings: Vec<TestMessage>,
     pub glossary: Vec<(TestMessage, TestMessage)>,
     /// In plain words, a paragraph a message (none in results saved before P3).

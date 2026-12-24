@@ -316,6 +316,14 @@ fn settings(id: &str) -> Value {
             json!({ "layout": "column", "columns": [0], "subgroup": { "kind": "number", "value": 1 }, "increment": null })
         }
         "stat.quality.capability.normal" | "stat.quality.capability.summary" => capability,
+        // P5's dominant-cause tools.
+        "stat.dominant-cause.components-search" | "stat.dominant-cause.variables-search" => {
+            json!({ "stage": 2, "name": 1, "best": 0, "worst": 3 })
+        }
+        "stat.dominant-cause.concentration" => json!({
+            "layout": "zones", "zones": 1, "x": -1, "y": -1, "counts": 2, "areas": -1, "columns": 4, "rows": 3,
+            "xFrom": null, "xTo": null, "yFrom": null, "yTo": null, "seed": 1, "simulations": 10000,
+        }),
         id if id.starts_with("stat.control-charts.subgroups.") => chart(json!({ "kind": "number", "value": 4 })),
         id if id.starts_with("stat.control-charts.individuals.") => chart(json!({ "kind": "number", "value": 1 })),
         id if id.ends_with(".p") || id.ends_with(".np") || id.ends_with(".u") => {
@@ -333,7 +341,7 @@ fn settings(id: &str) -> Value {
 
 #[test]
 fn every_command_builds_its_python_and_engine_input() {
-    assert_eq!(ANALYSES.len(), 130);
+    assert_eq!(ANALYSES.len(), 133);
     for (id, file_name) in ANALYSES {
         let output = call(
             "build.run",
