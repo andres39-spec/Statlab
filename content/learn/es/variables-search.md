@@ -5,7 +5,7 @@ slug: busqueda-de-variables
 category: dominant-cause
 tools: stat.dominant-cause.variables-search
 related: components-search, b-vs-c-test, factorial-design, screening-design, dominant-cause-search-explained, realistic-tolerance-parallelogram
-updated: 2026-12-02
+updated: 2026-12-24
 ---
 
 La **búsqueda de variables** es un experimento compacto que encuentra cuáles de una lista de variables sospechosas (por lo general de 5 a 20) causan la mayor parte de la variación de una salida. Cada sospechosa recibe un nivel "mejor" y uno "peor". Primero demuestras que correr todo en el nivel mejor y todo en el peor da resultados claramente distintos; luego intercambias grupos de sospechosas entre los dos ajustes, dividiendo la lista por mitades, hasta aislar las pocas variables que mueven la salida. Una corrida final de confirmación comprueba que explican toda la diferencia. El método se describe en *World Class Quality* de Keki y Adi Bhote (2.ª ed., 2000).
@@ -23,9 +23,9 @@ Cuando una lista de 5 a 20 sospechosos podría estar causando un problema, proba
 
 ## Cómo funciona
 
-**Etapa 1: todo mejor contra todo peor.** Corre el proceso tres veces con todas las sospechosas en su nivel mejor y tres veces con todas en su nivel peor, en orden aleatorio. Deben cumplirse dos condiciones: los tres resultados de todo mejor superan a los tres de todo peor, y la distancia D entre las dos medianas es grande comparada con d, el promedio de los dos rangos. Este artículo usa D/d ≥ 5 como guía. Si la etapa 1 falla, a la lista le falta la causa o los niveles están mal; revísalos antes de seguir.
+**Etapa 1: todo mejor contra todo peor.** Corre el proceso tres veces con todas las sospechosas en su nivel mejor y tres veces con todas en su nivel peor, en orden aleatorio. Deben cumplirse dos condiciones: los tres resultados de todo mejor superan a los tres de todo peor, y la distancia D entre las dos medianas es grande comparada con d, el promedio de los dos rangos. Bhote pide un D/d de al menos 1.25. Si la etapa 1 falla, a la lista le falta la causa o los niveles están mal; revísalos antes de seguir.
 
-**Límites de decisión.** Como en la [búsqueda de componentes](learn:components-search), estima el ruido de corrida a corrida como d / 1.81 (la constante d₂* para dos rangos de tres) y fija una banda del 95% alrededor de cada mediana, con t ≈ 2.776 para unos 4 grados de libertad:
+**Límites de decisión.** Como en la [búsqueda de componentes](learn:components-search), estima el ruido de corrida a corrida como d / 1.81 (la constante d₂* para el promedio de dos rangos de tres) y fija una banda del 95% alrededor de cada mediana, con t = 2.776 con 2(3 − 1) = 4 grados de libertad:
 
 ```formula
 Límites de decisión = mediana ± 2.776 × d / 1.81
@@ -42,6 +42,12 @@ Sigue dividiendo hasta que cada variable importante quede sola.
 **Etapa 3: corrida de confirmación.** Fija las variables importantes en el nivel mejor y todas las demás en el peor, y luego al revés. Los resultados deben coincidir con las medianas de todo mejor y todo peor, lo que confirma que nada más importa.
 
 **Etapa 4: análisis factorial.** Las corridas ya hechas contienen todas las combinaciones de niveles de las variables importantes, así que puedes estimar sus efectos principales y su interacción como en un [diseño factorial](learn:factorial-design) 2².
+
+## Cómo hacerlo en StatLab
+
+1. Pon las corridas en cuatro columnas, una fila cada una: la **etapa** (1 para todo mejor y todo marginal, 2 para un intercambio, 3 para la corrida de confirmación), los **ajustes intercambiados** (vacía en la etapa 1; los nombres de un grupo separados por comas o +), y los dos resultados: el de los **ajustes mejores** (en un intercambio, los ajustes intercambiados en su nivel marginal y los demás en el mejor) y el de los **ajustes marginales** (los ajustes intercambiados en su nivel mejor y los demás en el marginal). StatLab llama *marginal* al nivel peor.
+2. Elige **Estadísticas › Herramientas de causa dominante › Búsqueda de variables…** y escoge las cuatro columnas.
+3. Presiona **Aceptar**. StatLab revisa la etapa 1, fija los límites de decisión, da su veredicto a cada intercambio y a cada ajuste el suyo (importante, causa dominante, descartado con un grupo que quedó dentro, o sin resolver cuando solo se intercambió en grupos que movieron) y grafica cada resultado contra ambas bandas. Con dos a cuatro ajustes importantes lee cada corrida como un factorial de ellos, con el efecto de cada uno, sus interacciones y sus pruebas; con más de cuatro, o una combinación que ninguna corrida cubre, dice qué corridas faltan.
 
 ## Ejemplo
 
@@ -66,9 +72,9 @@ Una planta de dispositivos médicos sella bolsas estériles. La resistencia del 
 {"type": "lines", "title": "Búsqueda de variables en la resistencia del sello de bolsas", "x": ["Ninguno (etapa 1)", "A B C D", "E F G H", "A B", "C D", "C", "E F", "E", "Todas menos C, E"], "series": [{"name": "Grupo en peor, demás en mejor", "y": [18.2, 15.6, 12.1, 18.0, 15.5, 15.7, 12.0, 11.9, 18.0]}, {"name": "Grupo en mejor, demás en peor", "y": [10.0, 12.0, 15.5, 10.2, 12.1, 11.9, 15.4, 15.7, 10.1]}], "xLabel": "Grupo intercambiado", "yLabel": "Resistencia del sello (N/15 mm)"}
 ```
 
-Toda la búsqueda tomó 20 corridas. Un factorial completo con ocho variables a dos niveles tomaría 256.
+Toda la búsqueda tomó 20 corridas. Un factorial completo con ocho variables a dos niveles tomaría 256. En StatLab la corrida de confirmación es una fila de la etapa 3 que nombra los ajustes que intercambia, `C + E`, con 10.1 del lado mejor (C y E en marginal, los demás en mejor) y 18.0 del lado marginal.
 
-**Etapa 4.** Las corridas dan cuatro combinaciones de C y E: ambas en mejor 18.2, ambas en peor 10.0, C en peor con E en mejor unos 15.6 (promedio de seis corridas), C en mejor con E en peor 12.0 (promedio de seis corridas). El paralelismo de mordazas (E) tiene un efecto de 5.9 N/15 mm, la presión de sellado (C) de 2.3, y su interacción de 0.3, que queda bien dentro del ruido.
+**Etapa 4.** Las corridas dan cuatro combinaciones de C y E: ambas en mejor 18.08 (cinco corridas: la etapa 1 y los intercambios de los grupos descartados), ambas en peor 10.04 (cinco corridas), C en peor con E en mejor 15.57 (seis corridas) y C en mejor con E en peor 12.0 (seis corridas). El paralelismo de mordazas (E) tiene un efecto de 5.80 N/15 mm, la presión de sellado (C) de 2.24, y su interacción de 0.28 (p = 0.147), que queda dentro del ruido.
 
 ## Cómo interpretar los resultados
 
@@ -78,8 +84,8 @@ Todo en mejor dio sellos fuertes alrededor de 18.2 y todo en peor sellos débile
 
 ### Los detalles
 
-- **El paralelismo de mordazas es la causa dominante.** Su efecto (5.9) es cerca del 70% de la distancia entre todo mejor y todo peor. Las mordazas disparejas dejan una zona débil a lo ancho del sello.
-- **La presión de sellado es una segunda causa, menor.** Su efecto (2.3) es real pero secundario: más presión compensa en parte las mordazas disparejas.
+- **El paralelismo de mordazas es la causa dominante.** Su efecto (5.80) es cerca del 70% de la distancia entre todo mejor y todo peor. Las mordazas disparejas dejan una zona débil a lo ancho del sello.
+- **La presión de sellado es una segunda causa, menor.** Su efecto (2.24) es real pero secundario: más presión compensa en parte las mordazas disparejas.
 - **Seis sospechosas quedan descartadas.** La temperatura, el tiempo de sellado, el lote de película, la barra de enfriamiento, la velocidad de la línea y el estado del hule pueden quedarse en sus niveles más convenientes, dentro de lo razonable.
 - **Siguientes pasos.** Calza y revisa las mordazas como tarea de mantenimiento, y luego fija una tolerancia de trabajo para la separación de mordazas con un [paralelogramo de tolerancia realista](learn:realistic-tolerance-parallelogram). Confirma la mejora en lotes de producción con una [prueba B vs C](learn:b-vs-c-test).
 

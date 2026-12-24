@@ -5,7 +5,7 @@ slug: concentration-chart
 category: dominant-cause
 tools: stat.dominant-cause.concentration
 related: multi-vari-chart, pareto-chart, dominant-cause-search-explained, chi-square-goodness-of-fit-test, wafer-plot, components-search
-updated: 2026-12-02
+updated: 2026-12-24
 ---
 
 A **concentration chart** records where each defect is found on a drawing or photo of the part. After a few dozen parts, the marks either spread evenly or pile up in one area. A cluster points to whatever touches, heats, holds or stresses the part at that spot, which is often enough to name the cause. It is also called a defect location check sheet or defect map, and it is one of the clue-generating tools of a [dominant-cause search](learn:dominant-cause-search-explained).
@@ -36,6 +36,14 @@ If zones differ in area, make each expected count proportional to its area.
 
 5. **Read the pattern against the process.** Ask what touches or acts on the part at the hot spot, and when.
 
+## How to do it in StatLab
+
+StatLab does not take a picture of the part to mark on: draw and mark the part on paper or on screen as usual, then type what the marks say, either each defect's zone or its position.
+
+1. **By zone:** a column naming each defect's zone, one row per defect, or each zone once with a column of its count; and, if the zones differ in size, a column of each zone's area. **By position:** a column of each defect's x and one of its y, measured from a corner of the part, with an optional column of counts.
+2. Choose **Stat › Dominant-Cause Tools › Concentration chart…**, pick **By zone** or **By position on a grid**, and the columns. For a grid, give its columns and rows (counted from the left and from the bottom) and, if the positions do not reach the part's edges, the part's extent; defects outside it are counted apart.
+3. Press **OK**. StatLab counts the defects in each zone or cell, gives each one's share of the area, its expected count, its density (observed over expected) and its standardized deviation, draws the counts as bars by zone or as a heat map on the grid, names the densest places, and tests an even spread by area with the chi-square test. When some places expect fewer than 5 defects it also gives the exact p-value, counting every way the defects can fall, or, when there are too many ways, a simulated one from the **Seed** and **Simulations** given.
+
 ## Example
 
 A metal furniture plant powder-coats cabinet doors. Final inspection finds too many dirt inclusions, small specks trapped in the coating. The team prints a front view of the door divided into a grid of 3 rows and 4 columns of equal size, and an inspector marks every inclusion on 40 consecutive doors. The counts by zone:
@@ -50,7 +58,7 @@ A metal furniture plant powder-coats cabinet doors. Final inspection finds too m
 {"type": "bar", "title": "Dirt inclusions by zone on 40 cabinet doors", "categories": ["Top 1", "Top 2", "Top 3", "Top 4", "Middle 1", "Middle 2", "Middle 3", "Middle 4", "Bottom 1", "Bottom 2", "Bottom 3", "Bottom 4"], "values": [8, 29, 33, 7, 5, 9, 11, 4, 3, 4, 5, 2], "yLabel": "Inclusions"}
 ```
 
-There are 120 inclusions in 12 zones of equal area, so an even spread would put 10 in each zone. The chi-square statistic is 114.0 with 11 degrees of freedom. The 5% critical value is 19.68, and the p-value is far below 0.001.
+There are 120 inclusions in 12 zones of equal area, so an even spread would put 10 in each zone. The chi-square statistic is 114.0 with 11 degrees of freedom. The 5% critical value is 19.68, and the p-value is far below 0.001. In StatLab, the zones in one column and their counts in another give the same 114.0 on 11 degrees of freedom; every expected count is 10, so no exact count is needed, and the densest zones, Top 3 and Top 2, hold 51.67% of the inclusions on 16.67% of the door.
 
 ## How to read the results
 

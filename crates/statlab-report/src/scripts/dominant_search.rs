@@ -206,6 +206,9 @@ pub(super) fn cell_text(cell: Option<&CellValue>) -> Option<String> {
     }
 }
 
+/// A run as the worksheet gives it: its stage, what was swapped and the two results.
+type Run = (Option<f64>, Option<String>, Option<f64>, Option<f64>);
+
 /// The run of a components search or a variables search: its Python, its meta and the engine's input.
 pub fn search_script(worksheet: &Worksheet, settings: &SearchSettings) -> Result<Built, String> {
     let (stage, name, best, worst) = (
@@ -216,7 +219,7 @@ pub fn search_script(worksheet: &Worksheet, settings: &SearchSettings) -> Result
     );
     let rows = stage.len().max(name.len()).max(best.len()).max(worst.len());
     let number = |column: &[CellValue], row: usize| column.get(row).and_then(finite);
-    let runs: Vec<(Option<f64>, Option<String>, Option<f64>, Option<f64>)> =
+    let runs: Vec<Run> =
         (0..rows).map(|row| (number(stage, row), cell_text(name.get(row)), number(best, row), number(worst, row))).collect();
     let title = if settings.kind == "variables" { "Variables search" } else { "Components search" };
     let literal = runs

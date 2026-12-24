@@ -5,7 +5,7 @@ slug: grafica-de-concentracion
 category: dominant-cause
 tools: stat.dominant-cause.concentration
 related: multi-vari-chart, pareto-chart, dominant-cause-search-explained, chi-square-goodness-of-fit-test, wafer-plot, components-search
-updated: 2026-12-02
+updated: 2026-12-24
 ---
 
 Una **gráfica de concentración** registra dónde se encuentra cada defecto sobre un dibujo o una foto de la pieza. Después de algunas decenas de piezas, las marcas se reparten de forma pareja o se amontonan en una zona. Un agrupamiento apunta a lo que toca, calienta, sujeta o esfuerza la pieza en ese lugar, y muchas veces eso basta para nombrar la causa. También se le llama hoja de verificación de ubicación de defectos o mapa de defectos, y es una de las herramientas para generar pistas en una [búsqueda de causa dominante](learn:dominant-cause-search-explained).
@@ -36,6 +36,14 @@ Si las zonas tienen áreas distintas, haz cada conteo esperado proporcional a su
 
 5. **Lee el patrón contra el proceso.** Pregunta qué toca o actúa sobre la pieza en el punto caliente, y cuándo.
 
+## Cómo hacerlo en StatLab
+
+StatLab no toma una imagen de la pieza para marcarla: dibuja y marca la pieza en papel o en pantalla como siempre, y luego escribe lo que dicen las marcas, ya sea la zona de cada defecto o su posición.
+
+1. **Por zona:** una columna que nombre la zona de cada defecto, una fila por defecto, o cada zona una vez con una columna de su conteo; y, si las zonas son de distinto tamaño, una columna con el área de cada zona. **Por posición:** una columna con la x de cada defecto y otra con su y, medidas desde una esquina de la pieza, con una columna de conteos opcional.
+2. Elige **Estadísticas › Herramientas de causa dominante › Gráfica de concentración…**, escoge **Por zona** o **Por posición en una cuadrícula**, y las columnas. Para una cuadrícula, da sus columnas y filas (contadas desde la izquierda y desde abajo) y, si las posiciones no llegan a los bordes de la pieza, la extensión de la pieza; los defectos fuera de ella se cuentan aparte.
+3. Presiona **Aceptar**. StatLab cuenta los defectos de cada zona o celda, da la parte del área de cada una, su conteo esperado, su densidad (observados entre esperados) y su desviación estandarizada, dibuja los conteos como barras por zona o como un mapa de calor sobre la cuadrícula, nombra los lugares más densos y prueba una distribución pareja por área con la prueba chi-cuadrada. Cuando algunos lugares esperan menos de 5 defectos también da el valor p exacto, contando cada forma en que pueden caer los defectos, o, cuando son demasiadas formas, uno simulado con la **Semilla** y las **Simulaciones** dadas.
+
 ## Ejemplo
 
 Una planta de muebles metálicos aplica pintura en polvo a puertas de gabinete. La inspección final encuentra demasiadas inclusiones de suciedad, pequeñas partículas atrapadas en el recubrimiento. El equipo imprime una vista frontal de la puerta dividida en una cuadrícula de 3 filas y 4 columnas del mismo tamaño, y un inspector marca cada inclusión en 40 puertas consecutivas. Los conteos por zona:
@@ -50,7 +58,7 @@ Una planta de muebles metálicos aplica pintura en polvo a puertas de gabinete. 
 {"type": "bar", "title": "Inclusiones de suciedad por zona en 40 puertas de gabinete", "categories": ["Superior 1", "Superior 2", "Superior 3", "Superior 4", "Media 1", "Media 2", "Media 3", "Media 4", "Inferior 1", "Inferior 2", "Inferior 3", "Inferior 4"], "values": [8, 29, 33, 7, 5, 9, 11, 4, 3, 4, 5, 2], "yLabel": "Inclusiones"}
 ```
 
-Hay 120 inclusiones en 12 zonas de igual área, así que una distribución pareja pondría 10 en cada zona. El estadístico chi-cuadrada es 114.0 con 11 grados de libertad. El valor crítico al 5% es 19.68, y el valor p queda muy por debajo de 0.001.
+Hay 120 inclusiones en 12 zonas de igual área, así que una distribución pareja pondría 10 en cada zona. El estadístico chi-cuadrada es 114.0 con 11 grados de libertad. El valor crítico al 5% es 19.68, y el valor p queda muy por debajo de 0.001. En StatLab, las zonas en una columna y sus conteos en otra dan el mismo 114.0 con 11 grados de libertad; cada conteo esperado es 10, así que no hace falta el conteo exacto, y las zonas más densas, Superior 3 y Superior 2, tienen el 51.67% de las inclusiones en el 16.67% de la puerta.
 
 ## Cómo interpretar los resultados
 
