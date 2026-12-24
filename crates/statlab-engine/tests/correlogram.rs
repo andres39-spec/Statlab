@@ -110,7 +110,10 @@ fn reads_the_brightener_article() {
     assert_eq!(round(&rows[0]["limit"], 3), 0.284);
     assert_eq!(round(&rows[10]["limit"], 3), 0.417);
     assert_eq!((round(&rows[5]["lbq"], 2), round(&rows[11]["lbq"], 2)), (28.49, 40.26));
-    assert_eq!((format!("{:.5}", rows[5]["p"].as_f64().unwrap()), format!("{:.5}", rows[11]["p"].as_f64().unwrap())), ("0.00008".into(), "0.00007".into()));
+    assert_eq!(
+        (format!("{:.5}", rows[5]["p"].as_f64().unwrap()), format!("{:.5}", rows[11]["p"].as_f64().unwrap())),
+        ("0.00008".into(), "0.00007".into())
+    );
     assert_eq!(out["lags"], 12);
 }
 
@@ -127,7 +130,8 @@ fn reads_the_oven_article() {
     assert_eq!(phi, [0.656, -0.421, -0.112, -0.15, 0.085, -0.033, 0.091, 0.027, -0.124, 0.15]);
     assert_eq!(round(&out["limit"], 3), 0.258);
     assert_eq!(round(&out["mean"], 3), 0.315);
-    let r: Vec<f64> = acf(&json!({ "values": oven.to_vec(), "lags": 10 }))["rows"].as_array().unwrap().iter().map(|row| round(&row["r"], 3)).collect();
+    let r: Vec<f64> =
+        acf(&json!({ "values": oven.to_vec(), "lags": 10 }))["rows"].as_array().unwrap().iter().map(|row| round(&row["r"], 3)).collect();
     assert_eq!(r, [0.656, 0.191, -0.15, -0.336, -0.294, -0.145, 0.04, 0.178, 0.143, 0.099]);
 }
 
@@ -192,9 +196,8 @@ fn refuses_what_it_cannot_measure() {
     let pacf_refusal =
         partial_autocorrelation(&serde_json::from_value(json!({ "values": [2.0, 2.0, 2.0] })).unwrap()).unwrap_err().to_string();
     assert_eq!(pacf_refusal, "Every value is the same, so the series has no pattern to measure.");
-    let cross = |x: Value, y: Value| {
-        cross_correlation(&serde_json::from_value(json!({ "x": x, "y": y })).unwrap()).unwrap_err().to_string()
-    };
+    let cross =
+        |x: Value, y: Value| cross_correlation(&serde_json::from_value(json!({ "x": x, "y": y })).unwrap()).unwrap_err().to_string();
     assert_eq!(
         cross(json!([1.0, 2.0, 4.0, 3.0]), json!([1.0, 2.0, 3.0])),
         "The two series must have the same number of values (the first has 4, the second 3)."

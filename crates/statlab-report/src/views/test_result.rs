@@ -29,8 +29,8 @@ use serde_json::{Map, Value};
 
 use super::descriptive::statistic as stat_text;
 use super::results::{
-    CurveName, CurvePlot, EffectsPlot, HeatmapPlot, MeansPlot, SurfacePlot, TestBars, TestChart, TestHistogram, TestMessage, TestResult,
-    TestTable, ZonesChart,
+    CorrelogramChart, CurveName, CurvePlot, EffectsPlot, HeatmapPlot, MeansPlot, SurfacePlot, TestBars, TestChart, TestHistogram,
+    TestMessage, TestResult, TestTable, ZonesChart,
 };
 use super::results::{VariationLine, VariationPanel, VariationPlot};
 use super::{
@@ -39,6 +39,7 @@ use super::{
 };
 use crate::charts::bar_chart::{BarChartInput, BarSeries as BarSeriesInput, bar_chart_drawing};
 use crate::charts::control_chart::{ControlChartInput, ControlPanel, LineLabels, control_chart_panels};
+use crate::charts::correlogram::{CorrelogramInput, correlogram_drawing};
 use crate::charts::effects_plot::{EffectsInput, EffectsKind, effects_drawing};
 use crate::charts::histogram::{Bins, HistogramInput, histogram_panel};
 use crate::charts::means_plot::{MeansLineInput, MeansPanelInput, MeansPlotInput, means_plot_panels};
@@ -1119,7 +1120,11 @@ pub fn known(result: &TestResult) -> bool {
             && message_known(&chart.y_title)
             && message_known(&chart.key)
             && chart.names.iter().chain(&chart.lines).all(message_known)
-    }) && result.readings.iter().all(message_known)
+    }) && result
+        .correlograms
+        .iter()
+        .all(|chart| [&chart.title, &chart.x_title, &chart.y_title, &chart.key, &chart.limit_line].into_iter().all(message_known))
+        && result.readings.iter().all(message_known)
         && result.plain.iter().all(message_known)
         && result.details.iter().all(message_known)
         && result.glossary.iter().all(|(term, text)| message_known(term) && message_known(text))
@@ -1300,6 +1305,40 @@ fn zones_view(writer: &Writer, chart: &ZonesChart) -> Option<ViewGraph> {
         zone_names: [names[0].clone(), names[1].clone(), names[2].clone()],
         qualified: chart.qualified.clone(),
         signals: chart.signals.clone(),
+        decimal: chart_decimal(writer.regional),
+        tip: &tip,
+    });
+    Some(ViewGraph { title, drawing, parts: Vec::new(), key: Some(writer.message(&chart.key)) })
+}
+
+/// A correlogram: a spike at each lag with its limits.
+fn correlogram_view(writer: &Writer, chart: &CorrelogramChart) -> Option<ViewGraph> {
+    let width = chart.lags.len();
+    if width == 0 || chart.values.len() != width || chart.limits.len() != width {
+        return None;
+    }
+    let title = writer.message(&chart.title);
+    let tip = |i: usize| {
+        let number = |format: &str, value: Option<f64>| serde_json::json!({ "f": format, "v": value.filter(|v| v.is_finite()) });
+        let values: Map<String, Value> = [
+            ("lag".to_owned(), number("number", Some(chart.lags[i]))),
+            ("value".to_owned(), number("fixed4", chart.values[i])),
+            ("limit".to_owned(), number("fixed4", Some(chart.limits[i]))),
+        ]
+        .into_iter()
+        .collect();
+        writer.message(&TestMessage { key: "cgTip".to_owned(), values })
+    };
+    let drawing = correlogram_drawing(&CorrelogramInput {
+        title: title.clone(),
+        x_title: writer.message(&chart.x_title),
+        y_title: writer.message(&chart.y_title),
+        label: title.clone(),
+        lags: chart.lags.clone(),
+        values: chart.values.clone(),
+        upper: chart.limits.clone(),
+        lower: chart.limits.iter().map(|limit| -limit).collect(),
+        limit_label: writer.message(&chart.limit_line),
         decimal: chart_decimal(writer.regional),
         tip: &tip,
     });
@@ -1704,6 +1743,7 @@ pub fn test_view(result: &TestResult, regional: Regional, lang: Lang) -> ResultV
         .chain(result.histograms.iter().filter_map(|histogram| histogram_view(&writer, histogram)))
         .chain(result.bars.iter().filter_map(|bars| bars_view(&writer, bars)))
         .chain(result.zones.iter().filter_map(|chart| zones_view(&writer, chart)))
+        .chain(result.correlograms.iter().filter_map(|chart| correlogram_view(&writer, chart)))
         .collect();
     let paragraphs = |messages: &[TestMessage]| -> Vec<String> {
         messages.iter().map(|message| writer.message(message)).filter(|text| !text.is_empty()).collect()

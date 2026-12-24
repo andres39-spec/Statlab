@@ -64,6 +64,7 @@ const SCRIPTS: &[(&str, &str)] = &[
     ("concentrationChart.py", "src/analyses/references/concentration-chart.json"),
     ("preControl.py", "src/analyses/references/pre-control.json"),
     ("oee.py", "src/analyses/references/oee.json"),
+    ("correlogram.py", "src/analyses/references/correlogram.json"),
     ("endCount.py", "src/analyses/references/end-count.json"),
     ("multiVari.py", "src/analyses/references/multi-vari.json"),
     ("agreementTolerance.py", "src/analyses/references/agreement-tolerance.json"),
@@ -158,6 +159,7 @@ scripts!(
     "concentrationChart.py",
     "preControl.py",
     "oee.py",
+    "correlogram.py",
     "endCount.py",
     "multiVari.py",
     "agreementTolerance.py"

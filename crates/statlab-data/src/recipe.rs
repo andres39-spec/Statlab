@@ -927,6 +927,10 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             ("beta", Js::Number(0.1)),
         ],
         "stat.dominant-cause.pre-control" => vec![("lsl", Js::Null), ("usl", Js::Null), ("target", Js::Null)],
+        // P9: the correlograms.
+        "stat.time-series.autocorrelation" | "stat.time-series.partial-autocorrelation" | "stat.time-series.cross-correlation" => {
+            vec![("lags", Js::Null), ("difference", Js::Number(0.0))]
+        }
         "stat.quality.oee" => vec![
             ("entry", s("columns")),
             ("labels", Js::Null),

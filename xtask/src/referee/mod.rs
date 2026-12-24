@@ -48,6 +48,8 @@ mod optimizer;
 mod pareto;
 mod power;
 mod pre_control_oee;
+// P9: the correlograms.
+mod correlogram;
 mod probability_plot;
 mod quality_tools;
 mod rare_multivariate;
@@ -510,6 +512,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(multi_vari::TESTS);
     tests.extend_from_slice(agreement_tolerance::TESTS);
     tests.extend_from_slice(pre_control_oee::TESTS);
+    tests.extend_from_slice(correlogram::TESTS);
     tests.extend_from_slice(end_count::TESTS);
     tests.extend_from_slice(probability_plot::TESTS);
     tests.extend_from_slice(distribution_plot::TESTS);

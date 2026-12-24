@@ -166,6 +166,10 @@ pub const ANALYSIS_IDS: &[&str] = &[
     "stat.dominant-cause.b-vs-c",
     "stat.dominant-cause.paired-comparisons",
     "stat.dominant-cause.product-process-search",
+    // P9: the correlograms.
+    "stat.time-series.autocorrelation",
+    "stat.time-series.partial-autocorrelation",
+    "stat.time-series.cross-correlation",
 ];
 
 /// `isAnalysisId`.

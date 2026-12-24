@@ -31,6 +31,7 @@ pub mod best_subsets;
 pub mod binary_factorial;
 pub mod capability_more;
 pub mod control;
+pub mod correlogram;
 pub mod design_power;
 pub mod dominant_cause;
 pub mod emp;
@@ -125,6 +126,7 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         .chain(surface_plots::WORDS)
         .chain(dominant_cause::WORDS)
         .chain(end_count::WORDS)
+        .chain(correlogram::WORDS)
 }
 
 /// In plain words and The details of a result whose view writes them from its own numbers (the

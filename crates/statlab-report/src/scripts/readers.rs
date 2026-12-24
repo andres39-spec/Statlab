@@ -1496,6 +1496,10 @@ pub fn read(id: &str, meta: &Js, value: Option<&Js>) -> Option<Js> {
         "stat.dominant-cause.concentration" => super::concentration::read_concentration(meta, value),
         "stat.dominant-cause.pre-control" => super::pre_control::read_pre_control(meta, value),
         "stat.quality.oee" => super::oee::read_oee(meta, value),
+        // P9: the correlograms.
+        "stat.time-series.autocorrelation" => super::correlogram::read_autocorrelation(meta, value),
+        "stat.time-series.partial-autocorrelation" => super::correlogram::read_partial_autocorrelation(meta, value),
+        "stat.time-series.cross-correlation" => super::correlogram::read_cross_correlation(meta, value),
         id if id.starts_with("stat.control-charts.") => read_control_chart(value, meta),
         _ => None,
     }

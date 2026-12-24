@@ -54,6 +54,8 @@ pub mod optimizer;
 pub mod pareto;
 pub mod power;
 pub mod pre_control;
+// P9: autocorrelation, partial autocorrelation and cross correlation.
+pub mod correlogram;
 pub mod probability_plot;
 pub mod python_parts;
 pub mod rare_events;

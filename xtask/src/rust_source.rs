@@ -42,6 +42,10 @@ pub fn module_of(command: &str) -> Option<&'static str> {
         "stat.dominant-cause.concentration" => "concentration",
         "stat.dominant-cause.pre-control" => "pre_control",
         "stat.quality.oee" => "oee",
+        // P9: the correlograms.
+        "stat.time-series.autocorrelation" | "stat.time-series.partial-autocorrelation" | "stat.time-series.cross-correlation" => {
+            "correlogram"
+        }
         "stat.dominant-cause.end-count"
         | "stat.dominant-cause.b-vs-c"
         | "stat.dominant-cause.paired-comparisons"

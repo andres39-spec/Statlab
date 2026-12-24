@@ -59,6 +59,8 @@ use super::optimizer::{OptimizerGoal, OptimizerSettings, optimizer_script};
 use super::pareto::{ParetoSettings, pareto_script};
 use super::power::{PowerSettings, power_script};
 use super::pre_control::{PreControlSettings, pre_control_script};
+// P9: the correlograms.
+use super::correlogram::{CorrelogramSettings, CrossCorrelationSettings, correlogram_script, cross_correlation_script};
 use super::probability_plot::probability_plot_script;
 use super::rare_events::{RareEventSettings, rare_event_script};
 use super::readers::{finished_status, read};
@@ -221,6 +223,10 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.dominant-cause.concentration", "concentration_chart.py"),
     ("stat.dominant-cause.pre-control", "pre_control.py"),
     ("stat.quality.oee", "oee_calculator.py"),
+    // P9: the correlograms.
+    ("stat.time-series.autocorrelation", "autocorrelation.py"),
+    ("stat.time-series.partial-autocorrelation", "partial_autocorrelation.py"),
+    ("stat.time-series.cross-correlation", "cross_correlation.py"),
     ("stat.dominant-cause.end-count", "end_count_test.py"),
     ("stat.dominant-cause.b-vs-c", "b_vs_c_test.py"),
     ("stat.dominant-cause.paired-comparisons", "paired_comparisons.py"),
@@ -1434,6 +1440,21 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 },
             )?
         }
+        // P9: the correlograms.
+        "stat.time-series.autocorrelation" | "stat.time-series.partial-autocorrelation" => correlogram_script(
+            ws,
+            &CorrelogramSettings { column: column(s, "column")?, lags: nullable(s, "lags")?, difference: number(s, "difference")? },
+            id == "stat.time-series.partial-autocorrelation",
+        )?,
+        "stat.time-series.cross-correlation" => cross_correlation_script(
+            ws,
+            &CrossCorrelationSettings {
+                x: column(s, "x")?,
+                y: column(s, "y")?,
+                lags: nullable(s, "lags")?,
+                difference: number(s, "difference")?,
+            },
+        )?,
         "stat.dominant-cause.end-count" => end_count_script(
             ws,
             &EndCountSettings {
