@@ -5,7 +5,7 @@ slug: paired-comparisons
 category: dominant-cause
 tools: stat.dominant-cause.paired-comparisons
 related: tukey-end-count-test, product-process-search, components-search, dominant-cause-search-explained, mann-whitney-test
-updated: 2026-12-02
+updated: 2026-12-24
 ---
 
 **Paired comparisons** look for the characteristic that separates good units from bad ones. You pick several good units and several bad ones, made at about the same time, measure every characteristic you can think of on each unit, and rank each characteristic with an end-count test. A characteristic where the good and bad units barely overlap is a strong clue to the dominant cause. The method is one of the clue-generating tools in Keki and Adi Bhote's *World Class Quality* (2nd ed., 2000); this article describes it in its own words.
@@ -40,6 +40,13 @@ End count = (top-group values above the other group's maximum) + (bottom-group v
 | Probability by chance | 0.069 | 0.035 | 0.017 | 0.004 | 0.002 |
 
 These come from listing all 924 ways to split 12 ranked values into two groups of 6. Tukey's rule of thumb, an end count of 7 or more for about 5% significance, agrees well here.
+
+## How to do it in StatLab
+
+1. Put one row per unit: a column for each characteristic you measured and a column saying whether the unit is good or bad (two values, such as Good and Leak).
+2. Choose **Stat › Dominant-Cause Tools › Paired comparisons…**, choose the characteristics, the good/bad column and type the value that means good.
+3. StatLab works out Tukey's end count of each characteristic between the good and the bad units, with its exact chance (see the [Tukey end-count test](learn:tukey-end-count-test)), and ranks them, largest count first. Each row gives both groups' medians, which group runs higher and Bhote's confidence: 6 for 90%, 7 for 95%, 10 for 99% and 13 for 99.9%.
+4. Rank-order plots of the leading characteristics show how cleanly each one splits the good units from the bad.
 
 ## Example
 

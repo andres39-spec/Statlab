@@ -998,6 +998,30 @@ dᵢ² = (uᵢ − u)² + (vᵢ − v)²,   wᵢ = 1/dᵢ²
 
 Every ẑ lies between the smallest and largest Z, and the surface passes through each row. The contour levels are the multiples of the smallest step 1, 2, 2.5 or 5 × 10ᵏ that puts at most 6 levels strictly between the lowest and highest node, or the number asked for spaced evenly between them. StatLab takes every sum with a correctly rounded sum and each weight as the nearest row's d² over this row's, so none overflows. See the [contour plot](learn:contour-plot).
 
+## End-count and B vs C tests
+
+Tukey's end count compares two groups of n₁ and n₂ values. The group holding the highest value alone (its maximum above the other's) is the high group, provided the other holds the lowest value alone; otherwise the count is 0. With the high group's values xᵢ and the other's yⱼ:
+
+```formula
+T = #{xᵢ > max y} + ½·#{xᵢ = max y} + #{yⱼ < min x} + ½·#{yⱼ = min x}
+```
+
+StatLab gives the exact two-sided chance P(T ≥ t) when the groups do not differ: every way of choosing which n₁ of the N = n₁ + n₂ pooled values belong to the first group is equally likely, and the splits whose count reaches t, with either group on top, are counted over the blocks of tied values and divided by C(N, n₁). Past 500 values it takes Tukey's (1959) form for large groups, with p = n₁/N and q = 1 − p:
+
+```formula
+P(T ≥ t) ≈ 2pq · Σ(s ≥ t) Σ(a = 1 to s − 1) pᵃ q^(s − a)      (t/2ᵗ when p = q)
+```
+
+Tukey's critical counts are 7, 10 and 13 for two-sided levels near 0.05, 0.01 and 0.001. With n₁ the smaller size, when 3 + 4n₁/3 ≤ n₂ ≤ 2n₁ he takes one off the count before comparing it; past n₂ = 2n₁ the critical counts do not apply. Bhote's confidence reads the same count (after Tukey's correction): 6 as 90%, 7 as 95%, 10 as 99% and 13 as 99.9%. Paired comparisons and product/process search work out T for each column between the good and the bad units and rank the columns by T, then by P.
+
+The B vs C test ranks the n_B better and n_C current units together. If every B beats every C, the chance of that when B and C are alike is
+
+```formula
+P = 1 / C(n_B + n_C, n_B)      (1/20 for 3 and 3)
+```
+
+Otherwise StatLab gives the exact one-sided Mann-Whitney test of B's rank sum W (average ranks for ties), P(W ≥ w) where higher is better and P(W ≤ w) where lower is, from the exact distribution of the rank sums given the ties. See the [Tukey end-count test](learn:tukey-end-count-test) and the [B vs C test](learn:b-vs-c-test).
+
 ## Probability plots
 
 Each value is plotted at its median rank (i − 0.3)/(N + 0.4), on axes stretched so that a sample from the chosen distribution falls on a straight line. The fitted line is:
