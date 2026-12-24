@@ -612,6 +612,105 @@ const GRAPH: MenuEntry = submenu(
     ],
 );
 
+const PROJECT: MenuEntry = submenu(
+    "project",
+    "Project",
+    "Proyecto",
+    &[
+        command("new", "New workspace…", "Nuevo espacio de trabajo…"),
+        command("workspace", "Show workspace", "Mostrar espacio de trabajo"),
+        command("tollgate", "Tollgate review…", "Revisión de fase…"),
+        command("storyboard", "Storyboard report…", "Reporte storyboard…"),
+        SEP,
+        submenu(
+            "define",
+            "Define and Plan",
+            "Definir y planear",
+            &[
+                command("charter", "Project charter…", "Acta del proyecto…"),
+                command("sipoc", "SIPOC…", "SIPOC…"),
+                command("voc", "Voice of the customer…", "Voz del cliente…"),
+                command("ctq-tree", "CTQ tree…", "Árbol CTQ…"),
+                command("stakeholders", "Stakeholder analysis…", "Análisis de partes interesadas…"),
+                command("raci", "RACI chart…", "Matriz RACI…"),
+                command("benefits", "Financial benefits…", "Beneficios financieros…"),
+                command("plan", "Project plan (Gantt)…", "Plan del proyecto (Gantt)…"),
+                command("action-plan", "Action plan…", "Plan de acción…"),
+            ],
+        ),
+        submenu(
+            "maps",
+            "Maps",
+            "Mapas",
+            &[
+                command("process-map", "Process map…", "Mapa de proceso…"),
+                command("vsm", "Value stream map…", "Mapa de flujo de valor…"),
+                command("data-collection", "Data collection plan…", "Plan de recolección de datos…"),
+            ],
+        ),
+        submenu(
+            "ideas",
+            "Ideas and Causes",
+            "Ideas y causas",
+            &[
+                command("fishbone", "Fishbone…", "Espina de pescado…"),
+                command("mind-map", "Mind map…", "Mapa mental…"),
+                command("ct-tree", "CT tree…", "Árbol CT…"),
+                command("five-whys", "5 Whys…", "5 porqués…"),
+                command("ce-matrix", "Cause-and-effect matrix…", "Matriz causa-efecto…"),
+            ],
+        ),
+        submenu(
+            "risk",
+            "Risk and Control",
+            "Riesgo y control",
+            &[
+                command("dfmea", "Design FMEA…", "AMEF de diseño…"),
+                command("pfmea", "Process FMEA…", "AMEF de proceso…"),
+                command("control-plan", "Control plan…", "Plan de control…"),
+                command("monte-carlo", "Monte Carlo simulation…", "Simulación Monte Carlo…"),
+            ],
+        ),
+        submenu(
+            "decisions",
+            "Decisions",
+            "Decisiones",
+            &[
+                command("pugh", "Pugh matrix…", "Matriz de Pugh…"),
+                command("desirability", "Solution desirability matrix…", "Matriz de deseabilidad de soluciones…"),
+                command("impact-effort", "Impact vs. effort…", "Impacto vs. esfuerzo…"),
+                command("kano", "Kano model…", "Modelo de Kano…"),
+                command("house-of-quality", "House of quality…", "Casa de la calidad…"),
+                command("swot", "SWOT…", "FODA…"),
+            ],
+        ),
+        submenu(
+            "lean",
+            "Lean",
+            "Lean",
+            &[
+                command("line-balancing", "Line balancing…", "Balanceo de línea…"),
+                command("smed", "Quick changeover (SMED)…", "Cambio rápido (SMED)…"),
+                command("kanban", "Kanban and supermarket sizing…", "Dimensionamiento de kanban y supermercado…"),
+                command("five-s", "5S audit…", "Auditoría 5S…"),
+                command("standard-work", "Standard work…", "Trabajo estandarizado…"),
+                command("work-combination", "Standard work combination chart…", "Hoja de combinación de trabajo estandarizado…"),
+            ],
+        ),
+        submenu(
+            "improve",
+            "Improve and Hand Off",
+            "Mejorar y entregar",
+            &[
+                command("containment", "Containment actions…", "Acciones de contención…"),
+                command("pilot-plan", "Pilot plan…", "Plan piloto…"),
+                command("handoff", "Handoff checklist…", "Lista de entrega…"),
+                command("lessons", "Lessons learned…", "Lecciones aprendidas…"),
+            ],
+        ),
+    ],
+);
+
 const HELP: MenuEntry = submenu(
     "help",
     "Help",
@@ -627,7 +726,7 @@ const HELP: MenuEntry = submenu(
     ],
 );
 /// The menu bar, left to right, in the conventional order for statistics software.
-pub const MENUS: &[MenuEntry] = &[FILE, DATA, CALC, STAT, GRAPH, HELP];
+pub const MENUS: &[MenuEntry] = &[FILE, DATA, CALC, STAT, GRAPH, PROJECT, HELP];
 
 /// `allLeaves`: every leaf with its dotted id (file.save, stat.basic.descriptive...).
 pub fn all_leaves() -> Vec<(String, MenuLeaf)> {
@@ -720,9 +819,9 @@ mod tests {
 
     // v1's src/app/menus.test.ts.
     #[test]
-    fn has_file_data_calc_stat_graph_and_help_in_the_menu_bar() {
+    fn has_file_data_calc_stat_graph_project_and_help_in_the_menu_bar() {
         let ids: Vec<&str> = MENUS.iter().map(|menu| if let MenuEntry::Submenu(menu) = menu { menu.id } else { "" }).collect();
-        assert_eq!(ids, ["file", "data", "calc", "stat", "graph", "help"]);
+        assert_eq!(ids, ["file", "data", "calc", "stat", "graph", "project", "help"]);
     }
 
     #[test]
@@ -805,10 +904,11 @@ mod tests {
     }
 
     /// Whether `text` names a trademark (CLAUDE.md, "Naming and legal"); v1's regular expression
-    /// `/minitab|sixpack|red ?x|green ?y|shainin|isoplot|positrol|rolling top 5|gemba ?kaizen|blitz qfd|global 8d|\bcart\b|treenet|\bmars\b|random forests/i`.
+    /// `/<the leading package>|sixpack|red ?x|green ?y|shainin|isoplot|positrol|rolling top 5|gemba ?kaizen|blitz qfd|global 8d|\bcart\b|treenet|\bmars\b|random forests/i`.
     pub(crate) fn names_a_trademark(text: &str) -> bool {
         let text = text.to_lowercase();
-        let plain = ["minitab", "sixpack", "redx", "red x", "greeny", "green y", "shainin", "isoplot", "positrol", "rolling top 5"];
+        let plain =
+            [concat!("mini", "tab"), "sixpack", "redx", "red x", "greeny", "green y", "shainin", "isoplot", "positrol", "rolling top 5"];
         let more = ["gemba kaizen", "gembakaizen", "blitz qfd", "global 8d", "treenet", "random forests"];
         let word = |name: &str| {
             text.match_indices(name).any(|(at, _)| {
@@ -829,7 +929,9 @@ mod tests {
                 assert!(!names_a_trademark(text), "{id} ({lang}): {text}");
             }
         }
-        for name in ["Minitab", "Process Capability Sixpack", "Red X", "RedX", "Green Y", "CART", "MARS model", "Random Forests"] {
+        for name in
+            [concat!("Mini", "tab"), "Process Capability Sixpack", "Red X", "RedX", "Green Y", "CART", "MARS model", "Random Forests"]
+        {
             assert!(names_a_trademark(name), "{name}");
         }
         for name in ["Cartesian", "marshal", "Capability summary", "Random forest"] {

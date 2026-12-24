@@ -492,6 +492,26 @@ impl Fitted {
     }
 }
 
+/// The fits made so far, one for each k with the widest range asked for: a fit takes some 250
+/// evaluations of Q_k (about a second), and the analyses ask for the same k again and again (the
+/// two charts of two factors, the live results rerunning as the data change).
+static FITS: std::sync::Mutex<Vec<(usize, std::sync::Arc<Fitted>)>> = std::sync::Mutex::new(Vec::new());
+
+/// The fit of ln Q_k on [0, top] or wider, made once.
+fn fitted(k: usize, top: f64) -> std::sync::Arc<Fitted> {
+    let mut fits = FITS.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    if let Some((_, fit)) = fits.iter().find(|(kk, fit)| *kk == k && fit.top >= top) {
+        return fit.clone();
+    }
+    let fit = std::sync::Arc::new(Fitted::new(k, top, DEGREE));
+    fits.retain(|(kk, _)| *kk != k);
+    if fits.len() >= 32 {
+        fits.remove(0);
+    }
+    fits.push((k, fit.clone()));
+    fit
+}
+
 /// The h with P(M > h) = α: the analysis of means' critical value for k levels and ν degrees of
 /// freedom for S, between one deviation's own t(α/2) and Bonferroni's t(α/(2k)), which hold it.
 pub fn anom_isf(alpha: f64, k: usize, nu: f64) -> f64 {
@@ -516,7 +536,7 @@ pub fn anom_isf(alpha: f64, k: usize, nu: f64) -> f64 {
     while projection_sf(top, k).max(1e-300).ln() > target && top < 39.0 {
         top *= 1.25;
     }
-    let fitted = Fitted::new(k, top.min(39.0), DEGREE);
+    let fitted = fitted(k, top.min(39.0));
     let mut log_q = |e: f64| fitted.log_q(e);
     let gap = |h: f64| log_studentized(h, k, nu, &mut log_q) - alpha.ln();
     brentq(gap, low, high, 1e-300, 4.0 * f64::EPSILON, 200).map(|root| root.root).unwrap_or(f64::NAN)

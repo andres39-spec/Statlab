@@ -1,7 +1,7 @@
 //! Analyze mixture design against Cornell's yarn elongation, the Learn article's elastomers and the
 //! reference script's cases (`scripts/references/mixture.py`, mpmath at 50 digits).
 
-use serde_json::Value;
+use serde_json::{Value, json};
 use statlab_engine::mixture::{MixtureInput, MixtureModel, Source, SourceLine, analyze_mixture, mixture_terms};
 use statlab_engine::run;
 
@@ -243,4 +243,46 @@ fn pseudo_components_change_the_coefficients_and_not_the_fit() {
     }
     assert!(close(proportions.r_squared.unwrap(), pseudo.r_squared.unwrap(), 13.0));
     assert!(matches!(pseudo.coefficients[0].source, Source::Term { term: 0 }));
+}
+
+/// On pseudo-components, a lattice's binary blends give two components the same share, so the full
+/// cubic's differences are 0 there and aliased, and the fit is the special cubic's (M4 review 9): the
+/// difference of two equal shares had kept a column of rounding and a coefficient of 2.35e32.
+#[test]
+fn equal_shares_on_pseudo_components_alias_the_full_cubic() {
+    let input = json!({"y": [16.45, 10.99, 10.9, 18.53, 14.24, 10.31, 13.66, 18.52, 12.87, 10.75, 16.16, 13.17, 12.46, 14.65, 16.04, 11.16, 9.32, 16.77, 13.64, 10.15, 15.0], "components": [[243.0, 15.0, 15.0, 129.0, 129.0, 15.0, 91.0, 243.0, 15.0, 15.0, 129.0, 129.0, 15.0, 91.0, 243.0, 15.0, 15.0, 129.0, 129.0, 15.0, 91.0], [24.0, 252.0, 24.0, 138.0, 24.0, 138.0, 100.0, 24.0, 252.0, 24.0, 138.0, 24.0, 138.0, 100.0, 24.0, 252.0, 24.0, 138.0, 24.0, 138.0, 100.0], [33.0, 33.0, 261.0, 33.0, 147.0, 147.0, 109.0, 33.0, 33.0, 261.0, 33.0, 147.0, 147.0, 109.0, 33.0, 33.0, 261.0, 33.0, 147.0, 147.0, 109.0]], "model": "fullCubic", "pseudo": true});
+    let full: Value = serde_json::from_str(&run("stat.doe.mixture.analyze", &input.to_string()).unwrap()).unwrap();
+    let mut special = input.clone();
+    special["model"] = json!("specialCubic");
+    let special: Value = serde_json::from_str(&run("stat.doe.mixture.analyze", &special.to_string()).unwrap()).unwrap();
+    assert_eq!(full["aliased"], json!([6, 7, 8]), "{}", full["aliased"]);
+    let fitted = |v: &Value| -> Vec<f64> { v["coefficients"].as_array().unwrap().iter().filter_map(|c| c["coef"].as_f64()).collect() };
+    let (a, b) = (fitted(&full), fitted(&special));
+    assert_eq!(a.len(), b.len());
+    for (x, y) in a.iter().zip(&b) {
+        assert!((x - y).abs() <= 1e-9 * y.abs().max(1.0), "{a:?} against {b:?}");
+    }
+}
+
+/// Batches of one recipe weighed to slightly different totals repeat each other (M4 review 9):
+/// 29.964 g of 99.88 and 30.03 g of 100.1 are both 30%, though their doubles can differ.
+#[test]
+fn batches_weighed_to_different_totals_repeat_each_other() {
+    let blends = [[0.3, 0.3, 0.4], [0.6, 0.2, 0.2], [0.2, 0.6, 0.2], [0.2, 0.2, 0.6], [0.5, 0.1, 0.4], [0.1, 0.5, 0.4], [0.4, 0.4, 0.2]];
+    let mut components = vec![Vec::new(), Vec::new(), Vec::new()];
+    let mut y = Vec::new();
+    for (b, blend) in blends.iter().enumerate() {
+        for (k, total) in [99.88, 100.1].into_iter().enumerate() {
+            for (c, share) in blend.iter().enumerate() {
+                components[c].push((share * total * 1000.0_f64).round() / 1000.0);
+            }
+            y.push(10.0 + blend[0] * 3.0 - blend[1] + (b as f64 * 0.37 + k as f64 * 0.21).sin());
+        }
+    }
+    let out: Value = serde_json::from_str(
+        &run("stat.doe.mixture.analyze", &json!({"y": y, "components": components, "model": "linear"}).to_string()).unwrap(),
+    )
+    .unwrap();
+    let pure = out["anova"].as_array().unwrap().iter().find(|row| row["kind"] == "pureError").expect("a pure error line");
+    assert_eq!(pure["df"], json!(7.0), "{pure}");
 }

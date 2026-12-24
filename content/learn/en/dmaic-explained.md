@@ -3,9 +3,9 @@ title: DMAIC explained: the five phases, tools and tollgates
 description: What happens in each DMAIC phase (Define, Measure, Analyze, Improve, Control), the tools each uses, what each tollgate must deliver, and a worked project example.
 slug: dmaic-explained
 category: improvement
-tools:
+tools: project.new, project.workspace, project.tollgate, project.storyboard
 related: six-sigma-explained, root-cause-analysis-tools, control-plan, sipoc-diagram, process-capability-explained, pdca-cycle
-updated: 2026-12-02
+updated: 2026-12-23
 ---
 
 **DMAIC is the five-phase problem-solving method of Six Sigma: Define the problem, Measure the current performance, Analyze the data to find the root cause, Improve the process and prove it, and Control it so the gain lasts.** Each phase ends with a tollgate, a review where the sponsor checks that the phase delivered what it should before the team moves on. DMAIC is meant for problems in an existing process whose cause is not yet known. It takes longer than a quick fix, and in exchange it confirms the cause with data before money is spent on a solution.
@@ -99,6 +99,16 @@ The Control phase makes the new way of working the normal way, and hands the pro
 ## DMADV for new designs
 
 DMAIC improves a process that exists. When you design a new product or process, or when the existing one is beyond repair, **DMADV** takes its place: Define, Measure (customer needs and CTQs), Analyze (design concepts), Design (details, tolerances, process) and Verify (pilot and capability). The two share many tools; DMADV adds design tools such as quality function deployment.
+
+## In the project workspace
+
+StatLab runs a DMAIC project in the same file as its data and analyses. Choose **Project › New workspace…** and the **DMAIC** roadmap: the workspace shows the five phases, each with its tollgate output and a short checklist (for Define: the problem and goal are stated in numbers; the scope, team and sponsor are agreed).
+
+- **Tools by phase.** Each phase suggests its usual tools, which you add from the **Project** menu: the [project charter](learn:project-charter), [SIPOC](learn:sipoc-diagram), [voice of the customer](learn:voice-of-the-customer), [CTQ tree](learn:ctq-tree), [stakeholder analysis](learn:stakeholder-analysis), [RACI chart](learn:raci-chart), [financial benefits](learn:financial-benefits) and [project plan](learn:project-plan-gantt) in Define; the [process map](learn:process-map), [value stream map](learn:value-stream-map) and [data collection plan](learn:data-collection-plan) in Measure; the [fishbone](learn:cause-and-effect-diagram), [5 Whys](learn:five-whys), [cause-and-effect matrix](learn:cause-and-effect-matrix), [mind map](learn:mind-map) and [CT tree](learn:ct-tree) in Analyze; the Pugh matrix, solution desirability matrix, impact vs. effort, process FMEA and pilot plan in Improve; and the control plan, standard work, handoff and lessons learned in Control.
+- **Tools feed each other.** The causes on the fishbone start the cause-and-effect matrix; the matrix's top inputs start the process FMEA; the FMEA's causes start the control plan.
+- **Analyses in their phase.** Each phase also lists its usual analyses (a gage study and a capability analysis in Measure, a designed experiment in Improve, a control chart in Control). The analyses you run can be attached to a phase, so the tollgate review sees the evidence where it belongs.
+- **Tollgates.** **Project › Tollgate review…** goes through the phase's checklist and records who approved it and when.
+- **Storyboard.** **Project › Storyboard report…** exports the whole project, phase by phase, with every tool and attached analysis, as HTML or PDF.
 
 ## Common mistakes
 

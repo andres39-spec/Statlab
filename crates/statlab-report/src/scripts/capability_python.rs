@@ -44,6 +44,10 @@ pub const C4_MSSD: &str = r#"def c4_mssd(runs):
     E[√Q] = (1/(2√π)) ∫ (1 − E[e^(−tQ)]) t^(−3/2) dt, integrated here over ln t (c4'(2) = √(2/π))."""
     m = sum(L - 1 for L in runs)
     weights = np.concatenate([1 - np.cos(np.pi * np.arange(1, L) / L) for L in runs]) / m
+    if m >= 5000:
+        # From the cumulants of Q, whose mean is 1: √(1 + X) to X⁶, every term of order m⁻³ or more.
+        k2, k3, k4 = (c * math.fsum(weights**r) for c, r in ((2, 2), (8, 3), (48, 4)))
+        return 1 - k2 / 8 + k3 / 16 - 5 * (k4 + 3 * k2 * k2) / 128 + 70 * k2 * k3 / 256 - 315 * k2**3 / 1024
     h = 0.05
     total = 0.0
     for s in np.arange(-60, 60 + h / 2, h):
@@ -211,7 +215,7 @@ print(f"  Anderson-Darling: A² {a2:.4f}, P-value {'*' if math.isnan(p_value) el
 
 /// Placeholders: `estimate`, `chart_name`, `sigma_line`, `tests`.
 pub const CHART_SETTINGS: &str = r#"# The summary's control charts estimate σ ${estimate}, as
-# an ${chart_name} chart would; tests for special causes, with their K (Minitab's numbering).
+# an ${chart_name} chart would; tests for special causes, with their K (the usual numbering).
 ${sigma_line}tests = ${tests}
 "#;
 
@@ -253,7 +257,22 @@ ${chartSettings}
 ${functions}
 
 
+def in_square_range(values):
+    """Values past 1e150 in size, or a spread below 1e-150, are refused: a standard deviation's
+    squares would overflow or underflow, and the results would be noise."""
+    finite = [v for v in values if math.isfinite(v)]
+    if finite:
+        low, high = min(finite), max(finite)
+        if max(abs(low), abs(high)) > 1e150:
+            raise ValueError("Values beyond 1e150 in size are too large to work with here: record them in larger units.")
+        if high > low and high - low < 1e-150:
+            raise ValueError("Values that differ by less than 1e-150 are too close to work with here: record them in smaller units.")
+
+
 groups = [np.array([v for v in g if not math.isnan(v)]) for g in subgroups]
+in_square_range([v for g in groups for v in g])
+if target is not None and ((lsl is not None and target < lsl) or (usl is not None and target > usl)):
+    raise ValueError(f"The target, {target}, lies outside the specification limits: Cpm measures how close the process stays to a target between them.")
 individuals = all(g.size <= 1 for g in groups)
 values = np.array([g[0] if g.size else nan for g in groups])
 data = np.sort(np.concatenate([np.array([])] + groups))

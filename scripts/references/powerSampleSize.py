@@ -5,8 +5,8 @@ variances and one-way ANOVA (crates/statlab-engine/src/power.rs), worked out
 with mpmath at 30 digits.
 
 Each takes two of sample sizes, effects and power values and works out the
-third, by the power functions Minitab 22.6's help gives (Methods and formulas
-for Power and Sample Size), with α the significance level and a = α (one-sided)
+third, by the power functions common quality software's help documents, with
+α the significance level and a = α (one-sided)
 or α/2 (two-sided):
 
 - 1-sample Z: λ = δ√n/σ; greater Φ(λ − z_a), less Φ(−z_a − λ), two-sided the
@@ -21,7 +21,7 @@ or α/2 (two-sided):
 - 1 variance: k = n − 1, r = σ²/σ₀²; greater P(χ²_k > c_u/r) with c_u the
   upper a point of χ²_k, less P(χ²_k ≤ c_l/r) with c_l its lower a point.
 - 2 variances, F test: F_{k,k} with k = n − 1 and r = σ₁²/σ₂²; Levene's test:
-  Minitab's normal approximation with c = √(π/2 − 1), ρ = σ₁/σ₂, d = 2n − 2,
+  the usual normal approximation with c = √(π/2 − 1), ρ = σ₁/σ₂, d = 2n − 2,
   greater Φ((ρ − 1)/(c√((ρ² + 1)/n)) − t_{d,a}).
 - One-way ANOVA with k levels and largest difference D between means: the
   least favourable means (two at ±D/2, the rest at the centre), λ = nD²/(2σ²),

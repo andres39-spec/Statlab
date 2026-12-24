@@ -1,5 +1,5 @@
 //! Stat › Basic Statistics › 1 Proportion, 2 Proportions, 1-Sample Poisson Rate, 2-Sample Poisson
-//! Rate, 1 Variance and 2 Variances, by the methods Minitab 22.6's help describes:
+//! Rate, 1 Variance and 2 Variances, by the methods common quality software's help describes:
 //!
 //! - 1 Proportion's exact method is the adjusted Blaker interval and test (Klaschka and Reiczigel,
 //!   2021) for a two-sided alternative, and Clopper-Pearson's bound with the exact tail for a
@@ -14,14 +14,15 @@
 //!   absolute deviations from the medians, or the F test for normal data.
 //!
 //! Where another tail's outcome is as probable as the observed one (within 1e-12), it is not
-//! counted in that tail, as Klaschka and Reiczigel's algorithm and Minitab's Fisher test do. The
+//! counted in that tail, as Klaschka and Reiczigel's algorithm and common quality software's Fisher test do. The
 //! Show-code Python (statlab-report's `scripts/basic_tests.rs`) computes the same with SciPy, and
 //! scripts/references/basicTests.py holds both to mpmath and the published examples.
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use statlab_core::incomplete::{beta_inc, beta_inc_inv, gamma_inc, gamma_inc_inv};
-use statlab_core::pymath::normal_inv_cdf;
+use statlab_core::moments::deviation_shift;
+use statlab_core::pymath::{ldexp, normal_inv_cdf};
 use statlab_core::roots::brentq;
 use statlab_core::scipy::{hypergeometric_pmf, ndtr, t_quantile, t_upper_tail};
 use statlab_core::sum::fsum;
@@ -134,7 +135,7 @@ pub(crate) fn solve(mut f: impl FnMut(f64) -> f64, a: f64, b: f64) -> f64 {
 }
 
 /// The smallest root of Bonett's L(z) = ln(na/nb) + ln((nb − z)/(na − z)) − z·se + log_ratio for
-/// z below both sizes (Minitab's white paper on 2 variances): with equal sizes a line, whose root is
+/// z below both sizes (a white paper of common quality software on 2 variances): with equal sizes a line, whose root is
 /// log_ratio/se however far out; with na < nb convex, its smallest root left of its minimum z_m, or
 /// none when L(z_m) > 0; with na > nb falling from +∞ to −∞, its one root below nb. That last one
 /// is solved in u = ln(nb − z), in which L rises, so a root a hair below nb (one variance 10²⁰
@@ -449,10 +450,10 @@ pub struct TwoProportionsOutput {
     pub fisher: Option<f64>,
 }
 
-/// Fisher's exact test of x1 events in n1 trials against x2 in n2, as Minitab's help describes
+/// Fisher's exact test of x1 events in n1 trials against x2 in n2, as common quality software's help describes
 /// it: the hypergeometric distribution of x1 given the events' total, whose two-sided p-value adds
-/// the other side of the mode from the first count no more probable than x1 (ties counted, as R,
-/// SAS and SciPy count them). Each tail is summed outward from its first count until the terms
+/// the other side of the mode from the first count no more probable than x1 (ties counted, as R
+/// and SciPy count them). Each tail is summed outward from its first count until the terms
 /// stop mattering, so the time grows with the distribution's spread rather than the counts.
 pub(crate) fn fisher(x1: f64, n1: f64, x2: f64, n2: f64, alternative: Alternative) -> f64 {
     let (total, events) = (n1 + n2, x1 + x2);
@@ -653,7 +654,10 @@ fn poisson_two_sided(s: f64, mean: f64) -> f64 {
     // The other side's first count at most as probable as s is settled on whole counts, not by
     // rounding the root: at a mean of 1e12 the root can fall a millionth of a count from one.
     let p = if s < mean {
-        let mut y = solve(|y| log_g(y) - target, mean, e * mean).ceil();
+        // With no occurrences the root is e·mean itself, the bracket's end, where rounding can
+        // leave no change of sign: then the end is the root (M4 review: p = 1 in place of 7.7e-53).
+        let root = solve(|y| log_g(y) - target, mean, e * mean);
+        let mut y = if root.is_nan() { e * mean } else { root }.ceil();
         if log_g(y - 1.0) >= target && y - 1.0 > mean {
             y -= 1.0;
         } else if log_g(y) < target {
@@ -661,7 +665,8 @@ fn poisson_two_sided(s: f64, mean: f64) -> f64 {
         }
         poisson_le(s, mean) + poisson_ge(y, mean)
     } else {
-        let mut y = solve(|y| target - log_g(y), 0.0, mean).floor();
+        let root = solve(|y| target - log_g(y), 0.0, mean);
+        let mut y = if root.is_nan() { 0.0 } else { root }.floor();
         if log_g(y + 1.0) >= target && y + 1.0 < mean {
             y += 1.0;
         } else if y >= 0.0 && log_g(y) < target {
@@ -973,9 +978,71 @@ fn check_positive(value: Option<f64>, what: &str) -> Result<(), EngineError> {
 }
 
 /// 1 Variance, of the standard deviation.
+/// The power of two the variance tests work in: the k that brings the largest deviation from a
+/// sample's mean (or a summary's standard deviation) into [1, 2) when it lies outside
+/// [2⁻¹²⁸, 2¹²⁸], else 0; or, when that would take a value past the largest double, the k that
+/// brings the largest value there (`unit_shift`). Squares and fourth powers then stay clear of
+/// overflow and of the subnormals, and since scaling by a power of two is exact, the results scaled
+/// back are those of an exponent range wide enough (M4 review: Bonett's interval was off in its
+/// 5th digit at 1e-80 and gone from 1e80 on).
+fn variance_shift(samples: &[&VarianceSample]) -> i32 {
+    let (mut spreads, mut values) = (Vec::new(), Vec::new());
+    for sample in samples {
+        if let Some(column) = &sample.values {
+            let data = present(column);
+            if !data.is_empty() {
+                let mean = mean_of(&data);
+                spreads.extend(data.iter().map(|v| v - mean));
+            }
+            values.extend(data);
+        }
+        if let Some(stdev) = sample.stdev {
+            spreads.push(stdev);
+        }
+    }
+    let k = deviation_shift(&spreads);
+    if values.iter().any(|v| !ldexp(*v, k).is_finite()) { crate::anova::unit_shift(&values) } else { k }
+}
+
+/// A sample in units of 2^−k.
+fn shifted_sample(sample: &VarianceSample, k: i32) -> VarianceSample {
+    VarianceSample {
+        values: sample.values.as_ref().map(|values| values.iter().map(|v| v.map(|v| ldexp(v, k))).collect()),
+        n: sample.n,
+        stdev: sample.stdev.map(|v| ldexp(v, k)),
+    }
+}
+
+/// A standard deviation in units of 2^−k back in the data's own.
+fn back(value: Option<f64>, k: i32) -> Option<f64> {
+    value.map(|v| ldexp(v, -k))
+}
+
 pub fn one_variance(input: &OneVarianceInput) -> Result<OneVarianceOutput, EngineError> {
     check_level(input.level)?;
     check_positive(input.hypothesized, "standard deviation")?;
+    let k = variance_shift(&input.samples.iter().collect::<Vec<_>>());
+    if k == 0 {
+        return one_variance_in_units(input);
+    }
+    let shifted = OneVarianceInput {
+        samples: input.samples.iter().map(|sample| shifted_sample(sample, k)).collect(),
+        hypothesized: input.hypothesized.map(|v| ldexp(v, k)),
+        ..input.clone()
+    };
+    let mut output = one_variance_in_units(&shifted)?;
+    for row in &mut output.samples {
+        row.stdev = ldexp(row.stdev, -k);
+        row.variance = ldexp(row.variance, -2 * k);
+        if let Some(bonett) = &mut row.bonett {
+            (bonett.lower, bonett.upper) = (back(bonett.lower, k), back(bonett.upper, k));
+        }
+        (row.chisquare.lower, row.chisquare.upper) = (back(row.chisquare.lower, k), back(row.chisquare.upper, k));
+    }
+    Ok(output)
+}
+
+fn one_variance_in_units(input: &OneVarianceInput) -> Result<OneVarianceOutput, EngineError> {
     let samples = input
         .samples
         .iter()
@@ -1062,7 +1129,7 @@ fn bonett_two(x1: &[f64], x2: &[f64], rho0: f64, level: f64, alternative: Altern
         (f64::NAN, f64::NAN)
     };
     let se0 = se(rho0);
-    // α_L for the ratio of a to b: P(Z > z_L), z_L the smallest root of Minitab's L. With equal
+    // α_L for the ratio of a to b: P(Z > z_L), z_L the smallest root of common quality software's L. With equal
     // sizes L is a line, whose root is Bonett's Z itself, however far out.
     let tail = |na: f64, nb: f64, va: f64, vb: f64, rho: f64| {
         if na == nb {
@@ -1124,6 +1191,22 @@ fn levene_two(x1: &[f64], x2: &[f64], rho0: f64, level: f64, alternative: Altern
 pub fn two_variances(input: &TwoVariancesInput) -> Result<TwoVariancesOutput, EngineError> {
     check_level(input.level)?;
     check_positive(Some(input.hypothesized), "ratio")?;
+    // Both samples in the same units, so every ratio and test is unchanged (`variance_shift`).
+    let k = variance_shift(&[&input.first, &input.second]);
+    if k == 0 {
+        return two_variances_in_units(input);
+    }
+    let shifted = TwoVariancesInput { first: shifted_sample(&input.first, k), second: shifted_sample(&input.second, k), ..input.clone() };
+    let mut output = two_variances_in_units(&shifted)?;
+    for summary in [&mut output.first, &mut output.second] {
+        summary.stdev = ldexp(summary.stdev, -k);
+        summary.variance = ldexp(summary.variance, -2 * k);
+        (summary.lower, summary.upper) = (back(summary.lower, k), back(summary.upper, k));
+    }
+    Ok(output)
+}
+
+fn two_variances_in_units(input: &TwoVariancesInput) -> Result<TwoVariancesOutput, EngineError> {
     let (d1, n1, v1) = variance_sample(&input.first)?;
     let (d2, n2, v2) = variance_sample(&input.second)?;
     let ratio = (v1 / v2).sqrt();

@@ -3,7 +3,7 @@
 //! "between" (δ₁ < D < δ₂) takes the larger p-value, "greater" (D > δ₁) the lower test's and
 //! "less" (D < δ₂) the upper's. The interval for equivalence at 100(1 − α)% is Berger and Hsu's
 //! [min(C, D_L), max(C, D_U)], C being 0 (1 for a ratio) or the nearer limit when the limits do
-//! not hold it, as Minitab 22.6's help gives it; "between" also gives the 100(1 − 2α)% interval
+//! not hold it, as common quality software's help gives it; "between" also gives the 100(1 − 2α)% interval
 //! [D_L, D_U]. A ratio of means (2-sample and paired) is tested at each limit ρ by the t of
 //! x̄_T − ρ·x̄_R, and its bounds are Fieller's, the ρ where the one-sided test just rejects; a ratio
 //! by log transformation runs the difference test on ln y. The Show-code Python (statlab-report's

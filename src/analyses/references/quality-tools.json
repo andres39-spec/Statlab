@@ -143,14 +143,14 @@
     },
     "updown": {
      "runs": 7,
-     "expected": 7.0,
-     "sd": 1.2780193008453875,
-     "longest": 4,
-     "longestFrom": 3,
-     "longestTo": 6,
-     "z": 0.0,
-     "trends": 0.5,
-     "oscillation": 0.5
+     "expected": 6.333333333333333,
+     "sd": 1.2064640713902572,
+     "longest": 3,
+     "longestFrom": 1,
+     "longestTo": 3,
+     "z": 0.5525789639955376,
+     "trends": 0.7097241251252431,
+     "oscillation": 0.2902758748747569
     }
    }
   },
@@ -387,14 +387,14 @@
     },
     "updown": {
      "runs": 14,
-     "expected": 19.666666666666668,
-     "sd": 2.238551118717442,
+     "expected": 16.333333333333332,
+     "sd": 2.030325644378808,
      "longest": 5,
      "longestFrom": 7,
      "longestTo": 11,
-     "z": -2.531399269503094,
-     "trends": 0.005680422195306447,
-     "oscillation": 0.9943195778046936
+     "z": -1.1492409307804574,
+     "trends": 0.12522832375288534,
+     "oscillation": 0.8747716762471147
     }
    }
   },
@@ -1005,15 +1005,15 @@
      "mixtures": null
     },
     "updown": {
-     "runs": 1,
-     "expected": 7.666666666666667,
-     "sd": 1.3457752825457567,
-     "longest": 12,
-     "longestFrom": 0,
-     "longestTo": 11,
-     "z": -4.953774046180699,
-     "trends": 3.6393862075710074e-07,
-     "oscillation": 0.9999996360613792
+     "runs": 0,
+     "expected": 0.0,
+     "sd": null,
+     "longest": null,
+     "longestFrom": null,
+     "longestTo": null,
+     "z": null,
+     "trends": null,
+     "oscillation": null
     }
    }
   },

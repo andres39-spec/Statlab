@@ -3,8 +3,8 @@ Reference values for StatLab's Stat › Basic Statistics › Correlation,
 Covariance, Outlier Test and Goodness-of-Fit Test for Poisson
 (crates/statlab-engine/src/association.rs).
 
-Each case is worked out from the methods Minitab 22.6's help describes, with
-mpmath at 30 significant digits:
+Each case is worked out from the methods common quality software's help
+documents, from their published sources, with mpmath at 30 significant digits:
 
 - Correlation: Pearson's r, or Spearman's (Pearson's on the ranks, ties given
   their average rank), over the rows where both columns have a value; the
@@ -36,7 +36,7 @@ mpmath at 30 significant digits:
   0.625 at α = 0.05 two-sided) at tails of 0.0252 and 0.0257, where these give
   0.8298 and 0.6275 at 0.0250.
 - Goodness-of-fit test for Poisson: the mean from the data (or a historical
-  one), the categories Minitab's help describes (a first category "≤ x" with
+  one), the usual categories of the test (a first category "≤ x" with
   an expected count of at least 2, a last one "≥ x" with more than 2, and the
   integers between, grouped where one alone expects fewer than 2), each
   category's probability from the Poisson distribution, the last one's as
@@ -54,9 +54,10 @@ The published examples are checked against the values their sources print:
 - Bortkiewicz (1898), Das Gesetz der kleinen Zahlen: deaths by horse kick in
   200 corps-years of the Prussian army (109 with none, 65 with one, 22 with
   two, 3 with three, 1 with four), the classic Poisson fit, mean 0.61.
-- Minitab's help works its Poisson method out on counts of 0 to 4 with
-  frequencies 2, 6, 10, 10 and 7 and prints χ² = 1.91622 and p = 0.590, which
-  this script reproduces from those five frequencies.
+- StatLab's own scratches per painted panel (40 panels with 0 to 5
+  scratches, 4, 9, 12, 8, 5 and 2 times), whose categories' expected counts
+  are held to SciPy's Poisson distribution and whose χ² and p-value to
+  SciPy's `chisquare`.
 
 Each case is checked against SciPy where SciPy has the method (pearsonr with
 its Fisher interval, spearmanr, chisquare).
@@ -237,7 +238,7 @@ def poisson_pmf(k, lam):
 
 
 def categories(distinct, n, le, ge, pmf):
-    """Minitab's categories: (kind, low, high) with kind 'le', 'eq', 'range' or 'ge'."""
+    """The test's categories: (kind, low, high) with kind 'le', 'eq', 'range' or 'ge'."""
     # The first: the smallest value whose "≤" category expects at least 2, or the third largest value.
     stop = distinct[-3] if len(distinct) >= 3 else distinct[0]
     first = next(v for v in distinct if n * le(v) >= 2 or v >= stop)
@@ -507,9 +508,19 @@ scipy = stats.chisquare(observed, expected, ddof=1)
 assert close(kicks['statistic'], scipy.statistic, 1e-12) and close(kicks['p'], scipy.pvalue, 1e-10), (kicks, scipy)
 case('Bortkiewicz horse kicks, historical mean 0.7', 'poisson-fit', {'values': KICKS, 'frequencies': KICK_YEARS, 'historical': 0.7},
      poisson_fit(KICKS, KICK_YEARS, 0.7))
-helped = case("Minitab's help, frequencies 2, 6, 10, 10, 7", 'poisson-fit', {'values': [0, 1, 2, 3, 4], 'frequencies': [2, 6, 10, 10, 7], 'historical': None},
-              poisson_fit([0, 1, 2, 3, 4], [2, 6, 10, 10, 7], None))
-assert printed(helped['statistic'], 1.91622, 6) and printed(helped['p'], 0.590, 3) and helped['df'] == 3, helped
+# Scratches per painted panel: 40 panels, the expected counts from SciPy's Poisson distribution and
+# the test from its chisquare.
+SCRATCHES, PANELS = [0, 1, 2, 3, 4, 5], [4, 9, 12, 8, 5, 2]
+panels = case('Scratches on 40 painted panels', 'poisson-fit', {'values': SCRATCHES, 'frequencies': PANELS, 'historical': None},
+              poisson_fit(SCRATCHES, PANELS, None))
+assert panels['N'] == 40 and close(panels['mean'], 87 / 40, 1e-15), panels
+for c in panels['categories']:
+    lo, hi = c['low'], c['high']
+    prob = (stats.poisson.cdf(hi, 87 / 40) if c['kind'] == 'le' else stats.poisson.sf(lo - 1, 87 / 40) if c['kind'] == 'ge'
+            else stats.poisson.cdf(hi, 87 / 40) - stats.poisson.cdf(lo - 1, 87 / 40))
+    assert close(c['expected'], 40 * prob, 1e-12), c
+scipy = stats.chisquare([c['observed'] for c in panels['categories']], [c['expected'] for c in panels['categories']], ddof=1)
+assert close(panels['statistic'], scipy.statistic, 1e-12) and close(panels['p'], scipy.pvalue, 1e-10) and panels['df'] == len(panels['categories']) - 2, (panels, scipy)
 spread = [0, 1, 1, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 5, 5, 6, 7, 9, 12]
 case('Counts with a long tail', 'poisson-fit', {'values': spread, 'frequencies': None, 'historical': None}, poisson_fit(spread, None, None))
 case('Few counts', 'poisson-fit', {'values': [0, 0, 1, 2], 'frequencies': None, 'historical': None}, poisson_fit([0, 0, 1, 2], None, None))

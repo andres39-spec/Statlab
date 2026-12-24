@@ -5,7 +5,7 @@ Reference values for StatLab's tests of means: Stat › Basic Statistics › 1-s
 Each case's values are computed from their definitions with mpmath at 30
 significant digits: the mean, the standard deviation with n − 1, the standard
 error, the Z or t statistic, its degrees of freedom (Welch-Satterthwaite's for a
-2-sample t without equal variances, not truncated, as Minitab 22.6 reports it),
+2-sample t without equal variances, not truncated, as common quality software reports it),
 the p-value for the alternative, and the confidence interval, or the one bound a
 one-sided alternative gives. Student's t distribution is the regularized
 incomplete beta function, and its quantiles are found from it by mpmath's

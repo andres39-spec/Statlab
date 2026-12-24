@@ -193,7 +193,7 @@ Poisson:                c̄ ± h · √c̄ · √((k − 1)/k),   no menor que 0
 ```formula
 P(maxᵢ |Δᵢ| > e) = 2k · Φ̄(e/w) − √(2k/π) ∫ [(G + O)ᵏ − Gᵏ − k Gᵏ⁻¹ O] dτ,   w = √((k − 1)/k)
 G(τ) = e^(−τ²/2),   G(τ) + O(τ) = ∫₋ₑ^ₑ φ(u) cos(τu) du
-P(M > h) = ∫₀^∞ f_ν(s) · P(maxᵢ |Δᵢ| > h·w·s) ds,   f_ν the density of √(χ²_ν/ν)
+P(M > h) = ∫₀^∞ f_ν(s) · P(maxᵢ |Δᵢ| > h·w·s) ds,   f_ν la densidad de √(χ²_ν/ν)
 ```
 
   La integral, la forma de Fourier del plano Σ Δᵢ = 0, va de 0 a 10 por cuadratura adaptativa y más allá por la serie asintótica de la razón de Mills, para que las colas pequeñas conserven sus dígitos; h se encuentra por el método de Brent. Con dos niveles h es la t de Student t(α/2).

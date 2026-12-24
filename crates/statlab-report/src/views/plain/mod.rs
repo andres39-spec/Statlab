@@ -243,6 +243,17 @@ pub fn share(level: f64) -> Value {
     m("plainOfEvery", &[("count", num("number", (level * out_of).round())), ("total", every(out_of))])
 }
 
+/// What a test with few values leans on: the values following a bell-shaped curve.
+pub fn small_bell(n: f64) -> Value {
+    if n == 1.0 { p("plainSmallBellOne") } else { m("plainSmallBell", &[("n", num("count", n))]) }
+}
+
+/// A p-value for The details: three decimals as the tables give it, or its own digits below 0.001,
+/// where three decimals would read 0.000.
+pub fn p_shown(p_value: f64) -> Value {
+    if p_value > 0.0 && p_value < 0.001 { num("sig4", p_value) } else { num("p", p_value) }
+}
+
 /// A p-value as a number a reader can find in the table, or "less than 0.001".
 pub fn p_value(p_value: f64) -> Value {
     if p_value < 0.001 { m("plainPBelow", &[("p", num("fixed3", 0.001))]) } else { m("plainPIs", &[("p", num("p", p_value))]) }
@@ -265,6 +276,10 @@ pub struct TestStory<'a> {
     /// The interval's ends, formatted; an end is None when the alternative or the data give none.
     pub lower: Option<Value>,
     pub upper: Option<Value>,
+    /// Which way the estimate lies from the value tested against (estimate − value, or its sign),
+    /// when it is known in the value's own units: a one-sided test whose data lie on the other side
+    /// is told so, rather than read as wanting more data.
+    pub leans: Option<f64>,
 }
 
 /// The level of significance as the level gives it (0.05, 0.0001).
@@ -273,7 +288,8 @@ pub fn alpha_of(level: f64) -> f64 {
 }
 
 /// In plain words for a test: the question with what the data show and the answer, how sure it is,
-/// and the likely range, a paragraph each; and whether the test found evidence (None without a test).
+/// and the likely range, a paragraph each; and whether the test found evidence (None without a test,
+/// or when a one-sided test's data lie on the other side).
 pub fn test_story(story: &TestStory) -> (Vec<Value>, Option<bool>) {
     let subject = &story.subject;
     let mut plain = Vec::new();
@@ -288,7 +304,15 @@ pub fn test_story(story: &TestStory) -> (Vec<Value>, Option<bool>) {
     let significant = match (&story.h, story.p) {
         (Some(h), Some(pv)) if pv.is_finite() => {
             let below = pv < alpha_of(story.level);
+            let other = !below
+                && match (story.alternative, story.leans) {
+                    ("less", Some(gap)) => gap > 0.0,
+                    ("greater", Some(gap)) => gap < 0.0,
+                    _ => false,
+                };
             let key = match (below, story.alternative) {
+                (false, "less") if other => "plainOtherLess",
+                (false, "greater") if other => "plainOtherGreater",
                 (true, "less") => "plainYesLess",
                 (true, "greater") => "plainYesGreater",
                 (true, _) => "plainYesNotEqual",
@@ -298,11 +322,23 @@ pub fn test_story(story: &TestStory) -> (Vec<Value>, Option<bool>) {
             };
             opening.push(m(key, &[("subject", subject.clone()), ("h", h.clone())]));
             plain.push(join(std::mem::take(&mut opening)));
+            let cutoff_key = if below {
+                "plainBelowCutoff"
+            } else if other {
+                "plainCutoffOther"
+            } else {
+                "plainAboveCutoff"
+            };
             plain.push(join(vec![
-                m("plainHowSure", &[("nothing", story.nothing.clone()), ("p", p_value(pv)), ("chance", chance(pv))]),
-                m(if below { "plainBelowCutoff" } else { "plainAboveCutoff" }, &[("cutoff", cutoff(alpha_of(story.level)))]),
+                m(
+                    if other { "plainHowSureOther" } else { "plainHowSure" },
+                    &[("nothing", story.nothing.clone()), ("p", p_value(pv)), ("chance", chance(pv))],
+                ),
+                m(cutoff_key, &[("cutoff", cutoff(alpha_of(story.level)))]),
             ]));
-            Some(below)
+            // With the data on the other side, measuring more would not help, so the next step is
+            // the one for a range alone.
+            if other { None } else { Some(below) }
         }
         _ => {
             plain.push(join(std::mem::take(&mut opening)));
@@ -579,6 +615,7 @@ mod tests {
         const EXPLAINED_BEFORE: &[&str] = &[
             // The p-value, by the story's answer before it.
             "plainBasicExactDiffers",
+            "plainTablesQuickDiffers",
             // An outlier, by the question before it.
             "plainAssocOutlierYes",
             // The power, by plainPwIntro.
@@ -662,9 +699,40 @@ mod tests {
             nothing: p("plainEmpty"),
             lower: None,
             upper: None,
+            leans: None,
         };
         assert_eq!(test_story(&story).1, Some(false));
         assert_eq!(test_story(&TestStory { p: Some(0.049_999), ..story }).1, Some(true));
+    }
+
+    #[test]
+    fn a_one_sided_test_with_data_on_the_other_side_says_so() {
+        let told = |alternative: &str, leans: Option<f64>| {
+            let story = TestStory {
+                subject: p("plainEmpty"),
+                seen: Vec::new(),
+                h: Some(num("number", 0.0)),
+                alternative,
+                level: 0.95,
+                p: Some(1.0),
+                nothing: p("plainEmpty"),
+                lower: None,
+                upper: None,
+                leans,
+            };
+            test_story(&story).0.iter().map(written).collect::<Vec<_>>().join(" ")
+        };
+        let text = told("less", Some(1.27));
+        assert!(text.contains("the data point the other way"), "{text}");
+        assert!(text.contains("Measuring more will not change"), "{text}");
+        assert!(!text.contains("not enough to tell"), "{text}");
+        // The same p on the side asked about, or with the side unknown, reads as before.
+        for leans in [Some(-1.27), None] {
+            let text = told("less", leans);
+            assert!(text.contains("not enough to tell") && !text.contains("other way"), "{text}");
+        }
+        let greater = told("greater", Some(-0.5));
+        assert!(greater.contains("looks to be below"), "{greater}");
     }
 
     #[test]

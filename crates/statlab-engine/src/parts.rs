@@ -269,6 +269,33 @@ pub(crate) fn linspace(start: f64, stop: f64, num: usize) -> Vec<f64> {
     out
 }
 
+/// Values within the range squares keep: their sizes at most 1e150 and, when they differ at all,
+/// their spread at least 1e-150. Beyond, a standard deviation's squares overflow or underflow and
+/// the results would be noise, so the command refuses them with what to do.
+pub(crate) fn in_square_range<'a>(values: impl IntoIterator<Item = &'a f64>) -> Result<(), crate::EngineError> {
+    let (mut low, mut high) = (f64::INFINITY, f64::NEG_INFINITY);
+    for &v in values {
+        if v.is_finite() {
+            low = low.min(v);
+            high = high.max(v);
+        }
+    }
+    if low > high {
+        return Ok(());
+    }
+    if low.abs() > 1e150 || high.abs() > 1e150 {
+        return Err(crate::EngineError::new(
+            "Values beyond 1e150 in size are too large to work with here: record them in larger units (divide them all by the same power of ten).",
+        ));
+    }
+    if high > low && high - low < 1e-150 {
+        return Err(crate::EngineError::new(
+            "Values that differ by less than 1e-150 are too close to work with here: record them in smaller units (multiply them all by the same power of ten).",
+        ));
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

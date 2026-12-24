@@ -1,6 +1,6 @@
 //! Best subsets: the Show-code Python, which fits every subset exactly in fractions, against the
 //! Rust engine's double-double ranking and refits, on the reference cases (Hald's cement every way,
-//! the wrinkle study, an aliased predictor, too few rows, an exact plane, values near 1e200 and a
+//! the cure study, an aliased predictor, too few rows, an exact plane, values near 1e200 and a
 //! flat response), seeded random data sets (two to seven predictors, some in every model, one to
 //! three models of each size, related predictors and missing cells) and the edges.
 

@@ -8,7 +8,7 @@
   p(m ∓ 1)(n − 1)/(mn − m − p + 1)·F(1 − α; p, mn − m − p + 1), − for the baseline (Phase I),
   + after it (Phase II) (Montgomery, Introduction to Statistical Quality Control, 6th ed., 11.3).
   With a given mean and covariance, χ²(1 − α; p); given and estimated from m observations, the
-  Phase II limit for m. The center line is the median of the same distribution. α is 0.0027.
+  Phase II limit for m. The center line is the median of the same distribution. α is 0.00135, the upper tail of a 3-sigma chart, as common quality software's help takes it.
 - Generalized variance: each subgroup's |S|, against b₁|Σ| ± K√b₂|Σ| (LCL at least 0),
   b₁ = ∏(n − i)/(n − 1)ᵖ, b₂ = ∏(n − i)·[∏(n − j + 2) − ∏(n − j)]/(n − 1)²ᵖ; |Σ| the baseline's
   average |S| over b₁, or given (Montgomery 11.6).
@@ -33,7 +33,7 @@ import json, random
 from mpmath import mp, mpf, matrix, lu_solve, det, betainc, gammainc, findroot, sqrt, log, exp, loggamma, fsum
 
 mp.dps = 40
-ALPHA = mpf('0.0027')
+ALPHA = mpf('0.00135')
 
 
 def num(x):

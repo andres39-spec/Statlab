@@ -399,6 +399,11 @@ fn standard_gamma_pdf(x: f64, shape: f64) -> f64 {
 
 /// The quantile of the gamma distribution with scale 1, for 0 < p < 1.
 fn standard_gamma_inv(p: f64, shape: f64) -> f64 {
+    if p < 1e-100 {
+        // Far in the lower tail v1's search starts too far off and stops short (CHISQINV(1e-300,
+        // 5) gave 3.6e-97 for 3.2e-120); the incomplete gamma's own inverse solves in logarithms.
+        return crate::incomplete::gamma_inc_inv(p, shape, false);
+    }
     // Wilson–Hilferty, on the chi-square with 2 × shape degrees of freedom, for the starting point.
     let z = normal_inv(p, 0.0, 1.0).unwrap_or(f64::NAN);
     let h = 1.0 / (9.0 * shape);

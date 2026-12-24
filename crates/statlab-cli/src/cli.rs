@@ -11,11 +11,12 @@ use statlab_data::js;
 use statlab_data::json::{self, Js};
 use statlab_data::recipe::{Recipe, RecipeError, StepCheck, check_step, count_steps, parse_recipe};
 use statlab_data::recipe_data::read_recipe_data;
-use statlab_data::regional::Regional;
+use statlab_data::regional::{Decimal, Regional};
 use statlab_data::worksheet::{Worksheet, empty_worksheet, row_count, used_column_count};
 use statlab_report::examples::ai_file::{AiFileOptions, Via, ai_file};
 use statlab_report::examples::menus::command_title;
 use statlab_report::examples::recipe_strings as recipes;
+use statlab_report::i18n::engine_errors::engine_error;
 use statlab_report::i18n::{Lang, Localized, plural, strings as ui, translate};
 use statlab_report::scripts::analyses::AnalysisRun;
 use statlab_report::scripts::steps::{StepRunOptions, run_steps};
@@ -23,7 +24,7 @@ use statlab_report::views::results::AnalysisResult;
 use statlab_report::views::{ResultView, result_view};
 use statlab_report::writers::bundle::{BundleOptions, report_zip};
 use statlab_report::writers::document::{
-    AnalysisEntry, LearnLink, OutputEntry, ProjectInfo, ReportInput, ReportSettings, build_report, file_slug, report_items,
+    AnalysisEntry, LearnLink, OutputEntry, ProjectInfo, ReportInput, ReportSettings, STORYBOARD, build_report, file_slug, report_items,
 };
 use statlab_report::writers::html::{Paper, report_html};
 use statlab_report::writers::markdown::{MarkdownImages, report_markdown};
@@ -301,7 +302,7 @@ impl<'a> Session<'a> {
                 Ok(worksheet) => {
                     let name = self.t(&words::cliRecipeData, &[]);
                     self.say_data(&name, &worksheet);
-                    DataFile { worksheet, project: None }
+                    DataFile { worksheet, project: None, decimal_guess: None }
                 }
             },
             Some(file) => match self.read_data(file) {
@@ -375,6 +376,10 @@ impl<'a> Session<'a> {
         match read_data_file(file, &bytes, &options) {
             Ok(data) => {
                 self.say_data(file, &data.worksheet);
+                if let Some(decimal) = data.decimal_guess {
+                    let note = self.t(decimal_guess_words(decimal), &[("file", file)]);
+                    self.say(&note);
+                }
                 Some(data)
             }
             Err(error) => {
@@ -489,7 +494,7 @@ impl<'a> Session<'a> {
                     && matches!(status.and_then(|status| status.get("reason")), Some(Js::String(reason)) if reason == "python");
                 let why = if python {
                     let message = text_of(status.and_then(|status| status.get("message")));
-                    t(&ui::analysisPythonFailed, lang, &[("message", &message)])
+                    t(&ui::analysisPythonFailed, lang, &[("message", &engine_error(&message, lang))])
                 } else {
                     t(&ui::analysisBadResult, lang, &[])
                 };
@@ -538,7 +543,9 @@ impl<'a> Session<'a> {
         let title = args.options.title.clone().unwrap_or_else(|| or(or(&info_title, &recipe.name), base).to_owned());
         let info =
             Js::Object(vec![("title".to_owned(), s(&title)), ("description".to_owned(), s(or(&info_description, &recipe.description)))]);
-        let content = ProjectContent { worksheet: data.worksheet, info, output: Js::Array(output), report: report_settings };
+        // The project's workspace (P4) stays with it, and its report is the storyboard.
+        let workspace = project.map_or(Js::Null, |project| project.content.workspace.clone());
+        let content = ProjectContent { worksheet: data.worksheet, info, output: Js::Array(output), report: report_settings, workspace };
 
         let file_name = match (project, &args.data) {
             (Some(_), Some(file)) => Some(self.io.basename(file)),
@@ -605,6 +612,7 @@ impl<'a> Session<'a> {
             time_zone_offset: self.io.time_zone_offset(now),
             learn_link: Some(&learn),
             view_of: &view_of,
+            workspace: Some(&content.workspace).filter(|workspace| matches!(workspace, Js::Object(_))),
         };
         let paper = match self.args.options.paper {
             Some(crate::args::Paper::Letter) => Paper::Letter,
@@ -622,9 +630,16 @@ impl<'a> Session<'a> {
             self.say(&line);
         }
         if self.hooks.want_report_text {
-            // `reportText`: the data and code left out, graphs by their titles.
-            let toggled =
-                report_items(&input).into_iter().filter(|item| item.key == "data" && item.default_on).map(|item| item.key).collect();
+            // `reportText`: the data and code left out, graphs by their titles; a project with a
+            // workspace told phase by phase, unless its report settings untick the storyboard.
+            let toggled = report_items(&input)
+                .into_iter()
+                .filter(|item| {
+                    (item.key == "data" && item.default_on)
+                        || (item.key == STORYBOARD && settings.toggled.iter().any(|key| key == STORYBOARD))
+                })
+                .map(|item| item.key)
+                .collect();
             let doc = build_report(&input, &ReportSettings { toggled, paper: settings.paper.clone() });
             self.hooks.report_text = Some(report_markdown(&doc, MarkdownImages::Labels));
         }
@@ -748,9 +763,20 @@ pub fn data_error_text(error: &DataError, file: &str, lang: Lang) -> String {
 }
 
 /// Read a data file as the command line reads it, for the MCP tools: its worksheet, or why not.
-pub fn read_data_for(io: &mut dyn Io, file: &str, options: &DataOptions, lang: Lang) -> Result<Worksheet, String> {
+/// With the worksheet comes a note when the decimal separator was a guess.
+pub fn read_data_for(io: &mut dyn Io, file: &str, options: &DataOptions, lang: Lang) -> Result<(Worksheet, Option<String>), String> {
     let bytes = io.read_file(&io.resolve(file)).map_err(|detail| t(&words::cliCantRead, lang, &[("file", file), ("detail", &detail)]))?;
-    read_data_file(file, &bytes, options).map(|data| data.worksheet).map_err(|error| mcp_data_error_text(&error, file, lang))
+    let data = read_data_file(file, &bytes, options).map_err(|error| mcp_data_error_text(&error, file, lang))?;
+    let note = data.decimal_guess.map(|decimal| t(decimal_guess_words(decimal), lang, &[("file", file)]));
+    Ok((data.worksheet, note))
+}
+
+/// The note for a decimal separator that nothing in a file settled.
+fn decimal_guess_words(decimal: Decimal) -> &'static Localized {
+    match decimal {
+        Decimal::Point => &words::cliDecimalGuessPoint,
+        Decimal::Comma => &words::cliDecimalGuessComma,
+    }
 }
 
 /// The MCP server's words for a data file's problem: as the terminal's, but the sheets unquoted.

@@ -1,6 +1,6 @@
 //! Stat › Quality Tools › Gage Study › EMP crossed: Wheeler's evaluation of the measurement
 //! process (EMP III, 2006) for a crossed study of a parts, k operators and n trials, by the
-//! methods Minitab 22.6's help describes, with exact decision limits where it takes approximations.
+//! methods common quality software's help describes, with exact decision limits where it takes approximations.
 //!
 //! - The variance components come from the crossed gage R&R (`gage::gage_crossed`), by the ANOVA
 //!   method (with the part × operator interaction when its p-value is below α) or by Xbar and R:
@@ -22,18 +22,18 @@
 //!   chart (each part's average about the grand average ± 3σ/√n, σ = R̄/d₂ or S̄/c₄), the
 //!   parallelism plot (the same averages), the analysis of main effects (each operator's average
 //!   about the grand average ± h·σₑ·√((k − 1)/(kan)), h Nelson's exact critical value of the
-//!   analysis of means for k levels on σₑ's degrees of freedom, where Minitab's help takes
+//!   analysis of means for k levels on σₑ's degrees of freedom, where common quality software's help takes
 //!   Student's t(α/2) for each operator alone) and the analysis of mean ranges (each operator's
 //!   mean range, or its pooled standard deviation, against the beta form of the analysis of means
 //!   for variances, Wludyka and Nelson 1997: R̄ⱼ²/ΣR̄ᵢ² between the α/(2k) and 1 − α/(2k) points of
 //!   Beta(ν/2, (k − 1)ν/2), each mean range a scaled χ on Patnaik's ν, or Sⱼ² of a(n − 1) degrees
 //!   of freedom exactly; with two operators, whose points mirror each other, α/2 on each side,
-//!   where Minitab's help takes Wheeler's table for ranges and a chi-square interval about S̄).
+//!   where common quality software's help takes Wheeler's table for ranges and a chi-square interval about S̄).
 //!
 //! Values past 2¹²⁸ or below 2⁻¹²⁸ in size are worked in units of a power of two, as the gage
 //! studies' are. The Show-code Python (statlab-report's `scripts/emp.rs`) computes the same with
-//! NumPy and SciPy, and scripts/references/empCrossed.py holds the engine to mpmath and to the
-//! worked study Minitab 22.6's help prints.
+//! NumPy and SciPy, and scripts/references/empCrossed.py holds the engine to mpmath on StatLab's own
+//! micrometer study, checked against statsmodels' analysis of variance.
 
 use serde::{Deserialize, Serialize};
 use statlab_core::anom::anom_isf;

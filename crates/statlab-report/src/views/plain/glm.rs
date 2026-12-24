@@ -10,6 +10,12 @@ use crate::scripts::fit_regression::{coefficient_name, predictor_names};
 /// The level the model's and the terms' tests are read at.
 pub const ALPHA: f64 = 0.05;
 
+/// A term's p-value: its likelihood-ratio test's, or its Wald test's when the model without it
+/// could not be fitted.
+fn term_p(test: &Value) -> Option<f64> {
+    f(&test["lrP"]).or_else(|| f(&test["waldP"]))
+}
+
 /// The most unusual patterns In plain words names, and the most levels it compares one by one.
 const MOST_ROWS: usize = 8;
 const MOST_LEVELS: usize = 4;
@@ -86,7 +92,7 @@ words! {
 
     // In plain words.
     plainGlmWhatEvent: "the chance that {response} is {event}", "la probabilidad de que {response} sea {event}";
-    plainGlmWhatTrials: "the chance that one of {trials} ends up in {response}", "la probabilidad de que una de {trials} acabe en {response}";
+    plainGlmWhatTrials: "the chance of {response} among {trials}", "la probabilidad de {response} entre {trials}";
     plainGlmWhatCount: "the count {response}", "el conteo {response}";
     plainGlmAsk: "You asked how {what} depends on {predictors}, from {n} rows where every one of them was recorded.", "Preguntaste cómo depende {what} de {predictors}, a partir de {n} filas donde se registraron todos.";
     plainGlmCurveBinary: "StatLab fitted a curve that keeps every chance between 0 and 1, choosing it so that the outcomes seen are as likely as they can be.", "StatLab ajustó una curva que mantiene cada probabilidad entre 0 y 1, eligiéndola para que los resultados vistos sean lo más probables posible.";
@@ -108,7 +114,7 @@ words! {
     plainGlmLevelChanceDown: "{level} has a lower chance of the event than {reference}, the other settings held where they are.", "{level} tiene una probabilidad más baja del evento que {reference}, con los demás valores fijos donde están.";
     plainGlmGroupsShown: "Sorting the rows into groups by their fitted chance, the events seen in some groups stray from what the model expects more than luck easily explains: the chance of a gap this large from luck alone is {p}. The model may miss a bend, or a setting whose effect depends on another.", "Al ordenar las filas en grupos por su probabilidad ajustada, los eventos vistos en algunos grupos se apartan de lo que el modelo espera más de lo que el azar explica con facilidad: la probabilidad de una diferencia así de grande solo por azar es {p}. Puede que al modelo se le escape una curva, o un valor cuyo efecto depende de otro.";
     plainGlmGroupsNone: "Sorting the rows into groups by their fitted chance, the events seen in each group agree with what the model expects about as well as luck allows: the chance of a gap this large from luck alone is {p}, so there is no sign that it misses a pattern.", "Al ordenar las filas en grupos por su probabilidad ajustada, los eventos vistos en cada grupo concuerdan con lo que el modelo espera tan bien como el azar lo permite: la probabilidad de una diferencia así de grande solo por azar es {p}, así que no hay señal de que se le escape un patrón.";
-    plainGlmStrayShown: "The counts stray from the model more than luck easily explains: the chance of a gap this large from luck alone is {p}. Either the model misses a setting, a bend, or a setting whose effect depends on another, or the counts swing more than pure chance would make them; check both.", "Los conteos se apartan del modelo más de lo que el azar explica con facilidad: la probabilidad de una diferencia así de grande solo por azar es {p}. O al modelo se le escapa un valor, una curva, o un valor cuyo efecto depende de otro, o los conteos varían más de lo que el puro azar haría; revisa las dos cosas.";
+    plainGlmStrayShown: "The counts stray from the model more than luck easily explains: the chance of a gap this large from luck alone is {p}. Either the model misses a setting, a bend, or a setting whose effect depends on another, or the counts swing more than pure chance would make them; check both. Until then, the chances of luck above and the ranges look surer than they are, since that extra swing is not counted in them.", "Los conteos se apartan del modelo más de lo que el azar explica con facilidad: la probabilidad de una diferencia así de grande solo por azar es {p}. O al modelo se le escapa un valor, una curva, o un valor cuyo efecto depende de otro, o los conteos varían más de lo que el puro azar haría; revisa las dos cosas. Mientras tanto, las probabilidades de azar de arriba y los rangos parecen más seguros de lo que son, porque esa variación extra no se cuenta en ellos.";
     plainGlmStrayNone: "The counts stay about as close to the model as luck allows: the chance of a gap this large from luck alone is {p}, so there is no sign that it misses a pattern.", "Los conteos quedan tan cerca del modelo como el azar lo permite: la probabilidad de una diferencia así de grande solo por azar es {p}, así que no hay señal de que se le escape un patrón.";
     plainGlmNextReal: "Next: look at the plots of the leftovers, each row's distance from the model, for a pattern; try leaving out the settings that make no clear difference and fitting again; and keep in mind that moving together is not proof that one causes the other, which a planned experiment can show.", "Siguiente paso: busca un patrón en las gráficas de lo que sobra, la distancia de cada fila al modelo; prueba quitar los valores que no hacen una diferencia clara y ajustar otra vez; y recuerda que moverse juntos no prueba que uno cause al otro, cosa que un experimento planeado puede mostrar.";
 
@@ -125,6 +131,7 @@ words! {
     detailsGlmCriteria: "ln L = {ll}, with the binomial coefficients (ln yᵢ! for counts): AIC = −2 ln L + 2p = {aic}, AICc = AIC + 2p(p + 1)/(n − p − 1) = {aicc} and BIC = −2 ln L + p ln n = {bic}; between models of the same response, smaller is better.", "ln L = {ll}, con los coeficientes binomiales (ln yᵢ! para conteos): AIC = −2 ln L + 2p = {aic}, AICc = AIC + 2p(p + 1)/(n − p − 1) = {aicc} y BIC = −2 ln L + p ln n = {bic}; entre modelos de la misma respuesta, menor es mejor.";
     detailsGlmCriteriaNoAicc: "ln L = {ll}, with the binomial coefficients (ln yᵢ! for counts): AIC = −2 ln L + 2p = {aic} and BIC = −2 ln L + p ln n = {bic}; AICc needs n − p − 1 > 0.", "ln L = {ll}, con los coeficientes binomiales (ln yᵢ! para conteos): AIC = −2 ln L + 2p = {aic} y BIC = −2 ln L + p ln n = {bic}; AICc necesita n − p − 1 > 0.";
     detailsGlmTests: "The regression's likelihood-ratio χ² = D₀ − D = {lr} on {d} degrees of freedom, p = {p}; Wald's χ² = b′V⁻¹b = {wald}, p = {pw}. Each term's likelihood-ratio χ² is the rise in D when its columns are dropped and the model refitted, and its Wald χ² is b′V⁻¹b over its coefficients; each coefficient's z = b/SE(b), SE(b) = √[(XᵀWX)⁻¹]ⱼⱼ at the fit.", "La χ² de razón de verosimilitud de la regresión = D₀ − D = {lr} con {d} grados de libertad, p = {p}; la χ² de Wald = b′V⁻¹b = {wald}, p = {pw}. La χ² de razón de verosimilitud de cada término es el aumento de D al quitar sus columnas y reajustar el modelo, y su χ² de Wald es b′V⁻¹b sobre sus coeficientes; la z de cada coeficiente = b/EE(b), EE(b) = √[(XᵀWX)⁻¹]ⱼⱼ en el ajuste.";
+    detailsGlmTestsOne: "The regression's likelihood-ratio χ² = D₀ − D = {lr} on 1 degree of freedom, p = {p}; Wald's χ² = b′V⁻¹b = {wald}, p = {pw}. Each term's likelihood-ratio χ² is the rise in D when its columns are dropped and the model refitted, and its Wald χ² is b′V⁻¹b over its coefficients; each coefficient's z = b/SE(b), SE(b) = √[(XᵀWX)⁻¹]ⱼⱼ at the fit.", "La χ² de razón de verosimilitud de la regresión = D₀ − D = {lr} con 1 grado de libertad, p = {p}; la χ² de Wald = b′V⁻¹b = {wald}, p = {pw}. La χ² de razón de verosimilitud de cada término es el aumento de D al quitar sus columnas y reajustar el modelo, y su χ² de Wald es b′V⁻¹b sobre sus coeficientes; la z de cada coeficiente = b/EE(b), EE(b) = √[(XᵀWX)⁻¹]ⱼⱼ en el ajuste.";
     detailsGlmGoodness: "On the {k} patterns: deviance {d} and Pearson's χ² = Σ(yᵢ − ŷᵢ)²/V̂ᵢ = {chi}, each on k − p = {df} degrees of freedom (p = {pd} and {pp}); both need several trials or a fair count in each pattern to follow χ².", "Sobre los {k} patrones: devianza {d} y χ² de Pearson = Σ(yᵢ − ŷᵢ)²/V̂ᵢ = {chi}, cada una con k − p = {df} grados de libertad (p = {pd} y {pp}); ambas necesitan varios ensayos o un conteo razonable en cada patrón para seguir una χ².";
     detailsGlmHosmer: "Hosmer and Lemeshow's test: the patterns sorted by fitted probability into {g} groups of about a tenth of the trials each, χ² = Σ(Oₖ − Eₖ)²/(Eₖ(1 − Eₖ/mₖ)) = {chi} on g − 2 = {df} degrees of freedom, p = {p}.", "Prueba de Hosmer y Lemeshow: los patrones ordenados por probabilidad ajustada en {g} grupos de cerca de una décima de los ensayos cada uno, χ² = Σ(Oₖ − Eₖ)²/(Eₖ(1 − Eₖ/mₖ)) = {chi} con g − 2 = {df} grados de libertad, p = {p}.";
     detailsGlmAuc: "Area under the ROC curve: the share of event and nonevent pairs the fitted probabilities order correctly, ties counted half, {auc} ({pct}%).", "Área bajo la curva ROC: la parte de los pares de evento y no evento que las probabilidades ajustadas ordenan bien, contando los empates como medio, {auc} ({pct}%).";
@@ -240,7 +247,7 @@ pub fn glm_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     }
 
     // Which settings matter, and which way.
-    let tested: Vec<(usize, f64)> = term_tests.iter().enumerate().filter_map(|(t, test)| Some((t, f(&test["lrP"])?))).collect();
+    let tested: Vec<(usize, f64)> = term_tests.iter().enumerate().filter_map(|(t, test)| Some((t, term_p(test)?))).collect();
     if real && !tested.is_empty() {
         let (shown, rest): (Vec<_>, Vec<_>) = tested.iter().partition(|(_, p_value)| *p_value < ALPHA);
         let mut said = Vec::new();
@@ -258,7 +265,7 @@ pub fn glm_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     let mut steps = Vec::new();
     let mut directions = Vec::new();
     for (t, term) in terms.iter().enumerate() {
-        let shown = term_tests.get(t).and_then(|test| f(&test["lrP"])).is_some_and(|p_value| p_value < ALPHA);
+        let shown = term_tests.get(t).and_then(term_p).is_some_and(|p_value| p_value < ALPHA);
         let [factor] = term[..] else { continue };
         if !real || !shown || !alone(factor) {
             continue;
@@ -302,6 +309,14 @@ pub fn glm_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
                         ("reference", factor_meta["levels"][0].clone()),
                     ]
                 };
+                // A level is told from the first only by its own test, not by its factor's.
+                if !f(&c["p"]).is_some_and(|p_value| p_value < ALPHA) {
+                    directions.push(m(
+                        "plainFitLevelSame",
+                        &[("level", factor_meta["levels"][level as usize].clone()), ("reference", factor_meta["levels"][0].clone())],
+                    ));
+                    continue;
+                }
                 if link == "normit" || link == "gompit" {
                     let Some(b) = f(&c["coef"]) else { continue };
                     directions.push(m(if b < 0.0 { "plainGlmLevelChanceDown" } else { "plainGlmLevelChanceUp" }, &values(Value::Null)));
@@ -441,13 +456,13 @@ pub fn glm_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     let regression = &value["regression"];
     if let (Some(lr), Some(lr_p)) = (f(&regression["lr"]), model_p) {
         details.push(m(
-            "detailsGlmTests",
+            if regression["df"].as_u64() == Some(1) { "detailsGlmTestsOne" } else { "detailsGlmTests" },
             &[
                 ("lr", num("fixed2", lr)),
                 ("d", count(regression["df"].as_u64().unwrap_or(0) as usize)),
-                ("p", num("p", lr_p)),
+                ("p", super::p_shown(lr_p)),
                 ("wald", num("fixed2", f(&regression["wald"]).unwrap_or(f64::NAN))),
-                ("pw", num("p", f(&regression["waldP"]).unwrap_or(f64::NAN))),
+                ("pw", super::p_shown(f(&regression["waldP"]).unwrap_or(f64::NAN))),
             ],
         ));
     }
@@ -461,8 +476,8 @@ pub fn glm_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
                 ("d", num("fixed2", d)),
                 ("chi", num("fixed2", chi)),
                 ("df", count(deviance["df"].as_u64().unwrap_or(0) as usize)),
-                ("pd", num("p", f(&deviance["p"]).unwrap_or(f64::NAN))),
-                ("pp", num("p", f(&pearson["p"]).unwrap_or(f64::NAN))),
+                ("pd", super::p_shown(f(&deviance["p"]).unwrap_or(f64::NAN))),
+                ("pp", super::p_shown(f(&pearson["p"]).unwrap_or(f64::NAN))),
             ],
         ));
     }
@@ -474,7 +489,7 @@ pub fn glm_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
                 ("g", count(hl["groups"].as_array().map_or(0, Vec::len))),
                 ("chi", num("fixed2", chi)),
                 ("df", count(hl["df"].as_u64().unwrap_or(0) as usize)),
-                ("p", num("p", hl_p)),
+                ("p", super::p_shown(hl_p)),
             ],
         ));
     }
@@ -508,4 +523,36 @@ pub fn glm_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     }
     details.push(p("detailsGlmNumerics"));
     (plain, details)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Odds and rate ratios of a group against the first are told only where the group's own test
+    /// shows them (M4 review 8).
+    #[test]
+    fn each_level_is_told_by_its_own_test() {
+        let meta = json!({
+            "family": "poisson", "response": "Defects", "continuous": [], "categorical": [{"name": "Line", "levels": ["A", "B", "C"]}],
+            "terms": [[0]], "model": "linear",
+        });
+        let value = json!({
+            "n": 30, "rank": 3, "regression": {"lr": 20.0, "lrP": 0.0001}, "terms": [{"lr": 20.0, "lrP": 0.0001}],
+            "coefficients": [
+                {"term": null, "levels": [], "coef": 1.0, "p": 0.0},
+                {"term": 0, "levels": [1], "coef": 0.9, "p": 0.0002},
+                {"term": 0, "levels": [2], "coef": -0.155, "p": 0.6},
+            ],
+            "ratios": [
+                {"predictor": 0, "levelA": 1, "levelB": 0, "ratio": 2.46, "lower": 1.5, "upper": 4.0},
+                {"predictor": 0, "levelA": 2, "levelB": 0, "ratio": 0.856, "lower": 0.5, "upper": 1.4},
+            ],
+        });
+        let text = serde_json::to_string(&glm_story(&meta, &value).0).unwrap();
+        assert!(text.contains("plainGlmLevelRate") && text.contains("plainFitLevelSame"), "{text}");
+        assert_eq!(text.matches("plainGlmLevelRate").count(), 1, "{text}");
+        // A saved result refuses a message with an empty value.
+        assert!(!text.contains("null"), "{text}");
+    }
 }

@@ -3,9 +3,9 @@ title: 5 Whys: how to use it without fooling yourself
 description: How to use the 5 Whys well: a precise problem, answers checked against facts, branches for escape and system causes, and a worked seized bearing example.
 slug: five-whys
 category: improvement
-tools:
+tools: project.ideas.five-whys
 related: root-cause-analysis-tools, cause-and-effect-diagram, 8d-problem-solving, pdca-cycle, fmea-explained
-updated: 2026-12-02
+updated: 2026-12-23
 ---
 
 **The 5 Whys is a root cause method in which you ask "why did this happen?" about a problem, then ask why again about the answer, and keep going until you reach a cause you can act on that prevents the problem from coming back.** Five is a rule of thumb, not a requirement: some chains need three whys, some need seven. The method is fast and needs no software, which is also its weakness: it is easy to answer each why with a plausible guess and arrive at a confident, wrong conclusion. Used well, every answer is checked against facts, the chain branches where there is more than one cause, and it ends at a process or system cause, not at a person.
@@ -87,6 +87,10 @@ Read backward, the chain holds: the change procedure did not cover lubrication, 
 ## When 5 Whys is not enough
 
 The 5 Whys works best for a single event with a traceable chain of physical causes. It is weak for problems driven by variation, such as a dimension that drifts or a defect rate that rises and falls, where several causes act together and none is visible on one failed part. For those, start with data: a [Pareto chart](learn:pareto-chart) to focus, a [cause-and-effect diagram](learn:cause-and-effect-diagram) to list candidates, a [multi-vari chart](learn:multi-vari-chart) or the [dominant-cause search](learn:dominant-cause-search-explained) tools to narrow them, and a [hypothesis test](learn:hypothesis-testing-explained) to confirm. Once the cause is confirmed with data, the 5 Whys is a good way to trace it back to the system that allowed it. The [root cause analysis tools](learn:root-cause-analysis-tools) guide shows how they fit together.
+
+## In the project workspace
+
+In StatLab, choose **Project › Ideas and Causes › 5 Whys…** inside a project workspace to keep the chain with the project. Write the problem, then one row per answer in order, each with its chain's name (such as A for the occurrence and B for the escape; blank when there is one chain), the answer ("Because…") and the evidence behind it. StatLab numbers the whys within each chain and counts the chains and the most whys in one. The **Root causes and countermeasures** table closes each chain with its root cause, the countermeasure, its owner and due date. The 5 Whys appears in the Analyze phase of DMAIC, in D2 and D4 of an [8D](learn:8d-problem-solving), in the root cause phase of an [A3](learn:a3-report) and in the converge phase of a dominant-cause search. The countermeasures can then go into an [action plan](learn:action-plan) to be followed up with the rest, and the whole chain prints in the storyboard report.
 
 ## Frequently asked questions
 

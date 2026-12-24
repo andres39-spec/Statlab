@@ -3,8 +3,7 @@ Reference values for StatLab's Stat › Quality Tools › Gage study › Attribu
 gage study (analytic method) (crates/statlab-engine/src/attribute_gage.rs).
 
 Each case is worked out from the analytic method of the Automotive Industry
-Action Group's MSA manual (4th ed.), as Minitab 22.6's help describes it, with
-mpmath at 40 significant digits:
+Action Group's MSA manual (4th ed.), with mpmath at 40 significant digits:
 
 - Reference parts of known value are each checked m times by a pass/fail gauge,
   a of them accepted. Each part's proportion is moved half a count toward 0.5:
@@ -14,8 +13,7 @@ mpmath at 40 significant digits:
 - The fitted line z = a + b·x, by least squares, of z = Φ⁻¹(Pa') on the
   reference values x, over every part accepted some of the time but not every
   time, the part never accepted nearest them and the part always accepted
-  nearest them (further parts never or always accepted are left out, as the
-  help says), with R² = 1 − SSE/Syy and s² = SSE/(K − 2) over its K points (an SSE within (8ε)²·Syy of 0,
+  nearest them (further parts never or always accepted are left out), with R² = 1 − SSE/Syy and s² = SSE/(K − 2) over its K points (an SSE within (8ε)²·Syy of 0,
   rounding in doubles, is taken as 0).
 - The bias = limit + a/b, the limit less the reference value the gauge accepts
   half the time (−a/b); positive when the gauge reads high. The pre-adjusted
@@ -32,15 +30,12 @@ mpmath at 40 significant digits:
   curve Φ(a + b·x) at 61 points from 10% of the span below the smaller of the
   smallest reference and the limit to 10% above the larger.
 
-The published examples: the manual's bolt study as Minitab's help works it
-(8 parts at −0.050 to −0.015 with a lower limit of −0.020: bias 0.0097955,
-pre-adjusted repeatability 0.0494705, repeatability 0.0458060, the line
-3.10279 + 104.136·x, R² 0.969376, every digit it prints; its T, 6.70123,
-is not 31.3 × 0.0097955/0.0458060 = 6.6935, and StatLab follows the formula,
-which gives the same p-value to the two digits the help prints, 0.0000021),
-and StatLab's Learn article on the attribute gage study, a snap gauge on
-eight shafts against a lower limit of 9.980 mm, checked against the digits
-it prints.
+The worked examples are StatLab's own: a plug gauge on eight bores against a
+lower limit of 12.475 mm in the manual's design, every number of which is
+worked out again in doubles with NumPy's least squares and SciPy's normal
+and t distributions, and StatLab's Learn article on the attribute gage
+study, a snap gauge on eight shafts against a lower limit of 9.980 mm,
+checked against the digits it prints.
 
 The output is src/analyses/references/attribute-gage.json. Run from the
 repository root:
@@ -51,6 +46,8 @@ repository root:
 import json, sys
 from fractions import Fraction
 import mpmath as mp
+import numpy as np
+from scipy import stats
 
 mp.mp.dps = 40
 
@@ -183,22 +180,26 @@ def case(name, references, accepted, trials, limit, side='lower', method='aiag')
     return expected
 
 
-def printed(value, shown, decimals):
-    return abs(value - shown) <= 0.5 * 10 ** -decimals + 1e-15
-
-
-# The manual's bolt study, as Minitab's help works it.
-BOLT_X = [-0.050, -0.045, -0.040, -0.035, -0.030, -0.025, -0.020, -0.015]
-BOLT_A = [0, 1, 2, 5, 8, 12, 17, 20]
-bolt = case('The bolts of the MSA manual (AIAG method)', BOLT_X, BOLT_A, 20, -0.020)
-assert printed(bolt['bias'], 0.0097955, 7) and printed(bolt['preadjusted'], 0.0494705, 7)
-assert printed(bolt['repeatability'], 0.0458060, 7) and printed(bolt['intercept'], 3.10279, 5)
-assert printed(bolt['slope'], 104.136, 3) and printed(bolt['rSquared'], 0.969376, 6)
-assert bolt['aiagReady'] and printed(bolt['test']['p'], 0.0000021, 7) and bolt['test']['df'] == 19
-case('The bolts by the regression method', BOLT_X, BOLT_A, 20, -0.020, method='regression')
+# StatLab's own plug gauge on eight bores against a lower limit of 12.475 mm, the manual's design (20
+# checks a part, six parts accepted some of the time, one never and one always), worked out again in
+# doubles with NumPy's least squares and SciPy's normal and t distributions.
+BORE_X = [12.464, 12.467, 12.470, 12.473, 12.476, 12.479, 12.482, 12.485]
+BORE_A = [0, 1, 3, 6, 9, 13, 18, 20]
+bores = case('A plug gauge on eight bores (AIAG method)', BORE_X, BORE_A, 20, 12.475)
+centred = np.array(BORE_X) - 12.475
+scores = stats.norm.ppf([(2 * a + 1) / 40 if 2 * a < 20 else (2 * a - 1) / 40 if 2 * a > 20 else 0.5 for a in BORE_A])
+slope, intercept = np.polyfit(centred, scores, 1)
+bias = intercept / slope  # the limit less the switch point, which lies at −intercept/slope from the limit
+repeatability = (stats.norm.ppf(0.995) - stats.norm.ppf(0.005)) / slope / 1.08
+t = 31.3 * abs(bias) / repeatability
+assert abs(bores['slope'] / slope - 1) < 1e-9 and abs(bores['intercept'] - (intercept - 12.475 * slope)) < 1e-6, bores
+assert abs(bores['bias'] - bias) < 1e-12 and abs(bores['repeatability'] / repeatability - 1) < 1e-9, bores
+assert abs(bores['rSquared'] - np.corrcoef(centred, scores)[0, 1] ** 2) < 1e-12 and bores['aiagReady'] and bores['test']['df'] == 19
+assert abs(bores['test']['t'] / t - 1) < 1e-9 and abs(bores['test']['p'] / (2 * stats.t.sf(t, 19)) - 1) < 1e-9, bores
+case('The bores by the regression method', BORE_X, BORE_A, 20, 12.475, method='regression')
 # Two more parts never and always accepted, further from the gray zone: left out of the fit.
-extra = case('The bolts with a further part at each end', [-0.055] + BOLT_X + [-0.010], [0] + BOLT_A + [20], 20, -0.020)
-assert extra['bias'] == bolt['bias'] and extra['slope'] == bolt['slope']
+extra = case('The bores with a further part at each end', [12.461] + BORE_X + [12.488], [0] + BORE_A + [20], 20, 12.475)
+assert extra['bias'] == bores['bias'] and extra['slope'] == bores['slope']
 
 # The Learn article's snap gauge on eight shafts, LSL 9.980 mm.
 SHAFT_X = [9.9735, 9.9750, 9.9765, 9.9780, 9.9795, 9.9810, 9.9825, 9.9840]

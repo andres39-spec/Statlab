@@ -1,25 +1,27 @@
 ## Welcome to StatLab {#welcome}
 
-StatLab is a free, open-source statistics app for engineers. It runs in your web browser: there is nothing to install and no account to create. It is becoming a fully Rust app: its statistics engine, its interface and its command line are being rewritten in Rust, one part at a time, so it starts faster and runs well on phones (see [What's coming](#coming)).
+StatLab is a free, open-source statistics app for engineers. It runs in your web browser: there is nothing to install and no account to create. It is written in Rust from end to end, so it starts fast, runs well on phones and works offline after the first visit.
 
 **Your data never leaves your computer.** Everything you type, paste or import stays in this browser on this computer. StatLab never uploads your data. Whether you may use confidential data is still up to your company's rules.
 
-StatLab is being built in phases. Today you can:
+With StatLab you can:
 
-- enter, paste and edit data in the worksheet;
-- import CSV, text and Excel files, and export to CSV and Excel;
-- save your work as a StatLab project file and open it again later;
-- sort, filter, stack, recode and convert your data with the **Data** menu;
-- calculate new columns with formulas, make patterned data, and work out quick answers (probabilities included) in the super calculator, with the **Calc** menu;
-- describe your data with **Stat › Basic Statistics**: descriptive statistics, a graphical summary and normality tests, each with the Python code behind the result;
-- draw histograms, dotplots, boxplots, individual value, interval, time series, probability and distribution plots, scatterplots, matrix and bubble plots, and bar and pie charts with the **Graph** menu;
-- check whether a process is stable with control charts (**Stat › Control Charts**): 12 charts, including I-MR, Xbar-R, Xbar-S, P, NP, C and U, with the tests for special causes;
-- measure how well a process meets its specification with **Stat › Quality Tools › Capability analysis**: Cp, Cpk, Pp, Ppk, Cpm and parts per million, alone or in a capability summary with control charts;
-- look for patterns with a run chart, rank problems with a Pareto chart, collect possible causes in a cause-and-effect diagram, and check that measurements are fine enough with the chunky-data check (**Stat › Quality Tools**);
-- put your results together in a report (PDF, web page or Markdown) with **File › Report**;
-- save the analyses you ran as a [recipe](#recipes) and run them again on new data, or have an AI assistant write one for you.
+- enter, paste and edit data in the worksheet; import CSV, text and Excel files and export to CSV and Excel; and save your work as a StatLab project file;
+- sort, filter, stack, recode and convert your data with the **Data** menu, and calculate new columns, make patterned or random data and work out quick answers in the super calculator with the **Calc** menu;
+- describe your data and test it with **Stat › Basic Statistics**: descriptive statistics, a graphical summary, normality tests, tests of means, proportions, Poisson rates and variances, correlation, covariance and outlier tests;
+- compare groups with **Stat › ANOVA** (one-way ANOVA with Tukey's, Fisher's and Games-Howell's comparisons, analysis of means, the test for equal variances, the general linear model, main effects and interaction plots), **Stat › Tables**, **Stat › Nonparametrics** and **Stat › Equivalence Tests**;
+- plan a study with **Stat › Power and Sample Size**, and draw conclusions without assuming a shape with **Stat › Resampling**;
+- check a measurement system with gage R&R, gage linearity and bias, type 1, attribute gage and attribute agreement studies, Wheeler's EMP and a VDA 5 study (**Stat › Quality Tools › Gage study**);
+- fit lines and models with **Stat › Regression**: the fitted line plot, regression with categorical terms, stepwise selection and best subsets, binary logistic and Poisson regression, prediction and the response optimizer;
+- design and analyze experiments with **Stat › DOE**: two-level factorial, Plackett-Burman, general factorial, response surface, mixture and Taguchi designs, with effects plots and power for designs;
+- check whether a process is stable with **Stat › Control Charts**: the Shewhart charts with the tests for special causes, time-weighted, Laney, Z-MR, zone, rare-event, multivariate and acceptance control charts;
+- measure how well a process meets its specification with **Stat › Quality Tools**: normal, nonnormal, nonparametric, between/within, batch, binomial and Poisson capability, the Box-Cox transformation, tolerance intervals and acceptance sampling, besides the run chart, Pareto chart, cause-and-effect diagram and chunky-data check;
+- draw histograms, boxplots and the other graphs of the **Graph** menu, 3D plots among them;
+- read every result twice, **In plain words** and **The details**, and see the Python and Rust code behind it with **Show code**;
+- run an improvement project with the **Project** menu: a [workspace](#workspace) that follows a roadmap such as DMAIC, with its phases, tollgate reviews, tools such as the project charter and SIPOC, and the analyses attached to each phase;
+- put your results together in a report (PDF, web page or Markdown) with **File › Report**, and save the analyses you ran as a [recipe](#recipes) to run again on new data, or have an AI assistant write one for you.
 
-The other statistics (more graphs, hypothesis tests and more) arrive phase by phase. The **Stat** and **Graph** menus already list everything that is planned; see [What's coming](#coming).
+The **Stat** and **Graph** menus also list what is still to come, with the phase that brings it; see [What's coming](#coming).
 
 To see all of it at work, open [Help › Examples](#examples).
 
@@ -29,13 +31,13 @@ To see all of it at work, open [Help › Examples](#examples).
 
 **Help › Examples** offers five finished projects that together use every tool StatLab has today:
 
-- **Shaft diameters on a CNC lathe:** descriptive statistics, normality, a 1-sample t test, graphs over time, variables control charts, a run chart, the chunky-data check, a paired t test, a paired equivalence test, a sign test, a runs test and capability analysis.
-- **Defects in an injection-molding cell:** attributes control charts, Pareto charts by count and by cost, bar and pie charts, a cause-and-effect diagram, Xbar-S charts, a dotplot, 1 and 2 proportions tests, 1- and 2-sample Poisson rate tests, a goodness-of-fit test for Poisson, a tally, a chi-square goodness-of-fit test and a cross tabulation with chi-square.
-- **Choosing a resin supplier in the lab:** a column made with the calculator, interval, scatter, matrix and bubble plots, a distribution plot, a Weibull probability plot, charts for individuals, correlation and covariance, one-way ANOVA with Tukey's comparisons, analysis of means, a test for equal variances, Kruskal-Wallis and Mood's median test.
-- **Fill weights on a two-head filler:** descriptive statistics, a boxplot, an outlier test, a 1-sample Z test, a 2-sample t test, 1 and 2 variances tests, Wilcoxon and Mann-Whitney tests, 1- and 2-sample equivalence tests, 1- and 2-sample bootstraps and a randomization test.
-- **Settings for a spot weld:** a main effects plot and an interaction plot of a two-level experiment, a general linear model of its full factorial, a Friedman test and a 2×2 crossover equivalence test.
+- **Shaft diameters on a CNC lathe:** descriptive statistics, normality, tests of means, control charts for subgroups and individuals, a run chart, the chunky-data check, gage studies (gage R&R, run chart, type 1, linearity and bias, an attribute gage, EMP and a VDA 5 budget), capability within and between subgroups and beyond the normal, the Box-Cox transformation and an acceptance control chart, among others.
+- **Defects in an injection-molding cell:** attributes and Laney charts, rare-event charts, Pareto charts, a cause-and-effect diagram, tests of proportions and Poisson rates, tables and chi-square tests, attribute agreement, binary logistic and Poisson regression, binomial and Poisson capability and acceptance sampling, among others.
+- **Choosing a resin supplier in the lab:** graphs of relations, a probability plot, one-way ANOVA, analysis of means, equal variances, nonparametric tests, regression with stepwise selection and best subsets, the response optimizer, a mixture design, multivariate charts and batch capability, among others.
+- **Fill weights on a two-head filler:** tests of means and variances, outlier tests, nonparametric and equivalence tests, resampling, time-weighted charts and tolerance intervals, among others.
+- **Settings for a spot weld:** main effects and interaction plots, a two-level factorial and its binary response, a general linear model, a response surface design with contour and 3D plots, a Taguchi design, power for designs, a nested gage R&R, a Friedman test and a 2×2 crossover, among others.
 
-Each one tells a factory story. Notes between the results explain why each analysis comes next, what its result shows and what the team decides, and the last note lists the findings and actions.
+Each one tells a factory story. Notes between the results explain each analysis (why it was run, what its result shows and what the team decides), and the last note lists the findings and actions.
 
 - **Open in StatLab** opens the project with its worksheet and results, as if you had made it: read it from the top, open **Show code** under any result, change a value and watch the results run again, or add your own analyses. If you have unsaved work, StatLab asks first whether to save it. To keep your changes, save the project under a name of your own.
 - **Report (PDF)** downloads the project's report, and **Report (web page)** opens it in a new tab.
@@ -47,11 +49,15 @@ The examples download from statlab.cc, so they need an internet connection; noth
 From top to bottom:
 
 1. **The app bar.** The StatLab logo, then the menus: **File**, **Data**, **Calc**, **Stat**, **Graph** and **Help**. On the right are the name of the open project (if you saved or opened one) and the language selector.
-2. **Output.** A running log of your work: the results of every analysis, your [notes](#notes), and what you did to the data. **Add note** writes a comment into it; the **×** on an entry removes it, and **Clear** removes everything (**Undo** puts it back). With **Auto-update** on, results run again by themselves when their data change (see [Results that follow their data](#live-results)). The output is saved with the project. It follows the interface language: switch languages and the whole log switches too.
+2. **Output.** A running log of your work: the results of every analysis, your [notes](#notes), and what you did to the data. **Add note** writes a comment into it; the **×** on an entry removes it, and **Clear** removes everything (**Undo** puts it back). With **Auto-update** on, results run again by themselves when their data change (see [Results that follow their data](#live-results)). The output is saved with the project. It follows the interface language: switch languages and the whole log switches too, the reason an analysis could not run included.
 3. **Worksheet.** Your data, in columns C1, C2, C3… like a spreadsheet. Messages about your data (for example, a column that changed type) appear at the right end of its title bar.
 4. **The status bar.** A reminder that your data stays on this computer, and the build number of the version you are using (for example *Build 6d7a121*), with **Check for updates** beside it (see [Updates](#updates)). Please include the build number when you report a problem.
 
 When the [super calculator](#super-calculator) is open, it sits to the right of the output and the worksheet (above them on a phone).
+
+In a window narrower than about 1100 pixels (1360 in Spanish, whose words are longer) or shorter than 760, a menu's submenus open inside it, indented, instead of to its side, and a long menu scrolls, so no command falls off the screen.
+
+When you press **OK** in a dialog and the settings can't be used with your data (a column of groups that has three groups where a 2-sample t needs two, say), the dialog stays open and says why in red above its buttons, so you can change what it asks and try again.
 
 ### Language and number formats {#language}
 
@@ -250,7 +256,7 @@ Before anything changes, StatLab shows a preview of the first 10 rows, typed the
 | Setting | What it means |
 | --- | --- |
 | **Delimiter** | What separates the columns: comma, semicolon, tab or vertical bar. CSV files from Excel in Spanish use semicolons. |
-| **Decimal separator** | Point (`1.5`) or comma (`1,5`). |
+| **Decimal separator** | Point (`1.5`) or comma (`1,5`). When every number in the file has three digits after its separator (`25.012`, `1,234`), the numbers alone cannot tell: a comma-separated file then uses the point, a semicolon-separated one the comma, and for tabs or bars StatLab follows this computer's language and says so above the preview, since a wrong choice reads each number a thousand times off. |
 | **Dates** | Day/month/year, month/day/year or year-month-day. |
 | **First row has column names** | Uncheck it if the first row is data. |
 | **Sheet** | For a workbook with several sheets, which one to import. |
@@ -267,6 +273,9 @@ Delimiter, decimal separator and dates are settings for text files only; Excel f
 - **Duplicate names.** If an imported column name is already in use, StatLab adds a number: *Line_2*.
 - **Blank rows at the end** of a file are ignored.
 - **TRUE/FALSE** cells from Excel are imported as text.
+- **Missing values written as words.** In a column of numbers or dates, `NA`, `N/A`, `#N/A`, `NaN`, `NULL` and a lone `-` are read as missing values. In a column with other text they stay as written.
+- **Numbers stored as text.** A number Excel stores as text among real numbers (the green triangle) is read as a number. A whole column of them, or codes such as `0012`, `+5` or `1e5`, stay text.
+- **Chart sheets** in a workbook are left out; only worksheets are listed.
 
 ## Exporting data {#exporting}
 
@@ -354,7 +363,7 @@ Data you give an AI assistant go to the company that runs it, so whether you may
 To run a recipe without opening the app, for example on each new file a test bench writes, use StatLab's command line. It needs [Node.js](https://nodejs.org/) 22 or later; npm, which comes with Node.js, gets it from statlab.cc:
 
 ```
-npx -y https://statlab.cc/cli/statlab-2.1.0.tgz run weekly.recipe.json lot-12.csv -o lot-12.pdf
+npx -y https://statlab.cc/cli/statlab-2.3.0.tgz run weekly.recipe.json lot-12.csv -o lot-12.pdf
 ```
 
 Or install it once with `npm install -g https://statlab.cc/cli/statlab.tgz` and type `statlab` (run the install again to update it).
@@ -386,11 +395,11 @@ Plugins from this repository don't update by themselves unless you turn that on 
 In other apps, add the server yourself:
 
 ```
-claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.1.0.tgz mcp
-codex mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.1.0.tgz mcp
+claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.3.0.tgz mcp
+codex mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.3.0.tgz mcp
 ```
 
-Other apps take the same command in their settings: `npx` with the arguments `-y`, `https://statlab.cc/cli/statlab-2.1.0.tgz` and `mcp`. Add `--lang es` for Spanish reports. `npx` keeps the copy it first downloads from an address, so the address carries the version: when a new version comes out, this guide shows its address, and you add the server again with it. To keep up without that, install the command line once with `npm install -g https://statlab.cc/cli/statlab.tgz` (run it again to update) and add `statlab mcp` as the server, for example `claude mcp add statlab -- statlab mcp`.
+Other apps take the same command in their settings: `npx` with the arguments `-y`, `https://statlab.cc/cli/statlab-2.3.0.tgz` and `mcp`. Add `--lang es` for Spanish reports. `npx` keeps the copy it first downloads from an address, so the address carries the version: when a new version comes out, this guide shows its address, and you add the server again with it. To keep up without that, install the command line once with `npm install -g https://statlab.cc/cli/statlab.tgz` (run it again to update) and add `statlab mcp` as the server, for example `claude mcp add statlab -- statlab mcp`.
 
 Then ask the app to use StatLab with your question. It gets four tools:
 
@@ -400,6 +409,61 @@ Then ask the app to use StatLab with your question. It gets four tools:
 - **run_recipe** runs it and writes the files it names: the report (PDF, web page, Markdown or ZIP), the project and the code as a notebook. It answers with what the report says, without your data, so the app can explain the results quoting StatLab's numbers.
 
 The tools read and write files where the app asks, relative to the folder the app started them in. From a data file, the app gets only column names, types and summary statistics, and the report text without the data table; anything you paste into the chat, though, goes to the app's company, as with any assistant.
+
+## Project workspace {#workspace}
+
+An improvement project follows a roadmap: DMAIC's Define, Measure, Analyze, Improve and Control, or another set of phases. The **Project** menu keeps that roadmap in the project file, beside the data and the analyses, so each tool and result sits in the phase it serves and each phase ends with a review.
+
+### Start a workspace {#workspace-new}
+
+Choose **Project › New workspace…** and pick a roadmap. Each one names its phases and what it is for: DMAIC to improve an existing process, DMADV and CDOV to design a new product or process, dominant-cause search, 8D for a customer complaint, A3, PDCA, a kaizen event, QFD, or Just do it for a quick fix. **Create** opens the workspace's pane beside the Output and the worksheet. A project has one workspace; starting another asks first, and replaces its tools and reviews but keeps the analyses in the Output pane.
+
+**Project › Show workspace** hides the pane and shows it again. It opens by itself when you open a project that has a workspace, and when StatLab restores your work after a reload.
+
+### Phases and tollgates {#workspace-phases}
+
+The top of the pane shows the roadmap's phases in order: the current phase is filled, a phase that passed its review shows a ✓. Click a phase, or move between them with the arrow keys, Home and End, to see its work. For the phase you are looking at, the pane shows:
+
+- **Tollgate**: what the review at the end of the phase approves, such as "an approved charter with a baseline metric and a goal".
+- **Tools**: the tools you added to this phase. Click one to open it, or × to remove it (**Undo** puts it back). Pick another under **Tool to add**: the tools usual in this phase come first, then every tool by family.
+- **Analyses**: the results attached to this phase. Click one to scroll the Output pane to it.
+- **Suggested analyses**: the analyses this phase usually needs. Each opens its dialog.
+
+**Tollgate review…** (in the pane, or **Project › Tollgate review…** for the current phase) lists the phase's questions as check boxes, with notes, the reviewer's name (your name from Project details, to start) and the date. **Save** keeps your answers. **Pass the phase** marks it passed with the reviewer and the date and makes the next open phase current. A passed phase can be reopened from the same dialog, and it becomes current again.
+
+### Tools {#workspace-tools}
+
+The **Project** menu lists the tools by family: Define and Plan, Maps, Ideas and Causes, Risk and Control, Decisions, Lean, and Improve and Hand Off. Choosing one adds it to the current phase and opens it; without a workspace, StatLab asks for a roadmap first.
+
+A tool opens in its own window. Its fields are labelled boxes; a table has **Add row**, and each row can move up or down or be removed with the buttons at its end. Values worked out from the others (such as the gap between a charter's baseline and goal) are shown as they are worked out, never typed, and a table's totals sit beneath it. The tool's title, at the top, names it in the pane and in reports. Under the title is what the tool is for and, below its buttons, a link to its lesson in Learn. What you type is kept as you go, with the project: **Done** closes the window.
+
+Coded values, such as an FMEA's action priority, a Kano category or an idea's quadrant, are shown as words. Many tools draw a picture of what you typed beneath their fields, as the Output pane draws charts, and the storyboard report carries it: the fishbone, mind map, CT tree and CTQ tree as trees; the cause-and-effect matrix, Pugh matrix, house of quality, Kano analysis and the FMEAs as bars (an FMEA's by RPN, colored by action priority, with a mark at the RPN after the action); the stakeholder analysis and impact vs. effort as grids; the SWOT as its four quadrants; the project plan as a Gantt chart; the process map and value stream map as flows; line balancing, quick changeover, the 5S audit and the work combination chart as bars; and the Monte Carlo simulation as a histogram.
+
+A new tool starts from what the project already holds, where one tool feeds another:
+
+- A **cause-and-effect matrix** starts with every cause on the project's fishbones as an input, its category as the step, and three outputs to weigh.
+- A **process FMEA** starts with the last cause-and-effect matrix's inputs that scored at or above the mean total (the mean over the inputs that have at least one score), highest first, at most 15.
+- A **control plan** starts with the last process FMEA's process as its part and a row for each failure mode with a cause, its controls as the control method.
+- A **CTQ tree** starts with each voice's need and CTQ from the voice of the customer.
+- A **solution desirability matrix** starts with the last Pugh matrix's concepts.
+- A **pilot plan** starts with the charter's metric, unit, baseline and goal.
+- A **handoff checklist** starts with the action plans' actions not yet done, with their owners and dates.
+- **Standard work** takes its takt time from the last line balance, and a **work combination chart** its steps and takt from the last standard work (or the takt from the last line balance).
+- A new **5S audit** of an area starts with the last audit's area, with its scores kept as an earlier audit.
+
+The FMEAs' **action priority** (high, medium or low, from severity, occurrence and detection) follows StatLab's own criteria, written out in the [FMEA lesson](https://statlab.cc/learn/fmea-explained/), not the AIAG-VDA handbook's table; a plant that holds a license to that table can use it beside the ratings.
+
+The **Monte Carlo simulation** (**Project › Risk and Control**) draws each input from its own distribution (normal, uniform, triangular or lognormal) and works out the output's formula, written as in the calculator (such as `Housing - (A + B + C)`), run by run: 10 to 1,000,000 runs (10,000 when blank) from a seed (1 when blank), so the same seed gives the same result. It gives the output's mean, standard deviation, percentiles, the parts per million outside the specification limits, Pp and Ppk, and each input's share of the variation, with the output's histogram against the limits.
+
+### Attaching analyses {#workspace-analyses}
+
+While a workspace is open, each analysis in the Output pane has a **Phase** list beside its title. Choose the phase the result belongs to, or **No phase**. An analysis you run while a workspace is open goes to the current phase by itself, so the evidence for each tollgate collects as you work.
+
+The workspace is saved in the `.statlab` file with everything else, and autosaved in this browser.
+
+### Storyboard report {#workspace-storyboard}
+
+When the project has a workspace, **File › Report** writes it as a storyboard, the project told phase by phase; **Project › Storyboard report…** opens the same dialog. Its item **Storyboard: the project phase by phase, with its tools** is ticked to start; untick it for the plain report of the analyses. The storyboard opens with the roadmap and a table of its phases, then takes each phase in order: its status (passed, by whom and when, or open), its tollgate, the checklist's answers and notes, each tool filed in the phase with what it is for, its fields and tables (worked-out values included, empty fields and rows left out) and its drawing, and the analyses attached to the phase. What is attached to no phase follows, then the data. It comes in every format File › Report writes: HTML, Markdown, PDF and the rest.
 
 ## Changing your data: the Data menu {#data}
 
@@ -527,7 +591,7 @@ The super calculator remembers its lines and variables in this browser until you
 
 ### Formula reference {#formulas}
 
-**Columns.** Write `C1`, `C2`… or the column's name in single quotes: `'Wall thickness'`. A name made only of letters, digits and `_` also works without quotes: `Diameter`, `Diámetro`. Upper and lower case do not matter. To put a single quote inside a quoted name, double it: `'Operator''s note'`.
+**Columns.** Write `C1`, `C2`… or the column's name in single quotes: `'Wall thickness'`. A name made only of letters, digits and `_` also works without quotes: `Diameter`, `Diámetro`. Upper and lower case do not matter. To put a single quote inside a quoted name, double it: `'Operator''s note'`. A label past the worksheet's last column, such as `C50` in a worksheet of 8 columns, is an error rather than missing values, so a mistyped number is caught.
 
 **Values.** Numbers always use a decimal point in formulas (`2.5`), whatever your region, because the comma separates values in functions; you can also separate them with `;`. Text goes in double quotes: `"Line A"`. A lone `*` stands for a missing value.
 
@@ -539,6 +603,8 @@ The super calculator remembers its lines and variables in this browser until you
 | `=` `<>` `<` `<=` `>` `>=` | compare (`==` and `!=` work too); true is stored as 1 and false as 0 |
 | `AND` `OR` `NOT` | combine conditions (`&&` `\|\|` `!` work too) |
 | `( )` | group: `(C1 + C2) / 2` |
+
+Powers come before a minus sign and are worked from the right, as in mathematics: `-2^2` is −4 and `2^3^2` is 512. Excel gives 4 and 64, so write `(-x)^2` to square a negative number. A formula may nest up to 100 parentheses and hold about 500 terms; for longer sums, use `SUM` over a column.
 
 **Row by row.** Most functions work on each row: `SQRT(Area)` takes the square root of every value.
 
@@ -678,7 +744,7 @@ Files and reports get each interval as two rows, lower and upper, with every val
 **Stat › Basic Statistics › Normality test…** checks whether one column could come from a normal distribution, which many tools, such as capability analysis and t tests, assume. Choose the **Variable** and a **Test**:
 
 - **Anderson-Darling**, the usual choice: it gives extra weight to the tails. The p-value comes from D'Agostino and Stephens' formula for A² adjusted for the sample size; very small ones show as <0.005.
-- **Ryan-Joiner**: the correlation between the sorted data and their normal scores, close to the Shapiro-Wilk test. The p-value is interpolated between critical values and shows as <0.010 or >0.100 beyond them.
+- **Ryan-Joiner**: the correlation between the sorted data and their normal scores, close to the Shapiro-Wilk test. The p-value is interpolated between critical values and shows as <0.010 or >0.100 beyond them. Past 500 values the critical values come from Royston's approximation for the Shapiro-Francia test, since the usual formulas drift there and would call too few large samples nonnormal.
 - **Kolmogorov-Smirnov**: the largest gap between the data's cumulative percentages and those of the fitted normal, in Lilliefors' version, since the mean and standard deviation come from the data. The p-value is interpolated from Stephens' table and shows as <0.010 or >0.150 beyond it.
 
 The result is a **normal probability plot**: each value against the percent of the data at or below it ((i − 0.3)/(n + 0.4), Benard's approximation), on a scale where data from a normal distribution fall along a straight line. The line is the normal with the data's mean and standard deviation. The table gives N, N\*, the mean, the standard deviation, the test statistic and the p-value.
@@ -770,7 +836,7 @@ To compare the levels of several factors at once, with the data unbalanced (some
 - **Covariates**: optional numeric columns that change from row to row, such as a material's glass content; their effect is taken out before the levels are compared (analysis of covariance).
 - **Terms**: **Main effects** (each factor and covariate alone), **Two-way interactions** (every pair of factors too) or **Full factorial** (every interaction of up to four factors, the default).
 - **Fitted means** and **Tukey's comparisons**: each factor's and each interaction's fitted means with their intervals, and each factor's levels compared in pairs.
-- **Confidence level**, **Residual plots** and **Predict the rows that have every factor and covariate but no response**, as in [Fit regression model](#fit-regression).
+- **Confidence level**, **Residual plots** and **Predict the rows that have every predictor but no response**, as in [Fit regression model](#fit-regression).
 
 Each factor is coded (1, 0, −1), so a coefficient is a level's departure from the average of its factor's levels. The analysis of variance gives each term's **adjusted** sum of squares, what it adds after every other term, with its F test: the test to read, since it does not depend on the order of the terms. A second table gives the **sequential** sums of squares, in the order covariates, factors, interactions. The **fitted means** weigh every level of the other factors alike and hold each covariate at its mean, so an unbalanced design or an uneven covariate does not tilt them: they answer what each level would give if everything else were the same. **Tukey's comparisons** test every pair of a factor's fitted means with intervals that hold all together, and group the levels by letters: levels that share no letter differ. When a combination of levels was never run, its interaction can't be estimated, and the result gives neither the fitted means nor the comparisons. StatLab solves the fit in double-double arithmetic and the studentized range by its own integral; its numbers are checked against Montgomery's worked examples and the [Learn article](https://statlab.cc/learn/general-linear-model/), and [Help › Examples](#examples) fits the spot welding experiment's full factorial.
 
@@ -789,8 +855,8 @@ The statistics are worked out with exact whole numbers where the counts allow, s
 The commands under **Stat › Nonparametrics** compare medians and check sequences without assuming the data follow a normal distribution. They work from the order of the values (their ranks), so one wild reading or a skewed shape barely moves them. Use them when a [normality test](#normality) fails on a small sample, or when the data are ranks or scores to begin with; with normal data the [tests of means](#means-tests) and [one-way ANOVA](#one-way-anova) see a real difference with fewer values.
 
 - **1-sample sign test…** counts the values above and below a **Hypothesized median** in each of the **Samples**, and gives the exact binomial p-value whatever the sample size. Its confidence interval for the median takes two of the sorted values, so it cannot hit the level exactly: it shows the interval just below the level, the one just above, and between them an interval interpolated to the level, each with its confidence. Leave the median empty to show only the intervals.
-- **1-sample Wilcoxon…** also tests a median, from the ranks of the distances to it, and assumes the values spread symmetrically about it. The estimate is the median of the Walsh averages (every pair of values averaged), and the interval comes with the confidence it achieves.
-- **Mann-Whitney…** compares two independent samples, **Sample 1** and **Sample 2**: W is the first sample's rank sum, the estimate is the median of every difference between a value of sample 1 and one of sample 2, and the interval is for that difference. With ties it also gives the p-value adjusted for them.
+- **1-sample Wilcoxon…** also tests a median, from the ranks of the distances to it, and assumes the values spread symmetrically about it. The estimate is the median of the Walsh averages (every pair of values averaged), and the interval comes with the confidence it achieves: exact, and at least the level asked for (common quality software takes the closest level by a normal approximation, so the two can differ by one Walsh average).
+- **Mann-Whitney…** compares two independent samples, **Sample 1** and **Sample 2**: W is the first sample's rank sum, the estimate is the median of every difference between a value of sample 1 and one of sample 2, and the interval is for that difference, with its exact achieved confidence, as for Wilcoxon. With ties it also gives the p-value adjusted for them.
 - **Kruskal-Wallis…** compares the medians of three or more levels, a **Response** by a **Factor** column: each level's median, mean rank and z, and H with (levels − 1) degrees of freedom, adjusted for ties where there are any.
 - **Mood's median test…** asks the same with a cruder count: how many values of each level fall at or below the overall median, and how many above, tested by chi-square. It resists outliers better than Kruskal-Wallis but sees less with clean data. It gives each level's median with a 95% interval.
 - **Friedman test…** compares **Treatment**s measured in **Blocks**, such as settings tried on each day or by each operator: one value for each treatment and block, ranked within each block, so the differences between blocks drop out. It gives each treatment's rank sum and estimated median, and S, adjusted for ties.
@@ -913,8 +979,8 @@ The tests look for patterns that are unlikely when only common causes are at wor
 | --- | --- |
 | 1 | 1 point more than 3 standard deviations from the center line |
 | 2 | 9 points in a row on the same side of the center line |
-| 3 | 6 points in a row, all increasing or all decreasing |
-| 4 | 14 points in a row, alternating up and down |
+| 3 | 7 points in a row, all rising or all falling (6 steps the same way) |
+| 4 | 15 points in a row, alternating up and down (14 steps) |
 | 5 | 2 out of 3 points more than 2 standard deviations from the center line (same side) |
 | 6 | 4 out of 5 points more than 1 standard deviation from the center line (same side) |
 | 7 | 15 points in a row within 1 standard deviation of the center line (either side) |
@@ -925,7 +991,7 @@ All 8 run on Xbar and I charts; R, S, MR, P, NP, C and U charts take tests 1 to 
 Where descriptions of the tests leave a choice, StatLab:
 
 - counts a point exactly on the center line on neither side, so it ends a run for test 2;
-- treats two equal values in a row as neither rising nor falling, so they end a run for tests 3 and 4; test 3's 6 points make 5 rises or 5 falls;
+- treats two equal values in a row as neither rising nor falling, so they end a run for tests 3 and 4; test 3 counts 6 rises or 6 falls, so its run spans 7 points, and test 4 counts 14 alternating steps over 15 points, as common quality software does;
 - flags a point for tests 5 and 6 only when that point itself is beyond the zone;
 - starts every test afresh at each stage, and passes over missing points, so a run continues across a gap.
 
@@ -967,7 +1033,7 @@ Both take **Points that set the lines**, how many of the first points estimate t
 
 **Stat › Control Charts › Multivariate charts** watches 2 to 10 related measurements with one statistic, so a change in how they move together shows even when each one alone looks fine. Each takes the **Variables**, a **Subgroup size** (1 for individual observations), how many of the first points estimate the means and covariance, or the **Means** and **Covariance matrix** if known:
 
-- **T² chart…** charts Hotelling's T², each point's squared distance from the mean in units of the covariance. Its upper limit leaves the **False-alarm rate** α (0.0027) above it: from the beta distribution for the points that set the mean and covariance (Phase I), from the F distribution for later points (Phase II), from the chi-square when they are known; give **Observations behind the given values** to judge new points against means and a covariance estimated earlier.
+- **T² chart…** charts Hotelling's T², each point's squared distance from the mean in units of the covariance. Its upper limit leaves the **False-alarm rate** α (0.00135) above it: from the beta distribution for the points that set the mean and covariance (Phase I), from the F distribution for later points (Phase II), from the chi-square when they are known; give **Observations behind the given values** to judge new points against means and a covariance estimated earlier.
 - **Generalized variance chart…** charts the determinant |S| of each subgroup's covariance matrix, which grows when the variables spread more or stop moving together, with limits K standard deviations of |S| about its mean; the subgroups need at least one more value than the variables.
 - **MEWMA chart…** charts the exponentially weighted average of the deviations from the mean, with weight **λ** (0.1), as a T² in units of its own covariance, against a limit **h**, given or found so that a steady process runs the **In-control average run length** (200) on average before a false alarm.
 
@@ -986,7 +1052,7 @@ A capability analysis compares a process's spread with its specification: how mu
 **Stat › Quality Tools › Capability analysis › Normal…** takes:
 
 - **How the data are arranged**: **All observations in one column**, with a **Subgroup size** (1 for single values in time order) or **Subgroup IDs in a column**; or **One subgroup per row, across columns**, as for the [charts for subgroups](#subgroup-charts).
-- **Specification**: the **Lower specification limit** (LSL), the **Upper specification limit** (USL), or both, and an optional **Target**. With one limit, the indices measure the distance to that limit, and Cp and Pp, which need the tolerance width, are missing.
+- **Specification**: the **Lower specification limit** (LSL), the **Upper specification limit** (USL), or both, and an optional **Target**, which must lie between the limits. With one limit, the indices measure the distance to that limit, and Cp and Pp, which need the tolerance width, are missing.
 - **Estimate σ within with**: for **Subgroups of 2 or more values**, the pooled standard deviation (the default), Rbar or Sbar; for **Single values**, the average moving range (the default), the median moving range or the square root of MSSD. **Use unbiasing constants** divides the pooled standard deviation and Sbar by c4, and MSSD by c4′.
 - **Historical values** (optional): a mean, which replaces the sample mean in every index, and a standard deviation, which replaces σ within.
 - **Process spread, in standard deviations**: 6 by default, so Cp compares the tolerance with 6σ.
@@ -1094,7 +1160,7 @@ Blank cells and repeated causes are left out. Up to 12 causes are drawn on a bra
 
 Data recorded too coarsely, such as to the nearest 0.01 mm when the process varies by a few thousandths, hide the process's variation in the rounding. Many ranges come out zero, the control limits come out too tight, and the charts show signals that are not real. This check, following Donald J. Wheeler, tells you whether the measurement increment is fine enough for control charts and capability.
 
-**Stat › Quality Tools › Chunky-data check…** takes the data arranged as for the [run chart](#run-chart), and an optional **Measurement increment**. Left empty, the increment is found in the data as the greatest common divisor of the differences between the values (written to 12 significant digits, so floating-point noise doesn't shrink it); or type your gage's resolution, such as 0.01.
+**Stat › Quality Tools › Chunky-data check…** takes the data arranged as for the [run chart](#run-chart), and an optional **Measurement increment**. Left empty, the increment is found in the data as the greatest common divisor of the differences between the values (written to 12 significant digits, so floating-point noise doesn't shrink it); or type your gage's resolution, such as 0.01. Type it too when the readings need more than 12 digits, such as 1000000000.000001, since those digits are past the reading.
 
 A range is the difference of two recorded values, so it can only be 0, 1, 2… times the increment. The result draws the range chart (the moving range chart for single values) with these possible values as dashed lines, and counts how many lie within its limits: from zero, or from the lower limit for subgroups of 7 or more, up to the upper limit. The limits are those of an R or MR chart from the average range; when subgroups differ in size, each size gets its own limits and its own count. Wheeler's rule reads the count:
 
@@ -1398,7 +1464,7 @@ Reports always use each result as it is in the Output pane.
 
 ### The analysis engine {#engine}
 
-Every Stat and Graph analysis runs in StatLab's own engine, written in Rust and compiled to WebAssembly. It replaced the Python engine of earlier versions one command at a time, and each command moved only once it gave the same results as before, to 12 significant digits, on published reference data and on thousands of random datasets. The engine is part of the app itself (about 180 KB compressed): it starts in a moment, even on a phone, and works offline from your first visit, with nothing more to download. The probability functions and random numbers behind [Probability distributions](#probability-distributions) and [Random data](#random-data) have been rewritten in Rust too, checked against the earlier ones at over 150,000 points, and those dialogs use them.
+Every Stat and Graph analysis runs in StatLab's own engine, written in Rust and compiled to WebAssembly. It replaced the Python engine of earlier versions one command at a time, and each command moved only once it gave the same results as before, to 12 significant digits, on published reference data and on thousands of random datasets. The engine is part of the app itself (under 1 MB compressed): it starts in a moment, even on a phone, and works offline from your first visit, with nothing more to download. The probability functions and random numbers behind [Probability distributions](#probability-distributions) and [Random data](#random-data) have been rewritten in Rust too, checked against the earlier ones at over 150,000 points, and those dialogs use them.
 
 **Show code** still shows Python for every result, and that Python gives the same numbers, so you can check any result with code StatLab did not write; its **Rust** shows the engine's own code. The engine comes from statlab.cc, like the rest of the app: no data is sent anywhere.
 
@@ -1504,7 +1570,7 @@ A pie suits a few large shares of a meaningful whole. To compare similar shares,
 - **3D surface plot…** shows Z as a landscape seen from above at an angle, shaded by the same bands.
 - **3D wireframe plot…** shows the same landscape as a net of lines, so you can see through it to the back.
 
-When the rows cover every pairing of the values of X and Y, as a factorial or a table of trials does, each point of the plot is the mean of its rows, with nothing guessed. Otherwise StatLab fills a mesh between the rows (**Mesh nodes along each side**, 25 to start, from 2 to 100), each node an average of the rows weighted toward the nearest ones; the surface passes through every row and never goes above the highest or below the lowest, and the contour plot marks the rows with dots. **Contour levels** at 0 picks round levels by itself; 1 to 6 spaces that many evenly between the lowest and highest Z. The tables give how the plot was drawn, the highest and lowest points with whether each lies on the edge of the region tried, and the contour levels. Between the rows the picture is a smooth guess, not a fitted model: to fit one and find its peak, use [Analyze response surface design](#doe-response-surface-analyze). The [Learn article](https://statlab.cc/learn/contour-plot/) explains how to read them.
+When the rows cover every pairing of the values of X and Y, as a factorial or a table of trials does, each point of the plot is the mean of its rows, with nothing guessed. Otherwise StatLab fills a mesh between the rows (**Mesh nodes along each axis**, 25 to start, from 2 to 100), each node an average of the rows weighted toward the nearest ones; the surface passes through every row and never goes above the highest or below the lowest, and the contour plot marks the rows with dots. **Contour levels** at 0 picks round levels by itself; 1 to 6 spaces that many evenly between the lowest and highest Z. The tables give how the plot was drawn, the highest and lowest points with whether each lies on the edge of the region tried, and the contour levels. Between the rows the picture is a smooth guess, not a fitted model: to fit one and find its peak, use [Analyze response surface design](#doe-response-surface-analyze). The [Learn article](https://statlab.cc/learn/contour-plot/) explains how to read them.
 
 ### Time series plot {#time-series-plot}
 
@@ -1541,7 +1607,7 @@ Use the menus with the mouse or the keyboard. With the mouse (or a finger), clic
 3. Use <kbd>↑</kbd> and <kbd>↓</kbd> to choose an item, <kbd>→</kbd> to open a submenu, and <kbd>Enter</kbd> to run it. Typing a letter jumps to the next item that starts with it.
 4. <kbd>Esc</kbd> closes a menu.
 
-Menu items that work show their keyboard shortcut. Items with a phase badge (such as **P2**) are planned: choosing one tells you in the output which phase brings it, with a link to its Learn article.
+Menu items that work show their keyboard shortcut. Items with a phase badge (such as **P9**) are planned: choosing one tells you in the output which phase brings it, with a link to its Learn article.
 
 ## Keyboard shortcuts {#shortcuts}
 
@@ -1570,7 +1636,7 @@ Menu items that work show their keyboard shortcut. Items with a phase badge (suc
 - **Nothing is uploaded.** Your data is processed inside your browser. Files you open, import, save and export go between StatLab and your own computer only.
 - **No account, no tracking.** StatLab has no accounts, adds no analytics or advertising of its own, and sets no cookies. StatLab is served by Cloudflare, which processes your IP address, your browser type and the files requested in order to deliver and protect the site, as any web host does. It never receives your data.
 - **What your browser keeps.** To save your work automatically, remember your language, your name and the calculator's history, and work offline, StatLab stores data in this browser (IndexedDB, localStorage and the service worker's cache). Nobody else can see it. Clearing this site's data in your browser deletes it.
-- **Offline.** After your first visit, StatLab opens and works with no internet connection: your browser keeps a copy of the app, its analysis engine included. The [examples](#examples) under **Help › Examples** download when you ask for one, so they need a connection.
+- **Offline.** After your first visit, StatLab opens and works with no internet connection: your browser keeps a copy of the app, its analysis engine included. The [examples](#examples) under **Help › Examples** download when you ask for one, and the Learn articles behind every **Learn more** link are web pages, so both need a connection.
 
 ### Updates {#updates}
 
@@ -1634,7 +1700,7 @@ Then the new features come, in this order. The phase badges in the menus refer t
 | P9 | Time series and multivariate analysis |
 | P10 | Assistant, graph builder, advanced graphs, plant-floor mode, simulators and learning paths |
 | P11 | The hardest math: reliability and survival analysis, mixed models and MANOVA, nonlinear, partial least squares and ordinal and nominal logistic regression, optimal designs, ARIMA, distribution identification and Johnson transformations, expanded gage R&R, factor, discriminant and correspondence analysis |
-| Later | Predictive analytics: decision trees, random forests, gradient boosting |
+| Later | Predictive analytics: decision trees, random forest models, gradient boosting |
 
 Every analysis shows the Python and Rust code behind its result, and every tool will come with a lesson and a worked example.
 
@@ -1654,6 +1720,8 @@ Every analysis shows the Python and Rust code behind its result, and every tool 
 
 **Decimal points or commas are read wrongly when I import.** In the import dialog, change **Decimal separator** and check the preview. When typing, StatLab follows your browser's region (see [Language and number formats](#language)).
 
+**An analysis says the values are too large or too close.** Control charts, capability, the normality test and the normal and exponential probability plots work with squares of the values, which a computer cannot hold past about 1e300. They refuse values beyond 1e150 in size, or values that differ by less than 1e-150, rather than give wrong numbers. Record the values in other units (divide or multiply them all by the same power of ten) and run the analysis again.
+
 **Dates have day and month swapped.** In the import dialog, change **Dates**. When typing, use the year-month-day form (`2026-12-02`), which is never ambiguous.
 
 **Save downloads a copy every time.** Your browser cannot write over files. Use Chrome or Edge to save over the same file, or keep the newest download.
@@ -1668,7 +1736,7 @@ Every analysis shows the Python and Rust code behind its result, and every tool 
 
 ## About StatLab {#about}
 
-StatLab is free and open-source software under the MIT license, made and run by Jose Andres Ledezma Sanchez. It is becoming a fully Rust app, compiled to WebAssembly for the browser. Its code, build plan and progress are public at [github.com/andres39-spec/Statlab](https://github.com/andres39-spec/Statlab).
+StatLab is free and open-source software under the MIT license, made and run by Jose Andres Ledezma Sanchez. It is written in Rust, compiled to WebAssembly for the browser. Its code, build plan and progress are public at [github.com/andres39-spec/Statlab](https://github.com/andres39-spec/Statlab).
 
 The build number at the bottom right of the screen identifies exactly which version you are using.
 

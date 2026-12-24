@@ -39,8 +39,8 @@ All eight [tests for special causes](learn:special-cause-tests) apply, with zone
 | --- | --- |
 | 1 | 1 point beyond 3σ |
 | 2 | 9 points in a row on one side of the center line |
-| 3 | 6 points in a row all increasing or all decreasing |
-| 4 | 14 points in a row alternating up and down |
+| 3 | 7 points in a row, all rising or all falling (6 steps the same way) |
+| 4 | 15 points in a row, alternating up and down (14 steps) |
 | 5 | 2 of 3 points beyond 2σ on the same side |
 | 6 | 4 of 5 points beyond 1σ on the same side |
 | 7 | 15 points in a row within 1σ |
@@ -58,7 +58,7 @@ A hospital lab runs a glucose control sample on its chemistry analyzer every mor
 
 All values in mg/dL. The mean is x̄ = 100.45 mg/dL. The 19 moving ranges add up to 37.4, so MR̄ = 1.968 mg/dL and σ̂ = 1.968 / 1.128 = 1.745 mg/dL.
 
-- UCL = 100.45 + 3 × 1.745 = 105.69 mg/dL; LCL = 95.21 mg/dL.
+- UCL = 100.45 + 3 × 1.745 = 105.69 mg/dL; LCL = 95.21 mg/dL (StatLab, working from the unrounded mean and σ, prints 105.683 and 95.217).
 - The 1σ zone runs from 98.70 to 102.20 mg/dL; the 2σ zone from 96.96 to 103.94 mg/dL.
 
 On day 21, a new reagent lot is loaded. The next four results are 103.4, 103.5, 102.6 and 104.9 mg/dL.
@@ -79,7 +79,7 @@ No result after the new reagent lot crossed a line, but all four sat above the b
 
 - **A point beyond the limits** is a large, sudden change, or an error in that one measurement. Rerun or recheck it before acting on the process.
 - **Test 2 or Test 6** often means a step change, typical after a new lot, a recalibration or a maintenance job.
-- **Test 3** (6 in a row rising or falling) points to drift: a reagent aging, a tool wearing, a temperature creeping.
+- **Test 3** (6 rises or 6 falls in a row) points to drift: a reagent aging, a tool wearing, a temperature creeping.
 - **Test 7** (15 in a row hugging the center line) usually means σ̂ is too large, for example because the baseline included a special cause.
 
 Labs that run quality control may know this layout as a Levey-Jennings chart. That chart usually takes σ from the standard deviation of the baseline values; here the baseline standard deviation is 2.09 mg/dL, larger than σ̂ because it also contains any drift in the 20 days.

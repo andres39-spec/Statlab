@@ -2,9 +2,13 @@
 //! `{ en, es }` pair. `strings.rs` is v1's `ui` (`src/i18n/strings.ts`), key for key, with v1's
 //! names; `src/i18n/strings.differential.test.ts` held it to the TypeScript. `dialogs.rs` is v1's
 //! `dialogs` (`src/i18n/dialogStrings.ts`), the words of the Stat and Graph dialogs, likewise.
+//! `workspace.rs` holds the project workspace's words (P4).
 
 pub mod dialogs;
+pub mod engine_errors;
+pub mod storyboard;
 pub mod strings;
+pub mod workspace;
 
 use serde::Deserialize;
 use serde_json::{Value, json};

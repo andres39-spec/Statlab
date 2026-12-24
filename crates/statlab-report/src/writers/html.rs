@@ -8,9 +8,10 @@ use crate::i18n::strings as ui;
 use crate::i18n::translate;
 use crate::views::TableData;
 
-/// A string for CSS `content`, quoted and escaped.
+/// A string for CSS `content`, quoted and escaped. `<` is written `\3c ` so a title holding
+/// `</style>` cannot end the style sheet and run script (M4 review).
 fn css_string(text: &str) -> String {
-    format!("\"{}\"", text.replace('\\', "\\\\").replace('"', "\\\"").replace('\n', " "))
+    format!("\"{}\"", text.replace('\\', "\\\\").replace('"', "\\\"").replace('\n', " ").replace('<', "\\3c "))
 }
 
 /// "Page {page} of {pages}" as CSS content with page counters.
@@ -76,7 +77,7 @@ fn block_html(block: &Block) -> String {
         Block::Heading { text, level } => format!("<h{level}>{}</h{level}>", escape(text)),
         Block::Meta { text } => format!("<p class=\"meta\">{}</p>", escape(text)),
         Block::Paragraph { text } => format!("<p>{}</p>", escape(text)),
-        Block::Table { table, note } => table_html(table, note.as_deref()),
+        Block::Table { table, note, .. } => table_html(table, note.as_deref()),
         Block::Drawing { drawing, .. } => format!("<figure class=\"graph\">{}</figure>", drawing_to_svg(drawing, &PRINT_PALETTE)),
         Block::Code { text, .. } => format!("<pre><code>{}</code></pre>", escape(text)),
         Block::Link { lead, text, url } => {

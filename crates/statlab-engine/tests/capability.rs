@@ -1,5 +1,5 @@
 //! Stat › Quality Tools › Capability analysis against src/analyses/references/capability.json
-//! (scripts/references/capability.py): Montgomery's piston rings as Minitab's help prints them,
+//! (scripts/references/capability.py): Montgomery's piston rings (his Example 6.1's limits),
 //! the NIST/SEMATECH e-Handbook's example, and cases for every estimate of σ within, one-sided
 //! limits, gaps, known values and intervals, as src/analyses/capability.python.test.ts checks them.
 
@@ -170,6 +170,17 @@ fn refuses_where_python_raises() {
     // A target but no limit: Python's min of no room, for Cpm.
     input.target = Some(5.0);
     assert!(capability_analysis(&input).is_err());
+    // A target outside the limits: Cpm would be negative.
+    let mut input = base();
+    input.target = Some(9.5);
+    assert!(capability_analysis(&input).unwrap_err().to_string().contains("outside the specification limits"));
+    input.target = Some(9.0);
+    assert!(capability_analysis(&input).is_ok());
+    // Values whose squares overflow or underflow.
+    let mut input = base();
+    input.subgroups = vec![vec![Some(1e300)], vec![Some(2e300)], vec![Some(1.5e300)]];
+    (input.lsl, input.usl) = (Some(0.0), Some(4e300));
+    assert!(capability_analysis(&input).unwrap_err().to_string().contains("1e150"));
     // Everything there: a result.
     assert!(capability_analysis(&base()).is_ok());
 }

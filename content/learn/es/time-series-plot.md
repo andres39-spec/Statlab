@@ -88,4 +88,4 @@ Superpón hasta cuatro o cinco series en una gráfica si comparten unidades y es
 
 ### ¿Cuántos puntos necesito para ver una tendencia?
 
-No hay un número fijo, pero una tendencia debe durar varios periodos y ser grande frente a la variación de periodo a periodo. Las reglas de las gráficas de corridas y de control dan criterios objetivos; por ejemplo, 6 puntos seguidos todos en aumento es una de las pruebas estándar.
+No hay un número fijo, pero una tendencia debe durar varios periodos y ser grande frente a la variación de periodo a periodo. Las reglas de las gráficas de corridas y de control dan criterios objetivos; por ejemplo, seis subidas seguidas (siete puntos, cada uno más alto que el anterior) es una de las pruebas estándar.

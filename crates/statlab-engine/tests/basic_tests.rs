@@ -1,6 +1,6 @@
 //! The tests of proportions, Poisson rates and variances against the reference values of
-//! scripts/references/basicTests.py (mpmath to 30 digits, checked there against Minitab's help,
-//! NIST's e-Handbook and SciPy), to 12 significant digits.
+//! scripts/references/basicTests.py (mpmath to 30 digits, checked there against NIST's e-Handbook
+//! and SciPy), to 12 significant digits.
 
 use serde_json::{Value, json};
 
@@ -113,4 +113,82 @@ fn fishers_test_of_tens_of_millions_of_trials_is_quick() {
     assert!(started.elapsed().as_secs() < 30, "{:?}", started.elapsed());
     let (fisher, normal) = (out["fisher"].as_f64().unwrap(), out["p"].as_f64().unwrap());
     assert!(fisher > 0.0 && (fisher / normal - 1.0).abs() < 0.01, "{fisher} {normal}");
+}
+
+/// No occurrences: the other side's first count is ⌈e·mean⌉, the root finder's bracket end, where
+/// p was 1 for about a quarter of the means (M4 review). mpmath at 50 digits: e^−μ plus the regularized lower incomplete gamma P(⌈eμ⌉, μ).
+#[test]
+fn no_occurrences_against_a_mean_give_the_exact_two_sided_p() {
+    for (values, hypothesized, expected) in [(vec![0.0], 2.75, 0.07127467383458732), (vec![0.0; 12], 10.0, 7.786501268889638e-53)] {
+        let input = json!({
+            "samples": [{ "values": values }], "length": 1.0, "hypothesized": hypothesized,
+            "alternative": "not-equal", "level": 0.95, "method": "exact",
+        });
+        let result = run("stat.basic.one-poisson", input).unwrap();
+        let p = result["samples"][0]["p"].as_f64().unwrap();
+        assert!((p - expected).abs() <= 1e-12 * expected, "{p} against {expected}");
+    }
+}
+
+/// Every number of a result, in order.
+fn numbers(value: &Value, out: &mut Vec<(String, f64)>, path: &str) {
+    match value {
+        Value::Number(n) => out.push((path.to_owned(), n.as_f64().unwrap())),
+        Value::Object(map) => map.iter().for_each(|(key, value)| numbers(value, out, &format!("{path}.{key}"))),
+        Value::Array(items) => items.iter().enumerate().for_each(|(i, value)| numbers(value, out, &format!("{path}[{i}]"))),
+        _ => {}
+    }
+}
+
+/// The variance tests near 1e±90 give the results of their data in ordinary units, scaled: the
+/// squares and fourth powers behind Bonett's and Levene's methods left the doubles there (M4
+/// review: Bonett's interval was off in its 5th digit at 1e-80 and gone from 1e80 on).
+#[test]
+fn variance_tests_keep_their_digits_far_from_1() {
+    let x: Vec<f64> = vec![4.1, 5.3, 3.9, 6.2, 5.0, 4.4, 5.8, 4.9, 6.6, 3.7, 5.1, 4.6];
+    let y: Vec<f64> = vec![2.2, 7.9, 5.4, 1.8, 8.6, 4.0, 6.9, 3.1, 7.4, 5.5];
+    for power in [300, -300] {
+        let scale = 2f64.powi(power);
+        let scaled = |v: &[f64]| v.iter().map(|v| v * scale).collect::<Vec<_>>();
+        let cases = [
+            (
+                "stat.basic.one-variance",
+                json!({ "samples": [{ "values": x }], "hypothesized": 1.2, "alternative": "not-equal", "level": 0.95 }),
+                json!({ "samples": [{ "values": scaled(&x) }], "hypothesized": 1.2 * scale, "alternative": "not-equal", "level": 0.95 }),
+            ),
+            (
+                "stat.basic.one-variance",
+                json!({ "samples": [{ "n": 12, "stdev": 0.9 }], "hypothesized": 1.2, "alternative": "less", "level": 0.9 }),
+                json!({ "samples": [{ "n": 12, "stdev": 0.9 * scale }], "hypothesized": 1.2 * scale, "alternative": "less", "level": 0.9 }),
+            ),
+            (
+                "stat.basic.two-variances",
+                json!({ "first": { "values": x }, "second": { "values": y }, "hypothesized": 1, "alternative": "not-equal", "level": 0.95, "normal": false }),
+                json!({ "first": { "values": scaled(&x) }, "second": { "values": scaled(&y) }, "hypothesized": 1, "alternative": "not-equal", "level": 0.95, "normal": false }),
+            ),
+            (
+                "stat.basic.two-variances",
+                json!({ "first": { "n": 12, "stdev": 0.9 }, "second": { "n": 10, "stdev": 2.3 }, "hypothesized": 1, "alternative": "greater", "level": 0.95, "normal": true }),
+                json!({ "first": { "n": 12, "stdev": 0.9 * scale }, "second": { "n": 10, "stdev": 2.3 * scale }, "hypothesized": 1, "alternative": "greater", "level": 0.95, "normal": true }),
+            ),
+        ];
+        for (command, plain, far) in cases {
+            let (mut a, mut b) = (Vec::new(), Vec::new());
+            numbers(&run(command, plain).unwrap(), &mut a, "");
+            numbers(&run(command, far).unwrap(), &mut b, "");
+            assert_eq!(a.len(), b.len(), "{command} at 2^{power}: {a:?} against {b:?}");
+            for ((path, a), (_, b)) in a.iter().zip(&b) {
+                // Spreads and their bounds scale and variances twice; sizes, ratios, their
+                // intervals (the two-sample tests') and p-values do not.
+                let ratio_test = ["bonett", "levene", "f"].iter().any(|test| path.starts_with(&format!(".{test}.")));
+                let key = path.rsplit('.').next().unwrap_or_default();
+                let unit = match key {
+                    "Variance" => scale * scale,
+                    "StDev" | "lower" | "upper" if !ratio_test => scale,
+                    _ => 1.0,
+                };
+                assert!((b / unit - a).abs() <= 1e-13 * a.abs(), "{command} at 2^{power}, {path}: {a} against {}", b / unit);
+            }
+        }
+    }
 }

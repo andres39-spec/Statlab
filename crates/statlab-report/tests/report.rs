@@ -70,6 +70,7 @@ fn with<T>(worksheet: Worksheet, lang: Lang, regional: Regional, info: ProjectIn
         time_zone_offset: 0.0,
         learn_link: Some(&learn),
         view_of: &view_of,
+        workspace: None,
     })
 }
 
@@ -100,6 +101,8 @@ fn offers_the_cover_the_data_finished_analyses_with_their_parts_notes_and_saved_
             ("data", "Data (1 column, 5 rows)", true),
             ("m1", "Import: Imported bore.csv.", false),
             ("a1", "Descriptive statistics", true),
+            // An analysis that failed is named, with why (M4 review).
+            ("a2", "Descriptive statistics: did not finish", true),
             ("n1", "Note: Bore is centred. Check the gauge next week.", true),
         ]
     );
@@ -117,7 +120,7 @@ fn leaves_large_data_out_unless_asked() {
     let long = || Worksheet { columns: vec![numbers("X0", (0..700).map(f64::from))] };
     assert!(item(&english(long(), report_items), "data").default_on);
     let doc = english(long(), |input| build_report(input, &defaults()));
-    let Some(Block::Table { table, note }) = doc.blocks.iter().find(|block| matches!(block, Block::Table { .. })) else { panic!() };
+    let Some(Block::Table { table, note, .. }) = doc.blocks.iter().find(|block| matches!(block, Block::Table { .. })) else { panic!() };
     assert_eq!(table.rows.len(), DATA_MAX_ROWS);
     assert_eq!(
         note.as_deref(),
@@ -168,6 +171,8 @@ fn builds_the_default_report_in_output_order_without_the_code() {
         "paragraph: Bore has 5 values. The mean (average) is 20.0220",
         "paragraph: The mean is the sum of the values over N;",
         "link: Descriptive statistics",
+        "heading: Descriptive statistics",
+        "paragraph: This analysis did not finish, so it has no result. The engine reported an error: boom",
         "heading: Note",
         "meta: by Luis",
         "paragraph: Bore is centred.",

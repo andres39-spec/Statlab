@@ -23,6 +23,8 @@ words! {
     plainEqShownGreater: "The answer is yes: that whole range sits above {lower}.", "La respuesta es sí: todo ese rango queda por encima de {lower}.";
     plainEqShownLess: "The answer is yes: that whole range sits below {upper}.", "La respuesta es sí: todo ese rango queda por debajo de {upper}.";
     plainEqNotShown: "These data can't show it: the likely range reaches outside your limits. That does not mean the gap is too big; only that these data can't rule it out.", "Estos datos no alcanzan para mostrarlo: el rango probable se sale de tus límites. Eso no quiere decir que la diferencia sea demasiado grande; solo que estos datos no pueden descartarlo.";
+    plainEqBeyond: "The answer is no: the data give good reason to conclude that the gap goes past your limit, so measuring more will not make it fit.", "La respuesta es no: los datos dan buenas razones para concluir que la diferencia pasa de tu límite, así que medir más no hará que quepa.";
+    plainEqNextBeyond: "Next: look for what causes the gap and fix it; widen the limits only if a gap this size truly does not matter.", "Siguiente paso: busca qué causa la diferencia y corrígelo; amplía los límites solo si una diferencia de ese tamaño de verdad no importa.";
     plainEqHowSure: "The p-value is the chance of a result this close from luck alone, if the true value sat right at the edge of your limits. Here it is {p}, so luck alone would give it {chance}, against a cutoff of {cutoff} (the significance level: how rare a result must be before you stop blaming luck).", "El valor p es la probabilidad de un resultado así de cercano solo por azar, si el valor verdadero estuviera justo en la orilla de tus límites. Aquí es {p}, así que el puro azar lo daría {chance}, contra un umbral de {cutoff} (el nivel de significancia: qué tan raro debe ser un resultado para dejar de culparle al azar).";
     plainEqLeans: "The answer assumes each value was measured on its own and that averages follow a bell-shaped curve, most values near the middle and fewer far from it, which holds for most data once there are about 30 values.", "La respuesta supone que cada valor se midió por separado y que los promedios siguen una curva en forma de campana, la mayoría de los valores cerca del centro y menos lejos de él, lo que se cumple con casi cualquier dato desde unos 30 valores.";
     plainEqCrossoverLeans: "In a crossover, it also assumes the first treatment does not linger into the second period; the table of effects checks that.", "En un diseño cruzado, también supone que el primer tratamiento no se arrastra al segundo periodo; la tabla de efectos lo revisa.";
@@ -91,6 +93,10 @@ pub fn equivalence_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>
         _ => None,
     };
     let shown = value["p"].as_f64().map(|pv| pv < alpha);
+    // A test at a limit with p above 1 − α: the data put the value past that limit, not merely
+    // short of showing it inside (M4 review).
+    let beyond = shown == Some(false)
+        && value["tests"].as_array().into_iter().flatten().any(|row| row["p"].as_f64().is_some_and(|pl| pl > 1.0 - alpha));
     plain.push(join(opening));
     match (seen, value["p"].as_f64()) {
         (Some(seen), Some(pv)) => {
@@ -101,6 +107,7 @@ pub fn equivalence_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>
                     (true, "greater") => m("plainEqShownGreater", &[("lower", lower_limit.clone())]),
                     (true, "less") => m("plainEqShownLess", &[("upper", upper_limit.clone())]),
                     (true, _) => p("plainEqShownBetween"),
+                    (false, _) if beyond => p("plainEqBeyond"),
                     (false, _) => p("plainEqNotShown"),
                 },
             ]));
@@ -113,7 +120,13 @@ pub fn equivalence_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>
         leans.push(p("plainEqCrossoverLeans"));
     }
     plain.push(join(leans));
-    plain.push(p(if shown == Some(true) { "plainEqNextShown" } else { "plainEqNextNotShown" }));
+    plain.push(p(if shown == Some(true) {
+        "plainEqNextShown"
+    } else if beyond {
+        "plainEqNextBeyond"
+    } else {
+        "plainEqNextNotShown"
+    }));
 
     // The details.
     let tests: Vec<Value> = value["tests"]

@@ -43,7 +43,7 @@ Las constantes vienen de la distribución del rango de n valores normales: d₂ 
 σ̂ = R̄ / d₂
 ```
 
-Aplica las pruebas 1 a 4 de las [pruebas de causas especiales](learn:special-cause-tests): un punto fuera de los límites, 9 seguidos de un lado, 6 seguidos en aumento o en descenso, y 14 alternados. Las pruebas de zonas (5 a 8) suponen una distribución simétrica, y los rangos son asimétricos hacia la derecha.
+Aplica las pruebas 1 a 4 de las [pruebas de causas especiales](learn:special-cause-tests): un punto fuera de los límites, 9 seguidos de un lado, 6 subidas o bajadas seguidas, y 14 pasos alternados. Las pruebas de zonas (5 a 8) suponen una distribución simétrica, y los rangos son asimétricos hacia la derecha.
 
 ## Ejemplo
 

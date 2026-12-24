@@ -2,7 +2,9 @@
 //! (Helvetica and Courier, which every reader has, so nothing is embedded), tables that shrink or
 //! split to fit the page, graphs as vector shapes, links, bookmarks and numbered pages. The text uses
 //! WinAnsiEncoding (Windows-1252), which covers English, Spanish and the other Western European
-//! languages.
+//! languages; Greek letters and math signs (σ, χ², ≤, √) come from the standard Symbol font, and
+//! subscripts, superscripts, bars and hats (H₀, x̄, p̂) are drawn smaller, raised or over the letter
+//! (M4 review: they printed as "?" or as look-alikes such as s for σ).
 
 use statlab_data::js;
 
@@ -21,6 +23,8 @@ pub enum Font {
     F1,
     F2,
     F3,
+    /// Symbol, for the Greek letters and math signs; only inside text, never a run's own font.
+    F4,
 }
 
 impl Font {
@@ -29,7 +33,239 @@ impl Font {
             Font::F1 => "F1",
             Font::F2 => "F2",
             Font::F3 => "F3",
+            Font::F4 => "F4",
         }
+    }
+}
+
+/// The codes `win_ansi` writes are WinAnsi bytes, with these escapes before a glyph that is not
+/// plain text in the run's font (the input's own control characters are dropped, so none clash).
+const SYMBOL: u8 = 0x01;
+const SUBSCRIPT: u8 = 0x02;
+const SUPERSCRIPT: u8 = 0x03;
+/// Followed by the letter and the accent (a macron or circumflex) drawn over it.
+const ACCENTED: u8 = 0x04;
+/// The same with a Symbol letter (σ̂).
+const SYMBOL_ACCENTED: u8 = 0x05;
+const MACRON: u8 = 0xaf;
+const CIRCUMFLEX: u8 = 0x88;
+
+/// A glyph of `win_ansi`'s codes.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Glyph {
+    Plain(u8),
+    Symbol(u8),
+    Sub(u8),
+    Sup(u8),
+    Accented { symbol: bool, letter: u8, accent: u8 },
+}
+
+/// The glyphs of a run of codes, each with where it starts.
+fn glyphs(codes: &[u8]) -> Vec<(usize, Glyph)> {
+    let mut out = Vec::new();
+    let mut i = 0;
+    while i < codes.len() {
+        let at = |k: usize| codes.get(i + k).copied().unwrap_or(0x3f);
+        let (glyph, length) = match codes[i] {
+            SYMBOL => (Glyph::Symbol(at(1)), 2),
+            SUBSCRIPT => (Glyph::Sub(at(1)), 2),
+            SUPERSCRIPT => (Glyph::Sup(at(1)), 2),
+            ACCENTED => (Glyph::Accented { symbol: false, letter: at(1), accent: at(2) }, 3),
+            SYMBOL_ACCENTED => (Glyph::Accented { symbol: true, letter: at(1), accent: at(2) }, 3),
+            code => (Glyph::Plain(code), 1),
+        };
+        out.push((i, glyph));
+        i += length;
+    }
+    out
+}
+
+/// The last glyph boundary at or before `cut`, so a cut never splits an escape.
+fn boundary(codes: &[u8], cut: usize) -> usize {
+    glyphs(codes).into_iter().map(|(start, _)| start).take_while(|&start| start <= cut).last().unwrap_or(0).min(cut)
+}
+
+/// Whether the codes hold anything but plain WinAnsi text.
+fn has_escapes(codes: &[u8]) -> bool {
+    codes.iter().any(|&code| code < 0x20)
+}
+
+/// The Symbol font's code for a character it has.
+fn symbol_code(c: char) -> Option<u8> {
+    Some(match c {
+        'α' => 0x61,
+        'β' => 0x62,
+        'χ' => 0x63,
+        'δ' => 0x64,
+        'ε' => 0x65,
+        'φ' => 0x66,
+        'γ' => 0x67,
+        'η' => 0x68,
+        'ι' => 0x69,
+        'κ' => 0x6b,
+        'λ' => 0x6c,
+        'ν' => 0x6e,
+        'π' => 0x70,
+        'θ' => 0x71,
+        'ρ' => 0x72,
+        'σ' => 0x73,
+        'τ' => 0x74,
+        'υ' => 0x75,
+        'ω' => 0x77,
+        'ξ' => 0x78,
+        'ψ' => 0x79,
+        'ζ' => 0x7a,
+        'ς' => 0x56,
+        'Δ' => 0x44,
+        'Φ' => 0x46,
+        'Γ' => 0x47,
+        'Λ' => 0x4c,
+        'Π' => 0x50,
+        'Θ' => 0x51,
+        'Σ' => 0x53,
+        'Ω' => 0x57,
+        'Ξ' => 0x58,
+        'Ψ' => 0x59,
+        '\u{2032}' => 0xa2,
+        '\u{2264}' => 0xa3,
+        '\u{221E}' => 0xa5,
+        '\u{2190}' => 0xac,
+        '\u{2192}' => 0xae,
+        '\u{2033}' => 0xb2,
+        '\u{2265}' => 0xb3,
+        '\u{221D}' => 0xb5,
+        '\u{2202}' => 0xb6,
+        '\u{2260}' => 0xb9,
+        '\u{2248}' => 0xbb,
+        '\u{2229}' => 0xc7,
+        '\u{222A}' => 0xc8,
+        '\u{2208}' => 0xce,
+        '\u{2207}' => 0xd1,
+        '\u{220F}' => 0xd5,
+        '\u{221A}' => 0xd6,
+        '\u{22C5}' => 0xd7,
+        '\u{2211}' => 0xe5,
+        '\u{2308}' => 0xe9,
+        '\u{230A}' => 0xeb,
+        '\u{222B}' => 0xf2,
+        '\u{2309}' => 0xf9,
+        '\u{230B}' => 0xfb,
+        _ => return None,
+    })
+}
+
+/// The Symbol font's widths (Adobe's metrics, thousandths of the size) for the codes above.
+fn symbol_width(code: u8) -> f64 {
+    f64::from(match code {
+        0x61 => 631,
+        0x62 | 0x63 | 0x6b | 0x6c | 0x70 | 0x72 => 549,
+        0x64 | 0x7a => 494,
+        0x65 | 0x74 | 0x56 => 439,
+        0x66 | 0x6e | 0x71 => 521,
+        0x67 => 411,
+        0x68 | 0x73 => 603,
+        0x69 => 329,
+        0x75 => 576,
+        0x77 | 0x79 => 686,
+        0x78 => 493,
+        0x44 => 612,
+        0x46 => 763,
+        0x47 => 603,
+        0x4c => 686,
+        0x50 | 0x57 | 0xc7 | 0xc8 => 768,
+        0x51 => 741,
+        0x53 => 592,
+        0x58 => 645,
+        0x59 => 795,
+        0xa2 => 247,
+        0xa3 | 0xb3 | 0xb9 | 0xbb | 0xd6 => 549,
+        0xa5 | 0xb5 | 0xce | 0xd1 | 0xe5 => 713,
+        0xac | 0xae => 987,
+        0xb2 => 411,
+        0xb6 => 494,
+        0xd5 => 823,
+        0xd7 => 250,
+        0xe9 | 0xeb | 0xf9 | 0xfb => 384,
+        0xf2 => 274,
+        _ => 600,
+    })
+}
+
+/// The plain character a subscript stands for.
+fn subscript_of(c: char) -> Option<char> {
+    Some(match c {
+        '\u{2080}'..='\u{2089}' => char::from(b'0' + (c as u32 - 0x2080) as u8),
+        '\u{208A}' => '+',
+        '\u{208B}' => '-',
+        '\u{208C}' => '=',
+        '\u{208D}' => '(',
+        '\u{208E}' => ')',
+        '\u{2090}' => 'a',
+        '\u{2091}' => 'e',
+        '\u{2092}' => 'o',
+        '\u{2093}' => 'x',
+        '\u{2095}' => 'h',
+        '\u{2096}' => 'k',
+        '\u{2097}' => 'l',
+        '\u{2098}' => 'm',
+        '\u{2099}' => 'n',
+        '\u{209A}' => 'p',
+        '\u{209B}' => 's',
+        '\u{209C}' => 't',
+        '\u{1D62}' => 'i',
+        '\u{1D63}' => 'r',
+        '\u{1D64}' => 'u',
+        '\u{1D65}' => 'v',
+        '\u{2C7C}' => 'j',
+        _ => return None,
+    })
+}
+
+/// The plain character a superscript stands for (¹, ² and ³ are WinAnsi's own).
+fn superscript_of(c: char) -> Option<char> {
+    Some(match c {
+        '\u{2070}' => '0',
+        '\u{2074}'..='\u{2079}' => char::from(b'4' + (c as u32 - 0x2074) as u8),
+        '\u{207A}' => '+',
+        '\u{207B}' => '-',
+        '\u{207C}' => '=',
+        '\u{207D}' => '(',
+        '\u{207E}' => ')',
+        '\u{2071}' => 'i',
+        '\u{207F}' => 'n',
+        '\u{1D40}' => 'T',
+        '\u{1D34}' => 'H',
+        '\u{1D38}' => 'L',
+        '\u{1D2C}' => 'A',
+        '\u{1D2E}' => 'B',
+        '\u{1D30}' => 'D',
+        '\u{1D31}' => 'E',
+        '\u{1D3A}' => 'N',
+        '\u{1D3E}' => 'P',
+        '\u{1D3F}' => 'R',
+        '\u{1D43}' => 'a',
+        '\u{1D47}' => 'b',
+        '\u{1D9C}' => 'c',
+        '\u{1D48}' => 'd',
+        '\u{1D49}' => 'e',
+        '\u{1D4F}' => 'k',
+        '\u{1D50}' => 'm',
+        '\u{1D56}' => 'p',
+        '\u{1D57}' => 't',
+        '\u{2B3}' => 'r',
+        '\u{2B2}' => 'j',
+        '\u{2E3}' => 'x',
+        '\u{2B8}' => 'y',
+        _ => return None,
+    })
+}
+
+/// The accent drawn for a combining mark: a bar or a hat.
+fn accent_of(c: char) -> Option<u8> {
+    match c {
+        '\u{304}' | '\u{305}' | '\u{33F}' => Some(MACRON),
+        '\u{302}' => Some(CIRCUMFLEX),
+        _ => None,
     }
 }
 
@@ -80,20 +316,9 @@ fn cp1252(c: char) -> Option<u8> {
 fn substitute(c: char) -> Option<&'static str> {
     Some(match c {
         '\u{2212}' | '\u{2010}' | '\u{2011}' => "-",
-        '\u{2265}' => ">=",
-        '\u{2264}' => "<=",
-        '\u{2260}' => "!=",
-        '\u{2248}' => "~",
-        '\u{2192}' => "->",
-        '\u{2190}' => "<-",
-        '\u{221A}' => "sqrt",
-        '\u{221E}' => "inf",
         '\u{3BC}' => "\u{B5}",
-        '\u{3C3}' => "s",
-        '\u{3A3}' => "S",
-        '\u{3B1}' => "a",
-        '\u{3B2}' => "b",
-        '\u{394}' => "D",
+        '\u{2113}' => "l",
+        '\u{2016}' => "||",
         '\u{2713}' | '\u{2714}' => "v",
         '\u{2717}' => "x",
         '\u{2009}' | '\u{202F}' | '\u{2007}' | '\u{200A}' | '\u{2002}' | '\u{2003}' => " ",
@@ -106,38 +331,150 @@ fn substitute(c: char) -> Option<&'static str> {
 /// Text as WinAnsiEncoding codes; characters outside it become a near equivalent or "?".
 pub fn win_ansi(text: &str) -> Vec<u8> {
     let mut codes = Vec::new();
-    for c in nfc(text).chars() {
+    let text = nfc(text);
+    let mut chars = text.chars().peekable();
+    while let Some(c) = chars.next() {
         if let Some(substitute) = substitute(c) {
             for s in substitute.chars() {
                 codes.extend(win_ansi(&s.to_string()));
             }
             continue;
         }
-        let point = c as u32;
-        if (0x20..0x7f).contains(&point) || (0xa0..=0xff).contains(&point) {
-            codes.push(point as u8);
-        } else if let Some(code) = cp1252(c) {
+        // A letter with a bar or hat: x̄ written x + U+0304, or ȳ and ŷ, which Latin-1 lacks.
+        let decomposed: Vec<char> = nfd(&c.to_string()).chars().collect();
+        let (base, accent) = match (decomposed.as_slice(), chars.peek().copied().and_then(accent_of)) {
+            (_, Some(accent)) if plain_code(c).is_some() || symbol_code(c).is_some() => {
+                chars.next();
+                (c, Some(accent))
+            }
+            ([base, mark], _) if plain_code(c).is_none() && accent_of(*mark).is_some() => (*base, accent_of(*mark)),
+            _ => (c, None),
+        };
+        if let Some(accent) = accent {
+            if let Some(letter) = plain_code(base) {
+                codes.extend([ACCENTED, letter, accent]);
+                continue;
+            }
+            if let Some(letter) = symbol_code(base) {
+                codes.extend([SYMBOL_ACCENTED, letter, accent]);
+                continue;
+            }
+        }
+        if let Some(code) = plain_code(c) {
             codes.push(code);
-        } else if point < 0x20 || (0x7f..0xa0).contains(&point) {
+        } else if let Some(code) = symbol_code(c) {
+            codes.extend([SYMBOL, code]);
+        } else if let Some(code) = subscript_of(c).and_then(plain_code) {
+            codes.extend([SUBSCRIPT, code]);
+        } else if let Some(code) = superscript_of(c).and_then(plain_code) {
+            codes.extend([SUPERSCRIPT, code]);
+        } else if accent_of(c).is_some() || (c as u32) < 0x20 || (0x7f..0xa0).contains(&(c as u32)) {
             continue;
         } else {
             // A letter with an accent Latin-1 lacks (ő, ł is not decomposable) keeps its base letter.
             // `char.normalize('NFD')[0]` is a UTF-16 unit: the high surrogate of a character past U+FFFF.
-            let base = nfd(&c.to_string()).chars().next().unwrap_or(c);
+            let base = decomposed.first().copied().unwrap_or(c);
             codes.push(if base != c && (base as u32) < 0x7f { base as u8 } else { 0x3f });
         }
     }
     codes
 }
 
-fn unit_width(codes: &[u8], font: Font) -> f64 {
-    if font == Font::F3 {
-        return codes.len() as f64 * 0.6;
+/// The WinAnsi code of a character that has one.
+fn plain_code(c: char) -> Option<u8> {
+    let point = c as u32;
+    if (0x20..0x7f).contains(&point) || (0xa0..=0xff).contains(&point) { Some(point as u8) } else { cp1252(c) }
+}
+
+/// A plain glyph's width in a text font, thousandths of the size.
+fn plain_width(code: u8, font: Font) -> f64 {
+    match font {
+        Font::F3 => 600.0,
+        Font::F4 => symbol_width(code),
+        _ => {
+            let widths = if font == Font::F2 { &HELVETICA_BOLD } else { &HELVETICA };
+            (code as usize).checked_sub(32).and_then(|i| widths.get(i)).map_or(0.0, |&w| f64::from(w))
+        }
     }
-    let widths = if font == Font::F2 { &HELVETICA_BOLD } else { &HELVETICA };
+}
+
+/// Smaller type for subscripts and superscripts, as a share of the size.
+const SCRIPT_SCALE: f64 = 0.7;
+
+/// The text operators that show codes at the current point in a font and size: the escapes switch
+/// to Symbol, shrink and lower or raise, or draw an accent back over its letter (TJ's kerning, in
+/// thousandths of the size, moves back by half the letter and accent and forward again after).
+fn show(codes: &[u8], font: Font, size: f64) -> String {
+    let mut ops: Vec<String> = Vec::new();
+    let mut state: Option<(Font, f64, f64)> = None;
+    let set = |ops: &mut Vec<String>, state: &mut Option<(Font, f64, f64)>, font: Font, size: f64, rise: f64| {
+        let (old_font, old_size, old_rise) = state.unwrap_or((Font::F1, f64::NAN, 0.0));
+        if state.is_none() || old_font != font || old_size != size {
+            ops.push(format!("/{} {} Tf", font.name(), num(size)));
+        }
+        if old_rise != rise {
+            ops.push(format!("{} Ts", num(rise)));
+        }
+        *state = Some((font, size, rise));
+    };
+    let mut pending: Vec<u8> = Vec::new();
+    let flush = |ops: &mut Vec<String>, pending: &mut Vec<u8>| {
+        if !pending.is_empty() {
+            ops.push(format!("{} Tj", literal(pending)));
+            pending.clear();
+        }
+    };
+    let mut key: Option<(Font, f64, f64)> = None;
+    for (_, glyph) in glyphs(codes) {
+        let (face, glyph_size, rise, code) = match glyph {
+            Glyph::Plain(code) => (font, size, 0.0, code),
+            Glyph::Symbol(code) => (Font::F4, size, 0.0, code),
+            Glyph::Sub(code) => (font, size * SCRIPT_SCALE, -size * 0.15, code),
+            Glyph::Sup(code) => (font, size * SCRIPT_SCALE, size * 0.35, code),
+            Glyph::Accented { symbol, letter, accent } => {
+                flush(&mut ops, &mut pending);
+                let face = if symbol { Font::F4 } else { font };
+                set(&mut ops, &mut state, face, size, 0.0);
+                ops.push(format!("{} Tj", literal(&[letter])));
+                let accent_font = if font == Font::F4 { Font::F1 } else { font };
+                // A bar over a capital clears its top.
+                let lift = if !symbol && letter.is_ascii_uppercase() { size * 0.18 } else { 0.0 };
+                set(&mut ops, &mut state, accent_font, size, lift);
+                let (letter_width, accent_width) = (plain_width(letter, face), plain_width(accent, accent_font));
+                ops.push(format!(
+                    "[{} {} {}] TJ",
+                    num((letter_width + accent_width) / 2.0),
+                    literal(&[accent]),
+                    num(-(letter_width - accent_width) / 2.0)
+                ));
+                key = None;
+                continue;
+            }
+        };
+        if key != Some((face, glyph_size, rise)) {
+            flush(&mut ops, &mut pending);
+            set(&mut ops, &mut state, face, glyph_size, rise);
+            key = Some((face, glyph_size, rise));
+        }
+        pending.push(code);
+    }
+    flush(&mut ops, &mut pending);
+    if state.is_some_and(|(_, _, rise)| rise != 0.0) {
+        ops.push("0 Ts".to_owned());
+    }
+    ops.join(" ")
+}
+
+fn unit_width(codes: &[u8], font: Font) -> f64 {
     let mut sum = 0.0;
-    for &code in codes {
-        sum += (code as usize).checked_sub(32).and_then(|i| widths.get(i)).map_or(0.0, |&w| f64::from(w));
+    for (_, glyph) in glyphs(codes) {
+        sum += match glyph {
+            Glyph::Plain(code) => plain_width(code, font),
+            Glyph::Symbol(code) => symbol_width(code),
+            Glyph::Sub(code) | Glyph::Sup(code) => plain_width(code, font) * SCRIPT_SCALE,
+            Glyph::Accented { symbol: true, letter, .. } => symbol_width(letter),
+            Glyph::Accented { letter, .. } => plain_width(letter, font),
+        };
     }
     sum / 1000.0
 }
@@ -288,6 +625,17 @@ impl Writer {
         if codes.is_empty() {
             return;
         }
+        if has_escapes(codes) {
+            let op = format!(
+                "BT {} rg {} {} Td {} ET",
+                rgb(style.color),
+                num(x),
+                num(self.pdf_y(baseline)),
+                show(codes, style.font, style.size)
+            );
+            self.page().ops.push(op);
+            return;
+        }
         let op = format!(
             "BT /{} {} Tf {} rg {} {} Td {} Tj ET",
             style.font.name(),
@@ -322,7 +670,7 @@ impl Writer {
             text
         };
         while cut > 0 && unit_width(&with(cut), style.font) * style.size > max_width {
-            cut -= 1;
+            cut = boundary(codes, cut - 1);
         }
         with(cut)
     }
@@ -348,9 +696,12 @@ impl Writer {
                         line_width = 0.0;
                     }
                     while word_width > max_width {
-                        let mut cut = codes.len().saturating_sub(1);
+                        let mut cut = boundary(&codes, codes.len().saturating_sub(1));
                         while cut > 1 && unit_width(&codes[..cut], font) * size > max_width {
-                            cut -= 1;
+                            cut = boundary(&codes, cut - 1);
+                        }
+                        if cut == 0 {
+                            cut = glyphs(&codes).get(1).map_or(codes.len(), |&(start, _)| start);
                         }
                         let width = unit_width(&codes[..cut], font) * size;
                         line.push(Segment {
@@ -460,7 +811,11 @@ impl Writer {
         };
     }
 
-    fn table(&mut self, data: &TableData, note: Option<&str>) {
+    /// A table, its columns in groups when they are too wide for the page. A cell too wide for its
+    /// column is cut with "…", unless the table `wrap`s (the storyboard's checklists and tools'
+    /// tables, whose words matter): then each cell runs onto as many lines as it needs, up to what
+    /// fits on a page, and the page's width left over goes to the widest columns.
+    fn table(&mut self, data: &TableData, note: Option<&str>, wrap: bool) {
         let width = self.width;
         let columns = data.head.len();
         let codes: Vec<Vec<Vec<u8>>> =
@@ -496,6 +851,10 @@ impl Writer {
         let row_height = size * 1.75;
         let pad = size * 0.6;
         let ink = self.ink;
+        if wrap {
+            self.wrapped_rows(data, &groups, &natural, size, max_cell);
+            return self.table_note(note);
+        }
         for (index, list) in groups.iter().enumerate() {
             if index > 0 {
                 self.y += 8.0;
@@ -531,12 +890,102 @@ impl Writer {
                 draw_row(self, Some(row));
             }
         }
+        self.table_note(note);
+    }
+
+    /// The space after a table and its note.
+    fn table_note(&mut self, note: Option<&str>) {
         self.y += 6.0;
         if let Some(note) = note.filter(|note| !note.is_empty()) {
             let meta = Style { font: Font::F1, size: 8.5, color: self.muted };
             self.paragraph(note, meta, 11.5, 4.0);
         }
         self.y += 6.0;
+    }
+
+    /// A wrapped table's rows, group by group ([`Writer::table`]).
+    fn wrapped_rows(&mut self, data: &TableData, groups: &[Vec<usize>], natural: &[f64], size: f64, max_cell: f64) {
+        let width = self.width;
+        let pad = size * 0.6;
+        let line_height = size * 1.25;
+        let ink = self.ink;
+        let header_rows = 2.0 * size * 1.75;
+        let most_lines = (((self.bottom - MARGIN_TOP - header_rows) / line_height).floor() as usize).max(1);
+        for (index, list) in groups.iter().enumerate() {
+            if index > 0 {
+                self.y += 8.0;
+            }
+            let mut widths: Vec<f64> =
+                list.iter().map(|&column| js::min(natural.get(column).copied().unwrap_or(0.0) * size, max_cell) + size * 1.2).collect();
+            let used = widths.iter().fold(0.0, |sum, w| sum + w);
+            let capped: Vec<usize> = (0..list.len()).filter(|&i| natural.get(list[i]).copied().unwrap_or(0.0) * size > max_cell).collect();
+            if !capped.is_empty() && used < width {
+                let extra = (width - used) / capped.len() as f64;
+                for i in capped {
+                    let full = natural.get(list[i]).copied().unwrap_or(0.0) * size + size * 1.2;
+                    widths[i] = js::min(widths[i] + extra, full);
+                }
+            }
+            let table_width = widths.iter().fold(0.0, |sum, w| sum + w);
+            // Each cell's lines, the head's in bold.
+            let lines_of = |row: Option<usize>| -> Vec<Vec<Vec<Segment>>> {
+                let style = Style { font: if row.is_none() { Font::F2 } else { Font::F1 }, size, color: ink };
+                list.iter()
+                    .enumerate()
+                    .map(|(i, &column)| {
+                        let text = match row {
+                            None => data.head.get(column),
+                            Some(row) => data.rows.get(row).and_then(|cells| cells.get(column)),
+                        };
+                        let mut lines =
+                            Writer::wrap(&[Run { text: text.map_or("", String::as_str), style, url: None }], widths[i] - 2.0 * pad);
+                        if lines.len() > most_lines {
+                            lines.truncate(most_lines);
+                            if let Some(last) = lines.last_mut().and_then(|line| line.last_mut()) {
+                                last.codes.push(0x85);
+                            }
+                        }
+                        lines
+                    })
+                    .collect()
+            };
+            let height_of =
+                |cells: &[Vec<Vec<Segment>>]| cells.iter().map(Vec::len).max().unwrap_or(1).max(1) as f64 * line_height + size * 0.5;
+            let draw_row = |writer: &mut Writer, row: Option<usize>, cells: &[Vec<Vec<Segment>>]| {
+                let header = row.is_none();
+                let height = height_of(cells);
+                if header {
+                    writer.fill_rect(MARGIN_X, writer.y, table_width, height, SHADE);
+                }
+                let mut x = MARGIN_X;
+                for (i, &column) in list.iter().enumerate() {
+                    for (k, line) in cells[i].iter().enumerate() {
+                        let line_width = line.last().map_or(0.0, |segment| segment.x + segment.width);
+                        let left = if data.is_numeric(column) { x + widths[i] - pad - line_width } else { x + pad };
+                        let baseline = writer.y + size * 0.25 + line_height * k as f64 + line_height / 2.0 + size * 0.35;
+                        for segment in line {
+                            writer.draw_text(left + segment.x, baseline, &segment.codes, segment.style);
+                        }
+                    }
+                    x += widths[i];
+                }
+                writer.y += height;
+                let top = writer.y;
+                writer.rule(MARGIN_X, MARGIN_X + table_width, top, if header { HEAD_RULE } else { RULE }, if header { 0.75 } else { 0.5 });
+            };
+            let head = lines_of(None);
+            let first = data.rows.first().map(|_| lines_of(Some(0)));
+            self.ensure(height_of(&head) + first.as_deref().map_or(0.0, height_of));
+            draw_row(self, None, &head);
+            for row in 0..data.rows.len() {
+                let cells = if row == 0 { first.clone().unwrap_or_default() } else { lines_of(Some(row)) };
+                if self.y + height_of(&cells) > self.bottom {
+                    self.new_page();
+                    draw_row(self, None, &head);
+                }
+                draw_row(self, Some(row), &cells);
+            }
+        }
     }
 
     fn drawing(&mut self, drawing: &Drawing, parts: &[Drawing]) {
@@ -642,7 +1091,11 @@ impl Writer {
                         Some(angle) if *angle != 0.0 && !angle.is_nan() => format!("0 1 -1 0 {} {} Tm", num(x), num(y - shift)),
                         _ => format!("1 0 0 1 {} {} Tm", num(x - shift), num(y)),
                     };
-                    ops.push(format!("BT /{} {} Tf {} rg {matrix} {} Tj ET", font.name(), num(size), color(*fill), literal(&codes)));
+                    if has_escapes(&codes) {
+                        ops.push(format!("BT {} rg {matrix} {} ET", color(*fill), show(&codes, font, size)));
+                    } else {
+                        ops.push(format!("BT /{} {} Tf {} rg {matrix} {} Tj ET", font.name(), num(size), color(*fill), literal(&codes)));
+                    }
                 }
             }
         }
@@ -710,7 +1163,7 @@ pub fn report_pdf(doc: &ReportDoc, paper: Paper, now: f64) -> Result<Vec<u8>, St
                 w.write_lines(&lines, 14.0, text_style.size);
                 w.y += 7.0;
             }
-            Block::Table { table, note } => w.table(table, note.as_deref()),
+            Block::Table { table, note, wrap } => w.table(table, note.as_deref(), *wrap),
             Block::Drawing { drawing, parts, .. } => w.drawing(drawing, parts),
             Block::Code { text, .. } => w.code(text),
         }
@@ -763,11 +1216,12 @@ fn write_pdf(
     };
     let catalog = reserve(&mut objects);
     let pages_id = reserve(&mut objects);
-    let fonts = [reserve(&mut objects), reserve(&mut objects), reserve(&mut objects)];
+    let fonts = [reserve(&mut objects), reserve(&mut objects), reserve(&mut objects), reserve(&mut objects)];
     let info = reserve(&mut objects);
     objects[fonts[0] - 1] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>".to_owned();
     objects[fonts[1] - 1] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>".to_owned();
     objects[fonts[2] - 1] = "<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>".to_owned();
+    objects[fonts[3] - 1] = "<< /Type /Font /Subtype /Type1 /BaseFont /Symbol >>".to_owned();
     objects[info - 1] = format!(
         "<< /Title {} /Creator (StatLab \\(statlab.cc\\)) /Producer (StatLab) /CreationDate ({}) >>",
         unicode_string(&doc.title),
@@ -802,12 +1256,13 @@ fn write_pdf(
             annots.push(format!("{annot} 0 R"));
         }
         objects[id - 1] = format!(
-            "<< /Type /Page /Parent {pages_id} 0 R /MediaBox [0 0 {} {}] /Resources << /Font << /F1 {} 0 R /F2 {} 0 R /F3 {} 0 R >> >> /Contents {content} 0 R{} >>",
+            "<< /Type /Page /Parent {pages_id} 0 R /MediaBox [0 0 {} {}] /Resources << /Font << /F1 {} 0 R /F2 {} 0 R /F3 {} 0 R /F4 {} 0 R >> >> /Contents {content} 0 R{} >>",
             num(page_width),
             num(page_height),
             fonts[0],
             fonts[1],
             fonts[2],
+            fonts[3],
             if annots.is_empty() { String::new() } else { format!(" /Annots [{}]", annots.join(" ")) }
         );
     }

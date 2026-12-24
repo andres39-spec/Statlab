@@ -3,7 +3,7 @@ Reference values for StatLab's Stat › Quality Tools › Gage Study › Gage R&
 (crossed), Gage R&R (nested) (crates/statlab-engine/src/gage.rs) and Gage run
 chart (gage_run.rs).
 
-Each case is worked out from the methods Minitab 22.6's help describes, with
+Each case is worked out from the methods common quality software's help documents, with
 mpmath at 40 significant digits, from a balanced study of a parts, b
 operators and n trials (every operator measures every part n times):
 

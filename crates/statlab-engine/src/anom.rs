@@ -1,25 +1,25 @@
 //! Stat › ANOVA › Analysis of means: each level's mean (or each sample's proportion or count)
 //! against decision limits about the overall mean, so a point beyond them differs from the overall
-//! mean at the chosen α. The methods follow Minitab 22.6's help, with the exact critical values of
+//! mean at the chosen α. The methods follow common quality software's help, with the exact critical values of
 //! Nelson (1983) wherever it uses a bound:
 //!
 //! - Normal data, one factor: the level means ȳᵢ about the overall mean ȳ, with limits
 //!   ȳ ± h·S·√((N − nᵢ)/(N·nᵢ)), S the pooled standard deviation on N − k degrees of freedom. With
 //!   equal sizes h is the exact critical value of the analysis of means, the upper α point of the
-//!   largest |ȳᵢ − ȳ| over its standard error (statlab-core's `anom`), as Minitab's help takes it
+//!   largest |ȳᵢ − ȳ| over its standard error (statlab-core's `anom`), as common quality software's help takes it
 //!   from Nelson's tables for α from 0.001 to 0.1; with two levels it is Student's t(α/2), exact
 //!   at any sizes; with unequal sizes and more levels, Šidák's t((1 − (1 − α)^(1/k))/2), as
-//!   Minitab's, a little wide.
+//!   common quality software's, a little wide.
 //! - Normal data, two factors (a × b levels, n values in each combination): each factor's level
 //!   means with limits ± h·√(MSE·(a − 1)/(a·b·n)), h exact for a levels on the error's ab(n − 1)
 //!   degrees of freedom; and the interaction effects ȳᵢⱼ − ȳᵢ. − ȳ.ⱼ + ȳ about 0 with limits
-//!   ± h·√(MSE·(a − 1)(b − 1)/(a·b·n)), h Šidák's t over b, a or ab effects as Minitab's help
+//!   ± h·√(MSE·(a − 1)(b − 1)/(a·b·n)), h Šidák's t over b, a or ab effects as common quality software's help
 //!   says (when a factor has two levels, the effects come in pairs of opposite sign), and over one
 //!   when both have two, where the four effects are one up to their signs, so t(α/2) is exact.
 //! - Binomial data (k samples of n each): the proportions xᵢ/n about p̄ with limits
 //!   p̄ ± h·√(p̄(1 − p̄)/n)·√((k − 1)/k), within 0 and 1; Poisson data (k counts): the counts about
 //!   their mean c̄, with limits c̄ ± h·√c̄·√((k − 1)/k), at least 0. Both take h for a known σ,
-//!   ν = ∞, by the normal approximation; Minitab's help takes Bonferroni's z(α/(2k)) there, which
+//!   ν = ∞, by the normal approximation; common quality software's help takes Bonferroni's z(α/(2k)) there, which
 //!   gives wider limits than the exact value.
 //!
 //! Sums are taken about a rounded mean and corrected, as One-way ANOVA's are (`anova.rs`).

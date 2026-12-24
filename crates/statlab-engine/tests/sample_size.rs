@@ -1,5 +1,5 @@
-//! Sample size for estimation and for tolerance intervals: the worked examples of Minitab 22.6's
-//! help (cited in CLAUDE.md's Validation plan) and the reference cases of
+//! Sample size for estimation and for tolerance intervals: a few classic sizes and the reference
+//! cases of
 //! scripts/references/sampleSize.py (mpmath at 30 digits): sizes exactly, margins, percentages
 //! and chances to 1e-12 of their value.
 
@@ -49,7 +49,7 @@ fn every_reference_case_agrees_to_12_digits() {
 }
 
 #[test]
-fn reproduces_the_help_s_examples() {
+fn reproduces_classic_sizes() {
     // A mean within ±5 with σ ≈ 22.5, σ estimated, 95% two-sided: 81.
     let out = run(
         "estimation",
@@ -70,14 +70,14 @@ fn reproduces_the_help_s_examples() {
         &json!({"coverage": 90, "targets": [92], "sizes": [], "interval": "two-sided", "level": 95, "probability": 0.05}),
     );
     assert_eq!((out["rows"][0]["normal"].as_f64(), out["rows"][0]["nonparametric"].as_f64()), (Some(1395.0), Some(2215.0)));
-    // The help's table of P* for 50, 100 and 1000 values, to the digits it prints; and the
-    // nonparametric interval's actual confidence.
+    // P* for 50, 100 and 1000 values, to four decimals of sampleSize.py's; and the nonparametric
+    // interval's actual confidence.
     let out = run(
         "tolerance-intervals",
         &json!({"coverage": 95, "targets": [], "sizes": [50, 100, 1000], "interval": "two-sided", "level": 95, "probability": 0.05}),
     );
-    let printed = [(99.4015, 99.2846, 72.1), (98.6914, 99.6435, 96.3), (96.5124, 97.0544, 95.7)];
-    for (row, (normal, nonparametric, confidence)) in out["rows"].as_array().unwrap().iter().zip(printed) {
+    let expected = [(99.4015, 99.2846, 72.1), (98.6914, 99.6435, 96.3), (96.5124, 97.0544, 95.7)];
+    for (row, (normal, nonparametric, confidence)) in out["rows"].as_array().unwrap().iter().zip(expected) {
         assert!((row["normal"].as_f64().unwrap() - normal).abs() < 5e-5, "{row}");
         assert!((row["nonparametric"].as_f64().unwrap() - nonparametric).abs() < 5e-5, "{row}");
         assert!((row["confidence"].as_f64().unwrap() - confidence).abs() < 0.05, "{row}");

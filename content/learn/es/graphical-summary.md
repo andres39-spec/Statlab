@@ -41,7 +41,7 @@ x̄ ± t(0.975, n − 1) · s / √n
 s · √((n − 1) / χ²(0.975, n − 1))  ≤  σ  ≤  s · √((n − 1) / χ²(0.025, n − 1))
 ```
 
-- **Intervalo de confianza para la mediana**, a partir de los datos ordenados. Va del k-ésimo valor más pequeño al k-ésimo más grande, donde k se elige con la distribución binomial con p = 0.5. Como los rangos son números enteros, la confianza exacta suele quedar un poco arriba de 95%; este artículo reporta esa confianza alcanzada. Algunos programas interpolan entre valores vecinos para llegar a 95% exacto, lo que da límites un poco más angostos.
+- **Intervalo de confianza para la mediana**, a partir de los datos ordenados. Va del k-ésimo valor más pequeño al k-ésimo más grande, donde k se elige con la distribución binomial con p = 0.5. Como los rangos son números enteros, la confianza exacta suele quedar un poco arriba de 95%; este artículo reporta esa confianza alcanzada. Algunos programas interpolan entre valores vecinos para llegar a 95% exacto, lo que da límites un poco más angostos; el resumen gráfico de StatLab es uno de ellos, con la interpolación de Hettmansperger y Sheather, y da de 502.34 a 503.76 en este ejemplo.
 
 ## Ejemplo
 

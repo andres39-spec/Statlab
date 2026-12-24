@@ -43,7 +43,7 @@ La gráfica se usa en dos fases, y los límites cambian según la relación entr
 - **La fase I** revisa la base misma. Cada punto es una de las m observaciones con las que se calcularon x̄ y S, así que el límite para observaciones individuales sale de una distribución Beta. Quita los puntos con causa asignable, vuelve a calcular y repite hasta que la base quede limpia.
 - **La fase II** vigila observaciones nuevas contra x̄ y S congelados. El punto nuevo es independiente de las estimaciones, así que el límite sale de una distribución F y es más ancho cuando m es pequeña.
 
-Para p variables, m observaciones de base y α = 0.0027 (la misma tasa de falsas alarmas que los límites de 3 sigmas):
+Para p variables, m observaciones de base y α = 0.00135 (la proporción que una gráfica de 3 sigmas deja arriba de su límite superior; T² solo tiene límite superior, y StatLab toma esta tasa por omisión, como la ayuda del software de calidad habitual):
 
 ```formula
 Fase I:   LCS = ((m − 1)² / m) · B(1 − α; p/2, (m − p − 1)/2)
@@ -51,7 +51,7 @@ Fase II:  LCS = p(m + 1)(m − 1) / (m(m − p)) · F(1 − α; p, m − p)
 LCI = 0
 ```
 
-Conforme m crece, ambos límites se acercan al cuantil chi-cuadrada χ²(1 − α; p), que vale 11.83 para p = 2. Con bases pequeñas, esa aproximación queda demasiado angosta en la fase II y da falsas alarmas. Con subgrupos, T² se calcula con las medias de los subgrupos y los límites cambian; la idea es la misma.
+Conforme m crece, ambos límites se acercan al cuantil chi-cuadrada χ²(1 − α; p), que vale 13.22 para p = 2. Con bases pequeñas, esa aproximación queda demasiado angosta en la fase II y da falsas alarmas. Con subgrupos, T² se calcula con las medias de los subgrupos y los límites cambian; la idea es la misma.
 
 Usa solo la prueba 1, un punto arriba del LCS. T² nunca es negativa y su distribución es muy asimétrica, así que las pruebas de zonas y rachas de las [pruebas de causas especiales](learn:special-cause-tests) no aplican. La línea central de la gráfica de abajo es la mediana de la distribución de T², solo como referencia visual.
 
@@ -64,7 +64,7 @@ Una celda de moldeo fabrica una carcasa de polipropileno con un largo nominal de
 | Largo (mm) | 120.0135 | 0.0485 |
 | Ancho (mm) | 60.0079 | 0.0372 |
 
-La correlación entre largo y ancho es r = 0.862. Con p = 2 y m = 20, el límite de fase I es 18.05 × B(0.9973; 1, 8.5) = 18.05 × 0.5013 = 9.05. Los 20 valores de T² de la fase I quedan abajo de él, el mayor es 5.86, así que se congelaron x̄ y S. El límite de fase II es (2 × 21 × 19)/(20 × 18) × F(0.9973; 2, 18) = 2.2167 × 8.3639 = 18.54.
+La correlación entre largo y ancho es r = 0.862. Con p = 2 y m = 20, el límite de fase I es 18.05 × B(0.99865; 1, 8.5) = 18.05 × 0.5404 = 9.75. Los 20 valores de T² de la fase I quedan abajo de él, el mayor es 5.86, así que se congelaron x̄ y S. El límite de fase II es (2 × 21 × 19)/(20 × 18) × F(0.99865; 2, 18) = 2.2167 × 9.7540 = 21.62.
 
 Las diez piezas siguientes:
 
@@ -77,7 +77,7 @@ Las diez piezas siguientes:
 Para la pieza 27, z₁ = (120.080 − 120.0135)/0.0485 = 1.37 y z₂ = (59.961 − 60.0079)/0.0372 = −1.26. Entonces T² = (1.371² + 2 × 0.862 × 1.371 × 1.259 + 1.259²)/(1 − 0.862²) = 6.44/0.257 = 25.0.
 
 ```chart
-{"type": "control", "title": "Gráfica T² del largo y ancho de la carcasa", "y": [0.29, 5.86, 2.19, 0.12, 1.83, 3.64, 0.97, 4.12, 2.53, 0.96, 0.98, 0.42, 3.97, 0.79, 4.04, 0.03, 1.48, 1.69, 1.59, 0.5, 2.66, 0.96, 1.03, 0.03, 5.33, 0.17, 25.02, 0.96, 1.71, 0.02], "center": [1.41, 1.41, 1.41, 1.41, 1.41, 1.41, 1.41, 1.41, 1.41, 1.41, 1.41, 1.41, 1.41, 1.41, 1.41, 1.41, 1.41, 1.41, 1.41, 1.41, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6], "ucl": [9.05, 9.05, 9.05, 9.05, 9.05, 9.05, 9.05, 9.05, 9.05, 9.05, 9.05, 9.05, 9.05, 9.05, 9.05, 9.05, 9.05, 9.05, 9.05, 9.05, 18.54, 18.54, 18.54, 18.54, 18.54, 18.54, 18.54, 18.54, 18.54, 18.54], "lcl": 0, "xLabel": "Pieza", "yLabel": "T²"}
+{"type": "control", "title": "Gráfica T² del largo y ancho de la carcasa", "y": [0.29, 5.86, 2.19, 0.12, 1.83, 3.64, 0.97, 4.12, 2.53, 0.96, 0.98, 0.42, 3.97, 0.79, 4.04, 0.03, 1.48, 1.69, 1.59, 0.5, 2.66, 0.96, 1.03, 0.03, 5.33, 0.17, 25.02, 0.96, 1.71, 0.02], "center": [1.41, 1.41, 1.41, 1.41, 1.41, 1.41, 1.41, 1.41, 1.41, 1.41, 1.41, 1.41, 1.41, 1.41, 1.41, 1.41, 1.41, 1.41, 1.41, 1.41, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6], "ucl": [9.75, 9.75, 9.75, 9.75, 9.75, 9.75, 9.75, 9.75, 9.75, 9.75, 9.75, 9.75, 9.75, 9.75, 9.75, 9.75, 9.75, 9.75, 9.75, 9.75, 21.62, 21.62, 21.62, 21.62, 21.62, 21.62, 21.62, 21.62, 21.62, 21.62], "lcl": 0, "xLabel": "Pieza", "yLabel": "T²"}
 ```
 
 La pieza 27 queda muy arriba del límite de fase II. Sin embargo, en gráficas de individuos construidas con los rangos móviles de la fase I, su largo (límites de 119.853 a 120.174 mm) y su ancho (de 59.896 a 60.120 mm) están en control. Compárala con la pieza 25: está más lejos de la media en cada dimensión (z de −2.30 y −1.88), pero las dos están bajas a la vez, como predice la correlación, así que su T² es apenas 5.33. La pieza 27 salió larga y angosta al mismo tiempo. Un perno expulsor se había atorado en ese disparo y estiró la pieza al salir del molde; se liberó el perno y se pusieron en cuarentena las piezas de ese disparo.
@@ -86,7 +86,7 @@ La pieza 27 queda muy arriba del límite de fase II. Sin embargo, en gráficas d
 
 ### En palabras sencillas
 
-La pieza 27 califica 25, muy por encima de la línea en 18.5, aunque su largo y su ancho quedan cada uno dentro de su propio rango ordinario. Salió larga y angosta a la vez, una combinación que este proceso no produce, porque el largo y el ancho normalmente crecen y se encogen juntos. La pieza 25 está más lejos del promedio en ambas medidas, pero las dos chicas juntas, como de costumbre, así que su calificación es solo 5.3. La gráfica dice que la pieza es rara, no qué medida lo causó; las direcciones opuestas de sus dos medidas apuntan a la causa, aquí un perno expulsor que se atoró y estiró la pieza.
+La pieza 27 califica 25, muy por encima de la línea en 21.6, aunque su largo y su ancho quedan cada uno dentro de su propio rango ordinario. Salió larga y angosta a la vez, una combinación que este proceso no produce, porque el largo y el ancho normalmente crecen y se encogen juntos. La pieza 25 está más lejos del promedio en ambas medidas, pero las dos chicas juntas, como de costumbre, así que su calificación es solo 5.3. La gráfica dice que la pieza es rara, no qué medida lo causó; las direcciones opuestas de sus dos medidas apuntan a la causa, aquí un perno expulsor que se atoró y estiró la pieza.
 
 ### Los detalles
 
@@ -94,7 +94,7 @@ La pieza 27 califica 25, muy por encima de la línea en 18.5, aunque su largo y 
 - **Desviaciones del mismo signo en variables con correlación positiva** suelen dar una T² moderada. Los signos opuestos rompen la correlación y dan una grande.
 - **Un nivel creciente de T²** sin cruzar el límite puede indicar un corrimiento pequeño; una [gráfica MEWMA](learn:mewma-chart) lo confirma antes.
 - **Las señales de fase I** se investigan y se quitan solo si tienen causa asignable; luego se recalculan los límites.
-- **Lo que imprime StatLab.** Estadísticas › Gráficas de control › Gráficas multivariadas › Gráfica T², con las columnas de largo y ancho, las medias y la covarianza de la fase I (0.0485², 0.862 × 0.0485 × 0.0372 y 0.0372²) como parámetros dados y 20 como las observaciones con que se estimaron, da el límite de fase II 18.54 y solo la pieza 27 por encima. Calculada con el resumen tal como se imprime, redondeado a cuatro cifras, la T² de la pieza 27 es 25.10 en vez de 25.02, la de la pieza 21 2.65 en vez de 2.66 y la de la pieza 22 0.97 en vez de 0.96; el redondeo del resumen las mueve en el segundo decimal, y cada veredicto es el mismo.
+- **Lo que imprime StatLab.** Estadísticas › Gráficas de control › Gráficas multivariadas › Gráfica T², con las columnas de largo y ancho, las medias y la covarianza de la fase I (0.0485², 0.862 × 0.0485 × 0.0372 y 0.0372²) como parámetros dados y 20 como las observaciones con que se estimaron, da el límite de fase II 21.62 y solo la pieza 27 por encima. Calculada con el resumen tal como se imprime, redondeado a cuatro cifras, la T² de la pieza 27 es 25.10 en vez de 25.02, la de la pieza 21 2.65 en vez de 2.66 y la de la pieza 22 0.97 en vez de 0.96; el redondeo del resumen las mueve en el segundo decimal, y cada veredicto es el mismo.
 
 ## Errores comunes
 
@@ -111,7 +111,7 @@ No. La gráfica T² es la gráfica multivariada de Hotelling para mediciones cor
 
 ### ¿Cuántas observaciones de base necesito?
 
-Mientras más, mejor. El límite de fase II depende de m, y con p = 2 baja de 18.54 con m = 20 hacia 11.83 conforme m crece. Una guía común es al menos 20 a 25 observaciones, y más cuando p es mayor, porque m debe superar a p con buen margen para estimar bien S.
+Mientras más, mejor. El límite de fase II depende de m, y con p = 2 baja de 21.62 con m = 20 hacia 13.22 conforme m crece. Una guía común es al menos 20 a 25 observaciones, y más cuando p es mayor, porque m debe superar a p con buen margen para estimar bien S.
 
 ### ¿Cómo encuentro qué variable causó una señal?
 

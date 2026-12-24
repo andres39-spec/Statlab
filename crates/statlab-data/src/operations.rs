@@ -3,9 +3,9 @@
 
 use serde::{Deserialize, Serialize};
 use std::cmp::Ordering;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
-use crate::format::{column_label, format_value};
+use crate::format::{column_label, exact_number, format_value};
 use crate::js;
 use crate::parse::{parse_date, parse_number};
 use crate::regional::Regional;
@@ -268,6 +268,9 @@ pub fn unstack_column(worksheet: &Worksheet, values_index: usize, by_index: usiz
     let source = worksheet.columns.get(values_index).unwrap_or(&empty);
     let by = worksheet.columns.get(by_index).unwrap_or(&empty);
     let mut groups: Vec<(String, Vec<CellValue>)> = vec![];
+    // Each group's place by its label, and the columns stored in one copy of the worksheet: a
+    // search and a copy per group took 30 s for 1,000 groups (M4 review).
+    let mut place: HashMap<String, usize> = HashMap::new();
     for row in 0..source.values.len().max(by.values.len()) {
         let key = by.values.get(row).cloned().flatten();
         if key.is_none() {
@@ -275,17 +278,34 @@ pub fn unstack_column(worksheet: &Worksheet, values_index: usize, by_index: usiz
         }
         let label = format_value(&key, by.kind, regional);
         let value = source.values.get(row).cloned().flatten();
-        match groups.iter_mut().find(|(known, _)| *known == label) {
-            Some((_, values)) => values.push(value),
-            None => groups.push((label, vec![value])),
+        match place.get(&label) {
+            Some(&at) => groups[at].1.push(value),
+            None => {
+                place.insert(label.clone(), groups.len());
+                groups.push((label, vec![value]));
+            }
         }
     }
-    let mut result = worksheet.clone();
-    for (offset, (label, values)) in groups.into_iter().enumerate() {
-        let name = format!("{}_{label}", name_of(worksheet, values_index));
-        result = store_column(&result, at + offset, Column { name, kind: source.kind, values });
+    let mut columns = with_columns(worksheet, at + groups.len());
+    let mut taken: HashMap<String, usize> = HashMap::new();
+    for column in &columns {
+        if !column.name.is_empty() {
+            *taken.entry(column.name.to_lowercase()).or_default() += 1;
+        }
     }
-    result
+    for (offset, (label, values)) in groups.into_iter().enumerate() {
+        let index = at + offset;
+        // As `store_column`: the name made unique among the other columns' names.
+        let old = columns[index].name.to_lowercase();
+        if let Some(count) = taken.get_mut(&old).filter(|_| !old.is_empty()) {
+            *count -= 1;
+        }
+        let others: HashSet<String> = taken.iter().filter(|(_, count)| **count > 0).map(|(name, _)| name.clone()).collect();
+        let name = unique_name(&format!("{}_{label}", name_of(worksheet, values_index)), &others);
+        *taken.entry(name.to_lowercase()).or_default() += 1;
+        columns[index] = Column { name, kind: source.kind, values };
+    }
+    Worksheet { columns }
 }
 
 // ---- Recode ---------------------------------------------------------------------------
@@ -354,7 +374,12 @@ pub fn recode_column(worksheet: &Worksheet, index: usize, rules: &[RecodeRule], 
         .iter()
         .map(|value| match matchers.iter().position(|m| matches(m, value)) {
             Some(rule) => vec![rules[rule].to.clone()],
-            None => vec![if value.is_none() { String::new() } else { format_value(value, column.kind, regional) }],
+            // A number no rule matches keeps every digit, where v1 passed it through 15.
+            None => vec![match value {
+                None => String::new(),
+                Some(Value::Number(x)) if column.kind == ColumnType::Numeric => exact_number(*x, regional),
+                _ => format_value(value, column.kind, regional),
+            }],
         })
         .collect();
     let name = if target == index { column.name.clone() } else { String::new() };
@@ -493,10 +518,13 @@ pub struct Pattern {
 
 const MAX_PATTERN: f64 = 1_000_000.0;
 
-/// The digits after the point in `String(x)`.
+/// The decimal places `String(x)` stands for: the digits after its point, and for exponent
+/// notation those less the exponent (1e-7 has 7, 2.5e-10 has 11), where v1 counted none.
 fn decimals(x: f64) -> usize {
     let text = js::number_to_string(x);
-    text.split_once('.').map_or(0, |(_, fraction)| fraction.len())
+    let (mantissa, exponent) = text.split_once('e').map_or((text.as_str(), 0), |(m, e)| (m, e.parse::<i64>().unwrap_or(0)));
+    let fraction = mantissa.split_once('.').map_or(0, |(_, fraction)| fraction.len());
+    usize::try_from((fraction as i64 - exponent).max(0)).unwrap_or(0)
 }
 
 /// A sequence like 1 1 2 2 3 3 1 1 2 2 3 3, or none if the pattern is invalid or too long.
@@ -512,7 +540,8 @@ pub fn patterned_values(pattern: Pattern) -> Option<Vec<f64>> {
         return None;
     }
     // first + k·step, rounded to the step's decimals so 0.1 steps do not drift (0.30000000000000004).
-    let places = decimals(first).max(decimals(step)).min(15);
+    // At most 100 places, all `toFixed` allows, so steps of 1e-20 keep theirs.
+    let places = decimals(first).max(decimals(step)).min(100);
     let list = (0..count as usize).map(|k| js::number(&js::to_fixed(first + k as f64 * step, places)));
     let repeated: Vec<f64> = list.flat_map(|value| std::iter::repeat_n(value, each_times as usize)).collect();
     Some((0..list_times as usize).flat_map(|_| repeated.iter().copied()).collect())

@@ -59,7 +59,7 @@ A paint plant makes 2,000 L batches of interior latex paint. The viscosity of ea
 The mean is x̄ = 94.804 KU. The 24 moving ranges add up to 46.1, so MR̄ = 1.921 KU and σ̂ = 1.921 / 1.128 = 1.703 KU.
 
 - I chart: UCL = 94.804 + 3 × 1.703 = 99.91 KU; LCL = 89.70 KU.
-- MR chart: UCL = 3.267 × 1.921 = 6.28 KU.
+- MR chart: UCL = 3.267 × 1.921 = 6.28 KU (StatLab, working from the unrounded MR̄, prints 6.274).
 
 ```chart
 {"type": "control", "title": "Individuals chart of paint viscosity", "y": [94.1, 95.9, 96.6, 96.5, 97.7, 94.4, 95.8, 94.5, 92.9, 93.9, 95.2, 93.6, 94.7, 96.7, 95.9, 95.9, 89.0, 94.7, 92.2, 96.5, 92.7, 95.3, 94.8, 95.2, 95.4], "center": 94.8, "ucl": 99.91, "lcl": 89.7, "xLabel": "Batch", "yLabel": "Viscosity (KU)"}

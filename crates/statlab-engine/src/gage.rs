@@ -1,6 +1,6 @@
 //! Stat › Quality Tools › Gage Study › Gage R&R (crossed) and Gage R&R (nested): how much of the
-//! variation in a study's measurements comes from the measurement system, by the methods Minitab
-//! 22.6's help describes. A crossed study is balanced, of a parts, b operators and n trials (every
+//! variation in a study's measurements comes from the measurement system, by the methods common quality
+//! software's help describes. A crossed study is balanced, of a parts, b operators and n trials (every
 //! operator measures every part n times); a nested one of o operators, each measuring p parts of its
 //! own n times (`gage_nested`, for destructive tests).
 //!

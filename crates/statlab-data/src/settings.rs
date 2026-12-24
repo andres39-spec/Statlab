@@ -395,7 +395,9 @@ fn vda5_shape() -> Shape {
 /// order or a tolerance above 0; each expanded uncertainty's k above 0.
 fn vda5_ok(s: &Js) -> bool {
     let components = items(s, "components");
-    let readings = maybe(field(s, "readings")).is_some();
+    // An absent optional column reads as -1, so "readings" is there only when it names a column
+    // (M4 review: every plain budget, the dialog's default, was refused).
+    let readings = is_column(s, "readings");
     let ms = components.iter().any(|c| word(c, "stage") == "ms") || readings;
     let reference_ok = !readings || maybe(field(s, "reference")).is_some();
     let spec_ok = match (maybe(field(s, "lsl")), maybe(field(s, "usl"))) {
@@ -1352,14 +1354,14 @@ pub fn shape_of(id: &str) -> Option<Shape> {
             ("columns", columns(1, MANY)),
             ("hypothesized", nullable(num())),
             ("alternative", choice(ALTERNATIVES)),
-            ("level", means_level()),
+            ("level", Shape::Percent { min: 50.0, max: 99.99 }),
         ]),
         "stat.nonparametrics.mann-whitney" => obj(vec![
             ("first", Shape::Column),
             ("second", Shape::Column),
             ("hypothesized", num()),
             ("alternative", choice(ALTERNATIVES)),
-            ("level", means_level()),
+            ("level", Shape::Percent { min: 50.0, max: 99.99 }),
         ]),
         "stat.nonparametrics.kruskal-wallis" | "stat.nonparametrics.mood-median" => {
             obj(vec![("column", Shape::Column), ("factor", Shape::Column)])
@@ -1923,6 +1925,8 @@ pub fn valid(id: &str, s: &Js) -> bool {
                     _ => true,
                 }
                 && maybe(field(field(s, "historical"), "sigma")).is_none_or(|sigma| sigma > 0.0)
+                // Cpm's target lies between the limits it has.
+                && maybe(field(s, "target")).is_none_or(|t| lsl.is_none_or(|l| t >= l) && usl.is_none_or(|u| t <= u))
         }
         _ => true,
     }

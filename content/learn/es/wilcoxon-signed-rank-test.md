@@ -69,7 +69,7 @@ La botella 5 (1,019.6 mL) está muy lejos del resto. Prueba H₀: η = 1005 cont
 - W₋ = 3 + 5 + 1 = 9, así que W₊ = 78 − 9 = 69, con n = 12.
 - Valor p exacto: P(W₊ ≥ 69) = 0.0081, así que el valor p bilateral es 0.016. (La aproximación normal da z = 2.31 y p = 0.021.)
 - Estimación de Hodges–Lehmann de la mediana: 1006.78 mL.
-- Intervalo de confianza exacto: del 14.º más pequeño al 14.º más grande de los 78 promedios de Walsh, 1005.40 a 1008.90 mL, con confianza alcanzada de 95.8%.
+- Intervalo de confianza exacto: del 14.º más pequeño al 14.º más grande de los 78 promedios de Walsh, 1005.40 a 1008.90 mL, con confianza alcanzada de 95.8%. StatLab elige el intervalo más angosto cuya confianza exacta es al menos el nivel pedido; el software de calidad habitual toma el nivel más cercano con una aproximación normal, que puede quedar un poco abajo, así que los dos pueden diferir en un promedio de Walsh.
 
 Como comparación, la prueba t de 1 muestra da t = 2.11 con p = 0.058. La botella 5 sube la desviación estándar de 1.8 mL (sin ella) a 4.2 mL, lo que ensancha el intervalo t a 1004.9 a 1010.2 mL. La prueba de los signos (9 arriba, 3 abajo) da p = 0.146, porque ignora qué tan lejos de 1,005 está cada botella.
 

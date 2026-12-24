@@ -10,7 +10,7 @@ use statlab_core::sum::{np_mean, np_sum};
 
 use crate::EngineError;
 use crate::descriptive::present;
-use crate::parts::{PyDict, dict_literal};
+use crate::parts::{PyDict, dict_literal, in_square_range};
 
 /// The variables the script starts with: the chart (which sets its family and panels), `charts`
 /// in order (a name given twice keeps its first place and its last data, as in a dict literal),
@@ -171,7 +171,7 @@ pub(crate) fn std_ddof1(values: &[f64]) -> f64 {
 }
 
 /// σ within subgroups from the subgroups with 2 or more values, each subgroup weighted as in
-/// Minitab's methods for unequal sizes: Rbar (weights d2²/d3²), Sbar (weights c4²/(1 − c4²)) or
+/// common quality software's methods for unequal sizes: Rbar (weights d2²/d3²), Sbar (weights c4²/(1 − c4²)) or
 /// the pooled standard deviation divided by c4(d + 1), d its degrees of freedom.
 pub(crate) fn within_sigma(groups: &[Vec<f64>], method: &str) -> Result<f64, EngineError> {
     let (mut terms, mut weights) = (Vec::new(), Vec::new());
@@ -288,7 +288,9 @@ pub(crate) fn special_causes(p: &Panel, starts: &[usize], chosen: &[(u32, u32)])
         for k in 0..points.len() {
             let i = points[k];
             for (slot, &(test, big_k)) in chosen.iter().enumerate() {
-                let window = if test == 5 || test == 6 { big_k + 1 } else { big_k } as usize;
+                // Tests 3 and 4 count K steps (K + 1 points), as K points each rising, falling or
+                // turning from the one before; tests 5 and 6 look at K + 1 points.
+                let window = if (3..=6).contains(&test) { big_k + 1 } else { big_k } as usize;
                 let last = &points[(k + 1).saturating_sub(window)..=k];
                 let hit = if test == 1 {
                     // 1 point more than K standard deviations from the center line.
@@ -307,7 +309,7 @@ pub(crate) fn special_causes(p: &Panel, starts: &[usize], chosen: &[(u32, u32)])
                         hit |= side * z[i] > zone && beyond >= big_k;
                     }
                     hit
-                } else if last.len() < big_k as usize {
+                } else if last.len() < window {
                     false
                 } else {
                     // Each point of the run, and each step from the one before.
@@ -331,9 +333,9 @@ pub(crate) fn special_causes(p: &Panel, starts: &[usize], chosen: &[(u32, u32)])
                     match test {
                         // K points in a row on the same side of the center line.
                         2 => above || below,
-                        // K points in a row, all increasing or all decreasing.
+                        // K points in a row, each increasing (or each decreasing) from the one before.
                         3 => rising || falling,
-                        // K points in a row, alternating up and down.
+                        // K points in a row, each turning the other way from the one before.
                         4 => alternating,
                         // K points in a row within 1 σ of the center line, either side.
                         7 => within,
@@ -488,6 +490,25 @@ fn attribute_chart(chart: &'static str, data: &ChartData, counts: &[Option<f64>]
     for i in 0..size {
         usable.push(!x[i].is_nan() && !n[i].is_nan() && n[i] > 0.0);
     }
+    // A count is of defectives or defects, so never below 0; and a P or NP chart's defectives are
+    // items out of the n inspected, so never more than n.
+    for i in 0..size {
+        if usable[i] && x[i] < 0.0 {
+            return Err(EngineError::new(format!(
+                "Subgroup {} has a count of {}, below 0: a count of defectives or defects can't be negative.",
+                i + 1,
+                x[i]
+            )));
+        }
+        if usable[i] && (chart == "p" || chart == "np") && x[i] > n[i] {
+            return Err(EngineError::new(format!(
+                "Subgroup {} counts {} defectives out of {} items: a P or NP chart's count can't be larger than its subgroup size.",
+                i + 1,
+                x[i],
+                n[i]
+            )));
+        }
+    }
     let (mut values, mut center, mut sd, mut upper) =
         (vec![f64::NAN; size], vec![f64::NAN; size], vec![f64::NAN; size], vec![f64::NAN; size]);
     let mut stages = Vec::new();
@@ -588,6 +609,13 @@ pub fn control_charts(input: &ControlChartInput) -> Result<PyDict<ChartRow>, Eng
     let missing_data = || EngineError::new("The input is not what this command takes: a chart has no data of its kind.");
     let mut result = PyDict::new();
     for data in dict_literal(&input.charts, chart_name) {
+        match family {
+            Family::Subgroups => {
+                in_square_range(data.subgroups.iter().flatten().flatten().flatten())?;
+            }
+            Family::Individuals => in_square_range(data.values.iter().flatten().flatten())?,
+            Family::Attributes => {}
+        }
         let chart = match family {
             Family::Subgroups => subgroup_chart(data, data.subgroups.as_ref().ok_or_else(missing_data)?, &input.sigma, &input.historical)?,
             Family::Individuals => individuals_chart(data, data.values.as_ref().ok_or_else(missing_data)?, &input.historical)?,

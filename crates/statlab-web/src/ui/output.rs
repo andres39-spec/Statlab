@@ -17,6 +17,7 @@ use serde_json::Value;
 use statlab_data::json::{self, Js};
 use statlab_data::regional::Regional;
 use statlab_report::charts::shapes::{APP_PALETTE, drawing_to_svg};
+use statlab_report::i18n::engine_errors::engine_error;
 use statlab_report::i18n::{Lang, Localized, strings as ui, translate};
 use statlab_report::scripts::rust_program::rust_program;
 use statlab_report::views::result_strings as results;
@@ -480,10 +481,22 @@ fn entry_view(pane: Pane, id: String, editing: RwSignal<Option<String>>) -> impl
         })
     });
     let body = move || kind.get().map(|kind| body_view(pane, kind, entry, editing));
+    // An analysis can be attached to a phase of the project's workspace (P4).
+    let phase = {
+        let id = id.clone();
+        move || {
+            (kind.get() == Some(1)).then(|| {
+                let workspace = super::workspace::followed(pane.app);
+                super::workspace::entry_phase_picker(pane.app, workspace, id.clone(), title)
+            })
+        }
+    };
+    let entry_id = id.clone();
     view! {
-        <article class=class aria-busy=move || busy().to_string()>
+        <article class=class aria-busy=move || busy().to_string() data-entry=entry_id tabindex="-1">
             <header class="output__head">
                 <h3 class="output__title">{title}</h3>
+                {phase}
                 <button
                     type="button"
                     class="output__remove"
@@ -781,7 +794,7 @@ fn analysis_view(pane: Pane, entry: EntryMemo) -> impl IntoView {
                 <p class="output__text output__failure" role="alert">
                     {move || match reason.as_str() {
                         "start" => translate(&ui::analysisStartFailed, lang.get(), &[("message", &message)]),
-                        "python" => translate(&ui::analysisPythonFailed, lang.get(), &[("message", &message)]),
+                        "python" => translate(&ui::analysisPythonFailed, lang.get(), &[("message", &engine_error(&message, lang.get()))]),
                         "interrupted" => ui::analysisInterrupted.get(lang.get()).to_owned(),
                         _ => ui::analysisBadResult.get(lang.get()).to_owned(),
                     }}

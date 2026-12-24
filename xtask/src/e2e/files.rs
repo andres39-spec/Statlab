@@ -53,11 +53,17 @@ fn import_header_row(site: &Site) -> Result<()> {
 }
 
 fn import_decimal(site: &Site) -> Result<()> {
+    // Semicolons separate the columns, so the comma is the decimal separator, whatever the region
+    // (M4 review: "1,234" read as 1234 in an English region); the dialog reads it again on request.
     let (mut page, dialog) = import(site, mx(), "a.csv", b"x;y\n1,234;a\n5;b\n")?;
-    page.find(Some(dialog), "cell", Name::Is("1234"))?;
-    let decimal = page.find(Some(dialog), "combobox", Name::Is("Decimal separator"))?;
-    page.select(decimal, ",")?;
     page.find(Some(dialog), "cell", Name::Is("1.234"))?;
+    let decimal = page.find(Some(dialog), "combobox", Name::Is("Decimal separator"))?;
+    page.select(decimal, ".")?;
+    page.find(Some(dialog), "cell", Name::Is("1234"))?;
+    // Tabs say nothing: three digits after a lone separator are a guess, and the dialog says so.
+    let (mut page, dialog) = import(site, mx(), "b.txt", b"x\ty\n1,234\ta\n5\tb\n")?;
+    let note = page.css_one(Some(dialog), "[role='note']")?.ok_or("no note that the decimal separator is a guess")?;
+    assert!(page.text(note)?.contains("three digits after its separator"));
     page.no_errors()
 }
 

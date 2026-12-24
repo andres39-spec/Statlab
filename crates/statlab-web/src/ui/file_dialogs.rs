@@ -6,7 +6,7 @@ use std::rc::Rc;
 
 use leptos::prelude::*;
 use statlab_data::delimited::parse_delimited;
-use statlab_data::files::detect::{detect_delimiter, detect_regional};
+use statlab_data::files::detect::{decimal_unsettled, delimiter_decimal, detect_delimiter, detect_text_regional};
 use statlab_data::files::import_data::{ImportMode, ImportOptions, count_data, import_rows, suggest_header};
 use statlab_data::files::xlsx::{WorkbookSheet, XLSX_FORMATS};
 use statlab_data::format::{column_label, display_value};
@@ -165,8 +165,8 @@ const DATE_LABELS: [(DateOrder, &str, Localized); 3] =
     [(DateOrder::Dmy, "dmy", ui::dateDmy), (DateOrder::Mdy, "mdy", ui::dateMdy), (DateOrder::Ymd, "ymd", ui::dateYmd)];
 
 /// Layout and formats detected for a set of rows, the dialog's starting choices.
-fn detected(rows: &[Vec<String>], regional: Regional, is_text: bool) -> (Regional, bool) {
-    let formats = if is_text { detect_regional(rows, regional) } else { XLSX_FORMATS };
+fn detected(rows: &[Vec<String>], regional: Regional, is_text: bool, delimiter: u8) -> (Regional, bool) {
+    let formats = if is_text { detect_text_regional(rows, regional, delimiter) } else { XLSX_FORMATS };
     (formats, suggest_header(rows, formats))
 }
 
@@ -201,7 +201,7 @@ pub(crate) fn import(app: App, source: ImportSource) {
     let source = Rc::new(source);
     let (delimiter, sheet, rows, choices, mode) = owner.with(|| {
         let rows = source.rows(start_delimiter, 0);
-        let choices = detected(&rows, regional, is_text);
+        let choices = detected(&rows, regional, is_text, start_delimiter);
         (
             RwSignal::new(start_delimiter),
             RwSignal::new(0usize),
@@ -218,7 +218,7 @@ pub(crate) fn import(app: App, source: ImportSource) {
             delimiter.set(next_delimiter);
             sheet.set(next_sheet);
             let next = source.rows(next_delimiter, next_sheet);
-            choices.set(detected(&next, regional, is_text));
+            choices.set(detected(&next, regional, is_text, next_delimiter));
             rows.set_value(Rc::new(next));
             layout.update(|n| *n += 1);
         }
@@ -281,6 +281,14 @@ pub(crate) fn import(app: App, source: ImportSource) {
                     </label>
                 }
             });
+            // No number settles the decimal separator and the delimiter does not either: the
+            // choice is the computer's language, which reads 1,234 a thousand times off if wrong.
+            let guess = move || {
+                layout.track();
+                let unsettled =
+                    rows.with_value(|rows| delimiter_decimal(rows, delimiter.get_untracked()).is_none() && decimal_unsettled(rows));
+                unsettled.then(|| view! { <p class="field__hint" role="note">{app.t(ui::importDecimalGuess)}</p> })
+            };
             let text_choices = is_text.then(|| {
                 let delimiters = DELIMITER_LABELS
                     .iter()
@@ -310,6 +318,7 @@ pub(crate) fn import(app: App, source: ImportSource) {
                             <option value="," prop:selected=move || choices.with(|(formats, _)| formats.decimal == Decimal::Comma)>{app.t(ui::decimalComma)}</option>
                         </select>
                     </label>
+                    {guess}
                     <label class="field">
                         <span class="field__label">{app.t(ui::importDates)}</span>
                         <select on:change=move |event| {

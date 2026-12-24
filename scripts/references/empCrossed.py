@@ -31,16 +31,14 @@ trials, worked out by mpmath at 40 digits.
   B the α/(2k) and 1 − α/(2k) points of Beta(ν/2, (k − 1)ν/2) (α/2 for two
   operators), ν Patnaik's for a ranges or a(n − 1) for standard deviations.
 
-The help of Minitab 22.6 works its EMP example on the MSA manual's GageData
-(10 parts, operators A, B and C, three trials each): every number it prints
-is checked here (the variance components 0.03997, 0.05146 and 1.08645 with
-their shares and standard deviations, 78 degrees of freedom, the probable
-error 0.1349, the intraclass correlations 0.9645 and 0.9224, both first
-class, the bias impact 0.0421 and the effective resolution 0.134853,
-0.013485, 0.029668, 0.01 and 0.296676), and its reading of the charts: B's
-range on part 4 above the repeatability chart's limit, A's average above the
-analysis of main effects' upper limit and C's below its lower, and B's mean
-range above the analysis of mean ranges' upper limit.
+StatLab's own micrometer study (10 shafts, operators A, B and C, three
+trials each) is worked out again in doubles: the two-way table by
+statsmodels' `anova_lm`, and from it the variance components with their
+shares, the probable error, the intraclass correlations with their classes
+and the effective resolution; and it shows what it was drawn to show on the
+charts: B's range on part 4 above the repeatability chart's limit, A's
+average above the analysis of main effects' upper limit and C's below its
+lower, and B's mean range above the analysis of mean ranges' upper limit.
 
 The output is src/analyses/references/emp-crossed.json. Run from the
 repository root:
@@ -54,6 +52,9 @@ import mpmath as mp
 import numpy as np
 from scipy import integrate
 from scipy.stats import norm
+import pandas as pd
+from statsmodels.formula.api import ols
+from statsmodels.stats.anova import anova_lm
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import anomTests  # noqa: E402  the analysis of means' P(M > h), whose run waits behind its main guard
@@ -367,14 +368,15 @@ def anom_df(cells, method, alpha):
     return out['df']
 
 
-# The help's GageData: A's parts 1 to 10 three times each, then B's, then C's.
-A = [0.29, 0.41, 0.64, -0.56, -0.68, -0.58, 1.34, 1.17, 1.27, 0.47, 0.5, 0.64, -0.8, -0.92, -0.84, 0.02, -0.11, -0.21, 0.59, 0.75, 0.66,
-     -0.31, -0.2, -0.17, 2.26, 1.99, 2.01, -1.36, -1.25, -1.31]
-B = [0.08, 0.25, 0.07, -0.47, -1.22, -0.68, 1.19, 0.94, 1.34, 0.01, 1.03, 0.2, -0.56, -1.2, -1.28, -0.2, 0.22, 0.06, 0.47, 0.55, 0.83,
-     -0.63, 0.08, -0.34, 1.8, 2.12, 2.19, -1.68, -1.62, -1.5]
-C = [0.04, -0.11, -0.15, -1.38, -1.13, -0.96, 0.88, 1.09, 0.67, 0.14, 0.2, 0.11, -1.46, -1.07, -1.45, -0.29, -0.67, -0.49, 0.02, 0.01, 0.21,
-     -0.46, -0.56, -0.49, 1.77, 1.45, 1.87, -1.49, -1.77, -2.16]
-GAGE_DATA = [[op[3 * i:3 * i + 3] for op in (A, B, C)] for i in range(10)]
+# StatLab's own micrometer study: 10 shafts' deviations from nominal, operators A, B and C,
+# three trials each; A's parts 1 to 10 three times each, then B's, then C's.
+A = [-0.56, -0.79, -0.75, -1.2, -1.23, -1.04, -0.2, -0.07, -0.24, 0.42, 0.65, 0.45, 1.34, 1.04, 1.3, 0.18, 0.53, 0.39,
+     -0.15, -0.41, -0.32, -0.71, -0.45, -0.78, 1.01, 0.79, 0.76, 2.04, 1.76, 1.65]
+B = [-0.45, -0.76, -1.18, -1.34, -1.45, -1.23, -0.24, -0.26, -0.32, 0.68, -0.17, -0.02, 1.08, 1.35, 0.88, 0.64, 0.25, 0.3,
+     -0.56, -0.42, -0.63, -1.05, -1.07, -0.57, 0.88, 0.49, 0.68, 1.23, 1.59, 1.56]
+C = [-1.03, -1.2, -1.12, -1.42, -1.79, -1.58, -0.63, -0.53, -0.63, 0.24, 0.04, 0.21, 1.03, 0.75, 0.87, 0.02, -0.2, -0.12,
+     -0.8, -0.74, -0.76, -1.06, -1.15, -1.18, 0.53, 0.46, 0.52, 1.45, 1.35, 1.34]
+SHAFTS = [[op[3 * i:3 * i + 3] for op in (A, B, C)] for i in range(10)]
 
 
 def made_up(seed, parts, operators, trials, part_sd, operator_sd, inter_sd, repeat_sd, centre, decimals):
@@ -387,7 +389,7 @@ def made_up(seed, parts, operators, trials, part_sd, operator_sd, inter_sd, repe
 
 
 DATASETS = {
-    'gageData': GAGE_DATA,
+    'shafts': SHAFTS,
     # Operators who part ways on some parts: the interaction is kept.
     'interaction': made_up(11, 8, 3, 2, 2.0, 0.3, 0.8, 0.2, 50, 2),
     # Two operators, four trials.
@@ -408,10 +410,10 @@ DATASETS = {
 }
 
 SETTINGS = [
-    ('the help\'s study', 'gageData', {}),
-    ('the help\'s study by Xbar and R', 'gageData', {'method': 'xbarR'}),
-    ('the help\'s study at 1%', 'gageData', {'decision': 0.01}),
-    ('the help\'s study with an increment of 0.1', 'gageData', {'increment': 0.1}),
+    ('the shafts', 'shafts', {}),
+    ('the shafts by Xbar and R', 'shafts', {'method': 'xbarR'}),
+    ('the shafts at 1%', 'shafts', {'decision': 0.01}),
+    ('the shafts with an increment of 0.1', 'shafts', {'increment': 0.1}),
     ('an interaction', 'interaction', {}),
     ('an interaction pooled at α 0.001', 'interaction', {'alpha': 0.001}),
     ('two operators', 'twoOperators', {}),
@@ -446,19 +448,26 @@ def main():
         expected = emp(DATASETS[dataset], h=jobs[key], **settings)
         cases.append({'name': name, 'input': {'cells': dataset, **settings}, 'expected': expected})
 
-    # The help's printed numbers and its reading of the charts.
-    help_out = cases[0]['expected']
-    printed = lambda value, shown, places: abs(value - shown) <= 10 ** -places / 2 * (1 + 1e-9)
-    for row, (variance, percent, stdev) in zip(help_out['components'], [(0.03997, 3.394, 0.19993), (0.05146, 4.368, 0.22684),
-                                                                         (1.08645, 92.238, 1.04233), (1.17788, 100.0, 1.08530)]):
-        check(printed(row['variance'], variance, 5) and printed(row['percent'], percent, 3) and printed(row['stdev'], stdev, 5), row)
-    check(help_out['df'] == 78 and printed(help_out['testRetest'], 0.1999, 4) and printed(help_out['probableError'], 0.1349, 4), 'EMP')
-    check(printed(help_out['intraclass'][0]['value'], 0.9645, 4) and printed(help_out['intraclass'][1]['value'], 0.9224, 4), 'ICC')
-    check([r['class'] for r in help_out['intraclass']] == [1, 1] and printed(help_out['biasImpact'], 0.0421, 4), 'classes')
-    r = help_out['resolution']
-    check(printed(r['lower'], 0.013485, 6) and printed(r['smallest'], 0.029668, 6) and r['increment'] == 0.01, 'resolution')
-    check(printed(r['largest'], 0.296676, 6) and printed(help_out['probableError'], 0.134853, 6) and r['recommended'] == 0.1, 'resolution')
-    charts = help_out['charts']
+    # The shafts again in doubles: the two-way table by statsmodels' anova_lm, the variance
+    # components, probable error, intraclass correlations and resolution from it, and the features
+    # the study was drawn to show on the charts.
+    shafts = cases[0]['expected']
+    rows = [(y, f'p{i}', f'o{j}') for i in range(10) for j in range(3) for y in SHAFTS[i][j]]
+    frame = pd.DataFrame(rows, columns=['y', 'part', 'operator'])
+    table = anova_lm(ols('y ~ part * operator', data=frame).fit())
+    ss = table['sum_sq'].values
+    check(f_sf(mp.mpf(table['F'].values[2]), 18, 60) >= 0.05 and not shafts['interaction'] and shafts['df'] == 78, 'pooled')
+    ms_pooled = (ss[2] + ss[3]) / 78
+    repeat, operator, part = ms_pooled, (ss[1] / 2 - ms_pooled) / 30, (ss[0] / 9 - ms_pooled) / 9
+    for row, value in zip(shafts['components'], [repeat, operator, part, repeat + operator + part]):
+        check(abs(row['variance'] / value - 1) < 1e-11 and abs(row['percent'] - 100 * value / (repeat + operator + part)) < 1e-10, row)
+    pe = norm.ppf(0.75) * math.sqrt(repeat)
+    check(abs(shafts['probableError'] / pe - 1) < 1e-11 and abs(shafts['resolution']['smallest'] / (0.22 * pe) - 1) < 1e-11, 'PE')
+    check(abs(shafts['intraclass'][0]['value'] - part / (part + repeat)) < 1e-12, 'ICC')
+    check(abs(shafts['intraclass'][1]['value'] - part / (part + repeat + operator)) < 1e-12, 'ICC with bias')
+    check([r['class'] for r in shafts['intraclass']] == [1, 1] and shafts['resolution']['increment'] == 0.01, 'classes')
+    check(shafts['resolution']['recommended'] == 0.1, 'resolution')
+    charts = shafts['charts']
     above = [(j, i) for j in range(3) for i in range(10) if charts['spreads'][j][i] > charts['spreadUpper']]
     check(above == [(1, 3)], f'repeatability {above}')
     check(charts['operatorMeans'][0] > charts['anomeUpper'] and charts['operatorMeans'][2] < charts['anomeLower'], 'ANOME')

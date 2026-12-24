@@ -44,6 +44,7 @@ mod tolerance_sampling;
 mod tools;
 mod updates;
 mod vda5_acceptance;
+mod workspace;
 
 use std::net::TcpListener;
 use std::panic::AssertUnwindSafe;
@@ -257,6 +258,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(recipes::TESTS);
     tests.extend_from_slice(files::TESTS);
     tests.extend_from_slice(projects::TESTS);
+    tests.extend_from_slice(workspace::TESTS);
     tests.extend_from_slice(tools::TESTS);
     tests.extend_from_slice(autosave::TESTS);
     tests.extend_from_slice(demos::TESTS);

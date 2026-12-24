@@ -1,6 +1,6 @@
 //! Stat › Quality Tools › Gage Study › Gage linearity and bias, and Type 1 gage study: how far a
 //! gage's readings sit from the true value (its bias), and whether that bias changes over the
-//! range it measures (its linearity), by the methods Minitab 22.6's help describes.
+//! range it measures (its linearity), by the methods common quality software's help describes.
 //!
 //! - Gage linearity and bias: reference parts of known value, each read several times. Each
 //!   reading's bias is the reading less its part's reference value; the biases are regressed on the

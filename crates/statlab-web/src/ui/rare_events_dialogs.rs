@@ -197,7 +197,7 @@ fn multivariate(tool: Tool, chart: &'static str) -> Form {
     let cov_text = RwSignal::new(String::new());
     let from_text = RwSignal::new(String::new());
     let det_text = RwSignal::new(String::new());
-    let alpha_text = RwSignal::new("0.0027".to_owned());
+    let alpha_text = RwSignal::new("0.00135".to_owned());
     let k_text = RwSignal::new("3".to_owned());
     let lambda_text = RwSignal::new("0.1".to_owned());
     let h_text = RwSignal::new(String::new());
@@ -249,7 +249,7 @@ fn multivariate(tool: Tool, chart: &'static str) -> Form {
                 "covariance": cov,
                 "estimatedFrom": if chart == "t-squared" { from.get_untracked().0 } else { None },
                 "determinant": if gv { det.get_untracked().0 } else { None },
-                "alpha": alpha.get_untracked().0.unwrap_or(0.0027),
+                "alpha": alpha.get_untracked().0.unwrap_or(0.00135),
                 "k": k.get_untracked().0.unwrap_or(3.0),
                 "lambda": lambda.get_untracked().0.unwrap_or(0.1),
                 "h": h.get_untracked().0,

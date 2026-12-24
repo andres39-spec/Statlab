@@ -1,5 +1,5 @@
 //! Stat › Power and Sample Size › Sample size for estimation and Sample size for tolerance
-//! intervals, by the methods Minitab 22.6's help describes.
+//! intervals, by the methods common quality software's help describes.
 //!
 //! **Estimation.** For a planning value S (the standard deviation for a mean, the proportion, the
 //! rate, the standard deviation or the variance) the confidence interval the data would give at S
@@ -9,7 +9,7 @@
 //!
 //! - mean, σ known: S ± z·σ/√n; σ unknown: S ± t_{n−1}·σ/√n (σ the planning value);
 //! - proportion, exact (Clopper-Pearson) with x = nS events: S_L = B⁻¹(α/2; x, n − x + 1) and
-//!   S_U = B⁻¹(1 − α/2; x + 1, n − x), the F distribution's form of Minitab's help;
+//!   S_U = B⁻¹(1 − α/2; x + 1, n − x), the F distribution's form of common quality software's help;
 //! - rate (events per unit of length t, n units), exact with s = ntS events: S_L = χ²_{2s,α/2}/(2nt),
 //!   S_U = χ²_{2s+2,1−α/2}/(2nt);
 //! - variance: (n − 1)S²/χ²_{n−1,1−α/2} to (n − 1)S²/χ²_{n−1,α/2}, and the standard deviation its

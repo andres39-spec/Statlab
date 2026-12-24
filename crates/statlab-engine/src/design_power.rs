@@ -135,20 +135,31 @@ impl Design {
         power.is_finite().then_some(power.min(1.0))
     }
 
-    fn reaches(self, r: f64, effect: f64, target: f64) -> bool {
-        self.power(r, effect).is_some_and(|power| power >= target)
+    /// Whether the power with r replicates at Δ reaches the target, each power worked out once for
+    /// all the targets at that effect (`known`), since a list of 100 targets otherwise repeats the
+    /// same noncentral t integrals (M4 review 9).
+    fn reaches(self, r: f64, effect: f64, target: f64, known: &mut Vec<(f64, Option<f64>)>) -> bool {
+        let power = match known.iter().find(|(at, _)| *at == r) {
+            Some(&(_, power)) => power,
+            None => {
+                let power = self.power(r, effect);
+                known.push((r, power));
+                power
+            }
+        };
+        power.is_some_and(|power| power >= target)
     }
 
     /// The fewest replicates whose power at Δ reaches the target; none up to `MOST_REPLICATES`.
-    fn replicates(self, effect: f64, target: f64) -> Option<f64> {
+    fn replicates(self, effect: f64, target: f64, known: &mut Vec<(f64, Option<f64>)>) -> Option<f64> {
         let mut low = 1.0;
-        if self.reaches(low, effect, target) {
+        if self.reaches(low, effect, target, known) {
             return Some(low);
         }
         let mut high = low;
         loop {
             high = (2.0 * high).min(MOST_REPLICATES);
-            if self.reaches(high, effect, target) {
+            if self.reaches(high, effect, target, known) {
                 break;
             }
             if high >= MOST_REPLICATES {
@@ -159,7 +170,7 @@ impl Design {
         // The power fails at `low` and reaches the target at `high`.
         while high - low > 1.0 {
             let middle = ((low + high) / 2.0).floor();
-            if self.reaches(middle, effect, target) {
+            if self.reaches(middle, effect, target, known) {
                 high = middle;
             } else {
                 low = middle;
@@ -220,6 +231,9 @@ pub fn design_power(input: &DesignPowerInput) -> Result<DesignPowerOutput, Engin
     if given.iter().filter(|&&g| g).count() != 2 {
         return Err(EngineError::new("Give values for two of replicates, effects and power values, and leave the third empty."));
     }
+    if [&input.replicates, &input.effects, &input.powers].iter().any(|list| list.len() > 100) {
+        return Err(EngineError::new("Give at most 100 values."));
+    }
     if !all(&input.replicates, |r| whole(r, 1.0, MOST_REPLICATES)) {
         return Err(EngineError::new("Each number of replicates must be a whole number from 1 to 1,000,000."));
     }
@@ -256,8 +270,9 @@ pub fn design_power(input: &DesignPowerInput) -> Result<DesignPowerOutput, Engin
         "power"
     } else if input.replicates.is_empty() {
         for &e in &input.effects {
+            let mut known = Vec::new();
             for &target in &input.powers {
-                let r = design.replicates(e, target);
+                let r = design.replicates(e, target, &mut known);
                 rows.push(row(r, Some(e), Some(target), r.and_then(|r| design.power(r, e))));
             }
         }

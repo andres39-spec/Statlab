@@ -100,13 +100,13 @@ fn test_2_nine_points_in_a_row_on_one_side_flagging_the_ninth_and_later() {
 }
 
 #[test]
-fn test_3_six_points_in_a_row_all_increasing_or_all_decreasing_flagging_the_sixth_and_later() {
-    assert!(test3(&[1.0, 2.0, 3.0, 4.0, 5.0], 6).is_empty());
-    assert_eq!(test3(&[1.0, 2.0, 3.0, 4.0, 5.0, 6.0], 6), [5]);
-    assert_eq!(test3(&[9.0, 8.0, 7.0, 6.0, 5.0, 4.0, 3.0], 6), [5, 6]);
+fn test_3_six_points_each_increasing_or_each_decreasing_flagging_the_seventh_point_of_the_run_and_later() {
+    assert!(test3(&[1.0, 2.0, 3.0, 4.0, 5.0, 6.0], 6).is_empty());
+    assert_eq!(test3(&[1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0], 6), [6]);
+    assert_eq!(test3(&[9.0, 8.0, 7.0, 6.0, 5.0, 4.0, 3.0, 2.0], 6), [6, 7]);
     // A tie breaks the trend.
-    assert!(test3(&[1.0, 2.0, 3.0, 3.0, 4.0, 5.0, 6.0, 7.0], 6).is_empty());
-    assert_eq!(test3(&[1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 2.0, 1.0], 6), [5]);
+    assert!(test3(&[1.0, 2.0, 3.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0], 6).is_empty());
+    assert_eq!(test3(&[1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 2.0, 1.0], 6), [6]);
 }
 
 #[test]
@@ -114,7 +114,7 @@ fn special_causes_lists_the_tests_that_fire_in_order() {
     let values = [0.0, 0.0, 5.0, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8];
     assert_eq!(
         special_causes(&values, 0.0, 3.0, -3.0),
-        [Signal { test: 1, points: vec![2] }, Signal { test: 2, points: vec![10, 11] }, Signal { test: 3, points: vec![8, 9, 10, 11] }]
+        [Signal { test: 1, points: vec![2] }, Signal { test: 2, points: vec![10, 11] }, Signal { test: 3, points: vec![9, 10, 11] }]
     );
     assert!(special_causes(&[0.0, 1.0, -1.0, 0.5], 0.0, 3.0, -3.0).is_empty());
 }
@@ -269,7 +269,7 @@ fn sample_means_lose_their_skew_as_n_grows() {
     assert!(skewness(&sample_means(&draws, 1)) > 1.3);
     assert!(skewness(&sample_means(&draws, 50)) < 0.6);
     assert!(close(skewness(&[1.0, 2.0, 3.0]), 0.0, 12));
-    // Fisher–Pearson adjusted sample skewness, as Minitab and Excel's SKEW report it.
+    // Fisher–Pearson adjusted sample skewness G₁, as spreadsheets' SKEW and SciPy's skew(bias=False) give it.
     assert!(close(skewness(&[1.0, 2.0, 3.0, 10.0]), 1.7636326148038877, 12));
 }
 

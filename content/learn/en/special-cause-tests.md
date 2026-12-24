@@ -8,11 +8,11 @@ related: control-charts-explained, common-vs-special-cause-variation, xbar-r-cha
 updated: 2026-12-02
 ---
 
-**The tests for special causes are eight patterns that signal a change in a process even when no point has crossed a control limit.** Test 1 is the familiar point beyond three sigma. The other seven look for runs, trends, alternation and clustering that are very unlikely in a stable process: nine points in a row on one side of the center line, six points in a row rising or falling, and so on. Each extra test makes the chart more sensitive to real changes, and each one also adds false alarms, so you choose them on purpose.
+**The tests for special causes are eight patterns that signal a change in a process even when no point has crossed a control limit.** Test 1 is the familiar point beyond three sigma. The other seven look for runs, trends, alternation and clustering that are very unlikely in a stable process: nine points in a row on one side of the center line, six rises or six falls in a row, and so on. Each extra test makes the chart more sensitive to real changes, and each one also adds false alarms, so you choose them on purpose.
 
 ## In plain words
 
-A chart of a process draws lines that mark how far it ordinarily wanders. A point outside them is the obvious alarm, but a change can also show up as a pattern inside them: nine points in a row on one side of the center, six points in a row climbing, points that zigzag up and down. Each pattern is very unlikely in a steady process, like a coin landing heads nine times running. These eight tests catch such patterns; each one adds sensitivity to real changes, and also a few more false alarms.
+A chart of a process draws lines that mark how far it ordinarily wanders. A point outside them is the obvious alarm, but a change can also show up as a pattern inside them: nine points in a row on one side of the center, seven points in a row each higher than the last, points that zigzag up and down. Each pattern is very unlikely in a steady process, like a coin landing heads nine times running. These eight tests catch such patterns; each one adds sensitivity to real changes, and also a few more false alarms.
 
 ## Zones on a control chart
 
@@ -43,13 +43,13 @@ Bottle 10, at 251.8 mL, is above the upper limit of 251.5 mL. Typical causes: a 
 
 Points 7 to 15 are all above 250.0 mL, and the test fires at point 15. None is far from the center, but in a stable process each point has a 50% chance of falling on either side, so nine in a row on a given side has a probability of 0.5⁹ ≈ 0.2%, or about 0.4% counting both sides. Typical causes: a sustained shift in the mean from a new material lot, a changed setting, a different operator or a new gage.
 
-## Test 3: six points in a row, all increasing or all decreasing
+## Test 3: six points in a row, each increasing or each decreasing
 
 ```chart
-{"type": "control", "title": "Test 3: six points in a row increasing", "y": [250.3, 249.7, 250.1, 249.8, 250.4, 249.9, 249.4, 249.6, 249.9, 250.2, 250.6, 250.9, 250.4, 250.1, 249.8], "center": 250.0, "ucl": 251.5, "lcl": 248.5, "xLabel": "Sample", "yLabel": "Fill volume (mL)"}
+{"type": "control", "title": "Test 3: six rises in a row", "y": [250.3, 249.7, 250.1, 249.8, 250.4, 249.9, 249.4, 249.6, 249.9, 250.2, 250.6, 250.9, 251.1, 250.4, 250.1], "center": 250.0, "ucl": 251.5, "lcl": 248.5, "xLabel": "Sample", "yLabel": "Fill volume (mL)"}
 ```
 
-Points 7 to 12 rise steadily from 249.4 to 250.9 mL, and the test fires at point 12. Typical causes: a trend from tool wear, warming up, a filter clogging or a bath losing concentration. The pattern is about direction, not position, so it can fire while every point is near the center.
+Points 7 to 13 rise steadily from 249.4 to 251.1 mL. Each of points 8 to 13 is higher than the one before, six rises in a row, so the test fires at point 13: the run spans seven points. Typical causes: a trend from tool wear, warming up, a filter clogging or a bath losing concentration. The pattern is about direction, not position, so it can fire while every point is near the center.
 
 ## Test 4: fourteen points in a row alternating up and down
 
@@ -57,7 +57,7 @@ Points 7 to 12 rise steadily from 249.4 to 250.9 mL, and the test fires at point
 {"type": "control", "title": "Test 4: fourteen points in a row alternating", "y": [250.2, 249.6, 250.3, 249.8, 250.4, 249.4, 250.1, 249.7, 250.6, 249.9, 250.3, 249.4, 250.2, 249.8, 250.4, 250.1, 249.7], "center": 250.0, "ucl": 251.5, "lcl": 248.5, "xLabel": "Sample", "yLabel": "Fill volume (mL)"}
 ```
 
-From point 1 to point 14, every point goes the opposite way from the one before: down, up, down, up. The test fires at point 14 and stays on through point 16; point 17 breaks the alternation. Typical causes: two alternating sources, such as two filling heads or two operators sampled in turn, or an operator who adjusts after every sample (over-adjustment).
+From point 1 to point 16, every point goes the opposite way from the one before: down, up, down, up. The test fires at point 15, whose step is the fourteenth alternating one in a row, and stays on through point 16; point 17 breaks the alternation. Typical causes: two alternating sources, such as two filling heads or two operators sampled in turn, or an operator who adjusts after every sample (over-adjustment).
 
 ## Test 5: two out of three points more than 2σ from the center line, same side
 

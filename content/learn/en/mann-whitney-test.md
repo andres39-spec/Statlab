@@ -72,7 +72,7 @@ Turnaround times are skewed to the right (a few long delays), so the manager use
 - U_day = 90 − 12 × 13/2 = 12, and U_night = 12 × 11 − 12 = 120. In only 12 of the 132 day–night pairs is the day value the larger one.
 - Mean of U under H₀: 66. With the ties and continuity corrections, z = 3.29 and the two-sided p-value is 0.0010.
 - Hodges–Lehmann estimate of the night − day difference: 10.0 min.
-- 95% confidence interval for the difference: 5 to 17 min (achieved confidence 95.6%, from the exact distribution of U without ties; the two small ties barely affect it).
+- 95% confidence interval for the difference: 5 to 17 min (achieved confidence 95.6%, from the exact distribution of U without ties; the two small ties barely affect it). StatLab picks the narrowest interval whose exact confidence is at least the level asked for; common quality software takes the closest level by a normal approximation, so the two can differ by one difference.
 - In StatLab, with night as the first sample, W = 186 (night's rank sum) and the adjusted p-value is this 0.0010; the exact p-value given the ties, 0.00037, is printed too, and the reading takes it.
 
 ## How to read the results

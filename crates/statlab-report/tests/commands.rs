@@ -199,7 +199,7 @@ fn sample(id: &str) -> Json {
             "columns": [6], "size": { "kind": "number", "value": 5 }, "confidence": 0.95, "opportunities": 4,
         }),
         "stat.control-charts.multivariate.t-squared" => json!({
-            "columns": [0, 1], "size": 1, "baseline": null, "mean": null, "covariance": null, "estimatedFrom": null, "alpha": 0.0027,
+            "columns": [0, 1], "size": 1, "baseline": null, "mean": null, "covariance": null, "estimatedFrom": null, "alpha": 0.00135,
         }),
         "stat.control-charts.multivariate.generalized-variance" => json!({
             "columns": [0, 1], "size": 5, "baseline": null, "mean": null, "covariance": null, "determinant": null, "k": 3,

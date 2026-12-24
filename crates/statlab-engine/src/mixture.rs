@@ -136,10 +136,22 @@ pub fn mixture_terms(q: usize, model: MixtureModel) -> Vec<MixtureTerm> {
     terms
 }
 
+/// Below this, two components' shares of a blend are the same share and their difference is 0: on
+/// pseudo-components, (xᵢ − L)/(1 − ΣL) leaves rounding of about 1e-33 where two shares are equal,
+/// a column the least squares would otherwise keep and blow up by 1e32 (M4 review 9).
+const SAME_SHARE: f64 = 1e-12;
+
+/// Two runs whose every proportion is within this of the other's are the same blend.
+const SAME_BLEND: f64 = 1e-9;
+
 /// A term's value at a blend.
 fn term_value(term: &MixtureTerm, z: &[Dd]) -> Dd {
     let product = term.components.iter().fold(Dd::ONE, |acc, &c| acc * z[c]);
-    if term.difference { product * (z[term.components[0]] - z[term.components[1]]) } else { product }
+    if !term.difference {
+        return product;
+    }
+    let difference = z[term.components[0]] - z[term.components[1]];
+    if difference.hi.abs() < SAME_SHARE { Dd::ZERO } else { product * difference }
 }
 
 /// What a coefficient belongs to.
@@ -471,13 +483,18 @@ pub fn analyze_mixture(input: &MixtureInput) -> Result<MixtureOutput, EngineErro
     anova.push(AnovaRow { source: SourceLine::Error, line: AnovaLine { f: None, p: None, ..line(df_error, sse) } });
     // Pure error: runs of the same blend and block, the blend by its proportions, so batches of
     // the same recipe weighed to slightly different totals repeat each other.
-    let mut groups: Vec<(Vec<u64>, Vec<f64>)> = Vec::new();
+    // Proportions within 1e-9 of each other are the same: 29.964 g of 99.88 and 30.03 g of 100.1
+    // are both 30%, which the doubles can miss by a unit in the last place (M4 review 9).
+    type Blend = (Vec<f64>, usize);
+    let mut groups: Vec<(Blend, Vec<f64>)> = Vec::new();
     for (i, &y) in ys.iter().enumerate() {
-        let mut key: Vec<u64> = x.iter().map(|c| (c[i].to_f64() + 0.0).to_bits()).collect();
-        key.push(input.blocks.as_ref().map_or(0, |b| b[i] as u64));
-        match groups.iter_mut().find(|(k, _)| *k == key) {
+        let shares: Vec<f64> = x.iter().map(|c| c[i].to_f64()).collect();
+        let block = input.blocks.as_ref().map_or(0, |b| b[i]);
+        let same =
+            |(other, other_block): &Blend| *other_block == block && other.iter().zip(&shares).all(|(a, b)| (a - b).abs() <= SAME_BLEND);
+        match groups.iter_mut().find(|(k, _)| same(k)) {
             Some((_, ys)) => ys.push(y),
-            None => groups.push((key, vec![y])),
+            None => groups.push(((shares, block), vec![y])),
         }
     }
     let df_pure = n - groups.len();

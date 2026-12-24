@@ -2,8 +2,8 @@
 //! Friedman test and runs test against scripts/references/nonparametricTests.py, which counts the
 //! exact distributions in Python's integers, works the normal and chi-square tails with mpmath at
 //! 30 digits, and checks the e-Handbook's wafer particle counts, investment firms and beam
-//! deflections and the Friedman table of Minitab's help: counts exactly, statistics within a few
-//! units in their last place, and p-values and confidences within 1e-13 relatively.
+//! deflections and Doksum's estimates on a table of solder voids: counts exactly, statistics within
+//! a few units in their last place, and p-values and confidences within 1e-13 relatively.
 
 use serde_json::{Value, json};
 use statlab_engine::run;
@@ -83,8 +83,9 @@ fn the_published_examples() {
     let sums: Vec<f64> =
         out["levels"].as_array().unwrap().iter().map(|l| l["meanRank"].as_f64().unwrap() * l["N"].as_f64().unwrap()).collect();
     assert_eq!(sums, [65.0, 41.5, 17.5, 66.0]);
-    // Doksum's treatment effects on the Friedman table of Minitab's help: −0.1333, −0.0667, 0.20.
-    let table = [[0.15, 0.26, 0.23, 0.99], [0.55, 0.26, -0.22, 0.99], [0.55, 0.66, 0.77, 0.99]];
+    // Doksum's treatment effects on voids (%) under three solder pastes on four boards, worked out
+    // by hand in exact fractions: the mean of each paste's median differences, −0.05, −0.5167, 0.5667.
+    let table = [[4.2, 3.1, 5.6, 2.8], [3.6, 2.9, 4.8, 2.5], [4.9, 3.8, 6.1, 3.0]];
     let response: Vec<f64> = table.iter().flatten().copied().collect();
     let treatment: Vec<usize> = (0..12).map(|i| i / 4).collect();
     let block: Vec<usize> = (0..12).map(|i| i % 4).collect();
@@ -96,7 +97,7 @@ fn the_published_examples() {
     let grand = out["grandMedian"].as_f64().unwrap();
     let effects: Vec<f64> =
         out["treatments"].as_array().unwrap().iter().map(|t| ((t["median"].as_f64().unwrap() - grand) * 1e4).round() / 1e4).collect();
-    assert_eq!(effects, [-0.1333, -0.0667, 0.2]);
+    assert_eq!(effects, [-0.05, -0.5167, 0.5667]);
 }
 
 #[test]

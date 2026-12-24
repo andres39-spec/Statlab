@@ -3,9 +3,9 @@ title: Diagrama SIPOC: qué es y cómo hacer uno paso a paso
 description: Qué muestra un diagrama SIPOC, cómo construirlo paso a paso, un ejemplo completo de una línea de pintura en polvo y cómo define el alcance de un proyecto DMAIC.
 slug: diagrama-sipoc
 category: improvement
-tools:
+tools: project.define.sipoc
 related: dmaic-explained, six-sigma-explained, control-plan, pareto-chart, fmea-explained
-updated: 2026-12-02
+updated: 2026-12-23
 ---
 
 **Un diagrama SIPOC es una descripción de alto nivel de un proceso, en una página y cinco columnas: Proveedores, Entradas, Proceso, Salidas y Clientes (por sus siglas en inglés: *Suppliers, Inputs, Process, Outputs, Customers*).** Muestra dónde empieza y termina el proceso, qué entra, qué sale y quién depende de él, en cuatro a siete pasos principales. En español también se le llama **PEPSC**. Los equipos lo hacen al inicio de un proyecto de mejora, normalmente en la fase Definir de [DMAIC](learn:dmaic-explained), para ponerse de acuerdo en el alcance antes de que alguien junte datos. Toma una hora y evita semanas de trabajo en la parte equivocada del proceso.
@@ -93,6 +93,10 @@ El punto de inicio (la solicitud llega a compras) y el de fin (fecha de entrega 
 - **Diagrama de causa y efecto.** Las entradas y los proveedores se vuelven causas candidatas en el [diagrama de causa y efecto](learn:cause-and-effect-diagram).
 - **AMEF.** Los pasos del proceso se vuelven los renglones de un [AMEF](learn:fmea-explained) de proceso.
 - **Plan de control.** Los requisitos de las salidas y las entradas clave se vuelven las características del [plan de control](learn:control-plan).
+
+## En el espacio de trabajo del proyecto
+
+En StatLab, elige **Proyecto › Definir y planear › SIPOC…** dentro de un espacio de trabajo de proyecto. Escribe el nombre del proceso y dónde **empieza** y dónde **termina**, y luego llena un renglón por línea del diagrama con su proveedor, entrada, paso del proceso, salida y cliente. Las cinco columnas de la tabla son el diagrama; StatLab no dibuja una imagen aparte, y el reporte storyboard imprime la tabla tal como está. El SIPOC pertenece a la fase Definir de DMAIC, junto al [acta del proyecto](learn:project-charter) y la [voz del cliente](learn:voice-of-the-customer), y sus pasos son el punto de partida del [mapa de proceso](learn:process-map) detallado en Medir.
 
 ## Errores comunes
 

@@ -38,7 +38,8 @@ fn pdf_text_in_win_ansi() {
     assert_eq!(win_ansi("€ café"), [0x80, b' ', b'c', b'a', b'f', 0xE9]);
     // Combining marks join their letter; letters outside the encoding keep their base or become ?.
     assert_eq!(win_ansi("e\u{301}"), [0xE9]);
-    assert_eq!(win_ansi("ā"), b"a");
+    // A bar or hat is drawn over its letter (escape 4: letter, then accent).
+    assert_eq!(win_ansi("ā"), [0x04, b'a', 0xAF]);
     assert_eq!(win_ansi("中"), b"?");
 }
 
@@ -240,7 +241,21 @@ fn the_zip_writer_stores_files_with_utf8_names_and_a_central_directory() {
 fn the_pdf_report_writes_spanish_and_symbols_in_the_standard_fonts() {
     assert_eq!(win_ansi("Página ñ €"), [80, 0xe1, 103, 105, 110, 97, 32, 0xf1, 32, 0x80]);
     let text = |s: &str| win_ansi(s).iter().map(|&b| char::from(b)).collect::<String>();
-    assert_eq!(text("x − y ≥ 2 · σ"), "x - y >= 2 · s");
+    // Greek letters and math signs come from the Symbol font (escape 1), subscripts and
+    // superscripts are drawn small (escapes 2 and 3), and bars and hats over their letter (4 and 5):
+    // nothing a report prints becomes "?" or a look-alike (M4 review).
+    assert_eq!(win_ansi("x − y ≥ 2 · σ"), [b'x', b' ', b'-', b' ', b'y', b' ', 1, 0xB3, b' ', b'2', b' ', 0xB7, b' ', 1, 0x73]);
+    assert_eq!(win_ansi("H₀: μ ≠ 502"), [b'H', 2, b'0', b':', b' ', 0xB5, b' ', 1, 0xB9, b' ', b'5', b'0', b'2']);
+    assert_eq!(win_ansi("x̄ ȳ p̂ σ̂ X̄"), [4, b'x', 0xAF, b' ', 4, b'y', 0xAF, b' ', 4, b'p', 0x88, b' ', 5, 0x73, 0x88, b' ', 4, b'X', 0xAF]);
+    assert_eq!(win_ansi("χ² = Σ(O − E)²/E, P′, s⁻¹, xᵢⱼ"), {
+        let mut v = vec![
+            1, 0x63, 0xB2, b' ', b'=', b' ', 1, 0x53, b'(', b'O', b' ', b'-', b' ', b'E', b')', 0xB2, b'/', b'E', b',', b' ', b'P', 1, 0xA2,
+        ];
+        v.extend([b',', b' ', b's', 3, b'-', 0xB9, b',', b' ', b'x', 2, b'i', 2, b'j']);
+        v
+    });
+    let report_symbols = "σ α ᵢ ₀ √ ₁ x̄ μ ₂ Σ λ ⱼ ≠ η ⁻ ′ χ p̂ ᵀ ȳ Φ ρ ≤ Δ ν ₋ δ β ŷ κ ≥ ₃ ₄ π ₅ ₉ ₖ ū ₊ ⌊ ⌋ γ ₑ ₚ ∏ ᴴ ₍ ᵣ ₎ ₈ ₆ ℓ ʳ ᵖ ‖ ᴸ ⁺ ∫ ∞ ₙ ẑ ḡ ₐ ⌈ ⌉ ẋ ᵏ Π ⁱ ≈";
+    assert!(!win_ansi(report_symbols).contains(&b'?'), "{:?}", win_ansi(report_symbols));
     assert_eq!(text("ő 東"), "o ?");
     assert_eq!(win_ansi("a b\u{7}"), [97, 32, 98]);
     assert!((text_width("Hello", Font::F1, 10.0) - (722.0 + 556.0 + 222.0 + 222.0 + 556.0) / 1000.0 * 10.0).abs() < 1e-9);
@@ -271,6 +286,8 @@ fn the_pdf_report_is_well_formed_header_objects_at_their_xref_offsets_trailer() 
         "/Lang (en)",
         "/URI (https://statlab.cc/learn/descriptive-statistics/)",
         "/BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding",
+        "/BaseFont /Symbol >>",
+        "/F4 ",
         "(Page 1 of 1) Tj",
         "/Outlines",
     ] {
@@ -354,4 +371,22 @@ fn the_pdf_report_writes_a_table_of_130000_rows() {
     let text = pdf(&long, Paper::Letter);
     assert!(text.contains("(C130000) Tj"));
     assert!(text.trim_end().ends_with("%%EOF"));
+}
+
+#[test]
+fn a_wrapped_pdf_table_runs_long_cells_onto_more_lines_and_a_plain_one_cuts_them() {
+    let long = "The scope says what is in and what is out, which lines, which products and which shifts, so that nobody argues about it at the review that closes the phase";
+    let table = json!({ "head": ["Tollgate checklist", "Done"], "rows": [[long, "Yes"], ["Short", "No"]], "numeric": [false, false], "sheet": { "columns": [] } });
+    let wrapped = pdf(&doc(json!([{ "kind": "table", "table": table, "wrap": true }]), "en"), Paper::Letter);
+    assert!(!wrapped.contains("\\205"), "nothing is cut");
+    assert!(wrapped.contains("closes the phase) Tj"), "the last words are written");
+    assert!(wrapped.contains("(Yes) Tj") && wrapped.contains("(Short) Tj"));
+    let cut = pdf(&doc(json!([{ "kind": "table", "table": table }]), "en"), Paper::Letter);
+    assert!(cut.contains("\\205"), "a plain table still cuts with an ellipsis");
+    assert!(!cut.contains("closes the phase) Tj"));
+    // A cell longer than a page keeps to a page, cut there.
+    let huge = "word ".repeat(20_000);
+    let table = json!({ "head": ["Notes"], "rows": [[huge]], "numeric": [false], "sheet": { "columns": [] } });
+    let text = pdf(&doc(json!([{ "kind": "table", "table": table, "wrap": true }]), "en"), Paper::Letter);
+    assert!(text.contains("\\205"));
 }

@@ -658,29 +658,29 @@
  },
  "cases": [
   {
-   "name": "Minitab's 1 Proportion example",
+   "name": "A press-fit check, 61 of 1,200 against 4%",
    "command": "one-proportion",
    "input": {
     "samples": [
      {
-      "events": 87,
-      "trials": 1000
+      "events": 61,
+      "trials": 1200
      }
     ],
-    "hypothesized": 0.065,
+    "hypothesized": 0.04,
     "alternative": "not-equal",
     "level": 0.95,
     "method": "exact"
    },
    "expected": [
     {
-     "N": 1000,
-     "events": 87,
-     "proportion": 0.087,
-     "lower": 0.07061718743580352,
-     "upper": 0.10613034080851004,
+     "N": 1200,
+     "events": 61,
+     "proportion": 0.050833333333333335,
+     "lower": 0.03923033836320219,
+     "upper": 0.06466572813104432,
      "statistic": null,
-     "p": 0.006910634450424196
+     "p": 0.06487367792707571
     }
    ]
   },
@@ -2588,16 +2588,16 @@
    ]
   },
   {
-   "name": "Minitab's 2 Proportions example",
+   "name": "Two lines, 412 of 450 against 368 of 430",
    "command": "two-proportions",
    "input": {
     "first": {
-     "events": 725,
-     "trials": 802
+     "events": 412,
+     "trials": 450
     },
     "second": {
-     "events": 573,
-     "trials": 712
+     "events": 368,
+     "trials": 430
     },
     "hypothesized": 0,
     "alternative": "not-equal",
@@ -2606,21 +2606,21 @@
    },
    "expected": {
     "first": {
-     "N": 802,
-     "events": 725,
-     "proportion": 0.9039900249376559
+     "N": 450,
+     "events": 412,
+     "proportion": 0.9155555555555556
     },
     "second": {
-     "N": 712,
-     "events": 573,
-     "proportion": 0.8047752808988764
+     "N": 430,
+     "events": 368,
+     "proportion": 0.8558139534883721
     },
-    "difference": 0.09921474403877946,
-    "lower": 0.06367056688207186,
-    "upper": 0.13475892119548705,
-    "statistic": 5.470863038804977,
-    "p": 4.478493042152857e-08,
-    "fisher": 4.029421599474555e-08
+    "difference": 0.059741602067183465,
+    "lower": 0.017761003629557202,
+    "upper": 0.10172220050480972,
+    "statistic": 2.789178639374918,
+    "p": 0.00528419092460439,
+    "fisher": 0.005681672501335391
    }
   },
   {
@@ -3645,31 +3645,31 @@
    }
   },
   {
-   "name": "Minitab's 1-Sample Poisson Rate example",
+   "name": "Complaints, 214 in 26 weeks against a rate above 7",
    "command": "one-poisson",
    "input": {
     "samples": [
      {
-      "total": 598,
-      "n": 30
+      "total": 214,
+      "n": 26
      }
     ],
     "length": 1,
-    "hypothesized": 10,
+    "hypothesized": 7,
     "alternative": "greater",
     "level": 0.95,
     "method": "exact"
    },
    "expected": [
     {
-     "N": 30,
-     "total": 598,
-     "rate": 19.933333333333334,
-     "mean": 19.933333333333334,
-     "lower": 18.611772399673406,
+     "N": 26,
+     "total": 214,
+     "rate": 8.23076923076923,
+     "mean": 8.23076923076923,
+     "lower": 7.327678654728458,
      "upper": null,
      "statistic": null,
-     "p": 6.088237494699485e-52
+     "p": 0.011184343660224043
     }
    ]
   },
@@ -4612,16 +4612,16 @@
    ]
   },
   {
-   "name": "Minitab's 2-Sample Poisson Rate example",
+   "name": "Two help desks, 4,862 and 5,105 calls in 30 days",
    "command": "two-poisson",
    "input": {
     "first": {
-     "total": 9983,
-     "n": 40
+     "total": 4862,
+     "n": 30
     },
     "second": {
-     "total": 10291,
-     "n": 40
+     "total": 5105,
+     "n": 30
     },
     "length": 1,
     "hypothesized": 0,
@@ -4631,23 +4631,23 @@
    },
    "expected": {
     "first": {
-     "N": 40,
-     "total": 9983,
-     "rate": 249.575,
-     "mean": 249.575
+     "N": 30,
+     "total": 4862,
+     "rate": 162.06666666666666,
+     "mean": 162.06666666666666
     },
     "second": {
-     "N": 40,
-     "total": 10291,
-     "rate": 257.275,
-     "mean": 257.275
+     "N": 30,
+     "total": 5105,
+     "rate": 170.16666666666666,
+     "mean": 170.16666666666666
     },
-    "difference": -7.7,
-    "lower": -14.67682485674683,
-    "upper": -0.72317514325317,
-    "statistic": -2.163121905857247,
-    "p": 0.030531804664800953,
-    "exact": 0.031073427992936147
+    "difference": -8.1,
+    "lower": -14.622424571844288,
+    "upper": -1.5775754281557113,
+    "statistic": -2.434019450881193,
+    "p": 0.014932192650419172,
+    "exact": 0.015346305196141597
    }
   },
   {

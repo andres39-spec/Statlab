@@ -131,6 +131,17 @@ fn refuses_what_cannot_be_fitted() {
     let y: Vec<f64> = a.iter().map(|&v| if v > 0.0 { 1.0 } else { 0.0 }).collect();
     let err = analyze(json!({"y": y, "factors": [a], "terms": [[0]]})).unwrap_err();
     assert!(err.contains("separate"), "{err}");
+    // Quasi-complete separation that scoring settles on (M4 review 9): runs 4 and 5 of this half
+    // fraction are a foldover pair with all and no events, and a direction of the coefficients is 0
+    // on the six other runs, so the likelihood rises without end, by every link.
+    for link in ["logit", "normit", "gompit"] {
+        let err = analyze(json!({
+            "y": [41, 22, 31, 50, 0, 13, 21, 4], "trials": [50, 50, 50, 50, 50, 50, 50, 50], "terms": [[0], [1], [2], [3]], "link": link,
+            "factors": [[-1, 1, -1, 1, -1, 1, -1, 1], [-1, -1, 1, 1, -1, -1, 1, 1], [-1, -1, -1, -1, 1, 1, 1, 1], [-1, 1, 1, -1, 1, -1, -1, 1]],
+        }))
+        .unwrap_err();
+        assert!(err.contains("separate"), "{link}: {err}");
+    }
     // An unknown link.
     let mut input = first_case();
     input["link"] = json!("probit");

@@ -1,25 +1,27 @@
 ## Bienvenido a StatLab {#welcome}
 
-StatLab es una aplicación de estadística gratuita y de código abierto para ingenieros. Funciona en tu navegador web: no hay nada que instalar ni cuenta que crear. Se está convirtiendo en una aplicación totalmente en Rust: su motor estadístico, su interfaz y su línea de comandos se reescriben en Rust, una parte a la vez, para que arranque más rápido y funcione bien en teléfonos (consulta [Lo que viene](#coming)).
+StatLab es una aplicación de estadística gratuita y de código abierto para ingenieros. Funciona en tu navegador web: no hay nada que instalar ni cuenta que crear. Está escrita en Rust de principio a fin, así que arranca rápido, funciona bien en teléfonos y sigue funcionando sin conexión después de la primera visita.
 
 **Tus datos nunca salen de tu computadora.** Todo lo que escribes, pegas o importas se queda en este navegador, en esta computadora. StatLab nunca sube tus datos. Si puedes usar datos confidenciales lo siguen decidiendo las reglas de tu empresa.
 
-StatLab se construye por fases. Hoy puedes:
+Con StatLab puedes:
 
-- capturar, pegar y editar datos en la hoja de trabajo;
-- importar archivos CSV, de texto y de Excel, y exportar a CSV y Excel;
-- guardar tu trabajo como archivo de proyecto de StatLab y abrirlo después;
-- ordenar, filtrar, apilar, recodificar y convertir tus datos con el menú **Datos**;
-- calcular columnas nuevas con fórmulas, crear datos con patrón y obtener respuestas rápidas (también probabilidades) en la supercalculadora, con el menú **Calc**;
-- describir tus datos con **Estadísticas › Estadística básica**: estadísticas descriptivas, resumen gráfico y pruebas de normalidad, cada una con el código de Python detrás del resultado;
-- dibujar histogramas, gráficas de puntos, de caja, de valores individuales, de intervalos, de series de tiempo, de probabilidad y de distribución, gráficas de dispersión, de matriz y de burbujas, y gráficas de barras y circulares con el menú **Gráfica**;
-- revisar si un proceso es estable con gráficas de control (**Estadísticas › Gráficas de control**): 12 gráficas, entre ellas I-MR, Xbarra-R, Xbarra-S, P, NP, C y U, con las pruebas de causas especiales;
-- medir qué tan bien cumple un proceso su especificación con **Estadísticas › Herramientas de calidad › Análisis de capacidad**: Cp, Cpk, Pp, Ppk, Cpm y partes por millón, solos o en un resumen de capacidad con gráficas de control;
-- buscar patrones con una gráfica de corridas, ordenar problemas con un diagrama de Pareto, reunir causas posibles en un diagrama de causa y efecto y revisar que las mediciones tengan resolución suficiente (**Estadísticas › Herramientas de calidad**);
-- juntar tus resultados en un reporte (PDF, página web o Markdown) con **Archivo › Reporte**;
-- guardar los análisis que hiciste como [receta](#recipes) y volver a ejecutarlos con datos nuevos, o pedirle a un asistente de IA que escriba una.
+- capturar, pegar y editar datos en la hoja de trabajo; importar archivos CSV, de texto y de Excel y exportar a CSV y Excel; y guardar tu trabajo como archivo de proyecto de StatLab;
+- ordenar, filtrar, apilar, recodificar y convertir tus datos con el menú **Datos**, y calcular columnas nuevas, crear datos con patrón o aleatorios y obtener respuestas rápidas en la supercalculadora con el menú **Calc**;
+- describir tus datos y probarlos con **Estadísticas › Estadística básica**: estadísticas descriptivas, resumen gráfico, pruebas de normalidad, pruebas de medias, proporciones, tasas de Poisson y varianzas, correlación, covarianza y pruebas de valores atípicos;
+- comparar grupos con **Estadísticas › ANOVA** (ANOVA de un factor con las comparaciones de Tukey, Fisher y Games-Howell, análisis de medias, la prueba de varianzas iguales, el modelo lineal general y las gráficas de efectos principales y de interacción), **Estadísticas › Tablas**, **Estadísticas › No paramétricas** y **Estadísticas › Pruebas de equivalencia**;
+- planear un estudio con **Estadísticas › Potencia y tamaño de muestra**, y sacar conclusiones sin suponer una forma con **Estadísticas › Remuestreo**;
+- revisar un sistema de medición con estudios R&R, de linealidad y sesgo, tipo 1, de atributos y de concordancia de atributos, el EMP de Wheeler y un estudio VDA 5 (**Estadísticas › Herramientas de calidad › Estudio del sistema de medición**);
+- ajustar líneas y modelos con **Estadísticas › Regresión**: la gráfica de línea ajustada, la regresión con términos categóricos, la selección por pasos y los mejores subconjuntos, la regresión logística binaria y de Poisson, la predicción y el optimizador de respuesta;
+- diseñar y analizar experimentos con **Estadísticas › DOE**: diseños factoriales de dos niveles, de Plackett-Burman, factoriales generales, de superficie de respuesta, de mezclas y de Taguchi, con gráficas de efectos y potencia para diseños;
+- revisar si un proceso es estable con **Estadísticas › Gráficas de control**: las gráficas de Shewhart con las pruebas de causas especiales, y gráficas ponderadas en el tiempo, de Laney, Z-MR, de zonas, de eventos raros, multivariadas y de control de aceptación;
+- medir qué tan bien cumple un proceso su especificación con **Estadísticas › Herramientas de calidad**: capacidad normal, no normal, no paramétrica, entre/dentro, por lotes, binomial y de Poisson, la transformación de Box-Cox, intervalos de tolerancia y muestreo de aceptación, además de la gráfica de corridas, el diagrama de Pareto, el diagrama de causa y efecto y la revisión de resolución de datos;
+- dibujar histogramas, gráficas de caja y las demás gráficas del menú **Gráfica**, entre ellas las gráficas 3D;
+- leer cada resultado dos veces, **En palabras sencillas** y **Los detalles**, y ver el código de Python y de Rust detrás de él con **Mostrar código**;
+- llevar un proyecto de mejora con el menú **Proyecto**: un [espacio de trabajo](#workspace) que sigue una hoja de ruta como DMAIC, con sus fases, revisiones de fase, herramientas como el acta del proyecto y el SIPOC, y los análisis de cada fase;
+- juntar tus resultados en un reporte (PDF, página web o Markdown) con **Archivo › Reporte**, y guardar los análisis que hiciste como [receta](#recipes) para volver a ejecutarlos con datos nuevos, o pedirle a un asistente de IA que escriba una.
 
-El resto de la estadística (más gráficas, pruebas de hipótesis y más) llega fase por fase. Los menús **Estadísticas** y **Gráfica** ya muestran todo lo planeado; consulta [Lo que viene](#coming).
+Los menús **Estadísticas** y **Gráfica** también muestran lo que todavía viene, con la fase que lo trae; consulta [Lo que viene](#coming).
 
 Para verlo todo en acción, abre [Ayuda › Ejemplos](#examples).
 
@@ -29,13 +31,13 @@ Para verlo todo en acción, abre [Ayuda › Ejemplos](#examples).
 
 **Ayuda › Ejemplos** ofrece cinco proyectos terminados que juntos usan todas las herramientas que StatLab tiene hoy:
 
-- **Diámetros de ejes en un torno CNC:** estadística descriptiva, normalidad, una prueba t de 1 muestra, gráficas en el tiempo, gráficas de control de variables, una gráfica de corridas, la revisión de resolución de datos, una prueba t pareada, una prueba de equivalencia pareada, una prueba de signos, una prueba de corridas y el análisis de capacidad.
-- **Defectos en una celda de moldeo por inyección:** gráficas de control de atributos, diagramas de Pareto por cantidad y por costo, gráficas de barras y circulares, un diagrama de causa y efecto, gráficas Xbarra-S, una gráfica de puntos, pruebas de 1 y 2 proporciones, pruebas de tasa de Poisson de 1 y 2 muestras, una prueba de bondad de ajuste para Poisson, un conteo, una prueba de bondad de ajuste de chi-cuadrada y una tabulación cruzada con chi-cuadrada.
-- **Elegir proveedor de resina en el laboratorio:** una columna hecha con la calculadora, gráficas de intervalos, de dispersión, de matriz y de burbujas, una gráfica de distribución, una gráfica de probabilidad de Weibull, gráficas para individuos, correlación y covarianza, ANOVA de un factor con las comparaciones de Tukey, análisis de medias, una prueba de varianzas iguales, Kruskal-Wallis y la prueba de la mediana de Mood.
-- **Pesos de llenado en una llenadora de dos cabezales:** estadística descriptiva, una gráfica de caja, una prueba de valores atípicos, una prueba Z de 1 muestra, una prueba t de 2 muestras, pruebas de 1 y 2 varianzas, pruebas de Wilcoxon y de Mann-Whitney, pruebas de equivalencia de 1 y 2 muestras, bootstraps de 1 y 2 muestras y una prueba de aleatorización.
-- **Ajustes de una soldadura por puntos:** una gráfica de efectos principales y una gráfica de interacción de un experimento de dos niveles, un modelo lineal general de su factorial completo, una prueba de Friedman y una prueba de equivalencia de diseño cruzado 2×2.
+- **Diámetros de ejes en un torno CNC:** estadística descriptiva, normalidad, pruebas de medias, gráficas de control para subgrupos y para individuos, una gráfica de corridas, la revisión de resolución de datos, estudios del sistema de medición (R&R, gráfica de corridas del sistema de medición, tipo 1, linealidad y sesgo, de atributos, EMP y un presupuesto VDA 5), capacidad entre y dentro de subgrupos y más allá de la normal, la transformación de Box-Cox y una gráfica de control de aceptación, entre otros.
+- **Defectos en una celda de moldeo por inyección:** gráficas de control de atributos y de Laney, gráficas de eventos raros, diagramas de Pareto, un diagrama de causa y efecto, pruebas de proporciones y de tasas de Poisson, tablas y pruebas de chi-cuadrada, concordancia de atributos, regresión logística binaria y de Poisson, capacidad binomial y de Poisson y muestreo de aceptación, entre otros.
+- **Elegir proveedor de resina en el laboratorio:** gráficas de relaciones, una gráfica de probabilidad, ANOVA de un factor, análisis de medias, varianzas iguales, pruebas no paramétricas, regresión con selección por pasos y mejores subconjuntos, el optimizador de respuesta, un diseño de mezclas, gráficas multivariadas y capacidad por lotes, entre otros.
+- **Pesos de llenado en una llenadora de dos cabezales:** pruebas de medias y de varianzas, pruebas de valores atípicos, pruebas no paramétricas y de equivalencia, remuestreo, gráficas ponderadas en el tiempo e intervalos de tolerancia, entre otros.
+- **Ajustes de una soldadura por puntos:** gráficas de efectos principales y de interacción, un factorial de dos niveles y su respuesta binaria, un modelo lineal general, un diseño de superficie de respuesta con gráficas de contorno y 3D, un diseño de Taguchi, potencia para diseños, un R&R anidado, una prueba de Friedman y un diseño cruzado 2×2, entre otros.
 
-Cada uno cuenta una historia de planta. Entre los resultados, unas notas explican por qué sigue cada análisis, qué muestra su resultado y qué decide el equipo, y la última nota resume los hallazgos y las acciones.
+Cada uno cuenta una historia de planta. Entre los resultados, unas notas explican cada análisis (por qué se hizo, qué muestra su resultado y qué decide el equipo), y la última nota resume los hallazgos y las acciones.
 
 - **Abrir en StatLab** abre el proyecto con su hoja de trabajo y sus resultados, como si tú lo hubieras hecho: léelo desde el principio, abre **Mostrar código** bajo cualquier resultado, cambia un valor y mira cómo los resultados vuelven a correr, o agrega tus propios análisis. Si tienes trabajo sin guardar, StatLab primero pregunta si quieres guardarlo. Para conservar tus cambios, guarda el proyecto con un nombre tuyo.
 - **Reporte (PDF)** descarga el reporte del proyecto, y **Reporte (página web)** lo abre en una pestaña nueva.
@@ -47,11 +49,15 @@ Los ejemplos se descargan de statlab.cc, así que necesitan conexión a internet
 De arriba abajo:
 
 1. **La barra superior.** El logotipo de StatLab y los menús: **Archivo**, **Datos**, **Calc**, **Estadísticas**, **Gráfica** y **Ayuda**. A la derecha, el nombre del proyecto abierto (si guardaste o abriste uno) y el selector de idioma.
-2. **Resultados.** Un registro de tu trabajo: el resultado de cada análisis, tus [notas](#notes) y lo que hiciste con los datos. **Agregar nota** escribe un comentario en él; la **×** de cada elemento lo quita, y **Limpiar** quita todo (**Deshacer** lo devuelve). Con **Autoactualizar** activado, los resultados se vuelven a calcular solos cuando cambian sus datos (consulta [Resultados que siguen a sus datos](#live-results)). Los resultados se guardan con el proyecto. Siguen el idioma de la interfaz: si cambias de idioma, todo el registro cambia también.
+2. **Resultados.** Un registro de tu trabajo: el resultado de cada análisis, tus [notas](#notes) y lo que hiciste con los datos. **Agregar nota** escribe un comentario en él; la **×** de cada elemento lo quita, y **Limpiar** quita todo (**Deshacer** lo devuelve). Con **Autoactualizar** activado, los resultados se vuelven a calcular solos cuando cambian sus datos (consulta [Resultados que siguen a sus datos](#live-results)). Los resultados se guardan con el proyecto. Siguen el idioma de la interfaz: si cambias de idioma, todo el registro cambia también, incluido el motivo por el que un análisis no se pudo hacer.
 3. **Hoja de trabajo.** Tus datos, en columnas C1, C2, C3… como en una hoja de cálculo. Los avisos sobre tus datos (por ejemplo, una columna que cambió de tipo) aparecen al final de su barra de título, a la derecha.
 4. **La barra inferior.** Un recordatorio de que tus datos se quedan en esta computadora, y el número de versión que usas (por ejemplo *Versión 6d7a121*), con **Buscar actualizaciones** al lado (consulta [Actualizaciones](#updates)). Incluye el número de versión cuando reportes un problema.
 
 Cuando la [supercalculadora](#super-calculator) está abierta, queda a la derecha de Resultados y de la hoja de trabajo (arriba de ellas en un teléfono).
+
+En una ventana de menos de unos 1360 píxeles de ancho (1100 en inglés, cuyas palabras son más cortas) o de menos de 760 de alto, los submenús de un menú se abren dentro de él, con sangría, en lugar de a su lado, y un menú largo se desplaza, para que ningún comando quede fuera de la pantalla.
+
+Cuando pulsas **Aceptar** en un cuadro de diálogo y su configuración no se puede usar con tus datos (por ejemplo, una columna de grupos con tres grupos cuando una t de 2 muestras necesita dos), el cuadro sigue abierto y dice por qué en rojo encima de sus botones, para que cambies lo que pide y lo intentes de nuevo.
 
 ### Idioma y formato de números {#language}
 
@@ -186,7 +192,7 @@ Un archivo de proyecto guarda todo en un solo archivo que guardas donde quieras 
 - la hoja de trabajo: datos, nombres y tipos de columna;
 - los resultados: cada análisis con su resultado y su código, tus notas y lo que se hizo con los datos (los avisos de abrir, guardar y exportar no se guardan);
 - los [datos del proyecto](#project-details): título, descripción y quién lo guardó por última vez;
-- la configuración del informe.
+- la configuración del reporte.
 
 - **Guardar:** **Archivo › Guardar proyecto** o <kbd>Ctrl</kbd>+<kbd>S</kbd>. La primera vez, elige dónde guardarlo.
 - **Guardar una copia con otro nombre:** **Archivo › Guardar proyecto como…** o <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>.
@@ -219,13 +225,13 @@ El archivo contiene tus datos tal cual, como los scripts de Mostrar código: com
 
 ### Notas {#notes}
 
-**Agregar nota**, arriba de los resultados, escribe un comentario donde vas en el registro: lo que revisaste, lo que decidiste, una pregunta para un compañero. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>⌘</kbd>+<kbd>Return</kbd> en Mac) la guarda y <kbd>Esc</kbd> la cancela. **Editar**, debajo de una nota, la cambia; la nota dice entonces *editada*. Las notas se guardan con el proyecto y van en el informe.
+**Agregar nota**, arriba de los resultados, escribe un comentario donde vas en el registro: lo que revisaste, lo que decidiste, una pregunta para un compañero. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>⌘</kbd>+<kbd>Return</kbd> en Mac) la guarda y <kbd>Esc</kbd> la cancela. **Editar**, debajo de una nota, la cambia; la nota dice entonces *editada*. Las notas se guardan con el proyecto y van en el reporte.
 
 ### Datos del proyecto {#project-details}
 
 **Archivo › Datos del proyecto…** contiene:
 
-- El **título del proyecto**, que encabeza el informe, y una **descripción**: el problema, la meta o lo que un compañero deba saber primero. Ambos se guardan con el proyecto.
+- El **título del proyecto**, que encabeza el reporte, y una **descripción**: el problema, la meta o lo que un compañero deba saber primero. Ambos se guardan con el proyecto.
 - **Tu nombre**, que firma los resultados y notas que agregas y los proyectos que guardas. Se guarda en este navegador, no en el proyecto, hasta que guardas un archivo.
 
 ### Empezar de nuevo {#new}
@@ -250,7 +256,7 @@ Antes de cambiar nada, StatLab muestra una vista previa de las primeras 10 filas
 | Opción | Qué significa |
 | --- | --- |
 | **Delimitador** | Qué separa las columnas: coma, punto y coma, tabulador o barra vertical. Los CSV de Excel en español usan punto y coma. |
-| **Separador decimal** | Punto (`1.5`) o coma (`1,5`). |
+| **Separador decimal** | Punto (`1.5`) o coma (`1,5`). Cuando todos los números del archivo tienen tres dígitos después del separador (`25.012`, `1,234`), los números solos no lo dicen: entonces un archivo separado por comas usa el punto, uno separado por punto y coma la coma, y con tabuladores o barras StatLab sigue el idioma de esta computadora y lo avisa arriba de la vista previa, porque una opción equivocada lee cada número mil veces mal. |
 | **Fechas** | Día/mes/año, mes/día/año o año-mes-día. |
 | **La primera fila tiene los nombres de columna** | Desmárcala si la primera fila son datos. |
 | **Hoja** | En un libro con varias hojas, cuál importar. |
@@ -267,6 +273,9 @@ Delimitador, separador decimal y fechas son opciones solo para archivos de texto
 - **Nombres repetidos.** Si el nombre de una columna importada ya está en uso, StatLab le agrega un número: *Línea_2*.
 - **Filas vacías al final** de un archivo se ignoran.
 - Las celdas **VERDADERO/FALSO** de Excel se importan como texto.
+- **Valores faltantes escritos con palabras.** En una columna de números o fechas, `NA`, `N/A`, `#N/A`, `NaN`, `NULL` y un `-` solo se leen como valores faltantes. En una columna con otro texto se quedan como están.
+- **Números guardados como texto.** Un número que Excel guarda como texto entre números reales (el triángulo verde) se lee como número. Una columna entera de ellos, o códigos como `0012`, `+5` o `1e5`, siguen siendo texto.
+- **Las hojas de gráfico** de un libro se omiten; solo se listan las hojas de cálculo.
 
 ## Exportar datos {#exporting}
 
@@ -354,7 +363,7 @@ Los datos que le das a un asistente de IA van a la empresa que lo opera, así qu
 Para ejecutar una receta sin abrir la app, por ejemplo con cada archivo nuevo que escribe un banco de pruebas, usa la línea de comandos de StatLab. Necesita [Node.js](https://nodejs.org/) 22 o posterior; npm, que viene con Node.js, la obtiene de statlab.cc:
 
 ```
-npx -y https://statlab.cc/cli/statlab-2.1.0.tgz run semanal.recipe.json lote-12.csv -o lote-12.pdf
+npx -y https://statlab.cc/cli/statlab-2.3.0.tgz run semanal.recipe.json lote-12.csv -o lote-12.pdf
 ```
 
 O instálala una vez con `npm install -g https://statlab.cc/cli/statlab.tgz` y escribe `statlab` (vuelve a instalarla para actualizarla).
@@ -386,11 +395,11 @@ Los plugins de este repositorio no se actualizan solos a menos que lo actives en
 En otras apps, agrega el servidor tú mismo:
 
 ```
-claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.1.0.tgz mcp --lang es
-codex mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.1.0.tgz mcp --lang es
+claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.3.0.tgz mcp --lang es
+codex mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.3.0.tgz mcp --lang es
 ```
 
-Otras apps aceptan el mismo comando en su configuración: `npx` con los argumentos `-y`, `https://statlab.cc/cli/statlab-2.1.0.tgz`, `mcp`, `--lang` y `es` (sin `--lang es`, los reportes salen en el idioma de la computadora). `npx` conserva la copia que descarga la primera vez de una dirección, así que la dirección lleva la versión: cuando salga una nueva, esta guía mostrará su dirección y tendrás que agregar el servidor de nuevo con ella. Para estar al día sin eso, instala la línea de comandos una vez con `npm install -g https://statlab.cc/cli/statlab.tgz` (vuelve a ejecutarlo para actualizar) y agrega `statlab mcp` como servidor, por ejemplo `claude mcp add statlab -- statlab mcp --lang es`.
+Otras apps aceptan el mismo comando en su configuración: `npx` con los argumentos `-y`, `https://statlab.cc/cli/statlab-2.3.0.tgz`, `mcp`, `--lang` y `es` (sin `--lang es`, los reportes salen en el idioma de la computadora). `npx` conserva la copia que descarga la primera vez de una dirección, así que la dirección lleva la versión: cuando salga una nueva, esta guía mostrará su dirección y tendrás que agregar el servidor de nuevo con ella. Para estar al día sin eso, instala la línea de comandos una vez con `npm install -g https://statlab.cc/cli/statlab.tgz` (vuelve a ejecutarlo para actualizar) y agrega `statlab mcp` como servidor, por ejemplo `claude mcp add statlab -- statlab mcp --lang es`.
 
 Luego pide a la app que use StatLab con tu pregunta. Recibe cuatro herramientas:
 
@@ -400,6 +409,61 @@ Luego pide a la app que use StatLab con tu pregunta. Recibe cuatro herramientas:
 - **run_recipe** la ejecuta y escribe los archivos que indica: el reporte (PDF, página web, Markdown o ZIP), el proyecto y el código como cuaderno. Responde con lo que dice el reporte, sin tus datos, para que la app explique los resultados citando los números de StatLab.
 
 Las herramientas leen y escriben archivos donde la app les indica, a partir de la carpeta en la que la app las inició. De un archivo de datos, la app recibe solo los nombres de las columnas, sus tipos y estadísticas de resumen, y el texto del reporte sin la tabla de datos; pero todo lo que pegues en el chat va a la empresa de la app, como con cualquier asistente.
+
+## Espacio de trabajo del proyecto {#workspace}
+
+Un proyecto de mejora sigue una hoja de ruta: Definir, Medir, Analizar, Mejorar y Controlar de DMAIC, u otro conjunto de fases. El menú **Proyecto** guarda esa hoja de ruta en el archivo del proyecto, junto a los datos y los análisis, para que cada herramienta y cada resultado queden en la fase a la que sirven y cada fase termine con una revisión.
+
+### Empezar un espacio de trabajo {#workspace-new}
+
+Elige **Proyecto › Nuevo espacio de trabajo…** y escoge una hoja de ruta. Cada una nombra sus fases y para qué sirve: DMAIC para mejorar un proceso que ya existe, DMADV y CDOV para diseñar un producto o proceso nuevo, la búsqueda de la causa dominante, 8D para una queja de un cliente, A3, PDCA, un evento kaizen, QFD o Solo hazlo para un arreglo rápido. **Crear** abre el panel del espacio de trabajo junto a los resultados y la hoja de trabajo. Un proyecto tiene un solo espacio de trabajo; empezar otro pregunta antes, y reemplaza sus herramientas y revisiones pero deja los análisis del panel de resultados.
+
+**Proyecto › Mostrar espacio de trabajo** oculta el panel y lo vuelve a mostrar. Se abre solo cuando abres un proyecto que tiene espacio de trabajo, y cuando StatLab recupera tu trabajo al recargar la página.
+
+### Fases y revisiones {#workspace-phases}
+
+Arriba del panel están las fases de la hoja de ruta, en orden: la fase actual va rellena, y una fase que aprobó su revisión muestra una ✓. Haz clic en una fase, o muévete entre ellas con las flechas, Inicio y Fin, para ver su trabajo. Para la fase que estás viendo, el panel muestra:
+
+- **Revisión de fase**: lo que aprueba la revisión al final de la fase, como "un acta aprobada con una métrica de línea base y una meta".
+- **Herramientas**: las herramientas que agregaste a esta fase. Haz clic en una para abrirla, o en × para quitarla (**Deshacer** la regresa). Escoge otra en **Herramienta para agregar**: primero van las habituales en esta fase, luego todas por familia.
+- **Análisis**: los resultados que están en esta fase. Haz clic en uno para llevar el panel de resultados hasta él.
+- **Análisis sugeridos**: los análisis que esta fase suele necesitar. Cada uno abre su cuadro de diálogo.
+
+**Revisión de fase…** (en el panel, o **Proyecto › Revisión de fase…** para la fase actual) muestra las preguntas de la fase como casillas, con notas, el nombre del revisor (para empezar, tu nombre de Detalles del proyecto) y la fecha. **Guardar** conserva tus respuestas. **Aprobar la fase** la marca como aprobada con el revisor y la fecha y hace actual la siguiente fase abierta. Una fase aprobada se puede reabrir desde el mismo cuadro, y vuelve a ser la actual.
+
+### Herramientas {#workspace-tools}
+
+El menú **Proyecto** muestra las herramientas por familia: Definir y planear, Mapas, Ideas y causas, Riesgo y control, Decisiones, Lean, y Mejorar y entregar. Al elegir una, se agrega a la fase actual y se abre; sin espacio de trabajo, StatLab pide primero una hoja de ruta.
+
+Una herramienta se abre en su propia ventana. Sus campos son casillas con nombre; una tabla tiene **Agregar fila**, y cada fila se puede subir, bajar o quitar con los botones al final. Los valores que se calculan a partir de los demás (como la diferencia entre la base y la meta de un acta) se muestran ya calculados y no se escriben, y los totales de una tabla van debajo de ella. El título de la herramienta, arriba, es su nombre en el panel y en los reportes. Debajo del título está para qué sirve y, bajo sus botones, un enlace a su lección en Aprende. Lo que escribes se guarda sobre la marcha, con el proyecto: **Listo** cierra la ventana.
+
+Los valores codificados, como la prioridad de acción de un AMEF, una categoría de Kano o el cuadrante de una idea, se muestran como palabras. Muchas herramientas dibujan debajo de sus campos una imagen de lo que escribiste, como el panel de resultados dibuja las gráficas, y el reporte storyboard la lleva: la espina de pescado, el mapa mental, el árbol CT y el árbol CTQ como árboles; la matriz causa-efecto, la matriz de Pugh, la casa de la calidad, el análisis Kano y los AMEF como barras (las de un AMEF por NPR, coloreadas por prioridad de acción, con una marca en el NPR después de la acción); el análisis de partes interesadas e impacto vs. esfuerzo como cuadrículas; el FODA como sus cuatro cuadrantes; el plan del proyecto como diagrama de Gantt; el mapa de proceso y el mapa de flujo de valor como flujos; el balanceo de línea, el cambio rápido, la auditoría 5S y la tabla de trabajo combinado como barras; y la simulación Monte Carlo como histograma.
+
+Una herramienta nueva empieza con lo que el proyecto ya tiene, donde una herramienta alimenta a otra:
+
+- Una **matriz causa-efecto** empieza con cada causa de las espinas de pescado del proyecto como entrada, su categoría como paso, y tres salidas para ponderar.
+- Un **AMEF de proceso** empieza con las entradas de la última matriz causa-efecto cuyo total llegó al total promedio o lo superó (el promedio sobre las entradas que tienen al menos una calificación), de mayor a menor, 15 como máximo.
+- Un **plan de control** empieza con el proceso del último AMEF de proceso como su parte y un renglón por cada modo de falla con causa, con sus controles como método de control.
+- Un **árbol CTQ** empieza con la necesidad y el CTQ de cada voz de la voz del cliente.
+- Una **matriz de deseabilidad de soluciones** empieza con los conceptos de la última matriz de Pugh.
+- Un **plan piloto** empieza con la métrica, la unidad, la línea base y la meta del acta.
+- Una **lista de entrega** empieza con las acciones de los planes de acción todavía no hechas, con sus responsables y fechas.
+- El **trabajo estandarizado** toma su takt del último balanceo de línea, y una **tabla de trabajo combinado** sus pasos y su takt del último trabajo estandarizado (o el takt del último balanceo de línea).
+- Una **auditoría 5S** nueva de un área empieza con el área de la última auditoría, con sus calificaciones guardadas como una auditoría anterior.
+
+La **prioridad de acción** de los AMEF (alta, media o baja, a partir de severidad, ocurrencia y detección) sigue criterios propios de StatLab, escritos en la [lección de AMEF](https://statlab.cc/es/aprende/amef-fmea/), no la tabla del manual AIAG-VDA; una planta con licencia de esa tabla puede usarla junto a las calificaciones.
+
+La **simulación Monte Carlo** (**Proyecto › Riesgo y control**) toma cada entrada de su propia distribución (normal, uniforme, triangular o lognormal) y calcula la fórmula de la salida, escrita como en la calculadora (como `Carcasa - (A + B + C)`), corrida por corrida: de 10 a 1,000,000 de corridas (10,000 si queda en blanco) a partir de una semilla (1 si queda en blanco), así que la misma semilla da el mismo resultado. Da la media de la salida, su desviación estándar, percentiles, las partes por millón fuera de los límites de especificación, Pp y Ppk, y la parte de la variación de cada entrada, con el histograma de la salida contra los límites.
+
+### Agregar análisis a una fase {#workspace-analyses}
+
+Mientras hay un espacio de trabajo, cada análisis del panel de resultados tiene una lista **Fase** junto a su título. Elige la fase a la que pertenece el resultado, o **Sin fase**. Un análisis que corres mientras hay un espacio de trabajo va solo a la fase actual, así que la evidencia de cada revisión se junta mientras trabajas.
+
+El espacio de trabajo se guarda en el archivo `.statlab` con todo lo demás, y se guarda solo en este navegador.
+
+### Reporte storyboard {#workspace-storyboard}
+
+Cuando el proyecto tiene espacio de trabajo, **Archivo › Reporte** lo escribe como storyboard, el proyecto contado fase por fase; **Proyecto › Reporte storyboard…** abre el mismo cuadro. Su elemento **Storyboard: el proyecto fase por fase, con sus herramientas** empieza marcado; desmárcalo para el reporte simple de los análisis. El storyboard abre con la hoja de ruta y una tabla de sus fases, y luego toma cada fase en orden: su estado (aprobada, por quién y cuándo, o abierta), su revisión, las respuestas y notas de la lista, cada herramienta de la fase con para qué sirve, sus campos y tablas (con los valores calculados, sin los campos y renglones vacíos) y su dibujo, y los análisis de la fase. Después va lo que no está en ninguna fase, y luego los datos. Viene en cada formato que escribe Archivo › Reporte: HTML, Markdown, PDF y los demás.
 
 ## Cambiar tus datos: el menú Datos {#data}
 
@@ -527,7 +591,7 @@ La supercalculadora recuerda sus líneas y variables en este navegador hasta que
 
 ### Referencia de fórmulas {#formulas}
 
-**Columnas.** Escribe `C1`, `C2`… o el nombre de la columna entre comillas simples: `'Espesor de pared'`. Un nombre hecho solo de letras, dígitos y `_` también funciona sin comillas: `Diámetro`, `Diameter`. No importan las mayúsculas y minúsculas. Para poner una comilla simple dentro de un nombre entre comillas, escríbela dos veces: `'Operator''s note'`.
+**Columnas.** Escribe `C1`, `C2`… o el nombre de la columna entre comillas simples: `'Espesor de pared'`. Un nombre hecho solo de letras, dígitos y `_` también funciona sin comillas: `Diámetro`, `Diameter`. No importan las mayúsculas y minúsculas. Para poner una comilla simple dentro de un nombre entre comillas, escríbela dos veces: `'Operator''s note'`. Una etiqueta más allá de la última columna de la hoja, como `C50` en una hoja de 8 columnas, es un error y no valores faltantes, así que un número mal escrito se detecta.
 
 **Valores.** En las fórmulas los números siempre llevan punto decimal (`2.5`), sea cual sea tu región, porque la coma separa los valores de las funciones; también puedes separarlos con `;`. El texto va entre comillas dobles: `"Línea A"`. Un `*` solo representa un valor faltante.
 
@@ -541,6 +605,8 @@ Los nombres de las funciones están en inglés, como en Excel en inglés: `MEAN`
 | `=` `<>` `<` `<=` `>` `>=` | comparar (también `==` y `!=`); verdadero se guarda como 1 y falso como 0 |
 | `AND` `OR` `NOT` | combinar condiciones, es decir Y, O, NO (también `&&` `\|\|` `!`) |
 | `( )` | agrupar: `(C1 + C2) / 2` |
+
+Las potencias van antes que un signo menos y se calculan de derecha a izquierda, como en matemáticas: `-2^2` es −4 y `2^3^2` es 512. Excel da 4 y 64, así que escribe `(-x)^2` para elevar al cuadrado un número negativo. Una fórmula puede anidar hasta 100 paréntesis y tener unos 500 términos; para sumas más largas, usa `SUM` sobre una columna.
 
 **Fila por fila.** La mayoría de las funciones trabajan en cada fila: `SQRT(Área)` saca la raíz cuadrada de cada valor.
 
@@ -680,7 +746,7 @@ Los archivos y los reportes reciben cada intervalo en dos filas, inferior y supe
 **Estadísticas › Estadística básica › Prueba de normalidad…** revisa si una columna podría venir de una distribución normal, algo que muchas herramientas suponen, como el análisis de capacidad y las pruebas t. Elige la **Variable** y una **Prueba**:
 
 - **Anderson-Darling**, la opción habitual: da más peso a las colas. El valor p sale de la fórmula de D'Agostino y Stephens para A² ajustada por el tamaño de muestra; los muy pequeños se muestran como <0.005.
-- **Ryan-Joiner**: la correlación entre los datos ordenados y sus puntajes normales, cercana a la prueba de Shapiro-Wilk. El valor p se interpola entre valores críticos y se muestra como <0.010 o >0.100 fuera de ellos.
+- **Ryan-Joiner**: la correlación entre los datos ordenados y sus puntajes normales, cercana a la prueba de Shapiro-Wilk. El valor p se interpola entre valores críticos y se muestra como <0.010 o >0.100 fuera de ellos. Con más de 500 valores los valores críticos vienen de la aproximación de Royston para la prueba de Shapiro-Francia, porque las fórmulas usuales se desvían ahí y llamarían no normales a muy pocas muestras grandes.
 - **Kolmogorov-Smirnov**: la mayor diferencia entre los porcentajes acumulados de los datos y los de la normal ajustada, en la versión de Lilliefors, porque la media y la desviación estándar salen de los datos. El valor p se interpola en la tabla de Stephens y se muestra como <0.010 o >0.150 fuera de ella.
 
 El resultado es una **gráfica de probabilidad normal**: cada valor contra el porcentaje de los datos que quedan en él o por debajo ((i − 0.3)/(n + 0.4), la aproximación de Benard), en una escala donde los datos de una distribución normal caen sobre una línea recta. La línea es la normal con la media y la desviación estándar de los datos. La tabla da N, N\*, la media, la desviación estándar, el estadístico de la prueba y el valor p.
@@ -772,7 +838,7 @@ Para comparar los niveles de varios factores a la vez, con datos desbalanceados 
 - **Covariables**: columnas numéricas opcionales que cambian de fila en fila, como el contenido de vidrio de un material; su efecto se quita antes de comparar los niveles (análisis de covarianza).
 - **Términos**: **Efectos principales** (cada factor y covariable por sí solo), **Interacciones de dos factores** (también cada par de factores) o **Factorial completo** (todas las interacciones de hasta cuatro factores, por omisión).
 - **Medias ajustadas** y **Comparaciones de Tukey**: las medias ajustadas de cada factor y cada interacción con sus intervalos, y los niveles de cada factor comparados por pares.
-- **Nivel de confianza**, **Gráficas de residuos** y **Predecir las filas que tienen todos los factores y covariables pero no la respuesta**, como en [Ajustar modelo de regresión](#fit-regression).
+- **Nivel de confianza**, **Gráficas de residuos** y **Predecir las filas que tienen todos los predictores pero no la respuesta**, como en [Ajustar modelo de regresión](#fit-regression).
 
 Cada factor se codifica (1, 0, −1), así que un coeficiente es la desviación de un nivel respecto al promedio de los niveles de su factor. El análisis de varianza da la suma de cuadrados **ajustada** de cada término, lo que agrega después de todos los demás, con su prueba F: la prueba que hay que leer, porque no depende del orden de los términos. Una segunda tabla da las sumas de cuadrados **secuenciales**, en el orden covariables, factores, interacciones. Las **medias ajustadas** pesan igual todos los niveles de los demás factores y fijan cada covariable en su media, así que un diseño desbalanceado o una covariable dispareja no las inclinan: responden qué daría cada nivel si todo lo demás fuera igual. Las **comparaciones de Tukey** prueban cada par de medias ajustadas de un factor con intervalos que se cumplen todos juntos, y agrupan los niveles con letras: los niveles que no comparten letra difieren. Cuando una combinación de niveles nunca se corrió, su interacción no se puede estimar, y el resultado no da ni las medias ajustadas ni las comparaciones. StatLab resuelve el ajuste en aritmética doble-doble y el rango estudentizado con su propia integral; sus números se comprueban contra los ejemplos resueltos de Montgomery y el [artículo de Aprende](https://statlab.cc/es/aprende/modelo-lineal-general/), y [Ayuda › Ejemplos](#examples) ajusta el factorial completo del experimento de soldadura por puntos.
 
@@ -791,8 +857,8 @@ Los estadísticos se calculan con números enteros exactos donde los conteos lo 
 Los comandos de **Estadísticas › No paramétricas** comparan medianas y revisan secuencias sin suponer que los datos siguen una distribución normal. Trabajan con el orden de los valores (sus rangos), así que una lectura disparatada o una forma sesgada casi no los mueven. Úsalos cuando una [prueba de normalidad](#normality) falla en una muestra pequeña, o cuando los datos ya son rangos o calificaciones; con datos normales, las [pruebas de medias](#means-tests) y el [ANOVA de un factor](#one-way-anova) ven una diferencia real con menos valores.
 
 - **Prueba de los signos de 1 muestra…** cuenta los valores por encima y por debajo de una **Mediana hipotética** en cada una de las **Muestras**, y da el valor p binomial exacto sea cual sea el tamaño de la muestra. Su intervalo de confianza para la mediana toma dos de los valores ordenados, así que no puede dar el nivel exacto: muestra el intervalo justo por debajo del nivel, el que queda justo por encima y, entre ellos, un intervalo interpolado al nivel, cada uno con su confianza. Deja la mediana vacía para mostrar solo los intervalos.
-- **Wilcoxon de 1 muestra…** también prueba una mediana, con los rangos de las distancias a ella, y supone que los valores se reparten de forma simétrica a su alrededor. La estimación es la mediana de los promedios de Walsh (cada par de valores promediado), y el intervalo viene con la confianza que alcanza.
-- **Mann-Whitney…** compara dos muestras independientes, **Muestra 1** y **Muestra 2**: W es la suma de rangos de la primera muestra, la estimación es la mediana de todas las diferencias entre un valor de la muestra 1 y uno de la muestra 2, y el intervalo es para esa diferencia. Con empates da también el valor p ajustado por ellos.
+- **Wilcoxon de 1 muestra…** también prueba una mediana, con los rangos de las distancias a ella, y supone que los valores se reparten de forma simétrica a su alrededor. La estimación es la mediana de los promedios de Walsh (cada par de valores promediado), y el intervalo viene con la confianza que alcanza: exacta, y al menos el nivel pedido (el software de calidad habitual toma el nivel más cercano con una aproximación normal, así que los dos pueden diferir en un promedio de Walsh).
+- **Mann-Whitney…** compara dos muestras independientes, **Muestra 1** y **Muestra 2**: W es la suma de rangos de la primera muestra, la estimación es la mediana de todas las diferencias entre un valor de la muestra 1 y uno de la muestra 2, y el intervalo es para esa diferencia, con su confianza alcanzada exacta, como en Wilcoxon. Con empates da también el valor p ajustado por ellos.
 - **Kruskal-Wallis…** compara las medianas de tres o más niveles, una **Respuesta** por una columna de **Factor**: la mediana, el rango medio y la z de cada nivel, y H con (niveles − 1) grados de libertad, ajustada por empates donde los hay.
 - **Prueba de la mediana de Mood…** pregunta lo mismo con un conteo más simple: cuántos valores de cada nivel quedan en la mediana general o por debajo, y cuántos por encima, probado con chi-cuadrada. Resiste mejor los valores atípicos que Kruskal-Wallis, pero ve menos con datos limpios. Da la mediana de cada nivel con un intervalo de 95%.
 - **Prueba de Friedman…** compara **Tratamientos** medidos en **Bloques**, como ajustes probados cada día o por cada operador: un valor por tratamiento y bloque, ordenados en rangos dentro de cada bloque, así que las diferencias entre bloques desaparecen. Da la suma de rangos y la mediana estimada de cada tratamiento, y S, ajustada por empates.
@@ -915,8 +981,8 @@ Las pruebas buscan patrones poco probables cuando solo actúan causas comunes. S
 | --- | --- |
 | 1 | 1 punto a más de 3 desviaciones estándar de la línea central |
 | 2 | 9 puntos seguidos del mismo lado de la línea central |
-| 3 | 6 puntos seguidos, todos subiendo o todos bajando |
-| 4 | 14 puntos seguidos, alternando arriba y abajo |
+| 3 | 7 puntos seguidos, todos subiendo o todos bajando (6 pasos en el mismo sentido) |
+| 4 | 15 puntos seguidos, alternando arriba y abajo (14 pasos) |
 | 5 | 2 de 3 puntos a más de 2 desviaciones estándar de la línea central (del mismo lado) |
 | 6 | 4 de 5 puntos a más de 1 desviación estándar de la línea central (del mismo lado) |
 | 7 | 15 puntos seguidos a menos de 1 desviación estándar de la línea central (de cualquier lado) |
@@ -927,7 +993,7 @@ Las 8 se aplican a las gráficas Xbarra e I; las gráficas R, S, MR, P, NP, C y 
 Donde las descripciones de las pruebas dejan una elección, StatLab:
 
 - cuenta un punto justo sobre la línea central en ningún lado, así que corta una racha para la prueba 2;
-- trata dos valores iguales seguidos como ni subiendo ni bajando, así que cortan una racha para las pruebas 3 y 4; los 6 puntos de la prueba 3 son 5 subidas o 5 bajadas;
+- trata dos valores iguales seguidos como ni subiendo ni bajando, así que cortan una racha para las pruebas 3 y 4; la prueba 3 cuenta 6 subidas o 6 bajadas, así que su racha abarca 7 puntos, y la prueba 4 cuenta 14 pasos alternados en 15 puntos, como lo hace el software de calidad habitual;
 - marca un punto en las pruebas 5 y 6 solo cuando ese mismo punto está más allá de la zona;
 - empieza cada prueba de nuevo en cada etapa, y se salta los puntos faltantes, así que una racha sigue a través de un hueco.
 
@@ -969,7 +1035,7 @@ Ambas toman **Puntos que fijan las líneas**, cuántos de los primeros puntos es
 
 **Estadísticas › Gráficas de control › Gráficas multivariadas** vigila de 2 a 10 mediciones relacionadas con un solo estadístico, así que un cambio en cómo se mueven juntas se ve aunque cada una por sí sola parezca bien. Cada una toma las **Variables**, un **Tamaño del subgrupo** (1 para observaciones individuales), cuántos de los primeros puntos estiman las medias y la covarianza, o las **Medias** y la **Matriz de covarianzas** si se conocen:
 
-- **Gráfica T²…** grafica la T² de Hotelling, la distancia al cuadrado de cada punto a la media en unidades de la covarianza. Su límite superior deja por encima la **Tasa de falsas alarmas** α (0.0027): de la distribución beta para los puntos que fijan la media y la covarianza (fase I), de la F para los puntos posteriores (fase II), de la ji cuadrada cuando se conocen; da **Observaciones detrás de los valores dados** para juzgar puntos nuevos contra medias y una covarianza estimadas antes.
+- **Gráfica T²…** grafica la T² de Hotelling, la distancia al cuadrado de cada punto a la media en unidades de la covarianza. Su límite superior deja por encima la **Tasa de falsas alarmas** α (0.00135): de la distribución beta para los puntos que fijan la media y la covarianza (fase I), de la F para los puntos posteriores (fase II), de la ji cuadrada cuando se conocen; da **Observaciones detrás de los valores dados** para juzgar puntos nuevos contra medias y una covarianza estimadas antes.
 - **Gráfica de varianza generalizada…** grafica el determinante |S| de la matriz de covarianzas de cada subgrupo, que crece cuando las variables se dispersan más o dejan de moverse juntas, con límites a K desviaciones estándar de |S| alrededor de su media; los subgrupos necesitan al menos un valor más que las variables.
 - **Gráfica MEWMA…** grafica el promedio ponderado exponencialmente de las desviaciones de la media, con peso **λ** (0.1), como una T² en unidades de su propia covarianza, contra un límite **h**, dado o hallado para que un proceso estable corra en promedio la **Longitud promedio de racha bajo control** (200) antes de una falsa alarma.
 
@@ -988,7 +1054,7 @@ Un análisis de capacidad compara la dispersión de un proceso con su especifica
 **Estadísticas › Herramientas de calidad › Análisis de capacidad › Normal…** pide:
 
 - **Cómo están los datos**: **Todas las observaciones en una columna**, con un **Tamaño del subgrupo** (1 para valores individuales en orden de tiempo) o **Identificadores de subgrupo en una columna**; o **Un subgrupo por fila, en varias columnas**, como en las [gráficas para subgrupos](#subgroup-charts).
-- **Especificación**: el **Límite inferior de especificación** (LIE), el **Límite superior de especificación** (LSE) o ambos, y un **Objetivo** opcional. Con un solo límite, los índices miden la distancia a ese límite, y faltan Cp y Pp, que necesitan el ancho de la tolerancia.
+- **Especificación**: el **Límite inferior de especificación** (LIE), el **Límite superior de especificación** (LSE) o ambos, y un **Objetivo** opcional, que debe quedar entre los límites. Con un solo límite, los índices miden la distancia a ese límite, y faltan Cp y Pp, que necesitan el ancho de la tolerancia.
 - **Estimar σ dentro con**: para **Subgrupos de 2 o más valores**, la desviación estándar combinada (la predeterminada), Rbarra o Sbarra; para **Valores individuales**, el rango móvil promedio (el predeterminado), el rango móvil mediano o la raíz cuadrada de la MSSD. **Usar constantes de insesgamiento** divide la desviación estándar combinada y Sbarra entre c4, y la MSSD entre c4′.
 - **Valores históricos** (opcional): una media, que reemplaza la media de la muestra en todos los índices, y una desviación estándar, que reemplaza σ dentro.
 - **Dispersión del proceso, en desviaciones estándar**: 6 de forma predeterminada, así que Cp compara la tolerancia con 6σ.
@@ -1096,7 +1162,7 @@ Las celdas vacías y las causas repetidas se omiten. En cada rama se dibujan has
 
 Los datos registrados con muy poca resolución, como al 0.01 mm más cercano cuando el proceso varía unas milésimas, esconden la variación del proceso en el redondeo. Muchos rangos salen cero, los límites de control salen demasiado estrechos y las gráficas muestran señales que no son reales. Esta revisión, según Donald J. Wheeler, te dice si el incremento de medición es lo bastante fino para gráficas de control y capacidad.
 
-**Estadísticas › Herramientas de calidad › Revisión de resolución de datos…** toma los datos ordenados como en la [gráfica de corridas](#run-chart), y un **Incremento de medición** opcional. Si lo dejas vacío, el incremento se encuentra en los datos como el máximo común divisor de las diferencias entre los valores (escritos con 12 cifras significativas, para que el ruido de punto flotante no lo reduzca); o escribe la resolución de tu instrumento, como 0.01.
+**Estadísticas › Herramientas de calidad › Revisión de resolución de datos…** toma los datos ordenados como en la [gráfica de corridas](#run-chart), y un **Incremento de medición** opcional. Si lo dejas vacío, el incremento se encuentra en los datos como el máximo común divisor de las diferencias entre los valores (escritos con 12 cifras significativas, para que el ruido de punto flotante no lo reduzca); o escribe la resolución de tu instrumento, como 0.01. Escríbela también cuando las lecturas necesitan más de 12 cifras, como 1000000000.000001, porque esas cifras quedan fuera de la lectura.
 
 Un rango es la diferencia de dos valores registrados, así que solo puede ser 0, 1, 2… veces el incremento. El resultado dibuja la gráfica de rangos (la de rangos móviles para valores individuales) con esos valores posibles como líneas punteadas, y cuenta cuántos quedan dentro de sus límites: desde cero, o desde el límite inferior para subgrupos de 7 o más, hasta el límite superior. Los límites son los de una gráfica R o MR a partir del rango promedio; cuando los subgrupos tienen tamaños distintos, cada tamaño tiene sus propios límites y su propio conteo. La regla de Wheeler lee el conteo:
 
@@ -1400,7 +1466,7 @@ Los reportes siempre usan cada resultado tal como está en **Resultados**.
 
 ### El motor de análisis {#engine}
 
-Todos los análisis de Estadísticas y Gráfica corren en el motor propio de StatLab, escrito en Rust y compilado a WebAssembly. Reemplazó al motor de Python de las versiones anteriores un comando a la vez, y cada comando pasó solo cuando daba los mismos resultados que antes, con 12 cifras significativas, en datos de referencia publicados y en miles de conjuntos de datos aleatorios. El motor es parte de la aplicación misma (unos 180 KB comprimido): arranca al instante, incluso en un teléfono, y funciona sin conexión desde tu primera visita, sin nada más que descargar. Las funciones de probabilidad y los números aleatorios detrás de [Distribuciones de probabilidad](#probability-distributions) y [Datos aleatorios](#random-data) también se reescribieron en Rust, se compararon con los anteriores en más de 150,000 puntos, y esos diálogos ya los usan.
+Todos los análisis de Estadísticas y Gráfica corren en el motor propio de StatLab, escrito en Rust y compilado a WebAssembly. Reemplazó al motor de Python de las versiones anteriores un comando a la vez, y cada comando pasó solo cuando daba los mismos resultados que antes, con 12 cifras significativas, en datos de referencia publicados y en miles de conjuntos de datos aleatorios. El motor es parte de la aplicación misma (menos de 1 MB comprimido): arranca al instante, incluso en un teléfono, y funciona sin conexión desde tu primera visita, sin nada más que descargar. Las funciones de probabilidad y los números aleatorios detrás de [Distribuciones de probabilidad](#probability-distributions) y [Datos aleatorios](#random-data) también se reescribieron en Rust, se compararon con los anteriores en más de 150,000 puntos, y esos diálogos ya los usan.
 
 **Mostrar código** sigue mostrando Python para cada resultado, y ese Python da los mismos números, así que puedes comprobar cualquier resultado con código que StatLab no escribió; su opción **Rust** muestra el código del propio motor. El motor viene de statlab.cc, como el resto de la aplicación: no se envía ningún dato a ningún lado.
 
@@ -1543,7 +1609,7 @@ Usa los menús con el ratón o con el teclado. Con el ratón (o con el dedo), ha
 3. Usa <kbd>↑</kbd> y <kbd>↓</kbd> para elegir una opción, <kbd>→</kbd> para abrir un submenú y <kbd>Enter</kbd> para ejecutarla. Escribir una letra salta a la siguiente opción que empieza con ella.
 4. <kbd>Esc</kbd> cierra un menú.
 
-Las opciones que ya funcionan muestran su atajo de teclado. Las que tienen una etiqueta de fase (como **P2**) están planeadas: al elegir una, Resultados te dice qué fase la trae, con un enlace a su artículo de Aprende.
+Las opciones que ya funcionan muestran su atajo de teclado. Las que tienen una etiqueta de fase (como **P9**) están planeadas: al elegir una, Resultados te dice qué fase la trae, con un enlace a su artículo de Aprende.
 
 ## Atajos de teclado {#shortcuts}
 
@@ -1572,7 +1638,7 @@ Las opciones que ya funcionan muestran su atajo de teclado. Las que tienen una e
 - **No se sube nada.** Tus datos se procesan dentro de tu navegador. Los archivos que abres, importas, guardas y exportas van solo entre StatLab y tu propia computadora.
 - **Sin cuenta ni rastreo.** StatLab no tiene cuentas, no agrega analítica ni publicidad propias y no usa cookies. StatLab se sirve desde Cloudflare, que trata tu dirección IP, tu tipo de navegador y los archivos que se solicitan para entregar y proteger el sitio, como cualquier servicio de alojamiento. Nunca recibe tus datos.
 - **Lo que guarda tu navegador.** Para guardar tu trabajo automáticamente, recordar tu idioma, tu nombre y el historial de la calculadora, y funcionar sin conexión, StatLab guarda datos en este navegador (IndexedDB, localStorage y la caché del service worker). Nadie más puede verlos. Si borras los datos de este sitio en tu navegador, se eliminan.
-- **Sin conexión.** Después de tu primera visita, StatLab abre y funciona sin conexión a internet: tu navegador guarda una copia de la aplicación, con su motor de análisis. Los [ejemplos](#examples) de **Ayuda › Ejemplos** se descargan cuando pides uno, así que necesitan conexión.
+- **Sin conexión.** Después de tu primera visita, StatLab abre y funciona sin conexión a internet: tu navegador guarda una copia de la aplicación, con su motor de análisis. Los [ejemplos](#examples) de **Ayuda › Ejemplos** se descargan cuando pides uno, y los artículos de Aprende detrás de cada enlace **Aprende más** son páginas web, así que ambos necesitan conexión.
 
 ### Actualizaciones {#updates}
 
@@ -1630,13 +1696,13 @@ Después llegan las funciones nuevas, en este orden. Las etiquetas de fase de lo
 
 | Fase | Qué trae |
 | --- | --- |
-| Lista | La hoja de trabajo, los archivos, los menús Datos y Calc, la supercalculadora, las estadísticas descriptivas, el resumen gráfico, las pruebas de normalidad, el histograma, la gráfica de caja, la de dispersión y las demás gráficas que ya funcionan en el menú Gráfica, las gráficas de control (12, entre ellas I-MR, Xbarra-R, Xbarra-S, P, NP, C y U) con las pruebas de causas especiales, etapas y valores conocidos, el análisis de capacidad normal con el resumen de capacidad, las gráficas de corridas, los diagramas de Pareto y de causa y efecto, la revisión de resolución de datos, los datos aleatorios y las distribuciones de probabilidad; los resultados que siguen a sus datos, los reportes, las recetas, los ejemplos, la línea de comandos y el inicio del centro de aprendizaje; y las pruebas de hipótesis de P2 (medias, proporciones, tasas, varianzas, correlación, valores atípicos, bondad de ajuste de Poisson), el ANOVA de un factor con comparaciones de Tukey, Fisher y Games-Howell, el análisis de medias, la prueba de varianzas iguales, las gráficas de efectos principales y de interacción, las tablas y chi-cuadrada, las pruebas no paramétricas y de equivalencia, la potencia y el tamaño de muestra, y el remuestreo, y dos explicaciones con cada resultado, en pantalla y en cada informe, y en cada artículo de Aprende: **En palabras sencillas**, que cualquiera puede seguir sin buscar nada, y **Los detalles**, para especialistas, y el análisis del sistema de medición de P3: R&R (cruzado y anidado), la gráfica de corridas y la hoja del estudio, linealidad y sesgo, estudios tipo 1 y por atributos, concordancia de atributos y EMP cruzado, y la regresión de P6: la gráfica de línea ajustada, la regresión lineal con términos continuos y categóricos, la selección por pasos, mejores subconjuntos, la regresión logística binaria y de Poisson, las predicciones, el modelo lineal general y el optimizador de respuesta, y el diseño de experimentos de P7: diseños factoriales de 2 niveles, de Plackett-Burman, factoriales completos generales, de superficie de respuesta, de mezclas y de Taguchi, su análisis con gráficas de efectos, gráficas de contorno, de superficie 3D y de malla, y potencia y tamaño de muestra para diseños, y de P8 las gráficas de control avanzadas (ponderadas en el tiempo, de Laney, Z-MR, I-MR-R/S, de zonas, de eventos poco frecuentes, multivariadas y de control de aceptación), la capacidad más allá de la normal y Box-Cox, los intervalos de tolerancia, el muestreo de aceptación y el estudio VDA 5 |
+| Lista | La hoja de trabajo, los archivos, los menús Datos y Calc, la supercalculadora, las estadísticas descriptivas, el resumen gráfico, las pruebas de normalidad, el histograma, la gráfica de caja, la de dispersión y las demás gráficas que ya funcionan en el menú Gráfica, las gráficas de control (12, entre ellas I-MR, Xbarra-R, Xbarra-S, P, NP, C y U) con las pruebas de causas especiales, etapas y valores conocidos, el análisis de capacidad normal con el resumen de capacidad, las gráficas de corridas, los diagramas de Pareto y de causa y efecto, la revisión de resolución de datos, los datos aleatorios y las distribuciones de probabilidad; los resultados que siguen a sus datos, los reportes, las recetas, los ejemplos, la línea de comandos y el inicio del centro de aprendizaje; y las pruebas de hipótesis de P2 (medias, proporciones, tasas, varianzas, correlación, valores atípicos, bondad de ajuste de Poisson), el ANOVA de un factor con comparaciones de Tukey, Fisher y Games-Howell, el análisis de medias, la prueba de varianzas iguales, las gráficas de efectos principales y de interacción, las tablas y chi-cuadrada, las pruebas no paramétricas y de equivalencia, la potencia y el tamaño de muestra, y el remuestreo, y dos explicaciones con cada resultado, en pantalla y en cada reporte, y en cada artículo de Aprende: **En palabras sencillas**, que cualquiera puede seguir sin buscar nada, y **Los detalles**, para especialistas, y el análisis del sistema de medición de P3: R&R (cruzado y anidado), la gráfica de corridas y la hoja del estudio, linealidad y sesgo, estudios tipo 1 y por atributos, concordancia de atributos y EMP cruzado, y la regresión de P6: la gráfica de línea ajustada, la regresión lineal con términos continuos y categóricos, la selección por pasos, mejores subconjuntos, la regresión logística binaria y de Poisson, las predicciones, el modelo lineal general y el optimizador de respuesta, y el diseño de experimentos de P7: diseños factoriales de 2 niveles, de Plackett-Burman, factoriales completos generales, de superficie de respuesta, de mezclas y de Taguchi, su análisis con gráficas de efectos, gráficas de contorno, de superficie 3D y de malla, y potencia y tamaño de muestra para diseños, y de P8 las gráficas de control avanzadas (ponderadas en el tiempo, de Laney, Z-MR, I-MR-R/S, de zonas, de eventos poco frecuentes, multivariadas y de control de aceptación), la capacidad más allá de la normal y Box-Cox, los intervalos de tolerancia, el muestreo de aceptación y el estudio VDA 5 |
 | P4 | El espacio de proyectos para DMAIC, causa dominante y 8D |
 | P5 | Herramientas de causa dominante (búsqueda de componentes, comparaciones pareadas, B vs C, Precontrol y más), gráficas multi-vari, OEE |
 | P9 | Series de tiempo y análisis multivariado |
 | P10 | Asistente, generador de gráficas, gráficas avanzadas, modo planta, simuladores y rutas de aprendizaje |
 | P11 | Las matemáticas más difíciles: confiabilidad y supervivencia, modelos mixtos y MANOVA, regresión no lineal, de mínimos cuadrados parciales y logística ordinal y nominal, diseños óptimos, ARIMA, identificación de distribución y transformación de Johnson, R&R ampliado, análisis factorial, discriminante y de correspondencia |
-| Después | Análisis predictivo: árboles de decisión, bosques aleatorios, potenciación del gradiente |
+| Después | Análisis predictivo: árboles de decisión, modelos de bosque aleatorio, potenciación del gradiente |
 
 Cada análisis muestra el código en Python y en Rust detrás de su resultado, y cada herramienta traerá una lección y un ejemplo resuelto.
 
@@ -1656,6 +1722,8 @@ Cada análisis muestra el código en Python y en Rust detrás de su resultado, y
 
 **Al importar, los puntos o comas decimales se leen mal.** En el diálogo de importación, cambia **Separador decimal** y revisa la vista previa. Al escribir, StatLab sigue la región de tu navegador (consulta [Idioma y formato de números](#language)).
 
+**Un análisis dice que los valores son demasiado grandes o demasiado cercanos.** Las gráficas de control, la capacidad, la prueba de normalidad y las gráficas de probabilidad normal y exponencial trabajan con los cuadrados de los valores, que una computadora no puede guardar más allá de 1e300. Rechazan valores de más de 1e150 en tamaño, o valores que difieren en menos de 1e-150, en lugar de dar números equivocados. Registra los valores en otras unidades (divide o multiplica todos por la misma potencia de diez) y vuelve a correr el análisis.
+
 **Las fechas tienen el día y el mes invertidos.** En el diálogo de importación, cambia **Fechas**. Al escribir, usa la forma año-mes-día (`2026-12-02`), que nunca es ambigua.
 
 **Guardar descarga una copia cada vez.** Tu navegador no puede escribir sobre archivos. Usa Chrome o Edge para guardar sobre el mismo archivo, o quédate con la descarga más reciente.
@@ -1670,7 +1738,7 @@ Cada análisis muestra el código en Python y en Rust detrás de su resultado, y
 
 ## Acerca de StatLab {#about}
 
-StatLab es software libre y de código abierto bajo la licencia MIT, creado y operado por Jose Andres Ledezma Sanchez. Se está convirtiendo en una aplicación totalmente en Rust, compilada a WebAssembly para el navegador. Su código, plan de construcción y avance son públicos en [github.com/andres39-spec/Statlab](https://github.com/andres39-spec/Statlab).
+StatLab es software libre y de código abierto bajo la licencia MIT, creado y operado por Jose Andres Ledezma Sanchez. Está escrita en Rust, compilada a WebAssembly para el navegador. Su código, plan de construcción y avance son públicos en [github.com/andres39-spec/Statlab](https://github.com/andres39-spec/Statlab).
 
 El número de versión en la esquina inferior derecha de la pantalla identifica exactamente qué versión usas.
 

@@ -231,3 +231,77 @@ fn lists_every_sheet_and_reads_true_false_cells_as_text() {
     assert!(sheets[0].text_columns.is_empty());
     assert_eq!(sheets[1].rows, [vec!["Pass"], vec!["TRUE"]]);
 }
+
+/// A date with a time of day reads as Excel shows it: 14:30, not 14:29:59.999, though the serial
+/// lands a fraction of a microsecond below the millisecond (M4 review).
+#[test]
+fn times_of_day_read_to_the_millisecond_excel_shows() {
+    // 2 December 2026 14:30, as Excel stores it.
+    assert_eq!(parse_excel_timestamp(46358.604166666664, false), 1_796_221_800_000.0);
+    // Every whole minute of a week reads back whole.
+    for minute in 0..7 * 1440 {
+        let serial = 46358.0 + f64::from(minute) / 1440.0;
+        let time = parse_excel_timestamp(serial, false);
+        assert_eq!(time % 60_000.0, 0.0, "minute {minute}");
+    }
+}
+
+/// A chart sheet (Move Chart › New sheet) is left out, and the worksheets still read (M4 review).
+#[test]
+fn a_chart_sheet_is_left_out() {
+    let rels = r#"<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/chartsheet" Target="chartsheets/sheet1.xml"/>
+</Relationships>"#;
+    let book = r#"<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+<sheets><sheet name="Chart1" sheetId="2" r:id="rId2"/><sheet name="Data" sheetId="1" r:id="rId1"/></sheets></workbook>"#;
+    let data = r#"<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>
+<row r="1"><c r="A1" t="inlineStr"><is><t>x</t></is></c></row><row r="2"><c r="A2"><v>2.5</v></c></row></sheetData></worksheet>"#;
+    let chart = r#"<?xml version="1.0"?><chartsheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"/>"#;
+    let archive = zip(&[
+        ("xl/_rels/workbook.xml.rels", rels.as_bytes()),
+        ("xl/workbook.xml", book.as_bytes()),
+        ("xl/worksheets/sheet1.xml", data.as_bytes()),
+        ("xl/chartsheets/sheet1.xml", chart.as_bytes()),
+    ]);
+    let sheets = read_workbook(&archive).unwrap();
+    assert_eq!(sheets.iter().map(|sheet| sheet.name.as_str()).collect::<Vec<_>>(), ["Data"]);
+    assert_eq!(sheets[0].rows, [vec!["x"], vec!["2.5"]]);
+}
+
+/// A literal `_xHHHH_` in text survives export and import (M4 review: part_x0041_rev came back
+/// as partArev).
+#[test]
+fn a_literal_escape_sequence_survives_a_workbook() {
+    let worksheet = Worksheet { columns: vec![column("Part", ColumnType::Text, vec![Some(Value::Text("part_x0041_rev".to_owned()))])] };
+    let sheets = read_workbook(&worksheet_to_xlsx(&worksheet)).unwrap();
+    assert_eq!(sheets[0].rows[1], vec!["part_x0041_rev"]);
+}
+
+/// A number stored as text among real numbers reads as a number, where a code such as 0012 keeps
+/// its column text (M4 review).
+#[test]
+fn a_number_stored_as_text_among_numbers_reads_as_a_number() {
+    let rels = r#"<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+</Relationships>"#;
+    let book = r#"<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+<sheets><sheet name="Data" sheetId="1" r:id="rId1"/></sheets></workbook>"#;
+    let text = |r: &str, v: &str| format!(r#"<c r="{r}" t="inlineStr"><is><t>{v}</t></is></c>"#);
+    let sheet = format!(
+        r#"<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>
+<row r="1">{}{}</row><row r="2"><c r="A2"><v>25.008</v></c>{}</row><row r="3">{}{}</row></sheetData></worksheet>"#,
+        text("A1", "Diameter"),
+        text("B1", "Lot"),
+        text("B2", "0012"),
+        text("A3", "25.012"),
+        text("B3", "13"),
+    );
+    let archive = zip(&[
+        ("xl/_rels/workbook.xml.rels", rels.as_bytes()),
+        ("xl/workbook.xml", book.as_bytes()),
+        ("xl/worksheets/sheet1.xml", sheet.as_bytes()),
+    ]);
+    let sheets = read_workbook(&archive).unwrap();
+    assert_eq!(sheets[0].text_columns, [1]);
+}

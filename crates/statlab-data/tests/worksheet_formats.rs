@@ -129,6 +129,12 @@ fn numbers_show_as_entered_with_the_regional_decimal_mark() {
     assert_eq!(format_number(1e21, MX), "1e+21");
     assert_eq!(format_number(10.25, ES), "10,25");
     assert_eq!(format_number(1.5e-7, ES), "1,5e-7");
+    // Whole numbers keep every digit, such as a 16-digit serial number, and the largest double
+    // keeps its digits rather than reading Infinity (M4 review).
+    assert_eq!(format_number(1_234_567_890_123_456.0, MX), "1234567890123456");
+    assert_eq!(format_number(f64::MAX, MX), "1.7976931348623157e+308");
+    assert_eq!(display_number(f64::MAX, MX), "1.7976931348623157e+308");
+    assert_eq!(format_number(-f64::MAX, ES), "-1,7976931348623157e+308");
 }
 
 #[test]

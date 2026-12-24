@@ -56,7 +56,7 @@ pub struct MultivariateInput {
     /// Generalized variance: a given |Σ|.
     #[serde(default)]
     pub determinant: Option<f64>,
-    /// T²: the false-alarm rate, 0.0027 by default.
+    /// T²: the false-alarm rate, 0.00135 by default: the upper tail a 3-sigma chart leaves above its upper limit, since T² has only that one (as common quality software's help takes it).
     #[serde(default)]
     pub alpha: Option<f64>,
     /// Generalized variance: the limits' width in standard deviations, 3 by default.
@@ -476,7 +476,7 @@ pub fn multivariate_chart(input: &MultivariateInput) -> Result<MultivariateOutpu
     };
     match chart {
         "t-squared" => {
-            let alpha = input.alpha.unwrap_or(0.0027);
+            let alpha = input.alpha.unwrap_or(0.00135);
             if !(alpha > 0.0 && alpha < 0.5) {
                 return Err(EngineError::new("The false-alarm rate α is above 0 and below 0.5."));
             }

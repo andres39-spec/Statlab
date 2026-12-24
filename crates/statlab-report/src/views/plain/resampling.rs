@@ -36,6 +36,19 @@ words! {
     plainRsYes: "The answer is yes: the data give good reason to conclude that they differ.", "La respuesta es sí: los datos dan buenas razones para concluir que son distintos.";
     plainRsNo: "These data can't show that they differ: a gap like this could come from luck alone.", "Estos datos no alcanzan para mostrar que sean distintos: una diferencia así podría deberse solo al azar.";
     plainRsHowSure: "That share, {p}, is the p-value: the chance of a gap at least this big from luck alone, if the group did not matter. Luck alone would give it {chance}, against a cutoff of {cutoff} (the significance level: how rare a result must be before you stop blaming luck).", "Esa proporción, {p}, es el valor p: la probabilidad de una diferencia al menos así de grande solo por azar, si el grupo no importara. El puro azar la daría {chance}, contra un umbral de {cutoff} (el nivel de significancia: qué tan raro debe ser un resultado para dejar de culparle al azar).";
+    plainRsAskRandomGreater: "You asked whether {statistic} is truly larger for {a} than for {b}; the data put the gap ({a} minus {b}) at {value}.", "Preguntaste si {statistic} de verdad es mayor en {a} que en {b}; los datos ponen la diferencia ({a} menos {b}) en {value}.";
+    plainRsAskRandomLess: "You asked whether {statistic} is truly smaller for {a} than for {b}; the data put the gap ({a} minus {b}) at {value}.", "Preguntaste si {statistic} de verdad es menor en {a} que en {b}; los datos ponen la diferencia ({a} menos {b}) en {value}.";
+    plainRsExactGreater: "To check, StatLab shuffled the labels: it tried every one of the {splits} ways to split all the values into two groups of these sizes, as if it did not matter which group a value came from, and {extreme} of them gave a gap of {value} or more.", "Para revisarlo, StatLab barajó las etiquetas: probó cada una de las {splits} formas de repartir todos los valores en dos grupos de estos tamaños, como si no importara de qué grupo viene cada valor, y {extreme} de ellas dieron una diferencia de {value} o más.";
+    plainRsExactLess: "To check, StatLab shuffled the labels: it tried every one of the {splits} ways to split all the values into two groups of these sizes, as if it did not matter which group a value came from, and {extreme} of them gave a gap of {value} or less.", "Para revisarlo, StatLab barajó las etiquetas: probó cada una de las {splits} formas de repartir todos los valores en dos grupos de estos tamaños, como si no importara de qué grupo viene cada valor, y {extreme} de ellas dieron una diferencia de {value} o menos.";
+    plainRsSampledGreater: "To check, StatLab shuffled the labels: {splits} times it split all the values at random into two groups of these sizes, as if it did not matter which group a value came from, and {extreme} of those gave a gap of {value} or more.", "Para revisarlo, StatLab barajó las etiquetas: {splits} veces repartió al azar todos los valores en dos grupos de estos tamaños, como si no importara de qué grupo viene cada valor, y {extreme} de esas dieron una diferencia de {value} o más.";
+    plainRsSampledLess: "To check, StatLab shuffled the labels: {splits} times it split all the values at random into two groups of these sizes, as if it did not matter which group a value came from, and {extreme} of those gave a gap of {value} or less.", "Para revisarlo, StatLab barajó las etiquetas: {splits} veces repartió al azar todos los valores en dos grupos de estos tamaños, como si no importara de qué grupo viene cada valor, y {extreme} de esas dieron una diferencia de {value} o menos.";
+    plainRsYesGreater: "The answer is yes: the data give good reason to conclude that {statistic} is larger for {a}.", "La respuesta es sí: los datos dan buenas razones para concluir que {statistic} es mayor en {a}.";
+    plainRsYesLess: "The answer is yes: the data give good reason to conclude that {statistic} is smaller for {a}.", "La respuesta es sí: los datos dan buenas razones para concluir que {statistic} es menor en {a}.";
+    plainRsNoGreater: "These data can't show that {statistic} is larger for {a}: a gap like this could come from luck alone.", "Estos datos no alcanzan para mostrar que {statistic} sea mayor en {a}: una diferencia así podría deberse solo al azar.";
+    plainRsNoLess: "These data can't show that {statistic} is smaller for {a}: a gap like this could come from luck alone.", "Estos datos no alcanzan para mostrar que {statistic} sea menor en {a}: una diferencia así podría deberse solo al azar.";
+    plainRsOtherGreater: "The data point the other way: {statistic} came out smaller for {a}, not larger, and a test of whether it is larger cannot show that; measuring more will not change it.", "Los datos apuntan al otro lado: {statistic} salió menor en {a}, no mayor, y una prueba de si es mayor no puede mostrar eso; medir más no lo cambiará.";
+    plainRsOtherLess: "The data point the other way: {statistic} came out larger for {a}, not smaller, and a test of whether it is smaller cannot show that; measuring more will not change it.", "Los datos apuntan al otro lado: {statistic} salió mayor en {a}, no menor, y una prueba de si es menor no puede mostrar eso; medir más no lo cambiará.";
+    plainRsHowSureOne: "That share, {p}, is the p-value: the chance of a gap at least this far in that direction from luck alone, if the group did not matter. Luck alone would give it {chance}, against a cutoff of {cutoff} (the significance level: how rare a result must be before you stop blaming luck).", "Esa proporción, {p}, es el valor p: la probabilidad de una diferencia al menos así de lejos en esa dirección solo por azar, si el grupo no importara. El puro azar la daría {chance}, contra un umbral de {cutoff} (el nivel de significancia: qué tan raro debe ser un resultado para dejar de culparle al azar).";
     plainRsRandomLeans: "This needs no bell-shaped curve (most values near the middle, fewer far out); it assumes each value was measured on its own and, if the groups did not differ, that any value could as well have landed in either group.", "No necesita una curva en forma de campana (la mayoría de los valores cerca del centro, menos lejos de él); supone que cada valor se midió por separado y que, si los grupos no fueran distintos, cualquier valor pudo haber caído en cualquiera de los dos grupos.";
 
     detailsRsBootstrap: "The percentile bootstrap for {name}: B = {resamples} resamples of size n drawn with replacement (NumPy's default_rng, seed {seed}); the bootstrap standard error is the standard deviation of the resampled statistics, {se}, and the interval their percentiles at B·α/2 and B(1 − α/2), interpolated.", "El bootstrap de percentiles para {name}: B = {resamples} remuestras de tamaño n sacadas con reemplazo (default_rng de NumPy, semilla {seed}); el error estándar bootstrap es la desviación estándar de los estadísticos remuestreados, {se}, y el intervalo sus percentiles en B·α/2 y B(1 − α/2), interpolados.";
@@ -138,23 +151,53 @@ pub fn resampling_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>)
         }
         _ => {
             let exact = value["method"].as_str() == Some("exact");
+            // The question, the count and the verdict follow the alternative (M4 review: a one-sided
+            // test read as two-sided, and a gap the other way as "could be luck").
+            let side = meta["alternative"].as_str().unwrap_or("not-equal");
+            let pick = |two: &'static str, greater: &'static str, less: &'static str| match side {
+                "greater" => greater,
+                "less" => less,
+                _ => two,
+            };
+            let gap = n("stat", &value["statistic"]);
             let mut opening = vec![
-                m("plainRsAskRandom", &[("statistic", stat), ("a", name(0)), ("b", name(1)), ("value", n("stat", &value["statistic"]))]),
                 m(
-                    if exact { "plainRsExact" } else { "plainRsSampled" },
-                    &[("splits", n("count", &value["splits"])), ("extreme", n("count", &value["extreme"]))],
+                    pick("plainRsAskRandom", "plainRsAskRandomGreater", "plainRsAskRandomLess"),
+                    &[("statistic", stat.clone()), ("a", name(0)), ("b", name(1)), ("value", gap.clone())],
+                ),
+                m(
+                    if exact {
+                        pick("plainRsExact", "plainRsExactGreater", "plainRsExactLess")
+                    } else {
+                        pick("plainRsSampled", "plainRsSampledGreater", "plainRsSampledLess")
+                    },
+                    &[("splits", n("count", &value["splits"])), ("extreme", n("count", &value["extreme"])), ("value", gap)],
                 ),
             ];
             let found = value["p"].as_f64().map(|pv| pv < ALPHA);
+            let observed = value["statistic"].as_f64().unwrap_or(0.0);
+            let other = found == Some(false) && ((side == "greater" && observed < 0.0) || (side == "less" && observed > 0.0));
             if let Some(pv) = value["p"].as_f64() {
-                opening.push(p(if pv < ALPHA { "plainRsYes" } else { "plainRsNo" }));
+                let key = if other {
+                    pick("plainRsNo", "plainRsOtherGreater", "plainRsOtherLess")
+                } else if pv < ALPHA {
+                    pick("plainRsYes", "plainRsYesGreater", "plainRsYesLess")
+                } else {
+                    pick("plainRsNo", "plainRsNoGreater", "plainRsNoLess")
+                };
+                opening.push(m(key, &[("statistic", stat.clone()), ("a", name(0))]));
                 plain.push(join(opening));
-                plain.push(m("plainRsHowSure", &[("p", p_value(pv)), ("chance", chance(pv)), ("cutoff", cutoff(ALPHA))]));
+                plain.push(m(
+                    pick("plainRsHowSure", "plainRsHowSureOne", "plainRsHowSureOne"),
+                    &[("p", p_value(pv)), ("chance", chance(pv)), ("cutoff", cutoff(ALPHA))],
+                ));
             } else {
                 plain.push(join(opening));
             }
             plain.push(p("plainRsRandomLeans"));
-            plain.push(p(if found == Some(true) { "plainNpNextCause" } else { "plainNpNextMore" }));
+            if !other {
+                plain.push(p(if found == Some(true) { "plainNpNextCause" } else { "plainNpNextMore" }));
+            }
             let values = [
                 ("splits", n("count", &value["splits"])),
                 ("extreme", n("count", &value["extreme"])),
@@ -168,4 +211,32 @@ pub fn resampling_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>)
     }
     details.push(p("detailsRsReference"));
     (plain, details)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn keys(meta: &Value, value: &Value) -> String {
+        serde_json::to_string(&resampling_story(meta, value).0).unwrap()
+    }
+
+    /// The randomization test's plain words follow the alternative (M4 review).
+    #[test]
+    fn a_randomization_test_reads_by_its_alternative() {
+        let meta = |side: &str| json!({ "command": "randomization", "names": ["New", "Old"], "statistic": "mean", "alternative": side, "seed": 1 });
+        let value = |gap: f64, pv: f64| json!({ "method": "exact", "splits": 252, "extreme": 10, "statistic": gap, "p": pv });
+        let text = keys(&meta("greater"), &value(1.5, 0.01));
+        assert!(
+            text.contains("plainRsAskRandomGreater") && text.contains("plainRsYesGreater") && text.contains("plainRsHowSureOne"),
+            "{text}"
+        );
+        let text = keys(&meta("greater"), &value(-1.5, 0.98));
+        assert!(text.contains("plainRsOtherGreater") && !text.contains("plainNpNextMore"), "{text}");
+        let text = keys(&meta("less"), &value(-0.2, 0.3));
+        assert!(text.contains("plainRsNoLess") && text.contains("plainRsExactLess") && text.contains("plainNpNextMore"), "{text}");
+        let text = keys(&meta("not-equal"), &value(1.5, 0.01));
+        assert!(text.contains("\"plainRsAskRandom\"") && text.contains("\"plainRsYes\""), "{text}");
+    }
 }

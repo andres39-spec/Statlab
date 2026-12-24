@@ -324,6 +324,13 @@ fn edges(referee: &mut Referee) -> Result<()> {
     if fit(referee, &make(separated, None, &twice), 1, true, 0.05, "separated outcomes")? {
         return Err("separated outcomes: an engine fitted them".to_owned());
     }
+    // Quasi-complete separation that scoring settles on: runs 4 (all events) and 5 (none) are a
+    // foldover pair, and a direction of the coefficients is 0 on the six other runs (M4 review 9).
+    let half: Vec<Vec<i8>> = full3.iter().map(|row| vec![row[0], row[1], row[2], row[0] * row[1] * row[2]]).collect();
+    let quasi = make(vec![41.0, 22.0, 31.0, 50.0, 0.0, 13.0, 21.0, 4.0], Some(vec![50.0; 8]), &half);
+    if fit(referee, &quasi, 1, true, 0.05, "quasi-complete separation")? {
+        return Err("quasi-complete separation: an engine fitted it".to_owned());
+    }
     if fit(referee, &make(vec![3.0; 16], Some(vec![3.0; 16]), &twice), 1, true, 0.05, "every trial an event")? {
         return Err("every trial an event: an engine fitted it".to_owned());
     }

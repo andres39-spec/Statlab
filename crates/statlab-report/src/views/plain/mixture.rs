@@ -210,7 +210,7 @@ pub fn readings(meta: &Value, value: &Value) -> Vec<Value> {
     if let Some(p_value) = anova_line(value, "regression").and_then(|line| f(&line["p"])) {
         out.push(m(
             if p_value < alpha { "mixModelShown" } else { "mixModelNone" },
-            &[("p", num("p", p_value)), ("alpha", alpha_text.clone()), ("response", response.clone())],
+            &[("p", super::p_shown(p_value)), ("alpha", alpha_text.clone()), ("response", response.clone())],
         ));
     }
     let nonlinear = value["model"].as_array().is_some_and(|model| model.len() > meta["components"].as_array().map_or(0, Vec::len));
@@ -225,7 +225,7 @@ pub fn readings(meta: &Value, value: &Value) -> Vec<Value> {
     if let Some(p_value) = anova_line(value, "lackOfFit").and_then(|line| f(&line["p"])) {
         out.push(m(
             if p_value < alpha { "rsmLackShown" } else { "facLackNone" },
-            &[("p", num("p", p_value)), ("alpha", alpha_text.clone())],
+            &[("p", super::p_shown(p_value)), ("alpha", alpha_text.clone())],
         ));
     }
     let aliased: Vec<Value> = value["aliased"].as_array().into_iter().flatten().map(|t| json!(term_label(meta, t))).collect();
@@ -421,7 +421,7 @@ pub fn mixture_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
                 ("f", num("fixed2", f(&line["f"]).unwrap_or(f64::NAN))),
                 ("lack", count(line["df"].as_f64().unwrap_or(0.0) as usize)),
                 ("pure", count(pure as usize)),
-                ("p", num("p", f(&line["p"]).unwrap_or(f64::NAN))),
+                ("p", super::p_shown(f(&line["p"]).unwrap_or(f64::NAN))),
             ],
         ));
     }

@@ -1,7 +1,7 @@
 //! The attribute agreement analysis against the reference values of
 //! scripts/references/attributeAgreement.py (exact fractions and mpmath to 40 digits, checked there
-//! against the textile study Minitab's help works, statsmodels' `fleiss_kappa` and SciPy's
-//! `kendalltau`), to 1e-12 of each value.
+//! against statsmodels' `fleiss_kappa` and SciPy's beta quantiles, mid-ranks and `kendalltau`), to
+//! 1e-12 of each value.
 
 use serde_json::{Value, json};
 use statlab_engine::run;
@@ -49,14 +49,17 @@ fn matches_the_reference_cases() {
     }
 }
 
-/// The textile print quality study, to the digits Minitab's help prints.
+/// StatLab's own study of four inspectors grading 50 painted panels twice, to the digits SciPy and
+/// statsmodels give it in doubles (scripts/references/attributeAgreement.py's `check_study`): Clopper
+/// and Pearson's limits from SciPy's beta quantiles, Fleiss' kappas by statsmodels' `fleiss_kappa`,
+/// Kendall's W from SciPy's mid-ranks and tau-b by SciPy's `kendalltau`.
 #[test]
-fn reproduces_the_textile_study() {
+fn reproduces_the_panel_study() {
     let case = references()["cases"]
         .as_array()
         .unwrap()
         .iter()
-        .find(|c| c["name"] == "The textile print quality study of the help")
+        .find(|c| c["name"] == "Four inspectors grade 50 painted panels twice")
         .unwrap()
         .clone();
     let out = engine(&case["input"]).unwrap();
@@ -64,20 +67,21 @@ fn reproduces_the_textile_study() {
         let value = value.as_f64().unwrap();
         assert!((value - shown).abs() <= 0.5 * 10f64.powi(-places) + 1e-12, "{value} against {shown}");
     };
-    near(&out["within"][3]["lower"], 78.19, 2);
-    near(&out["within"][3]["upper"], 96.67, 2);
-    near(&out["within"][0]["lower"], 94.18, 2);
-    near(&out["within"][1]["kappa"][5]["kappa"], 0.94965, 5);
-    near(&out["within"][1]["kappa"][5]["se"], 0.071401, 6);
-    near(&out["within"][2]["kendall"]["coef"], 0.98446, 5);
-    near(&out["vsStandard"][2]["kappa"][5]["kappa"], 0.86163, 5);
-    near(&out["vsStandard"][3]["kendall"]["coef"], 0.975168, 6);
-    near(&out["vsStandard"][0]["kendall"]["z"], 14.0128, 4);
-    assert_eq!(out["between"]["matched"], 37);
-    near(&out["between"]["kappa"][5]["kappa"], 0.881705, 6);
-    near(&out["between"]["kendall"]["chiSquare"], 382.859, 3);
-    near(&out["allVsStandard"]["kappa"][5]["kappa"], 0.912082, 6);
-    near(&out["allVsStandard"]["kendall"]["coef"], 0.965563, 6);
+    assert_eq!(out["within"][2]["matched"], 38);
+    near(&out["within"][2]["lower"], 61.83, 2);
+    near(&out["within"][2]["upper"], 86.94, 2);
+    near(&out["within"][0]["lower"], 73.26, 2);
+    near(&out["within"][1]["kappa"][5]["kappa"], 0.77472, 5);
+    near(&out["within"][1]["kappa"][5]["se"], 0.070844, 6);
+    near(&out["within"][2]["kendall"]["coef"], 0.96931, 5);
+    near(&out["vsStandard"][2]["kappa"][5]["kappa"], 0.84987, 5);
+    near(&out["vsStandard"][3]["kendall"]["coef"], 0.967694, 6);
+    near(&out["vsStandard"][0]["kendall"]["z"], 14.0063, 4);
+    assert_eq!(out["between"]["matched"], 23);
+    near(&out["between"]["kappa"][5]["kappa"], 0.793644, 6);
+    near(&out["between"]["kendall"]["chiSquare"], 377.448, 3);
+    near(&out["allVsStandard"]["kappa"][5]["kappa"], 0.890533, 6);
+    near(&out["allVsStandard"]["kendall"]["coef"], 0.958683, 6);
 }
 
 #[test]

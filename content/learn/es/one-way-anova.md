@@ -49,6 +49,8 @@ La prueba F solo dice que al menos una media difiere. Luego, cuatro métodos com
 
 La tasa de error de la familia es la probabilidad de al menos una diferencia falsa entre todas las comparaciones. Tukey, Dunnett y MCB la mantienen en α; Fisher solo mantiene en α cada comparación individual. Con grupos del mismo tamaño n, la mitad del ancho de cada intervalo para una diferencia de dos medias es el valor crítico por S√(2/n), salvo el de Tukey, que es q·S/√n.
 
+El ANOVA de un factor de StatLab da las comparaciones de Tukey, de Fisher y de Games-Howell (la de Games-Howell cuando no se suponen iguales las varianzas de los grupos). Las de Dunnett y el MCB de Hsu llegan en una fase posterior (P11); el ejemplo las calcula a mano para que veas qué responde cada una.
+
 ## Ejemplo
 
 Una planta de empaque prueba sellos térmicos de una bolsa hecha con película de su proveedor actual, A, y de tres candidatos, B, C y D. Se jalan seis bolsas por proveedor en un tensiómetro; resistencia al pelado en N/15 mm (más es mejor):
@@ -76,7 +78,7 @@ S = 2.710, R² = 46.0%, R² (ajustado) = 37.9%. Las medias no son todas iguales 
 
 | Diferencia | Estimación | IC 95% de Tukey | P ajustado de Tukey | P de Fisher |
 | --- | --- | --- | --- | --- |
-| B − A | 3.55 | −0.83 a 7.93 | 0.139 | 0.035 |
+| B − A | 3.55 | −0.83 a 7.93 | 0.139 | 0.034 |
 | C − A | −1.65 | −6.03 a 2.73 | 0.720 | 0.304 |
 | D − A | 3.63 | −0.75 a 8.01 | 0.126 | 0.031 |
 | C − B | −5.20 | −9.58 a −0.82 | 0.016 | 0.003 |

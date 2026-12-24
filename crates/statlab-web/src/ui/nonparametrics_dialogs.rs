@@ -9,8 +9,15 @@ use statlab_data::js::trim;
 use statlab_report::i18n::dialogs as dl;
 
 use super::analyses::{hint, initial_columns, numeric_columns, words};
-use super::association_dialogs::{field_of, level_of, read};
+use super::association_dialogs::{field_of, read};
 use super::tools::{Form, Tool, choice, column_choice, column_list, empty};
+
+/// The confidence level of the sign, Wilcoxon and Mann-Whitney intervals: from 50 to 99.99, as the
+/// engine takes it (M4 review: a level below 50 passed the dialog and failed in the engine).
+fn interval_level(tool: Tool) -> (RwSignal<String>, Memo<super::association_dialogs::Read>) {
+    let text = RwSignal::new("95".to_owned());
+    (text, read(tool, text, |value| (50.0..=99.99).contains(&value), dl::rsLevelInvalid))
+}
 
 /// The alternatives of a test about a median or a difference of medians.
 fn alternatives() -> Vec<(&'static str, statlab_report::i18n::Localized)> {
@@ -29,7 +36,7 @@ fn one_sample(tool: Tool) -> Form {
     let hypothesized_text = RwSignal::new(String::new());
     let hypothesized = read(tool, hypothesized_text, any, dl::capNumberInvalid);
     let alternative = RwSignal::new("not-equal");
-    let (level_text, level) = level_of(tool);
+    let (level_text, level) = interval_level(tool);
     let can_submit = Signal::derive(move || {
         chosen.with(|chosen| !chosen.is_empty())
             && hypothesized.with(|(_, error)| error.is_none())
@@ -85,7 +92,7 @@ pub(crate) fn mann_whitney(tool: Tool) -> Form {
     let hypothesized_text = RwSignal::new("0".to_owned());
     let hypothesized = read(tool, hypothesized_text, any, dl::capNumberInvalid);
     let alternative = RwSignal::new("not-equal");
-    let (level_text, level) = level_of(tool);
+    let (level_text, level) = interval_level(tool);
     let same = Signal::derive(move || first.get() >= 0 && first.get() == second.get());
     let can_submit = Signal::derive(move || {
         first.get() >= 0

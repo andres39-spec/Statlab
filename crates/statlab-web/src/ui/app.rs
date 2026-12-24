@@ -23,6 +23,7 @@ use statlab_data::regional::Regional;
 use statlab_data::report_settings::read_report_settings;
 use statlab_data::storage::{deserialize, serialize};
 use statlab_data::worksheet::{Column, EditResult, Range, Worksheet, row_count, used_column_count};
+use statlab_data::workspace::read_workspace;
 use statlab_report::examples::menus::{MENUS, MenuEntry, Title, command_title};
 use statlab_report::i18n::{Lang, Localized, plural, strings as ui, translate};
 use statlab_report::scripts::analyses::AnalysisRun;
@@ -90,7 +91,14 @@ pub(crate) fn vars_of(vars: &[(&str, String)]) -> Js {
 
 impl Default for Output {
     fn default() -> Output {
-        Output { entries: Vec::new(), info: Arc::new(fields(Vec::new())), report: Arc::new(Js::Null), revision: 0, removed: Vec::new() }
+        Output {
+            entries: Vec::new(),
+            info: Arc::new(fields(Vec::new())),
+            report: Arc::new(Js::Null),
+            workspace: Arc::new(Js::Null),
+            revision: 0,
+            removed: Vec::new(),
+        }
     }
 }
 
@@ -145,6 +153,8 @@ pub(crate) struct Output {
     pub entries: Vec<Arc<Js>>,
     pub info: Arc<Js>,
     pub report: Arc<Js>,
+    /// The project workspace (P4): its roadmap, phases, tools and attached results; `null` for none.
+    pub workspace: Arc<Js>,
     /// Counts changes to what the project saves, to tell whether there are unsaved changes.
     pub revision: u64,
     /// The entries last removed and where they were, for Undo.
@@ -199,13 +209,21 @@ fn worksheet_from_js(value: &JsValue) -> Option<Worksheet> {
     deserialize(&serde_json::from_str(&js_text(value)?).ok()?)
 }
 
+/// A stored session: the details, the entries, the report settings and the workspace.
+type StoredSession = (Js, Vec<Js>, Js, Js);
+
 /// `readSession`: a stored session, or none.
-fn session_from_js(value: &JsValue) -> Option<(Js, Vec<Js>, Js)> {
+fn session_from_js(value: &JsValue) -> Option<StoredSession> {
     let data = json::parse(&js_text(value)?).ok()?;
     if !json::is_record(Some(&data)) {
         return None;
     }
-    Some((read_info(data.get("info")), read_entries(data.get("output")).0, read_report_settings(data.get("report"))))
+    Some((
+        read_info(data.get("info")),
+        read_entries(data.get("output")).0,
+        read_report_settings(data.get("report")),
+        read_workspace(data.get("workspace")),
+    ))
 }
 
 /// What the app was started with, besides its state.
@@ -261,6 +279,17 @@ pub(crate) struct App {
     pub project: RwSignal<Option<Project>, LocalStorage>,
     /// Whether the super calculator is open; the count brings focus back to it when asked again.
     pub pad: RwSignal<(bool, u32)>,
+    /// Whether the project workspace's pane is open (P4).
+    pub ws_open: RwSignal<bool>,
+    /// The phase the workspace's pane shows, when not the current one.
+    pub ws_phase: RwSignal<Option<String>>,
+    /// A tool removed from the workspace's pane, and where it was, while Undo can put it back; cleared
+    /// whenever the workspace is replaced, so Undo never brings one project's tool into another. A
+    /// tool added meanwhile may take its id, so Undo gives it a new one then (`workspace::restore_tool`).
+    pub ws_removed: RwSignal<Option<(Js, usize)>>,
+    /// An analysis started from a phase's suggestions, and that phase: the result it runs is
+    /// attached there rather than to the current phase. Any other command clears it.
+    pub ws_attach: StoredValue<Option<(String, String)>>,
     /// Bumped to show the Output pane from its first entry.
     pub from_top: RwSignal<u32>,
     /// What the worksheet's header says about the last edit (a conversion, a duplicate name).
@@ -412,6 +441,13 @@ impl App {
         let Some(index) =
             self.output.with_untracked(|output| output.entries.iter().position(|entry| json::text(entry.get("id")) == Some(id)))
         else {
+            // Removed while it ran: change the copy Undo would put back, so a result removed and
+            // restored is not left "Calculating…" for ever (M4 review).
+            self.output.update_untracked(|output| {
+                if let Some((entry, _)) = output.removed.iter_mut().find(|(entry, _)| json::text(entry.get("id")) == Some(id)) {
+                    *entry = Arc::new(change(entry));
+                }
+            });
             return;
         };
         let (saved, next) = self.output.with_untracked(|output| {
@@ -467,15 +503,36 @@ impl App {
         self.set_output(true, |output| output.report = Arc::new(report));
     }
 
-    /// Start over with another project's output; the new revision.
-    pub fn replace_output(self, info: Js, entries: Vec<Js>, report: Js) -> u64 {
+    /// The project workspace, `null` when the project has none.
+    pub fn workspace(self) -> Arc<Js> {
+        self.output.with_untracked(|output| Arc::clone(&output.workspace))
+    }
+
+    /// Replace the project workspace (an edit to it is a change the project saves).
+    pub fn set_workspace(self, workspace: Js) {
+        self.set_output(true, |output| output.workspace = Arc::new(workspace));
+    }
+
+    /// Start over with another project's output and workspace; the new revision.
+    pub fn replace_output(self, info: Js, entries: Vec<Js>, report: Js, workspace: Js) -> u64 {
         self.set_output(true, |output| {
             output.entries = entries.into_iter().map(Arc::new).collect();
             output.info = Arc::new(info);
             output.report = Arc::new(report);
+            output.workspace = Arc::new(workspace);
             output.removed.clear();
         });
+        self.show_workspace();
         self.output.with_untracked(|output| output.revision)
+    }
+
+    /// Open the workspace's pane at the current phase when the project has a workspace, and close
+    /// it when it has none.
+    pub fn show_workspace(self) {
+        let Some(has) = self.output.try_with_untracked(|output| !statlab_data::workspace::is_empty(&output.workspace)) else { return };
+        self.ws_phase.set(None);
+        self.ws_removed.set(None);
+        self.ws_open.set(has);
     }
 
     /// What the project saves now: its details, its entries and its report settings.
@@ -504,7 +561,8 @@ impl App {
                 }
                 if output_touched {
                     let (info, output, report) = self.session();
-                    let session = fields(vec![("info", info), ("output", Js::Array(output)), ("report", report)]);
+                    let workspace = (*self.workspace()).clone();
+                    let session = fields(vec![("info", info), ("output", Js::Array(output)), ("report", report), ("workspace", workspace)]);
                     let value = to_js(&json::stringify(&session));
                     if flush { env.session.flush(&value) } else { env.session.save(&value) }
                 }
@@ -584,6 +642,10 @@ impl App {
     /// Close the dialog of this kind. It goes once the event that closes it is handled, since that
     /// may run inside the dialog itself.
     pub fn close(self, kind: &'static str) {
+        if kind == "tool" {
+            // An analysis's dialog closed: a suggestion's phase no longer waits for its result.
+            self.ws_attach.set_value(None);
+        }
         let previous = self
             .env
             .try_update_value(|env| env.dialogs.iter().position(|(each, _)| *each == kind).map(|index| env.dialogs.remove(index).1));
@@ -666,6 +728,18 @@ impl App {
             ("status", fields(vec![("state", text("running"))])),
             ("source", run.source.clone()),
         ]);
+        // A result run while the project's workspace has a current phase belongs to that phase, or
+        // to the phase whose suggestions started it.
+        let workspace = self.workspace();
+        let asked = self.ws_attach.try_update_value(Option::take).flatten().filter(|(command, _)| command == id).map(|(_, phase)| phase);
+        if !statlab_data::workspace::is_empty(&workspace) {
+            let phase = asked
+                .filter(|phase| super::workspace::has_phase(&workspace, phase))
+                .unwrap_or_else(|| super::workspace::current(&workspace));
+            if !phase.is_empty() {
+                self.set_workspace(statlab_data::workspace::link_entry(&workspace, &entry, Some(&phase)));
+            }
+        }
         let engine = self.env.with_value(|env| env.engine.clone());
         let (command, input) = (run.command.clone(), run.input.clone());
         engine.run_rust(&command, &input, move |outcome| {
@@ -679,6 +753,9 @@ impl App {
 
     /// A menu command, chosen from the menus or by its shortcut.
     pub fn command(self, id: &str) {
+        // An analysis chosen from a phase's suggestions is marked again after this; one chosen from
+        // the menus or a shortcut goes to the current phase.
+        self.ws_attach.set_value(None);
         match id {
             "file.new" => super::project::new_project(self),
             "file.open" => super::project::open(self),
@@ -707,6 +784,7 @@ impl App {
                 let path = if self.lang.get_untracked() == Lang::Es { "/es/aprende/" } else { "/learn/" };
                 _ = window().open_with_url_and_target_and_features(path, "_blank", "noopener");
             }
+            _ if id.starts_with("project.") && super::workspace::command(self, id) => {}
             _ => {
                 if !super::tools::open(self, id) {
                     self.planned(id);
@@ -762,6 +840,12 @@ fn close_later(dialog: Option<Box<dyn Any>>) {
 /// Run `then` once the current task and its microtasks are done.
 fn request_animation_frame_or_soon(then: impl FnOnce() + 'static) {
     wasm_bindgen_futures::spawn_local(async move { then() });
+}
+
+/// The build phase that delivers a command not built yet (as the menus badge it), or `None` for one
+/// that works.
+pub(crate) fn command_phase(id: &str) -> Option<&'static str> {
+    menu_trail(id)?.last()?.2
 }
 
 /// `menuTrail`: the menus that lead to a command, with their labels and the leaf's phase.
@@ -824,8 +908,8 @@ fn browser_stores() -> (JsValue, JsValue) {
         if saved_at.as_f64().is_none() {
             return JsValue::NULL;
         }
-        let Some((info, output, report)) = session_from_js(&get(&data, "value")) else { return JsValue::NULL };
-        let session = fields(vec![("info", info), ("output", Js::Array(output)), ("report", report)]);
+        let Some((info, output, report, workspace)) = session_from_js(&get(&data, "value")) else { return JsValue::NULL };
+        let session = fields(vec![("info", info), ("output", Js::Array(output)), ("report", report), ("workspace", workspace)]);
         object(&[("savedAt", saved_at), ("value", to_js(&json::stringify(&session)))])
     });
     let sheet = super::autosave::record_store(
@@ -930,6 +1014,10 @@ pub(crate) fn start(shell: Shell, parent: web_sys::HtmlElement, options: Options
         selection: StoredValue::new(Range { top: 0, left: 0, bottom: 0, right: 0 }),
         project: RwSignal::new_local(None),
         pad: RwSignal::new((false, 0)),
+        ws_open: RwSignal::new(false),
+        ws_phase: RwSignal::new(None),
+        ws_removed: RwSignal::new(None),
+        ws_attach: StoredValue::new(None),
         from_top: RwSignal::new(0),
         notice: RwSignal::new(String::new()),
         env: StoredValue::new_local(env),
@@ -945,7 +1033,7 @@ pub(crate) fn start(shell: Shell, parent: web_sys::HtmlElement, options: Options
         }
     });
     wasm_bindgen_futures::spawn_local(async move {
-        if let Some((info, output, report)) = session_store.load().await.and_then(|value| session_from_js(&value))
+        if let Some((info, output, report, workspace)) = session_store.load().await.and_then(|value| session_from_js(&value))
             && app.output_touched.try_get_value() == Some(false)
         {
             // Anything logged before it loaded stays, after the restored entries.
@@ -954,7 +1042,9 @@ pub(crate) fn start(shell: Shell, parent: web_sys::HtmlElement, options: Options
                 current.entries = output.into_iter().map(Arc::new).chain(logged).collect();
                 current.info = Arc::new(info);
                 current.report = Arc::new(report);
+                current.workspace = Arc::new(workspace);
             });
+            app.show_workspace();
         }
     });
     let mounted = owner.with(|| super::layout::mount(app, parent));

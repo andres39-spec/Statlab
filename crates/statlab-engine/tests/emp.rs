@@ -1,25 +1,26 @@
-//! EMP crossed against the worked study Minitab 22.6's help prints (the MSA manual's GageData:
-//! 10 parts, operators A, B and C, three trials each) and the reference values of
+//! EMP crossed against StatLab's own micrometer study (10 shafts, operators A, B and C, three trials
+//! each), as statsmodels' two-way table gives it in doubles, and the reference values of
 //! scripts/references/empCrossed.py (mpmath to 40 digits).
 
 use serde_json::{Value, json};
 use statlab_engine::run;
 
-/// The help's GageData, rows A's parts 1 to 10 three times each, then B's, then C's.
+/// StatLab's own micrometer study (scripts/references/empCrossed.py): A's parts 1 to 10 three times
+/// each, then B's, then C's.
 const A: [f64; 30] = [
-    0.29, 0.41, 0.64, -0.56, -0.68, -0.58, 1.34, 1.17, 1.27, 0.47, 0.5, 0.64, -0.8, -0.92, -0.84, 0.02, -0.11, -0.21, 0.59, 0.75, 0.66,
-    -0.31, -0.2, -0.17, 2.26, 1.99, 2.01, -1.36, -1.25, -1.31,
+    -0.56, -0.79, -0.75, -1.2, -1.23, -1.04, -0.2, -0.07, -0.24, 0.42, 0.65, 0.45, 1.34, 1.04, 1.3, 0.18, 0.53, 0.39, -0.15, -0.41, -0.32,
+    -0.71, -0.45, -0.78, 1.01, 0.79, 0.76, 2.04, 1.76, 1.65,
 ];
 const B: [f64; 30] = [
-    0.08, 0.25, 0.07, -0.47, -1.22, -0.68, 1.19, 0.94, 1.34, 0.01, 1.03, 0.2, -0.56, -1.2, -1.28, -0.2, 0.22, 0.06, 0.47, 0.55, 0.83,
-    -0.63, 0.08, -0.34, 1.8, 2.12, 2.19, -1.68, -1.62, -1.5,
+    -0.45, -0.76, -1.18, -1.34, -1.45, -1.23, -0.24, -0.26, -0.32, 0.68, -0.17, -0.02, 1.08, 1.35, 0.88, 0.64, 0.25, 0.3, -0.56, -0.42,
+    -0.63, -1.05, -1.07, -0.57, 0.88, 0.49, 0.68, 1.23, 1.59, 1.56,
 ];
 const C: [f64; 30] = [
-    0.04, -0.11, -0.15, -1.38, -1.13, -0.96, 0.88, 1.09, 0.67, 0.14, 0.2, 0.11, -1.46, -1.07, -1.45, -0.29, -0.67, -0.49, 0.02, 0.01, 0.21,
-    -0.46, -0.56, -0.49, 1.77, 1.45, 1.87, -1.49, -1.77, -2.16,
+    -1.03, -1.2, -1.12, -1.42, -1.79, -1.58, -0.63, -0.53, -0.63, 0.24, 0.04, 0.21, 1.03, 0.75, 0.87, 0.02, -0.2, -0.12, -0.8, -0.74,
+    -0.76, -1.06, -1.15, -1.18, 0.53, 0.46, 0.52, 1.45, 1.35, 1.34,
 ];
 
-fn gage_data() -> Value {
+fn shafts() -> Value {
     let cells: Vec<Vec<Vec<f64>>> =
         (0..10).map(|i| [A, B, C].iter().map(|operator| operator[3 * i..3 * i + 3].to_vec()).collect()).collect();
     json!(cells)
@@ -34,17 +35,17 @@ fn printed(value: &Value, shown: f64, places: i32) {
     assert!((value - shown).abs() <= 10f64.powi(-places) / 2.0 * (1.0 + 1e-9), "{value} against {shown}");
 }
 
-/// Every number the help prints for its ANOVA study.
+/// The shafts by the ANOVA method, to the digits statsmodels' two-way table gives them in doubles.
 #[test]
-fn reproduce_the_helps_worked_study() {
-    let out = emp(&json!({"cells": gage_data(), "method": "anova", "alpha": 0.05, "decision": 0.05, "increment": null})).unwrap();
+fn reproduce_the_shafts() {
+    let out = emp(&json!({"cells": shafts(), "method": "anova", "alpha": 0.05, "decision": 0.05, "increment": null})).unwrap();
     assert_eq!(out["interaction"], false);
     let c = &out["components"];
     let expected = [
-        ("testRetest", 0.03997, 3.394, 0.19993),
-        ("operator", 0.05146, 4.368, 0.22684),
-        ("part", 1.08645, 92.238, 1.04233),
-        ("total", 1.17788, 100.0, 1.08530),
+        ("testRetest", 0.02810, 2.951, 0.16764),
+        ("operator", 0.04295, 4.511, 0.20725),
+        ("part", 0.88122, 92.538, 0.93873),
+        ("total", 0.95227, 100.0, 0.97584),
     ];
     assert_eq!(c.as_array().unwrap().len(), 4);
     for (row, (source, variance, percent, stdev)) in c.as_array().unwrap().iter().zip(expected) {
@@ -53,26 +54,26 @@ fn reproduce_the_helps_worked_study() {
         printed(&row["percent"], percent, 3);
         printed(&row["stdev"], stdev, 5);
     }
-    printed(&out["testRetest"], 0.1999, 4);
+    printed(&out["testRetest"], 0.1676, 4);
     assert_eq!(out["df"], 78.0);
-    printed(&out["probableError"], 0.1349, 4);
+    printed(&out["probableError"], 0.1131, 4);
     let icc = out["intraclass"].as_array().unwrap();
     assert_eq!(icc.len(), 2);
-    printed(&icc[0]["value"], 0.9645, 4);
-    printed(&icc[1]["value"], 0.9224, 4);
+    printed(&icc[0]["value"], 0.9691, 4);
+    printed(&icc[1]["value"], 0.9254, 4);
     assert_eq!(icc[0]["class"], 1);
     assert_eq!(icc[1]["class"], 1);
-    printed(&out["biasImpact"], 0.0421, 4);
+    printed(&out["biasImpact"], 0.0437, 4);
     let r = &out["resolution"];
-    printed(&r["lower"], 0.013485, 6);
-    printed(&r["smallest"], 0.029668, 6);
+    printed(&r["lower"], 0.011307, 6);
+    printed(&r["smallest"], 0.024876, 6);
     assert_eq!(r["increment"], 0.01);
     assert_eq!(r["given"], false);
-    printed(&r["largest"], 0.296676, 6);
+    printed(&r["largest"], 0.248759, 6);
     assert_eq!(r["recommended"], 0.1);
-    // The help's reading of its charts: operator B's range on part 4 above the limit, A's average
-    // above the analysis of main effects' upper limit and C's below the lower, B's mean range above
-    // the analysis of mean ranges' upper limit.
+    // What the study was drawn to show on its charts: operator B's range on part 4 above the limit,
+    // A's average above the analysis of main effects' upper limit and C's below the lower, B's mean
+    // range above the analysis of mean ranges' upper limit.
     let charts = &out["charts"];
     assert_eq!(charts["spread"], "range");
     let upper = charts["spreadUpper"].as_f64().unwrap();
@@ -168,7 +169,7 @@ fn reproduce_the_reference_cases() {
 
 #[test]
 fn refuses_studies_it_cannot_analyse() {
-    let base = json!({"cells": gage_data(), "method": "anova", "alpha": 0.05, "decision": 0.05, "increment": null});
+    let base = json!({"cells": shafts(), "method": "anova", "alpha": 0.05, "decision": 0.05, "increment": null});
     let mut one_operator = base.clone();
     one_operator["cells"] = json!([[[1.0, 1.1]], [[2.0, 2.2]], [[3.0, 2.9]]]);
     assert!(emp(&one_operator).unwrap_err().contains("at least 2 operators"));
@@ -184,7 +185,7 @@ fn refuses_studies_it_cannot_analyse() {
     }
 }
 
-/// The help's study scaled by 2^±600 keeps every share and class, and its spreads scale with it.
+/// The shafts scaled by 2^±600 keeps every share and class, and its spreads scale with it.
 #[test]
 fn keeps_far_magnitudes() {
     let input = |factor: f64| {

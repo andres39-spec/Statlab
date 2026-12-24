@@ -4,7 +4,7 @@
 
 use serde_json::{Value, json};
 
-use super::{chance, join, m, num, p, share};
+use super::{chance, cutoff, join, m, num, p, share};
 
 words! {
     // Tables and charts.
@@ -332,7 +332,7 @@ fn observed(value: &Value, n: f64) -> Value {
 fn bell_check(value: &Value, good: &str, poor: &str, poor_below: &str) -> Value {
     let pv = f(&value["adP"], "value");
     if value["adP"]["bound"] == json!("<") {
-        m(poor_below, &[("chance", chance(pv))])
+        m(poor_below, &[("chance", cutoff(pv))])
     } else if pv < 0.05 {
         m(poor, &[("chance", chance(pv))])
     } else {

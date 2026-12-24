@@ -1,26 +1,26 @@
 {
  "cases": [
   {
-   "name": "The bolts of the MSA manual (AIAG method)",
+   "name": "A plug gauge on eight bores (AIAG method)",
    "input": {
     "references": [
-     -0.05,
-     -0.045,
-     -0.04,
-     -0.035,
-     -0.03,
-     -0.025,
-     -0.02,
-     -0.015
+     12.464,
+     12.467,
+     12.47,
+     12.473,
+     12.476,
+     12.479,
+     12.482,
+     12.485
     ],
     "accepted": [
      0,
      1,
-     2,
-     5,
-     8,
-     12,
-     17,
+     3,
+     6,
+     9,
+     13,
+     18,
      20
     ],
     "trials": [
@@ -33,14 +33,14 @@
      20,
      20
     ],
-    "limit": -0.02,
+    "limit": 12.475,
     "side": "lower",
     "method": "aiag"
    },
    "expected": {
     "parts": [
      {
-      "reference": -0.05,
+      "reference": 12.464,
       "accepted": 0,
       "trials": 20,
       "proportion": 0.0,
@@ -49,7 +49,7 @@
       "used": true
      },
      {
-      "reference": -0.045,
+      "reference": 12.467,
       "accepted": 1,
       "trials": 20,
       "proportion": 0.05,
@@ -58,52 +58,52 @@
       "used": true
      },
      {
-      "reference": -0.04,
-      "accepted": 2,
+      "reference": 12.47,
+      "accepted": 3,
       "trials": 20,
-      "proportion": 0.1,
-      "adjusted": 0.125,
-      "z": -1.150349380376008,
+      "proportion": 0.15,
+      "adjusted": 0.175,
+      "z": -0.9345892910734801,
       "used": true
      },
      {
-      "reference": -0.035,
-      "accepted": 5,
+      "reference": 12.473,
+      "accepted": 6,
       "trials": 20,
-      "proportion": 0.25,
-      "adjusted": 0.275,
-      "z": -0.5977601260424784,
+      "proportion": 0.3,
+      "adjusted": 0.325,
+      "z": -0.4537621901698794,
       "used": true
      },
      {
-      "reference": -0.03,
-      "accepted": 8,
+      "reference": 12.476,
+      "accepted": 9,
       "trials": 20,
-      "proportion": 0.4,
-      "adjusted": 0.425,
-      "z": -0.1891184262727925,
+      "proportion": 0.45,
+      "adjusted": 0.475,
+      "z": -0.06270677794321379,
       "used": true
      },
      {
-      "reference": -0.025,
-      "accepted": 12,
+      "reference": 12.479,
+      "accepted": 13,
       "trials": 20,
-      "proportion": 0.6,
-      "adjusted": 0.575,
-      "z": 0.1891184262727925,
+      "proportion": 0.65,
+      "adjusted": 0.625,
+      "z": 0.31863936396437514,
       "used": true
      },
      {
-      "reference": -0.02,
-      "accepted": 17,
+      "reference": 12.482,
+      "accepted": 18,
       "trials": 20,
-      "proportion": 0.85,
-      "adjusted": 0.825,
-      "z": 0.9345892910734801,
+      "proportion": 0.9,
+      "adjusted": 0.875,
+      "z": 1.150349380376008,
       "used": true
      },
      {
-      "reference": -0.015,
+      "reference": 12.485,
       "accepted": 20,
       "trials": 20,
       "proportion": 1.0,
@@ -114,295 +114,295 @@
     ],
     "points": 8,
     "inner": 6,
-    "intercept": 3.1027904515560842,
-    "slope": 104.13605884127745,
-    "rSquared": 0.9693763367776608,
-    "s": 0.24485136224265555,
+    "intercept": -2204.978322592702,
+    "slope": 176.74460879950934,
+    "rSquared": 0.9831431833819939,
+    "s": 0.18369436966366448,
     "df": 6,
-    "switchPoint": -0.029795543312094316,
-    "bias": 0.009795543312094314,
-    "preadjusted": 0.049470458786517735,
-    "repeatability": 0.04580598035788679,
-    "at005": -0.054530772705353184,
-    "at995": -0.005060313918835447,
-    "atLimit": 0.8461521962989664,
+    "switchPoint": 12.475505406187096,
+    "bias": -0.0005054061870975852,
+    "preadjusted": 0.029147472401501073,
+    "repeatability": 0.02698840037176025,
+    "at005": 12.460931669986346,
+    "at995": 12.490079142387847,
+    "atLimit": 0.464410693107166,
     "rising": true,
     "aiagReady": true,
     "test": {
      "method": "aiag",
-     "t": 6.693460182994689,
+     "t": 0.586148620824045,
      "df": 19,
-     "p": 2.1253143391791685e-06
+     "p": 0.5646747235999351
     },
     "curve": [
      {
-      "reference": -0.053500000000000006,
-      "probability": 0.006784246866051994
+      "reference": 12.4619,
+      "probability": 0.008093267711122315
      },
      {
-      "reference": -0.05280000000000001,
-      "probability": 0.008296741765316478
+      "reference": 12.46232,
+      "probability": 0.009891204170815166
      },
      {
-      "reference": -0.05210000000000001,
-      "probability": 0.010097685145140846
+      "reference": 12.46274,
+      "probability": 0.012028530882183724
      },
      {
-      "reference": -0.05140000000000001,
-      "probability": 0.012230727613361702
+      "reference": 12.46316,
+      "probability": 0.014555357279639785
      },
      {
-      "reference": -0.05070000000000001,
-      "probability": 0.014743726220619015
+      "reference": 12.46358,
+      "probability": 0.017526255783586218
      },
      {
-      "reference": -0.05,
-      "probability": 0.01768867873437911
+      "reference": 12.464,
+      "probability": 0.021000082436145956
      },
      {
-      "reference": -0.049300000000000004,
-      "probability": 0.021121551028829448
+      "reference": 12.46442,
+      "probability": 0.025039664069223547
      },
      {
-      "reference": -0.048600000000000004,
-      "probability": 0.02510198387952587
+      "reference": 12.46484,
+      "probability": 0.02971133832760358
      },
      {
-      "reference": -0.047900000000000005,
-      "probability": 0.029692867241630637
+      "reference": 12.46526,
+      "probability": 0.03508433579259641
      },
      {
-      "reference": -0.047200000000000006,
-      "probability": 0.03495977265800928
+      "reference": 12.465679999999999,
+      "probability": 0.04122999730324446
      },
      {
-      "reference": -0.04650000000000001,
-      "probability": 0.04097023779968786
+      "reference": 12.466099999999999,
+      "probability": 0.04822082432149081
      },
      {
-      "reference": -0.04580000000000001,
-      "probability": 0.04779290125904069
+      "reference": 12.46652,
+      "probability": 0.05612936575049122
      },
      {
-      "reference": -0.04510000000000001,
-      "probability": 0.055496490525328124
+      "reference": 12.46694,
+      "probability": 0.06502695085438327
      },
      {
-      "reference": -0.04440000000000001,
-      "probability": 0.0641486714569005
+      "reference": 12.46736,
+      "probability": 0.07498228464484556
      },
      {
-      "reference": -0.0437,
-      "probability": 0.07381477336275119
+      "reference": 12.46778,
+      "probability": 0.0860599290502321
      },
      {
-      "reference": -0.043000000000000003,
-      "probability": 0.0845564098131792
+      "reference": 12.4682,
+      "probability": 0.09831870007183391
      },
      {
-      "reference": -0.042300000000000004,
-      "probability": 0.09643002127265726
+      "reference": 12.46862,
+      "probability": 0.11181001763261149
      },
      {
-      "reference": -0.041600000000000005,
-      "probability": 0.10948537131638073
+      "reference": 12.46904,
+      "probability": 0.12657625058962832
      },
      {
-      "reference": -0.040900000000000006,
-      "probability": 0.12376403326705211
+      "reference": 12.46946,
+      "probability": 0.14264910406389272
      },
      {
-      "reference": -0.04020000000000001,
-      "probability": 0.13929790827876826
+      "reference": 12.46988,
+      "probability": 0.1600480995098978
      },
      {
-      "reference": -0.03950000000000001,
-      "probability": 0.15610781892169504
+      "reference": 12.4703,
+      "probability": 0.1787791995102701
      },
      {
-      "reference": -0.03880000000000001,
-      "probability": 0.174202223935288
+      "reference": 12.47072,
+      "probability": 0.19883362890654235
      },
      {
-      "reference": -0.03810000000000001,
-      "probability": 0.19357609981605753
+      "reference": 12.47114,
+      "probability": 0.22018694141144113
      },
      {
-      "reference": -0.0374,
-      "probability": 0.21421003314683984
+      "reference": 12.47156,
+      "probability": 0.24279837623151876
      },
      {
-      "reference": -0.03670000000000001,
-      "probability": 0.23606956399157772
+      "reference": 12.47198,
+      "probability": 0.266610542506852
      },
      {
-      "reference": -0.036000000000000004,
-      "probability": 0.25910481529067303
+      "reference": 12.4724,
+      "probability": 0.2915494607028177
      },
      {
-      "reference": -0.035300000000000005,
-      "probability": 0.2832504361049633
+      "reference": 12.472819999999999,
+      "probability": 0.3175249797329817
      },
      {
-      "reference": -0.034600000000000006,
-      "probability": 0.3084258779697822
+      "reference": 12.473239999999999,
+      "probability": 0.34443157691999
      },
      {
-      "reference": -0.0339,
-      "probability": 0.3345360138182965
+      "reference": 12.473659999999999,
+      "probability": 0.37214953536310114
      },
      {
-      "reference": -0.03320000000000001,
-      "probability": 0.3614720982746713
+      "reference": 12.474079999999999,
+      "probability": 0.40054648040618035
      },
      {
-      "reference": -0.0325,
-      "probability": 0.38911305702164295
+      "reference": 12.474499999999999,
+      "probability": 0.42947924423515704
      },
      {
-      "reference": -0.03180000000000001,
-      "probability": 0.41732708187300743
+      "reference": 12.47492,
+      "probability": 0.45879601576413775
      },
      {
-      "reference": -0.031100000000000006,
-      "probability": 0.445973497605849
+      "reference": 12.47534,
+      "probability": 0.4883387224358999
      },
      {
-      "reference": -0.030400000000000003,
-      "probability": 0.4749048569986406
+      "reference": 12.47576,
+      "probability": 0.5179455818680923
      },
      {
-      "reference": -0.029700000000000004,
-      "probability": 0.503969212315477
+      "reference": 12.47618,
+      "probability": 0.5474537548384166
      },
      {
-      "reference": -0.029,
-      "probability": 0.5330125050521392
+      "reference": 12.4766,
+      "probability": 0.5767020272336492
      },
      {
-      "reference": -0.028300000000000006,
-      "probability": 0.5618810114167322
+      "reference": 12.47702,
+      "probability": 0.6055334474780889
      },
      {
-      "reference": -0.027600000000000006,
-      "probability": 0.5904237789609421
+      "reference": 12.47744,
+      "probability": 0.6337978476614312
      },
      {
-      "reference": -0.026900000000000004,
-      "probability": 0.6184949901049226
+      "reference": 12.47786,
+      "probability": 0.6613541810203889
      },
      {
-      "reference": -0.026200000000000005,
-      "probability": 0.64595619099398
+      "reference": 12.47828,
+      "probability": 0.6880726153756732
      },
      {
-      "reference": -0.025500000000000002,
-      "probability": 0.6726783290610082
+      "reference": 12.4787,
+      "probability": 0.7138363312488977
      },
      {
-      "reference": -0.024800000000000003,
-      "probability": 0.6985435496128849
+      "reference": 12.47912,
+      "probability": 0.738542984245019
      },
      {
-      "reference": -0.024100000000000007,
-      "probability": 0.723446710388265
+      "reference": 12.479539999999998,
+      "probability": 0.7621058033726681
      },
      {
-      "reference": -0.023400000000000004,
-      "probability": 0.7472965829519247
+      "reference": 12.479959999999998,
+      "probability": 0.7844543097304876
      },
      {
-      "reference": -0.022700000000000005,
-      "probability": 0.7700167205498593
+      "reference": 12.480379999999998,
+      "probability": 0.8055346528373556
      },
      {
-      "reference": -0.022000000000000006,
-      "probability": 0.7915459831763776
+      "reference": 12.480799999999999,
+      "probability": 0.825309574282147
      },
      {
-      "reference": -0.021300000000000006,
-      "probability": 0.8118387216252942
+      "reference": 12.481219999999999,
+      "probability": 0.8437580197937399
      },
      {
-      "reference": -0.0206,
-      "probability": 0.8308646327615904
+      "reference": 12.481639999999999,
+      "probability": 0.8608744308597581
      },
      {
-      "reference": -0.019900000000000008,
-      "probability": 0.8486083077530328
+      "reference": 12.482059999999999,
+      "probability": 0.8766677552981194
      },
      {
-      "reference": -0.019200000000000002,
-      "probability": 0.8650685032032089
+      "reference": 12.482479999999999,
+      "probability": 0.8911602224698201
      },
      {
-      "reference": -0.018500000000000003,
-      "probability": 0.8802571717668148
+      "reference": 12.482899999999999,
+      "probability": 0.9043859329813223
      },
      {
-      "reference": -0.017800000000000003,
-      "probability": 0.8941982937308627
+      "reference": 12.483319999999999,
+      "probability": 0.9163893147380795
      },
      {
-      "reference": -0.017100000000000004,
-      "probability": 0.9069265541286007
+      "reference": 12.48374,
+      "probability": 0.9272234971579382
      },
      {
-      "reference": -0.016400000000000005,
-      "probability": 0.9184859112223108
+      "reference": 12.48416,
+      "probability": 0.9369486534061529
      },
      {
-      "reference": -0.0157,
-      "probability": 0.9289281017349206
+      "reference": 12.48458,
+      "probability": 0.9456303569189116
      },
      {
-      "reference": -0.015000000000000006,
-      "probability": 0.9383111261882459
+      "reference": 12.485,
+      "probability": 0.9533379935411698
      },
      {
-      "reference": -0.0143,
-      "probability": 0.9466977543349733
+      "reference": 12.48542,
+      "probability": 0.9601432646532715
      },
      {
-      "reference": -0.013600000000000001,
-      "probability": 0.9541540862111537
+      "reference": 12.48584,
+      "probability": 0.9661188100490631
      },
      {
-      "reference": -0.012900000000000009,
-      "probability": 0.9607481990698785
+      "reference": 12.48626,
+      "probability": 0.9713369723999014
      },
      {
-      "reference": -0.012200000000000003,
-      "probability": 0.9665489046770491
+      "reference": 12.486679999999998,
+      "probability": 0.9758687182151763
      },
      {
-      "reference": -0.011500000000000003,
-      "probability": 0.9716246354417158
+      "reference": 12.487099999999998,
+      "probability": 0.9797827235750161
      }
     ]
    }
   },
   {
-   "name": "The bolts by the regression method",
+   "name": "The bores by the regression method",
    "input": {
     "references": [
-     -0.05,
-     -0.045,
-     -0.04,
-     -0.035,
-     -0.03,
-     -0.025,
-     -0.02,
-     -0.015
+     12.464,
+     12.467,
+     12.47,
+     12.473,
+     12.476,
+     12.479,
+     12.482,
+     12.485
     ],
     "accepted": [
      0,
      1,
-     2,
-     5,
-     8,
-     12,
-     17,
+     3,
+     6,
+     9,
+     13,
+     18,
      20
     ],
     "trials": [
@@ -415,14 +415,14 @@
      20,
      20
     ],
-    "limit": -0.02,
+    "limit": 12.475,
     "side": "lower",
     "method": "regression"
    },
    "expected": {
     "parts": [
      {
-      "reference": -0.05,
+      "reference": 12.464,
       "accepted": 0,
       "trials": 20,
       "proportion": 0.0,
@@ -431,7 +431,7 @@
       "used": true
      },
      {
-      "reference": -0.045,
+      "reference": 12.467,
       "accepted": 1,
       "trials": 20,
       "proportion": 0.05,
@@ -440,52 +440,52 @@
       "used": true
      },
      {
-      "reference": -0.04,
-      "accepted": 2,
+      "reference": 12.47,
+      "accepted": 3,
       "trials": 20,
-      "proportion": 0.1,
-      "adjusted": 0.125,
-      "z": -1.150349380376008,
+      "proportion": 0.15,
+      "adjusted": 0.175,
+      "z": -0.9345892910734801,
       "used": true
      },
      {
-      "reference": -0.035,
-      "accepted": 5,
+      "reference": 12.473,
+      "accepted": 6,
       "trials": 20,
-      "proportion": 0.25,
-      "adjusted": 0.275,
-      "z": -0.5977601260424784,
+      "proportion": 0.3,
+      "adjusted": 0.325,
+      "z": -0.4537621901698794,
       "used": true
      },
      {
-      "reference": -0.03,
-      "accepted": 8,
+      "reference": 12.476,
+      "accepted": 9,
       "trials": 20,
-      "proportion": 0.4,
-      "adjusted": 0.425,
-      "z": -0.1891184262727925,
+      "proportion": 0.45,
+      "adjusted": 0.475,
+      "z": -0.06270677794321379,
       "used": true
      },
      {
-      "reference": -0.025,
-      "accepted": 12,
+      "reference": 12.479,
+      "accepted": 13,
       "trials": 20,
-      "proportion": 0.6,
-      "adjusted": 0.575,
-      "z": 0.1891184262727925,
+      "proportion": 0.65,
+      "adjusted": 0.625,
+      "z": 0.31863936396437514,
       "used": true
      },
      {
-      "reference": -0.02,
-      "accepted": 17,
+      "reference": 12.482,
+      "accepted": 18,
       "trials": 20,
-      "proportion": 0.85,
-      "adjusted": 0.825,
-      "z": 0.9345892910734801,
+      "proportion": 0.9,
+      "adjusted": 0.875,
+      "z": 1.150349380376008,
       "used": true
      },
      {
-      "reference": -0.015,
+      "reference": 12.485,
       "accepted": 20,
       "trials": 20,
       "proportion": 1.0,
@@ -496,298 +496,298 @@
     ],
     "points": 8,
     "inner": 6,
-    "intercept": 3.1027904515560842,
-    "slope": 104.13605884127745,
-    "rSquared": 0.9693763367776608,
-    "s": 0.24485136224265555,
+    "intercept": -2204.978322592702,
+    "slope": 176.74460879950934,
+    "rSquared": 0.9831431833819939,
+    "s": 0.18369436966366448,
     "df": 6,
-    "switchPoint": -0.029795543312094316,
-    "bias": 0.009795543312094314,
-    "preadjusted": 0.049470458786517735,
-    "repeatability": 0.04580598035788679,
-    "at005": -0.054530772705353184,
-    "at995": -0.005060313918835447,
-    "atLimit": 0.8461521962989664,
+    "switchPoint": 12.475505406187096,
+    "bias": -0.0005054061870975852,
+    "preadjusted": 0.029147472401501073,
+    "repeatability": 0.02698840037176025,
+    "at005": 12.460931669986346,
+    "at995": 12.490079142387847,
+    "atLimit": 0.464410693107166,
     "rising": true,
     "aiagReady": true,
     "test": {
      "method": "regression",
-     "t": 7.961646061459133,
+     "t": -1.3717974133775293,
      "df": 6,
-     "p": 0.00020896130991219928
+     "p": 0.21920880327241501
     },
     "curve": [
      {
-      "reference": -0.053500000000000006,
-      "probability": 0.006784246866051994
+      "reference": 12.4619,
+      "probability": 0.008093267711122315
      },
      {
-      "reference": -0.05280000000000001,
-      "probability": 0.008296741765316478
+      "reference": 12.46232,
+      "probability": 0.009891204170815166
      },
      {
-      "reference": -0.05210000000000001,
-      "probability": 0.010097685145140846
+      "reference": 12.46274,
+      "probability": 0.012028530882183724
      },
      {
-      "reference": -0.05140000000000001,
-      "probability": 0.012230727613361702
+      "reference": 12.46316,
+      "probability": 0.014555357279639785
      },
      {
-      "reference": -0.05070000000000001,
-      "probability": 0.014743726220619015
+      "reference": 12.46358,
+      "probability": 0.017526255783586218
      },
      {
-      "reference": -0.05,
-      "probability": 0.01768867873437911
+      "reference": 12.464,
+      "probability": 0.021000082436145956
      },
      {
-      "reference": -0.049300000000000004,
-      "probability": 0.021121551028829448
+      "reference": 12.46442,
+      "probability": 0.025039664069223547
      },
      {
-      "reference": -0.048600000000000004,
-      "probability": 0.02510198387952587
+      "reference": 12.46484,
+      "probability": 0.02971133832760358
      },
      {
-      "reference": -0.047900000000000005,
-      "probability": 0.029692867241630637
+      "reference": 12.46526,
+      "probability": 0.03508433579259641
      },
      {
-      "reference": -0.047200000000000006,
-      "probability": 0.03495977265800928
+      "reference": 12.465679999999999,
+      "probability": 0.04122999730324446
      },
      {
-      "reference": -0.04650000000000001,
-      "probability": 0.04097023779968786
+      "reference": 12.466099999999999,
+      "probability": 0.04822082432149081
      },
      {
-      "reference": -0.04580000000000001,
-      "probability": 0.04779290125904069
+      "reference": 12.46652,
+      "probability": 0.05612936575049122
      },
      {
-      "reference": -0.04510000000000001,
-      "probability": 0.055496490525328124
+      "reference": 12.46694,
+      "probability": 0.06502695085438327
      },
      {
-      "reference": -0.04440000000000001,
-      "probability": 0.0641486714569005
+      "reference": 12.46736,
+      "probability": 0.07498228464484556
      },
      {
-      "reference": -0.0437,
-      "probability": 0.07381477336275119
+      "reference": 12.46778,
+      "probability": 0.0860599290502321
      },
      {
-      "reference": -0.043000000000000003,
-      "probability": 0.0845564098131792
+      "reference": 12.4682,
+      "probability": 0.09831870007183391
      },
      {
-      "reference": -0.042300000000000004,
-      "probability": 0.09643002127265726
+      "reference": 12.46862,
+      "probability": 0.11181001763261149
      },
      {
-      "reference": -0.041600000000000005,
-      "probability": 0.10948537131638073
+      "reference": 12.46904,
+      "probability": 0.12657625058962832
      },
      {
-      "reference": -0.040900000000000006,
-      "probability": 0.12376403326705211
+      "reference": 12.46946,
+      "probability": 0.14264910406389272
      },
      {
-      "reference": -0.04020000000000001,
-      "probability": 0.13929790827876826
+      "reference": 12.46988,
+      "probability": 0.1600480995098978
      },
      {
-      "reference": -0.03950000000000001,
-      "probability": 0.15610781892169504
+      "reference": 12.4703,
+      "probability": 0.1787791995102701
      },
      {
-      "reference": -0.03880000000000001,
-      "probability": 0.174202223935288
+      "reference": 12.47072,
+      "probability": 0.19883362890654235
      },
      {
-      "reference": -0.03810000000000001,
-      "probability": 0.19357609981605753
+      "reference": 12.47114,
+      "probability": 0.22018694141144113
      },
      {
-      "reference": -0.0374,
-      "probability": 0.21421003314683984
+      "reference": 12.47156,
+      "probability": 0.24279837623151876
      },
      {
-      "reference": -0.03670000000000001,
-      "probability": 0.23606956399157772
+      "reference": 12.47198,
+      "probability": 0.266610542506852
      },
      {
-      "reference": -0.036000000000000004,
-      "probability": 0.25910481529067303
+      "reference": 12.4724,
+      "probability": 0.2915494607028177
      },
      {
-      "reference": -0.035300000000000005,
-      "probability": 0.2832504361049633
+      "reference": 12.472819999999999,
+      "probability": 0.3175249797329817
      },
      {
-      "reference": -0.034600000000000006,
-      "probability": 0.3084258779697822
+      "reference": 12.473239999999999,
+      "probability": 0.34443157691999
      },
      {
-      "reference": -0.0339,
-      "probability": 0.3345360138182965
+      "reference": 12.473659999999999,
+      "probability": 0.37214953536310114
      },
      {
-      "reference": -0.03320000000000001,
-      "probability": 0.3614720982746713
+      "reference": 12.474079999999999,
+      "probability": 0.40054648040618035
      },
      {
-      "reference": -0.0325,
-      "probability": 0.38911305702164295
+      "reference": 12.474499999999999,
+      "probability": 0.42947924423515704
      },
      {
-      "reference": -0.03180000000000001,
-      "probability": 0.41732708187300743
+      "reference": 12.47492,
+      "probability": 0.45879601576413775
      },
      {
-      "reference": -0.031100000000000006,
-      "probability": 0.445973497605849
+      "reference": 12.47534,
+      "probability": 0.4883387224358999
      },
      {
-      "reference": -0.030400000000000003,
-      "probability": 0.4749048569986406
+      "reference": 12.47576,
+      "probability": 0.5179455818680923
      },
      {
-      "reference": -0.029700000000000004,
-      "probability": 0.503969212315477
+      "reference": 12.47618,
+      "probability": 0.5474537548384166
      },
      {
-      "reference": -0.029,
-      "probability": 0.5330125050521392
+      "reference": 12.4766,
+      "probability": 0.5767020272336492
      },
      {
-      "reference": -0.028300000000000006,
-      "probability": 0.5618810114167322
+      "reference": 12.47702,
+      "probability": 0.6055334474780889
      },
      {
-      "reference": -0.027600000000000006,
-      "probability": 0.5904237789609421
+      "reference": 12.47744,
+      "probability": 0.6337978476614312
      },
      {
-      "reference": -0.026900000000000004,
-      "probability": 0.6184949901049226
+      "reference": 12.47786,
+      "probability": 0.6613541810203889
      },
      {
-      "reference": -0.026200000000000005,
-      "probability": 0.64595619099398
+      "reference": 12.47828,
+      "probability": 0.6880726153756732
      },
      {
-      "reference": -0.025500000000000002,
-      "probability": 0.6726783290610082
+      "reference": 12.4787,
+      "probability": 0.7138363312488977
      },
      {
-      "reference": -0.024800000000000003,
-      "probability": 0.6985435496128849
+      "reference": 12.47912,
+      "probability": 0.738542984245019
      },
      {
-      "reference": -0.024100000000000007,
-      "probability": 0.723446710388265
+      "reference": 12.479539999999998,
+      "probability": 0.7621058033726681
      },
      {
-      "reference": -0.023400000000000004,
-      "probability": 0.7472965829519247
+      "reference": 12.479959999999998,
+      "probability": 0.7844543097304876
      },
      {
-      "reference": -0.022700000000000005,
-      "probability": 0.7700167205498593
+      "reference": 12.480379999999998,
+      "probability": 0.8055346528373556
      },
      {
-      "reference": -0.022000000000000006,
-      "probability": 0.7915459831763776
+      "reference": 12.480799999999999,
+      "probability": 0.825309574282147
      },
      {
-      "reference": -0.021300000000000006,
-      "probability": 0.8118387216252942
+      "reference": 12.481219999999999,
+      "probability": 0.8437580197937399
      },
      {
-      "reference": -0.0206,
-      "probability": 0.8308646327615904
+      "reference": 12.481639999999999,
+      "probability": 0.8608744308597581
      },
      {
-      "reference": -0.019900000000000008,
-      "probability": 0.8486083077530328
+      "reference": 12.482059999999999,
+      "probability": 0.8766677552981194
      },
      {
-      "reference": -0.019200000000000002,
-      "probability": 0.8650685032032089
+      "reference": 12.482479999999999,
+      "probability": 0.8911602224698201
      },
      {
-      "reference": -0.018500000000000003,
-      "probability": 0.8802571717668148
+      "reference": 12.482899999999999,
+      "probability": 0.9043859329813223
      },
      {
-      "reference": -0.017800000000000003,
-      "probability": 0.8941982937308627
+      "reference": 12.483319999999999,
+      "probability": 0.9163893147380795
      },
      {
-      "reference": -0.017100000000000004,
-      "probability": 0.9069265541286007
+      "reference": 12.48374,
+      "probability": 0.9272234971579382
      },
      {
-      "reference": -0.016400000000000005,
-      "probability": 0.9184859112223108
+      "reference": 12.48416,
+      "probability": 0.9369486534061529
      },
      {
-      "reference": -0.0157,
-      "probability": 0.9289281017349206
+      "reference": 12.48458,
+      "probability": 0.9456303569189116
      },
      {
-      "reference": -0.015000000000000006,
-      "probability": 0.9383111261882459
+      "reference": 12.485,
+      "probability": 0.9533379935411698
      },
      {
-      "reference": -0.0143,
-      "probability": 0.9466977543349733
+      "reference": 12.48542,
+      "probability": 0.9601432646532715
      },
      {
-      "reference": -0.013600000000000001,
-      "probability": 0.9541540862111537
+      "reference": 12.48584,
+      "probability": 0.9661188100490631
      },
      {
-      "reference": -0.012900000000000009,
-      "probability": 0.9607481990698785
+      "reference": 12.48626,
+      "probability": 0.9713369723999014
      },
      {
-      "reference": -0.012200000000000003,
-      "probability": 0.9665489046770491
+      "reference": 12.486679999999998,
+      "probability": 0.9758687182151763
      },
      {
-      "reference": -0.011500000000000003,
-      "probability": 0.9716246354417158
+      "reference": 12.487099999999998,
+      "probability": 0.9797827235750161
      }
     ]
    }
   },
   {
-   "name": "The bolts with a further part at each end",
+   "name": "The bores with a further part at each end",
    "input": {
     "references": [
-     -0.055,
-     -0.05,
-     -0.045,
-     -0.04,
-     -0.035,
-     -0.03,
-     -0.025,
-     -0.02,
-     -0.015,
-     -0.01
+     12.461,
+     12.464,
+     12.467,
+     12.47,
+     12.473,
+     12.476,
+     12.479,
+     12.482,
+     12.485,
+     12.488
     ],
     "accepted": [
      0,
      0,
      1,
-     2,
-     5,
-     8,
-     12,
-     17,
+     3,
+     6,
+     9,
+     13,
+     18,
      20,
      20
     ],
@@ -803,14 +803,14 @@
      20,
      20
     ],
-    "limit": -0.02,
+    "limit": 12.475,
     "side": "lower",
     "method": "aiag"
    },
    "expected": {
     "parts": [
      {
-      "reference": -0.055,
+      "reference": 12.461,
       "accepted": 0,
       "trials": 20,
       "proportion": 0.0,
@@ -819,7 +819,7 @@
       "used": false
      },
      {
-      "reference": -0.05,
+      "reference": 12.464,
       "accepted": 0,
       "trials": 20,
       "proportion": 0.0,
@@ -828,7 +828,7 @@
       "used": true
      },
      {
-      "reference": -0.045,
+      "reference": 12.467,
       "accepted": 1,
       "trials": 20,
       "proportion": 0.05,
@@ -837,52 +837,52 @@
       "used": true
      },
      {
-      "reference": -0.04,
-      "accepted": 2,
+      "reference": 12.47,
+      "accepted": 3,
       "trials": 20,
-      "proportion": 0.1,
-      "adjusted": 0.125,
-      "z": -1.150349380376008,
+      "proportion": 0.15,
+      "adjusted": 0.175,
+      "z": -0.9345892910734801,
       "used": true
      },
      {
-      "reference": -0.035,
-      "accepted": 5,
+      "reference": 12.473,
+      "accepted": 6,
       "trials": 20,
-      "proportion": 0.25,
-      "adjusted": 0.275,
-      "z": -0.5977601260424784,
+      "proportion": 0.3,
+      "adjusted": 0.325,
+      "z": -0.4537621901698794,
       "used": true
      },
      {
-      "reference": -0.03,
-      "accepted": 8,
+      "reference": 12.476,
+      "accepted": 9,
       "trials": 20,
-      "proportion": 0.4,
-      "adjusted": 0.425,
-      "z": -0.1891184262727925,
+      "proportion": 0.45,
+      "adjusted": 0.475,
+      "z": -0.06270677794321379,
       "used": true
      },
      {
-      "reference": -0.025,
-      "accepted": 12,
+      "reference": 12.479,
+      "accepted": 13,
       "trials": 20,
-      "proportion": 0.6,
-      "adjusted": 0.575,
-      "z": 0.1891184262727925,
+      "proportion": 0.65,
+      "adjusted": 0.625,
+      "z": 0.31863936396437514,
       "used": true
      },
      {
-      "reference": -0.02,
-      "accepted": 17,
+      "reference": 12.482,
+      "accepted": 18,
       "trials": 20,
-      "proportion": 0.85,
-      "adjusted": 0.825,
-      "z": 0.9345892910734801,
+      "proportion": 0.9,
+      "adjusted": 0.875,
+      "z": 1.150349380376008,
       "used": true
      },
      {
-      "reference": -0.015,
+      "reference": 12.485,
       "accepted": 20,
       "trials": 20,
       "proportion": 1.0,
@@ -891,7 +891,7 @@
       "used": true
      },
      {
-      "reference": -0.01,
+      "reference": 12.488,
       "accepted": 20,
       "trials": 20,
       "proportion": 1.0,
@@ -902,270 +902,270 @@
     ],
     "points": 8,
     "inner": 6,
-    "intercept": 3.1027904515560842,
-    "slope": 104.13605884127745,
-    "rSquared": 0.9693763367776608,
-    "s": 0.24485136224265555,
+    "intercept": -2204.978322592702,
+    "slope": 176.74460879950934,
+    "rSquared": 0.9831431833819939,
+    "s": 0.18369436966366448,
     "df": 6,
-    "switchPoint": -0.029795543312094316,
-    "bias": 0.009795543312094314,
-    "preadjusted": 0.049470458786517735,
-    "repeatability": 0.04580598035788679,
-    "at005": -0.054530772705353184,
-    "at995": -0.005060313918835447,
-    "atLimit": 0.8461521962989664,
+    "switchPoint": 12.475505406187096,
+    "bias": -0.0005054061870975852,
+    "preadjusted": 0.029147472401501073,
+    "repeatability": 0.02698840037176025,
+    "at005": 12.460931669986346,
+    "at995": 12.490079142387847,
+    "atLimit": 0.464410693107166,
     "rising": true,
     "aiagReady": true,
     "test": {
      "method": "aiag",
-     "t": 6.693460182994689,
+     "t": 0.586148620824045,
      "df": 19,
-     "p": 2.1253143391791685e-06
+     "p": 0.5646747235999351
     },
     "curve": [
      {
-      "reference": -0.0595,
-      "probability": 0.0009897027786145635
+      "reference": 12.458300000000001,
+      "probability": 0.0011791148793482973
      },
      {
-      "reference": -0.0586,
-      "probability": 0.001351749059121446
+      "reference": 12.458840000000002,
+      "probability": 0.001612057883495843
      },
      {
-      "reference": -0.057699999999999994,
-      "probability": 0.0018312255363794724
+      "reference": 12.459380000000001,
+      "probability": 0.0021854212591172918
      },
      {
-      "reference": -0.056799999999999996,
-      "probability": 0.0024606715741188547
+      "reference": 12.45992,
+      "probability": 0.0029378685606993396
      },
      {
-      "reference": -0.0559,
-      "probability": 0.003279773006420604
+      "reference": 12.460460000000001,
+      "probability": 0.003916387304920669
      },
      {
-      "reference": -0.05499999999999999,
-      "probability": 0.004336359002673652
+      "reference": 12.461000000000002,
+      "probability": 0.0051773700089332705
      },
      {
-      "reference": -0.054099999999999995,
-      "probability": 0.005687373470022322
+      "reference": 12.461540000000001,
+      "probability": 0.006787630105828897
      },
      {
-      "reference": -0.0532,
-      "probability": 0.00739976524827594
+      "reference": 12.46208,
+      "probability": 0.008825281349359218
      },
      {
-      "reference": -0.0523,
-      "probability": 0.009551230091772542
+      "reference": 12.462620000000001,
+      "probability": 0.01138039721656128
      },
      {
-      "reference": -0.0514,
-      "probability": 0.012230727613361725
+      "reference": 12.463160000000002,
+      "probability": 0.014555357279651371
      },
      {
-      "reference": -0.050499999999999996,
-      "probability": 0.01553868915790413
+      "reference": 12.463700000000001,
+      "probability": 0.018464782029409682
      },
      {
-      "reference": -0.0496,
-      "probability": 0.019586829234174437
+      "reference": 12.46424,
+      "probability": 0.023234957702937764
      },
      {
-      "reference": -0.04869999999999999,
-      "probability": 0.02449747491036914
+      "reference": 12.464780000000001,
+      "probability": 0.02900265969590772
      },
      {
-      "reference": -0.047799999999999995,
-      "probability": 0.030402335579065135
+      "reference": 12.465320000000002,
+      "probability": 0.03591329823577976
      },
      {
-      "reference": -0.0469,
-      "probability": 0.0374406505556195
+      "reference": 12.465860000000001,
+      "probability": 0.044118333806275035
      },
      {
-      "reference": -0.046,
-      "probability": 0.04575667450206132
+      "reference": 12.4664,
+      "probability": 0.05377194235799819
      },
      {
-      "reference": -0.0451,
-      "probability": 0.05549649052532821
+      "reference": 12.466940000000001,
+      "probability": 0.06502695085442309
      },
      {
-      "reference": -0.044199999999999996,
-      "probability": 0.06680417718589593
+      "reference": 12.467480000000002,
+      "probability": 0.07803011056500611
      },
      {
-      "reference": -0.0433,
-      "probability": 0.0798173970586827
+      "reference": 12.468020000000001,
+      "probability": 0.09291682623543049
      },
      {
-      "reference": -0.04239999999999999,
-      "probability": 0.0946625186943107
+      "reference": 12.46856,
+      "probability": 0.10980551055758353
      },
      {
-      "reference": -0.041499999999999995,
-      "probability": 0.11144942799188837
+      "reference": 12.469100000000001,
+      "probability": 0.12879178134050787
      },
      {
-      "reference": -0.0406,
-      "probability": 0.13026622580569253
+      "reference": 12.469640000000002,
+      "probability": 0.14994275922841704
      },
      {
-      "reference": -0.0397,
-      "probability": 0.1511740425274012
+      "reference": 12.470180000000001,
+      "probability": 0.1732917525259031
      },
      {
-      "reference": -0.0388,
-      "probability": 0.17420222393528817
+      "reference": 12.47072,
+      "probability": 0.19883362890654235
      },
      {
-      "reference": -0.037899999999999996,
-      "probability": 0.199344152696774
+      "reference": 12.471260000000001,
+      "probability": 0.2265211685800822
      },
      {
-      "reference": -0.03699999999999999,
-      "probability": 0.22655396419260987
+      "reference": 12.471800000000002,
+      "probability": 0.2562626681840883
      },
      {
-      "reference": -0.0361,
-      "probability": 0.25574439247142106
+      "reference": 12.47234,
+      "probability": 0.28792101908261886
      },
      {
-      "reference": -0.035199999999999995,
-      "probability": 0.2867859420786362
+      "reference": 12.47288,
+      "probability": 0.3213144194321294
      },
      {
-      "reference": -0.0343,
-      "probability": 0.31950752556793893
+      "reference": 12.47342,
+      "probability": 0.35621879956505575
      },
      {
-      "reference": -0.0334,
-      "probability": 0.3536986374347959
+      "reference": 12.473960000000002,
+      "probability": 0.3923719497495494
      },
      {
-      "reference": -0.0325,
-      "probability": 0.38911305702164295
+      "reference": 12.4745,
+      "probability": 0.42947924423528033
      },
      {
-      "reference": -0.0316,
-      "probability": 0.42547399065008373
+      "reference": 12.47504,
+      "probability": 0.46722076246073224
      },
      {
-      "reference": -0.030699999999999998,
-      "probability": 0.4624804824758247
+      "reference": 12.47558,
+      "probability": 0.5052595243113637
      },
      {
-      "reference": -0.029799999999999997,
-      "probability": 0.49981485013074345
+      "reference": 12.476120000000002,
+      "probability": 0.5432504878467629
      },
      {
-      "reference": -0.028899999999999995,
-      "probability": 0.5371508405569738
+      "reference": 12.47666,
+      "probability": 0.5808499103499716
      },
      {
-      "reference": -0.027999999999999997,
-      "probability": 0.57416215815217
+      "reference": 12.4772,
+      "probability": 0.6177246506968023
      },
      {
-      "reference": -0.0271,
-      "probability": 0.6105309947683496
+      "reference": 12.47774,
+      "probability": 0.6535609947422218
      },
      {
-      "reference": -0.026199999999999994,
-      "probability": 0.6459561909939804
+      "reference": 12.478280000000002,
+      "probability": 0.6880726153757842
      },
      {
-      "reference": -0.025299999999999996,
-      "probability": 0.6801606805090739
+      "reference": 12.47882,
+      "probability": 0.7210073326952388
      },
      {
-      "reference": -0.024399999999999998,
-      "probability": 0.7128979123976277
+      "reference": 12.47936,
+      "probability": 0.7521524130999985
      },
      {
-      "reference": -0.023499999999999993,
-      "probability": 0.7439570068099962
+      "reference": 12.4799,
+      "probability": 0.7813382332696495
      },
      {
-      "reference": -0.022599999999999995,
-      "probability": 0.7731664726982977
+      "reference": 12.480440000000002,
+      "probability": 0.8084402293090988
      },
      {
-      "reference": -0.021700000000000004,
-      "probability": 0.8003963970632676
+      "reference": 12.48098,
+      "probability": 0.8333791458595111
      },
      {
-      "reference": -0.0208,
-      "probability": 0.8255590974583041
+      "reference": 12.48152,
+      "probability": 0.8561196880729184
      },
      {
-      "reference": -0.0199,
-      "probability": 0.848608307753033
+      "reference": 12.48206,
+      "probability": 0.8766677552981834
      },
      {
-      "reference": -0.018999999999999996,
-      "probability": 0.8695370363392467
+      "reference": 12.482600000000001,
+      "probability": 0.8950664947249666
      },
      {
-      "reference": -0.018099999999999998,
-      "probability": 0.8883742920436892
+      "reference": 12.48314,
+      "probability": 0.9113914532941099
      },
      {
-      "reference": -0.0172,
-      "probability": 0.9051809132429496
+      "reference": 12.48368,
+      "probability": 0.92574512585079
      },
      {
-      "reference": -0.016299999999999995,
-      "probability": 0.9200447587075911
+      "reference": 12.48422,
+      "probability": 0.9382511974018836
      },
      {
-      "reference": -0.015399999999999997,
-      "probability": 0.9330755245859403
+      "reference": 12.484760000000001,
+      "probability": 0.9490487595059955
      },
      {
-      "reference": -0.014499999999999992,
-      "probability": 0.9443994419894888
+      "reference": 12.4853,
+      "probability": 0.9582867484671478
      },
      {
-      "reference": -0.013599999999999994,
-      "probability": 0.9541540862111537
+      "reference": 12.48584,
+      "probability": 0.9661188100490631
      },
      {
-      "reference": -0.012700000000000003,
-      "probability": 0.9624834947743933
+      "reference": 12.48638,
+      "probability": 0.9726987461189988
      },
      {
-      "reference": -0.011799999999999998,
-      "probability": 0.9695337507506968
+      "reference": 12.486920000000001,
+      "probability": 0.9781766471290404
      },
      {
-      "reference": -0.0109,
-      "probability": 0.9754491436362694
+      "reference": 12.48746,
+      "probability": 0.9826957643928143
      },
      {
-      "reference": -0.010000000000000002,
-      "probability": 0.980368975858091
+      "reference": 12.488,
+      "probability": 0.9863901307939846
      },
      {
-      "reference": -0.009099999999999997,
-      "probability": 0.9844250415339585
+      "reference": 12.48854,
+      "probability": 0.9893829001257445
      },
      {
-      "reference": -0.008199999999999999,
-      "probability": 0.9877397676656168
+      "reference": 12.489080000000001,
+      "probability": 0.9917853450869993
      },
      {
-      "reference": -0.007299999999999994,
-      "probability": 0.9904249780175446
+      "reference": 12.48962,
+      "probability": 0.9936964325867998
      },
      {
-      "reference": -0.006399999999999996,
-      "probability": 0.9925812173316089
+      "reference": 12.49016,
+      "probability": 0.99520288222932
      },
      {
-      "reference": -0.005499999999999998,
-      "probability": 0.9942975583968938
+      "reference": 12.4907,
+      "probability": 0.996379608872929
      }
     ]
    }

@@ -41,7 +41,7 @@ fn spanish_csv() -> Vec<u8> {
 }
 
 /// A project file as another computer would have saved it.
-fn project_file(columns: Value, output: Value, saved_by: &str, title: &str) -> Result<String> {
+pub(super) fn project_file(columns: Value, output: Value, saved_by: &str, title: &str) -> Result<String> {
     let worksheet: Worksheet = serde_json::from_value(json!({ "columns": columns })).map_err(|error| error.to_string())?;
     let parse = |value: Value| json::parse(&value.to_string());
     let content = ProjectContent {
@@ -49,6 +49,7 @@ fn project_file(columns: Value, output: Value, saved_by: &str, title: &str) -> R
         info: parse(json!({ "title": title, "description": "" }))?,
         output: parse(output)?,
         report: parse(json!({ "toggled": [], "paper": "auto" }))?,
+        workspace: json::Js::Null,
     };
     project_to_json(&content, parse_iso_date("2026-12-01T15:30:00.000Z"), saved_by, "test")
 }

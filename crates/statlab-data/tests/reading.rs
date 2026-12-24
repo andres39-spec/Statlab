@@ -2,7 +2,10 @@
 //! src/data/parse.test.ts, src/files/detect.test.ts and importData.test.ts).
 
 use statlab_data::delimited::parse_delimited;
-use statlab_data::files::detect::{TextEncoding, decode_text, detect_date_order, detect_decimal, detect_delimiter, detect_regional};
+use statlab_data::files::detect::{
+    TextEncoding, decimal_unsettled, decode_text, detect_date_order, detect_decimal, detect_delimiter, detect_regional,
+    detect_text_regional,
+};
 use statlab_data::files::import_data::{ImportMode, ImportOptions, import_rows, suggest_header};
 use statlab_data::js::date_utc;
 use statlab_data::parse::{ParsedCell, infer_type, parse_date, parse_input, parse_number};
@@ -266,4 +269,63 @@ fn a_header_is_suggested_when_the_first_row_is_text() {
     assert!(!suggest_header(&rows(&[&["01/12/2026"]]), MX));
     assert!(!suggest_header(&rows(&[&["", ""], &["1", "2"]]), MX));
     assert!(!suggest_header(&[], MX));
+}
+
+/// A file whose numbers all have three digits after their separator (25.012, 1,234) is read by its
+/// own delimiter before the computer's language (M4 review: diameters came in a thousand times too
+/// large in Spanish and German).
+#[test]
+fn the_delimiter_settles_a_decimal_separator_no_number_does() {
+    let file = |text: &str, decimal: Decimal| {
+        let delimiter = detect_delimiter(text, decimal);
+        let rows = parse_delimited(text, delimiter, true);
+        (detect_text_regional(&rows, Regional { decimal, date_order: DateOrder::Dmy }, delimiter).decimal, decimal_unsettled(&rows))
+    };
+    // Comma-separated: a decimal point, whatever the locale.
+    assert_eq!(file("Diameter,Operator\n25.012,Ana\n25.008,Luis", Decimal::Comma), (Decimal::Point, true));
+    // Semicolons: a decimal comma.
+    assert_eq!(file("Peso;Largo\n1,234;10,500", Decimal::Point), (Decimal::Comma, true));
+    // Tabs leave it to the locale, and say it was a guess.
+    assert_eq!(file("a\tb\n25.012\t25.008", Decimal::Comma), (Decimal::Comma, true));
+    // One column: its placeholder delimiter decides nothing.
+    let column = rows(&[&["25.012"], &["25.008"]]);
+    assert_eq!(detect_text_regional(&column, ES, b';').decimal, Decimal::Comma);
+    assert_eq!(detect_text_regional(&column, US, b';').decimal, Decimal::Point);
+    // A number that reads one way only settles it.
+    assert!(!decimal_unsettled(&rows(&[&["25.012", "25.5"]])));
+    assert!(!decimal_unsettled(&rows(&[&["12", "Ana"]])));
+}
+
+/// 0.123, 0,123 and -0,500 cannot be thousands, so each settles the decimal separator (M4 review).
+#[test]
+fn a_lone_zero_before_the_separator_is_a_decimal() {
+    assert_eq!(detect_decimal(&rows(&[&["0.123"]]), Decimal::Comma), Decimal::Point);
+    assert_eq!(detect_decimal(&rows(&[&["0,123"]]), Decimal::Point), Decimal::Comma);
+    assert_eq!(detect_decimal(&rows(&[&["-0,500"]]), Decimal::Point), Decimal::Comma);
+    assert_eq!(parse_number("0,123", Decimal::Point), Some(0.123));
+    assert_eq!(parse_number("0.500", Decimal::Comma), Some(0.5));
+    assert_eq!(parse_number("1,234", Decimal::Point), Some(1234.0));
+}
+
+/// In a column of numbers or dates, NA, N/A, #N/A, NaN, NULL and a lone dash are missing values;
+/// a column with other text keeps them (M4 review: one NA made a numeric column text).
+#[test]
+fn missing_value_markers_keep_a_column_numeric() {
+    let file = rows(&[&["Width", "Note"], &["1.5", "NA"], &["NA", "ok"], &["#N/A", "-"], &["2.5", "x"], &["null", ""], &["-", "y"]]);
+    let options = ImportOptions {
+        header: true,
+        decimal: Decimal::Point,
+        date_order: DateOrder::Dmy,
+        mode: ImportMode::Replace,
+        text_columns: vec![],
+    };
+    let sheet = import_rows(&empty_worksheet(), &file, &options).worksheet;
+    assert_eq!(sheet.columns[0].kind, ColumnType::Numeric);
+    assert_eq!(sheet.columns[0].values, [Some(Value::Number(1.5)), None, None, Some(Value::Number(2.5))]);
+    assert_eq!(sheet.columns[1].kind, ColumnType::Text);
+    assert_eq!(sheet.columns[1].values[0], Some(Value::Text("NA".to_owned())));
+    // A column of markers alone stays as written.
+    let only = rows(&[&["NA"], &["N/A"]]);
+    let options = ImportOptions { header: false, ..options };
+    assert_eq!(import_rows(&empty_worksheet(), &only, &options).worksheet.columns[0].kind, ColumnType::Text);
 }

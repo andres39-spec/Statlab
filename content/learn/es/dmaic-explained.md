@@ -3,9 +3,9 @@ title: DMAIC explicado: las cinco fases, herramientas y entregables
 description: Qué pasa en cada fase de DMAIC (Definir, Medir, Analizar, Mejorar, Controlar), qué herramientas usa, qué debe entregar cada revisión y un ejemplo de proyecto resuelto.
 slug: dmaic
 category: improvement
-tools:
+tools: project.new, project.workspace, project.tollgate, project.storyboard
 related: six-sigma-explained, root-cause-analysis-tools, control-plan, sipoc-diagram, process-capability-explained, pdca-cycle
-updated: 2026-12-02
+updated: 2026-12-23
 ---
 
 **DMAIC es el método de solución de problemas de Six Sigma, en cinco fases: Definir el problema, Medir el desempeño actual, Analizar los datos para encontrar la causa raíz, Mejorar el proceso y demostrarlo, y Controlarlo para que la ganancia dure.** Cada fase termina con una revisión de fase (*tollgate*), en la que el patrocinador verifica que la fase entregó lo que debía antes de que el equipo avance. DMAIC está pensado para problemas de un proceso existente cuya causa todavía no se conoce. Toma más tiempo que una corrección rápida, y a cambio confirma la causa con datos antes de gastar dinero en una solución.
@@ -99,6 +99,16 @@ La fase de Controlar convierte la nueva forma de trabajar en la forma normal y d
 ## DMADV para diseños nuevos
 
 DMAIC mejora un proceso que existe. Cuando diseñas un producto o proceso nuevo, o cuando el existente ya no tiene arreglo, **DMADV** toma su lugar: Definir, Medir (necesidades del cliente y CTQ), Analizar (conceptos de diseño), Diseñar (detalles, tolerancias, proceso) y Verificar (piloto y capacidad). Ambos comparten muchas herramientas; DMADV agrega herramientas de diseño como el despliegue de la función de calidad.
+
+## En el espacio de trabajo del proyecto
+
+StatLab lleva un proyecto DMAIC en el mismo archivo que sus datos y análisis. Elige **Proyecto › Nuevo espacio de trabajo…** y la ruta **DMAIC**: el espacio de trabajo muestra las cinco fases, cada una con su entregable de revisión y una lista de verificación corta (para Definir: el problema y la meta están planteados en números; el alcance, el equipo y el patrocinador están acordados).
+
+- **Herramientas por fase.** Cada fase sugiere sus herramientas habituales, que agregas desde el menú **Proyecto**: el [acta del proyecto](learn:project-charter), el [SIPOC](learn:sipoc-diagram), la [voz del cliente](learn:voice-of-the-customer), el [árbol CTQ](learn:ctq-tree), el [análisis de partes interesadas](learn:stakeholder-analysis), la [matriz RACI](learn:raci-chart), los [beneficios financieros](learn:financial-benefits) y el [plan del proyecto](learn:project-plan-gantt) en Definir; el [mapa de proceso](learn:process-map), el [mapa de flujo de valor](learn:value-stream-map) y el [plan de recolección de datos](learn:data-collection-plan) en Medir; la [espina de pescado](learn:cause-and-effect-diagram), los [5 porqués](learn:five-whys), la [matriz causa-efecto](learn:cause-and-effect-matrix), el [mapa mental](learn:mind-map) y el [árbol CT](learn:ct-tree) en Analizar; la matriz de Pugh, la matriz de deseabilidad de soluciones, impacto vs. esfuerzo, el AMEF de proceso y el plan piloto en Mejorar; y el plan de control, el trabajo estandarizado, la entrega y las lecciones aprendidas en Controlar.
+- **Las herramientas se alimentan entre sí.** Las causas de la espina de pescado inician la matriz causa-efecto; las entradas principales de la matriz inician el AMEF de proceso; las causas del AMEF inician el plan de control.
+- **Los análisis en su fase.** Cada fase también lista sus análisis habituales (un estudio del sistema de medición y un análisis de capacidad en Medir, un experimento diseñado en Mejorar, una gráfica de control en Controlar). Los análisis que corres se pueden ligar a una fase, para que la revisión vea la evidencia donde corresponde.
+- **Revisiones de fase.** **Proyecto › Revisión de fase…** recorre la lista de verificación de la fase y registra quién la aprobó y cuándo.
+- **Storyboard.** **Proyecto › Reporte storyboard…** exporta todo el proyecto, fase por fase, con cada herramienta y cada análisis ligado, en HTML o PDF.
 
 ## Errores comunes
 

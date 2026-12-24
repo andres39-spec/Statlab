@@ -156,6 +156,8 @@ words! {
     plainAcNone: "No average crosses a line: the process is keeping its parts inside the limits, wherever it has drifted.", "Ningún promedio cruza una línea: el proceso mantiene sus piezas dentro de los límites, a donde sea que se haya movido.";
     plainAcUp: "{count} of {points} averages cross the upper line, the first at {first}: the average there, {mean}, would put about {ppm} parts in a million beyond the limits.", "{count} de {points} promedios cruzan la línea superior, el primero en {first}: el promedio ahí, {mean}, pondría cerca de {ppm} piezas por millón fuera de los límites.";
     plainAcDown: "{count} of {points} averages cross the lower line, the first at {first}: the average there, {mean}, would put about {ppm} parts in a million beyond the limits.", "{count} de {points} promedios cruzan la línea inferior, el primero en {first}: el promedio ahí, {mean}, pondría cerca de {ppm} piezas por millón fuera de los límites.";
+    plainAcUpOne: "1 of {points} averages crosses the upper line, at {first}: the average there, {mean}, would put about {ppm} parts in a million beyond the limits.", "1 de {points} promedios cruza la línea superior, en {first}: el promedio ahí, {mean}, pondría cerca de {ppm} piezas por millón fuera de los límites.";
+    plainAcDownOne: "1 of {points} averages crosses the lower line, at {first}: the average there, {mean}, would put about {ppm} parts in a million beyond the limits.", "1 de {points} promedios cruza la línea inferior, en {first}: el promedio ahí, {mean}, pondría cerca de {ppm} piezas por millón fuera de los límites.";
     plainAcBoth: "{count} of {points} averages cross a line, some above and some below, the first at {first}: the process has wandered too far both ways.", "{count} de {points} promedios cruzan una línea, unos arriba y otros abajo, el primero en {first}: el proceso se alejó demasiado hacia ambos lados.";
     plainAcSize: "To catch a process that puts {p2}% of its parts beyond a limit {catch}, while raising a false alarm on a good one only {chance}, each group needs {n} parts.", "Para detectar un proceso que pone {p2}% de sus piezas fuera de un límite {catch}, dando una falsa alarma en uno bueno solo {chance}, cada grupo necesita {n} piezas.";
     plainAcSizeShort: "Your groups have {have}, fewer than that, so a bad drift is more likely to slip through.", "Tus grupos tienen {have}, menos que eso, así que es más probable que se escape un mal movimiento.";
@@ -402,7 +404,10 @@ pub fn acceptance_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>)
         plain.push(p("plainAcNone"));
     } else {
         let first = outside[0];
+        let one = outside.len() == 1;
         let key = match (above.is_empty(), below.is_empty()) {
+            (false, true) if one => "plainAcUpOne",
+            (true, false) if one => "plainAcDownOne",
             (false, true) => "plainAcUp",
             (true, false) => "plainAcDown",
             _ => "plainAcBoth",

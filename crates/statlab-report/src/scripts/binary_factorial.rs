@@ -62,7 +62,11 @@ for j, row_ in enumerate(glm_result["coefficients"]):
 # ---- The deviance table: each group's likelihood-ratio chi-square, the deviance it removes ----------
 def dropped(source, groups):
     kept = [g for g in model if g not in groups]
-    reduced = fit(kept) if kept else null
+    try:
+        reduced = fit(kept) if kept else null
+    except (ValueError, StopIteration, ZeroDivisionError):
+        # A reduced model that cannot be fitted leaves this line without its test.
+        return dict(source, df=len(groups), deviance=None, mean=None, p=None)
     lr = max(reduced["deviance"] - fitted["deviance"], 0.0)
     return dict(source, df=len(groups), deviance=finite(lr), mean=finite(lr / len(groups)),
                 p=finite(float(stats.chi2.sf(lr, len(groups)))))

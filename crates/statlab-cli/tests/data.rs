@@ -95,6 +95,7 @@ fn opens_a_project_keeping_its_results() {
         info: json::parse(r#"{"title":"Line 3","description":""}"#).unwrap(),
         output: json::parse(r#"[{"id":"e-1","createdAt":"2026-12-03T12:00:00.000Z","kind":"note","text":"Started."}]"#).unwrap(),
         report: json::parse(r#"{"toggled":[],"paper":"auto"}"#).unwrap(),
+        workspace: Js::Null,
     };
     let text = project_to_json(&content, 0.0, "", "test").unwrap();
     let data = read("line3.statlab", text.as_bytes(), &options(None, None, None));
@@ -113,4 +114,18 @@ fn names_what_it_cant_read() {
     assert_eq!(read_data_file("report.pdf", b"%PDF", &options(None, None, None)).err(), Some(DataError::DataKind));
     assert_eq!(read_data_file("lot.csv", b"a\n1\n", &options(None, Some("Data"), None)).err(), Some(DataError::SheetOption));
     assert!(matches!(read_data_file("w.xlsx", b"not a zip", &options(None, None, None)).err(), Some(DataError::Unreadable(_))));
+}
+
+/// Diameters to 0.001 mm in a comma-separated file read as such in a Spanish or German locale,
+/// where they came in a thousand times too large; a tab-separated file says its decimal separator
+/// was a guess (M4 review).
+#[test]
+fn the_delimiter_settles_three_decimals_and_a_guess_is_noted() {
+    let data = read("us.csv", b"Diameter,Operator\n25.012,Ana\n25.008,Luis\n", &options(Some("de-DE"), None, None));
+    assert_eq!(numbers(&data.worksheet.columns[0]), [25.012, 25.008]);
+    assert_eq!(data.decimal_guess, None);
+    let data = read("es.csv", b"Peso;Largo\n1,234;10,500\n", &options(Some("en-US"), None, None));
+    assert_eq!(numbers(&data.worksheet.columns[0]), [1.234]);
+    let data = read("tabs.txt", b"Diameter\tLot\n25.012\t7\n25.008\t8\n", &options(Some("es-ES"), None, None));
+    assert_eq!(data.decimal_guess, Some(statlab_data::regional::Decimal::Comma));
 }

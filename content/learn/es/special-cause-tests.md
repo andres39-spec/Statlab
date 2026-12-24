@@ -8,11 +8,11 @@ related: control-charts-explained, common-vs-special-cause-variation, xbar-r-cha
 updated: 2026-12-02
 ---
 
-**Las pruebas de causas especiales son ocho patrones que indican un cambio en el proceso aunque ningún punto haya cruzado un límite de control.** La prueba 1 es el conocido punto más allá de tres sigma. Las otras siete buscan corridas, tendencias, alternancias y agrupamientos que son muy poco probables en un proceso estable: nueve puntos seguidos de un lado de la línea central, seis puntos seguidos subiendo o bajando, y así sucesivamente. Cada prueba adicional hace la gráfica más sensible a los cambios reales, y cada una también agrega falsas alarmas, así que conviene elegirlas a propósito.
+**Las pruebas de causas especiales son ocho patrones que indican un cambio en el proceso aunque ningún punto haya cruzado un límite de control.** La prueba 1 es el conocido punto más allá de tres sigma. Las otras siete buscan corridas, tendencias, alternancias y agrupamientos que son muy poco probables en un proceso estable: nueve puntos seguidos de un lado de la línea central, seis subidas o seis bajadas seguidas, y así sucesivamente. Cada prueba adicional hace la gráfica más sensible a los cambios reales, y cada una también agrega falsas alarmas, así que conviene elegirlas a propósito.
 
 ## En palabras sencillas
 
-Una gráfica de un proceso dibuja líneas que marcan cuánto varía de forma ordinaria. Un punto fuera de ellas es la alarma obvia, pero un cambio también puede aparecer como un patrón dentro de ellas: nueve puntos seguidos de un lado del centro, seis puntos seguidos subiendo, puntos que zigzaguean arriba y abajo. Cada patrón es muy improbable en un proceso estable, como una moneda que cae águila nueve veces seguidas. Estas ocho pruebas atrapan esos patrones; cada una añade sensibilidad a los cambios reales, y también unas cuantas falsas alarmas más.
+Una gráfica de un proceso dibuja líneas que marcan cuánto varía de forma ordinaria. Un punto fuera de ellas es la alarma obvia, pero un cambio también puede aparecer como un patrón dentro de ellas: nueve puntos seguidos de un lado del centro, siete puntos seguidos, cada uno más alto que el anterior, puntos que zigzaguean arriba y abajo. Cada patrón es muy improbable en un proceso estable, como una moneda que cae águila nueve veces seguidas. Estas ocho pruebas atrapan esos patrones; cada una añade sensibilidad a los cambios reales, y también unas cuantas falsas alarmas más.
 
 ## Zonas en una gráfica de control
 
@@ -43,13 +43,13 @@ La botella 10, con 251.8 mL, está arriba del límite superior de 251.5 mL. Caus
 
 Los puntos 7 a 15 están todos arriba de 250.0 mL, y la prueba se activa en el punto 15. Ninguno está lejos del centro, pero en un proceso estable cada punto tiene 50% de probabilidad de caer de cualquier lado, así que nueve seguidos de un lado dado tienen una probabilidad de 0.5⁹ ≈ 0.2%, o alrededor de 0.4% contando ambos lados. Causas típicas: un desplazamiento sostenido de la media por un lote nuevo de material, un ajuste cambiado, otro operador o un instrumento nuevo.
 
-## Prueba 3: seis puntos seguidos, todos subiendo o todos bajando
+## Prueba 3: seis puntos seguidos, cada uno subiendo o cada uno bajando
 
 ```chart
-{"type": "control", "title": "Prueba 3: seis puntos seguidos subiendo", "y": [250.3, 249.7, 250.1, 249.8, 250.4, 249.9, 249.4, 249.6, 249.9, 250.2, 250.6, 250.9, 250.4, 250.1, 249.8], "center": 250.0, "ucl": 251.5, "lcl": 248.5, "xLabel": "Muestra", "yLabel": "Volumen de llenado (mL)"}
+{"type": "control", "title": "Prueba 3: seis subidas seguidas", "y": [250.3, 249.7, 250.1, 249.8, 250.4, 249.9, 249.4, 249.6, 249.9, 250.2, 250.6, 250.9, 251.1, 250.4, 250.1], "center": 250.0, "ucl": 251.5, "lcl": 248.5, "xLabel": "Muestra", "yLabel": "Volumen de llenado (mL)"}
 ```
 
-Los puntos 7 a 12 suben sin parar de 249.4 a 250.9 mL, y la prueba se activa en el punto 12. Causas típicas: una tendencia por desgaste de herramienta, calentamiento, un filtro que se tapa o un baño que pierde concentración. El patrón se refiere a la dirección, no a la posición, así que puede activarse con todos los puntos cerca del centro.
+Los puntos 7 a 13 suben sin parar de 249.4 a 251.1 mL. Cada uno de los puntos 8 a 13 es más alto que el anterior, seis subidas seguidas, así que la prueba se activa en el punto 13: la racha abarca siete puntos. Causas típicas: una tendencia por desgaste de herramienta, calentamiento, un filtro que se tapa o un baño que pierde concentración. El patrón se refiere a la dirección, no a la posición, así que puede activarse con todos los puntos cerca del centro.
 
 ## Prueba 4: catorce puntos seguidos alternando arriba y abajo
 
@@ -57,7 +57,7 @@ Los puntos 7 a 12 suben sin parar de 249.4 a 250.9 mL, y la prueba se activa en 
 {"type": "control", "title": "Prueba 4: catorce puntos seguidos alternando", "y": [250.2, 249.6, 250.3, 249.8, 250.4, 249.4, 250.1, 249.7, 250.6, 249.9, 250.3, 249.4, 250.2, 249.8, 250.4, 250.1, 249.7], "center": 250.0, "ucl": 251.5, "lcl": 248.5, "xLabel": "Muestra", "yLabel": "Volumen de llenado (mL)"}
 ```
 
-Del punto 1 al 14, cada punto va en sentido contrario al anterior: baja, sube, baja, sube. La prueba se activa en el punto 14 y sigue activa hasta el punto 16; el punto 17 rompe la alternancia. Causas típicas: dos fuentes que se alternan, como dos cabezales de llenado o dos operadores muestreados por turnos, o un operador que ajusta después de cada muestra (sobreajuste).
+Del punto 1 al 16, cada punto va en sentido contrario al anterior: baja, sube, baja, sube. La prueba se activa en el punto 15, cuyo paso es el decimocuarto alternado seguido, y sigue activa hasta el punto 16; el punto 17 rompe la alternancia. Causas típicas: dos fuentes que se alternan, como dos cabezales de llenado o dos operadores muestreados por turnos, o un operador que ajusta después de cada muestra (sobreajuste).
 
 ## Prueba 5: dos de tres puntos a más de 2σ de la línea central, del mismo lado
 

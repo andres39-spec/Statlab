@@ -62,10 +62,14 @@ pub fn range_constants(n: u32) -> (f64, f64) {
 }
 
 /// c4, E[S]/σ for samples of `n` values from a normal distribution: √(2/(n − 1))·Γ(n/2)/Γ((n − 1)/2),
-/// with Python's lgamma, for n of 2 or more. The two log-gammas, about (n/2)·ln(n/2) each, cancel,
-/// so a unit in their last place is ε·(n/2)·ln(n/2) of c4: 12 digits up to n ≈ 2,000, then about
-/// 1e-11 at 10⁴ and 1e-8 at 10⁷, as v1's. That is also how far the app's WebAssembly and Pyodide
-/// part there, their ln differing in the last bit; the differential tests of R3 and R4 wrote it down.
+/// for n of 2 or more. Up to 1,000 values with Python's lgamma, as v1's; past that the two
+/// log-gammas, about (n/2)·ln(n/2) each, would cancel (1e-11 of c4 at 10⁴, 1e-8 at 10⁷, and 2.9
+/// for c4 itself at 10¹⁵), so c4 is √(1/a)·Γ(a + ½)/Γ(a) with a = (n − 1)/2 and the ratio's
+/// logarithm from its asymptotic series, within a few units in the last place at any n.
 pub fn c4(n: f64) -> f64 {
+    if n > 1000.0 {
+        let a = (n - 1.0) / 2.0;
+        return (1.0 / a).sqrt() * crate::scipy::ln_gamma_half_ratio(a).exp();
+    }
     (2.0 / (n - 1.0)).sqrt() * (lgamma(n / 2.0) - lgamma((n - 1.0) / 2.0)).exp()
 }

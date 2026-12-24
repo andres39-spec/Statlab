@@ -18,9 +18,11 @@ words! {
     plainTablesCrossNo: "These data can't show a link: differences like these could come from luck alone.", "Estos datos no alcanzan para mostrar una relación: diferencias así podrían deberse solo al azar.";
     plainTablesCrossHowSure: "The p-value is the chance of a table at least this far from an unchanging mix from luck alone, if the two were not linked. Here it is {p}, so luck alone would give one {chance}, against a cutoff of {cutoff} (the significance level: how rare a result must be before you stop blaming luck).", "El valor p es la probabilidad de ver una tabla al menos así de lejos de una mezcla que no cambia solo por azar, si los dos no estuvieran ligados. Aquí es {p}, así que el puro azar daría una así {chance}, contra un umbral de {cutoff} (el nivel de significancia: qué tan raro debe ser un resultado para dejar de culparle al azar).";
     plainTablesFisher: "For a table this small, an exact count of every possible table gives a chance of {p}.", "Para una tabla así de chica, contar de forma exacta todas las tablas posibles da una probabilidad de {p}.";
+    plainTablesCrossHowSureExact: "The p-value is the chance of a table at least this far from an unchanging mix from luck alone, if the two were not linked, found by counting every possible table with the same totals exactly. Here it is {p}, so luck alone would give one {chance}, against a cutoff of {cutoff} (the significance level: how rare a result must be before you stop blaming luck).", "El valor p es la probabilidad de ver una tabla al menos así de lejos de una mezcla que no cambia solo por azar, si los dos no estuvieran ligados, hallada al contar de forma exacta todas las tablas posibles con los mismos totales. Aquí es {p}, así que el puro azar daría una así {chance}, contra un umbral de {cutoff} (el nivel de significancia: qué tan raro debe ser un resultado para dejar de culparle al azar).";
+    plainTablesQuickDiffers: "The quicker approximate test gives {p}, on the other side of the cutoff; for a table this small, trust the exact count.", "La prueba aproximada, más rápida, da {p}, del otro lado del umbral; para una tabla así de chica, confía en el conteo exacto.";
     plainTablesNoTest: "There are too few categories with counts to test for a link.", "Hay muy pocas categorías con conteos para probar si hay relación.";
     plainTablesSmall: "Some cells expect fewer than 5 counts, which makes this answer rough.", "Algunas celdas esperan menos de 5 conteos, y eso vuelve tosca esta respuesta.";
-    plainTablesCrossNextYes: "Next: look at the cells whose counts stray most from an unchanging mix (the contributions table shows them); they point to where the link is.", "Siguiente paso: revisa las celdas cuyos conteos más se alejan de una mezcla que no cambia (la tabla de contribuciones las muestra); ahí está la relación.";
+    plainTablesCrossNextYes: "Next: look at the cells whose counts stray most from an unchanging mix (the contributions table, which the dialog can add, shows them); they point to where the link is.", "Siguiente paso: revisa las celdas cuyos conteos más se alejan de una mezcla que no cambia (la tabla de contribuciones, que el cuadro de diálogo puede agregar, las muestra); ahí está la relación.";
     plainTablesNextCount: "Next: if a difference would matter to you, count more; with more counts a smaller one shows.", "Siguiente paso: si una diferencia te importaría, cuenta más; con más conteos se nota una más chica.";
     plainTablesFitAsk: "You asked whether the counts in {name} match {shares}.", "Preguntaste si los conteos de {name} coinciden con {shares}.";
     plainTablesFitEqual: "the same share in each of the {k} categories", "la misma proporción en cada una de las {k} categorías";
@@ -101,25 +103,35 @@ pub fn tables_story(command: &str, meta: &Value, value: &Value) -> (Vec<Value>, 
                 m("plainTablesCrossSeen", &[("n", n("count", &value["N"]))]),
             ];
             let pearson = &value["pearson"];
-            let found = match pearson["p"].as_f64() {
-                Some(pv) => {
-                    opening.push(p(if pv < ALPHA { "plainTablesCrossYes" } else { "plainTablesCrossNo" }));
+            // A 2 × 2 table's verdict is Fisher's exact test's, which the approximate chi-square can
+            // contradict when counts are small (M4 review: 5, 1 / 1, 5 read as linked at p 0.021,
+            // where the exact count gives 0.080).
+            let fisher = value["fisher"].as_f64();
+            let found = match (pearson["p"].as_f64(), fisher) {
+                (Some(quick), Some(exact)) => {
+                    opening.push(p(if exact < ALPHA { "plainTablesCrossYes" } else { "plainTablesCrossNo" }));
                     plain.push(join(opening));
-                    let mut sure_of = vec![sure("plainTablesCrossHowSure", pv)];
-                    if let Some(fisher) = value["fisher"].as_f64() {
-                        sure_of.push(m("plainTablesFisher", &[("p", p_value(fisher))]));
+                    let mut sure_of = vec![sure("plainTablesCrossHowSureExact", exact)];
+                    if (quick < ALPHA) != (exact < ALPHA) {
+                        sure_of.push(m("plainTablesQuickDiffers", &[("p", p_value(quick))]));
                     }
                     plain.push(join(sure_of));
+                    Some(exact < ALPHA)
+                }
+                (Some(pv), None) => {
+                    opening.push(p(if pv < ALPHA { "plainTablesCrossYes" } else { "plainTablesCrossNo" }));
+                    plain.push(join(opening));
+                    plain.push(join(vec![sure("plainTablesCrossHowSure", pv)]));
                     Some(pv < ALPHA)
                 }
-                None => {
+                (None, _) => {
                     opening.push(p("plainTablesNoTest"));
                     plain.push(join(opening));
                     None
                 }
             };
             let mut leans = vec![p("plainTablesIndependent")];
-            if value["small"].as_f64().is_some_and(|small| small > 0.0) && pearson.is_object() {
+            if value["small"].as_f64().is_some_and(|small| small > 0.0) && pearson.is_object() && fisher.is_none() {
                 leans.push(p("plainTablesSmall"));
             }
             plain.push(join(leans));
@@ -181,4 +193,26 @@ pub fn tables_story(command: &str, meta: &Value, value: &Value) -> (Vec<Value>, 
         }
     }
     (plain, details)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A 2 × 2 table's verdict follows Fisher's exact test where the approximate chi-square falls
+    /// on the other side of the cutoff (M4 review: 5, 1 / 1, 5 read as linked at p 0.021).
+    #[test]
+    fn a_two_by_two_table_reads_by_the_exact_test() {
+        let meta = json!({ "rowName": "Line", "columnName": "Result" });
+        let value = json!({ "N": 12, "pearson": { "p": 0.0209 }, "likelihood": { "p": 0.0167 }, "fisher": 0.0801, "small": 4 });
+        let (plain, _) = tables_story("stat.tables.cross-tabulation", &meta, &value);
+        let text = serde_json::to_string(&plain).unwrap();
+        assert!(text.contains("plainTablesCrossNo") && !text.contains("plainTablesCrossYes"), "{text}");
+        assert!(text.contains("plainTablesCrossHowSureExact") && text.contains("plainTablesQuickDiffers"), "{text}");
+        assert!(!text.contains("plainTablesSmall"), "{text}");
+        // Larger tables keep the chi-square's verdict.
+        let value = json!({ "N": 120, "pearson": { "p": 0.0209 }, "likelihood": { "p": 0.0167 }, "fisher": null, "small": 0 });
+        let text = serde_json::to_string(&tables_story("stat.tables.cross-tabulation", &meta, &value).0).unwrap();
+        assert!(text.contains("plainTablesCrossYes") && !text.contains("QuickDiffers"), "{text}");
+    }
 }

@@ -151,7 +151,16 @@ fn edges(referee: &mut Referee) -> Result<()> {
         let worksheet = sheet(vec![numeric("X", values)]);
         for distribution in DISTRIBUTIONS {
             let settings = json!({ "columns": [0], "distribution": distribution, "level": 95 });
-            agree(referee, &worksheet, &settings, &format!("{name}, {distribution}"))?;
+            let label = format!("{name}, {distribution}");
+            // The normal's and exponential's squares overflow or underflow at 1e±300: both refuse.
+            if matches!(name, "tiny" | "huge") && matches!(distribution, "normal" | "exponential") {
+                let (python, rust) = referee.both("graph.probability", &worksheet, &settings)?;
+                if python.is_ok() || rust.is_ok() {
+                    return Err(format!("{label}: not both refused"));
+                }
+                continue;
+            }
+            agree(referee, &worksheet, &settings, &label)?;
         }
     }
     Ok(())

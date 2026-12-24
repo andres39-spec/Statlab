@@ -4,8 +4,8 @@ variances: Stat › Basic Statistics › 1 Proportion, 2 Proportions, 1-Sample
 Poisson Rate, 2-Sample Poisson Rate, 1 Variance and 2 Variances
 (crates/statlab-engine/src/basic_tests.rs).
 
-Each case is worked out from the methods Minitab 22.6's help describes, with
-mpmath at 30 significant digits:
+Each case is worked out from the methods common quality software's help
+documents, from their published sources, with mpmath at 30 significant digits:
 
 - 1 Proportion: the exact method is the adjusted Blaker interval and test
   (Klaschka and Reiczigel, 2021, Computational Statistics 36, 1775-1790) for a
@@ -16,10 +16,10 @@ mpmath at 30 significant digits:
   outcomes whose tail is no more than the observed tail, ties included, as
   Blaker's P(γ(X) ≤ γ(x)) counts them.
 - 2 Proportions: the normal approximation's interval and test, with separate
-  or pooled estimates, and Fisher's exact test as Minitab describes it, from
-  the mode of the hypergeometric distribution (the other tail starts at the
-  first count no more probable than the observed one, ties included, as R,
-  SAS and SciPy count them).
+  or pooled estimates, and Fisher's exact test summed outward from the mode
+  of the hypergeometric distribution (the other tail starts at the first
+  count no more probable than the observed one, ties included, as R and
+  SciPy count them).
 - 1-Sample Poisson Rate: the exact test (the likelihood ratio's two tails for
   a two-sided alternative) and Garwood's chi-square interval, or the normal
   approximation.
@@ -34,17 +34,19 @@ mpmath at 30 significant digits:
   (with the equalizer constant of unbalanced designs), Levene's test on
   absolute deviations from the medians with its interval, and the F test.
 
-The published examples are checked against the values their sources print:
+The worked examples are StatLab's own counts, each checked against an
+independent computation in double precision:
 
-- Minitab's help for 1 Proportion (87 events in 1,000 trials against 0.065:
-  interval (0.070617, 0.106130), p-value 0.007) and 2 Proportions (725 of 802
-  against 573 of 712: difference 0.0992147, interval (0.063671, 0.134759),
-  Z = 5.47), 1-Sample Poisson Rate (598 occurrences in 30 days: lower bound
-  18.6118 for a rate above 10) and 2-Sample Poisson Rate (9,983 and 10,291
-  visits in 40 days each: difference -7.7, interval (-14.6768, -0.723175),
-  Z = -2.16, both p-values 0.031). Minitab's examples of Bonett's and Levene's
-  methods use its own data files, which StatLab does not ship; their printed
-  values agree with this script to every printed digit.
+- 1 Proportion (61 parts out of 1,200 against a claimed 4%): the adjusted
+  Blaker p-value against Blaker's (2000) acceptability summed term by term
+  with SciPy's binomial probabilities; 2 Proportions (412 of 450 against 368
+  of 430): the normal interval and Z from their formulas in floats and
+  Fisher's test against SciPy's `fisher_exact`; 1-Sample Poisson Rate (214
+  complaints in 26 weeks against a rate above 7): Garwood's bound from SciPy's
+  chi-square quantile and the exact tail from its Poisson distribution;
+  2-Sample Poisson Rate (4,862 and 5,105 calls in 30 days each): the normal
+  interval and Z in floats and the conditional test against SciPy's
+  `binomtest`.
 - NIST/SEMATECH e-Handbook of Statistical Methods, section 1.3.5.8 (the
   chi-square test of the variance of the gear diameters, GEAR.DAT, against
   0.01: T = 0.3903 with 99 degrees of freedom) and section 1.3.5.9 (the F test
@@ -59,7 +61,7 @@ repository root:
     python3 -m venv /tmp/refenv && /tmp/refenv/bin/pip install -r scripts/references/requirements.txt
     /tmp/refenv/bin/python scripts/references/basicTests.py > src/analyses/references/basic-tests.json
 """
-import json, sys
+import json, math, sys
 from pathlib import Path
 import mpmath as mp
 import numpy as np
@@ -371,7 +373,7 @@ def one_proportion(events, trials, hypothesized, alternative, level, method):
 # ---- 2 Proportions -----------------------------------------------------------------------------
 
 def fisher(x1, n1, x2, n2, alternative):
-    """Fisher's exact test as Minitab's help describes it."""
+    """Fisher's exact test, summed outward from the hypergeometric distribution's mode."""
     total, events = n1 + n2, x1 + x2
     low, high = max(0, events - n2), min(n1, events)
     f = {k: mp.binomial(events, k) * mp.binomial(total - events, n1 - k) / mp.binomial(total, n1) for k in range(low, high + 1)}
@@ -730,10 +732,18 @@ def proportion_input(samples, hypothesized, alternative, level, method):
     return {'samples': samples, 'hypothesized': hypothesized, 'alternative': alternative, 'level': level, 'method': method}
 
 
-# 1 Proportion: Minitab's example, then every method and alternative.
-mailing = case("Minitab's 1 Proportion example", 'one-proportion', proportion_input([{'events': 87, 'trials': 1000}], 0.065, 'not-equal', 0.95, 'exact'),
-               [one_proportion(87, 1000, 0.065, 'not-equal', 0.95, 'exact')])[0]
-assert decimals(mailing['lower'], 0.070617, 6) and decimals(mailing['upper'], 0.106130, 6) and decimals(mailing['p'], 0.007, 3), mailing
+# 1 Proportion: a press-fit check, 61 parts out of 1,200 against a claimed 4%, then every method and
+# alternative. Blaker's acceptability, summed term by term in floats with SciPy's binomial
+# probabilities: the chance of every count whose smaller tail is no more than the observed one's.
+def blaker_by_terms(x, n, p0):
+    counts = np.arange(n + 1)
+    tail = np.minimum(stats.binom.cdf(counts, n, p0), stats.binom.sf(counts - 1, n, p0))
+    return min(1.0, float(np.sum(stats.binom.pmf(counts, n, p0)[tail <= tail[x] * (1 + 1e-9)])))
+
+
+press = case('A press-fit check, 61 of 1,200 against 4%', 'one-proportion', proportion_input([{'events': 61, 'trials': 1200}], 0.04, 'not-equal', 0.95, 'exact'),
+             [one_proportion(61, 1200, 0.04, 'not-equal', 0.95, 'exact')])[0]
+assert close(press['p'], blaker_by_terms(61, 1200, 0.04), 1e-9) and press['lower'] < 0.04 < press['upper'] and press['p'] > 0.05, press
 for x, n in [(0, 20), (1, 20), (7, 20), (20, 20), (13, 50)]:
     level = 0.9 if x == 7 else 0.95
     for alternative in ['not-equal', 'less', 'greater']:
@@ -767,11 +777,17 @@ case('From a column, no test', 'one-proportion', proportion_input([{'values': DE
      [one_proportion(3, 11, None, 'not-equal', 0.95, 'exact')])
 
 # 2 Proportions.
-jobs = case("Minitab's 2 Proportions example", 'two-proportions',
-            {'first': {'events': 725, 'trials': 802}, 'second': {'events': 573, 'trials': 712}, 'hypothesized': 0, 'alternative': 'not-equal', 'level': 0.95, 'pooled': False},
-            two_proportions((725, 802), (573, 712), 0, 'not-equal', 0.95, False))
-assert printed(jobs['difference'], 0.0992147, 6) and decimals(jobs['lower'], 0.063671, 6) and decimals(jobs['upper'], 0.134759, 6), jobs
-assert decimals(jobs['statistic'], 5.47, 2) and jobs['p'] < 0.0005 and jobs['fisher'] < 0.0005, jobs
+# Two lines' first-pass yield: 412 of 450 against 368 of 430, the interval and Z from their formulas
+# in floats, and Fisher's test against SciPy.
+lines_ = case('Two lines, 412 of 450 against 368 of 430', 'two-proportions',
+              {'first': {'events': 412, 'trials': 450}, 'second': {'events': 368, 'trials': 430}, 'hypothesized': 0, 'alternative': 'not-equal', 'level': 0.95, 'pooled': False},
+              two_proportions((412, 450), (368, 430), 0, 'not-equal', 0.95, False))
+p1_, p2_ = 412 / 450, 368 / 430
+se_ = math.sqrt(p1_ * (1 - p1_) / 450 + p2_ * (1 - p2_) / 430)
+half_ = stats.norm.ppf(0.975) * se_
+assert close(lines_['difference'], p1_ - p2_, 1e-14) and close(lines_['lower'], p1_ - p2_ - half_, 1e-12) and close(lines_['upper'], p1_ - p2_ + half_, 1e-12), lines_
+assert close(lines_['statistic'], (p1_ - p2_) / se_, 1e-12) and close(lines_['p'], 2 * stats.norm.sf((p1_ - p2_) / se_), 1e-10), lines_
+assert close(lines_['fisher'], stats.fisher_exact([[412, 38], [368, 62]]).pvalue, 1e-10), lines_
 for (a, b) in [((3, 12), (9, 14)), ((10, 10), (4, 8)), ((5, 10), (5, 10)), ((2, 10), (8, 10))]:
     for alternative in ['not-equal', 'less', 'greater']:
         for pooled in [False, True]:
@@ -794,10 +810,13 @@ case('Against a difference of 0.1', 'two-proportions',
      two_proportions((8, 11), (30, 50), 0.1, 'greater', 0.9, False))
 
 # 1-Sample Poisson Rate.
-complaints = case("Minitab's 1-Sample Poisson Rate example", 'one-poisson',
-                  {'samples': [{'total': 598, 'n': 30}], 'length': 1, 'hypothesized': 10, 'alternative': 'greater', 'level': 0.95, 'method': 'exact'},
-                  [one_poisson(598, 30, 1, 10, 'greater', 0.95, 'exact')])[0]
-assert printed(complaints['rate'], 19.9333, 6) and printed(complaints['lower'], 18.6118, 6) and complaints['p'] < 0.0005, complaints
+# Customer complaints: 214 in 26 weeks against a rate above 7 a week; Garwood's bound from SciPy's
+# chi-square quantile and the exact tail from its Poisson distribution.
+complaints = case('Complaints, 214 in 26 weeks against a rate above 7', 'one-poisson',
+                  {'samples': [{'total': 214, 'n': 26}], 'length': 1, 'hypothesized': 7, 'alternative': 'greater', 'level': 0.95, 'method': 'exact'},
+                  [one_poisson(214, 26, 1, 7, 'greater', 0.95, 'exact')])[0]
+assert close(complaints['rate'], 214 / 26, 1e-15) and close(complaints['lower'], stats.chi2.ppf(0.05, 428) / 52, 1e-10), complaints
+assert close(complaints['p'], stats.poisson.sf(213, 182), 1e-10), complaints
 for total, n, length, hyp in [(0, 5, 1, 0.4), (3, 10, 1, 0.5), (12, 4, 2, 1), (40, 8, 0.5, 6), (25, 5, 1, 5)]:
     for alternative in ['not-equal', 'less', 'greater']:
         for method in ['exact', 'normal']:
@@ -816,11 +835,15 @@ case('From a column, no test', 'one-poisson', {'samples': [{'values': COUNTS_1}]
      [one_poisson(34, 9, 1, None, 'not-equal', 0.99, 'exact')])
 
 # 2-Sample Poisson Rate.
-visits = case("Minitab's 2-Sample Poisson Rate example", 'two-poisson',
-              {'first': {'total': 9983, 'n': 40}, 'second': {'total': 10291, 'n': 40}, 'length': 1, 'hypothesized': 0, 'alternative': 'not-equal', 'level': 0.95, 'pooled': False},
-              two_poisson((9983, 40), (10291, 40), 1, 0, 'not-equal', 0.95, False))
-assert printed(visits['difference'], -7.7, 2) and printed(visits['lower'], -14.6768, 6) and printed(visits['upper'], -0.723175, 6), visits
-assert decimals(visits['statistic'], -2.16, 2) and decimals(visits['p'], 0.031, 3) and decimals(visits['exact'], 0.031, 3), visits
+# Calls to two help desks: 4,862 and 5,105 in 30 days each; the interval and Z in floats, and the
+# conditional test against SciPy's binomial test (equal days, so a chance of one half).
+calls = case('Two help desks, 4,862 and 5,105 calls in 30 days', 'two-poisson',
+             {'first': {'total': 4862, 'n': 30}, 'second': {'total': 5105, 'n': 30}, 'length': 1, 'hypothesized': 0, 'alternative': 'not-equal', 'level': 0.95, 'pooled': False},
+             two_poisson((4862, 30), (5105, 30), 1, 0, 'not-equal', 0.95, False))
+d_, se_ = (4862 - 5105) / 30, math.sqrt(4862 / 900 + 5105 / 900)
+assert close(calls['difference'], d_, 1e-14) and close(calls['lower'], d_ - stats.norm.ppf(0.975) * se_, 1e-12), calls
+assert close(calls['upper'], d_ + stats.norm.ppf(0.975) * se_, 1e-12) and close(calls['statistic'], d_ / se_, 1e-12), calls
+assert close(calls['p'], 2 * stats.norm.sf(abs(d_) / se_), 1e-10) and close(calls['exact'], stats.binomtest(4862, 9967, 0.5).pvalue, 1e-10), calls
 for alternative in ['not-equal', 'less', 'greater']:
     for pooled in [False, True]:
         case(f'Counts, {alternative}, {"pooled" if pooled else "separate"}', 'two-poisson',

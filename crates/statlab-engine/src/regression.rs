@@ -1,6 +1,6 @@
 //! Stat › Regression (P6). The fitted line plot: a response regressed on one predictor by a
 //! straight line, a quadratic or a cubic, by least squares in double-double arithmetic
-//! (`statlab_core::least_squares`), with what Minitab 22.6's help describes for it and for the
+//! (`statlab_core::least_squares`), with what common quality software's help describes for it and for the
 //! fit of a regression model:
 //!
 //! - The coefficients b₀ … b_d of y = b₀ + b₁x + … + b_d·x^d, each with its standard error

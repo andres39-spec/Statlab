@@ -69,9 +69,9 @@ pub struct RunsUpDown {
     pub longest: usize,
     pub first: usize,
     pub last: usize,
-    pub z: f64,
-    pub trends: f64,
-    pub oscillation: f64,
+    pub z: Option<f64>,
+    pub trends: Option<f64>,
+    pub oscillation: Option<f64>,
 }
 
 /// One chart in the run chart's `result`.
@@ -180,18 +180,42 @@ fn runs_about_median(x: &[f64], place: &[usize], median: f64) -> RunsAbout {
     }
 }
 
-/// Runs up and runs down: a step to an equal value belongs to a run down. E(V) = (2N − 1)/3 and
-/// Var(V) = (16N − 29)/90. The longest run counts its points, one more than its steps.
+/// Runs up and runs down. A step to an equal value neither rises nor falls, so it is left out: the
+/// test runs on the points with each repeat of the value before it dropped, N of them, as the runs
+/// up and down are defined for distinct neighbours. E(V) = (2N − 1)/3 and Var(V) = (16N − 29)/90.
+/// The longest run counts its points, one more than its steps. With fewer than two distinct
+/// neighbours there is no step to test, and no p-value.
 fn runs_up_down(x: &[f64], place: &[usize]) -> Option<RunsUpDown> {
-    let big_n = x.len();
-    if big_n < 2 {
+    if x.len() < 2 {
         return None;
     }
-    let (mut rising, mut flat) = (Vec::with_capacity(big_n - 1), 0);
+    let (mut kept, mut at) = (vec![x[0]], vec![place[0]]);
+    let mut flat = 0;
+    for k in 1..x.len() {
+        if x[k] == x[k - 1] {
+            flat += 1;
+        } else {
+            kept.push(x[k]);
+            at.push(place[k]);
+        }
+    }
+    let big_n = kept.len();
+    if big_n < 2 {
+        return Some(RunsUpDown {
+            runs: 0,
+            expected: 0.0,
+            flat,
+            longest: x.len(),
+            first: place[0],
+            last: place[x.len() - 1],
+            z: None,
+            trends: None,
+            oscillation: None,
+        });
+    }
+    let mut rising = Vec::with_capacity(big_n - 1);
     for k in 1..big_n {
-        let step = x[k] - x[k - 1];
-        rising.push(step > 0.0);
-        flat += usize::from(step == 0.0);
+        rising.push(kept[k] > kept[k - 1]);
     }
     let runs = stretches(&rising);
     let (first, last) = longest(&runs);
@@ -202,11 +226,11 @@ fn runs_up_down(x: &[f64], place: &[usize]) -> Option<RunsUpDown> {
         expected,
         flat,
         longest: last - first + 2,
-        first: place[first],
-        last: place[last + 1],
-        z,
-        trends: phi(z),
-        oscillation: phi(-z),
+        first: at[first],
+        last: at[last + 1],
+        z: Some(z),
+        trends: Some(phi(z)),
+        oscillation: Some(phi(-z)),
     })
 }
 

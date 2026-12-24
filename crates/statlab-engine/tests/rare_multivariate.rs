@@ -61,9 +61,9 @@ fn the_learn_articles_examples() {
         .unwrap();
     assert_eq!(format!("{:.2} {:.1} {:.1} {:.2}", t.scale.unwrap(), t.upper, t.center, t.lower), "42.25 279.2 29.3 0.06");
     assert_eq!(t.tests[0].points, vec![24]);
-    // The housing: part 27's T² 25.0 against the Phase II limit 18.54, part 25's 5.33.
+    // The housing: part 27's T² 25.0 against the Phase II limit 21.62 at α = 0.00135, part 25's 5.33.
     let housing = mv(&reference("multivariate-charts.json")["cases"][0]["input"]);
-    assert_eq!(format!("{:.2}", housing.limits[0]), "18.54");
+    assert_eq!(format!("{:.2}", housing.limits[0]), "21.62");
     assert_eq!(format!("{:.2} {:.2}", housing.values[6].unwrap(), housing.values[4].unwrap()), "25.10 5.33");
     assert_eq!(housing.signals, vec![6]);
     // The journals: |S| 777.6 and 13,634; UCL 1521.0 × 3.5057 = 5332.

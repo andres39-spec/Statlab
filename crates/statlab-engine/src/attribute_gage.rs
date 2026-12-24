@@ -1,7 +1,7 @@
 //! Stat › Quality Tools › Gage Study › Attribute gage study (analytic method): the bias and
 //! repeatability of a pass/fail gauge, from reference parts of known value each checked many times,
 //! by the analytic method of the Automotive Industry Action Group's MSA manual (4th ed.) as
-//! Minitab 22.6's help describes it.
+//! common quality software's help describes it.
 //!
 //! Each part's proportion of acceptances a/m is moved half a count toward 0.5 (Pa′ = (a + 0.5)/m
 //! below one half, (a − 0.5)/m above it, 0.5 at it) and turned into a normal score z = Φ⁻¹(Pa′).
@@ -19,8 +19,8 @@
 //! references a billion off keep their digits, and references past 2¹²⁸ or below 2⁻¹²⁸ in size are
 //! worked in units of a power of two. The Show-code Python (statlab-report's
 //! `scripts/attribute_gage.rs`) computes the same with Python's `NormalDist` and SciPy, and
-//! scripts/references/attributeGage.py holds the engine to mpmath at 40 digits, the manual's bolt
-//! study as Minitab's help works it and the Learn article's shafts.
+//! scripts/references/attributeGage.py holds the engine to mpmath at 40 digits on StatLab's own
+//! plug gauge study and the Learn article's shafts.
 
 use serde::{Deserialize, Serialize};
 use statlab_core::pymath::{ldexp, normal_inv_cdf};

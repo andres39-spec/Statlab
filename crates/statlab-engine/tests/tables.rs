@@ -125,3 +125,12 @@ fn the_excess_function() {
     assert!((below - at).abs() < 1e-14, "{below} {at}");
     assert_eq!(excess(0.0), 0.0);
 }
+
+/// Counts that are all 0 leave nothing to test (M4 review: the statistic and p-value came out
+/// missing with no word why).
+#[test]
+fn a_fit_of_counts_all_zero_is_refused() {
+    let input = json!({ "counts": [0, 0, 0], "categories": null, "test": "equal", "proportions": null });
+    let error = table("chi-square-fit", &input).unwrap_err();
+    assert!(error.contains("Every count is 0"), "{error}");
+}

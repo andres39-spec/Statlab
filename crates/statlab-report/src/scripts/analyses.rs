@@ -1208,7 +1208,7 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 covariance: optional_list("covariance")?,
                 estimated_from: optional("estimatedFrom")?.map(|m| m as usize),
                 determinant: optional("determinant")?,
-                alpha: optional("alpha")?.unwrap_or(0.0027),
+                alpha: optional("alpha")?.unwrap_or(0.00135),
                 k: optional("k")?.unwrap_or(3.0),
                 lambda: optional("lambda")?.unwrap_or(0.1),
                 h: optional("h")?,

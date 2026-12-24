@@ -4,17 +4,20 @@
 //! project's worksheet and results.
 
 use statlab_data::delimited::parse_delimited;
-use statlab_data::files::detect::{decode_text, detect_delimiter, detect_regional};
+use statlab_data::files::detect::{decimal_unsettled, decode_text, delimiter_decimal, detect_delimiter, detect_text_regional};
 use statlab_data::files::import_data::{ImportMode, ImportOptions, import_rows, suggest_header};
 use statlab_data::files::project::{OpenedProject, ProjectError, parse_project};
 use statlab_data::files::xlsx::{XLSX_FORMATS, read_workbook};
-use statlab_data::regional::Regional;
+use statlab_data::regional::{Decimal, Regional};
 use statlab_data::worksheet::{Worksheet, empty_worksheet};
 
 pub struct DataFile {
     pub worksheet: Worksheet,
     /// The project, when the file is one: its details, results and report settings.
     pub project: Option<OpenedProject>,
+    /// The decimal separator a text file was read with when nothing in it settled which, for a
+    /// note: a wrong guess reads 1,234 a thousand times off.
+    pub decimal_guess: Option<Decimal>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -69,20 +72,23 @@ pub fn read_data_file(name: &str, bytes: &[u8], options: &DataOptions) -> Result
             });
         };
         let worksheet = rows_to_worksheet(&sheet.rows, XLSX_FORMATS, options.header, sheet.text_columns.clone());
-        return Ok(DataFile { worksheet, project: None });
+        return Ok(DataFile { worksheet, project: None, decimal_guess: None });
     }
     if options.sheet.is_some() && (kind == ".statlab" || TEXT.contains(&kind.as_str())) {
         return Err(DataError::SheetOption);
     }
     if kind == ".statlab" {
         let opened = parse_project(&decode_text(bytes).0).map_err(DataError::Project)?;
-        return Ok(DataFile { worksheet: opened.content.worksheet.clone(), project: Some(opened) });
+        return Ok(DataFile { worksheet: opened.content.worksheet.clone(), project: Some(opened), decimal_guess: None });
     }
     if !TEXT.contains(&kind.as_str()) {
         return Err(DataError::DataKind);
     }
     let (text, _) = decode_text(bytes);
-    let rows = parse_delimited(&text, detect_delimiter(&text, options.regional.decimal), true);
-    let worksheet = rows_to_worksheet(&rows, detect_regional(&rows, options.regional), options.header, Vec::new());
-    Ok(DataFile { worksheet, project: None })
+    let delimiter = detect_delimiter(&text, options.regional.decimal);
+    let rows = parse_delimited(&text, delimiter, true);
+    let regional = detect_text_regional(&rows, options.regional, delimiter);
+    let decimal_guess = (delimiter_decimal(&rows, delimiter).is_none() && decimal_unsettled(&rows)).then_some(regional.decimal);
+    let worksheet = rows_to_worksheet(&rows, regional, options.header, Vec::new());
+    Ok(DataFile { worksheet, project: None, decimal_guess })
 }

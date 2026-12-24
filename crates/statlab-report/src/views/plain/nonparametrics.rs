@@ -52,6 +52,7 @@ words! {
     detailsNpWilcoxon: "Wilcoxon's signed-rank test for {name}: W⁺ = {w}, the sum of the ranks of |x − η₀| over the {n} values with x − η₀ > 0 or < 0 (zeros dropped, ties given mean ranks), against H₁: η {op} {h} at α = {alpha}: p = {p}.", "La prueba de rangos con signo de Wilcoxon para {name}: W⁺ = {w}, la suma de los rangos de |x − η₀| sobre los {n} valores con x − η₀ > 0 o < 0 (sin ceros, empates con rangos promedio), contra H₁: η {op} {h} con α = {alpha}: p = {p}.";
     detailsNpWalsh: "The estimate for {name} is the Hodges–Lehmann median of the Walsh averages (xᵢ + xⱼ)/2, i ≤ j, {median}, and the interval their order statistics, {lower} to {upper}, with achieved confidence {achieved}%.", "La estimación para {name} es la mediana de Hodges–Lehmann de los promedios de Walsh (xᵢ + xⱼ)/2, i ≤ j, {median}, y el intervalo sus estadísticos de orden, de {lower} a {upper}, con confianza alcanzada de {achieved}%.";
     detailsNpMannWhitney: "Mann-Whitney: W = {w}, the sum of the ranks of {a} in the pooled sample, against H₁: η₁ − η₂ {op} {h} at α = {alpha}: p = {p} ({method}). The estimate is the median of the differences xᵢ − yⱼ, {estimate}, and the interval their order statistics, {lower} to {upper}, with achieved confidence {achieved}%.", "Mann-Whitney: W = {w}, la suma de los rangos de {a} en la muestra combinada, contra H₁: η₁ − η₂ {op} {h} con α = {alpha}: p = {p} ({method}). La estimación es la mediana de las diferencias xᵢ − yⱼ, {estimate}, y el intervalo sus estadísticos de orden, de {lower} a {upper}, con confianza alcanzada de {achieved}%.";
+    detailsNpAchieved: "The achieved confidence is exact, from the statistic's own distribution, and the interval is the narrowest whose confidence is at least the level asked for; common quality software takes the closest level by a normal approximation, which can be a little below it, so the two can differ by one order statistic.", "La confianza alcanzada es exacta, de la propia distribución del estadístico, y el intervalo es el más angosto cuya confianza es al menos el nivel pedido; el software de calidad habitual toma el nivel más cercano con una aproximación normal, que puede quedar un poco abajo, así que los dos pueden diferir en un estadístico de orden.";
     detailsNpExact: "exact, given the ties", "exacto, dados los empates";
     detailsNpAdjusted: "normal approximation, adjusted for ties", "aproximación normal, ajustada por empates";
     detailsNpNormal: "normal approximation", "aproximación normal";
@@ -165,6 +166,7 @@ pub fn nonparametric_story(command: &str, meta: &Value, value: &Value) -> (Vec<V
                     nothing: m("plainNpIfMiddle", &[("h", num("number", hypothesized.unwrap_or(f64::NAN)))]),
                     lower: end("data", &chosen["lower"]),
                     upper: end("data", &chosen["upper"]),
+                    leans: hypothesized.and_then(|h| sample["median"].as_f64().map(|median| median - h)),
                 });
                 plain.extend(story);
                 if off_level(&chosen["confidence"], level) {
@@ -225,6 +227,9 @@ pub fn nonparametric_story(command: &str, meta: &Value, value: &Value) -> (Vec<V
             }
             plain.push(p(if wilcoxon { "plainNpWilcoxonLeans" } else { "plainNpSignLeans" }));
             plain.push(next_moved(significant, hypothesized));
+            if wilcoxon {
+                details.push(p("detailsNpAchieved"));
+            }
             details.push(p("detailsNpReferenceOne"));
         }
         "stat.nonparametrics.mann-whitney" => {
@@ -251,6 +256,7 @@ pub fn nonparametric_story(command: &str, meta: &Value, value: &Value) -> (Vec<V
                 nothing: m("plainNpIfGap", &[("h", num("number", h))]),
                 lower: end("data", &value["lower"]),
                 upper: end("data", &value["upper"]),
+                leans: value["estimate"].as_f64().map(|estimate| estimate - h),
             });
             plain.extend(story);
             if off_level(&value["confidence"], level) {
@@ -285,6 +291,7 @@ pub fn nonparametric_story(command: &str, meta: &Value, value: &Value) -> (Vec<V
                     ("achieved", achieved(&value["confidence"])),
                 ],
             ));
+            details.push(p("detailsNpAchieved"));
             details.push(p("detailsNpReferenceOne"));
         }
         "stat.nonparametrics.kruskal-wallis" | "stat.nonparametrics.mood-median" | "stat.nonparametrics.friedman" => {

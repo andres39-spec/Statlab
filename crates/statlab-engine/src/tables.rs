@@ -1,5 +1,5 @@
 //! Stat › Tables › Tally individual variables, Cross tabulation and chi-square, and Chi-square
-//! goodness-of-fit test, by the methods Minitab 22.6's help describes:
+//! goodness-of-fit test, by the methods common quality software's help describes:
 //!
 //! - Tally: each level's count and cumulative count, and the percents 100·c/N and 100·Σc/N, where
 //!   N counts the rows with a value.
@@ -369,6 +369,9 @@ pub fn chi_square_fit(input: &FitInput) -> Result<FitOutput, EngineError> {
         return Err(EngineError::new("The test needs at least one category."));
     }
     let n = check_total(observed.iter().sum())?;
+    if n == 0.0 {
+        return Err(EngineError::new("Every count is 0, so there is nothing to test."));
+    }
     let k = observed.len();
     let weights: Vec<f64> = match input.test {
         FitTest::Equal => vec![1.0; k],

@@ -69,7 +69,7 @@ Bottle 5 (1,019.6 mL) is far from the rest. Test H₀: η = 1005 against H₁: �
 - W₋ = 3 + 5 + 1 = 9, so W₊ = 78 − 9 = 69, with n = 12.
 - Exact p-value: P(W₊ ≥ 69) = 0.0081, so the two-sided p-value is 0.016. (The normal approximation gives z = 2.31 and p = 0.021.)
 - Hodges–Lehmann estimate of the median: 1006.78 mL.
-- Exact confidence interval: the 14th smallest to the 14th largest of the 78 Walsh averages, 1005.40 to 1008.90 mL, with achieved confidence 95.8%.
+- Exact confidence interval: the 14th smallest to the 14th largest of the 78 Walsh averages, 1005.40 to 1008.90 mL, with achieved confidence 95.8%. StatLab picks the narrowest interval whose exact confidence is at least the level asked for; common quality software takes the closest level by a normal approximation, which can fall a little below it, so the two can differ by one Walsh average.
 
 For comparison, the 1-sample t-test gives t = 2.11 with p = 0.058. Bottle 5 raises the standard deviation from 1.8 mL (without it) to 4.2 mL, which widens the t interval to 1004.9 to 1010.2 mL. The sign test (9 above, 3 below) gives p = 0.146, because it ignores how far each bottle is from 1,005.
 

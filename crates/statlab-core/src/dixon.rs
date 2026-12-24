@@ -50,6 +50,25 @@ impl Between {
         Between { nodes, weights }
     }
 
+    /// ln(Φ(a + s·g) − Φ(a)) − ln g for a small width s·g (the first branch of `ln`), without
+    /// forming ln(s·g), so the factor g can be put back outside an integral.
+    fn ln_scaled(&self, a: f64, s: f64, g: f64) -> f64 {
+        if s <= 0.0 {
+            return f64::NEG_INFINITY;
+        }
+        let d = s * g;
+        let sum: f64 = self
+            .nodes
+            .iter()
+            .zip(&self.weights)
+            .map(|(x, weight)| {
+                let t = 0.5 * d * (1.0 + x);
+                weight * (-a * t - 0.5 * t * t).exp()
+            })
+            .sum();
+        ln_pdf(a) + (0.5 * s * sum).ln()
+    }
+
     fn ln(&self, a: f64, d: f64) -> f64 {
         if d <= 0.0 {
             return f64::NEG_INFINITY;
@@ -97,20 +116,33 @@ pub fn dixon_sf(r: f64, n: usize, i: usize, j: usize) -> f64 {
     }
     let m = n - i - j - 2;
     let between = Between::new();
-    // n!/(j! m! i!), and 1 − r from dv = (1 − r) ds.
-    let coefficient = lgamma(n as f64 + 1.0) - lgamma(j as f64 + 1.0) - lgamma(m as f64 + 1.0) - lgamma(i as f64 + 1.0) + (-r).ln_1p();
+    let gap = 1.0 - r;
+    // n!/(j! m! i!), and (1 − r)^(m + 1): 1 − r from dv = (1 − r) ds, and each of the m values
+    // between u and v adds a factor 1 − r to the chance Φ(v) − Φ(u), which `scaled` leaves out.
+    // Both are put back after the integral, so its logarithms do not carry ln(1 − r).
+    let coefficient =
+        lgamma(n as f64 + 1.0) - lgamma(j as f64 + 1.0) - lgamma(m as f64 + 1.0) - lgamma(i as f64 + 1.0) + (m + 1) as f64 * (-r).ln_1p();
+    let scaled = |a: f64, s: f64| {
+        let t = s * gap;
+        if t < 1.0 && t * a.abs().max((a + t).abs()) < 1.0 { between.ln_scaled(a, s, gap) } else { between.ln(a, t) - gap.ln() }
+    };
     let mut outer = |u: f64| {
         let reach = EDGE - u;
         if reach <= 0.0 {
             return 0.0;
         }
-        let low = coefficient + ln_pdf(u) + if j > 0 { j as f64 * log_ndtr(u) } else { 0.0 };
+        let low = ln_pdf(u) + if j > 0 { j as f64 * log_ndtr(u) } else { 0.0 };
+        // The integrand's logarithm near s = 0. Far out in u it reaches −1,000 and more, whose
+        // rounding, about 10⁻¹³ of each value, no inner integral can get under; those integrals
+        // count for nothing in the whole, so they are asked only for what their values hold
+        // (asking for 10⁻¹⁴ there split each into 4,000 pieces, 8 s a p-value as r nears 1).
+        let size = (low + ln_pdf(u) + log_ndtr(-u)).abs() + m as f64 * ln_pdf(u).abs();
         let mut inner = |s: f64| {
-            let t = s * (1.0 - r);
+            let t = s * gap;
             let (v, w) = (u + t, u + s);
             let mut value = low + ln_pdf(v) + log_ndtr(-w);
             if m > 0 {
-                value += m as f64 * between.ln(u, t);
+                value += m as f64 * scaled(u, s);
             }
             if i == 2 {
                 // 2Q(v) − Q(w) = Q(v) + (Φ(w) − Φ(v)).
@@ -118,9 +150,10 @@ pub fn dixon_sf(r: f64, n: usize, i: usize, j: usize) -> f64 {
             }
             value.exp()
         };
-        adaptive(&mut inner, 0.0, reach, (reach / 4.0).ceil().max(1.0) as usize, 1e-14)
+        let tolerance = 1e-14f64.max(16.0 * f64::EPSILON * size);
+        adaptive(&mut inner, 0.0, reach, (reach / 4.0).ceil().max(1.0) as usize, tolerance)
     };
-    adaptive(&mut outer, -EDGE, EDGE, 16, 1e-13).min(1.0)
+    (coefficient.exp() * adaptive(&mut outer, -EDGE, EDGE, 16, 1e-13)).min(1.0)
 }
 
 /// The ratio for the largest value and for the smallest, (x₍ₙ₎ − x₍ₙ₋ᵢ₎)/(x₍ₙ₎ − x₍ⱼ₊₁₎) and

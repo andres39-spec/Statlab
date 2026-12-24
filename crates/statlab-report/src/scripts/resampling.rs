@@ -817,7 +817,8 @@ pub fn read_resampling(meta: &statlab_data::json::Js, value: Option<&statlab_dat
                     ("splits", num("count", &value["splits"])),
                     ("extreme", num("count", &value["extreme"])),
                     ("alternative", alternative),
-                    ("p", num("p", &value["p"])),
+                    // As many digits as tell the p-value from 0 and from α (M4 review: "p = 0.000").
+                    ("p", num(&format!("sig{}", crate::views::p_digits(value["p"].as_f64().unwrap_or(f64::NAN), 0.05)), &value["p"])),
                 ],
             )];
             if !exact {

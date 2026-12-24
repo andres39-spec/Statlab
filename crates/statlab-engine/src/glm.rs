@@ -45,7 +45,7 @@ use crate::fit_regression::{
 const GROUPS: u64 = 10;
 
 /// The most steps of the scoring.
-const MOST_STEPS: usize = 100;
+const MOST_STEPS: usize = 2000;
 
 /// A step this small against each coefficient's standard error ends the scoring.
 const CONVERGED: f64 = 1e-12;
@@ -61,6 +61,16 @@ const STALLED: f64 = 0.8;
 /// A fitted chance (or its complement, or a fitted rate against the overall one) this small where the data have none is
 /// a separation: the coefficients run off without bound.
 const SEPARATED: f64 = 1e-13;
+
+/// A separated row's linear predictor keeps running off by about 1 a scoring step; at an optimum
+/// it moves by far less than this.
+const MOVING: f64 = 1e-6;
+
+/// A step may raise the deviance by this share of it and still count as no rise: rounding.
+const ROUNDING: f64 = 1e-13;
+
+/// How many times a scoring step is halved before the fit counts as at rounding.
+const MOST_HALVINGS: usize = 60;
 
 const SEPARATED_EVENTS: &str = "The predictors separate the events from the nonevents (completely or nearly), so the coefficients run off without bound and the model cannot be fitted.";
 const SEPARATED_COUNTS: &str =
@@ -428,6 +438,15 @@ impl Data<'_> {
 
         let mut last = f64::INFINITY;
         let mut converged = false;
+        let mut before = b.clone();
+        let deviance_at = |b: &[f64]| -> f64 {
+            let (mu, rest, _, w) = self.means(link, &kept_values, &all, b);
+            if w.iter().any(|v| !(*v >= 0.0 && v.is_finite())) {
+                return f64::NAN;
+            }
+            (0..k).map(|i| self.unit_deviance(self.y[i], self.m[i], mu[i], rest[i])).sum::<f64>()
+        };
+        let mut current = deviance_at(&b);
         for _ in 0..MOST_STEPS {
             let (mu, rest, d, w) = self.means(link, &kept_values, &all, &b);
             if w.iter().any(|v| !(*v >= 0.0 && v.is_finite())) {
@@ -436,17 +455,34 @@ impl Data<'_> {
             let r = self.working(&mu, &rest, &d);
             let ls = least_squares(&kept_values, &r, Some(&w));
             let inverse = ls.inverse();
+            let step: Vec<f64> = ls.coefficients.iter().map(|v| if v.is_finite() { *v } else { 0.0 }).collect();
+            // Full scoring steps overshoot on a model that fits badly, so a step that raises the
+            // deviance (or leaves a weight that is not finite) is halved until it does not.
+            let mut scale = 1.0;
+            let mut next: Vec<f64> = b.iter().zip(&step).map(|(bj, sj)| bj + sj).collect();
+            let mut trial = deviance_at(&next);
+            let mut halvings = 0;
+            let lower =
+                |trial: f64, current: f64| trial.is_finite() && (current.is_nan() || trial <= current + ROUNDING * current.abs().max(1.0));
+            while !lower(trial, current) && halvings < MOST_HALVINGS {
+                scale *= 0.5;
+                halvings += 1;
+                next = b.iter().zip(&step).map(|(bj, sj)| bj + scale * sj).collect();
+                trial = deviance_at(&next);
+            }
+            if !lower(trial, current) {
+                // No step lowers the deviance: scoring has gone as far as it can.
+                break;
+            }
             let mut worst: f64 = 0.0;
-            for (j, step) in ls.coefficients.iter().enumerate() {
-                if !step.is_finite() {
-                    continue;
-                }
-                b[j] += step;
+            for (j, sj) in step.iter().enumerate() {
                 let se = inverse[j][j].sqrt();
                 if se > 0.0 {
-                    worst = worst.max(step.abs() / se);
+                    worst = worst.max((scale * sj).abs() / se);
                 }
             }
+            before = std::mem::replace(&mut b, next);
+            current = trial;
             // Converged, or at rounding: the steps no longer shrink.
             if worst <= CONVERGED || (worst < STAGNANT && worst > STALLED * last) {
                 converged = true;
@@ -456,15 +492,43 @@ impl Data<'_> {
         }
         // Steps still shrinking slowly at rounding's level when the steps run out are as close as it gets.
         converged |= last < STAGNANT;
+        if !converged && link != Link::Logit && link != Link::Log {
+            // Fisher's scoring need not settle for the normit and gompit, whose expected information
+            // can differ from the observed so far that its steps circle the optimum or creep away from
+            // it (in exact arithmetic too); Newton's method on the observed information settles there.
+            if let Some((polished, previous)) = self.newton(link, &kept_values, &b) {
+                before = previous;
+                b = polished;
+                converged = true;
+            }
+        }
         let (mu, rest, d, w) = self.means(link, &kept_values, &all, &b);
         let overall = self.y.iter().sum::<f64>() / self.offset.iter().map(|o| o.exp()).sum::<f64>();
+        // A row whose fitted chance runs to 0 or 1 where its data have none or all is separated
+        // only while its linear predictor is still running off: at an optimum that exists a
+        // fitted chance can be far below 1e-13 and stay there.
+        let eta = |b: &[f64], i: usize| sum(all.iter().zip(b).map(|(&j, &bj)| kept_values[j][i] * Dd::new(bj))).to_f64();
+        let moving = |i: usize| !converged || (eta(&b, i) - eta(&before, i)).abs() > MOVING;
         let mut separated = (0..k).any(|i| {
             if self.binomial {
-                (self.y[i] == 0.0 && mu[i] < SEPARATED) || (self.y[i] == self.m[i] && rest[i] < SEPARATED)
+                ((self.y[i] == 0.0 && mu[i] < SEPARATED) || (self.y[i] == self.m[i] && rest[i] < SEPARATED)) && moving(i)
             } else {
                 self.y[i] == 0.0 && mu[i] / self.offset[i].exp() < SEPARATED * overall
             }
         });
+        if !separated && self.binomial {
+            // Quasi-complete separation can also settle: once the separated rows' weights fall to
+            // nothing, the weighted fit loses the direction that separates them and scoring stops.
+            // The optimum exists only if the rows whose chance stays inside (0, 1) fix every
+            // coefficient (M4 review 9).
+            let extreme = |i: usize| (self.y[i] == 0.0 && mu[i] < SEPARATED) || (self.y[i] == self.m[i] && rest[i] < SEPARATED);
+            if (0..k).any(extreme) {
+                let inside: Vec<usize> = (0..k).filter(|&i| !extreme(i)).collect();
+                let rows: Vec<Vec<Dd>> = kept_values.iter().map(|column| inside.iter().map(|&i| column[i]).collect()).collect();
+                let any: Vec<f64> = (0..inside.len()).map(|i| i as f64).collect();
+                separated = inside.len() < p || least_squares(&rows, &any, None).aliased.iter().any(|&a| a);
+            }
+        }
         if separated && !self.binomial {
             // The counts' optimum exists when the rows with a count above 0 alone fix every
             // coefficient (Haberman, 1974), however small the means of the zeros come out.
@@ -493,6 +557,94 @@ impl Data<'_> {
         Ok(Fitted { columns, values, kept, b, mu, rest, w, fit, inverse, deviance })
     }
 
+    /// Newton's method on the observed information from b, each step halved while the deviance
+    /// rises: the coefficients and the ones before the last step, once a step is below CONVERGED of
+    /// each coefficient's standard error; None if the observed information is not positive or the
+    /// steps do not settle.
+    #[allow(clippy::needless_range_loop, reason = "the rows and coefficients index several arrays at once")]
+    fn newton(&self, link: Link, values: &[Vec<Dd>], start: &[f64]) -> Option<(Vec<f64>, Vec<f64>)> {
+        let k = self.y.len();
+        let p = start.len();
+        let all: Vec<usize> = (0..p).collect();
+        let deviance_at = |b: &[f64]| -> f64 {
+            let (mu, rest, _, w) = self.means(link, values, &all, b);
+            if w.iter().any(|v| !(*v >= 0.0 && v.is_finite())) {
+                return f64::NAN;
+            }
+            (0..k).map(|i| self.unit_deviance(self.y[i], self.m[i], mu[i], rest[i])).sum::<f64>()
+        };
+        let mut b = start.to_vec();
+        let mut current = deviance_at(&b);
+        let mut last = f64::INFINITY;
+        for _ in 0..MOST_STEPS {
+            // The score Σ x·u and the observed information Σ x·x'·v, each row's u and v from μ, 1 − μ,
+            // dμ/dη = d, r = d/(μ(1 − μ)) and s = (d²μ/dη²)/d.
+            let mut score = vec![Dd::new(0.0); p];
+            let mut information = vec![vec![Dd::new(0.0); p]; p];
+            for i in 0..k {
+                let eta = Dd::new(self.offset[i]) + sum(all.iter().zip(&b).map(|(&j, &bj)| values[j][i] * Dd::new(bj)));
+                let (mu, rest, d) = link.mean_at(eta.hi, eta.lo);
+                let (r, slope) = match link {
+                    Link::Gompit => {
+                        let e = eta.hi.exp();
+                        (e / mu, 1.0 - e)
+                    }
+                    _ => (d / (mu * rest), -eta.hi),
+                };
+                if d == 0.0 || !(r.is_finite() && slope.is_finite()) {
+                    continue;
+                }
+                let gap = if mu > 0.5 { (self.y[i] - self.m[i]) + self.m[i] * rest } else { self.y[i] - self.m[i] * mu };
+                let q = r * (slope - r * (rest - mu));
+                let u = gap * r;
+                let v = self.m[i] * d * r - gap * q;
+                for a in 0..p {
+                    let xa = values[a][i];
+                    score[a] = score[a] + xa * Dd::new(u);
+                    for c in 0..=a {
+                        information[a][c] = information[a][c] + xa * values[c][i] * Dd::new(v);
+                    }
+                }
+            }
+            for a in 0..p {
+                for c in 0..a {
+                    information[c][a] = information[a][c];
+                }
+            }
+            let inverse = invert(&information)?;
+            let step: Vec<f64> = (0..p).map(|a| sum((0..p).map(|c| inverse[a][c] * score[c])).to_f64()).collect();
+            let mut worst: f64 = 0.0;
+            for a in 0..p {
+                let se = inverse[a][a].to_f64();
+                if se.is_nan() || se <= 0.0 || !step[a].is_finite() {
+                    return None;
+                }
+                worst = worst.max(step[a].abs() / se.sqrt());
+            }
+            let lower = |trial: f64| trial.is_finite() && trial <= current + ROUNDING * current.abs().max(1.0);
+            let mut scale = 1.0;
+            let mut next: Vec<f64> = b.iter().zip(&step).map(|(bj, sj)| bj + sj).collect();
+            let mut trial = deviance_at(&next);
+            let mut halvings = 0;
+            while !lower(trial) && halvings < MOST_HALVINGS {
+                scale *= 0.5;
+                halvings += 1;
+                next = b.iter().zip(&step).map(|(bj, sj)| bj + scale * sj).collect();
+                trial = deviance_at(&next);
+            }
+            if !lower(trial) {
+                return None;
+            }
+            let previous = std::mem::replace(&mut b, next);
+            current = trial;
+            if scale * worst <= CONVERGED || (worst < STAGNANT && worst > STALLED * last) {
+                return Some((b, previous));
+            }
+            last = worst;
+        }
+        None
+    }
+
     /// A column's power-of-two scale: its continuous predictors' together.
     fn shift(&self, column: &Column) -> i32 {
         column.continuous.iter().map(|&f| self.prepared.shifts[f]).sum()
@@ -506,6 +658,40 @@ fn wald(fitted: &Fitted, own: &[usize]) -> f64 {
         own.iter().zip(&root).map(|(&a, ra)| own.iter().zip(&root).map(|(&c, rc)| fitted.inverse[a][c] / (ra * rc)).collect()).collect();
     let b: Vec<f64> = own.iter().zip(&root).map(|(&a, ra)| fitted.b[a] / ra).collect();
     quadratic_form(&block, &b).max(0.0)
+}
+
+/// The inverse of a symmetric matrix by Gauss-Jordan elimination with partial pivoting in
+/// double-double; None when it is singular.
+#[allow(clippy::needless_range_loop, reason = "row operations read one row while writing another")]
+fn invert(matrix: &[Vec<Dd>]) -> Option<Vec<Vec<Dd>>> {
+    let p = matrix.len();
+    let mut rows: Vec<Vec<Dd>> = matrix
+        .iter()
+        .enumerate()
+        .map(|(i, row)| row.iter().copied().chain((0..p).map(|j| Dd::new(if i == j { 1.0 } else { 0.0 }))).collect())
+        .collect();
+    for col in 0..p {
+        let pivot = (col..p).max_by(|&a, &c| rows[a][col].abs().to_f64().total_cmp(&rows[c][col].abs().to_f64()))?;
+        if rows[pivot][col].to_f64() == 0.0 || !rows[pivot][col].is_finite() {
+            return None;
+        }
+        rows.swap(col, pivot);
+        let lead = rows[col][col];
+        for v in rows[col].iter_mut() {
+            *v = *v / lead;
+        }
+        for r in 0..p {
+            if r != col {
+                let factor = rows[r][col];
+                if factor.to_f64() != 0.0 {
+                    for j in 0..2 * p {
+                        rows[r][j] = rows[r][j] - factor * rows[col][j];
+                    }
+                }
+            }
+        }
+    }
+    Some(rows.into_iter().map(|row| row[p..].to_vec()).collect())
 }
 
 fn test(df: usize, wald: f64, lr: f64) -> GlmTest {
@@ -720,8 +906,10 @@ fn glm(input: &GlmInput, link: Link) -> Result<GlmOutput, EngineError> {
             continue;
         }
         let rest: Vec<usize> = model.iter().copied().filter(|&u| u != t).collect();
-        let without = data.fit(&rest)?;
-        terms.push(test(own.len(), wald(&fitted, &own), (without.deviance - fitted.deviance).max(0.0)));
+        // A reduced model that cannot be fitted (the rest of the terms separate the events) leaves
+        // this term without its likelihood-ratio test, not the whole analysis.
+        let lr = data.fit(&rest).map_or(f64::NAN, |without| (without.deviance - fitted.deviance).max(0.0));
+        terms.push(test(own.len(), wald(&fitted, &own), lr));
     }
 
     // The deviance and log-likelihood on the rows as given.

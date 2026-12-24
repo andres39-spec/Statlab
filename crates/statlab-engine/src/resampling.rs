@@ -8,7 +8,7 @@
 //!   its n values with replacement, and the statistic (mean, median, standard deviation, variance,
 //!   sum, minimum or maximum) is worked out on each. The bootstrap distribution's mean and standard
 //!   deviation (the bootstrap standard error) are reported, with the percentile interval as
-//!   Minitab 22.6's help defines it: the order statistics x₍ₗ₎ and x₍ᵤ₎ of the B sorted values, with
+//!   common quality software's help defines it: the order statistics x₍ₗ₎ and x₍ᵤ₎ of the B sorted values, with
 //!   l = Bα/2 and u = B(1 − α/2) (Bα or B(1 − α) for a bound), interpolated linearly when l or u is
 //!   not whole, and no interval when l falls below 1 (fewer than 40 resamples for 95%).
 //! - **2-sample bootstrap**: the first sample's B resamples, then the second's, and the difference
@@ -236,7 +236,7 @@ fn resample(statistic: Statistic, xs: &[f64], b: usize, rng: &mut NumpyRandom) -
 }
 
 /// The order statistic x₍ₚₒₛ₎ of the sorted values, from 1, interpolated linearly when pos is not
-/// whole (Minitab's percentile interval); none below 1 or past the last value.
+/// whole (common quality software's percentile interval); none below 1 or past the last value.
 fn order_statistic(sorted: &[f64], pos: f64) -> Option<f64> {
     if pos.is_nan() || pos < 1.0 {
         return None;

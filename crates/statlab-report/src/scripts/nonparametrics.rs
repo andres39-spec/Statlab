@@ -333,7 +333,7 @@ for name, (xs, missing) in zip(names, samples):
         n = below + above
         row.update(below=below, equal=len(xs) - n, above=above)
         if n > 0:
-            # The exact binomial(n, 1/2) tail; Minitab's own p-value from n = 51 on is the normal one.
+            # The exact binomial(n, 1/2) tail; common quality software's own p-value from n = 51 on is the normal one.
             if alternative == "greater":
                 row["p"] = binom_ge(above, n, 0.5)
             elif alternative == "less":

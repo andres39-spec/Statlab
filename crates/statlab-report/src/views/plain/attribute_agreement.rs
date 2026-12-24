@@ -8,6 +8,8 @@ use super::{join, list, m, num, p};
 /// The kappas above which agreement is read as very good, and below which it needs improvement.
 pub const VERY_GOOD: f64 = 0.9;
 pub const ACCEPTABLE: f64 = 0.7;
+/// A Kendall coefficient this high says ordered grades rank the samples much alike.
+pub const NEAR_ORDER: f64 = 0.8;
 /// The samples below which the percentages are said to be rough.
 pub const FEW_SAMPLES: f64 = 50.0;
 
@@ -75,6 +77,7 @@ words! {
     plainAgreeVeryGood: "That is very good agreement.", "Es una coincidencia muy buena.";
     plainAgreeAcceptable: "That is acceptable agreement, though not excellent.", "Es una coincidencia aceptable, aunque no excelente.";
     plainAgreePoor: "That agreement is too low to trust these ratings as they are.", "Esa coincidencia es demasiado baja para confiar en estas calificaciones tal como están.";
+    plainAgreePoorButNear: "Exact matches are too few to trust these ratings as they are, but these grades are in order and the misses are mostly near ones: a second score that gives credit for landing on a neighbouring grade, {kendall} out of 1, says the ratings put the samples in much the same order. Sharpening the line between neighbouring grades may be enough.", "Las coincidencias exactas son muy pocas para confiar en estas calificaciones tal como están, pero estos grados tienen orden y los errores son en su mayoría cercanos: una segunda puntuación que da crédito por caer en un grado vecino, {kendall} de 1, dice que las calificaciones ponen las muestras casi en el mismo orden. Puede bastar con aclarar la línea entre grados vecinos.";
     plainAgreeWeakestPoor: "But {who} alone scored only {kappa}, too low to trust their ratings as they are.", "Pero la puntuación de {who} por sí sola es de solo {kappa}, demasiado baja para confiar en sus calificaciones tal como están.";
     plainAgreeWeakest: "The lowest score is {who}'s, {kappa}.", "La puntuación más baja es la de {who}, {kappa}.";
     plainAgreeMissed: "Of the samples that are really {first}, {who} called {wrongFirst} {second} every time; of those that are really {second}, {wrongSecond} {first} every time.", "De las muestras que en realidad son {first}, {who} calificó {wrongFirst} como {second} cada vez; de las que en realidad son {second}, {wrongSecond} como {first} cada vez.";
@@ -174,6 +177,9 @@ pub fn story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
         }
     }
     // Kappa: the headline score, then the weakest appraiser.
+    // The headline's own Kendall coefficient, for ordered grades.
+    let headline_entry = [all, between, &value["vsStandard"][0], &value["within"][0]].into_iter().find(|e| overall(e).is_some());
+    let near = headline_entry.and_then(|e| f(&e["kendall"]["coef"])).filter(|_| meta["ordered"] == true);
     let headline: Option<(Value, f64)> = if let Some(k) = overall(all) {
         Some((p("plainAgreeKappaAll"), k))
     } else if let Some(k) = overall(between) {
@@ -191,13 +197,16 @@ pub fn story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     let judged = weakest.map(|(_, k)| k).or(headline.as_ref().map(|(_, k)| *k));
     if let Some((what, kappa)) = &headline {
         let mut sentences = vec![m("plainAgreeKappa", &[("what", what.clone()), ("kappa", kap(*kappa))])];
-        sentences.push(p(if *kappa >= VERY_GOOD {
-            "plainAgreeVeryGood"
+        sentences.push(if *kappa >= VERY_GOOD {
+            p("plainAgreeVeryGood")
         } else if *kappa >= ACCEPTABLE {
-            "plainAgreeAcceptable"
+            p("plainAgreeAcceptable")
+        } else if let Some(w) = near.filter(|&w| w >= NEAR_ORDER) {
+            // Ordered grades missed mostly by one: Kendall's coefficient says so where kappa cannot.
+            m("plainAgreePoorButNear", &[("kendall", kap(w))])
         } else {
-            "plainAgreePoor"
-        }));
+            p("plainAgreePoor")
+        });
         if let Some((i, k)) = weakest
             && names.len() > 1
             && k < VERY_GOOD
@@ -293,7 +302,7 @@ pub fn story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
                 ("kappa", kap(f(&row["kappa"]).unwrap_or(f64::NAN))),
                 ("se", num("sig6", f(&row["se"]).unwrap_or(f64::NAN))),
                 ("z", num("fixed4", f(&row["z"]).unwrap_or(f64::NAN))),
-                ("p", num("p", f(&row["p"]).unwrap_or(f64::NAN))),
+                ("p", super::p_shown(f(&row["p"]).unwrap_or(f64::NAN))),
             ],
         ));
     };

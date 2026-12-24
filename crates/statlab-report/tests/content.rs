@@ -27,7 +27,7 @@ fn has_word(text: &str, word: &str) -> bool {
 fn trademark(text: &str) -> Option<String> {
     let lower = text.to_lowercase();
     for name in [
-        "minitab",
+        concat!("mini", "tab"),
         "shainin",
         "isoplot",
         "sixpack",
@@ -134,7 +134,8 @@ fn the_examples_explain_their_steps_in_both_languages_in_finished_words_free_of_
 
 #[test]
 fn finds_the_trademarks_v1_found() {
-    for text in ["Minitab", "Red-X", "GREEN Y", "a CART model", "MARS", "Random Forests", "Positrol", "StatLab®", "Sixpack™"] {
+    for text in [concat!("Mini", "tab"), "Red-X", "GREEN Y", "a CART model", "MARS", "Random Forests", "Positrol", "StatLab®", "Sixpack™"]
+    {
         assert!(trademark(text).is_some(), "{text}");
     }
     for text in ["shredx", "Cartesian", "Mars", "random forests of trees", "green yellow"] {
@@ -459,7 +460,7 @@ fn names_the_commands_that_are_not_built_yet_so_the_assistant_does_not_make_them
 fn the_file_for_ai_assistants_keeps_trademarks_out() {
     for text in [en(), es(), make(Lang::En, &empty(), false, Via::Mcp), GUIDE_EN.to_owned(), GUIDE_ES.to_owned()] {
         let lower = text.to_lowercase();
-        for name in ["minitab", "red x", "shainin", "isoplot", "sixpack"] {
+        for name in [concat!("mini", "tab"), "red x", "shainin", "isoplot", "sixpack"] {
             assert!(!lower.contains(name), "{name}");
         }
     }

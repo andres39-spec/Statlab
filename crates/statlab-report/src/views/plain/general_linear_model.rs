@@ -35,11 +35,13 @@ words! {
         "Algunos coeficientes tienen alias, así que las medias ajustadas y sus comparaciones no se pueden estimar.";
     glmTukeyDiffer: "{factor}: by Tukey's method, {count} of the {pairs} pairs of fitted means differ at α = {alpha}; the intervals hold all together with {level} confidence, each alone with {individual}.",
         "{factor}: según el método de Tukey, {count} de los {pairs} pares de medias ajustadas difieren con α = {alpha}; los intervalos se cumplen todos juntos con {level} de confianza, cada uno por separado con {individual}.";
+    glmTukeyDifferOne: "{factor}: by Tukey's method, the one pair of fitted means differs at α = {alpha}; its interval holds with {level} confidence.",
+        "{factor}: según el método de Tukey, el único par de medias ajustadas difiere con α = {alpha}; su intervalo se cumple con {level} de confianza.";
     glmTukeyNone: "{factor}: by Tukey's method, no pair of fitted means differs at α = {alpha}; the intervals hold all together with {level} confidence, each alone with {individual}.",
         "{factor}: según el método de Tukey, ningún par de medias ajustadas difiere con α = {alpha}; los intervalos se cumplen todos juntos con {level} de confianza, cada uno por separado con {individual}.";
     glmTermsMeans: "Fitted mean", "Media ajustada";
     glossaryGlmMean: "the model's mean of the response at a level of a factor, the other factors' levels weighed alike and each covariate at its mean.",
-        "la media de la respuesta que da el modelo en un nivel de un factor, con los niveles de los demás factores pesados igual y cada covariable en su media.";
+        "la media de la respuesta que da el modelo en un nivel de un factor, con los niveles de los demás factores ponderados por igual y cada covariable en su media.";
 
     // In plain words.
     plainGenAsk: "You asked how {response} differs between the levels of {factors}, from {n} rows where every one of them was recorded.",
@@ -49,7 +51,7 @@ words! {
     plainGenAskTogether: "It also allows for an interaction, where the difference one factor makes depends on the level of another.",
         "También toma en cuenta una interacción, cuando la diferencia que hace un factor depende del nivel de otro.";
     plainGenMeans: "The averages of {response} for each {factor}, with the other factors weighed alike, are {list}.",
-        "Los promedios de {response} para cada {factor}, con los demás factores pesados igual, son {list}.";
+        "Los promedios de {response} para cada {factor}, con los demás factores ponderados por igual, son {list}.";
     plainGenLevelMean: "{mean} at {level}", "{mean} en {level}";
     plainGenMeansMore: "the table gives the other {count}", "la tabla da los otros {count}";
     plainGenPairsApart: "Comparing every pair of them, and allowing for how many pairs that makes, {list} differ by more than luck would give.",
@@ -275,7 +277,7 @@ pub fn glm_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
         if let (Some(ss), Some(f_value), Some(p_value)) = (f(&value["regression"]["ss"]), f(&value["regression"]["f"]), model_p) {
             details.push(m(
                 "detailsGenTests",
-                &[("ss", sig(ss)), ("df", num("count", df)), ("f", num("fixed2", f_value)), ("p", num("p", p_value))],
+                &[("ss", sig(ss)), ("df", num("count", df)), ("f", num("fixed2", f_value)), ("p", super::p_shown(p_value))],
             ));
         }
         let level = num("number", f(&meta["level"]).unwrap_or(95.0));

@@ -2,8 +2,8 @@
 Reference values for StatLab's Stat › Power and Sample Size › Sample size for
 estimation and Sample size for tolerance intervals
 (crates/statlab-engine/src/sample_size.rs), worked out with mpmath at 30 digits
-by the methods Minitab 22.6's help describes (Methods and formulas for Sample
-Size for Estimation and for Tolerance Intervals).
+by the methods common quality software's help documents for sample size for
+estimation and for tolerance intervals.
 
 Estimation: the confidence interval at the planning value S has a margin below,
 S − S_L, and above, S_U − S, with a = α/2 (two-sided) or α (a bound):
@@ -32,8 +32,8 @@ chance at most α*; given n, the P* where that chance is α*.
   apart cover at least P with chance P(Bin(n, P) ≤ j − 1); j is the fewest
   that reach the confidence (at most n − 1 two-sided, n one-sided).
 
-Minitab's help works its examples out to these values (checked by the engine's
-tests): a mean within ±5 with σ = 22.5 needs 81; 95% coverage, 95%
+Some sizes these give, which the engine's tests also hold: a mean within ±5
+with σ = 22.5 needs 81; 95% coverage, 95%
 confidence and a 5% chance of more than 96% need 2480 (normal) and 4654
 (nonparametric), and more than 97%, 525 and 1036.
 
@@ -493,8 +493,8 @@ def tol(coverage=95, targets=(), sizes=(), interval='two-sided', level=95, proba
 
 # ---- Cases --------------------------------------------------------------------------------------
 
-# Minitab's help: a mean within ±5 with σ = 22.5.
-rows = estimation('Mean, the help\'s resistors', est('mean', 22.5, margins=[5]))
+# A mean within ±5 with σ = 22.5.
+rows = estimation('Mean, within ±5 with σ 22.5', est('mean', 22.5, margins=[5]))
 assert rows[0]['size'] == 81, rows
 for interval in ['two-sided', 'lower', 'upper']:
     estimation(f'Mean, σ known, sizes, {interval}', est('mean', 4, margins=[1, 0.25], interval=interval, known=True))
@@ -509,10 +509,10 @@ estimation('Proportion, a rare event', est('proportion', 0.002, margins=[0.001])
 estimation('Proportion, a large sample', est('proportion', 0.5, margins=[0.001]))
 estimation('Standard deviation, a fine margin', est('stdev', 1, margins=[0.05], level=99))
 
-# Minitab's help: 95% coverage, 95% confidence, a 5% chance of more than 96% or 97%.
-rows = tolerance('Two-sided, the help\'s washers', tol(targets=[96, 97]))
+# 95% coverage, 95% confidence, a 5% chance of more than 96% or 97%.
+rows = tolerance('Two-sided, more than 96% or 97%', tol(targets=[96, 97]))
 assert [(r['normal'], r['nonparametric']) for r in rows] == [(2480, 4654), (525, 1036)], rows
-rows = tolerance('Two-sided, the help\'s sample sizes', tol(sizes=[50, 100, 1000]))
+rows = tolerance('Two-sided, 50, 100 and 1000 values', tol(sizes=[50, 100, 1000]))
 tolerance('Two-sided, 90% coverage', tol(coverage=90, targets=[92, 95]))
 tolerance('One-sided, sizes', tol(targets=[96, 98], interval='one-sided'))
 tolerance('One-sided, targets', tol(sizes=[20, 300], interval='one-sided'))

@@ -39,8 +39,8 @@ Aplican las ocho [pruebas de causas especiales](learn:special-cause-tests), con 
 | --- | --- |
 | 1 | 1 punto más allá de 3σ |
 | 2 | 9 puntos seguidos del mismo lado de la línea central |
-| 3 | 6 puntos seguidos todos en aumento o todos en descenso |
-| 4 | 14 puntos seguidos alternando arriba y abajo |
+| 3 | 7 puntos seguidos, todos subiendo o todos bajando (6 pasos en el mismo sentido) |
+| 4 | 15 puntos seguidos, alternando arriba y abajo (14 pasos) |
 | 5 | 2 de 3 puntos más allá de 2σ del mismo lado |
 | 6 | 4 de 5 puntos más allá de 1σ del mismo lado |
 | 7 | 15 puntos seguidos dentro de 1σ |
@@ -58,7 +58,7 @@ Un laboratorio de hospital corre cada mañana una muestra de control de glucosa 
 
 Todos los valores en mg/dL. La media es x̄ = 100.45 mg/dL. Los 19 rangos móviles suman 37.4, así que MR̄ = 1.968 mg/dL y σ̂ = 1.968 / 1.128 = 1.745 mg/dL.
 
-- LCS = 100.45 + 3 × 1.745 = 105.69 mg/dL; LCI = 95.21 mg/dL.
+- LCS = 100.45 + 3 × 1.745 = 105.69 mg/dL; LCI = 95.21 mg/dL (StatLab, que parte de la media y σ sin redondear, da 105.683 y 95.217).
 - La zona de 1σ va de 98.70 a 102.20 mg/dL; la de 2σ, de 96.96 a 103.94 mg/dL.
 
 El día 21 se carga un lote nuevo de reactivo. Los cuatro resultados siguientes son 103.4, 103.5, 102.6 y 104.9 mg/dL.
@@ -79,7 +79,7 @@ Ningún resultado después del nuevo lote de reactivo cruzó una línea, pero lo
 
 - **Un punto fuera de los límites** es un cambio grande y repentino, o un error en esa medición. Repítela o revísala antes de actuar sobre el proceso.
 - **La prueba 2 o la prueba 6** suelen indicar un cambio de nivel, típico después de un lote nuevo, una recalibración o un mantenimiento.
-- **La prueba 3** (6 seguidos en aumento o en descenso) apunta a una deriva: un reactivo que envejece, una herramienta que se desgasta, una temperatura que sube poco a poco.
+- **La prueba 3** (6 subidas o 6 bajadas seguidas) apunta a una deriva: un reactivo que envejece, una herramienta que se desgasta, una temperatura que sube poco a poco.
 - **La prueba 7** (15 seguidos pegados a la línea central) suele indicar que σ̂ es demasiado grande, por ejemplo porque la base incluyó una causa especial.
 
 En los laboratorios que hacen control de calidad, este formato se conoce como gráfica de Levey-Jennings. Esa gráfica suele tomar σ de la desviación estándar de los valores de la base; aquí esa desviación estándar es 2.09 mg/dL, mayor que σ̂ porque también contiene cualquier deriva de los 20 días.

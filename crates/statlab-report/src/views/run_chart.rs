@@ -85,7 +85,9 @@ fn reading(row: &RunChartRow, regional: Regional, t: Say) -> Vec<String> {
     }
     if let Some(updown) = &row.updown {
         let runs = number(updown.runs);
-        if below(updown.trends) {
+        if updown.trends.is_none() {
+            out.push(t.t(results::rcExplainUpDownNone));
+        } else if below(updown.trends) {
             out.push(t.v(
                 results::rcExplainTrends,
                 &[("runs", &runs), ("expected", &expected(updown.expected)), ("p", &write_p(updown.trends, regional))],

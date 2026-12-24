@@ -237,7 +237,7 @@ fn the_examples_tell_what_their_results_show() {
             "shaft-diameters" => &[
                 "stat.control-charts.individuals.i-mr: i: none; mr: none",
                 "stat.control-charts.subgroups.xbar-r: xbar: 19 (1); r: none",
-                "stat.control-charts.subgroups.xbar: xbar: 19 (1), 24 (3)",
+                "stat.control-charts.subgroups.xbar: xbar: 19 (1)",
                 "stat.control-charts.subgroups.r: r: none",
             ],
             "molding-defects" => &[

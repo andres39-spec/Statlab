@@ -201,6 +201,12 @@ pub(crate) fn deviance(x: f64, m: f64) -> f64 {
     x * (x / m).ln() + m - x
 }
 
+/// ln(1 − k/n) for whole 0 < k < n: from ln_1p where k/n is small, and from the exact n − k where
+/// k is near n, since −k/n rounded would lose the digits of 1 − k/n (10⁻⁷ of it at n = 10⁹).
+fn ln_rest(k: f64, n: f64) -> f64 {
+    if k < 0.5 * n { (-k / n).ln_1p() } else { ((n - k) / n).ln() }
+}
+
 /// P(X = k) for a binomial X with n trials and event probability p, for whole 0 <= k <= n:
 /// SciPy's `binom.pmf` (Boost's density) to about 15 digits however large n is, by Loader's
 /// saddle-point method ("Fast and accurate computation of binomial probabilities", 2000, as R's
@@ -228,7 +234,7 @@ pub fn binomial_pmf(k: f64, n: f64, p: f64) -> f64 {
         return lc.exp();
     }
     let lc = stirling_error(n) - stirling_error(k) - stirling_error(n - k) - deviance(k, n * p) - deviance(n - k, n * q);
-    let lf = (2.0 * PI).ln() + k.ln() + (-k / n).ln_1p();
+    let lf = (2.0 * PI).ln() + k.ln() + ln_rest(k, n);
     (lc - 0.5 * lf).exp()
 }
 
@@ -268,7 +274,7 @@ pub fn binomial_log_pmf(k: f64, n: f64, p: f64, q: f64) -> f64 {
         return f64::NEG_INFINITY;
     }
     let lc = stirling_error(n) - stirling_error(k) - stirling_error(n - k) - deviance(k, n * p) - deviance(n - k, n * q);
-    let lf = (2.0 * PI).ln() + k.ln() + (-k / n).ln_1p();
+    let lf = (2.0 * PI).ln() + k.ln() + ln_rest(k, n);
     lc - 0.5 * lf
 }
 
@@ -325,7 +331,7 @@ pub fn hypergeometric_pmf(k: f64, n1: f64, n2: f64, events: f64) -> f64 {
         - stirling_error(total)
         + stirling_error(events)
         + stirling_error(rest);
-    let lf = (2.0 * PI).ln() + a.ln() + (-a / n1).ln_1p() + c.ln() + (-c / n2).ln_1p() - events.ln() - (-events / total).ln_1p();
+    let lf = (2.0 * PI).ln() + a.ln() + ln_rest(a, n1) + c.ln() + ln_rest(c, n2) - events.ln() - ln_rest(events, total);
     (lc - 0.5 * lf).exp()
 }
 
@@ -483,6 +489,13 @@ pub fn t_quantile(p: f64, nu: f64) -> f64 {
         if step.abs() <= 2.0 * f64::EPSILON * t.abs() {
             break;
         }
+    }
+    if t.is_nan() || t.abs() >= 1e150 {
+        // Past 1e150 the tail's t² overflows and the steps stop short (at 1.34e154 for a tail of
+        // 1e-300 with one degree of freedom); there P(T > t) = K·t^(−ν)/ν to 1 part in t², K the
+        // density's constant Γ((ν + 1)/2)·ν^((ν + 1)/2)/(√(νπ)·Γ(ν/2)).
+        let ln_k = log_gamma((nu + 1.0) / 2.0) - log_gamma(nu / 2.0) + 0.5 * nu * nu.ln() - 0.5 * PI.ln();
+        t = ((ln_k - nu.ln() - q.ln()) / nu).exp();
     }
     sign * t
 }

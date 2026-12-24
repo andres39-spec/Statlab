@@ -882,12 +882,16 @@ pub const rcExplainOnMedian: Localized = Localized {
     es: "{k} puntos quedan sobre la mediana; cuentan como debajo de ella.",
 };
 pub const rcExplainFlatOne: Localized = Localized {
-    en: "Two points in a row are equal once; that step counts as part of a run down.",
-    es: "Dos puntos seguidos son iguales una vez; ese paso cuenta como parte de una corrida hacia abajo.",
+    en: "Two points in a row are equal once; that step neither rises nor falls, so it is left out of the runs up or down.",
+    es: "Dos puntos seguidos son iguales una vez; ese paso ni sube ni baja, así que se deja fuera de las corridas hacia arriba o abajo.",
+};
+pub const rcExplainUpDownNone: Localized = Localized {
+    en: "Every point repeats the one before, so there is no rise or fall to test for trends or oscillation.",
+    es: "Cada punto repite al anterior, así que no hay subidas ni bajadas que probar para tendencias u oscilación.",
 };
 pub const rcExplainFlat: Localized = Localized {
-    en: "Two points in a row are equal {k} times; those steps count as part of a run down.",
-    es: "Dos puntos seguidos son iguales {k} veces; esos pasos cuentan como parte de una corrida hacia abajo.",
+    en: "Two points in a row are equal {k} times; those steps neither rise nor fall, so they are left out of the runs up or down.",
+    es: "Dos puntos seguidos son iguales {k} veces; esos pasos ni suben ni bajan, así que se dejan fuera de las corridas hacia arriba o abajo.",
 };
 pub const rcExplainFew: Localized = Localized {
     en: "With fewer than 10 points the p-values, from a normal approximation, are rough.",
@@ -2187,6 +2191,7 @@ pub const RESULTS: &[(&str, Localized)] = &[
     ("rcExplainOnMedian", rcExplainOnMedian),
     ("rcExplainFlatOne", rcExplainFlatOne),
     ("rcExplainFlat", rcExplainFlat),
+    ("rcExplainUpDownNone", rcExplainUpDownNone),
     ("rcExplainFew", rcExplainFew),
     ("rcExplainNoData", rcExplainNoData),
     ("rcExplainSignal", rcExplainSignal),

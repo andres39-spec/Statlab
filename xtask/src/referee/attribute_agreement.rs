@@ -1,5 +1,5 @@
 //! Attribute agreement analysis: the Show-code Python against the Rust engine on the reference
-//! cases (the textile study ordered, unordered and without its standard, pass and fail studies at
+//! cases (the panel study ordered, unordered and without its standard, pass and fail studies at
 //! several levels, one trial, one appraiser, perfect agreement and 120 samples), seeded random
 //! studies (1 to 4 appraisers, 1 to 3 trials, 2 to 6 categories as text or numbers, with and
 //! without a standard, ordered or not, rows in any order) and the edges: an appraiser who gives

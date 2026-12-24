@@ -5,13 +5,29 @@ use crate::regional::{DateOrder, Decimal, Regional};
 use crate::worksheet::{CellValue, Column, ColumnType};
 
 fn number_text(value: f64, regional: Regional, digits: usize) -> String {
-    let text = js::to_precision_number(value, digits);
+    let mut text = js::to_precision_number(value, digits);
+    // The largest doubles round up past the largest double at 15 digits and would read
+    // "Infinity": they keep their shortest digits instead (M4 review).
+    if value.is_finite() && !js::number(&text).is_finite() {
+        text = js::number_to_string(value);
+    }
     if regional.decimal == Decimal::Comma { text.replacen('.', ",", 1) } else { text }
 }
 
-/// A number as entered, minus binary floating-point noise (0.1 + 0.2 shows as 0.3). Editing,
-/// copying and export use this, so no precision is lost.
+/// A number as it reads back exactly: its shortest digits, with the regional decimal separator.
+pub fn exact_number(value: f64, regional: Regional) -> String {
+    let text = js::number_to_string(value);
+    if regional.decimal == Decimal::Comma { text.replacen('.', ",", 1) } else { text }
+}
+
+/// A number as entered, minus binary floating-point noise (0.1 + 0.2 shows as 0.3): 15
+/// significant digits, all a double holds for certain, which editing, copying and export use.
+/// A whole number keeps every digit (a 16-digit serial number such as 1234567890123456), where v1
+/// rounded it to 15.
 pub fn format_number(value: f64, regional: Regional) -> String {
+    if value.is_finite() && value.trunc() == value {
+        return exact_number(value, regional);
+    }
     number_text(value, regional, 15)
 }
 

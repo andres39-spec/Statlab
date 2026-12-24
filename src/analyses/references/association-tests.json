@@ -2079,7 +2079,7 @@
    }
   },
   {
-   "name": "Minitab's help, frequencies 2, 6, 10, 10, 7",
+   "name": "Scratches on 40 painted panels",
    "command": "poisson-fit",
    "input": {
     "values": [
@@ -2087,71 +2087,82 @@
      1,
      2,
      3,
-     4
+     4,
+     5
     ],
     "frequencies": [
-     2,
-     6,
-     10,
-     10,
-     7
+     4,
+     9,
+     12,
+     8,
+     5,
+     2
     ],
     "historical": null
    },
    "expected": {
-    "N": 35,
-    "mean": 2.4,
-    "lambda": 2.4,
+    "N": 40,
+    "mean": 2.175,
+    "lambda": 2.175,
     "categories": [
      {
       "kind": "le",
       "low": 0,
       "high": 0,
-      "observed": 2,
-      "probability": 0.0907179532894125,
-      "expected": 3.1751283651294377,
-      "contribution": 0.4349199514884778
+      "observed": 4,
+      "probability": 0.11360815367076374,
+      "expected": 4.544326146830549,
+      "contribution": 0.06520019570559253
      },
      {
       "kind": "eq",
       "low": 1,
       "high": 1,
-      "observed": 6,
-      "probability": 0.21772308789459,
-      "expected": 7.62030807631065,
-      "contribution": 0.344526525157051
+      "observed": 9,
+      "probability": 0.24709773423391113,
+      "expected": 9.883909369356445,
+      "contribution": 0.07904724173801084
      },
      {
       "kind": "eq",
       "low": 2,
       "high": 2,
-      "observed": 10,
-      "probability": 0.261267705473508,
-      "expected": 9.14436969157278,
-      "contribution": 0.0800605453838931
+      "observed": 12,
+      "probability": 0.26871878597937837,
+      "expected": 10.748751439175134,
+      "contribution": 0.14565626248088626
      },
      {
       "kind": "eq",
       "low": 3,
       "high": 3,
-      "observed": 10,
-      "probability": 0.2090141643788064,
-      "expected": 7.315495753258224,
-      "contribution": 0.9851093205221152
+      "observed": 8,
+      "probability": 0.19482111983504932,
+      "expected": 7.792844793401972,
+      "contribution": 0.005506754049176648
+     },
+     {
+      "kind": "eq",
+      "low": 4,
+      "high": 4,
+      "observed": 5,
+      "probability": 0.10593398391030806,
+      "expected": 4.237359356412322,
+      "contribution": 0.1372601902106014
      },
      {
       "kind": "ge",
-      "low": 4,
-      "high": 4,
-      "observed": 7,
-      "probability": 0.22127708896368306,
-      "expected": 7.744698113728908,
-      "contribution": 0.07160708815858241
+      "low": 5,
+      "high": 5,
+      "observed": 2,
+      "probability": 0.06982022237058938,
+      "expected": 2.7928088948235756,
+      "contribution": 0.22505870160911423
      }
     ],
-    "statistic": 1.9162234307101196,
-    "df": 3,
-    "p": 0.5899755753084623
+    "statistic": 0.6577293457933819,
+    "df": 4,
+    "p": 0.9564376052251721
    }
   },
   {

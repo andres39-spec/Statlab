@@ -3,9 +3,9 @@ title: 5 porqués: cómo usarlos sin engañarte
 description: Cómo usar bien los 5 porqués: un problema preciso, respuestas basadas en hechos, ramas para el escape y el sistema, y el ejemplo de un rodamiento atascado.
 slug: cinco-porques
 category: improvement
-tools:
+tools: project.ideas.five-whys
 related: root-cause-analysis-tools, cause-and-effect-diagram, 8d-problem-solving, pdca-cycle, fmea-explained
-updated: 2026-12-02
+updated: 2026-12-23
 ---
 
 **Los 5 porqués son un método de causa raíz en el que preguntas "¿por qué pasó esto?" sobre un problema, luego vuelves a preguntar por qué sobre la respuesta, y sigues así hasta llegar a una causa sobre la que puedes actuar y que evita que el problema regrese.** Cinco es una regla práctica, no un requisito: algunas cadenas necesitan tres porqués y otras siete. El método es rápido y no necesita software, y esa también es su debilidad: es fácil responder cada porqué con una suposición creíble y llegar a una conclusión segura y equivocada. Bien usado, cada respuesta se comprueba con hechos, la cadena se ramifica donde hay más de una causa y termina en una causa de proceso o de sistema, no en una persona.
@@ -87,6 +87,10 @@ Leída al revés, la cadena se sostiene: el procedimiento de cambios no cubría 
 ## Cuándo no bastan los 5 porqués
 
 Los 5 porqués funcionan mejor con un evento único que tiene una cadena rastreable de causas físicas. Son débiles en problemas de variación, como una dimensión que se desvía o una tasa de defectos que sube y baja, donde varias causas actúan juntas y ninguna se ve en una sola pieza dañada. Para esos, empieza con datos: un [diagrama de Pareto](learn:pareto-chart) para enfocar, un [diagrama de causa y efecto](learn:cause-and-effect-diagram) para listar candidatas, una [gráfica multi-vari](learn:multi-vari-chart) o las herramientas de [búsqueda de la causa dominante](learn:dominant-cause-search-explained) para acotarlas, y una [prueba de hipótesis](learn:hypothesis-testing-explained) para confirmar. Una vez confirmada la causa con datos, los 5 porqués son una buena forma de rastrearla hasta el sistema que la permitió. La guía de [herramientas de análisis de causa raíz](learn:root-cause-analysis-tools) muestra cómo encajan.
+
+## En el espacio de trabajo del proyecto
+
+En StatLab, elige **Proyecto › Ideas y causas › 5 porqués…** dentro de un espacio de trabajo de proyecto para guardar la cadena con el proyecto. Escribe el problema y luego un renglón por respuesta en orden, cada uno con el nombre de su cadena (como A para la ocurrencia y B para el escape; en blanco cuando hay una sola cadena), la respuesta ("Porque…") y la evidencia que la respalda. StatLab numera los porqués dentro de cada cadena y cuenta las cadenas y la que tiene más porqués. La tabla **Causas raíz y contramedidas** cierra cada cadena con su causa raíz, la contramedida, su responsable y su fecha. Los 5 porqués aparecen en la fase Analizar de DMAIC, en D2 y D4 de un [8D](learn:8d-problem-solving), en la fase de causa raíz de un [A3](learn:a3-report) y en la fase de convergencia de una búsqueda de la causa dominante. Después, las contramedidas pueden ir a un [plan de acción](learn:action-plan) para darles seguimiento con las demás, y toda la cadena se imprime en el reporte storyboard.
 
 ## Preguntas frecuentes
 

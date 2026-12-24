@@ -3,9 +3,11 @@ Reference values for StatLab's Stat › Quality Tools › Attribute agreement
 analysis (crates/statlab-engine/src/attribute_agreement.rs).
 
 Appraisers rate each of n samples m times (trials) into k categories, and each
-sample may have a known standard rating. Each case is worked out as Minitab
-22.6's help describes the method, in exact fractions where the statistics are
-ratios of whole numbers and with mpmath at 40 significant digits for the rest:
+sample may have a known standard rating. Each case is worked out by the
+methods common quality software's help documents (Fleiss, 1971; Kendall and
+Babington Smith, 1939; Kendall, 1945), in exact fractions where the
+statistics are ratios of whole numbers and with mpmath at 40 significant
+digits for the rest:
 
 - Assessment agreement: a sample counts as matched within an appraiser when all
   of the appraiser's trials agree; against the standard when every trial is the
@@ -36,10 +38,13 @@ ratios of whole numbers and with mpmath at 40 significant digits for the rest:
   second (as a percent of the samples whose standard is the first), the
   reverse, and the samples whose trials differ (of all samples).
 
-The published example: the textile print quality study Minitab's help works
-(four appraisers rate 50 fabric samples twice on a 1 to 5 scale, against a
-standard), every number it prints. The overall kappas are also held to
-statsmodels' `fleiss_kappa` and each tau-b to SciPy's `kendalltau`.
+The worked example is StatLab's own: four inspectors grade the finish of 50
+painted panels twice on a 1 to 5 scale, against a standard. Every table of it
+is worked out again in doubles: the intervals from SciPy's beta quantiles,
+every kappa (each category's as Fleiss' kappa of that category against the
+rest) by statsmodels' `fleiss_kappa`, Kendall's W from SciPy's mid-ranks and
+each tau-b by SciPy's `kendalltau`. The overall kappas of every case are also
+held to statsmodels' `fleiss_kappa` and each tau-b to SciPy's `kendalltau`.
 
 The output is src/analyses/references/attribute-agreement.json. Run from the
 repository root:
@@ -47,9 +52,10 @@ repository root:
     python3 -m venv /tmp/refenv && /tmp/refenv/bin/pip install -r scripts/references/requirements.txt
     /tmp/refenv/bin/python scripts/references/attributeAgreement.py > src/analyses/references/attribute-agreement.json
 """
-import json, random, sys
+import json, math, random, sys
 from fractions import Fraction
 import mpmath as mp
+import numpy as np
 from scipy import stats
 from statsmodels.stats.inter_rater import fleiss_kappa
 
@@ -266,66 +272,87 @@ def printed(value, shown, decimals):
     return value is not None and abs(value - shown) <= 0.5 * 10 ** -decimals + 1e-12
 
 
-# The textile print quality study Minitab's help works: four appraisers rate 50 fabric samples twice
-# on a 1 to 5 scale, each sample with its standard (samples in order, each appraiser's two trials as
-# the worksheet lists them).
-TEXTILE_APPRAISERS = ['Amanda', 'Britt', 'Eric', 'Mike']
-TEXTILE_STANDARD = [5, 3, 1, 2, 1, 3, 4, 5, 2, 1, 5, 4, 1, 3, 2, 4, 1, 2, 3, 5, 5, 4, 3, 2, 2, 4, 1, 2, 5, 3, 5, 2, 1, 3, 1, 2, 5,
-                    4, 2, 3, 1, 2, 2, 3, 3, 5, 4, 5, 4, 1]
-TEXTILE = {
-    'Amanda': '55 33 11 22 11 22 44 55 22 11 55 44 11 33 22 44 11 22 33 55 55 44 33 22 22 44 11 22 55 33 55 33 11 33 11 33 55 44 '
-              '22 33 11 22 22 33 33 55 44 55 44 11',
-    'Britt': '55 33 11 22 11 22 44 55 22 11 55 44 11 33 22 44 11 23 33 55 55 44 33 22 22 44 11 22 55 33 55 23 11 22 11 22 55 44 '
-             '22 33 11 22 22 33 33 55 44 55 44 11',
-    'Eric': '55 34 11 22 11 22 44 55 22 11 55 34 11 33 22 44 11 22 33 55 55 44 33 22 12 44 11 22 55 33 55 21 11 34 11 22 55 44 '
-            '22 22 11 22 21 33 33 55 44 55 34 11',
-    'Mike': '55 33 11 22 11 23 44 55 22 11 55 44 11 33 22 44 11 22 33 55 54 44 33 22 22 44 11 22 55 33 55 22 11 33 11 32 45 44 '
-            '22 33 11 22 23 33 33 55 44 55 44 11',
+# StatLab's own study: four inspectors grade the finish of 50 painted panels twice on a 1 to 5 scale,
+# each panel with its standard (10 of each grade, panels in order, each inspector's two trials).
+PANEL_INSPECTORS = ['Ana', 'Ben', 'Carla', 'Dev']
+PANEL_STANDARD = [3, 4, 5, 3, 5, 3, 1, 2, 3, 2, 2, 5, 2, 4, 3, 1, 3, 2, 1, 1, 4, 5, 1, 3, 4, 4, 3, 2, 2, 3, 4, 4, 4, 2, 1, 3, 1, 5, 2, 5,
+                  2, 1, 5, 1, 5, 1, 5, 4, 4, 5]
+PANELS = {
+    'Ana': '33 44 55 33 45 33 11 22 33 22 22 55 32 44 33 11 33 22 11 21 44 55 11 33 44 44 33 23 22 32 44 44 44 22 11 33 11 55 22 55 '
+           '32 11 55 11 55 11 55 34 44 55',
+    'Ben': '33 44 54 33 55 33 11 22 34 23 21 55 22 44 33 11 33 22 11 21 44 55 11 43 44 44 33 22 22 33 44 45 44 22 11 33 12 55 22 55 '
+           '22 11 55 11 55 21 55 44 44 55',
+    'Carla': '33 44 55 33 55 33 21 22 33 22 23 45 32 44 23 11 33 23 11 11 44 55 11 33 44 44 32 22 22 33 43 44 44 22 11 33 11 55 12 55 '
+             '22 11 55 12 45 11 55 44 44 54',
+    'Dev': '33 44 55 32 55 33 11 22 34 22 22 55 12 44 33 11 33 23 11 11 44 55 11 33 44 44 33 22 22 34 44 44 44 21 11 33 11 55 22 55 '
+           '22 11 55 12 55 11 55 44 44 55',
 }
-textile_ratings = [[[int(c) - 1 for c in pair] for pair in TEXTILE[a].split()] for a in TEXTILE_APPRAISERS]
-textile = case('The textile print quality study of the help', textile_ratings, 5, [v - 1 for v in TEXTILE_STANDARD], ordered=True)
-WITHIN = [(50, 94.18, 100.00), (48, 86.29, 99.51), (43, 73.26, 94.18), (45, 78.19, 96.67)]
-for entry, (matched, lo, hi) in zip(textile['within'], WITHIN):
-    assert entry['matched'] == matched and printed(entry['lower'], lo, 2) and printed(entry['upper'], hi, 2)
-VS = [(47, 83.45, 98.75), (46, 80.77, 97.78), (41, 68.56, 91.42), (45, 78.19, 96.67)]
-for entry, (matched, lo, hi) in zip(textile['vsStandard'], VS):
-    assert entry['matched'] == matched and printed(entry['lower'], lo, 2) and printed(entry['upper'], hi, 2)
-WITHIN_KAPPA = {
-    'Britt': [1.0, 0.89605, 0.86450, 1.0, 1.0, 0.94965], 'Eric': [0.83060, 0.84000, 0.70238, 0.70238, 1.0, 0.82354],
-    'Mike': [1.0, 0.83060, 0.81917, 0.86450, 0.86450, 0.87472],
-}
-for a, values in WITHIN_KAPPA.items():
-    rows = textile['within'][TEXTILE_APPRAISERS.index(a)]['kappa']
-    assert all(printed(r['kappa'], v, 5) for r, v in zip(rows, values)) and printed(rows[0]['se'], 0.141421, 6)
-assert printed(textile['within'][1]['kappa'][5]['se'], 0.071401, 6) and printed(textile['within'][1]['kappa'][5]['z'], 13.3002, 4)
-assert printed(textile['within'][0]['kappa'][5]['se'], 0.071052, 6)
-for entry, (w, chi) in zip(textile['within'], [(1.0, 98.0), (0.99448, 97.4587), (0.98446, 96.4769), (0.98700, 96.7256)]):
-    assert printed(entry['kendall']['coef'], w, 5) and printed(entry['kendall']['chiSquare'], chi, 4)
-assert printed(textile['within'][2]['kendall']['p'], 0.0001, 4)
-VS_OVERALL = [(0.92476, 0.050257), (0.92462, 0.050396), (0.86163, 0.050500), (0.93732, 0.050211)]
-for entry, (kappa, se) in zip(textile['vsStandard'], VS_OVERALL):
-    assert printed(entry['kappa'][5]['kappa'], kappa, 5) and printed(entry['kappa'][5]['se'], se, 6)
-    assert printed(entry['kappa'][0]['se'], 0.1, 6)
-for entry, tau in zip(textile['vsStandard'], [0.967386, 0.967835, 0.951863, 0.975168]):
-    assert printed(entry['kendall']['coef'], tau, 6) and printed(entry['kendall']['se'], 0.0690066, 7)
-assert printed(textile['vsStandard'][0]['kendall']['z'], 14.0128, 4)
-between = textile['between']
-assert between['matched'] == 37 and printed(between['lower'], 59.66, 2) and printed(between['upper'], 85.37, 2)
-for r, v in zip(between['kappa'], [0.954392, 0.827694, 0.772541, 0.891127, 0.968148, 0.881705]):
-    assert printed(r['kappa'], v, 6)
-assert printed(between['kappa'][0]['se'], 0.0267261, 7) and printed(between['kappa'][5]['se'], 0.0134362, 7)
-assert printed(between['kappa'][5]['z'], 65.6218, 4)
-assert printed(between['kendall']['coef'], 0.976681, 6) and printed(between['kendall']['chiSquare'], 382.859, 3)
-every = textile['allVsStandard']
-assert every['matched'] == 37
-for r, v in zip(every['kappa'], [0.977897, 0.849068, 0.814992, 0.944580, 0.983756, 0.912082]):
-    assert printed(r['kappa'], v, 6)
-assert printed(every['kappa'][0]['se'], 0.05, 7) and printed(every['kappa'][5]['se'], 0.0251705, 7)
-assert printed(every['kendall']['coef'], 0.965563, 6) and printed(every['kendall']['se'], 0.0345033, 7)
-assert printed(every['kendall']['z'], 27.9817, 4)
+panel_ratings = [[[int(c) - 1 for c in pair] for pair in PANELS[a].split()] for a in PANEL_INSPECTORS]
+panel_standard = [v - 1 for v in PANEL_STANDARD]
+panels = case('Four inspectors grade 50 painted panels twice', panel_ratings, 5, panel_standard, ordered=True)
 
-case('The textile study, unordered, at 90%', textile_ratings, 5, [v - 1 for v in TEXTILE_STANDARD], level=0.90)
-case('The textile study without its standard', textile_ratings, 5, ordered=True)
+
+def check_study(result, ratings, standard, k, level):
+    """Every table of an ordered study with a standard, again in doubles with SciPy and statsmodels:
+    the matches counted directly, Clopper and Pearson's limits from SciPy's beta quantiles, each
+    category's kappa as Fleiss' kappa of that category against the rest (statsmodels), Kendall's W
+    from SciPy's mid-ranks and its chi-square tail, and Kendall's tau-b from SciPy's kendalltau."""
+    alpha = 1 - level
+
+    def limits(entry, matched, n):
+        lower = 0 if matched == 0 else stats.beta.ppf(alpha if matched == n else alpha / 2, matched, n - matched + 1)
+        upper = 1 if matched == n else stats.beta.ppf(1 - (alpha if matched == 0 else alpha / 2), matched + 1, n - matched)
+        assert entry['matched'] == matched and abs(entry['lower'] - 100 * lower) < 1e-9 and abs(entry['upper'] - 100 * upper) < 1e-9, entry
+
+    def kappas(rows_by_set, entry_kappas):
+        """Fleiss' kappas of each set of rows (one set, or one per trial against the standard), averaged."""
+        for j in range(k + 1):
+            values = []
+            for rows in rows_by_set:
+                counts = np.array([[row.count(c) for c in range(k)] for row in rows])
+                table = counts if j == k else np.column_stack([counts[:, j], counts.sum(axis=1) - counts[:, j]])
+                values.append(fleiss_kappa(table))
+            assert abs(entry_kappas[j]['kappa'] - sum(values) / len(values)) < 1e-12, (j, entry_kappas[j])
+            if entry_kappas[j]['z'] is not None:
+                assert abs(entry_kappas[j]['p'] - stats.norm.sf(entry_kappas[j]['z'])) < 1e-12
+
+    def kendall_w(trials, entry):
+        ranks = np.array([stats.rankdata(t) for t in trials])
+        m, N = ranks.shape
+        ties = sum(float(np.sum(c ** 3 - c)) for t in trials for c in [np.unique(t, return_counts=True)[1]])
+        w = 12 * np.sum((ranks.sum(axis=0) - m * (N + 1) / 2) ** 2) / (m * m * (N ** 3 - N) - m * ties)
+        assert abs(entry['coef'] - w) < 1e-12 and abs(entry['p'] - stats.chi2.sf(m * (N - 1) * w, N - 1)) < 1e-12, entry
+
+    def kendall_tau(trials, entry):
+        tau = np.mean([stats.kendalltau(t, standard).statistic for t in trials])
+        m, N = len(trials), len(standard)
+        se = math.sqrt(2 * (2 * N + 5)) / (3 * math.sqrt(m * N * (N - 1)))
+        z = (tau - 2 / (m * N * (N - 1))) / se
+        assert abs(entry['coef'] - tau) < 1e-12 and abs(entry['z'] - z) < 1e-9 and abs(entry['p'] - stats.norm.sf(z)) < 1e-12, entry
+
+    n, m = len(standard), len(ratings[0][0])
+    for a, rows in enumerate(ratings):
+        trials = [[rows[i][t] for i in range(n)] for t in range(m)]
+        limits(result['within'][a], sum(len(set(r)) == 1 for r in rows), n)
+        kappas([rows], result['within'][a]['kappa'])
+        kendall_w(trials, result['within'][a]['kendall'])
+        limits(result['vsStandard'][a], sum(set(r) == {standard[i]} for i, r in enumerate(rows)), n)
+        kappas([[[t[i], standard[i]] for i in range(n)] for t in trials], result['vsStandard'][a]['kappa'])
+        kendall_tau(trials, result['vsStandard'][a]['kendall'])
+    every = [[r for rows in ratings for r in rows[i]] for i in range(n)]
+    vectors = [[rows[i][t] for i in range(n)] for rows in ratings for t in range(m)]
+    limits(result['between'], sum(len(set(r)) == 1 for r in every), n)
+    kappas([every], result['between']['kappa'])
+    kendall_w(vectors, result['between']['kendall'])
+    limits(result['allVsStandard'], sum(set(r) == {standard[i]} for i, r in enumerate(every)), n)
+    kappas([[[t[i], standard[i]] for i in range(n)] for t in vectors], result['allVsStandard']['kappa'])
+    kendall_tau(vectors, result['allVsStandard']['kendall'])
+
+
+check_study(panels, panel_ratings, panel_standard, 5, 0.95)
+
+case('The panel study, unordered, at 90%', panel_ratings, 5, panel_standard, level=0.90)
+case('The panel study without its standard', panel_ratings, 5, ordered=True)
 
 # A pass/fail visual check (0 = pass, 1 = fail): three inspectors, 20 parts, three trials, against
 # the standard, with the disagreement table.
@@ -337,9 +364,9 @@ case('The pass/fail study at 99%', pass_fail, 2, PASS_STANDARD, level=0.99)
 # One trial each: no within-appraiser tables; the disagreement table without its mixed count.
 case('One trial each', [[[r[0]] for r in ratings] for ratings in pass_fail], 2, PASS_STANDARD)
 # One appraiser: no between-appraisers tables.
-case('One appraiser, ordered', [textile_ratings[2]], 5, [v - 1 for v in TEXTILE_STANDARD], ordered=True)
+case('One appraiser, ordered', [panel_ratings[2]], 5, panel_standard, ordered=True)
 # Categories no one used, and an appraiser who rates every sample the same.
-case('A category no one used', [[[min(r, 2) for r in s] for s in a] for a in textile_ratings], 6, [min(v - 1, 2) for v in TEXTILE_STANDARD],
+case('A category no one used', [[[min(r, 2) for r in s] for s in a] for a in panel_ratings], 6, [min(v, 2) for v in panel_standard],
      ordered=True)
 case('An appraiser who passes everything', [[[0, 0] for _ in PASS_STANDARD], [[s, s] for s in PASS_STANDARD]], 2, PASS_STANDARD,
      ordered=True)

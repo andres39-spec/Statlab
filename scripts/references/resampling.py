@@ -11,7 +11,7 @@ results are reproducible here exactly:
   of a column's n values, and NumPy works the statistic out along each row
   (mean, median, std and var with ddof=1, sum, min, max). The bootstrap
   distribution's mean and standard deviation (ddof=1), and the percentile
-  interval as Minitab 22.6's help defines it: the order statistics x(l) and
+  interval as common quality software's help defines it: the order statistics x(l) and
   x(u) of the B sorted values, from 1, with l = B·α/2 and u = B·(1 − α/2)
   (B·α or B·(1 − α) for a bound), linearly interpolated when not whole, and
   none when l < 1 (fewer than 40 resamples for 95%).

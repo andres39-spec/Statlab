@@ -5,7 +5,7 @@ use serde_json::json;
 use statlab_core::random::{Random, create_random};
 
 use super::descriptive::random_values;
-use super::{Referee, Test, numeric, reference, sheet, values_of};
+use super::{Referee, Test, Verdict, numeric, reference, sheet, values_of};
 use crate::Result;
 
 pub const TESTS: &[Test] = &[
@@ -66,11 +66,21 @@ fn edges(referee: &mut Referee) -> Result<()> {
         &[Some(1.0), Some(2.0)],
         &[Some(4.0); 4],
         &[Some(1.0), Some(1.0), Some(2.0), Some(2.0), Some(2.0), Some(3.0)],
-        &[Some(0.0), Some(0.0), Some(0.0), Some(1e-300)],
+        &[Some(0.0), Some(0.0), Some(0.0), Some(1e-140)],
         &[Some(-1e6), Some(1.0), Some(2.0), Some(3.0), Some(1e6)],
     ];
     for values in columns {
         agree(referee, values.to_vec(), &format!("{values:?}"))?;
+    }
+    // Values whose squares overflow or underflow: both refuse them.
+    for values in [vec![Some(0.0), Some(0.0), Some(0.0), Some(1e-300)], vec![Some(1e300), Some(2e300), Some(-1e300)]] {
+        let worksheet = sheet(vec![numeric("X", values.clone())]);
+        for test in TESTS_BY {
+            let verdict = referee.verdict("stat.basic.normality", &worksheet, &json!({ "column": 0, "test": test }))?;
+            if !matches!(verdict, Verdict::BothRefused) {
+                return Err(format!("{values:?}, {test}: not both refused"));
+            }
+        }
     }
     Ok(())
 }

@@ -270,7 +270,7 @@ pub fn readings(meta: &Value, value: &Value) -> Vec<Value> {
     if let Some(p_value) = anova_line(value, "model").and_then(|line| f(&line["p"])) {
         out.push(m(
             if p_value < alpha { "facModelShown" } else { "facModelNone" },
-            &[("p", num("p", p_value)), ("alpha", alpha_text.clone()), ("response", response.clone())],
+            &[("p", super::p_shown(p_value)), ("alpha", alpha_text.clone()), ("response", response.clone())],
         ));
     }
     if let Some(lenth) = value["lenth"].as_object() {
@@ -293,13 +293,13 @@ pub fn readings(meta: &Value, value: &Value) -> Vec<Value> {
     if let Some(p_value) = anova_line(value, "curvature").and_then(|line| f(&line["p"])) {
         out.push(m(
             if p_value < alpha { "facCurvatureShown" } else { "facCurvatureNone" },
-            &[("p", num("p", p_value)), ("alpha", alpha_text.clone())],
+            &[("p", super::p_shown(p_value)), ("alpha", alpha_text.clone())],
         ));
     }
     if let Some(p_value) = anova_line(value, "lackOfFit").and_then(|line| f(&line["p"])) {
         out.push(m(
             if p_value < alpha { "facLackShown" } else { "facLackNone" },
-            &[("p", num("p", p_value)), ("alpha", alpha_text.clone())],
+            &[("p", super::p_shown(p_value)), ("alpha", alpha_text.clone())],
         ));
     }
     let (aliased, confounded) = aliased_and_confounded(meta, value);
@@ -459,7 +459,7 @@ pub fn factorial_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) 
             &[
                 ("coef", sig(coef)),
                 ("f", num("fixed2", f(&line["f"]).unwrap_or(f64::NAN))),
-                ("p", num("p", f(&line["p"]).unwrap_or(f64::NAN))),
+                ("p", super::p_shown(f(&line["p"]).unwrap_or(f64::NAN))),
             ],
         ));
     }

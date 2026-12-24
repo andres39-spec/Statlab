@@ -3,9 +3,9 @@ title: Control plan: what it contains and how to build one
 description: What a control plan is, what each column means, how it links to the process FMEA, and a worked example with control limits and a reaction plan for a turned shaft.
 slug: control-plan
 category: improvement
-tools:
+tools: project.risk.control-plan
 related: fmea-explained, dmaic-explained, spc-implementation-guide, xbar-r-chart, pre-control, process-capability-explained
-updated: 2026-12-02
+updated: 2026-12-23
 ---
 
 **A control plan is a table that lists, for each step of a process, which product and process characteristics are controlled, how they are measured, how often, by what method, and what to do when something goes wrong.** It is the written answer to "how do we make sure this process keeps making good parts?". It comes from the process [FMEA](learn:fmea-explained), which identifies what can fail, and it ends in the reaction plan, which tells the operator exactly what to do with the process and the product when a check fails. In the automotive industry a control plan is required for every part number; elsewhere it is the standard way to close the Control phase of a [DMAIC](learn:dmaic-explained) project.
@@ -126,6 +126,14 @@ z = (15.010 − 15.0047) / 0.00224 = 2.37, P(z > 2.37) ≈ 0.9%
 ```
 
 The operator stops the lathe and quarantines the hour's production for sorting. The cause turns out to be a chipped insert, which is replaced. The next subgroup averages 15.0007 mm, inside the limits, and production resumes. The cause goes into the log; if chipped inserts keep showing up, that is an input for the next PFMEA review.
+
+## How to do it in StatLab
+
+Choose **Project › Risk and Control › Control plan** in the project workspace. The plan is a table with one row per controlled characteristic: the process step, the characteristic, its specification, the measurement method, the sample size and frequency, the control method, the reaction plan and the owner.
+
+When the project already has a [process FMEA](learn:fmea-explained), a new control plan fills itself from it: every PFMEA row with a cause arrives as a characteristic at its step, and its prevention and detection controls, joined together, arrive as the control method. The team then completes the specification, the measurement, the sample and frequency, the reaction plan and the owner, and removes rows that need no control of their own. Because both documents live in the same project, a reviewer can read the PFMEA and the control plan side by side, with the same steps and the same causes.
+
+The analyses the plan relies on can sit in the same phase: the control chart that sets the limits, the capability study, and the gage study that confirms the measurement. The storyboard report then shows the plan together with its evidence, and the handoff checklist points to it.
 
 ## How to build a control plan
 

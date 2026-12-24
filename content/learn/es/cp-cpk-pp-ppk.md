@@ -82,7 +82,7 @@ Pp  = 0.60 / (6 × 0.0790) = 1.27
 Ppk = 0.2495 / (3 × 0.0790) = 1.05
 ```
 
-Si divides la desviación estándar combinada entre c₄ para 31 grados de libertad (0.9917), σ_dentro queda en 0.0515 y Cp y Cpk en 1.94 y 1.61. Las conclusiones no cambian.
+Si divides la desviación estándar combinada entre c₄(31), para sus 30 grados de libertad (0.9917), σ_dentro queda en 0.0515 y Cp y Cpk en 1.94 y 1.61. StatLab lo hace de forma predeterminada (**Usar constantes de insesgamiento (c4)**), así que da 1.94 y 1.61; desactiva la opción para obtener 1.96 y 1.63. Las conclusiones no cambian.
 
 La fracción esperada fuera de especificación cuenta la misma historia en partes por millón. Con σ_dentro, el proceso produciría unas 0.5 PPM. Con σ_global, que es lo que realmente recibió el cliente, produce unas 800 PPM, casi todas arriba del LSE.
 

@@ -3,9 +3,9 @@ title: FMEA explained: DFMEA, PFMEA and AIAG-VDA action priority
 description: What FMEA is, how design and process FMEAs differ, the seven AIAG-VDA steps, rating severity, occurrence and detection, and why action priority replaced RPN.
 slug: fmea-explained
 category: improvement
-tools:
+tools: project.risk.dfmea, project.risk.pfmea
 related: control-plan, root-cause-analysis-tools, 8d-problem-solving, dmaic-explained, cause-and-effect-diagram
-updated: 2026-12-02
+updated: 2026-12-23
 ---
 
 **FMEA (failure mode and effects analysis) is a structured, team-based method for finding the ways a design or a process can fail, judging how serious and how likely each failure is, and acting before it reaches the customer.** A design FMEA (DFMEA) analyzes a product; a process FMEA (PFMEA) analyzes the steps that make it. Each failure is rated for severity, occurrence and detection on 1-to-10 scales. In the AIAG-VDA FMEA handbook of 2019, used across much of the automotive industry, those three ratings lead to an **action priority** of High, Medium or Low, which replaced the older risk priority number (RPN).
@@ -104,6 +104,23 @@ A team builds the PFMEA for operation 40, which presses a bearing onto the shaft
 Sorted by RPN, the cosmetic scratch comes first and the loss of function comes last. A team using the rule "act on RPN above 100" would work on B, C and D and leave A alone. Severity-first reasoning, the logic behind action priority, puts row A first: it has the highest severity and a cause that happens now and then. The scratch, with severity 4, comes last. The team still rates each row with the action priority table it is required to use, and records the level next to the ratings.
 
 **Optimization for row A.** The team adds a hard stop with a sensor that confirms the press reached it, and puts the stop on the preventive maintenance schedule. This prevention action lowers occurrence from 4 to 2. Force and position monitoring on every press cycle, with automatic rejection, lowers detection from 3 to 2. Severity stays at 8, because the design and its consequence have not changed. The RPN would drop from 96 to 8 × 2 × 2 = 32, but the more useful record is the action itself, its owner, its date and the evidence that it works.
+
+## How to do it in StatLab
+
+StatLab's project workspace has both kinds: **Project › Risk and Control › Design FMEA** and **Project › Risk and Control › Process FMEA**. Each is a table with one row per failure chain: the step (or, for a design FMEA, the item and its function), the failure mode, its effect and severity, its cause and occurrence, the prevention and detection controls and the detection rating, and the actions with their owners and due dates. Each rating's box says, in StatLab's own words, what each level of the 1-to-10 scale means. StatLab works out two columns itself:
+
+- **RPN**, the product S × O × D, for teams and customers that still ask for it.
+- **Action priority**, High, Medium or Low, from StatLab's own criteria. They follow the idea described above (severity weighs most, then occurrence, then detection, and good detection never makes up for a severe, frequent cause), but they are written for StatLab and are **not** the AIAG-VDA handbook's table, which StatLab does not reproduce. A row is High when severity is 9 or 10 and occurrence is 4 or more or detection 7 or more; when severity is 7 or 8 and occurrence is 6 or more, or 4 or more with detection 7 or more; or when severity is 5 or more, occurrence 8 or more and detection 7 or more. It is Medium when severity is 9 or 10 whatever the rest; when severity is 7 or 8 and occurrence is 3 or more or detection 5 or more; when severity is 4 or more and occurrence is 6 or more, or 4 or more with detection 6 or more; or when severity is 2 or more with occurrence and detection both 7 or more. Every other row is Low. In the example above, rows A, B and D come out Medium and C Low, and the team takes A first, the most severe. If your customer requires the handbook's table or another one, rate each row with it and record its level in the action column; use StatLab's priority as a first sort, not as a substitute.
+
+Once an action is in place, enter the revised ratings; a revised rating left blank keeps the first one, and StatLab gives the **RPN after** and the **priority after** (row A's becomes Low, at S 8, O 2 and D 2). Under the table it gives the highest RPN, the rows of high priority and the rows still high after the actions, and it draws each rated row's RPN as a bar colored by its priority, highest first, with a mark at its RPN after the action.
+
+The tools feed each other, so the analysis builds on work already done:
+
+1. The causes on the project's [cause-and-effect diagram](learn:cause-and-effect-diagram) become the inputs of the cause-and-effect matrix, where the team scores how strongly each input affects each output that matters to the customer.
+2. A new **Process FMEA** fills itself from that matrix: the inputs with the highest totals (the scored inputs at or above the matrix's mean total, highest first, at most 15) arrive as causes, each with its process step, ready for the team to add the failure mode, the effect and the ratings.
+3. A new **control plan** fills itself from the PFMEA: every row with a cause becomes a characteristic to control at its step, with the prevention and detection controls already written as its control method (see the [control plan](learn:control-plan)).
+
+Each FMEA sits in the phase of the project where it is done, usually Analyze or Improve for a PFMEA, and the storyboard report carries it with the rest of the project.
 
 ## How FMEA connects to other tools
 

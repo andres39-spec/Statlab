@@ -272,6 +272,12 @@ fn says_when_settings_break_the_commands_rules() {
         StepCheck::Bad { id: Some("stat.quality.capability.normal".into()), problems: vec![StepProblem::Rules] }
     );
     assert!(matches!(check_step(&js(&format!(r#"{step},"lsl":24.9,"usl":25.1}}}}"#)), &ws), StepCheck::Analysis { .. }));
+    // A target outside the limits, where Cpm would be negative.
+    assert_eq!(
+        check_step(&js(&format!(r#"{step},"lsl":24.9,"usl":25.1,"target":25.2}}}}"#)), &ws),
+        StepCheck::Bad { id: Some("stat.quality.capability.normal".into()), problems: vec![StepProblem::Rules] }
+    );
+    assert!(matches!(check_step(&js(&format!(r#"{step},"lsl":24.9,"usl":25.1,"target":25.1}}}}"#)), &ws), StepCheck::Analysis { .. }));
 }
 
 #[test]

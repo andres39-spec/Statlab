@@ -28,7 +28,7 @@ Preguntas que conviene hacer:
 - ¿Las revisiones son automáticas, para que un cambio posterior no pueda romper una respuesta sin que nadie lo note?
 - ¿Se reproducen ejemplos de libros y publicaciones, no solo los casos fáciles?
 
-**Cómo lo aborda StatLab.** Su plan de construcción dice que ningún análisis se publica hasta que reproduce respuestas de referencia publicadas, con pruebas automáticas que corren con cada cambio de código. Hoy el lenguaje de fórmulas de la calculadora se revisa contra los conjuntos NumAcc1 a NumAcc4 del StRD del NIST, las funciones de probabilidad contra valores de referencia con al menos 12 cifras significativas, y las medias y desviaciones estándar de las estadísticas descriptivas contra los valores certificados del NIST.
+**Cómo lo aborda StatLab.** Su plan de construcción dice que ningún análisis se publica hasta que reproduce respuestas de referencia publicadas, con pruebas automáticas que corren con cada cambio de código. Cada análisis se sostiene contra respuestas de referencia: los valores certificados del StRD del NIST (estadística univariada, ANOVA de un factor y todos los conjuntos de regresión lineal), ejemplos resueltos de libros de texto y del e-Handbook de NIST/SEMATECH, y valores calculados por separado con 30 o más cifras; el lenguaje de fórmulas de la calculadora se revisa contra los conjuntos NumAcc1 a NumAcc4 y las funciones de probabilidad con al menos 12 cifras significativas.
 
 ## Ejemplo resuelto: una prueba de exactitud con tres números
 
@@ -61,7 +61,7 @@ Preguntas que conviene hacer:
 - ¿La documentación dice la fórmula y el estimador detrás de cada resultado?
 - ¿Puedes ver, o exportar, el cálculo mismo?
 
-**Cómo lo aborda StatLab.** Su guía del usuario dice qué definiciones usa, como los cuartiles en el rango (n + 1)p, la definición del e-Handbook de NIST/SEMATECH. Su plan de construcción fija desde antes los estimadores de las herramientas que vienen, siguiendo valores predeterminados de ingeniería muy usados: σ como MR̄/1.128 en gráficas de individuos y la desviación estándar combinada para la capacidad dentro de subgrupos. Debajo de cada resultado de análisis, **Mostrar código** abre código Python que lo reproduce, con tus datos incluidos, que puedes copiar o descargar como archivo `.py` y correr con Python 3 y NumPy. El código fuente de toda la aplicación es público.
+**Cómo lo aborda StatLab.** Su guía del usuario dice qué definiciones usa, como los cuartiles en el rango (n + 1)p, la definición del e-Handbook de NIST/SEMATECH. Sus estimadores siguen valores predeterminados de ingeniería muy usados, y cada cuadro de diálogo deja elegir otro: σ como MR̄/1.128 en gráficas de individuos y la desviación estándar combinada para la capacidad dentro de subgrupos. Debajo de cada resultado de análisis, **Mostrar código** abre código Python que lo reproduce, con tus datos incluidos, que puedes copiar o descargar como archivo `.py` y correr con Python 3, NumPy y SciPy, y el código de Rust que lo calculó. El código fuente de toda la aplicación es público.
 
 ## 3. Privacidad de los datos
 
@@ -79,7 +79,7 @@ Preguntas que conviene hacer:
 
 Las plantas tienen pisos de producción sin Wi-Fi, laptops bloqueadas y salas de auditoría sin internet. Una herramienta que necesita un instalador con permisos de administrador, o conexión todo el tiempo, puede simplemente no estar disponible donde están los datos.
 
-**Cómo lo aborda StatLab.** Corre en un navegador web sin instalar nada. Después de la primera visita, el navegador guarda una copia de la aplicación, con su motor de análisis (unos 180 KB comprimido, escrito en Rust), así que abre y funciona sin conexión. En los navegadores que lo permiten, StatLab también se puede instalar como aplicación con su propia ventana.
+**Cómo lo aborda StatLab.** Corre en un navegador web sin instalar nada. Después de la primera visita, el navegador guarda una copia de la aplicación, con su motor de análisis (menos de 1 MB comprimido, escrito en Rust), así que abre y funciona sin conexión. En los navegadores que lo permiten, StatLab también se puede instalar como aplicación con su propia ventana.
 
 ## 5. Meter y sacar datos
 
@@ -103,7 +103,7 @@ Los equipos trabajan entre países. Una herramienta que se usa en una planta de 
 
 | Criterio | Qué revisar | StatLab |
 | --- | --- | --- |
-| Resultados validados | Conjuntos de referencia, revisiones automáticas | StRD del NIST y otros valores de referencia, revisados con cada cambio, para los análisis disponibles hoy |
+| Resultados validados | Conjuntos de referencia, revisiones automáticas | StRD del NIST y otros valores de referencia, revisados con cada cambio, para cada análisis |
 | Métodos transparentes | Fórmulas y valores predeterminados declarados, cálculo visible | Valores predeterminados declarados, Mostrar código en cada resultado, código fuente público |
 | Privacidad de los datos | Procesamiento local, sin cuenta, sin rastreo | Corre en el navegador; nada se sube |
 | Uso sin conexión | Funciona sin conexión, sin instalador | Funciona sin conexión después de la primera visita |
@@ -127,4 +127,4 @@ Corre un caso con respuesta conocida, como la prueba de tres números de arriba 
 
 ### ¿Qué análisis tiene StatLab hoy?
 
-La hoja, la importación y exportación de archivos, las herramientas de Datos y Calc y las [estadísticas descriptivas](learn:descriptive-statistics) ya funcionan; las gráficas, las gráficas de control, la capacidad y los demás análisis siguen un plan de construcción publicado. Cada artículo de este sitio muestra si su herramienta ya está disponible. Para un panorama de los métodos mismos, ve [estadística para ingenieros](learn:statistics-for-engineers).
+Además de la hoja, la importación y exportación de archivos y las herramientas de Datos y Calc, StatLab tiene [estadísticas descriptivas](learn:descriptive-statistics), gráficas, pruebas de hipótesis, ANOVA, tablas, pruebas no paramétricas y de equivalencia, potencia y tamaño de muestra, remuestreo, estudios del sistema de medición, regresión, diseño de experimentos, gráficas de control y análisis de capacidad. Otros, como confiabilidad y series de tiempo, siguen un plan de construcción publicado; cada artículo de este sitio muestra si su herramienta ya está disponible. Para un panorama de los métodos mismos, ve [estadística para ingenieros](learn:statistics-for-engineers).

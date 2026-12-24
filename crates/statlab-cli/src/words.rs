@@ -172,6 +172,14 @@ pub const cliDataProblems: Localized =
     Localized { en: "The recipe’s data has problems:", es: "Los datos de la receta tienen problemas:" };
 pub const cliDataRowsOne: Localized = Localized { en: "{file}: 1 row of {columns}", es: "{file}: 1 fila de {columns}" };
 pub const cliDataRows: Localized = Localized { en: "{file}: {rows} rows of {columns}", es: "{file}: {rows} filas de {columns}" };
+pub const cliDecimalGuessPoint: Localized = Localized {
+    en: "{file}: no number shows whether it uses a decimal point or a decimal comma, so numbers such as 1,234 were read with a decimal point, as the locale writes them; if the file uses a decimal comma, run again with --locale es-ES (or another such locale).",
+    es: "{file}: ningún número muestra si usa punto o coma decimal, así que números como 1,234 se leyeron con punto decimal, como los escribe el locale; si el archivo usa coma decimal, vuelve a ejecutar con --locale es-ES (u otro locale así).",
+};
+pub const cliDecimalGuessComma: Localized = Localized {
+    en: "{file}: no number shows whether it uses a decimal point or a decimal comma, so numbers such as 1,234 were read with a decimal comma, as the locale writes them; if the file uses a decimal point, run again with --locale en-US (or another such locale).",
+    es: "{file}: ningún número muestra si usa punto o coma decimal, así que números como 1,234 se leyeron con coma decimal, como los escribe el locale; si el archivo usa punto decimal, vuelve a ejecutar con --locale en-US (u otro locale así).",
+};
 pub const cliNoColumns: Localized = Localized { en: "{file} holds no data.", es: "{file} no tiene datos." };
 pub const cliRecipe: Localized = Localized { en: "Recipe {name}", es: "Receta {name}" };
 pub const cliUnnamedRecipe: Localized = Localized { en: "Recipe from {file}", es: "Receta de {file}" };
@@ -247,6 +255,8 @@ mod tests {
         ("cliDataRowsOne", &cliDataRowsOne),
         ("cliDataRows", &cliDataRows),
         ("cliNoColumns", &cliNoColumns),
+        ("cliDecimalGuessPoint", &cliDecimalGuessPoint),
+        ("cliDecimalGuessComma", &cliDecimalGuessComma),
         ("cliRecipe", &cliRecipe),
         ("cliUnnamedRecipe", &cliUnnamedRecipe),
         ("cliStepsReadyOne", &cliStepsReadyOne),
