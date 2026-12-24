@@ -225,7 +225,7 @@ fn schedules(lang: Lang) -> [&'static str; 2] {
 /// The strength (kN) of 10 welds made with each schedule, at worn caps' end of life, single pulse
 /// first.
 const SCHEDULES: [[f64; 10]; 2] =
-    [[6.02, 6.15, 5.88, 6.21, 5.95, 6.08, 6.30, 5.91, 6.12, 6.04], [6.28, 6.41, 6.19, 6.52, 6.33, 6.12, 6.45, 6.36, 6.25, 6.60]];
+    [[6.02, 6.15, 5.88, 6.21, 5.95, 6.08, 6.30, 5.91, 6.12, 6.04], [6.27, 6.41, 6.19, 6.52, 6.33, 6.12, 6.45, 6.36, 6.25, 6.60]];
 
 /// The dominant-cause search's columns: the 16 welds' measurements, logs and verdicts; three welds'
 /// button diameters with new caps (B) and three with caps at their change (C); and the schedules'
