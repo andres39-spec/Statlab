@@ -65,6 +65,7 @@ pub mod response_surface;
 pub mod run_chart;
 pub mod rust_program;
 pub mod sample_size;
+pub mod smoothing;
 pub mod special_charts;
 pub mod spread_graphs;
 pub mod steps;

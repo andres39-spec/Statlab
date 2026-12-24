@@ -60,6 +60,7 @@ pub mod regression;
 pub mod resampling;
 pub mod response_surface;
 pub mod sample_size;
+pub mod smoothing;
 pub mod special_charts;
 pub mod summaries;
 pub mod surface_plots;
@@ -125,6 +126,7 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         .chain(surface_plots::WORDS)
         .chain(dominant_cause::WORDS)
         .chain(end_count::WORDS)
+        .chain(smoothing::WORDS)
 }
 
 /// In plain words and The details of a result whose view writes them from its own numbers (the

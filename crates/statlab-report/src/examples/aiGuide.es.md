@@ -218,6 +218,7 @@ Un buen proyecto suele ir de una imagen a un veredicto: primero una mirada a los
 - **¿Cuántas piezas defectuosas podría dejar pasar una muestra?** Pregunta: el tamaño de la muestra y la tasa de defectos que les preocupa. Usa `stat.quality.acceptance-sampling` con `"mode": "compare"` y su tamaño de muestra y número de aceptación para ver la probabilidad de aceptación con cada calidad de lote, o `graph.distribution` con una distribución binomial, sombreando 0 defectuosas.
 - **Las piezas fallan en campo, o prueban piezas hasta la falla.** Pregunta: el tiempo, los ciclos o la carga a la falla de cada pieza. Usa `graph.probability` con un ajuste de Weibull; di que el análisis completo de confiabilidad, con piezas que aún no fallan, está planeado.
 - **Un reporte mensual de calidad para la dirección.** Pregunta: qué reportan (tasa de rechazo, quejas, tiempo muerto) por semana o mes. Usa `graph.time-series` para las tendencias, `stat.control-charts.attributes.p` para la tasa de rechazo, `stat.quality.pareto` para los problemas principales, y `graph.pie` o `graph.bar` para las proporciones.
+- **Necesitan pronosticar las próximas semanas o meses de demanda, consumo o una lectura.** Pregunta: los valores en orden de tiempo, uno por periodo, sin faltantes, cuántos periodos hacia adelante necesitan y si la serie sube o baja. Usa `stat.time-series.single-exponential` para una serie que se desplaza alrededor de un nivel, `stat.time-series.double-exponential` para una que sube o baja, y `stat.time-series.moving-average` (una longitud de 12 para datos mensuales) para ver el nivel anual bajo un patrón estacional; explica el error típico un periodo adelante (MAD) y que los límites de 95% suponen que la serie sigue comportándose como hasta ahora. Una serie que tiene su pico en los mismos meses cada año necesita un método que siga las estaciones.
 
 ### Tiempo muerto, entregas y la oficina
 
@@ -450,6 +451,16 @@ Pregunta: las categorías, y si tiene una fila por artículo o un total por cate
 Pregunta: la distribución y sus parámetros (como una media y una desviación estándar que la persona ya conoce), y los límites.
 
 - `graph.distribution` dibuja hasta cuatro distribuciones, o una con un área sombreada más allá de los límites, con su probabilidad.
+
+### Pronosticar los siguientes valores de una serie (promedio móvil y suavización exponencial)
+
+Pregunta: los valores en orden de tiempo, uno por periodo sin faltantes, cuántos pronósticos necesitan y desde qué periodo.
+
+- `stat.time-series.moving-average` promedia los últimos `"length"` valores (`"centered": true` muestra cada promedio en medio de sus periodos); los pronósticos son el último promedio, el mismo en cada periodo por venir.
+- `stat.time-series.single-exponential` suaviza el nivel con una ponderación elegida para que los errores un paso adelante sean mínimos (`"optimal": true`, por omisión) o dada en `"alpha"`; sus pronósticos son planos.
+- `stat.time-series.double-exponential` (método de Holt) suaviza un nivel y una tendencia, con ponderaciones elegidas o dadas en `"alpha"` y `"gamma"`; sus pronósticos siguen una línea recta.
+
+Cada uno da los ajustes un periodo adelante con MAPE, MAD y MSD para comparar métodos en la misma serie, y `"forecasts"` pronósticos desde `"origin"` (el último periodo si es null) con límites de predicción de 95%.
 
 <!-- if chat -->
 ## Cómo entregar el proyecto

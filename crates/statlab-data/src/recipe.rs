@@ -927,6 +927,22 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             ("beta", Js::Number(0.1)),
         ],
         "stat.dominant-cause.pre-control" => vec![("lsl", Js::Null), ("usl", Js::Null), ("target", Js::Null)],
+        "stat.time-series.moving-average" => {
+            vec![("length", Js::Number(3.0)), ("centered", Js::Bool(false)), ("forecasts", Js::Number(0.0)), ("origin", Js::Null)]
+        }
+        "stat.time-series.single-exponential" => vec![
+            ("optimal", Js::Bool(true)),
+            ("alpha", Js::Number(0.2)),
+            ("forecasts", Js::Number(0.0)),
+            ("origin", Js::Null),
+        ],
+        "stat.time-series.double-exponential" => vec![
+            ("optimal", Js::Bool(true)),
+            ("alpha", Js::Number(0.2)),
+            ("gamma", Js::Number(0.2)),
+            ("forecasts", Js::Number(0.0)),
+            ("origin", Js::Null),
+        ],
         "stat.quality.oee" => vec![
             ("entry", s("columns")),
             ("labels", Js::Null),

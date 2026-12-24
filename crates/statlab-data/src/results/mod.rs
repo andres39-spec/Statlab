@@ -166,6 +166,10 @@ pub const ANALYSIS_IDS: &[&str] = &[
     "stat.dominant-cause.b-vs-c",
     "stat.dominant-cause.paired-comparisons",
     "stat.dominant-cause.product-process-search",
+    // P9: moving average, single and double exponential smoothing.
+    "stat.time-series.moving-average",
+    "stat.time-series.single-exponential",
+    "stat.time-series.double-exponential",
 ];
 
 /// `isAnalysisId`.

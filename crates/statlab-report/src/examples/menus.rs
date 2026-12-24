@@ -466,9 +466,9 @@ const STAT: MenuEntry = submenu(
             &[
                 leaf("trend", "Trend analysis", "Análisis de tendencia", "P9"),
                 leaf("decomposition", "Decomposition", "Descomposición", "P9"),
-                leaf("moving-average", "Moving average", "Promedio móvil", "P9"),
-                leaf("single-exponential", "Single exponential smoothing", "Suavización exponencial simple", "P9"),
-                leaf("double-exponential", "Double exponential smoothing", "Suavización exponencial doble", "P9"),
+                command("moving-average", "Moving average…", "Promedio móvil…"),
+                command("single-exponential", "Single exponential smoothing…", "Suavización exponencial simple…"),
+                command("double-exponential", "Double exponential smoothing…", "Suavización exponencial doble…"),
                 leaf("winters", "Winters' method", "Método de Winters", "P9"),
                 SEP,
                 leaf("autocorrelation", "Autocorrelation", "Autocorrelación", "P9"),

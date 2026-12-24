@@ -600,6 +600,38 @@ fn oee_ok(s: &Js) -> bool {
         && !(split && is_column(s, "downtime"))
 }
 
+/// The most values and forecasts a time series takes (P9), as the engine's.
+pub const MOST_SERIES_VALUES: f64 = 100_000.0;
+pub const MOST_FORECASTS: f64 = 1000.0;
+
+/// Moving average, single and double exponential smoothing (P9): a column in time order, the
+/// moving average's length and whether it is centered or the weights (chosen or given), and how
+/// many forecasts from which period.
+fn smoothing_shape(id: &str) -> Shape {
+    let mut fields = vec![("column", Shape::Column)];
+    match id {
+        "stat.time-series.moving-average" => {
+            fields.extend([("length", whole(1.0, MOST_SERIES_VALUES)), ("centered", Shape::Bool)]);
+        }
+        "stat.time-series.double-exponential" => {
+            fields.extend([("optimal", Shape::Bool), ("alpha", num_from(0.0, 1.0)), ("gamma", num_from(0.0, 1.0))]);
+        }
+        _ => fields.extend([("optimal", Shape::Bool), ("alpha", num_from(0.0, 1.0))]),
+    }
+    fields.extend([("forecasts", whole(0.0, MOST_FORECASTS)), ("origin", nullable(whole(1.0, MOST_SERIES_VALUES)))]);
+    obj(fields)
+}
+
+/// Given weights above 0; a moving average's origin from its length on.
+fn smoothing_ok(id: &str, s: &Js) -> bool {
+    let origin = maybe(field(s, "origin"));
+    match id {
+        "stat.time-series.moving-average" => origin.is_none_or(|o| o >= n(s, "length")),
+        "stat.time-series.double-exponential" => field(s, "optimal") == &Js::Bool(true) || (n(s, "alpha") > 0.0 && n(s, "gamma") > 0.0),
+        _ => field(s, "optimal") == &Js::Bool(true) || n(s, "alpha") > 0.0,
+    }
+}
+
 /// The capability analyses beyond the normal (P8d), by their menu id.
 fn capability_more_kind(id: &str) -> Option<&str> {
     match id {
@@ -1460,6 +1492,9 @@ pub fn shape_of(id: &str) -> Option<Shape> {
         "stat.dominant-cause.concentration" => concentration_shape(),
         "stat.dominant-cause.pre-control" => pre_control_shape(),
         "stat.quality.oee" => oee_shape(),
+        "stat.time-series.moving-average" | "stat.time-series.single-exponential" | "stat.time-series.double-exponential" => {
+            smoothing_shape(id)
+        }
         "stat.dominant-cause.end-count" => obj(vec![
             ("first", Shape::OptionalColumn),
             ("second", Shape::OptionalColumn),
@@ -1939,6 +1974,9 @@ pub fn valid(id: &str, s: &Js) -> bool {
         "stat.dominant-cause.concentration" => concentration_ok(s),
         "stat.dominant-cause.pre-control" => pre_control_ok(s),
         "stat.quality.oee" => oee_ok(s),
+        "stat.time-series.moving-average" | "stat.time-series.single-exponential" | "stat.time-series.double-exponential" => {
+            smoothing_ok(id, s)
+        }
         "stat.dominant-cause.end-count" => {
             // A column not given is null or −1.
             let given = |key: &str| n(s, key) >= 0.0;
