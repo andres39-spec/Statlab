@@ -986,6 +986,36 @@ prediction = T̄ + Σ (Ā_best − T̄),   T̄ the overall average of the runs
 
 With as many coefficients as runs no error is left, and the model gives no tests. The prediction adds the factors' gains, so it holds only when they do not interact. StatLab takes each run's sums correctly rounded, with the values scaled by the smallest or largest of them so that none overflows, and solves the least squares by Householder QR in double-double arithmetic. See [Taguchi designs](learn:taguchi-design).
 
+## Components search and variables search
+
+Stage 1 gives m readings of each side, the best unit or all best settings and the worst unit or all marginal settings. With their medians and ranges:
+
+```formula
+D = | median(best) − median(worst) |,   d = (R_best + R_worst) / 2
+stage 1 passes when every best reading beats every worst one and D / d ≥ 1.25
+σ̂ = d / d₂*,   d₂* = √(d₂² + d₃²/2),   ν = 2(m − 1)
+decision limits = median ± t(0.975, ν) · σ̂
+```
+
+d₂ and d₃ are the range constants for m values, so d₂* is Duncan's constant for the average of two ranges (1.81 for three readings, with t = 2.776 on 4 degrees of freedom). A swap is unimportant when both results stay inside their own side's limits, important when one or both leave them, and a dominant cause when the units trade places: the best side's result at or past the worst side's band, and the worst side's at or past the best's. A group of members that stays inside clears every member; a member takes the verdict of its own swap. With k = 1 to 4 important members, each result is a run of a 2ᵏ factorial in them (+ from the best side, − from the worst); when every cell has a result:
+
+```formula
+effect = Σ ± ȳ_cell / 2ᵏ⁻¹,   SE = σ̂ · √(Σ 1/n_cell) / 2ᵏ⁻¹,   t = effect / SE on ν degrees of freedom
+```
+
+See [components search](learn:components-search) and [variables search](learn:variables-search).
+
+## Concentration chart
+
+With k zones (or cells of a grid), pᵢ each one's share of the area (equal shares when no areas are given), Oᵢ its count and N all the defects:
+
+```formula
+Eᵢ = N · pᵢ,   density = Oᵢ / Eᵢ,   standardized deviation = (Oᵢ − Eᵢ) / √Eᵢ
+χ² = Σ (Oᵢ − Eᵢ)² / Eᵢ   on k − 1 degrees of freedom
+```
+
+A grid's cells split the part's extent (given, or the data's range) evenly; a point on the far edge falls in the last cell, and points outside are counted apart. When an expected count is below 5, the p-value is also worked out exactly, as the multinomial chance of a table whose χ² is at least the observed one's, summed over every way of putting N defects in k zones when there are few enough; otherwise by simulation, p = (1 + tables at least as extreme) / (1 + simulations), each table N defects dropped at random by the shares from the seed given. The densest places, by density, are named until they hold at least half the defects. See [concentration charts](learn:concentration-chart).
+
 ## Contour, surface and wireframe plots
 
 The rows with X, Y and Z all present are drawn. When they cover every pairing of X's and Y's values (up to 101 of each), each node is the mean of its rows. Otherwise Z is spread over a regular mesh of m × m nodes by Shepard's inverse-distance weighting, with X and Y each scaled to [0, 1] by its range:

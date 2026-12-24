@@ -986,6 +986,36 @@ predicción = T̄ + Σ (Ā_mejor − T̄),   T̄ el promedio general de las corr
 
 Con tantos coeficientes como corridas no queda error y el modelo no da pruebas. La predicción suma las ganancias de los factores, así que solo vale cuando no interactúan. StatLab calcula las sumas de cada corrida redondeadas correctamente, con los valores escalados por el menor o el mayor de ellos para que ninguno se desborde, y resuelve los mínimos cuadrados por QR de Householder en aritmética doble-doble. Consulta [diseños de Taguchi](learn:taguchi-design).
 
+## Búsqueda de componentes y búsqueda de variables
+
+La etapa 1 da m lecturas de cada lado, la mejor unidad o todos los ajustes mejores y la peor unidad o todos los ajustes marginales. Con sus medianas y rangos:
+
+```formula
+D = | mediana(mejor) − mediana(peor) |,   d = (R_mejor + R_peor) / 2
+la etapa 1 pasa cuando cada lectura mejor supera a cada lectura peor y D / d ≥ 1.25
+σ̂ = d / d₂*,   d₂* = √(d₂² + d₃²/2),   ν = 2(m − 1)
+límites de decisión = mediana ± t(0.975, ν) · σ̂
+```
+
+d₂ y d₃ son las constantes del rango para m valores, así que d₂* es la constante de Duncan para el promedio de dos rangos (1.81 para tres lecturas, con t = 2.776 con 4 grados de libertad). Un intercambio no tiene importancia cuando los dos resultados se quedan dentro de los límites de su propio lado, es importante cuando uno o los dos salen de ellos, y es una causa dominante cuando las unidades cambian de lugar: el resultado del lado mejor en la banda del lado peor o más allá, y el del lado peor en la banda del mejor o más allá. Un grupo de miembros que se queda dentro descarta a todos sus miembros; un miembro toma el veredicto de su propio intercambio. Con k = 1 a 4 miembros importantes, cada resultado es una corrida de un factorial 2ᵏ en ellos (+ del lado mejor, − del peor); cuando cada celda tiene un resultado:
+
+```formula
+efecto = Σ ± ȳ_celda / 2ᵏ⁻¹,   EE = σ̂ · √(Σ 1/n_celda) / 2ᵏ⁻¹,   t = efecto / EE con ν grados de libertad
+```
+
+Consulta [búsqueda de componentes](learn:components-search) y [búsqueda de variables](learn:variables-search).
+
+## Gráfica de concentración
+
+Con k zonas (o celdas de una cuadrícula), pᵢ la parte del área de cada una (partes iguales cuando no se dan áreas), Oᵢ su conteo y N todos los defectos:
+
+```formula
+Eᵢ = N · pᵢ,   densidad = Oᵢ / Eᵢ,   desviación estandarizada = (Oᵢ − Eᵢ) / √Eᵢ
+χ² = Σ (Oᵢ − Eᵢ)² / Eᵢ   con k − 1 grados de libertad
+```
+
+Las celdas de una cuadrícula dividen por igual la extensión de la pieza (dada, o el rango de los datos); un punto en el borde lejano cae en la última celda, y los puntos fuera se cuentan aparte. Cuando un conteo esperado es menor que 5, el valor p también se calcula con exactitud, como la probabilidad multinomial de una tabla cuya χ² es al menos la observada, sumada sobre cada forma de repartir N defectos en k zonas cuando son pocas; si no, por simulación, p = (1 + tablas al menos tan extremas) / (1 + simulaciones), cada tabla N defectos repartidos al azar según las partes a partir de la semilla dada. Los lugares más densos, por su densidad, se nombran hasta que tienen al menos la mitad de los defectos. Consulta [gráficas de concentración](learn:concentration-chart).
+
 ## Gráficas de contorno, de superficie y de malla
 
 Se dibujan las filas que tienen X, Y y Z. Cuando cubren cada combinación de los valores de X y de Y (hasta 101 de cada uno), cada nodo es la media de sus filas. Si no, Z se reparte sobre una malla regular de m × m nodos por la ponderación del inverso de la distancia de Shepard, con X y Y escaladas a [0, 1] por su rango:
