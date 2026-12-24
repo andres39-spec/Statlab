@@ -62,6 +62,7 @@ mod taguchi;
 mod time_weighted;
 mod tolerance_sampling;
 mod vda5_acceptance;
+mod pre_control_oee;
 
 use std::io::{BufRead, BufReader, Write};
 use std::panic::AssertUnwindSafe;
@@ -501,6 +502,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(capability_more::TESTS);
     tests.extend_from_slice(tolerance_sampling::TESTS);
     tests.extend_from_slice(vda5_acceptance::TESTS);
+    tests.extend_from_slice(pre_control_oee::TESTS);
     tests.extend_from_slice(probability_plot::TESTS);
     tests.extend_from_slice(distribution_plot::TESTS);
     tests.extend_from_slice(examples::TESTS);
