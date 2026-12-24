@@ -394,8 +394,13 @@ pub(crate) fn error_name(error: &Value, factors: &[String], nested: bool) -> Val
 }
 
 /// A family's name: the first factor's, or the factor within the one before it.
-pub(crate) fn family_name(depth: usize, factors: &[String]) -> Value {
-    if depth == 0 { name(&factors[0]) } else { m("mvWithinOf", &[("inner", json!(factors[depth])), ("outer", json!(factors[depth - 1]))]) }
+/// A family's name: a nested factor within the one before it; a crossed one at each level of it.
+pub(crate) fn family_name(depth: usize, factors: &[String], nested: bool) -> Value {
+    if depth == 0 {
+        name(&factors[0])
+    } else {
+        m(if nested { "mvWithinOf" } else { "mvAtEachOf" }, &[("inner", json!(factors[depth])), ("outer", json!(factors[depth - 1]))])
+    }
 }
 
 /// A multi-vari or variability chart result, from the engine's output and the builder's meta.
@@ -428,7 +433,7 @@ pub fn read_variation(meta: &statlab_data::json::Js, value: Option<&statlab_data
     let mut tables = Vec::new();
     // The families of variation (the multi-vari chart's first table; the variability chart's too).
     let mut family_rows: Vec<Vec<Value>> = (0..k)
-        .map(|depth| vec![family_name(depth, &factors), families[depth]["range"].clone(), families[depth]["groups"].clone()])
+        .map(|depth| vec![family_name(depth, &factors, nested), families[depth]["range"].clone(), families[depth]["groups"].clone()])
         .collect();
     if !value["within"].is_null() {
         family_rows.push(vec![p("mvWithin"), value["within"].clone(), value["withinCells"].clone()]);

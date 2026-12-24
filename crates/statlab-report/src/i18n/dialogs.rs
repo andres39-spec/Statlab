@@ -2291,6 +2291,88 @@ pub const acdRiskInvalid: Localized =
     Localized { en: "Enter a chance above 0 and below 0.5.", es: "Escribe una probabilidad mayor que 0 y menor que 0.5." };
 pub const acdPercentInvalid: Localized =
     Localized { en: "Enter a percentage from 0.0001 to 49.9.", es: "Escribe un porcentaje de 0.0001 a 49.9." };
+// P5: the multi-vari and variability charts, the measurement agreement plot and the realistic
+// tolerance parallelogram.
+pub const vrdResponse: Localized = Localized { en: "Response", es: "Respuesta" };
+pub const vrdFactors: Localized = Localized { en: "Factors, from the outermost in", es: "Factores, del más externo al más interno" };
+pub const vrdFactorsHint: Localized = Localized {
+    en: "1 to {max} columns, numbers or text; each factor's levels are nested in the one before it, such as hour, then shaft, then position on the shaft.",
+    es: "De 1 a {max} columnas, números o texto; los niveles de cada factor van anidados en el anterior, como hora, luego eje, luego posición en el eje.",
+};
+pub const vrdFactorsHintVariability: Localized = Localized {
+    en: "1 to {max} columns, numbers or text, from the outermost in; the labels under the chart follow this order.",
+    es: "De 1 a {max} columnas, números o texto, del más externo al más interno; las etiquetas bajo la gráfica siguen este orden.",
+};
+pub const vrdTooManyFactors: Localized = Localized { en: "Choose at most {max} factors.", es: "Elige como máximo {max} factores." };
+pub const vrdTooManyLevels: Localized = Localized {
+    en: "{name} has {count} levels; a factor may have at most {max}.",
+    es: "{name} tiene {count} niveles; un factor puede tener como máximo {max}.",
+};
+pub const vrdCenter: Localized = Localized { en: "Join the groups'", es: "Unir las" };
+pub const vrdMeans: Localized = Localized { en: "Means", es: "Medias" };
+pub const vrdMedians: Localized = Localized { en: "Medians", es: "Medianas" };
+pub const vrdModel: Localized = Localized { en: "How the factors relate", es: "Cómo se relacionan los factores" };
+pub const vrdNested: Localized = Localized {
+    en: "Nested (each level belongs to one level of the factor before it)",
+    es: "Anidados (cada nivel pertenece a un nivel del factor anterior)",
+};
+pub const vrdCrossed: Localized = Localized {
+    en: "Crossed (every level meets every level of the others)",
+    es: "Cruzados (cada nivel se combina con cada nivel de los demás)",
+};
+pub const vrdSdChart: Localized = Localized {
+    en: "Chart each combination's standard deviation below",
+    es: "Graficar abajo la desviación estándar de cada combinación",
+};
+pub const mgdFirst: Localized = Localized { en: "First reading", es: "Primera lectura" };
+pub const mgdSecond: Localized = Localized { en: "Second reading", es: "Segunda lectura" };
+pub const mgdSecondHint: Localized = Localized {
+    en: "The same parts measured again, one part a row, in the same order as the first reading.",
+    es: "Las mismas piezas medidas otra vez, una pieza por fila, en el mismo orden que la primera lectura.",
+};
+pub const mgdSame: Localized = Localized { en: "Choose two different columns.", es: "Elige dos columnas diferentes." };
+pub const mgdNeedsTwo: Localized =
+    Localized { en: "This analysis needs two numeric columns.", es: "Este análisis necesita dos columnas numéricas." };
+pub const mgdBand: Localized = Localized { en: "Spread across and along the line", es: "Dispersión a lo ancho y a lo largo de la línea" };
+pub const mgdBandRange: Localized =
+    Localized { en: "The band enclosing every point (Bhote's method)", es: "La banda que encierra todos los puntos (método de Bhote)" };
+pub const mgdBandSd: Localized = Localized { en: "Six standard deviations", es: "Seis desviaciones estándar" };
+pub const mgdGuide: Localized = Localized {
+    en: "Least ratio of the parts' spread to the measurement's",
+    es: "Cociente mínimo de la dispersión de las piezas entre la de la medición",
+};
+pub const mgdGuideHint: Localized = Localized { en: "Bhote asks for 6 or more.", es: "Bhote pide 6 o más." };
+pub const mgdGuideInvalid: Localized = Localized { en: "Enter a number from 1 to 100.", es: "Escribe un número de 1 a 100." };
+pub const mgdLevel: Localized = Localized { en: "Confidence level (%)", es: "Nivel de confianza (%)" };
+pub const mgdLevelInvalid: Localized = Localized { en: "Enter a number from 50 to 99.99.", es: "Escribe un número de 50 a 99.99." };
+pub const tpdCause: Localized = Localized { en: "Cause (X)", es: "Causa (X)" };
+pub const tpdOutput: Localized = Localized { en: "Output (Y)", es: "Salida (Y)" };
+pub const tpdOutputHint: Localized = Localized {
+    en: "The output measured on the same units as the cause, one unit a row.",
+    es: "La salida medida en las mismas unidades que la causa, una unidad por fila.",
+};
+pub const tpdSame: Localized = Localized { en: "Choose two different columns.", es: "Elige dos columnas diferentes." };
+pub const tpdLsl: Localized =
+    Localized { en: "Output's lower specification limit", es: "Límite inferior de especificación de la salida" };
+pub const tpdUsl: Localized =
+    Localized { en: "Output's upper specification limit", es: "Límite superior de especificación de la salida" };
+pub const tpdSpecHint: Localized = Localized { en: "One limit or both.", es: "Un límite o los dos." };
+pub const tpdNeedsLimit: Localized =
+    Localized { en: "Enter at least one specification limit.", es: "Escribe al menos un límite de especificación." };
+pub const tpdOrder: Localized =
+    Localized { en: "The lower limit must be below the upper one.", es: "El límite inferior debe estar abajo del superior." };
+pub const tpdBand: Localized = Localized { en: "Band around the line", es: "Banda alrededor de la recta" };
+pub const tpdBandSigma: Localized =
+    Localized { en: "A multiple of the scatter about the line", es: "Un múltiplo de la dispersión alrededor de la recta" };
+pub const tpdBandEnclose: Localized =
+    Localized { en: "Enclosing every point (Bhote's method)", es: "Que encierre todos los puntos (método de Bhote)" };
+pub const tpdBandPrediction: Localized = Localized { en: "A prediction interval", es: "Un intervalo de predicción" };
+pub const tpdK: Localized = Localized { en: "Multiple of the scatter", es: "Múltiplo de la dispersión" };
+pub const tpdKHint: Localized = Localized {
+    en: "3 takes in nearly every unit when the scatter is normal.",
+    es: "3 abarca casi todas las unidades cuando la dispersión es normal.",
+};
+pub const tpdKInvalid: Localized = Localized { en: "Enter a number from 0.1 to 10.", es: "Escribe un número de 0.1 a 10." };
 pub const DIALOGS: &[(&str, Localized)] = &[
     ("analysisVariables", analysisVariables),
     ("analysisNoNumeric", analysisNoNumeric),
@@ -3440,4 +3522,47 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("acdBetaHint", acdBetaHint),
     ("acdRiskInvalid", acdRiskInvalid),
     ("acdPercentInvalid", acdPercentInvalid),
+    // P5: the charts of variation and two dominant-cause tools.
+    ("vrdResponse", vrdResponse),
+    ("vrdFactors", vrdFactors),
+    ("vrdFactorsHint", vrdFactorsHint),
+    ("vrdFactorsHintVariability", vrdFactorsHintVariability),
+    ("vrdTooManyFactors", vrdTooManyFactors),
+    ("vrdTooManyLevels", vrdTooManyLevels),
+    ("vrdCenter", vrdCenter),
+    ("vrdMeans", vrdMeans),
+    ("vrdMedians", vrdMedians),
+    ("vrdModel", vrdModel),
+    ("vrdNested", vrdNested),
+    ("vrdCrossed", vrdCrossed),
+    ("vrdSdChart", vrdSdChart),
+    ("mgdFirst", mgdFirst),
+    ("mgdSecond", mgdSecond),
+    ("mgdSecondHint", mgdSecondHint),
+    ("mgdSame", mgdSame),
+    ("mgdNeedsTwo", mgdNeedsTwo),
+    ("mgdBand", mgdBand),
+    ("mgdBandRange", mgdBandRange),
+    ("mgdBandSd", mgdBandSd),
+    ("mgdGuide", mgdGuide),
+    ("mgdGuideHint", mgdGuideHint),
+    ("mgdGuideInvalid", mgdGuideInvalid),
+    ("mgdLevel", mgdLevel),
+    ("mgdLevelInvalid", mgdLevelInvalid),
+    ("tpdCause", tpdCause),
+    ("tpdOutput", tpdOutput),
+    ("tpdOutputHint", tpdOutputHint),
+    ("tpdSame", tpdSame),
+    ("tpdLsl", tpdLsl),
+    ("tpdUsl", tpdUsl),
+    ("tpdSpecHint", tpdSpecHint),
+    ("tpdNeedsLimit", tpdNeedsLimit),
+    ("tpdOrder", tpdOrder),
+    ("tpdBand", tpdBand),
+    ("tpdBandSigma", tpdBandSigma),
+    ("tpdBandEnclose", tpdBandEnclose),
+    ("tpdBandPrediction", tpdBandPrediction),
+    ("tpdK", tpdK),
+    ("tpdKHint", tpdKHint),
+    ("tpdKInvalid", tpdKInvalid),
 ];

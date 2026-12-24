@@ -5,7 +5,7 @@ slug: grafica-de-concordancia-de-mediciones
 category: dominant-cause
 tools: stat.dominant-cause.measurement-agreement
 related: measurement-system-analysis-explained, gage-rr-crossed, type-1-gage-study, scatterplot, dominant-cause-search-explained
-updated: 2026-12-02
+updated: 2026-12-24
 ---
 
 Una **gráfica de concordancia de mediciones** revisa si un sistema de medición puede distinguir unas piezas de otras. Mides dos veces cada pieza de un conjunto, graficas la segunda lectura contra la primera y observas la nube de puntos alrededor de la línea de 45°. El largo de la nube a lo largo de la línea muestra cuánto difieren las piezas; su ancho a través de la línea muestra cuánto difiere la medición consigo misma. Si el largo es varias veces el ancho (una razón de 6 o más es una guía común), el instrumento sirve para estudiar el proceso. El método aparece en *World Class Quality* de Keki y Adi Bhote (2.ª ed., 2000) como la primera revisión de una [búsqueda de causa dominante](learn:dominant-cause-search-explained).
@@ -80,6 +80,7 @@ El instrumento pasa: la banda es unas 12 veces más larga que ancha, el doble de
 - **No hay sesgo entre lecturas.** La diferencia promedio de 0.002 mm es mínima comparada con las propias diferencias, así que la banda queda sobre la línea de 45°.
 - **Cómo se ve una gráfica que no pasa.** Si las lecturas difirieran hasta ±0.10 mm, la banda sería unas tres veces más ancha y la razón bajaría a cerca de 4. Los puntos se verían como una nube gruesa y no como una línea delgada, y habría que mejorar la medición antes de cualquier estudio del proceso.
 - **Busca puntos raros.** Un solo punto lejos de la línea apunta a una lectura mal tomada, una pieza que se movió o un problema de preparación en esa lectura. Averigua cuál antes de confiar en lo demás.
+- **Lo que imprime StatLab.** Estadísticas › Herramientas de causa dominante › Gráfica de concordancia de mediciones con Lectura 1 y Lectura 2 da Δp = 0.52326 mm, Δm = 0.04243 mm y Δp/Δm = 12.33 para la banda que encierra todos los puntos (10.59 con seis desviaciones estándar), la desviación estándar de la medición, 0.01586 mm, frente a 0.11821 mm de los tubos, el 13.29% de la de una sola lectura, y la diferencia media de 0.00200 mm con una t pareada de 0.35 con 14 grados de libertad, p = 0.735: ninguna señal de que las segundas lecturas salgan más altas o más bajas que las primeras.
 
 ## Errores comunes
 

@@ -756,6 +756,39 @@ u_MP = √(Σ u² de todos los componentes),   U_MP = k·u_MP,   Q_MP = 2·U_MP 
 
 TOL es LSE − LIE, o la tolerancia dada; k es 2 por omisión, una cobertura de cerca de 95%. El estudio pasa con Q_MS ≤ 15%, Q_MP ≤ 30% y %RE ≤ 5% salvo que se den otros límites. Consulta [el estudio VDA 5](learn:vda-5-study).
 
+## Gráficas multi-vari y de variabilidad
+
+Los valores se agrupan por los factores, del más externo al más interno, en celdas, una por cada combinación de niveles que tiene valores. Las familias de variación son, en cada factor, el rango de los centros de sus niveles (medias o medianas) dentro de cada nivel del factor de arriba, promediado sobre los grupos con dos niveles o más, y dentro de las celdas el rango promedio de sus valores. Con datos balanceados los componentes de varianza salen del análisis de varianza de efectos aleatorios, con todos los factores aleatorios: el efecto de cada término es la media de sus celdas menos los efectos de los términos dentro de él, y
+
+```formula
+SC_T = Σ sobre las filas de e_T²,   CM_T = SC_T / GL_T
+E(CM_T) = σ²_e + Σ sobre los términos U que contienen a T de (N / celdas_U)·σ²_U
+```
+
+resuelto del término más interno hacia afuera; anidados, cada factor está dentro de los anteriores, y cruzados, cada factor e interacción es un término. Con un valor por celda, el término más profundo hace las veces del error. Una estimación por debajo de 0 se muestra como 0, y cada parte es del total de los componentes así conservados. Consulta la [gráfica multi-vari](learn:multi-vari-chart) y la [gráfica de variabilidad](learn:variability-chart).
+
+## Gráfica de concordancia de mediciones
+
+Cada par de lecturas x₁ y x₂ se gira sobre la línea de concordancia: u = (x₁ + x₂)/√2 a lo largo de ella y v = (x₂ − x₁)/√2 a lo ancho.
+
+```formula
+Banda que encierra todos los puntos:   Δp = máx u − mín u,   Δm = máx v − mín v
+Banda de ±3 desviaciones estándar:   Δp = 6·s_u,   Δm = 6·s_v
+σ_m = s_d / √2,   σ_p = √(s_ā² − σ_m²/2),   t = d̄ / (s_d / √n) con n − 1 grados de libertad
+```
+
+con d = x₂ − x₁ y ā los promedios de los pares; World Class Quality de Bhote pide un Δp/Δm de 6 o más. Consulta la [gráfica de concordancia de mediciones](learn:measurement-agreement-plot).
+
+## Paralelogramo de tolerancia realista
+
+La salida Y se ajusta sobre la causa X por mínimos cuadrados, ŷ = b₀ + b₁x con s con n − 2 grados de libertad, y se trazan dos rectas paralelas a ella a ± h: h = k·s, el residuo más grande en magnitud (que encierra todos los puntos), o la mitad del ancho del intervalo de predicción en x̄, t(1 − α/2, n − 2)·s·√(1 + 1/n). Con b₁ > 0
+
+```formula
+X_inf = x̄ + (LIE + h − ȳ) / b₁,   X_sup = x̄ + (LSE − h − ȳ) / b₁
+```
+
+y con b₁ < 0 los límites cambian de extremo. Cuando 2h es al menos el ancho de la especificación, ninguna X mantiene la banda adentro. Consulta el [paralelogramo de tolerancia realista](learn:realistic-tolerance-parallelogram).
+
 ## Gráfica de línea ajustada
 
 Un polinomio de grado d = 1, 2 o 3 en x ajustado por mínimos cuadrados a las n filas donde las dos columnas tienen un número, con p = d + 1 coeficientes:

@@ -5,7 +5,7 @@ slug: multi-vari-chart
 category: quality-tools
 tools: stat.quality.multi-vari
 related: variability-chart, dominant-cause-search-explained, components-search, concentration-chart, main-effects-plot
-updated: 2026-12-02
+updated: 2026-12-24
 ---
 
 A **multi-vari chart** shows how a measurement varies at several levels at once: within one part, from part to part, and from one time period to another. By plotting all three on one chart, it shows which **family of variation** is largest, and that tells you where to look for the cause. It is one of the first tools of a [dominant-cause search](learn:dominant-cause-search-explained), because it cuts the list of suspects without changing the process.
@@ -81,6 +81,7 @@ Most of the variation is within each shaft: every shaft is about 0.0135 mm large
 - **Time-to-time is small.** The period averages differ by only 0.0012 mm. Tool wear and warm-up, the reasons behind all those offset adjustments, are not the problem. Moving the offset shifts both ends together and cannot remove a taper.
 - **Piece-to-piece is second.** About 0.004 mm of variation between consecutive shafts is real but much smaller than the taper.
 - **Where to look next.** A consistent taper on a lathe turning between centers points to the alignment of the tailstock with the spindle axis, or to the part deflecting more at one end. The engineer checks the tailstock alignment and finds it offset. After correcting it, the remaining spread (piece-to-piece plus time-to-time) is well inside the 0.020 mm tolerance.
+- **What StatLab prints.** Stat › Quality Tools › Multi-vari chart with Diameter as the response and Time, Shaft and End as the factors draws each shaft's two ends, joins the shaft averages within each time and the time averages across, and gives these three families: time 0.001167 mm, shaft within time 0.004125 mm and end within shaft 0.013500 mm. Its variance components give the end within a shaft 100% of the variance: with one reading at each end, that family stands in for the error, and the time's and the shaft's components, estimated below 0, are shown as 0.
 
 ## Common mistakes
 

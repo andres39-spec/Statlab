@@ -756,6 +756,39 @@ u_MP = √(Σ u² over every component),   U_MP = k·u_MP,   Q_MP = 2·U_MP / TO
 
 TOL is USL − LSL, or the tolerance given; k is 2 by default, about 95% coverage. The study passes at Q_MS ≤ 15%, Q_MP ≤ 30% and %RE ≤ 5% unless other limits are given. See [the VDA 5 study](learn:vda-5-study).
 
+## Multi-vari and variability charts
+
+The values are grouped by the factors, outermost first, into cells, one for each combination of levels that has values. The families of variation are, at each factor, the range of its levels' centers (means or medians) within each level of the factor above it, averaged over the groups with two levels or more, and within the cells the average range of their values. On balanced data the variance components come from the random-effects analysis of variance, every factor random: each term's effect is its cell means less the effects of the terms inside it, and
+
+```formula
+SS_T = Σ over the rows of e_T²,   MS_T = SS_T / DF_T
+E(MS_T) = σ²_e + Σ over the terms U that contain T of (N / cells_U)·σ²_U
+```
+
+solved from the innermost term out; nested, each factor is within the ones before it, and crossed, every factor and interaction is a term. With one value a cell, the deepest term stands in for the error. An estimate below 0 is shown as 0, and each share is of the total of the components so kept. See the [multi-vari chart](learn:multi-vari-chart) and the [variability chart](learn:variability-chart).
+
+## Measurement agreement plot
+
+Each pair of readings x₁ and x₂ is turned onto the line of agreement: u = (x₁ + x₂)/√2 along it and v = (x₂ − x₁)/√2 across it.
+
+```formula
+Band enclosing every point:   Δp = max u − min u,   Δm = max v − min v
+Band of ±3 standard deviations:   Δp = 6·s_u,   Δm = 6·s_v
+σ_m = s_d / √2,   σ_p = √(s_ā² − σ_m²/2),   t = d̄ / (s_d / √n) on n − 1 degrees of freedom
+```
+
+with d = x₂ − x₁ and ā the pairs' averages; Bhote's World Class Quality asks for Δp/Δm of 6 or more. See the [measurement agreement plot](learn:measurement-agreement-plot).
+
+## Realistic tolerance parallelogram
+
+The output Y is fitted on the cause X by least squares, ŷ = b₀ + b₁x with s on n − 2 degrees of freedom, and two lines are drawn parallel to it at ± h: h = k·s, the largest residual in size (enclosing every point), or the prediction interval's half-width at x̄, t(1 − α/2, n − 2)·s·√(1 + 1/n). With b₁ > 0
+
+```formula
+X_low = x̄ + (LSL + h − ȳ) / b₁,   X_high = x̄ + (USL − h − ȳ) / b₁
+```
+
+and with b₁ < 0 the limits swap ends. When 2h is at least the specification's width, no X keeps the band inside. See the [realistic tolerance parallelogram](learn:realistic-tolerance-parallelogram).
+
 ## Fitted line plot
 
 A polynomial of degree d = 1, 2 or 3 in x fitted by least squares to the n rows where both columns have a number, with p = d + 1 coefficients:

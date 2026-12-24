@@ -818,6 +818,11 @@ const TOOLS: &[(&str, Build)] = &[
     ("stat.quality.acceptance-sampling", super::tolerance_sampling_dialogs::acceptance_sampling),
     ("stat.quality.gage.vda-5", super::vda5_acceptance_dialogs::vda5),
     ("stat.control-charts.acceptance", super::vda5_acceptance_dialogs::acceptance_chart),
+    // P5: the charts of variation and two dominant-cause tools.
+    ("stat.quality.multi-vari", super::dominant_cause_dialogs::multi_vari),
+    ("stat.quality.variability", super::dominant_cause_dialogs::variability),
+    ("stat.dominant-cause.measurement-agreement", super::dominant_cause_dialogs::measurement_agreement),
+    ("stat.dominant-cause.tolerance-parallelogram", super::dominant_cause_dialogs::tolerance_parallelogram),
 ];
 
 /// An open dialog, until the app lets go of it.

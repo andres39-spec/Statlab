@@ -101,7 +101,7 @@ fn panel(input: &VariationPlotInput, panel: &VariationPanelInput, first: bool, l
     }
     options.y_title = Some(panel.y_title.clone());
     options.left_room = Some(left_room);
-    options.bottom_room = last.then(|| rows * ROW + 10.0 - 12.0 * 1.9);
+    options.bottom_room = last.then_some(rows * ROW + 10.0 - 12.0 * 1.9);
     let f = frame(&options);
     let mut shapes = f.shapes.clone();
     if let Some((at, label)) = &panel.reference {

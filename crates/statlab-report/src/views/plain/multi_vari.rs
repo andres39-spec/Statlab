@@ -10,6 +10,7 @@ words! {
     // The tables, readings, chart and glossary.
     mvWithin: "Within cells", "Dentro de las celdas";
     mvWithinOf: "{inner} (within {outer})", "{inner} (dentro de {outer})";
+    mvAtEachOf: "{inner} at each {outer}", "{inner} en cada {outer}";
     mvFamilies: "Families of variation: the average range of the means at each level", "Familias de variación: el rango promedio de las medias en cada nivel";
     mvFamiliesMedian: "Families of variation: the average range of the medians at each level", "Familias de variación: el rango promedio de las medianas en cada nivel";
     mvFamily: "Family", "Familia";
@@ -344,7 +345,7 @@ pub fn variation_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) 
             m(
                 "detailsMvFamilyItem",
                 &[
-                    ("name", family_name(depth, &factors)),
+                    ("name", family_name(depth, &factors, nested)),
                     ("range", stat(&family["range"])),
                     ("groups", num("count", family["groups"].as_f64().unwrap_or(0.0))),
                 ],
