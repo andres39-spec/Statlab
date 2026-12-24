@@ -60,10 +60,13 @@ fn oee_runs(site: &Site) -> Result<()> {
     // More good parts than parts made is refused.
     page.wait_eq(json!(true), |page| page.prop(ok, "disabled"))?;
     type_into(&mut page, dialog, "Good count", "672")?;
-    let minutes = page.find(Some(dialog), "radio", Name::Is("Minutes"))?;
-    let cycle_minutes = page.css(Some(dialog), "input[name=oee-cycle][value=minutes]")?;
+    // Times in minutes by default; the cycle time, in seconds by default, set to minutes.
+    let times = page.find(Some(dialog), "group", Name::Is("Unit of the times"))?;
+    let minutes = page.find(Some(times), "radio", Name::Is("Minutes"))?;
+    let cycle = page.find(Some(dialog), "group", Name::Is("Unit of the ideal cycle time"))?;
+    let cycle_minutes = page.find(Some(cycle), "radio", Name::Is("Minutes"))?;
     assert!(page.prop(minutes, "checked")? == true);
-    page.click(cycle_minutes[0])?;
+    page.click(cycle_minutes)?;
     page.wait_eq(json!(false), |page| page.prop(ok, "disabled"))?;
     press_button(&mut page, Some(dialog), "OK")?;
     let entry = finished_entry(&mut page)?;
