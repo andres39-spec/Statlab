@@ -1378,6 +1378,104 @@ pub const ENGINE_ERRORS: &[(&str, &str)] = &[
         "Give at least one row with the planned time, the ideal cycle time and the total and good counts.",
         "Indica al menos una fila con el tiempo planificado, el tiempo de ciclo ideal y las cantidades total y buena.",
     ),
+    // cluster.rs
+    (
+        "The final partition's number of clusters is a whole number, 1 or more.",
+        "El número de conglomerados de la partición final es un número entero, de 1 en adelante.",
+    ),
+    (
+        "The final partition asks for {} clusters, but only {} items have every value.",
+        "La partición final pide {} conglomerados, pero solo {} elementos tienen todos los valores.",
+    ),
+    ("Give the final partition's similarity level.", "Indica el nivel de similitud de la partición final."),
+    (
+        "The final partition is by a number of clusters or a similarity level.",
+        "La partición final es por un número de conglomerados o por un nivel de similitud.",
+    ),
+    (
+        "The linkage is single, complete, average, centroid, median, McQuitty or Ward.",
+        "El enlace es simple, completo, promedio, centroide, mediana, McQuitty o Ward.",
+    ),
+    ("Clustering takes 2 to {} columns.", "El análisis de conglomerados admite de 2 a {} columnas."),
+    ("Clustering needs finite values.", "El análisis de conglomerados necesita valores finitos."),
+    (
+        "The distance is Euclidean, squared Euclidean, Manhattan, Pearson or squared Pearson.",
+        "La distancia es euclidiana, euclidiana al cuadrado, Manhattan, Pearson o Pearson al cuadrado.",
+    ),
+    (
+        "Cluster observations needs at least 2 rows with a value in every column.",
+        "El conglomerado de observaciones necesita al menos 2 filas con un valor en cada columna.",
+    ),
+    (
+        "Cluster observations takes at most {} observations; these data have {}.",
+        "El conglomerado de observaciones admite como máximo {} observaciones; estos datos tienen {}.",
+    ),
+    (
+        "Standardizing needs every column to vary; column {} has one value in every row used.",
+        "Estandarizar necesita que cada columna varíe; la columna {} tiene un solo valor en todas las filas usadas.",
+    ),
+    (
+        "Pearson distance needs every column to vary; column {} has one value in every row used.",
+        "La distancia de Pearson necesita que cada columna varíe; la columna {} tiene un solo valor en todas las filas usadas.",
+    ),
+    (
+        "The values are too far apart to measure distances between them; record them in other units.",
+        "Los valores están demasiado alejados para medir distancias entre ellos; regístralos en otras unidades.",
+    ),
+    (
+        "The distance between variables is 1 − r (correlation) or 1 − |r| (absolute correlation).",
+        "La distancia entre variables es 1 − r (correlación) o 1 − |r| (correlación absoluta).",
+    ),
+    (
+        "Cluster variables needs at least 2 rows with a value in every column.",
+        "El conglomerado de variables necesita al menos 2 filas con un valor en cada columna.",
+    ),
+    (
+        "Cluster variables takes at most {} rows; these data have {}.",
+        "El conglomerado de variables admite como máximo {} filas; estos datos tienen {}.",
+    ),
+    (
+        "A correlation needs every column to vary; column {} has one value in every row used.",
+        "Una correlación necesita que cada columna varíe; la columna {} tiene un solo valor en todas las filas usadas.",
+    ),
+    // smoothing.rs
+    ("The method is moving-average, single or double.", "El método es moving-average, single o double."),
+    ("A series takes at most {} values.", "Una serie admite como máximo {} valores."),
+    (
+        "A time series needs a value in every period: fill in or remove the missing values.",
+        "Una serie de tiempo necesita un valor en cada periodo: completa o quita los valores faltantes.",
+    ),
+    ("A moving average needs more values than its length.", "Un promedio móvil necesita más valores que su longitud."),
+    ("Single exponential smoothing needs at least 3 values.", "La suavización exponencial simple necesita al menos 3 valores."),
+    ("Double exponential smoothing needs at least 4 values.", "La suavización exponencial doble necesita al menos 4 valores."),
+    ("Ask for at most {} forecasts.", "Pide como máximo {} pronósticos."),
+    (
+        "The values are too far apart, or too close together, to work with: record them in other units.",
+        "Los valores están demasiado separados, o demasiado juntos, para trabajar con ellos: regístralos en otras unidades.",
+    ),
+    (
+        "The length of the moving average must be a whole number of 1 or more.",
+        "La longitud del promedio móvil debe ser un número entero de 1 en adelante.",
+    ),
+    (
+        "Every value is the same, so every weight fits them exactly: give a weight.",
+        "Todos los valores son iguales, así que cualquier ponderación los ajusta exactamente: indica una ponderación.",
+    ),
+    ("The weight must lie between 0 and 1.", "La ponderación debe estar entre 0 y 1."),
+    (
+        "The values lie on a straight line, so every pair of weights fits them exactly: give the weights.",
+        "Los valores están sobre una línea recta, así que cualquier par de ponderaciones los ajusta exactamente: indica las ponderaciones.",
+    ),
+    ("The weights must lie between 0 and 1.", "Las ponderaciones deben estar entre 0 y 1."),
+    (
+        "The forecasts' origin must be a period from the moving average's length to the last.",
+        "El origen de los pronósticos debe ser un periodo desde la longitud del promedio móvil hasta el último.",
+    ),
+    (
+        "The forecasts' origin must be a period from 1 to the last.",
+        "El origen de los pronósticos debe ser un periodo desde 1 hasta el último.",
+    ),
+    ("The input's method is not the one this command runs.", "El método de la entrada no es el que ejecuta este comando."),
     // Messages a helper fills with a word of its own, spelled out so that the word reads in Spanish too.
     ("The hypothesized standard deviation is not above 0.", "La desviación estándar hipotética no es mayor que 0."),
     ("The hypothesized ratio is not above 0.", "El cociente hipotético no es mayor que 0."),
@@ -1459,4 +1557,155 @@ pub const ENGINE_ERRORS: &[(&str, &str)] = &[
     ),
     ("There are no defects to chart.", "No hay defectos que graficar."),
     ("The simulations must be a whole number from 100 to 1,000,000.", "Las simulaciones deben ser un número entero de 100 a 1,000,000."),
+    // trend_analysis.rs and decomposition.rs (P9)
+    (
+        "The model is linear, quadratic, exponential growth or an S-curve.",
+        "El modelo es lineal, cuadrático, de crecimiento exponencial o una curva S.",
+    ),
+    ("The number of forecasts is a whole number, 0 or more.", "El número de pronósticos es un número entero, 0 o más."),
+    ("Trend analysis takes at most {} values.", "El análisis de tendencia admite como máximo {} valores."),
+    ("The forecast origin is a row from 1 to {}, the last value.", "El origen del pronóstico es una fila de 1 a {}, el último valor."),
+    (
+        "This model needs at least {} values before the forecast origin.",
+        "Este modelo necesita al menos {} valores antes del origen del pronóstico.",
+    ),
+    (
+        "Exponential growth and the S-curve need every value above 0.",
+        "El crecimiento exponencial y la curva S necesitan todos los valores mayores que 0.",
+    ),
+    ("The fitted trend is too large to work with.", "La tendencia ajustada es demasiado grande para trabajar con ella."),
+    ("The values are too far apart to work with.", "Los valores están demasiado separados para trabajar con ellos."),
+    (
+        "The values fitted fall at too few distinct times for this model.",
+        "Los valores ajustados caen en muy pocos tiempos distintos para este modelo.",
+    ),
+    ("The exponential growth has no best fit to these data.", "El crecimiento exponencial no tiene un mejor ajuste para estos datos."),
+    (
+        "The S-curve has no best fit to these data: they do not rise or fall toward a level. Try the exponential growth or the quadratic model.",
+        "La curva S no tiene un mejor ajuste para estos datos: no suben ni bajan hacia un nivel. Prueba el crecimiento exponencial o el modelo cuadrático.",
+    ),
+    (
+        "The S-curve has no best fit to these data: they do not rise or fall toward a level.",
+        "La curva S no tiene un mejor ajuste para estos datos: no suben ni bajan hacia un nivel.",
+    ),
+    ("The model is multiplicative or additive.", "El modelo es multiplicativo o aditivo."),
+    (
+        "The components are the trend and the seasonal pattern, or the seasonal pattern only.",
+        "Los componentes son la tendencia y el patrón estacional, o solo el patrón estacional.",
+    ),
+    ("The seasonal length is a whole number from 2 to {}.", "La longitud estacional es un número entero de 2 a {}."),
+    (
+        "The first value's place in the season is a whole number from 1 to {}.",
+        "El lugar del primer valor en la estación es un número entero de 1 a {}.",
+    ),
+    ("Decomposition takes at most {} values.", "La descomposición admite como máximo {} valores."),
+    (
+        "Decomposition needs every value of the series; row {} is missing. Fill it in or start the series after it.",
+        "La descomposición necesita todos los valores de la serie; falta la fila {}. Complétala o empieza la serie después de ella.",
+    ),
+    (
+        "Decomposition needs at least two full seasons, {} values.",
+        "La descomposición necesita al menos dos estaciones completas, {} valores.",
+    ),
+    (
+        "A multiplicative decomposition needs every value above 0; use the additive model.",
+        "Una descomposición multiplicativa necesita todos los valores mayores que 0; usa el modelo aditivo.",
+    ),
+    (
+        "The seasonal medians add up to 0 or less, so they cannot be scaled to average 1.",
+        "Las medianas estacionales suman 0 o menos, así que no se pueden escalar para promediar 1.",
+    ),
+    // P9: autocorrelation, partial autocorrelation and cross correlation (correlogram.rs).
+    ("The {} must be a whole number.", "El {} debe ser un número entero."),
+    ("The number of lags must be a whole number.", "El número de rezagos debe ser un número entero."),
+    ("The lag of the differences must be a whole number.", "El rezago de las diferencias debe ser un número entero."),
+    ("A series may hold at most {} values.", "Una serie admite como máximo {} valores."),
+    ("The series has no values.", "La serie no tiene valores."),
+    (
+        "The series has a missing value in row {}; the readings must be evenly spaced, so fill the gap or shorten the series.",
+        "La serie tiene un valor faltante en la fila {}; las lecturas deben estar igualmente espaciadas, así que llena el hueco o acorta la serie.",
+    ),
+    ("Differences at lag {} need at least {} values.", "Las diferencias en el rezago {} necesitan al menos {} valores."),
+    ("The differences are too large to work with.", "Las diferencias son demasiado grandes para trabajar con ellas."),
+    ("A series needs at least {} values.", "Una serie necesita al menos {} valores."),
+    (
+        "Every difference is the same, so the series has no pattern to measure.",
+        "Todas las diferencias son iguales, así que la serie no tiene un patrón que medir.",
+    ),
+    (
+        "Every value is the same, so the series has no pattern to measure.",
+        "Todos los valores son iguales, así que la serie no tiene un patrón que medir.",
+    ),
+    ("With {} values, ask for 1 to {} lags.", "Con {} valores, pide de 1 a {} rezagos."),
+    (
+        "The two series must have the same number of values (the first has {}, the second {}).",
+        "Las dos series deben tener el mismo número de valores (la primera tiene {}, la segunda {}).",
+    ),
+    (
+        "Every value of a series is the same, so it cannot move with the other.",
+        "Todos los valores de una serie son iguales, así que no puede moverse con la otra.",
+    ),
+    // principal_components.rs (P9)
+    ("Principal components take 2 to {} columns.", "Los componentes principales admiten de 2 a {} columnas."),
+    ("The matrix is the correlation or the covariance matrix.", "La matriz es la de correlación o la de covarianza."),
+    ("Principal components take at most {} rows.", "Los componentes principales admiten como máximo {} filas."),
+    ("The number of components is from 1 to the number of columns.", "El número de componentes va de 1 al número de columnas."),
+    (
+        "Principal components need at least two rows with a value in every column.",
+        "Los componentes principales necesitan al menos dos filas con un valor en cada columna.",
+    ),
+    (
+        "Every column needs some spread: column {} has the same value in every row used.",
+        "Cada columna necesita algo de dispersión: la columna {} tiene el mismo valor en todas las filas usadas.",
+    ),
+    (
+        "The values are too large or too small for their variances to be worked out: record them in other units, or use the correlation matrix.",
+        "Los valores son demasiado grandes o demasiado pequeños para calcular sus varianzas: regístralos en otras unidades, o usa la matriz de correlación.",
+    ),
+    // item_analysis.rs (P9)
+    ("Item analysis takes 2 to {} items.", "El análisis de ítems admite de 2 a {} ítems."),
+    ("Item analysis takes at most {} rows.", "El análisis de ítems admite como máximo {} filas."),
+    (
+        "Item analysis needs at least two rows with a value in every item.",
+        "El análisis de ítems necesita al menos dos filas con un valor en cada ítem.",
+    ),
+    (
+        "Every item needs some spread: item {} has the same value in every row used.",
+        "Cada ítem necesita algo de dispersión: el ítem {} tiene el mismo valor en todas las filas usadas.",
+    ),
+    (
+        "The values are too large or too small for their variances to be worked out: record them in other units, or standardize them.",
+        "Los valores son demasiado grandes o demasiado pequeños para calcular sus varianzas: regístralos en otras unidades, o estandarízalos.",
+    ),
+    (
+        "The total of the items has no spread, so alpha cannot be worked out: some items cancel others (check for items scored the other way round).",
+        "El total de los ítems no tiene dispersión, así que no se puede calcular el alfa: algunos ítems anulan a otros (revisa si hay ítems puntuados al revés).",
+    ),
+    // P9: Winters' method (winters.rs).
+    ("The seasonal length must be a whole number of 2 or more.", "La longitud estacional debe ser un número entero de 2 en adelante."),
+    ("Each weight must lie between 0 and 1.", "Cada ponderación debe estar entre 0 y 1."),
+    ("The confidence level must lie between 0 and 100%.", "El nivel de confianza debe estar entre 0 y 100%."),
+    ("Give at most {} forecasts.", "Indica como máximo {} pronósticos."),
+    (
+        "Winters' method needs a value in every row up to the last one; row {} is empty.",
+        "El método de Winters necesita un valor en cada fila hasta la última; la fila {} está vacía.",
+    ),
+    ("Winters' method takes at most {} values.", "El método de Winters admite como máximo {} valores."),
+    (
+        "Winters' method needs at least two full seasons: {} values for a seasonal length of {}, and the column has {}.",
+        "El método de Winters necesita al menos dos temporadas completas: {} valores para una longitud estacional de {}, y la columna tiene {}.",
+    ),
+    (
+        "The multiplicative model needs every value above 0, and row {} is not; use the additive model.",
+        "El modelo multiplicativo necesita que todos los valores sean mayores que 0, y la fila {} no lo es; usa el modelo aditivo.",
+    ),
+    ("The origin must be a row from 1 to {}.", "El origen debe ser una fila de 1 a {}."),
+    (
+        "The trend line through the data falls to 0 or below, so the multiplicative model has no seasonal ratios; use the additive model.",
+        "La recta de tendencia de los datos baja a 0 o menos, así que el modelo multiplicativo no tiene razones estacionales; usa el modelo aditivo.",
+    ),
+    (
+        "The smoothing ran past the numbers a computer can hold; check the data or use the additive model.",
+        "El suavizado se salió de los números que una computadora puede guardar; revisa los datos o usa el modelo aditivo.",
+    ),
 ];

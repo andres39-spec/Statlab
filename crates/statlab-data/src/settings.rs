@@ -540,8 +540,65 @@ fn pre_control_ok(s: &Js) -> bool {
     }
 }
 
+/// Winters' method's models.
+pub const WINTERS_MODELS: &[&str] = &["multiplicative", "additive"];
+
+/// Winters' method (P9): a column in time order, the seasonal length, the model, the level, trend
+/// and seasonal weights or a search for the best ones, the forecasts, their origin (null for the
+/// last value) and the confidence level of their limits.
+fn winters_shape() -> Shape {
+    obj(vec![
+        ("column", Shape::Column),
+        ("length", whole(2.0, 50_000.0)),
+        ("model", choice(WINTERS_MODELS)),
+        ("level", num_from(0.0, 1.0)),
+        ("trend", num_from(0.0, 1.0)),
+        ("seasonal", num_from(0.0, 1.0)),
+        ("optimize", Shape::Bool),
+        ("forecasts", whole(0.0, 10_000.0)),
+        ("origin", nullable(whole(1.0, 100_000.0))),
+        ("confidence", Shape::Percent { min: 50.0, max: 99.99 }),
+    ])
+}
+
+/// A confidence level below 100%.
+fn winters_ok(s: &Js) -> bool {
+    n(s, "confidence") < 1.0
+}
+
 /// The OEE calculator's time units.
 pub const OEE_UNITS: &[&str] = &["minutes", "hours", "seconds"];
+/// Cluster observations and Cluster variables (P9): 2 to 50 columns, for observations a column of
+/// labels and whether to standardize, the distance and linkage, and the final partition by a
+/// number of clusters or a similarity level.
+fn cluster_shape(variables: bool) -> Shape {
+    let mut fields = vec![("columns", columns(2, 50))];
+    if variables {
+        fields.push(("distance", choice(&["correlation", "absolute"])));
+    } else {
+        fields.push(("labels", Shape::OptionalColumn));
+        fields.push(("standardize", Shape::Bool));
+        fields.push(("distance", choice(&["euclidean", "squaredEuclidean", "manhattan", "pearson", "squaredPearson"])));
+    }
+    fields.extend([
+        ("linkage", choice(&["single", "complete", "average", "centroid", "median", "mcquitty", "ward"])),
+        ("partition", choice(&["clusters", "similarity"])),
+        ("clusters", whole(1.0, 2000.0)),
+        ("similarity", nullable(num())),
+    ]);
+    obj(fields)
+}
+
+/// No column given twice, the labels not among the measurements, and a similarity level when the
+/// partition is by one.
+fn cluster_ok(s: &Js) -> bool {
+    let chosen: Vec<f64> = items(s, "columns").iter().filter_map(maybe).collect();
+    let distinct = chosen.iter().enumerate().all(|(i, c)| !chosen[..i].contains(c));
+    let labels_apart = !is_column(s, "labels") || !chosen.contains(&n(s, "labels"));
+    let level = word(s, "partition") != "similarity" || maybe(field(s, "similarity")).is_some_and(f64::is_finite);
+    distinct && labels_apart && level
+}
+
 /// The units of its ideal cycle time.
 pub const OEE_CYCLE_UNITS: &[&str] = &["seconds", "minutes", "hours"];
 
@@ -598,6 +655,28 @@ fn oee_ok(s: &Js) -> bool {
         && is_column(s, "good")
         && (is_column(s, "cycle") || cycle_value)
         && !(split && is_column(s, "downtime"))
+}
+
+/// The most values and forecasts a time series takes (P9), as the engine's.
+pub const MOST_SERIES_VALUES: f64 = 100_000.0;
+pub const MOST_FORECASTS: f64 = 1000.0;
+
+/// Moving average, single and double exponential smoothing (P9): a column in time order, the
+/// moving average's length and whether it is centered or the weights (chosen or given), and how
+/// many forecasts from which period.
+fn smoothing_shape(id: &str) -> Shape {
+    let mut fields = vec![("column", Shape::Column)];
+    match id {
+        "stat.time-series.moving-average" => {
+            fields.extend([("length", whole(1.0, MOST_SERIES_VALUES)), ("centered", Shape::Bool)]);
+        }
+        "stat.time-series.double-exponential" => {
+            fields.extend([("optimal", Shape::Bool), ("alpha", num_from(0.0, 1.0)), ("gamma", num_from(0.0, 1.0))]);
+        }
+        _ => fields.extend([("optimal", Shape::Bool), ("alpha", num_from(0.0, 1.0))]),
+    }
+    fields.extend([("forecasts", whole(0.0, MOST_FORECASTS)), ("origin", nullable(whole(1.0, MOST_SERIES_VALUES)))]);
+    obj(fields)
 }
 
 /// The capability analyses beyond the normal (P8d), by their menu id.
@@ -1460,6 +1539,47 @@ pub fn shape_of(id: &str) -> Option<Shape> {
         "stat.dominant-cause.concentration" => concentration_shape(),
         "stat.dominant-cause.pre-control" => pre_control_shape(),
         "stat.quality.oee" => oee_shape(),
+        // P9: trend analysis and decomposition.
+        "stat.time-series.trend" => obj(vec![
+            ("column", Shape::Column),
+            ("model", choice(&["linear", "quadratic", "exponential", "scurve"])),
+            ("forecasts", whole(0.0, 1000.0)),
+            ("origin", nullable(whole(1.0, 100_000.0))),
+        ]),
+        "stat.time-series.decomposition" => obj(vec![
+            ("column", Shape::Column),
+            ("length", whole(2.0, 1000.0)),
+            ("model", choice(&["multiplicative", "additive"])),
+            ("components", choice(&["trend", "seasonal"])),
+            ("first", whole(1.0, 1000.0)),
+            ("forecasts", whole(0.0, 1000.0)),
+            ("origin", nullable(whole(1.0, 100_000.0))),
+        ]),
+        // P9: cluster observations and cluster variables.
+        "stat.multivariate.cluster-observations" => cluster_shape(false),
+        "stat.multivariate.cluster-variables" => cluster_shape(true),
+        // P9: the correlograms; lags null for the default (at most 1,000, and n/2, which the engine
+        // checks), differences at a lag (0 for none).
+        "stat.time-series.autocorrelation" | "stat.time-series.partial-autocorrelation" => {
+            obj(vec![("column", Shape::Column), ("lags", nullable(whole(1.0, 1000.0))), ("difference", whole(0.0, 100_000.0))])
+        }
+        "stat.time-series.cross-correlation" => obj(vec![
+            ("x", Shape::Column),
+            ("y", Shape::Column),
+            ("lags", nullable(whole(1.0, 1000.0))),
+            ("difference", whole(0.0, 100_000.0)),
+        ]),
+        // P9: principal components and item analysis.
+        "stat.multivariate.principal-components" => obj(vec![
+            ("columns", columns(2, 50)),
+            ("matrix", choice(&["correlation", "covariance"])),
+            ("components", nullable(whole(1.0, 50.0))),
+            ("scores", Shape::Bool),
+        ]),
+        "stat.multivariate.item" => obj(vec![("columns", columns(2, 50)), ("standardize", Shape::Bool)]),
+        "stat.time-series.moving-average" | "stat.time-series.single-exponential" | "stat.time-series.double-exponential" => {
+            smoothing_shape(id)
+        }
         "stat.dominant-cause.end-count" => obj(vec![
             ("first", Shape::OptionalColumn),
             ("second", Shape::OptionalColumn),
@@ -1473,6 +1593,8 @@ pub fn shape_of(id: &str) -> Option<Shape> {
         "stat.dominant-cause.paired-comparisons" | "stat.dominant-cause.product-process-search" => {
             obj(vec![("columns", columns(1, MANY)), ("status", Shape::Column), ("good", Shape::Text(200))])
         }
+        // P9: Winters' method.
+        "stat.time-series.winters" => winters_shape(),
         "stat.basic.descriptive" => obj(vec![("columns", columns(1, MANY))]),
         "stat.basic.graphical-summary" => obj(vec![("columns", columns(1, MANY)), ("confidence", Shape::Percent { min: 1.0, max: 99.99 })]),
         "stat.basic.normality" => obj(vec![("column", Shape::Column), ("test", choice(NORMALITY_TESTS))]),
@@ -1939,6 +2061,17 @@ pub fn valid(id: &str, s: &Js) -> bool {
         "stat.dominant-cause.concentration" => concentration_ok(s),
         "stat.dominant-cause.pre-control" => pre_control_ok(s),
         "stat.quality.oee" => oee_ok(s),
+        // P9: decomposition's first value lies within its season.
+        "stat.time-series.decomposition" => n(s, "first") <= n(s, "length"),
+        // P9: cluster observations and cluster variables.
+        "stat.multivariate.cluster-observations" | "stat.multivariate.cluster-variables" => cluster_ok(s),
+        // P9: two different series.
+        "stat.time-series.cross-correlation" => n(s, "x") != n(s, "y"),
+        // P9: no more components than columns.
+        "stat.multivariate.principal-components" => maybe(field(s, "components")).is_none_or(|k| k <= items(s, "columns").len() as f64),
+        // P9: a moving average's origin from its length on; given smoothing weights may be 0, a
+        // part that never moves, as the shape's range allows.
+        "stat.time-series.moving-average" => maybe(field(s, "origin")).is_none_or(|o| o >= n(s, "length")),
         "stat.dominant-cause.end-count" => {
             // A column not given is null or −1.
             let given = |key: &str| n(s, key) >= 0.0;
@@ -1953,6 +2086,8 @@ pub fn valid(id: &str, s: &Js) -> bool {
             let status = n(s, "status");
             !items(s, "columns").iter().any(|c| maybe(c) == Some(status)) && !crate::js::trim(word(s, "good")).is_empty()
         }
+        // P9: Winters' method.
+        "stat.time-series.winters" => winters_ok(s),
         "stat.basic.one-z" | "stat.basic.one-t" | "stat.basic.two-t" | "stat.basic.paired-t" => means_data_ok(id, s),
         id if basic_shape(id).is_some() => basic_ok(id, s),
         "stat.basic.poisson-fit" => n(s, "frequencies") != n(s, "column") && maybe(field(s, "historical")).is_none_or(|mean| mean > 0.0),

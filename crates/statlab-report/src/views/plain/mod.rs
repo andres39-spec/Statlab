@@ -30,7 +30,9 @@ pub mod basic;
 pub mod best_subsets;
 pub mod binary_factorial;
 pub mod capability_more;
+pub mod cluster;
 pub mod control;
+pub mod correlogram;
 pub mod design_power;
 pub mod dominant_cause;
 pub mod emp;
@@ -44,6 +46,7 @@ pub mod gage_run;
 pub mod general_linear_model;
 pub mod glm;
 pub mod graphs;
+pub mod item_analysis;
 pub mod means;
 pub mod mixture;
 pub mod multi_vari;
@@ -54,12 +57,14 @@ pub mod optimizer;
 pub mod plots;
 pub mod power;
 pub mod pre_control;
+pub mod principal_components;
 pub mod quality;
 pub mod rare_events;
 pub mod regression;
 pub mod resampling;
 pub mod response_surface;
 pub mod sample_size;
+pub mod smoothing;
 pub mod special_charts;
 pub mod summaries;
 pub mod surface_plots;
@@ -68,6 +73,11 @@ pub mod taguchi;
 pub mod time_weighted;
 pub mod tolerance_sampling;
 pub mod vda5_acceptance;
+// P9: trend analysis and decomposition.
+pub mod decomposition;
+pub mod trend_analysis;
+// P9: Winters' method.
+pub mod winters;
 pub mod words;
 
 use serde_json::{Value, json};
@@ -116,6 +126,10 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         .chain(vda5_acceptance::WORDS)
         .chain(pre_control::WORDS)
         .chain(oee::WORDS)
+        .chain(cluster::WORDS)
+        // P9: principal components and item analysis.
+        .chain(principal_components::WORDS)
+        .chain(item_analysis::WORDS)
         .chain(multivariate::WORDS)
         .chain(response_surface::WORDS)
         .chain(mixture::WORDS)
@@ -125,6 +139,13 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         .chain(surface_plots::WORDS)
         .chain(dominant_cause::WORDS)
         .chain(end_count::WORDS)
+        // P9: trend analysis and decomposition.
+        .chain(trend_analysis::WORDS)
+        .chain(decomposition::WORDS)
+        .chain(correlogram::WORDS)
+        .chain(smoothing::WORDS)
+        // P9: Winters' method.
+        .chain(winters::WORDS)
 }
 
 /// In plain words and The details of a result whose view writes them from its own numbers (the

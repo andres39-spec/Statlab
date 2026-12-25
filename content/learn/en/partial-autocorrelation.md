@@ -5,7 +5,7 @@ slug: partial-autocorrelation
 category: time-series
 tools: stat.time-series.partial-autocorrelation
 related: autocorrelation, arima, forecast-with-best-arima
-updated: 2026-12-02
+updated: 2026-12-24
 ---
 
 The **partial autocorrelation** at lag k is the correlation between yₜ and yₜ₋ₖ after removing the effect of the observations in between (yₜ₋₁ through yₜ₋ₖ₊₁). The **partial autocorrelation function (PACF)** lists it for lags 1, 2, 3 and so on. Where the [autocorrelation function](learn:autocorrelation) mixes direct and indirect links, the PACF keeps only the direct one, so it shows how many past values a process actually "remembers". Its main use is to choose the order of an autoregressive (AR) model.
@@ -35,7 +35,7 @@ Fit AR(1) and take its coefficient: that is φ₁₁, which equals r₁. Fit AR(
 φ₂₂ = (r₂ − r₁²) / (1 − r₁²)
 ```
 
-For a random series, the PACF values are approximately normal with standard error 1/√n, so the usual bounds are ±2/√n.
+For a random series, the PACF values are approximately normal with standard error 1/√n, so the usual bounds are ±2/√n. StatLab, as common quality software does, takes Student's t on n − 1 degrees of freedom in place of the 2, so its limits are ±t(n − 1; 0.975)/√n, a hair wider for short series.
 
 The identification rules:
 
@@ -44,6 +44,10 @@ The identification rules:
 | AR(p) | Decays gradually (possibly oscillating) | Cuts off after lag p |
 | MA(q) | Cuts off after lag q | Decays gradually |
 | ARMA(p, q) | Decays after lag q | Decays after lag p |
+
+## How to do it in StatLab
+
+Type the readings into one column in time order, taken at even intervals. Choose **Stat › Time Series › Partial autocorrelation** and pick the column. Leave **Number of lags** blank for the default, n/4 for up to 240 values and √n + 45 above, or give a number from 1 to half the values, at most 1,000; past about n/4 lags the values lean on few pairs and wander. **Differences at lag** takes each value less the one that many steps before it first (1 for a trend, 12 for a monthly season; 0 leaves the series as it is). Empty cells at the ends of the column are left out; a gap inside the series is refused. StatLab works the partial autocorrelations out from the autocorrelations by the Durbin–Levinson recursion and gives each with its t, the limits, a correlogram with the limits dashed, and both explanations. On the oven's readings below it gives the article's ten values and limits of ±0.258.
 
 ## Example
 
@@ -57,7 +61,7 @@ The mean deviation is 0.315 °C. The ACF swings from positive to negative and ba
 {"type": "bar", "title": "Partial autocorrelation of oven temperature deviation", "categories": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"], "values": [0.656, -0.421, -0.112, -0.15, 0.085, -0.033, 0.091, 0.027, -0.124, 0.15], "yLabel": "Partial autocorrelation"}
 ```
 
-The bounds are ±2/√60 = ±0.258. Lag 1 (0.656) and lag 2 (−0.421) are beyond them; every lag from 3 to 10 is inside. For lag 2, (0.191 − 0.656²) / (1 − 0.656²) = −0.42.
+The bounds are ±2/√60 = ±0.258 (StatLab's 2.0010/√60 gives the same three decimals). Lag 1 (0.656) and lag 2 (−0.421) are beyond them; every lag from 3 to 10 is inside. For lag 2, (0.191 − 0.656²) / (1 − 0.656²) = −0.42.
 
 The PACF cuts off after lag 2, so an AR(2) model is the natural candidate. A least-squares fit gives:
 

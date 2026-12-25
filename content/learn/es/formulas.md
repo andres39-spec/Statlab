@@ -1045,6 +1045,33 @@ predicción = T̄ + Σ (Ā_mejor − T̄),   T̄ el promedio general de las corr
 
 Con tantos coeficientes como corridas no queda error y el modelo no da pruebas. La predicción suma las ganancias de los factores, así que solo vale cuando no interactúan. StatLab calcula las sumas de cada corrida redondeadas correctamente, con los valores escalados por el menor o el mayor de ellos para que ninguno se desborde, y resuelve los mínimos cuadrados por QR de Householder en aritmética doble-doble. Consulta [diseños de Taguchi](learn:taguchi-design).
 
+## Componentes principales
+
+Con n filas completas de p columnas, S es la matriz de covarianza con divisor n − 1 y R = D⁻¹SD⁻¹ la matriz de correlación, con D las desviaciones estándar. El análisis resuelve
+
+```formula
+A·vₖ = λₖ·vₖ,  λ₁ ≥ λ₂ ≥ … ≥ λₚ,  ‖vₖ‖ = 1
+```
+
+con A = R o S, por las rotaciones de Jacobi en aritmética doble-doble. El componente k lleva λₖ / Σλ de la variación (Σλ = p con R), y cada vₖ lleva el signo que hace positivo su coeficiente más grande. La puntuación de la fila i en el componente k es
+
+```formula
+puntuaciónᵢₖ = Σⱼ vₖⱼ·zᵢⱼ
+```
+
+con zᵢⱼ = (xᵢⱼ − x̄ⱼ)/sⱼ con R y xᵢⱼ − x̄ⱼ con S, así que las puntuaciones de cada componente promedian 0 y tienen varianza λₖ. La carga de la columna j en el componente k es vₖⱼ·√λₖ. Los valores propios a menos de 10⁻⁹·λ₁ uno de otro están empatados, y no se dan sus vectores propios ni sus puntuaciones. Consulta los [componentes principales](learn:principal-components).
+
+## Análisis de ítems
+
+Con k ítems, su matriz de covarianza S (divisor n − 1) y el total T, la suma de los ítems de cada fila, cuya varianza es la suma de todas las entradas de S:
+
+```formula
+α = k/(k − 1) · (1 − Σ sᵢᵢ / s²_T)
+α_est = k·r̄ / (1 + (k − 1)·r̄)
+```
+
+donde r̄ es la media de las k(k − 1)/2 correlaciones entre ítems. Para cada ítem i, el total de los demás T − xᵢ da la media y la desviación estándar ajustadas, la correlación de xᵢ con T − xᵢ y el alfa de los otros k − 1 ítems; la correlación múltiple al cuadrado es el R² de xᵢ con los demás ítems y una constante. Estandarizar los ítems cambia S por la matriz de correlación, así que α = α_est. Consulta el [alfa de Cronbach](learn:item-analysis-cronbachs-alpha).
+
 ## Búsqueda de componentes y búsqueda de variables
 
 La etapa 1 da m lecturas de cada lado, la mejor unidad o todos los ajustes mejores y la peor unidad o todos los ajustes marginales. Con sus medianas y rangos:
@@ -1110,6 +1137,138 @@ P = 1 / C(n_B + n_C, n_B)      (1/20 para 3 y 3)
 ```
 
 Si no, StatLab da la prueba exacta unilateral de Mann-Whitney de la suma de rangos W de B (rangos promedio para empates), P(W ≥ w) donde lo más alto es mejor y P(W ≤ w) donde lo es lo más bajo, de la distribución exacta de las sumas de rangos dados los empates. Consulta la [prueba de conteo de extremos de Tukey](learn:tukey-end-count-test) y la [prueba B vs C](learn:b-vs-c-test).
+
+## Análisis de tendencia
+
+Con los periodos numerados t = 1, 2, …, n, los modelos son
+
+```formula
+Lineal:       ŷₜ = b₀ + b₁·t
+Cuadrático:   ŷₜ = b₀ + b₁·t + b₂·t²
+Exponencial:  ŷₜ = b₀ · b₁ᵗ
+Curva S:      ŷₜ = 10ᵃ / (b₀ + b₁·b₂ᵗ)
+```
+
+cada uno ajustado por mínimos cuadrados en la escala de los propios datos, Σ(yₜ − ŷₜ)² tan pequeña como se pueda: el lineal y el cuadrático directamente, el exponencial y la curva S con pasos de Gauss-Newton terminados con el método de Newton. En la curva S, a es el menor número entero con 10ᵃ igual o mayor que el valor más grande; con b₀ > 0 la curva tiende a 10ᵃ/b₀. Las medidas de exactitud, sobre los n periodos ajustados, con eₜ = yₜ − ŷₜ:
+
+```formula
+MAPE = (100/n) · Σ |eₜ / yₜ|   (sobre los yₜ ≠ 0)
+MAD  = (1/n) · Σ |eₜ|
+MSD  = (1/n) · Σ eₜ²
+```
+
+Un pronóstico es la curva ajustada en t = n + 1, n + 2, … (o después del origen). Consulta el [análisis de tendencia](learn:trend-analysis).
+
+## Descomposición
+
+Para una estación de L periodos, el promedio móvil centrado es la media de L valores alrededor de cada periodo y, con L par, la media de dos de esas medias:
+
+```formula
+PMCₜ = (½yₜ₋L/2 + yₜ₋L/2+1 + … + yₜ+L/2−1 + ½yₜ+L/2) / L
+```
+
+Las razones yₜ/PMCₜ (multiplicativo) o diferencias yₜ − PMCₜ (aditivo) se agrupan por estación; la mediana de cada estación, reescalada para promediar 1 (o desplazada para sumar 0), es su índice Sⱼ. La tendencia Tₜ = b₀ + b₁·t es la recta de mínimos cuadrados por los datos ajustados yₜ/Sⱼ (o yₜ − Sⱼ), y
+
+```formula
+Multiplicativo:  ŷₜ = Tₜ · Sⱼ     Aditivo:  ŷₜ = Tₜ + Sⱼ
+```
+
+Con solo estacional, Tₜ se sustituye por la media de los datos ajustados. MAPE, MAD y MSD son como en el análisis de tendencia. Consulta la [descomposición](learn:decomposition).
+## Conglomerado de observaciones y conglomerado de variables
+
+Entre dos observaciones x e y de p variables (cada una estandarizada a z = (x − x̄)/s con s sobre n − 1 si se pide):
+
+```formula
+Euclidiana:   d = √Σ (xⱼ − yⱼ)²,   euclidiana al cuadrado:   d = Σ (xⱼ − yⱼ)²
+Manhattan:   d = Σ |xⱼ − yⱼ|
+Pearson:   d = √Σ (xⱼ − yⱼ)² / sⱼ²,   Pearson al cuadrado:   d = Σ (xⱼ − yⱼ)² / sⱼ²
+```
+
+y entre dos variables, a partir de la r de Pearson, d = 1 − r o d = 1 − |r|. Los dos conglomerados más cercanos k y l se unen en m, y la distancia de cada otro conglomerado j a m sigue la recursión de Lance y Williams d(m, j) = α_k d(k, j) + α_l d(l, j) + β d(k, l) + γ |d(k, j) − d(l, j)|:
+
+```formula
+simple:   α = ½, ½,   β = 0,   γ = −½
+completo:   α = ½, ½,   β = 0,   γ = ½
+promedio:   α = N_k/N_m, N_l/N_m,   β = γ = 0
+McQuitty:   α = ½, ½,   β = γ = 0
+centroide:   α = N_k/N_m, N_l/N_m,   β = −N_k N_l / N_m²,   γ = 0
+mediana:   α = ½, ½,   β = −¼,   γ = 0
+Ward:   α = (N_j + N_k)/(N_j + N_m), (N_j + N_l)/(N_j + N_m),   β = −N_j/(N_j + N_m),   γ = 0
+```
+
+El nivel de similitud de cada unión es s = 100(1 − d/d_máx), con d_máx la mayor distancia entre dos elementos (2 para 1 − r y 1 para 1 − |r|); los enlaces de Ward, centroide y mediana pueden unir más allá de d_máx, por debajo de 0. Las distancias a no más de 10⁻¹² · d_máx de la menor están empatadas, y se une primero el par con los números más bajos. Para la partición final, el centroide c de cada conglomerado es la media de sus miembros, su suma de cuadrados dentro del conglomerado Σ ‖x − c‖², y las distancias de los miembros a los centroides y entre centroides van con la distancia elegida. Consulta [conglomerado de observaciones](learn:cluster-observations) y [conglomerado de variables](learn:cluster-variables).
+## Autocorrelación y correlación cruzada
+
+Para una serie x₁, …, xₙ en orden de tiempo con media x̄ (después de las diferencias en el rezago d, xₜ − xₜ₋d, si se piden), la autocorrelación en el rezago k, su error estándar por la fórmula de Bartlett y los límites son:
+
+```formula
+rₖ = Σₜ₌₁ⁿ⁻ᵏ (xₜ − x̄)(xₜ₊ₖ − x̄) / Σₜ₌₁ⁿ (xₜ − x̄)²
+EEₖ = √((1 + 2·Σₘ₌₁ᵏ⁻¹ rₘ²) / n),   t = rₖ / EEₖ,   límites ± t(n − 1; 0.975)·EEₖ
+```
+
+La Q de Ljung y Box en el rezago k se compara con una ji cuadrada con k grados de libertad:
+
+```formula
+Q = n(n + 2) · Σⱼ₌₁ᵏ rⱼ² / (n − j)
+```
+
+Las autocorrelaciones parciales φₖₖ salen de las rₖ por la recursión de Durbin–Levinson, con error estándar 1/√n y límites ± t(n − 1; 0.975)/√n:
+
+```formula
+φₖₖ = (rₖ − Σⱼ₌₁ᵏ⁻¹ φₖ₋₁,ⱼ rₖ₋ⱼ) / (1 − Σⱼ₌₁ᵏ⁻¹ φₖ₋₁,ⱼ rⱼ),   φₖⱼ = φₖ₋₁,ⱼ − φₖₖ·φₖ₋₁,ₖ₋ⱼ
+```
+
+La correlación cruzada de dos series del mismo largo empareja la primera en el tiempo t + k con la segunda en el tiempo t, así que un pico en un rezago negativo indica que la primera serie se adelanta; los límites son ±2/√n:
+
+```formula
+rₓᵧ(k) = Σₜ (xₜ₊ₖ − x̄)(yₜ − ȳ) / √(Σₜ (xₜ − x̄)² · Σₜ (yₜ − ȳ)²)
+```
+
+Los rezagos de omisión son n/4 hasta 240 valores y √n + 45 por encima, y √n + 10 en cada sentido para la correlación cruzada, todos a lo más n/2 y 1000. Cada serie se centra en su primer valor más la media de las desviaciones respecto a él, y cada suma se redondea correctamente o se compensa, así que los valores lejos de 0 conservan sus dígitos. Ver [autocorrelación](learn:autocorrelation), [autocorrelación parcial](learn:partial-autocorrelation) y [correlación cruzada](learn:cross-correlation).
+## Promedio móvil y suavización exponencial
+
+La serie y₁ … yₙ tiene un valor en cada periodo. Cada método da un ajuste para el periodo t, su pronóstico hecho un periodo antes, y el error eₜ = yₜ − ŷₜ. Sobre los m periodos con ajuste:
+
+```formula
+MAPE = (100/m′) · Σ |eₜ/yₜ|  (sobre los m′ periodos con yₜ ≠ 0)    MAD = Σ |eₜ| / m    MSD = Σ eₜ² / m
+```
+
+**Promedio móvil** de longitud k: Mₜ = (yₜ + … + yₜ₋ₖ₊₁)/k desde t = k. El ajuste de t es Mₜ₋₁, así que el primer ajuste es el periodo k + 1; los pronósticos desde el origen o son todos Mₒ, con límites de 95% Mₒ ± 1.96·√MSD. Los promedios centrados, que se muestran si se piden, colocan cada promedio a la mitad de su ventana, y una longitud par promedia dos promedios vecinos; los ajustes y los pronósticos siguen siendo los de los periodos anteriores.
+
+**Suavización exponencial simple** con ponderación α: L₀ es la media de los primeros seis valores (de todos cuando hay menos), Lₜ = α·yₜ + (1 − α)·Lₜ₋₁, y el ajuste de t es Lₜ₋₁, así que cada periodo tiene uno. Los pronósticos desde el origen o son todos Lₒ, con límites de 95% Lₒ ± 1.96·1.25·MAD.
+
+**Suavización exponencial doble** (método de Holt) con ponderaciones α y γ:
+
+```formula
+Lₜ = α·yₜ + (1 − α)·(Lₜ₋₁ + Tₜ₋₁)    Tₜ = γ·(Lₜ − Lₜ₋₁) + (1 − γ)·Tₜ₋₁    ŷₜ = Lₜ₋₁ + Tₜ₋₁
+F(o + h) = Lₒ + h·Tₒ,   límites F ± 1.96·dₕ·MAD,   dₕ = 1.25·cₕ/c₁
+cₕ² = 1 + β/(1 + δ)³ · [(1 + 4δ + 5δ²) + 2β(1 + 3δ)h + 2β²h²],   β = máx(α, γ),  δ = 1 − β
+```
+
+L₀ y T₀ son el intercepto en el periodo 0 y la pendiente de la recta de mínimos cuadrados por todos los periodos cuando las ponderaciones son dadas, y por los primeros seis periodos cuando StatLab las elige.
+
+**Las ponderaciones óptimas** minimizan la suma de los errores cuadrados a un paso Σ eₜ² sobre 0 ≤ α ≤ 1 (y 0 ≤ γ ≤ 1): para la suavización simple, la raíz de la derivada de la suma, acotada con un barrido y resuelta por el método de Brent; para la doble, el método de Newton en el cuadrado desde los cuatro mejores puntos de un barrido de 21 × 21, con el gradiente y las segundas derivadas exactos llevados por la recursión. El software de calidad habitual estima las ponderaciones con un ajuste ARIMA(0,1,1) o ARIMA(0,2,2), así que sus ponderaciones pueden diferir; las ponderaciones dadas deben ser mayores que 0 y como máximo 1. A los valores se les resta el primero antes de suavizar, así que una serie desplazada mil millones conserva sus dígitos. Consulta el [pronóstico con promedio móvil](learn:moving-average-forecast), la [suavización exponencial simple](learn:single-exponential-smoothing) y la [suavización exponencial doble](learn:double-exponential-smoothing).
+## Método de Winters
+
+Con longitud estacional p, pesos α, γ y δ de 0 a 1 y la serie y₁, …, yₙ, el modelo multiplicativo parte de L₀ y T₀, la ordenada y la pendiente de la recta de mínimos cuadrados de y₁, …, yₚ sobre 1, …, p, y de los índices estacionales S₁₋ₚ, …, S₀, cada uno la media en su estación de yₜ / (a + b·t), con a + b·t la recta de mínimos cuadrados de toda la serie sobre 1, …, n (el modelo aditivo toma yₜ − (a + b·t)). Luego, para t = 1, …, n:
+
+```formula
+ajusteₜ = (Lₜ₋₁ + Tₜ₋₁) · Sₜ₋ₚ                   aditivo: Lₜ₋₁ + Tₜ₋₁ + Sₜ₋ₚ
+Lₜ = α·yₜ/Sₜ₋ₚ + (1 − α)(Lₜ₋₁ + Tₜ₋₁)            aditivo: α(yₜ − Sₜ₋ₚ) + (1 − α)(Lₜ₋₁ + Tₜ₋₁)
+Tₜ = γ(Lₜ − Lₜ₋₁) + (1 − γ)Tₜ₋₁
+Sₜ = δ·yₜ/Lₜ + (1 − δ)Sₜ₋ₚ                       aditivo: δ(yₜ − Lₜ) + (1 − δ)Sₜ₋ₚ
+eₜ = yₜ − ajusteₜ,   MAPE = 100·media |eₜ/yₜ| (yₜ ≠ 0),   MAD = media |eₜ|,   MSD = media eₜ²
+```
+
+El valor suavizado es Lₜ·Sₜ (Lₜ + Sₜ). Desde el origen o, el pronóstico m periodos adelante es (Lₒ + m·Tₒ)·S, con S el índice más reciente de su estación, dentro de los límites de Brown (1963) como los da la ayuda del software de calidad habitual:
+
+```formula
+F ± z·dₘ·ΔW,   ΔW = media en t = 1, …, o de |eₜ|   (multiplicativo: |yₜ/Sₜ₋ₚ − (Lₜ₋₁ + Tₜ₋₁)|)
+dₘ = 1.25·√((1 + θ/(1 + ν)³·(1 + 4ν + 5ν² + 2θ(1 + 3ν)m + 2θ²m²)) / (1 + θ/(1 + ν)³·(1 + 4ν + 5ν² + 2θ(1 + 3ν) + 2θ²)))
+θ = máx(α, γ, δ),   ν = 1 − θ
+```
+
+Los pesos óptimos, una opción de StatLab, minimizan Σ eₜ² en [0, 1]³: los tres mejores puntos de una rejilla de paso 0.1 inician el símplex de Nelder y Mead, mantenido dentro del cubo. StatLab trabaja en unidades de (y − c)/2ᵏ, con c el primer valor en el modelo aditivo y 0 en el multiplicativo, así que valores a mil millones o cerca de 1e±200 conservan sus dígitos. Ver [método de Winters](learn:winters-method).
 
 ## Gráficas de probabilidad
 

@@ -5,7 +5,7 @@ slug: autocorrelacion-parcial
 category: time-series
 tools: stat.time-series.partial-autocorrelation
 related: autocorrelation, arima, forecast-with-best-arima
-updated: 2026-12-02
+updated: 2026-12-24
 ---
 
 La **autocorrelación parcial** en el rezago k es la correlación entre yₜ y yₜ₋ₖ después de quitar el efecto de las observaciones intermedias (yₜ₋₁ a yₜ₋ₖ₊₁). La **función de autocorrelación parcial (PACF)** la reporta para los rezagos 1, 2, 3 y así sucesivamente. Mientras la [función de autocorrelación](learn:autocorrelation) mezcla vínculos directos e indirectos, la PACF conserva solo el directo, así que muestra cuántos valores pasados "recuerda" en realidad un proceso. Su uso principal es elegir el orden de un modelo autorregresivo (AR).
@@ -35,7 +35,7 @@ Ajusta un AR(1) y toma su coeficiente: eso es φ₁₁, que es igual a r₁. Aju
 φ₂₂ = (r₂ − r₁²) / (1 − r₁²)
 ```
 
-En una serie aleatoria, los valores de la PACF son aproximadamente normales con error estándar 1/√n, así que los límites usuales son ±2/√n.
+En una serie aleatoria, los valores de la PACF son aproximadamente normales con error estándar 1/√n, así que los límites usuales son ±2/√n. StatLab, como el software de calidad habitual, toma la t de Student con n − 1 grados de libertad en lugar del 2, así que sus límites son ±t(n − 1; 0.975)/√n, apenas más anchos en series cortas.
 
 Las reglas de identificación:
 
@@ -44,6 +44,10 @@ Las reglas de identificación:
 | AR(p) | Decae poco a poco (quizá oscilando) | Se corta después del rezago p |
 | MA(q) | Se corta después del rezago q | Decae poco a poco |
 | ARMA(p, q) | Decae después del rezago q | Decae después del rezago p |
+
+## Cómo hacerlo en StatLab
+
+Escribe las lecturas en una columna en orden de tiempo, tomadas a intervalos regulares. Elige **Estadísticas › Series de tiempo › Autocorrelación parcial** y escoge la columna. Deja **Número de rezagos** en blanco para el de omisión, n/4 hasta 240 valores y √n + 45 por encima, o da un número de 1 a la mitad de los valores, a lo más 1000; más allá de unos n/4 rezagos los valores se apoyan en pocos pares y divagan. **Diferencias en el rezago** toma primero cada valor menos el de esos pasos antes (1 para una tendencia, 12 para una temporada mensual; 0 deja la serie como está). Las celdas vacías en los extremos de la columna se dejan fuera; un hueco dentro de la serie se rechaza. StatLab calcula las autocorrelaciones parciales a partir de las autocorrelaciones con la recursión de Durbin–Levinson y da cada una con su t, los límites, un correlograma con los límites punteados y las dos explicaciones. Con las lecturas del horno de abajo da los diez valores del artículo y límites de ±0.258.
 
 ## Ejemplo
 
@@ -57,7 +61,7 @@ La desviación media es 0.315 °C. La ACF pasa de positiva a negativa y de regre
 {"type": "bar", "title": "Autocorrelación parcial de la desviación de temperatura del horno", "categories": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"], "values": [0.656, -0.421, -0.112, -0.15, 0.085, -0.033, 0.091, 0.027, -0.124, 0.15], "yLabel": "Autocorrelación parcial"}
 ```
 
-Los límites son ±2/√60 = ±0.258. El rezago 1 (0.656) y el rezago 2 (−0.421) los rebasan; todos los rezagos del 3 al 10 quedan dentro. Para el rezago 2, (0.191 − 0.656²) / (1 − 0.656²) = −0.42.
+Los límites son ±2/√60 = ±0.258 (el 2.0010/√60 de StatLab da los mismos tres decimales). El rezago 1 (0.656) y el rezago 2 (−0.421) los rebasan; todos los rezagos del 3 al 10 quedan dentro. Para el rezago 2, (0.191 − 0.656²) / (1 − 0.656²) = −0.42.
 
 La PACF se corta después del rezago 2, así que un modelo AR(2) es el candidato natural. Un ajuste por mínimos cuadrados da:
 

@@ -16,6 +16,7 @@ mod autosave;
 mod basic;
 mod calc;
 mod capability_more;
+mod correlogram;
 mod demos;
 mod dialogs;
 mod dominant_cause;
@@ -31,8 +32,14 @@ mod grid;
 mod live;
 mod means;
 mod menubar;
+// P9: principal components and item analysis.
+mod multivariate_pca_item;
 mod nonparametrics;
 mod pre_control_oee;
+// P9: trend analysis and decomposition.
+// P9: cluster observations and cluster variables.
+mod cluster;
+// P9: moving average, single and double exponential smoothing.
 mod projects;
 mod quality;
 mod rare_multivariate;
@@ -40,8 +47,10 @@ mod recipes;
 mod regression;
 mod resampling;
 mod shell;
+mod smoothing;
 mod special_charts;
 mod tables;
+mod time_series_trend;
 mod time_weighted;
 mod tolerance_sampling;
 mod tools;
@@ -49,6 +58,8 @@ mod updates;
 mod variation;
 mod vda5_acceptance;
 mod workspace;
+// P9: Winters' method.
+mod winters;
 
 use std::net::TcpListener;
 use std::panic::AssertUnwindSafe;
@@ -248,8 +259,19 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(dominant_cause::TESTS);
     tests.extend_from_slice(variation::TESTS);
     tests.extend_from_slice(pre_control_oee::TESTS);
+    // P9: trend analysis and decomposition.
+    tests.extend_from_slice(time_series_trend::TESTS);
+    // P9: cluster observations and cluster variables.
+    tests.extend_from_slice(cluster::TESTS);
+    // P9: principal components and item analysis.
+    tests.extend_from_slice(multivariate_pca_item::TESTS);
+    // P9: moving average, single and double exponential smoothing.
+    tests.extend_from_slice(smoothing::TESTS);
     tests.extend_from_slice(end_count::TESTS);
     tests.extend_from_slice(time_weighted::TESTS);
+    tests.extend_from_slice(correlogram::TESTS);
+    // P9: Winters' method.
+    tests.extend_from_slice(winters::TESTS);
     tests.extend_from_slice(anom::TESTS);
     tests.extend_from_slice(equal_variances::TESTS);
     tests.extend_from_slice(gage::TESTS);

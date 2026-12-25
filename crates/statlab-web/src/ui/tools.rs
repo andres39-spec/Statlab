@@ -824,15 +824,34 @@ const TOOLS: &[(&str, Build)] = &[
     ("stat.dominant-cause.concentration", super::dominant_cause_dialogs::concentration),
     ("stat.dominant-cause.pre-control", super::pre_control_oee_dialogs::pre_control),
     ("stat.quality.oee", super::pre_control_oee_dialogs::oee),
+    // P9: trend analysis and decomposition.
+    ("stat.time-series.trend", super::time_series_trend_dialogs::trend),
+    ("stat.time-series.decomposition", super::time_series_trend_dialogs::decomposition),
+    // P9: principal components and item analysis.
+    ("stat.multivariate.principal-components", super::principal_components_item_dialogs::principal_components),
+    ("stat.multivariate.item", super::principal_components_item_dialogs::item),
+    // P9: moving average, single and double exponential smoothing.
+    ("stat.time-series.moving-average", super::smoothing_dialogs::moving_average),
+    ("stat.time-series.single-exponential", super::smoothing_dialogs::single_exponential),
+    ("stat.time-series.double-exponential", super::smoothing_dialogs::double_exponential),
+    // P9: Winters' method.
+    ("stat.time-series.winters", super::winters_dialogs::winters),
     ("stat.dominant-cause.end-count", super::end_count_dialogs::end_count),
     ("stat.dominant-cause.b-vs-c", super::end_count_dialogs::b_vs_c),
     ("stat.dominant-cause.paired-comparisons", super::end_count_dialogs::paired_comparisons),
     ("stat.dominant-cause.product-process-search", super::end_count_dialogs::product_process_search),
     // P5: the charts of variation and two dominant-cause tools.
     ("stat.quality.multi-vari", super::variation_dialogs::multi_vari),
+    // P9: cluster observations and cluster variables.
+    ("stat.multivariate.cluster-observations", super::cluster_dialogs::observations),
+    ("stat.multivariate.cluster-variables", super::cluster_dialogs::variables),
     ("stat.quality.variability", super::variation_dialogs::variability),
     ("stat.dominant-cause.measurement-agreement", super::variation_dialogs::measurement_agreement),
     ("stat.dominant-cause.tolerance-parallelogram", super::variation_dialogs::tolerance_parallelogram),
+    // P9: the correlograms.
+    ("stat.time-series.autocorrelation", super::correlogram_dialogs::autocorrelation),
+    ("stat.time-series.partial-autocorrelation", super::correlogram_dialogs::partial_autocorrelation),
+    ("stat.time-series.cross-correlation", super::correlogram_dialogs::cross_correlation),
 ];
 
 /// An open dialog, until the app lets go of it.

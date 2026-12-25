@@ -439,10 +439,11 @@ fn lists_the_tests_for_special_causes_and_the_distributions_parameters() {
 #[test]
 fn names_the_commands_that_are_not_built_yet_so_the_assistant_does_not_make_them_up() {
     let en = en();
-    // Every P2, P3, P5, P6, P7 and P8 command is built, so the planned commands are later phases'.
+    // Every P2, P3, P5, P6, P7, P8 and P9 command is built, so the planned commands are later phases'.
     let planned = section(&en, "Not in StatLab yet");
     assert!(
-        planned.contains(", phase P9: ")
+        planned.contains(", phase P11: ")
+            && !planned.contains(", phase P9: ")
             && !planned.contains(", phase P5: ")
             && !planned.contains(", phase P8: ")
             && !planned.contains(", phase P7: ")

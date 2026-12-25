@@ -36,6 +36,8 @@ fn every_step(referee: &mut Referee) -> Result<()> {
                         if run.command == "stat.anova.one-way" {
                             found = super::anova::scipy_slack(&python, found);
                         }
+                        // P9: principal components' eigenvectors move with NumPy's rounding over the gap between eigenvalues.
+                        found = super::multivariate_pca_item::slack(&run.command, &python, found);
                         if let Some(first) = found.first() {
                             failures.push(format!("{label}, {}: {}: Python {} Rust {}", run.id, first.path, first.python, first.rust));
                         }

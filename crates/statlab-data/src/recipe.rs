@@ -927,6 +927,54 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             ("beta", Js::Number(0.1)),
         ],
         "stat.dominant-cause.pre-control" => vec![("lsl", Js::Null), ("usl", Js::Null), ("target", Js::Null)],
+        // P9: trend analysis and decomposition.
+        "stat.time-series.trend" => vec![("model", s("linear")), ("forecasts", Js::Number(0.0)), ("origin", Js::Null)],
+        "stat.time-series.decomposition" => vec![
+            ("model", s("multiplicative")),
+            ("components", s("trend")),
+            ("first", Js::Number(1.0)),
+            ("forecasts", Js::Number(0.0)),
+            ("origin", Js::Null),
+        ],
+        // P9: cluster observations and cluster variables.
+        "stat.multivariate.cluster-observations" => vec![
+            ("labels", Js::Null),
+            ("standardize", Js::Bool(false)),
+            ("distance", s("euclidean")),
+            ("linkage", s("single")),
+            ("partition", s("clusters")),
+            ("clusters", Js::Number(1.0)),
+            ("similarity", Js::Null),
+        ],
+        "stat.multivariate.cluster-variables" => vec![
+            ("distance", s("correlation")),
+            ("linkage", s("single")),
+            ("partition", s("clusters")),
+            ("clusters", Js::Number(1.0)),
+            ("similarity", Js::Null),
+        ],
+        // P9: the correlograms.
+        "stat.time-series.autocorrelation" | "stat.time-series.partial-autocorrelation" | "stat.time-series.cross-correlation" => {
+            vec![("lags", Js::Null), ("difference", Js::Number(0.0))]
+        }
+        // P9: principal components and item analysis.
+        "stat.multivariate.principal-components" => {
+            vec![("matrix", s("correlation")), ("components", Js::Null), ("scores", Js::Bool(false))]
+        }
+        "stat.multivariate.item" => vec![("standardize", Js::Bool(false))],
+        "stat.time-series.moving-average" => {
+            vec![("length", Js::Number(3.0)), ("centered", Js::Bool(false)), ("forecasts", Js::Number(0.0)), ("origin", Js::Null)]
+        }
+        "stat.time-series.single-exponential" => {
+            vec![("optimal", Js::Bool(true)), ("alpha", Js::Number(0.2)), ("forecasts", Js::Number(0.0)), ("origin", Js::Null)]
+        }
+        "stat.time-series.double-exponential" => vec![
+            ("optimal", Js::Bool(true)),
+            ("alpha", Js::Number(0.2)),
+            ("gamma", Js::Number(0.2)),
+            ("forecasts", Js::Number(0.0)),
+            ("origin", Js::Null),
+        ],
         "stat.quality.oee" => vec![
             ("entry", s("columns")),
             ("labels", Js::Null),
@@ -951,6 +999,17 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             ),
             ("timeUnit", s("minutes")),
             ("cycleUnit", s("seconds")),
+        ],
+        // P9: Winters' method.
+        "stat.time-series.winters" => vec![
+            ("model", s("multiplicative")),
+            ("level", Js::Number(0.2)),
+            ("trend", Js::Number(0.2)),
+            ("seasonal", Js::Number(0.2)),
+            ("optimize", Js::Bool(false)),
+            ("forecasts", Js::Number(0.0)),
+            ("origin", Js::Null),
+            ("confidence", Js::Number(95.0)),
         ],
         "stat.quality.capability.normal" | "stat.quality.capability.summary" => vec![
             ("layout", s("column")),

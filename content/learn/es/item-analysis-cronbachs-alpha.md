@@ -38,6 +38,10 @@ Dos estadísticos por ítem ayudan a diagnosticar problemas:
 
 El alfa depende del número de ítems y de su correlación promedio. El **alfa estandarizado** usa la correlación promedio entre ítems r̄: α_est = k·r̄ / (1 + (k − 1)·r̄). Sirve cuando los ítems tienen varianzas muy distintas.
 
+## Cómo hacerlo en StatLab
+
+Pon una fila por persona (o pieza, o auditoría) y una columna por ítem, con todos los ítems puntuados en el mismo sentido: recodifica primero un ítem redactado al revés con **Calc › Calculadora** (6 − la respuesta, en una escala de 1 a 5). Elige **Estadísticas › Multivariado › Análisis de ítems**, escoge de 2 a 50 columnas de ítems y marca **Estandarizar cada ítem primero** si los ítems están en escalas distintas. Las filas con una respuesta faltante se dejan fuera, y StatLab dice cuántas. StatLab da el alfa de Cronbach y el alfa estandarizado con la correlación promedio entre ítems, la media y la desviación estándar de cada ítem y del total, las matrices de correlación y de covarianza, y para cada ítem quitado a su vez la media y la desviación estándar del total sin él, su correlación con el total de los demás, su correlación múltiple al cuadrado con los demás y el alfa sin él; se marca el ítem cuya eliminación subiría el alfa. Con los ítems estandarizados, todo se calcula con la matriz de correlación, así que el alfa es igual al alfa estandarizado. Con los datos recodificados de abajo da un alfa de 0.889, el mismo alfa estandarizado, y un alfa sin P2 de 0.893, marcado como el único ítem cuya eliminación lo subiría.
+
 ## Ejemplo
 
 Una planta de ensamble prueba nuevas instrucciones de trabajo visuales en una celda. Ocho operadores califican cinco afirmaciones de 1 (totalmente en desacuerdo) a 5 (totalmente de acuerdo):
@@ -96,7 +100,7 @@ Al principio las preguntas no jalaban juntas, con una congruencia de apenas 0.34
 
 - **Reglas prácticas comunes:** un alfa de 0.7 o más suele aceptarse para comparar grupos, y de 0.8 o más para decisiones sobre personas. Tómalas como convenciones, no como leyes.
 - **Un alfa muy alto (más de unos 0.95)** suele indicar ítems casi duplicados: podrías hacer menos preguntas.
-- **Lee primero una correlación ítem-total negativa como un problema de calificación.** Los ítems redactados al revés son la causa usual.
+- **Lee primero una correlación ítem-total negativa como un problema de calificación.** Los ítems redactados al revés son la causa usual. Una correlación apenas menor que 0 es otra cosa: los ítems que nada tienen que ver con el resto caen ahí por azar, así que StatLab lee un ítem como calificado al revés solo cuando su correlación es −0.2 o menor y está al menos 2/√n por debajo de 0, y si no, dice que no sigue a los demás.
 - **El alfa no prueba que haya una sola dimensión.** Una escala larga puede alcanzar un alfa alto midiendo dos cosas relacionadas; revísalo con análisis factorial.
 
 ## Errores comunes

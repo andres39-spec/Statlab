@@ -55,10 +55,19 @@ use super::multivariate::{MultivariateSettings, multivariate_script};
 use super::nonparametrics::{NonparametricSettings, nonparametric_script};
 use super::normality::normality_script;
 use super::oee::{OeeNumbers, OeeSettings, oee_script};
+// P9: trend analysis and decomposition.
+use super::decomposition::{DecompositionSettings, decomposition_script};
+// P9: cluster observations and cluster variables.
+use super::cluster::{ClusterSettings, cluster_script};
 use super::optimizer::{OptimizerGoal, OptimizerSettings, optimizer_script};
 use super::pareto::{ParetoSettings, pareto_script};
 use super::power::{PowerSettings, power_script};
 use super::pre_control::{PreControlSettings, pre_control_script};
+// P9: the correlograms.
+use super::correlogram::{CorrelogramSettings, CrossCorrelationSettings, correlogram_script, cross_correlation_script};
+// P9: principal components and item analysis.
+use super::item_analysis::{ItemAnalysisSettings, item_analysis_script};
+use super::principal_components::{PrincipalComponentsSettings, principal_components_script};
 use super::probability_plot::probability_plot_script;
 use super::rare_events::{RareEventSettings, rare_event_script};
 use super::readers::{finished_status, read};
@@ -68,6 +77,7 @@ use super::resampling::{ResamplingSettings, resampling_script};
 use super::response_surface::{SurfaceModel, SurfaceSettings, response_surface_script};
 use super::run_chart::{RunChartSettings, run_chart_script};
 use super::sample_size::{EstimationSettings, ToleranceSettings, estimation_script, tolerance_script};
+use super::smoothing::{SmoothingSettings, smoothing_script};
 use super::special_charts::{SpecialChartSettings, special_chart_script};
 use super::spread_graphs::{IntervalSettings, dotplot_script, interval_script};
 use super::surface_grid::{SurfacePlotKind, SurfacePlotSettings, surface_plot_script};
@@ -76,7 +86,10 @@ use super::taguchi::{TaguchiSettings, taguchi_script};
 use super::time_weighted::{TimeWeightedSettings, time_weighted_script};
 use super::tolerance_parallelogram::{ParallelogramSettings, parallelogram_script};
 use super::tolerance_sampling::{AcceptanceSettings, ToleranceIntervalSettings, acceptance_script, tolerance_interval_script};
+use super::trend_analysis::{TrendSettings, trend_script};
 use super::vda5::{Vda5Component, Vda5Settings, vda5_script};
+// P9: Winters' method.
+use super::winters::{WintersSettings, winters_script};
 use super::{Built, Natural, PythonScript};
 
 /// Every analysis by its menu id, with its file name for "Download .py", in v1's order.
@@ -221,10 +234,29 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.dominant-cause.concentration", "concentration_chart.py"),
     ("stat.dominant-cause.pre-control", "pre_control.py"),
     ("stat.quality.oee", "oee_calculator.py"),
+    // P9: cluster observations and cluster variables.
+    ("stat.multivariate.cluster-observations", "cluster_observations.py"),
+    ("stat.multivariate.cluster-variables", "cluster_variables.py"),
+    // P9: the correlograms.
+    ("stat.time-series.autocorrelation", "autocorrelation.py"),
+    ("stat.time-series.partial-autocorrelation", "partial_autocorrelation.py"),
+    ("stat.time-series.cross-correlation", "cross_correlation.py"),
+    // P9: principal components and item analysis.
+    ("stat.multivariate.principal-components", "principal_components.py"),
+    ("stat.multivariate.item", "item_analysis.py"),
     ("stat.dominant-cause.end-count", "end_count_test.py"),
     ("stat.dominant-cause.b-vs-c", "b_vs_c_test.py"),
     ("stat.dominant-cause.paired-comparisons", "paired_comparisons.py"),
     ("stat.dominant-cause.product-process-search", "product_process_search.py"),
+    // P9: trend analysis and decomposition.
+    ("stat.time-series.trend", "trend_analysis.py"),
+    ("stat.time-series.decomposition", "decomposition.py"),
+    // P9's moving average, single and double exponential smoothing.
+    ("stat.time-series.moving-average", "moving_average.py"),
+    ("stat.time-series.single-exponential", "single_exponential_smoothing.py"),
+    ("stat.time-series.double-exponential", "double_exponential_smoothing.py"),
+    // P9: Winters' method.
+    ("stat.time-series.winters", "winters_method.py"),
 ];
 
 // ---- Settings as the builders take them ----
@@ -275,6 +307,14 @@ fn as_index(value: &Value, key: &str) -> Result<usize, String> {
     match value.as_f64() {
         Some(x) if x >= 0.0 && x.fract() == 0.0 && x < 1e15 => Ok(x as usize),
         _ => Err(format!("The settings' {key} is not a column.")),
+    }
+}
+
+/// A whole number of 0 or more (P9's Winters' method).
+fn count(s: &Value, key: &str) -> Result<usize, String> {
+    match field(s, key)?.as_f64() {
+        Some(x) if x >= 0.0 && x.fract() == 0.0 && x < 1e15 => Ok(x as usize),
+        _ => Err(format!("The settings' {key} is not a whole number.")),
     }
 }
 
@@ -1402,6 +1442,19 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 target: nullable(s, "target")?,
             },
         )?,
+        // P9: principal components and item analysis.
+        "stat.multivariate.principal-components" => principal_components_script(
+            ws,
+            &PrincipalComponentsSettings {
+                columns: columns(s, "columns")?,
+                matrix: text(s, "matrix")?,
+                components: nullable(s, "components")?.map(|k| k.max(0.0) as usize),
+                scores: flag(s, "scores")?,
+            },
+        )?,
+        "stat.multivariate.item" => {
+            item_analysis_script(ws, &ItemAnalysisSettings { columns: columns(s, "columns")?, standardize: flag(s, "standardize")? })?
+        }
         "stat.quality.oee" => {
             let typed = field(s, "numbers")?;
             oee_script(
@@ -1434,6 +1487,39 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 },
             )?
         }
+        // P9: cluster observations and cluster variables.
+        "stat.multivariate.cluster-observations" | "stat.multivariate.cluster-variables" => {
+            let variables = id.ends_with("variables");
+            cluster_script(
+                ws,
+                &ClusterSettings {
+                    variables,
+                    columns: columns(s, "columns")?,
+                    labels: if variables { None } else { optional_column(s, "labels").ok().flatten() },
+                    standardize: !variables && flag(s, "standardize")?,
+                    distance: text(s, "distance")?,
+                    linkage: text(s, "linkage")?,
+                    partition: text(s, "partition")?,
+                    clusters: number(s, "clusters")?,
+                    similarity: nullable(s, "similarity")?,
+                },
+            )?
+        }
+        // P9: the correlograms.
+        "stat.time-series.autocorrelation" | "stat.time-series.partial-autocorrelation" => correlogram_script(
+            ws,
+            &CorrelogramSettings { column: column(s, "column")?, lags: nullable(s, "lags")?, difference: number(s, "difference")? },
+            id == "stat.time-series.partial-autocorrelation",
+        )?,
+        "stat.time-series.cross-correlation" => cross_correlation_script(
+            ws,
+            &CrossCorrelationSettings {
+                x: column(s, "x")?,
+                y: column(s, "y")?,
+                lags: nullable(s, "lags")?,
+                difference: number(s, "difference")?,
+            },
+        )?,
         "stat.dominant-cause.end-count" => end_count_script(
             ws,
             &EndCountSettings {
@@ -1460,6 +1546,25 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
             regional,
             natural,
         )?,
+        // P9: Winters' method.
+        "stat.time-series.winters" => winters_script(
+            ws,
+            &WintersSettings {
+                column: column(s, "column")?,
+                length: count(s, "length")?,
+                model: text(s, "model")?,
+                level: number(s, "level")?,
+                trend: number(s, "trend")?,
+                seasonal: number(s, "seasonal")?,
+                optimize: flag(s, "optimize")?,
+                forecasts: count(s, "forecasts")?,
+                origin: match field(s, "origin")? {
+                    Value::Null => None,
+                    _ => Some(count(s, "origin")?),
+                },
+                confidence: number(s, "confidence")?,
+            },
+        )?,
         "stat.quality.multi-vari" | "stat.quality.variability" => {
             let variability = id == "stat.quality.variability";
             let settings = VariationSettings {
@@ -1481,6 +1586,59 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 guide: number(s, "guide")?,
             },
         )?,
+        // P9: trend analysis and decomposition.
+        "stat.time-series.trend" => trend_script(
+            ws,
+            &TrendSettings {
+                column: column(s, "column")?,
+                model: text(s, "model")?,
+                forecasts: number(s, "forecasts")?,
+                origin: nullable(s, "origin")?,
+            },
+        )?,
+        "stat.time-series.decomposition" => decomposition_script(
+            ws,
+            &DecompositionSettings {
+                column: column(s, "column")?,
+                length: number(s, "length")?,
+                model: text(s, "model")?,
+                components: text(s, "components")?,
+                first: number(s, "first")?,
+                forecasts: number(s, "forecasts")?,
+                origin: nullable(s, "origin")?,
+            },
+        )?,
+        "stat.time-series.moving-average" | "stat.time-series.single-exponential" | "stat.time-series.double-exponential" => {
+            let method = match id {
+                "stat.time-series.moving-average" => "moving-average",
+                "stat.time-series.double-exponential" => "double",
+                _ => "single",
+            };
+            let whole = |key: &str| -> Result<usize, String> {
+                match number(s, key)? {
+                    x if x >= 0.0 && x.fract() == 0.0 && x < 1e15 => Ok(x as usize),
+                    _ => Err(format!("The settings' {key} is not a whole number.")),
+                }
+            };
+            let moving = method == "moving-average";
+            smoothing_script(
+                ws,
+                &SmoothingSettings {
+                    method: method.to_owned(),
+                    column: column(s, "column")?,
+                    length: if moving { whole("length")? } else { 0 },
+                    centered: moving && flag(s, "centered")?,
+                    optimal: !moving && flag(s, "optimal")?,
+                    alpha: if moving { 0.0 } else { number(s, "alpha")? },
+                    gamma: if method == "double" { number(s, "gamma")? } else { 0.0 },
+                    forecasts: whole("forecasts")?,
+                    origin: match field(s, "origin")? {
+                        Value::Null => None,
+                        _ => Some(whole("origin")?),
+                    },
+                },
+            )?
+        }
         "stat.dominant-cause.tolerance-parallelogram" => parallelogram_script(
             ws,
             &ParallelogramSettings {

@@ -204,6 +204,38 @@ fn sample(id: &str) -> Json {
             "sigma": null, "sigmaMethod": "pooled", "p1": 0.001, "alpha": 0.05, "p2": null, "beta": 0.1,
         }),
         "stat.dominant-cause.pre-control" => json!({ "column": 0, "lsl": 9.5, "usl": 11.5, "target": null }),
+        // P9: trend analysis and decomposition.
+        "stat.time-series.trend" => json!({ "column": 0, "model": "linear", "forecasts": 3, "origin": null }),
+        "stat.time-series.decomposition" => json!({
+            "column": 0, "length": 4, "model": "multiplicative", "components": "trend", "first": 1, "forecasts": 4, "origin": null,
+        }),
+        // P9: cluster observations and cluster variables.
+        "stat.multivariate.cluster-observations" => json!({
+            "columns": [0, 1, 6], "labels": 2, "standardize": true, "distance": "euclidean", "linkage": "average",
+            "partition": "clusters", "clusters": 3, "similarity": null,
+        }),
+        "stat.multivariate.cluster-variables" => json!({
+            "columns": [0, 1, 6], "distance": "correlation", "linkage": "average", "partition": "clusters", "clusters": 2, "similarity": null,
+        }),
+        // P9: the correlograms.
+        "stat.time-series.autocorrelation" | "stat.time-series.partial-autocorrelation" => {
+            json!({ "column": 0, "lags": null, "difference": 0 })
+        }
+        "stat.time-series.cross-correlation" => json!({ "x": 0, "y": 1, "lags": 3, "difference": 0 }),
+        // P9: principal components and item analysis.
+        "stat.multivariate.principal-components" => {
+            json!({ "columns": [0, 1, 6], "matrix": "correlation", "components": null, "scores": false })
+        }
+        "stat.multivariate.item" => json!({ "columns": [0, 1, 6], "standardize": false }),
+        "stat.time-series.moving-average" => json!({ "column": 0, "length": 3, "centered": false, "forecasts": 2, "origin": null }),
+        "stat.time-series.single-exponential" => json!({ "column": 0, "optimal": true, "alpha": 0.2, "forecasts": 2, "origin": null }),
+        "stat.time-series.double-exponential" => {
+            json!({ "column": 0, "optimal": false, "alpha": 0.3, "gamma": 0.1, "forecasts": 3, "origin": 8 })
+        }
+        "stat.time-series.winters" => json!({
+            "column": 0, "length": 2, "model": "multiplicative", "level": 0.2, "trend": 0.2, "seasonal": 0.2, "optimize": false,
+            "forecasts": 4, "origin": null, "confidence": 0.95,
+        }),
         "stat.quality.oee" => json!({
             "entry": "columns", "labels": 2, "planned": 1, "downtime": 6, "breakdowns": -1, "setups": -1, "smallStops": -1,
             "cycle": 3, "cycleValue": null, "total": 1, "good": 0, "startupRejects": -1,
@@ -427,7 +459,7 @@ fn changed(id: &str, change: Json) -> Outcome {
 
 #[test]
 fn keep_their_settings_by_column_name_and_run_them_again_wherever_the_columns_moved() {
-    assert_eq!(ANALYSES.len(), 143);
+    assert_eq!(ANALYSES.len(), 156);
     let (sheet, moved) = (sheet(), moved());
     for (id, _) in ANALYSES {
         let first = first_run(id, &sheet);

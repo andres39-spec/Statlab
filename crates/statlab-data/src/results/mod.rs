@@ -162,10 +162,29 @@ pub const ANALYSIS_IDS: &[&str] = &[
     "stat.dominant-cause.pre-control",
     // P5: the OEE calculator.
     "stat.quality.oee",
+    // P9: cluster observations and cluster variables.
+    "stat.multivariate.cluster-observations",
+    "stat.multivariate.cluster-variables",
+    // P9: principal components and item analysis.
+    "stat.multivariate.principal-components",
+    "stat.multivariate.item",
     "stat.dominant-cause.end-count",
     "stat.dominant-cause.b-vs-c",
     "stat.dominant-cause.paired-comparisons",
     "stat.dominant-cause.product-process-search",
+    // P9: trend analysis and decomposition.
+    "stat.time-series.trend",
+    "stat.time-series.decomposition",
+    // P9: the correlograms.
+    "stat.time-series.autocorrelation",
+    "stat.time-series.partial-autocorrelation",
+    "stat.time-series.cross-correlation",
+    // P9: moving average, single and double exponential smoothing.
+    "stat.time-series.moving-average",
+    "stat.time-series.single-exponential",
+    "stat.time-series.double-exponential",
+    // P9: Winters' method.
+    "stat.time-series.winters",
 ];
 
 /// `isAnalysisId`.

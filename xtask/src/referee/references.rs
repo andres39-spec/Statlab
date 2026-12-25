@@ -64,9 +64,22 @@ const SCRIPTS: &[(&str, &str)] = &[
     ("concentrationChart.py", "src/analyses/references/concentration-chart.json"),
     ("preControl.py", "src/analyses/references/pre-control.json"),
     ("oee.py", "src/analyses/references/oee.json"),
+    ("correlogram.py", "src/analyses/references/correlogram.json"),
+    // P9: principal components and item analysis.
+    ("principalComponents.py", "src/analyses/references/principal-components.json"),
+    ("itemAnalysis.py", "src/analyses/references/item-analysis.json"),
     ("endCount.py", "src/analyses/references/end-count.json"),
+    // P9: cluster observations and cluster variables.
+    ("cluster.py", "src/analyses/references/cluster.json"),
     ("multiVari.py", "src/analyses/references/multi-vari.json"),
     ("agreementTolerance.py", "src/analyses/references/agreement-tolerance.json"),
+    // P9: trend analysis and decomposition.
+    ("trendAnalysis.py", "src/analyses/references/trend-analysis.json"),
+    ("decomposition.py", "src/analyses/references/decomposition.json"),
+    // P9: moving average, single and double exponential smoothing.
+    ("smoothing.py", "src/analyses/references/smoothing.json"),
+    // P9: Winters' method.
+    ("winters.py", "src/analyses/references/winters.json"),
 ];
 
 fn script(name: &str) -> Result<()> {
@@ -158,7 +171,18 @@ scripts!(
     "concentrationChart.py",
     "preControl.py",
     "oee.py",
+    "correlogram.py",
+    // P9: principal components and item analysis.
+    "principalComponents.py",
+    "itemAnalysis.py",
     "endCount.py",
+    "cluster.py",
     "multiVari.py",
-    "agreementTolerance.py"
+    "agreementTolerance.py",
+    // P9: trend analysis and decomposition.
+    "trendAnalysis.py",
+    "decomposition.py",
+    "smoothing.py",
+    // P9: Winters' method.
+    "winters.py"
 );

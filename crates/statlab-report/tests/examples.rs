@@ -52,13 +52,13 @@ fn every_example_builds_in_both_languages_with_every_step_checked() {
                 output[0].get("id"),
                 Some(&Js::String(format!("e-example-{}-{}-01", example.id, if lang == Lang::En { "en" } else { "es" })))
             );
-            assert_eq!(output[0].get("createdAt"), Some(&Js::String("2027-01-13T05:00:00.000Z".to_owned())));
+            assert_eq!(output[0].get("createdAt"), Some(&Js::String("2027-01-14T05:00:00.000Z".to_owned())));
             // The data, which would open the report of a small worksheet (the resin's, not the
             // molding cell's, the shafts' with their gage study or the welds' with their dominant-cause search), stay in the project file; the resin example's message, which its
             // notes refer to, goes into the report.
             let toggled = built.content.report.get("toggled").cloned();
             let expected = match example.id {
-                "shaft-diameters" | "molding-defects" | "spot-welding" => vec![],
+                "shaft-diameters" | "molding-defects" | "spot-welding" | "coffee-roastery" => vec![],
                 "fill-weights" | "pump-noise" => vec!["data".to_owned()],
                 _ => vec!["data".to_owned(), format!("e-example-resin-strength-{}-02", if lang == Lang::En { "en" } else { "es" })],
             };
@@ -401,10 +401,11 @@ fn the_ai_file_lists_the_tests_and_distributions_and_the_commands_not_built_yet(
     assert!(section(&en, "Tests for special causes").contains("2. 9 points in a row on the same side of the center line"));
     assert!(section(&en, "Distributions").contains("- \"normal\": mean (any number), standard deviation (positive)"));
     assert!(section(&es, "Distribuciones").contains("- \"binomial\":"));
-    // Every P2, P3, P5, P6, P7 and P8 command is built, so the planned commands are later phases'.
+    // Every P2, P3, P5, P6, P7, P8 and P9 command is built, so the planned commands are later phases'.
     let planned = section(&en, "Not in StatLab yet");
     assert!(
-        planned.contains(", phase P9: ")
+        planned.contains(", phase P11: ")
+            && !planned.contains(", phase P9: ")
             && !planned.contains(", phase P5: ")
             && !planned.contains(", phase P8: ")
             && !planned.contains(", phase P7: ")

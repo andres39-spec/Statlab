@@ -181,6 +181,20 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         tools: &["stat.quality.tolerance-intervals", "stat.quality.acceptance-sampling"],
     },
     FormulaSection { heading: Localized { en: "OEE calculator", es: "Calculadora de OEE" }, tools: &["stat.quality.oee"] },
+    // P9: cluster observations and cluster variables.
+    FormulaSection {
+        heading: Localized {
+            en: "Cluster observations and cluster variables",
+            es: "Conglomerado de observaciones y conglomerado de variables",
+        },
+        tools: &["stat.multivariate.cluster-observations", "stat.multivariate.cluster-variables"],
+    },
+    // P9: principal components and item analysis.
+    FormulaSection {
+        heading: Localized { en: "Principal components", es: "Componentes principales" },
+        tools: &["stat.multivariate.principal-components"],
+    },
+    FormulaSection { heading: Localized { en: "Item analysis", es: "Análisis de ítems" }, tools: &["stat.multivariate.item"] },
     FormulaSection { heading: Localized { en: "Run chart", es: "Gráfica de corridas" }, tools: &["stat.quality.run-chart"] },
     FormulaSection {
         heading: Localized { en: "Chunky-data check", es: "Revisión de resolución de los datos" },
@@ -289,6 +303,21 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
             "stat.dominant-cause.product-process-search",
         ],
     },
+    // P9: trend analysis and decomposition.
+    FormulaSection { heading: Localized { en: "Trend analysis", es: "Análisis de tendencia" }, tools: &["stat.time-series.trend"] },
+    FormulaSection { heading: Localized { en: "Decomposition", es: "Descomposición" }, tools: &["stat.time-series.decomposition"] },
+    // P9: the correlograms.
+    FormulaSection {
+        heading: Localized { en: "Autocorrelation and cross correlation", es: "Autocorrelación y correlación cruzada" },
+        tools: &["stat.time-series.autocorrelation", "stat.time-series.partial-autocorrelation", "stat.time-series.cross-correlation"],
+    },
+    // P9: moving average, single and double exponential smoothing.
+    FormulaSection {
+        heading: Localized { en: "Moving average and exponential smoothing", es: "Promedio móvil y suavización exponencial" },
+        tools: &["stat.time-series.moving-average", "stat.time-series.single-exponential", "stat.time-series.double-exponential"],
+    },
+    // P9: Winters' method.
+    FormulaSection { heading: Localized { en: "Winters' method", es: "Método de Winters" }, tools: &["stat.time-series.winters"] },
     FormulaSection { heading: Localized { en: "Probability plots", es: "Gráficas de probabilidad" }, tools: &["graph.probability"] },
     FormulaSection {
         heading: Localized { en: "Graphs", es: "Gráficas" },

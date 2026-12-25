@@ -413,6 +413,21 @@ pub struct ZonesChart {
     pub signals: Vec<usize>,
 }
 
+/// A correlogram (P9): the autocorrelation, partial autocorrelation or cross correlation at each
+/// lag with its limits.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CorrelogramChart {
+    pub title: TestMessage,
+    pub x_title: TestMessage,
+    pub y_title: TestMessage,
+    pub key: TestMessage,
+    pub limit_line: TestMessage,
+    pub lags: Vec<f64>,
+    pub values: Vec<Option<f64>>,
+    pub limits: Vec<f64>,
+}
+
 /// An effects plot of a factorial design: a Pareto chart of the effects' sizes, or the effects
 /// against their normal or half-normal scores, with the significant ones marked.
 #[derive(Clone, Debug, Deserialize)]
@@ -472,6 +487,23 @@ pub struct HeatmapPlot {
     pub y_edges: Vec<f64>,
     /// counts[j][i]: the cell in column i and row j, row 0 at the bottom.
     pub counts: Vec<Vec<f64>>,
+    pub key: TestMessage,
+}
+
+/// A dendrogram (P9's cluster analyses): the items' names in the order drawn, each join's two
+/// nodes (the items by place, then the joins in order) and height, each item's final cluster and
+/// the height of the cut into them.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DendrogramPlot {
+    pub title: TestMessage,
+    pub y_title: TestMessage,
+    pub labels: Vec<String>,
+    pub joins: Vec<(usize, usize, f64)>,
+    #[serde(default)]
+    pub groups: Vec<usize>,
+    #[serde(default)]
+    pub cut: Option<f64>,
     pub key: TestMessage,
 }
 
@@ -565,8 +597,14 @@ pub struct TestResult {
     pub variation: Vec<VariationPlot>,
     #[serde(default)]
     pub heatmaps: Vec<HeatmapPlot>,
+    /// Dendrograms of hierarchical clusterings (P9).
+    #[serde(default)]
+    pub dendrograms: Vec<DendrogramPlot>,
     #[serde(default)]
     pub zones: Vec<ZonesChart>,
+    /// Correlograms (P9).
+    #[serde(default)]
+    pub correlograms: Vec<CorrelogramChart>,
     pub readings: Vec<TestMessage>,
     pub glossary: Vec<(TestMessage, TestMessage)>,
     /// In plain words, a paragraph a message (none in results saved before P3).

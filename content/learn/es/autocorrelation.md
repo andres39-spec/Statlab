@@ -5,7 +5,7 @@ slug: autocorrelacion
 category: time-series
 tools: stat.time-series.autocorrelation
 related: partial-autocorrelation, arima, cross-correlation, i-mr-chart, runs-test
-updated: 2026-12-02
+updated: 2026-12-24
 ---
 
 La **autocorrelación** es la correlación de una serie de tiempo consigo misma desplazada k periodos (el rezago). La **función de autocorrelación (ACF)** la reporta para los rezagos 1, 2, 3 y así sucesivamente. Una autocorrelación grande en el rezago 1 significa que cada valor se parece al anterior, como en un baño químico, la temperatura de un horno o una herramienta que se desgasta poco a poco. La ACF responde dos preguntas: ¿las observaciones consecutivas son independientes, como suponen la mayoría de las gráficas de control y de las pruebas?, y si no lo son, ¿qué tipo de modelo de series de tiempo las describe?
@@ -35,7 +35,7 @@ Va de −1 a 1, como una correlación común. En una serie puramente aleatoria, 
 ± 2 / √n
 ```
 
-Una versión más cuidadosa, la fórmula de Bartlett, ensancha el límite en el rezago k para tomar en cuenta las autocorrelaciones de rezagos menores: SEₖ = √[(1 + 2·(r₁² + … + rₖ₋₁²)) / n], y el límite es ±2·SEₖ.
+Una versión más cuidadosa, la fórmula de Bartlett, ensancha el límite en el rezago k para tomar en cuenta las autocorrelaciones de rezagos menores: SEₖ = √[(1 + 2·(r₁² + … + rₖ₋₁²)) / n], y el límite es ±2·SEₖ. StatLab, como el software de calidad habitual, pone la t de Student con n − 1 grados de libertad en lugar del 2 (2.0096 para 50 valores, 1.9801 para 120), así que sus límites en el rezago k son ±t(n − 1; 0.975)·SEₖ.
 
 Para probar muchos rezagos a la vez, el **estadístico de Ljung–Box** combina las primeras K autocorrelaciones:
 
@@ -44,6 +44,10 @@ Q = n(n + 2) · Σₖ₌₁ᴷ rₖ² / (n − k)
 ```
 
 Si la serie es aleatoria, Q sigue aproximadamente una distribución chi-cuadrada con K grados de libertad. Cuando Q se calcula sobre los residuos de un modelo ARMA ajustado, resta de K el número de coeficientes estimados.
+
+## Cómo hacerlo en StatLab
+
+Escribe las lecturas en una columna en orden de tiempo, tomadas a intervalos regulares. Elige **Estadísticas › Series de tiempo › Autocorrelación** y escoge la columna. Deja **Número de rezagos** en blanco para el de omisión, n/4 hasta 240 valores y √n + 45 por encima, o da un número de 1 a la mitad de los valores, a lo más 1000. **Diferencias en el rezago** toma primero cada valor menos el de esos pasos antes: 1 quita una tendencia, 12 una temporada mensual; 0, el de omisión, deja la serie como está. Las celdas vacías en los extremos de la columna se dejan fuera; un hueco dentro de la serie se rechaza, porque los rezagos cuentan con lecturas igualmente espaciadas, así que llénalo o acorta la serie. StatLab da la autocorrelación de cada rezago con el error estándar de Bartlett, su t, su límite y la Q de Ljung y Box con sus grados de libertad y su valor p, un correlograma con los límites como líneas punteadas que se ensanchan con el rezago, y las dos explicaciones. Con las lecturas de abajo reproduce cada autocorrelación y cada Q del artículo.
 
 ## Ejemplo
 
@@ -57,7 +61,7 @@ La media es 3.998 g/L y la desviación estándar 0.148. Para el rezago 1, la sum
 {"type": "bar", "title": "Autocorrelación de las lecturas horarias de abrillantador", "categories": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "values": [0.627, 0.343, 0.14, 0.046, 0.015, 0.003, -0.006, 0.041, -0.067, -0.186, -0.292, -0.224], "yLabel": "Autocorrelación"}
 ```
 
-El límite es ±2/√50 = ±0.283. Los rezagos 1 y 2 lo rebasan con claridad, y la ACF se apaga poco a poco (0.627, 0.343, 0.140), el patrón de un proceso autorregresivo de primer orden. El rezago 11, con −0.292, pasa apenas de ±0.283, pero el límite de Bartlett en el rezago 11 es ±0.415, así que es compatible con el azar. La prueba de Ljung–Box confirma que la serie no es aleatoria:
+El límite simple es ±2/√50 = ±0.283, que los rezagos 1 y 2 rebasan. El límite de StatLab en el rezago 1 es 2.0096/√50 = ±0.284, que r₁ = 0.627 rebasa con claridad; en el rezago 2 la fórmula de Bartlett lo ensancha a ±0.380, que r₂ = 0.343 no alcanza, porque buena parte del parecido a dos horas pasa por la hora intermedia. La ACF se apaga poco a poco (0.627, 0.343, 0.140), el patrón de un proceso autorregresivo de primer orden. El rezago 11, con −0.292, pasa de ±0.283 pero queda muy dentro de su propio límite de ±0.417, así que es compatible con el azar. La prueba de Ljung–Box confirma que la serie no es aleatoria:
 
 | Rezagos K | Q | gl | Valor p |
 | --- | --- | --- | --- |
@@ -78,7 +82,7 @@ Cada lectura se parece mucho a la anterior: las vecinas se mueven juntas con fue
 - **Un corte brusco después del rezago q** sugiere un proceso de promedio móvil de orden q.
 - **Picos en el rezago estacional** (4, 12, 7) indican un patrón estacional.
 - **Signos que se alternan** sugieren sobrecorrección, como un operador que ajusta después de cada lectura.
-- **Una barra apenas fuera de ±2/√n entre muchos rezagos** es de esperarse por azar: con 20 rezagos, más o menos una lo cruzará.
+- **Una barra apenas fuera de su límite entre muchos rezagos** es de esperarse por azar: con 20 rezagos, más o menos una lo cruzará.
 
 ## Errores comunes
 

@@ -25,6 +25,7 @@ pub mod calc;
 pub mod capability;
 pub mod capability_more;
 pub mod category_graphs;
+pub mod cluster;
 pub mod concentration;
 pub mod control_charts;
 pub mod descriptive;
@@ -44,6 +45,7 @@ pub mod gage_run;
 pub mod glm;
 pub mod graphical_summary;
 pub mod graphs;
+pub mod item_analysis;
 pub mod means_tests;
 pub mod measurement_agreement;
 pub mod mixture;
@@ -52,11 +54,14 @@ pub mod multivariate;
 pub mod nonparametrics;
 pub mod normality;
 pub mod oee;
+// P9: autocorrelation, partial autocorrelation and cross correlation.
+pub mod correlogram;
 pub mod optimizer;
 pub mod pareto;
 pub mod parts;
 pub mod power;
 pub mod pre_control;
+pub mod principal_components;
 pub mod probability_plot;
 pub mod quality_tools;
 pub mod rare_events;
@@ -65,6 +70,7 @@ pub mod relation_graphs;
 pub mod resampling;
 pub mod response_surface;
 pub mod sample_size;
+pub mod smoothing;
 pub mod special_charts;
 pub mod spread_graphs;
 pub mod surface_grid;
@@ -73,7 +79,12 @@ pub mod taguchi;
 pub mod time_weighted;
 pub mod tolerance_parallelogram;
 pub mod tolerance_sampling;
+// P9: trend analysis and decomposition.
+pub mod decomposition;
+pub mod trend_analysis;
 pub mod vda5;
+// P9: Winters' method.
+pub mod winters;
 
 /// Why a command gave no result: its input was not of its shape, or the command does not exist.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -194,6 +205,20 @@ pub const COMMANDS: &[&str] = &[
     "stat.dominant-cause.pre-control",
     // P5: the OEE calculator.
     "stat.quality.oee",
+    // P9: trend analysis and decomposition.
+    "stat.time-series.trend",
+    "stat.time-series.decomposition",
+    // P9: cluster observations and cluster variables.
+    "stat.multivariate.cluster-observations",
+    "stat.multivariate.cluster-variables",
+    // P9: autocorrelation, partial autocorrelation and cross correlation.
+    "stat.time-series.autocorrelation",
+    "stat.time-series.partial-autocorrelation",
+    "stat.time-series.cross-correlation",
+    // P9: moving average, single and double exponential smoothing.
+    "stat.time-series.moving-average",
+    "stat.time-series.single-exponential",
+    "stat.time-series.double-exponential",
     "stat.quality.cause-effect",
     "stat.quality.chunky-data",
     "stat.quality.pareto",
@@ -235,6 +260,9 @@ pub const COMMANDS: &[&str] = &[
     "stat.control-charts.multivariate.t-squared",
     "stat.control-charts.multivariate.generalized-variance",
     "stat.control-charts.multivariate.mewma",
+    // P9: principal components and item analysis.
+    "stat.multivariate.principal-components",
+    "stat.multivariate.item",
     // P5's dominant-cause tools.
     "stat.dominant-cause.components-search",
     "stat.dominant-cause.variables-search",
@@ -243,6 +271,8 @@ pub const COMMANDS: &[&str] = &[
     "stat.dominant-cause.b-vs-c",
     "stat.dominant-cause.paired-comparisons",
     "stat.dominant-cause.product-process-search",
+    // P9: Winters' method.
+    "stat.time-series.winters",
 ];
 
 /// The P8 charts that are not one of R3's control charts, though their ids share its families.
@@ -367,6 +397,33 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.control-charts.acceptance" => run_with(input, |input| acceptance_chart::acceptance_chart(&input)),
         "stat.dominant-cause.pre-control" => run_with(input, |input| pre_control::pre_control(&input)),
         "stat.quality.oee" => run_with(input, |input| oee::oee(&input)),
+        // P9: trend analysis and decomposition.
+        "stat.time-series.trend" => run_with(input, |input| trend_analysis::trend_analysis(&input)),
+        "stat.time-series.decomposition" => run_with(input, |input| decomposition::decomposition(&input)),
+        // P9: cluster observations and cluster variables.
+        "stat.multivariate.cluster-observations" => run_with(input, |input| cluster::cluster_observations(&input)),
+        "stat.multivariate.cluster-variables" => run_with(input, |input| cluster::cluster_variables(&input)),
+        // P9: autocorrelation, partial autocorrelation and cross correlation.
+        "stat.time-series.autocorrelation" => run_with(input, |input| correlogram::autocorrelation(&input)),
+        "stat.time-series.partial-autocorrelation" => run_with(input, |input| correlogram::partial_autocorrelation(&input)),
+        "stat.time-series.cross-correlation" => run_with(input, |input| correlogram::cross_correlation(&input)),
+        // P9: principal components and item analysis.
+        "stat.multivariate.principal-components" => run_with(input, |input| principal_components::principal_components(&input)),
+        "stat.multivariate.item" => run_with(input, |input| item_analysis::item_analysis(&input)),
+        "stat.time-series.moving-average" | "stat.time-series.single-exponential" | "stat.time-series.double-exponential" => {
+            run_with(input, |input: smoothing::SmoothingInput| {
+                // The method in the input is the one the command names.
+                let method = match command {
+                    "stat.time-series.moving-average" => "moving-average",
+                    "stat.time-series.single-exponential" => "single",
+                    _ => "double",
+                };
+                if input.method != method {
+                    return Err(EngineError::new("The input's method is not the one this command runs."));
+                }
+                smoothing::smoothing(&input)
+            })
+        }
         "stat.quality.cause-effect" => run_with(input, |input| Ok(quality_tools::cause_effect(&input))),
         "stat.quality.chunky-data" => run_with(input, |input| quality_tools::chunky_check(&input)),
         "stat.quality.pareto" => run_with(input, |input| Ok(pareto::pareto_chart(&input))),
@@ -434,6 +491,8 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
             })
         }
         "stat.dominant-cause.concentration" => run_with(input, |input| concentration::concentration(&input)),
+        // P9: Winters' method.
+        "stat.time-series.winters" => run_with(input, |input| winters::winters(&input)),
         _ => Err(EngineError::new(format!("The Rust engine has no command named {command}."))),
     }
 }

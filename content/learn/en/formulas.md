@@ -1045,6 +1045,33 @@ prediction = T̄ + Σ (Ā_best − T̄),   T̄ the overall average of the runs
 
 With as many coefficients as runs no error is left, and the model gives no tests. The prediction adds the factors' gains, so it holds only when they do not interact. StatLab takes each run's sums correctly rounded, with the values scaled by the smallest or largest of them so that none overflows, and solves the least squares by Householder QR in double-double arithmetic. See [Taguchi designs](learn:taguchi-design).
 
+## Principal components
+
+With n complete rows of p columns, S is the covariance matrix with divisor n − 1 and R = D⁻¹SD⁻¹ the correlation matrix, D holding the standard deviations. The analysis solves
+
+```formula
+A·vₖ = λₖ·vₖ,  λ₁ ≥ λ₂ ≥ … ≥ λₚ,  ‖vₖ‖ = 1
+```
+
+for A = R or S, by Jacobi's rotations in double-double arithmetic. Component k carries λₖ / Σλ of the variation (Σλ = p for R), and each vₖ is signed so that its largest coefficient is positive. Row i's score on component k is
+
+```formula
+scoreᵢₖ = Σⱼ vₖⱼ·zᵢⱼ
+```
+
+with zᵢⱼ = (xᵢⱼ − x̄ⱼ)/sⱼ for R and xᵢⱼ − x̄ⱼ for S, so each component's scores average 0 and have variance λₖ. The loading of column j on component k is vₖⱼ·√λₖ. Eigenvalues within 10⁻⁹·λ₁ of each other are tied, and their eigenvectors and scores are not given. See [principal components](learn:principal-components).
+
+## Item analysis
+
+With k items, their covariance matrix S (divisor n − 1) and the total T, the sum of the items for each row, whose variance is the sum of every entry of S:
+
+```formula
+α = k/(k − 1) · (1 − Σ sᵢᵢ / s²_T)
+α_std = k·r̄ / (1 + (k − 1)·r̄)
+```
+
+where r̄ is the mean of the k(k − 1)/2 correlations between items. For each item i, the total of the others T − xᵢ gives the adjusted mean and standard deviation, the correlation of xᵢ with T − xᵢ, and alpha of the other k − 1 items; the squared multiple correlation is R² of xᵢ regressed on the other items with a constant. Standardizing the items replaces S by the correlation matrix, so α = α_std. See [Cronbach's alpha](learn:item-analysis-cronbachs-alpha).
+
 ## Components search and variables search
 
 Stage 1 gives m readings of each side, the best unit or all best settings and the worst unit or all marginal settings. With their medians and ranges:
@@ -1110,6 +1137,138 @@ P = 1 / C(n_B + n_C, n_B)      (1/20 for 3 and 3)
 ```
 
 Otherwise StatLab gives the exact one-sided Mann-Whitney test of B's rank sum W (average ranks for ties), P(W ≥ w) where higher is better and P(W ≤ w) where lower is, from the exact distribution of the rank sums given the ties. See the [Tukey end-count test](learn:tukey-end-count-test) and the [B vs C test](learn:b-vs-c-test).
+
+## Trend analysis
+
+With the periods numbered t = 1, 2, …, n, the models are
+
+```formula
+Linear:       ŷₜ = b₀ + b₁·t
+Quadratic:    ŷₜ = b₀ + b₁·t + b₂·t²
+Exponential:  ŷₜ = b₀ · b₁ᵗ
+S-curve:      ŷₜ = 10ᵃ / (b₀ + b₁·b₂ᵗ)
+```
+
+each fitted by least squares on the data's own scale, Σ(yₜ − ŷₜ)² as small as it can be: the linear and quadratic directly, the exponential and S-curve by Gauss-Newton steps finished by Newton's method. In the S-curve a is the smallest whole number with 10ᵃ at or above the largest value; with b₀ > 0 the curve tends to 10ᵃ/b₀. The accuracy measures, over the n periods fitted, with eₜ = yₜ − ŷₜ:
+
+```formula
+MAPE = (100/n) · Σ |eₜ / yₜ|   (over the yₜ ≠ 0)
+MAD  = (1/n) · Σ |eₜ|
+MSD  = (1/n) · Σ eₜ²
+```
+
+A forecast is the fitted curve at t = n + 1, n + 2, … (or after the origin). See [trend analysis](learn:trend-analysis).
+
+## Decomposition
+
+For a season of L periods, the centered moving average is the mean of L values about each period, and for an even L the mean of two such means:
+
+```formula
+CMAₜ = (½yₜ₋L/2 + yₜ₋L/2+1 + … + yₜ+L/2−1 + ½yₜ+L/2) / L
+```
+
+The ratios yₜ/CMAₜ (multiplicative) or differences yₜ − CMAₜ (additive) are grouped by season; each season's median, rescaled to average 1 (or shifted to sum to 0), is its index Sⱼ. The trend Tₜ = b₀ + b₁·t is the least-squares line through the adjusted data yₜ/Sⱼ (or yₜ − Sⱼ), and
+
+```formula
+Multiplicative:  ŷₜ = Tₜ · Sⱼ     Additive:  ŷₜ = Tₜ + Sⱼ
+```
+
+With seasonal only, Tₜ is replaced by the mean of the adjusted data. MAPE, MAD and MSD are as in trend analysis. See [decomposition](learn:decomposition).
+## Cluster observations and cluster variables
+
+Between two observations x and y on p variables (each standardized to z = (x − x̄)/s with s on n − 1 when asked):
+
+```formula
+Euclidean:   d = √Σ (xⱼ − yⱼ)²,   squared Euclidean:   d = Σ (xⱼ − yⱼ)²
+Manhattan:   d = Σ |xⱼ − yⱼ|
+Pearson:   d = √Σ (xⱼ − yⱼ)² / sⱼ²,   squared Pearson:   d = Σ (xⱼ − yⱼ)² / sⱼ²
+```
+
+and between two variables, from Pearson's r, d = 1 − r or d = 1 − |r|. The two closest clusters k and l are joined into m, and every other cluster j's distance to m follows Lance and Williams's recursion d(m, j) = α_k d(k, j) + α_l d(l, j) + β d(k, l) + γ |d(k, j) − d(l, j)|:
+
+```formula
+single:   α = ½, ½,   β = 0,   γ = −½
+complete:   α = ½, ½,   β = 0,   γ = ½
+average:   α = N_k/N_m, N_l/N_m,   β = γ = 0
+McQuitty:   α = ½, ½,   β = γ = 0
+centroid:   α = N_k/N_m, N_l/N_m,   β = −N_k N_l / N_m²,   γ = 0
+median:   α = ½, ½,   β = −¼,   γ = 0
+Ward:   α = (N_j + N_k)/(N_j + N_m), (N_j + N_l)/(N_j + N_m),   β = −N_j/(N_j + N_m),   γ = 0
+```
+
+Each join's similarity level is s = 100(1 − d/d_max), d_max the largest distance between two items (2 for 1 − r and 1 for 1 − |r|); Ward's, centroid and median linkage can join past d_max, below 0. Distances within 10⁻¹² · d_max of the smallest are tied, and the pair with the lowest numbers joins first. For the final partition, each cluster's centroid c is its members' mean, its within-cluster sum of squares Σ ‖x − c‖², and the distances from members to centroids and between centroids are by the chosen distance. See [cluster observations](learn:cluster-observations) and [cluster variables](learn:cluster-variables).
+## Autocorrelation and cross correlation
+
+For a series x₁, …, xₙ in time order with mean x̄ (after differences at lag d, xₜ − xₜ₋d, when asked), the autocorrelation at lag k, its standard error by Bartlett's formula and the limits are:
+
+```formula
+rₖ = Σₜ₌₁ⁿ⁻ᵏ (xₜ − x̄)(xₜ₊ₖ − x̄) / Σₜ₌₁ⁿ (xₜ − x̄)²
+SEₖ = √((1 + 2·Σₘ₌₁ᵏ⁻¹ rₘ²) / n),   t = rₖ / SEₖ,   limits ± t(n − 1; 0.975)·SEₖ
+```
+
+Ljung and Box's Q at lag k is compared with chi-square on k degrees of freedom:
+
+```formula
+Q = n(n + 2) · Σⱼ₌₁ᵏ rⱼ² / (n − j)
+```
+
+The partial autocorrelations φₖₖ come from the rₖ by the Durbin–Levinson recursion, with standard error 1/√n and limits ± t(n − 1; 0.975)/√n:
+
+```formula
+φₖₖ = (rₖ − Σⱼ₌₁ᵏ⁻¹ φₖ₋₁,ⱼ rₖ₋ⱼ) / (1 − Σⱼ₌₁ᵏ⁻¹ φₖ₋₁,ⱼ rⱼ),   φₖⱼ = φₖ₋₁,ⱼ − φₖₖ·φₖ₋₁,ₖ₋ⱼ
+```
+
+The cross correlation of two series of one length pairs the first at time t + k with the second at time t, so a peak at a negative lag means the first series leads; the limits are ±2/√n:
+
+```formula
+rₓᵧ(k) = Σₜ (xₜ₊ₖ − x̄)(yₜ − ȳ) / √(Σₜ (xₜ − x̄)² · Σₜ (yₜ − ȳ)²)
+```
+
+The default lags are n/4 for up to 240 values and √n + 45 above, and √n + 10 each way for cross correlation, all at most n/2 and 1,000. Each series is centered on its first value plus the mean of the departures from it, and every sum is correctly rounded or compensated, so values far from 0 keep their digits. See [autocorrelation](learn:autocorrelation), [partial autocorrelation](learn:partial-autocorrelation) and [cross correlation](learn:cross-correlation).
+## Moving average and exponential smoothing
+
+The series y₁ … yₙ has a value in every period. Each method gives a fit for period t, its forecast made one period earlier, and the error eₜ = yₜ − ŷₜ. Over the m periods with a fit:
+
+```formula
+MAPE = (100/m′) · Σ |eₜ/yₜ|  (over the m′ periods with yₜ ≠ 0)    MAD = Σ |eₜ| / m    MSD = Σ eₜ² / m
+```
+
+**Moving average** of length k: Mₜ = (yₜ + … + yₜ₋ₖ₊₁)/k from t = k. The fit for t is Mₜ₋₁, so the first fit is period k + 1; the forecasts from origin o are all Mₒ, with 95% limits Mₒ ± 1.96·√MSD. Centered averages, shown when asked, put each average in the middle of its window, an even length averaging two neighbouring averages; the fits and forecasts stay the trailing ones.
+
+**Single exponential smoothing** with weight α: L₀ is the mean of the first six values (all of them when there are fewer), Lₜ = α·yₜ + (1 − α)·Lₜ₋₁, and the fit for t is Lₜ₋₁, so every period has one. The forecasts from origin o are all Lₒ, with 95% limits Lₒ ± 1.96·1.25·MAD.
+
+**Double exponential smoothing** (Holt's method) with weights α and γ:
+
+```formula
+Lₜ = α·yₜ + (1 − α)·(Lₜ₋₁ + Tₜ₋₁)    Tₜ = γ·(Lₜ − Lₜ₋₁) + (1 − γ)·Tₜ₋₁    ŷₜ = Lₜ₋₁ + Tₜ₋₁
+F(o + h) = Lₒ + h·Tₒ,   limits F ± 1.96·dₕ·MAD,   dₕ = 1.25·cₕ/c₁
+cₕ² = 1 + β/(1 + δ)³ · [(1 + 4δ + 5δ²) + 2β(1 + 3δ)h + 2β²h²],   β = max(α, γ),  δ = 1 − β
+```
+
+L₀ and T₀ are the intercept at period 0 and the slope of the least-squares line through every period when the weights are given, and through the first six periods when StatLab chooses them.
+
+**Optimal weights** minimize the sum of squared one-step errors Σ eₜ² over 0 ≤ α ≤ 1 (and 0 ≤ γ ≤ 1): for single smoothing the root of the sum's derivative, bracketed by a scan and solved by Brent's method; for double smoothing Newton's method on the box from the four best points of a 21 × 21 scan, with the exact gradient and second derivatives carried through the recursion. Common quality software estimates the weights from an ARIMA(0,1,1) or ARIMA(0,2,2) fit instead, so its weights can differ; given weights must lie above 0 and at most 1. The values are taken less the first value before smoothing, so a series a billion off keeps its digits. See the [moving average forecast](learn:moving-average-forecast), [single exponential smoothing](learn:single-exponential-smoothing) and [double exponential smoothing](learn:double-exponential-smoothing).
+## Winters' method
+
+With seasonal length p, weights α, γ and δ from 0 to 1 and the series y₁, …, yₙ, the multiplicative model starts from L₀ and T₀, the intercept and slope of the least-squares line of y₁, …, yₚ on 1, …, p, and the seasonal indices S₁₋ₚ, …, S₀, each the mean over its season of yₜ / (a + b·t), a + b·t the least-squares line of the whole series on 1, …, n (the additive model takes yₜ − (a + b·t)). Then, for t = 1, …, n:
+
+```formula
+fitₜ = (Lₜ₋₁ + Tₜ₋₁) · Sₜ₋ₚ                     additive: Lₜ₋₁ + Tₜ₋₁ + Sₜ₋ₚ
+Lₜ = α·yₜ/Sₜ₋ₚ + (1 − α)(Lₜ₋₁ + Tₜ₋₁)            additive: α(yₜ − Sₜ₋ₚ) + (1 − α)(Lₜ₋₁ + Tₜ₋₁)
+Tₜ = γ(Lₜ − Lₜ₋₁) + (1 − γ)Tₜ₋₁
+Sₜ = δ·yₜ/Lₜ + (1 − δ)Sₜ₋ₚ                       additive: δ(yₜ − Lₜ) + (1 − δ)Sₜ₋ₚ
+eₜ = yₜ − fitₜ,   MAPE = 100·mean |eₜ/yₜ| (yₜ ≠ 0),   MAD = mean |eₜ|,   MSD = mean eₜ²
+```
+
+The smoothed value is Lₜ·Sₜ (Lₜ + Sₜ). From the origin o, the forecast m periods ahead is (Lₒ + m·Tₒ)·S, S the latest index of its season, within Brown's (1963) limits as common quality software's help gives them:
+
+```formula
+F ± z·dₘ·ΔW,   ΔW = mean over t = 1, …, o of |eₜ|   (multiplicative: |yₜ/Sₜ₋ₚ − (Lₜ₋₁ + Tₜ₋₁)|)
+dₘ = 1.25·√((1 + θ/(1 + ν)³·(1 + 4ν + 5ν² + 2θ(1 + 3ν)m + 2θ²m²)) / (1 + θ/(1 + ν)³·(1 + 4ν + 5ν² + 2θ(1 + 3ν) + 2θ²)))
+θ = max(α, γ, δ),   ν = 1 − θ
+```
+
+The optimal weights, a StatLab option, minimize Σ eₜ² over [0, 1]³: the best three points of a grid of step 0.1 start Nelder and Mead's simplex, kept inside the cube. StatLab works in units of (y − c)/2ᵏ, c the first value for the additive model and 0 for the multiplicative, so values a billion off or near 1e±200 keep their digits. See [Winters' method](learn:winters-method).
 
 ## Probability plots
 

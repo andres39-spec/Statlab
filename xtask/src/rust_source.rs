@@ -42,6 +42,22 @@ pub fn module_of(command: &str) -> Option<&'static str> {
         "stat.dominant-cause.concentration" => "concentration",
         "stat.dominant-cause.pre-control" => "pre_control",
         "stat.quality.oee" => "oee",
+        // P9: trend analysis and decomposition.
+        "stat.time-series.trend" => "trend_analysis",
+        "stat.time-series.decomposition" => "decomposition",
+        // P9: cluster observations and cluster variables.
+        "stat.multivariate.cluster-observations" | "stat.multivariate.cluster-variables" => "cluster",
+        // P9: the correlograms.
+        "stat.time-series.autocorrelation" | "stat.time-series.partial-autocorrelation" | "stat.time-series.cross-correlation" => {
+            "correlogram"
+        }
+        // P9: principal components and item analysis.
+        "stat.multivariate.principal-components" => "principal_components",
+        "stat.multivariate.item" => "item_analysis",
+        // P9: moving average, single and double exponential smoothing.
+        "stat.time-series.moving-average" | "stat.time-series.single-exponential" | "stat.time-series.double-exponential" => "smoothing",
+        // P9: Winters' method.
+        "stat.time-series.winters" => "winters",
         "stat.dominant-cause.end-count"
         | "stat.dominant-cause.b-vs-c"
         | "stat.dominant-cause.paired-comparisons"

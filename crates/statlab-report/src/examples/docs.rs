@@ -3394,6 +3394,99 @@ pub fn notes(id: &str) -> Notes {
                 ),
             ),
         ],
+        // P9: the correlograms.
+        "stat.time-series.autocorrelation" | "stat.time-series.partial-autocorrelation" => vec![
+            (
+                "column",
+                n(
+                    "The numeric column of readings in time order, at even intervals; empty cells at its ends are left out, a gap inside is refused.",
+                    "La columna numérica de lecturas en orden de tiempo, a intervalos regulares; las celdas vacías en sus extremos se dejan fuera y un hueco intermedio se rechaza.",
+                ),
+            ),
+            (
+                "lags",
+                n(
+                    "The number of lags, a whole number from 1 to half the values, at most 1000; null (the default) for n/4 with up to 240 values, √n + 45 above.",
+                    "El número de rezagos, un entero de 1 a la mitad de los valores, a lo más 1000; null (por omisión) para n/4 con hasta 240 valores, √n + 45 por encima.",
+                ),
+            ),
+            (
+                "difference",
+                n(
+                    "Difference the series at this lag first (xₜ − xₜ₋d): 0 (the default) for none, 1 for a trend, 12 for a monthly season.",
+                    "Diferenciar primero la serie en este rezago (xₜ − xₜ₋d): 0 (por omisión) para ninguno, 1 para una tendencia, 12 para una temporada mensual.",
+                ),
+            ),
+        ],
+        "stat.time-series.cross-correlation" => vec![
+            (
+                "x",
+                n(
+                    "The first series: at lag k it is taken at time t + k against the second at time t, so a peak at a negative lag means it leads.",
+                    "La primera serie: en el rezago k se toma en el tiempo t + k contra la segunda en el tiempo t, así que un pico en un rezago negativo indica que se adelanta.",
+                ),
+            ),
+            ("y", n("The second series, as long as the first.", "La segunda serie, tan larga como la primera.")),
+            (
+                "lags",
+                n(
+                    "The lags each way, a whole number from 1 to half the values, at most 1000; null (the default) for √n + 10.",
+                    "Los rezagos en cada sentido, un entero de 1 a la mitad de los valores, a lo más 1000; null (por omisión) para √n + 10.",
+                ),
+            ),
+            (
+                "difference",
+                n(
+                    "Difference the series at this lag first (xₜ − xₜ₋d): 0 (the default) for none, 1 for a trend, 12 for a monthly season.",
+                    "Diferenciar primero la serie en este rezago (xₜ − xₜ₋d): 0 (por omisión) para ninguno, 1 para una tendencia, 12 para una temporada mensual.",
+                ),
+            ),
+        ],
+        "stat.time-series.moving-average" | "stat.time-series.single-exponential" | "stat.time-series.double-exponential" => {
+            let mut notes = vec![(
+                "column",
+                n(
+                    "The numeric column of the series, one value a period in time order, with no missing value before the last.",
+                    "La columna numérica de la serie, un valor por periodo en orden de tiempo, sin valores faltantes antes del último.",
+                ),
+            )];
+            match id {
+                "stat.time-series.moving-average" => notes.extend([
+                    ("length", n("How many values each average takes, from 1; 3 by default.", "Cuántos valores toma cada promedio, desde 1; 3 por omisión.")),
+                    (
+                        "centered",
+                        n(
+                            "Whether the averages shown sit at the middle of their periods (an even length averaging two neighbours); the fits and forecasts stay uncentered. False by default.",
+                            "Si los promedios mostrados se ubican en medio de sus periodos (una longitud par promedia dos vecinos); los ajustes y pronósticos siguen sin centrar. False por omisión.",
+                        ),
+                    ),
+                ]),
+                _ => {
+                    notes.push((
+                        "optimal",
+                        n(
+                            "True (the default) to choose the weights that make the squared one-step errors smallest; false to use \"alpha\" (and \"gamma\").",
+                            "True (por omisión) para elegir las ponderaciones que hacen mínimos los errores al cuadrado un paso adelante; false para usar \"alpha\" (y \"gamma\").",
+                        ),
+                    ));
+                    notes.push(("alpha", n("The level's weight, above 0 and at most 1; 0.2 by default.", "La ponderación del nivel, mayor que 0 y como máximo 1; 0.2 por omisión.")));
+                    if id == "stat.time-series.double-exponential" {
+                        notes.push(("gamma", n("The trend's weight, above 0 and at most 1; 0.2 by default.", "La ponderación de la tendencia, mayor que 0 y como máximo 1; 0.2 por omisión.")));
+                    }
+                }
+            }
+            notes.extend([
+                ("forecasts", n("How many forecasts, from 0 (the default) to 1000.", "Cuántos pronósticos, de 0 (por omisión) a 1000.")),
+                (
+                    "origin",
+                    n(
+                        "The period the forecasts start from, or null for the last.",
+                        "El periodo desde el que parten los pronósticos, o null para el último.",
+                    ),
+                ),
+            ]);
+            notes
+        }
         "stat.dominant-cause.pre-control" => vec![
             (
                 "column",
@@ -3409,6 +3502,238 @@ pub fn notes(id: &str) -> Notes {
                 n(
                     "With one limit only, the best value: the green zone runs from it to halfway to the limit (an upper limit alone takes 0 when null). Null with both limits.",
                     "Con un solo límite, el mejor valor: la zona verde va de él hasta medio camino al límite (un límite superior solo toma 0 si es null). Null con ambos límites.",
+                ),
+            ),
+        ],
+        // P9: trend analysis and decomposition.
+        "stat.time-series.trend" => vec![
+            (
+                "column",
+                n(
+                    "The numeric column of the series in time order, one period a row.",
+                    "La columna numérica de la serie en orden de tiempo, un periodo por fila.",
+                ),
+            ),
+            (
+                "model",
+                n(
+                    "\"linear\" (the default), \"quadratic\", \"exponential\" (growth by the same share each period) or \"scurve\" (Pearl-Reed logistic, rising or falling toward a level).",
+                    "\"linear\" (por omisión), \"quadratic\", \"exponential\" (crecimiento en la misma proporción cada periodo) o \"scurve\" (logística de Pearl-Reed, que sube o baja hacia un nivel).",
+                ),
+            ),
+            (
+                "forecasts",
+                n(
+                    "How many periods to forecast after the origin, 0 to 1000; 0 by default.",
+                    "Cuántos periodos pronosticar después del origen, de 0 a 1000; 0 por omisión.",
+                ),
+            ),
+            (
+                "origin",
+                n(
+                    "The last row fitted, so the rows after it check the forecasts; null (the default) fits every row.",
+                    "La última fila ajustada, para que las filas después de ella comprueben los pronósticos; null (por omisión) ajusta todas las filas.",
+                ),
+            ),
+        ],
+        "stat.time-series.decomposition" => vec![
+            (
+                "column",
+                n(
+                    "The numeric column of the series in time order, one period a row, with no gaps.",
+                    "La columna numérica de la serie en orden de tiempo, un periodo por fila, sin huecos.",
+                ),
+            ),
+            (
+                "length",
+                n(
+                    "The periods in one season: 12 for months in a year, 4 for quarters, 7 for days in a week.",
+                    "Los periodos de una estación: 12 para meses de un año, 4 para trimestres, 7 para días de una semana.",
+                ),
+            ),
+            (
+                "model",
+                n(
+                    "\"multiplicative\" (the default: seasons as ratios, swings that grow with the level) or \"additive\" (seasons as differences, swings of a fixed size).",
+                    "\"multiplicative\" (por omisión: estaciones como cocientes, oscilaciones que crecen con el nivel) o \"additive\" (estaciones como diferencias, oscilaciones de tamaño fijo).",
+                ),
+            ),
+            (
+                "components",
+                n(
+                    "\"trend\" (the default): a trend line and the seasons; \"seasonal\": the seasons about a constant level.",
+                    "\"trend\" (por omisión): una recta de tendencia y las estaciones; \"seasonal\": las estaciones alrededor de un nivel constante.",
+                ),
+            ),
+            (
+                "first",
+                n(
+                    "The first value's place in the season, 1 (the default) to \"length\".",
+                    "El lugar del primer valor en la estación, de 1 (por omisión) a \"length\".",
+                ),
+            ),
+            (
+                "forecasts",
+                n(
+                    "How many periods to forecast after the origin, 0 to 1000; 0 by default.",
+                    "Cuántos periodos pronosticar después del origen, de 0 a 1000; 0 por omisión.",
+                ),
+            ),
+            (
+                "origin",
+                n(
+                    "The last row decomposed; null (the default) uses every row.",
+                    "La última fila descompuesta; null (por omisión) usa todas las filas.",
+                ),
+            ),
+        ],
+        // P9: cluster observations and cluster variables.
+        "stat.multivariate.cluster-observations" => vec![
+            (
+                "columns",
+                n(
+                    "2 to 50 numeric columns, one measurement each; a row with a missing value is left out.",
+                    "De 2 a 50 columnas numéricas, una medición cada una; una fila con un valor faltante se deja fuera.",
+                ),
+            ),
+            (
+                "labels",
+                n(
+                    "A column naming each observation (a part, a lot), or null for row numbers.",
+                    "Una columna que nombra cada observación (una pieza, un lote), o null para los números de fila.",
+                ),
+            ),
+            (
+                "standardize",
+                n(
+                    "true to put each column on the same footing, (x − mean)/s, before measuring distances; false (the default) uses the data's own units.",
+                    "true para poner cada columna en igualdad de condiciones, (x − media)/s, antes de medir distancias; false (por omisión) usa las unidades de los datos.",
+                ),
+            ),
+            (
+                "distance",
+                n(
+                    "\"euclidean\" (the default), \"squaredEuclidean\", \"manhattan\", \"pearson\" (each squared difference over its column's variance) or \"squaredPearson\".",
+                    "\"euclidean\" (por omisión), \"squaredEuclidean\", \"manhattan\", \"pearson\" (cada diferencia al cuadrado entre la varianza de su columna) o \"squaredPearson\".",
+                ),
+            ),
+            (
+                "linkage",
+                n(
+                    "How the distance between two clusters is found: \"single\" (the closest pair, the default), \"complete\" (the farthest pair), \"average\", \"centroid\", \"median\", \"mcquitty\" or \"ward\".",
+                    "Cómo se halla la distancia entre dos conglomerados: \"single\" (el par más cercano, por omisión), \"complete\" (el par más lejano), \"average\", \"centroid\", \"median\", \"mcquitty\" o \"ward\".",
+                ),
+            ),
+            (
+                "partition",
+                n(
+                    "The final partition: \"clusters\" (stop at a number of clusters) or \"similarity\" (stop at a similarity level).",
+                    "La partición final: \"clusters\" (parar en un número de conglomerados) o \"similarity\" (parar en un nivel de similitud).",
+                ),
+            ),
+            (
+                "clusters",
+                n(
+                    "With \"clusters\", how many clusters to keep (1 by default).",
+                    "Con \"clusters\", cuántos conglomerados conservar (1 por omisión).",
+                ),
+            ),
+            (
+                "similarity",
+                n(
+                    "With \"similarity\", the level from 0 to 100: the joins are carried out in order while their similarity is at least this; null otherwise.",
+                    "Con \"similarity\", el nivel de 0 a 100: las uniones se hacen en orden mientras su similitud sea al menos esta; null si no.",
+                ),
+            ),
+        ],
+        "stat.multivariate.cluster-variables" => vec![
+            (
+                "columns",
+                n(
+                    "2 to 50 numeric columns, the variables to group; a row with a missing value is left out.",
+                    "De 2 a 50 columnas numéricas, las variables que agrupar; una fila con un valor faltante se deja fuera.",
+                ),
+            ),
+            (
+                "distance",
+                n(
+                    "\"correlation\" (1 − r, the default: variables that rise together are close) or \"absolute\" (1 − |r|: opposite variables are close too).",
+                    "\"correlation\" (1 − r, por omisión: las variables que suben juntas quedan cerca) o \"absolute\" (1 − |r|: las opuestas también quedan cerca).",
+                ),
+            ),
+            (
+                "linkage",
+                n(
+                    "How the distance between two clusters is found: \"single\" (the closest pair, the default), \"complete\" (the farthest pair), \"average\", \"centroid\", \"median\", \"mcquitty\" or \"ward\".",
+                    "Cómo se halla la distancia entre dos conglomerados: \"single\" (el par más cercano, por omisión), \"complete\" (el par más lejano), \"average\", \"centroid\", \"median\", \"mcquitty\" o \"ward\".",
+                ),
+            ),
+            (
+                "partition",
+                n(
+                    "The final partition: \"clusters\" (stop at a number of clusters) or \"similarity\" (stop at a similarity level).",
+                    "La partición final: \"clusters\" (parar en un número de conglomerados) o \"similarity\" (parar en un nivel de similitud).",
+                ),
+            ),
+            (
+                "clusters",
+                n(
+                    "With \"clusters\", how many clusters to keep (1 by default).",
+                    "Con \"clusters\", cuántos conglomerados conservar (1 por omisión).",
+                ),
+            ),
+            (
+                "similarity",
+                n(
+                    "With \"similarity\", the level from 0 to 100: the joins are carried out in order while their similarity is at least this; null otherwise.",
+                    "Con \"similarity\", el nivel de 0 a 100: las uniones se hacen en orden mientras su similitud sea al menos esta; null si no.",
+                ),
+            ),
+        ],
+        // P9: principal components and item analysis.
+        "stat.multivariate.principal-components" => vec![
+            (
+                "columns",
+                numeric_columns(
+                    "2 to 50; rows with a missing value in any of them are left out",
+                    "de 2 a 50; las filas con un valor faltante en cualquiera se dejan fuera",
+                ),
+            ),
+            (
+                "matrix",
+                n(
+                    "\"correlation\" (the default) puts every column on the same footing; \"covariance\" keeps their units, for columns measured alike.",
+                    "\"correlation\" (por omisión) pone todas las columnas en pie de igualdad; \"covariance\" conserva sus unidades, para columnas medidas igual.",
+                ),
+            ),
+            (
+                "components",
+                n(
+                    "How many components to give eigenvectors for, from 1 to the number of columns, or null for all.",
+                    "Cuántos componentes dar con sus vectores propios, de 1 al número de columnas, o null para todos.",
+                ),
+            ),
+            (
+                "scores",
+                n(
+                    "true to list every row's scores on those components; the score plot shows the first two either way.",
+                    "true para listar las puntuaciones de cada fila en esos componentes; la gráfica de puntuaciones muestra las dos primeras de todos modos.",
+                ),
+            ),
+        ],
+        "stat.multivariate.item" => vec![
+            (
+                "columns",
+                numeric_columns(
+                    "2 to 50 items, one row per person or part; rows with a missing answer are left out",
+                    "de 2 a 50 ítems, una fila por persona o pieza; las filas con una respuesta faltante se dejan fuera",
+                ),
+            ),
+            (
+                "standardize",
+                n(
+                    "true to standardize each item first, for items on different scales (alpha is then the standardized alpha).",
+                    "true para estandarizar cada ítem primero, para ítems en escalas distintas (el alfa es entonces el alfa estandarizado).",
                 ),
             ),
         ],
@@ -3841,6 +4166,61 @@ pub fn notes(id: &str) -> Notes {
                 ),
             ),
         ],
+        // P9: Winters' method.
+        "stat.time-series.winters" => vec![
+            (
+                "column",
+                n(
+                    "The series, one value a row in time order; empty rows may follow its last value, but not come before it.",
+                    "La serie, un valor por fila en orden de tiempo; puede haber filas vacías después de su último valor, pero no antes.",
+                ),
+            ),
+            (
+                "length",
+                n(
+                    "The seasonal length: periods in one cycle (12 for months in a year, 4 for quarters).",
+                    "La longitud estacional: periodos en un ciclo (12 para meses de un año, 4 para trimestres).",
+                ),
+            ),
+            (
+                "model",
+                n(
+                    "\"multiplicative\" (the default): the seasonal swings grow with the level, every value above 0; \"additive\": they keep the same size.",
+                    "\"multiplicative\" (por omisión): las oscilaciones estacionales crecen con el nivel, todos los valores mayores que 0; \"additive\": conservan su tamaño.",
+                ),
+            ),
+            ("level", n("The level's weight, from 0 to 1; 0.2 by default.", "La ponderación del nivel, de 0 a 1; 0.2 por omisión.")),
+            ("trend", n("The trend's weight, from 0 to 1; 0.2 by default.", "La ponderación de la tendencia, de 0 a 1; 0.2 por omisión.")),
+            ("seasonal", n("The seasonal weight, from 0 to 1; 0.2 by default.", "La ponderación estacional, de 0 a 1; 0.2 por omisión.")),
+            (
+                "optimize",
+                n(
+                    "true to search for the three weights with the least squared one-step errors instead of taking those given; false by default.",
+                    "true para buscar las tres ponderaciones con los menores errores cuadrados a un paso en lugar de tomar las dadas; false por omisión.",
+                ),
+            ),
+            (
+                "forecasts",
+                n(
+                    "How many periods to forecast, up to 10,000; 0 by default.",
+                    "Cuántos periodos pronosticar, hasta 10,000; 0 por omisión.",
+                ),
+            ),
+            (
+                "origin",
+                n(
+                    "The row the forecasts start from, or null (the default) for the last value; an earlier row lets the later values check the forecasts.",
+                    "La fila desde la que empiezan los pronósticos, o null (por omisión) para el último valor; una fila anterior deja que los valores posteriores pongan a prueba los pronósticos.",
+                ),
+            ),
+            (
+                "confidence",
+                n(
+                    "The confidence level of the prediction limits, in percent; 95 by default.",
+                    "El nivel de confianza de los límites de predicción, en porcentaje; 95 por omisión.",
+                ),
+            ),
+        ],
         _ => Vec::new(),
     }
 }
@@ -4112,9 +4492,49 @@ pub fn rules(id: &str) -> Option<Text> {
             "At least one component of the measurement system, or readings of a reference with its value; both limits with the lower one smaller, or a tolerance above 0; each expanded uncertainty's k above 0.",
             "Al menos un componente del sistema de medición, o lecturas de un patrón con su valor; ambos límites con el inferior menor, o una tolerancia mayor que 0; el k de cada incertidumbre expandida mayor que 0.",
         ),
+        // P9: the correlograms.
+        "stat.time-series.autocorrelation" | "stat.time-series.partial-autocorrelation" => n(
+            "At least 3 values after the differences, not all the same, with no gap inside the series; at most 100,000 values.",
+            "Al menos 3 valores después de las diferencias, no todos iguales, sin huecos dentro de la serie; como máximo 100,000 valores.",
+        ),
+        "stat.time-series.cross-correlation" => n(
+            "Two different columns of the same length once the empty cells at their ends are left out, each with at least 3 values after the differences, not all the same, and no gap inside.",
+            "Dos columnas distintas del mismo largo una vez quitadas las celdas vacías de sus extremos, cada una con al menos 3 valores después de las diferencias, no todos iguales, y sin huecos intermedios.",
+        ),
+        "stat.time-series.moving-average" => n(
+            "A value in every period up to the last, more of them than the length; an origin from the length to the last period.",
+            "Un valor en cada periodo hasta el último, más que la longitud; un origen desde la longitud hasta el último periodo.",
+        ),
+        "stat.time-series.single-exponential" | "stat.time-series.double-exponential" => n(
+            "A value in every period up to the last, at least 3 (4 for double smoothing); given weights above 0; optimal weights need values that are not all equal (not on one straight line for double smoothing).",
+            "Un valor en cada periodo hasta el último, al menos 3 (4 para la suavización doble); ponderaciones dadas mayores que 0; las ponderaciones óptimas necesitan valores no todos iguales (que no estén sobre una recta para la suavización doble).",
+        ),
         "stat.dominant-cause.pre-control" => n(
             "Give \"lsl\", \"usl\" or both, the lower one smaller and no target with both; an upper limit alone above the target (0 if null); a lower limit alone with a target above it. At least one reading.",
             "Da \"lsl\", \"usl\" o ambos, el inferior menor y sin objetivo con ambos; un límite superior solo mayor que el objetivo (0 si es null); un límite inferior solo con un objetivo mayor. Al menos una lectura.",
+        ),
+        // P9: trend analysis and decomposition.
+        "stat.time-series.trend" => n(
+            "At least 3 values before the origin (4 for the quadratic and the S-curve); exponential growth and the S-curve need every value above 0.",
+            "Al menos 3 valores antes del origen (4 para la cuadrática y la curva S); el crecimiento exponencial y la curva S necesitan todos los valores mayores que 0.",
+        ),
+        "stat.time-series.decomposition" => n(
+            "At least two full seasons with no missing value before the origin; the multiplicative model needs every value above 0; \"first\" from 1 to \"length\".",
+            "Al menos dos estaciones completas sin valores faltantes antes del origen; el modelo multiplicativo necesita todos los valores mayores que 0; \"first\" de 1 a \"length\".",
+        ),
+        // P9: cluster observations and cluster variables.
+        "stat.multivariate.cluster-observations" | "stat.multivariate.cluster-variables" => n(
+            "2 to 50 different columns (the labels not among them) and at least 2 rows with a value in each; standardizing or Pearson distance needs every column to vary, and so do variables; a similarity level when the partition is by one, and no more clusters than items.",
+            "De 2 a 50 columnas distintas (las etiquetas no entre ellas) y al menos 2 filas con un valor en cada una; estandarizar o la distancia de Pearson necesitan que cada columna varíe, igual que las variables; un nivel de similitud si la partición es por uno, y no más conglomerados que elementos.",
+        ),
+        // P9: principal components and item analysis.
+        "stat.multivariate.principal-components" => n(
+            "2 to 50 different columns, each with some spread, and at least two rows with a value in all of them; \"components\" no more than the columns.",
+            "De 2 a 50 columnas distintas, cada una con algo de dispersión, y al menos dos filas con un valor en todas; \"components\" no más que las columnas.",
+        ),
+        "stat.multivariate.item" => n(
+            "2 to 50 different item columns, each with some spread, and at least two rows with a value in all of them; items that cancel each other out are refused.",
+            "De 2 a 50 columnas de ítems distintas, cada una con algo de dispersión, y al menos dos filas con un valor en todas; se rechazan los ítems que se anulan entre sí.",
         ),
         "stat.quality.oee" => n(
             "With \"columns\", the planned time, total and good counts as columns and the ideal cycle time as a column or \"cycleValue\"; with \"numbers\", those numbers and \"cycleValue\". Downtime or its breakdowns and setups, not both. Each row: planned time above 0, downtime below it, a cycle time and total above 0, good from 0 to the total.",
@@ -4143,6 +4563,11 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.dominant-cause.b-vs-c" => n(
             "Two different columns, each with at least one value; at most 100 units in all.",
             "Dos columnas distintas, cada una con al menos un valor; a lo sumo 100 unidades en total.",
+        ),
+        // P9: Winters' method.
+        "stat.time-series.winters" => n(
+            "A value in every row up to the last one, at least two full seasons of them and at most 100,000; every value above 0 for the multiplicative model; the origin a row of the series.",
+            "Un valor en cada fila hasta la última, al menos dos temporadas completas y como máximo 100,000; todos los valores mayores que 0 para el modelo multiplicativo; el origen una fila de la serie.",
         ),
         "stat.dominant-cause.paired-comparisons" | "stat.dominant-cause.product-process-search" => n(
             "1 to 200 columns, the status column not among them; the status column holds exactly two values, one of them \"good\"; every column has a value for at least one good unit and one bad unit.",

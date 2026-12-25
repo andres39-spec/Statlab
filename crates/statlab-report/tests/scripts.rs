@@ -157,6 +157,36 @@ fn settings(id: &str) -> Value {
             "sigma": null, "sigmaMethod": "pooled", "p1": 0.001, "alpha": 0.05, "p2": 0.02, "beta": 0.1,
         }),
         "stat.dominant-cause.pre-control" => json!({ "column": 0, "lsl": 9, "usl": 11, "target": null }),
+        // P9: trend analysis and decomposition.
+        "stat.time-series.trend" => json!({ "column": 0, "model": "linear", "forecasts": 3, "origin": null }),
+        "stat.time-series.decomposition" => json!({
+            "column": 0, "length": 4, "model": "multiplicative", "components": "trend", "first": 1, "forecasts": 4, "origin": null,
+        }),
+        // P9: cluster observations and cluster variables.
+        "stat.multivariate.cluster-observations" => json!({
+            "columns": [0, 2], "labels": 1, "standardize": true, "distance": "squaredEuclidean", "linkage": "ward",
+            "partition": "clusters", "clusters": 3, "similarity": null,
+        }),
+        "stat.multivariate.cluster-variables" => json!({
+            "columns": [0, 2], "distance": "absolute", "linkage": "single", "partition": "similarity", "clusters": 1, "similarity": 50,
+        }),
+        // P9: the correlograms.
+        "stat.time-series.autocorrelation" | "stat.time-series.partial-autocorrelation" => {
+            json!({ "column": 0, "lags": null, "difference": 0 })
+        }
+        "stat.time-series.cross-correlation" => json!({ "x": 0, "y": 2, "lags": 2, "difference": 0 }),
+        // P9: principal components and item analysis.
+        "stat.multivariate.principal-components" => json!({ "columns": [0, 2], "matrix": "covariance", "components": 2, "scores": true }),
+        "stat.multivariate.item" => json!({ "columns": [0, 2], "standardize": true }),
+        "stat.time-series.moving-average" => json!({ "column": 0, "length": 3, "centered": false, "forecasts": 2, "origin": null }),
+        "stat.time-series.single-exponential" => json!({ "column": 0, "optimal": true, "alpha": 0.2, "forecasts": 2, "origin": null }),
+        "stat.time-series.double-exponential" => {
+            json!({ "column": 0, "optimal": false, "alpha": 0.3, "gamma": 0.1, "forecasts": 3, "origin": 8 })
+        }
+        "stat.time-series.winters" => json!({
+            "column": 3, "length": 4, "model": "additive", "level": 0.3, "trend": 0.1, "seasonal": 0.2, "optimize": false,
+            "forecasts": 6, "origin": 16, "confidence": 0.9,
+        }),
         "stat.quality.oee" => json!({
             "entry": "columns", "labels": 1, "planned": 3, "downtime": 2, "breakdowns": -1, "setups": -1, "smallStops": -1,
             "cycle": 0, "cycleValue": null, "total": 3, "good": 2, "startupRejects": -1,
@@ -359,7 +389,7 @@ fn settings(id: &str) -> Value {
 
 #[test]
 fn every_command_builds_its_python_and_engine_input() {
-    assert_eq!(ANALYSES.len(), 143);
+    assert_eq!(ANALYSES.len(), 156);
     for (id, file_name) in ANALYSES {
         let output = call(
             "build.run",

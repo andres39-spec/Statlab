@@ -5,7 +5,7 @@ slug: correlacion-cruzada
 category: time-series
 tools: stat.time-series.cross-correlation
 related: autocorrelation, correlation, arima, scatterplot
-updated: 2026-12-02
+updated: 2026-12-24
 ---
 
 La **función de correlación cruzada (CCF)** mide la correlación entre dos series de tiempo con distintos desplazamientos (rezagos). Responde preguntas como "¿un cambio en la humedad de la cabina se nota en el peso del recubrimiento, y cuántas muestras después?". El rezago con la correlación más fuerte estima el retraso entre las dos series, y su signo dice si se mueven juntas o en sentidos opuestos. Una [correlación](learn:correlation) común solo mira el rezago 0 y puede pasar por alto una relación fuerte que tarda en aparecer.
@@ -27,12 +27,16 @@ Para las series x y y de longitud n, con medias x̄ y ȳ y desviaciones estánda
 
 ```formula
 rₓᵧ(k) = c(k) / (sₓ · s_y)
-c(k) = (1/n) · Σₜ (xₜ − x̄)(yₜ₊ₖ − ȳ)
+c(k) = (1/n) · Σₜ (xₜ₊ₖ − x̄)(yₜ − ȳ)
 ```
 
-En este artículo un k positivo empareja x en el tiempo t con y en el tiempo t + k, así que un valor grande en k = 2 significa que x va dos periodos adelante de y. Un k negativo significa que y va adelante de x. Las convenciones cambian entre libros y programas, así que revisa qué serie va adelante en los rezagos positivos antes de interpretar el resultado.
+StatLab, como la función ccf de R y el software de calidad habitual, empareja x en el tiempo t + k con y en el tiempo t, así que un valor grande en k = −2 significa que x va dos periodos adelante de y: lo que x hace ahora se nota en y dos periodos después. Un pico en un k positivo significa que y va adelante de x. Algunos libros usan el signo contrario, así que revisa qué serie va adelante en los rezagos negativos antes de comparar resultados.
 
 Para dos series aleatorias sin relación, cada rₓᵧ(k) cae dentro de unos ±2/√n. Ese límite supone que al menos una de las series no está autocorrelacionada. Si ambas lo están, aparecen correlaciones cruzadas falsas y el pico se extiende a los rezagos vecinos. La solución es el **preblanqueo**: ajusta un modelo de series de tiempo a x (a menudo un modelo AR), aplica el mismo filtro a y, y calcula la CCF de las dos series filtradas.
+
+## Cómo hacerlo en StatLab
+
+Escribe las dos series en dos columnas, en orden de tiempo y del mismo largo. Elige **Estadísticas › Series de tiempo › Correlación cruzada**, escoge la serie que puede adelantarse como **Primera serie** y la otra como **Segunda serie**. Deja **Número de rezagos** en blanco para el de omisión, √n + 10 en cada sentido, o da un número; en ambos casos a lo más la mitad de los valores y 1000. **Diferencias en el rezago** toma primero, en ambas series, cada valor menos el de esos pasos antes: 1 quita una tendencia, 12 una temporada mensual, y cualquiera de las dos hace parecer vinculado cada rezago. Las celdas vacías en los extremos de una columna se dejan fuera; un hueco dentro de una serie se rechaza. StatLab da la correlación cruzada en cada rezago de −k a k, los límites ±2/√n, un correlograma con los límites punteados, el emparejamiento que usa en palabras y las dos explicaciones; no preblanquea, así que con dos series autocorrelacionadas fíltralas primero, como el ejemplo lo hace a mano. Con las lecturas de abajo y 6 rezagos da los trece valores del artículo y el límite ±0.316.
 
 ## Ejemplo
 
@@ -48,12 +52,12 @@ Una línea de pintura registra cada 10 minutos la humedad relativa de la cabina 
 La correlación común en el rezago 0 es 0.015: ninguna relación visible. La CCF cuenta otra historia:
 
 ```chart
-{"type": "bar", "title": "Correlación cruzada de la humedad con el peso del recubrimiento", "categories": ["-6", "-5", "-4", "-3", "-2", "-1", "0", "1", "2", "3", "4", "5", "6"], "values": [0.245, 0.106, 0.024, 0.01, 0.01, -0.134, 0.015, -0.287, -0.875, -0.394, 0.078, 0.111, 0.107], "yLabel": "Correlación cruzada"}
+{"type": "bar", "title": "Correlación cruzada de la humedad con el peso del recubrimiento", "categories": ["-6", "-5", "-4", "-3", "-2", "-1", "0", "1", "2", "3", "4", "5", "6"], "values": [0.107, 0.111, 0.078, -0.394, -0.875, -0.287, 0.015, -0.134, 0.01, 0.01, 0.024, 0.106, 0.245], "yLabel": "Correlación cruzada"}
 ```
 
-El límite es ±2/√40 = ±0.316. El pico está en el rezago +2, r = −0.875: la humedad va dos lecturas (20 minutos) adelante del peso del recubrimiento, lo que coincide con el tiempo de curado, y más humedad va con menos peso de recubrimiento. El rezago 3 (−0.394) también rebasa el límite y el rezago 1 (−0.287) queda cerca.
+El límite es ±2/√40 = ±0.316. El pico está en el rezago −2, r = −0.875: la humedad va dos lecturas (20 minutos) adelante del peso del recubrimiento, lo que coincide con el tiempo de curado, y más humedad va con menos peso de recubrimiento. El rezago −3 (−0.394) también rebasa el límite y el rezago −1 (−0.287) queda cerca.
 
-Esos rezagos laterales vienen en parte de la autocorrelación de la serie de humedad, cuya autocorrelación en el rezago 1 es 0.39. El preblanqueo lo comprueba: un modelo AR(1) para la humedad, xₜ = 32.51 + 0.403·xₜ₋₁, filtra ambas series, y la CCF de las series filtradas es −0.841 en el rezago 2, pero solo 0.027 en el rezago 1 y −0.148 en el rezago 3 (límite ±0.320 con 39 puntos). La relación es un solo retraso de dos lecturas.
+Esos rezagos laterales vienen en parte de la autocorrelación de la serie de humedad, cuya autocorrelación en el rezago 1 es 0.39. El preblanqueo lo comprueba: un modelo AR(1) para la humedad, xₜ = 32.51 + 0.403·xₜ₋₁, filtra ambas series, y la CCF de las series filtradas es −0.841 en el rezago −2, pero solo 0.027 en el rezago −1 y −0.148 en el rezago −3 (límite ±0.320 con 39 puntos). La relación es un solo retraso de dos lecturas.
 
 La regresión del peso del recubrimiento sobre la humedad de dos lecturas antes da una pendiente de −0.345 g/m² por punto porcentual (r = −0.901). El equipo agrega la lectura de humedad a la pantalla de la cabina con una nota de que el peso del recubrimiento responde 20 minutos después, y planea una prueba con un punto de ajuste de humedad para confirmar el efecto.
 
@@ -67,7 +71,7 @@ Lado a lado, la humedad y el peso de recubrimiento parecen no tener relación. P
 
 - **El rezago del pico** estima el retraso. Revisa que tenga sentido físico, como un tiempo de transporte o de curado.
 - **El signo del pico** dice si las series se mueven juntas (positivo) o en sentido opuesto (negativo).
-- **Valores en rezagos negativos** indicarían que la salida va adelante de la entrada, lo que suele apuntar a retroalimentación, como un operador que ajusta la entrada después de ver la salida.
+- **Valores en rezagos positivos** indicarían que la salida va adelante de la entrada, lo que suele apuntar a retroalimentación, como un operador que ajusta la entrada después de ver la salida.
 - **Un pico ancho** repartido en varios rezagos suele significar que una o ambas series están autocorrelacionadas; preblanquea antes de concluir que el efecto está repartido.
 
 ## Errores comunes
@@ -81,7 +85,7 @@ Lado a lado, la humedad y el peso de recubrimiento parecen no tener relación. P
 
 ### ¿Qué serie debe ser x y cuál y?
 
-Pon la entrada sospechosa como x y la salida como y. Así, un pico en un rezago positivo significa que la entrada va adelante, como se espera.
+Pon la entrada sospechosa como x, la primera serie, y la salida como y. Así, un pico en un rezago negativo significa que la entrada va adelante, como se espera.
 
 ### ¿Por qué la CCF no es simétrica como la ACF?
 

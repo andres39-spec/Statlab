@@ -48,6 +48,11 @@ mod optimizer;
 mod pareto;
 mod power;
 mod pre_control_oee;
+// P9: trend analysis and decomposition.
+// P9: the correlograms.
+mod correlogram;
+// P9: principal components and item analysis.
+mod multivariate_pca_item;
 mod probability_plot;
 mod quality_tools;
 mod rare_multivariate;
@@ -62,12 +67,19 @@ mod spread_graphs;
 mod surface_grid;
 mod tables;
 mod taguchi;
+mod time_series_trend;
 mod time_weighted;
 mod tolerance_sampling;
 mod vda5_acceptance;
 // P5: the multi-vari and variability charts, the measurement agreement plot and the tolerance parallelogram.
 mod agreement_tolerance;
 mod multi_vari;
+// P9: cluster observations and cluster variables.
+mod cluster;
+// P9: moving average, single and double exponential smoothing.
+mod smoothing;
+// P9: Winters' method.
+mod winters;
 
 use std::io::{BufRead, BufReader, Write};
 use std::panic::AssertUnwindSafe;
@@ -508,14 +520,25 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(tolerance_sampling::TESTS);
     tests.extend_from_slice(vda5_acceptance::TESTS);
     tests.extend_from_slice(multi_vari::TESTS);
+    // P9: cluster observations and cluster variables.
+    tests.extend_from_slice(cluster::TESTS);
     tests.extend_from_slice(agreement_tolerance::TESTS);
     tests.extend_from_slice(pre_control_oee::TESTS);
+    tests.extend_from_slice(correlogram::TESTS);
+    // P9: principal components and item analysis.
+    tests.extend_from_slice(multivariate_pca_item::TESTS);
+    // P9: Winters' method.
+    tests.extend_from_slice(winters::TESTS);
     tests.extend_from_slice(end_count::TESTS);
     tests.extend_from_slice(probability_plot::TESTS);
     tests.extend_from_slice(distribution_plot::TESTS);
     tests.extend_from_slice(examples::TESTS);
     // P5's dominant-cause tools.
     tests.extend_from_slice(dominant_cause::TESTS);
+    // P9: trend analysis and decomposition.
+    tests.extend_from_slice(time_series_trend::TESTS);
+    // P9: moving average, single and double exponential smoothing.
+    tests.extend_from_slice(smoothing::TESTS);
     tests
 }
 

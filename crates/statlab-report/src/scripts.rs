@@ -20,6 +20,7 @@ pub mod capability_python;
 pub mod category_graphs;
 pub mod cause_effect;
 pub mod chunky;
+pub mod cluster;
 pub mod commands;
 pub mod concentration;
 pub mod control_charts;
@@ -42,6 +43,7 @@ pub mod gage_run;
 pub mod glm;
 pub mod graphical_summary;
 pub mod graphs;
+pub mod item_analysis;
 pub mod means_tests;
 pub mod measurement_agreement;
 pub mod mixture;
@@ -54,6 +56,9 @@ pub mod optimizer;
 pub mod pareto;
 pub mod power;
 pub mod pre_control;
+// P9: autocorrelation, partial autocorrelation and cross correlation.
+pub mod correlogram;
+pub mod principal_components;
 pub mod probability_plot;
 pub mod python_parts;
 pub mod rare_events;
@@ -65,6 +70,7 @@ pub mod response_surface;
 pub mod run_chart;
 pub mod rust_program;
 pub mod sample_size;
+pub mod smoothing;
 pub mod special_charts;
 pub mod spread_graphs;
 pub mod steps;
@@ -74,7 +80,12 @@ pub mod taguchi;
 pub mod time_weighted;
 pub mod tolerance_parallelogram;
 pub mod tolerance_sampling;
+// P9: trend analysis and decomposition.
+pub mod decomposition;
+pub mod trend_analysis;
 pub mod vda5;
+// P9: Winters' method.
+pub mod winters;
 
 use serde::Serialize;
 use serde_json::Value;

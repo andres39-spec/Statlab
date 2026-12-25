@@ -1339,8 +1339,7 @@ pub const frSelectionHint: Localized = Localized {
 };
 pub const frAlphaEnter: Localized = Localized { en: "Alpha to enter", es: "Alfa para entrar" };
 pub const frAlphaRemove: Localized = Localized { en: "Alpha to remove", es: "Alfa para salir" };
-pub const frAlphaInvalid: Localized =
-    Localized { en: "Enter a number above 0 and at most 1.", es: "Escribe un número mayor que 0 y como máximo 1." };
+pub const frAlphaInvalid: Localized = Localized { en: "Enter a number from 0 to 1.", es: "Escribe un número de 0 a 1." };
 pub const frAlphaOrder: Localized = Localized {
     en: "The alpha to enter must be at most the alpha to remove.",
     es: "El alfa para entrar debe ser como máximo el alfa para salir.",
@@ -2577,6 +2576,249 @@ pub const pcdGoodHint: Localized = Localized {
 };
 pub const pcdGoodMissing: Localized =
     Localized { en: "Type the value that marks a good unit.", es: "Escribe el valor que marca una unidad buena." };
+// P9: trend analysis and decomposition.
+pub const tsdColumn: Localized = Localized { en: "Series", es: "Serie" };
+pub const tsdColumnHint: Localized = Localized {
+    en: "One value per period, in time order; empty cells are left out and keep their place.",
+    es: "Un valor por periodo, en orden de tiempo; las celdas vacías se dejan fuera y conservan su lugar.",
+};
+pub const tsdModel: Localized = Localized { en: "Model type", es: "Tipo de modelo" };
+pub const tsdLinear: Localized = Localized { en: "Linear", es: "Lineal" };
+pub const tsdQuadratic: Localized = Localized { en: "Quadratic", es: "Cuadrático" };
+pub const tsdExponential: Localized = Localized { en: "Exponential growth", es: "Crecimiento exponencial" };
+pub const tsdScurve: Localized = Localized { en: "S-curve (Pearl-Reed logistic)", es: "Curva S (logística de Pearl-Reed)" };
+pub const tsdLinearHint: Localized =
+    Localized { en: "A straight line: the same change every period.", es: "Una recta: el mismo cambio cada periodo." };
+pub const tsdQuadraticHint: Localized = Localized {
+    en: "A curve that bends up or down: the change grows or shrinks steadily.",
+    es: "Una curva que se dobla hacia arriba o hacia abajo: el cambio crece o se reduce de forma constante.",
+};
+pub const tsdExponentialHint: Localized = Localized {
+    en: "Growth or decline by the same share every period; every value above 0.",
+    es: "Crecimiento o descenso en la misma proporción cada periodo; todos los valores mayores que 0.",
+};
+pub const tsdScurveHint: Localized = Localized {
+    en: "A rise or fall that levels off toward a ceiling or floor; every value above 0.",
+    es: "Una subida o bajada que se nivela hacia un techo o un piso; todos los valores mayores que 0.",
+};
+pub const tsdForecasts: Localized = Localized { en: "Number of forecasts", es: "Número de pronósticos" };
+pub const tsdForecastsBad: Localized = Localized { en: "A whole number from 0 to 1000.", es: "Un número entero de 0 a 1000." };
+pub const tsdOrigin: Localized = Localized { en: "Forecast origin (optional)", es: "Origen del pronóstico (opcional)" };
+pub const tsdOriginHint: Localized = Localized {
+    en: "The last row to fit; the rows after it show how the forecasts would have done. Empty: every row.",
+    es: "La última fila que se ajusta; las filas después muestran cómo habrían salido los pronósticos. Vacío: todas las filas.",
+};
+pub const tsdOriginBad: Localized = Localized { en: "A whole row number, 1 or more.", es: "Un número de fila entero, 1 o más." };
+pub const dcdColumnHint: Localized = Localized {
+    en: "One value per period, in time order, with no empty cells within the series.",
+    es: "Un valor por periodo, en orden de tiempo, sin celdas vacías dentro de la serie.",
+};
+pub const dcdLength: Localized = Localized { en: "Seasonal length", es: "Longitud estacional" };
+pub const dcdLengthHint: Localized = Localized {
+    en: "The periods in one season: 12 for months, 4 for quarters, 7 for days of the week.",
+    es: "Los periodos de una estación: 12 para meses, 4 para trimestres, 7 para días de la semana.",
+};
+pub const dcdLengthBad: Localized = Localized { en: "A whole number from 2 to 1000.", es: "Un número entero de 2 a 1000." };
+pub const dcdModel: Localized = Localized { en: "Model type", es: "Tipo de modelo" };
+pub const dcdMultiplicative: Localized = Localized {
+    en: "Multiplicative: the seasonal swings grow with the level",
+    es: "Multiplicativo: las oscilaciones estacionales crecen con el nivel",
+};
+pub const dcdAdditive: Localized =
+    Localized { en: "Additive: the seasonal swings stay the same size", es: "Aditivo: las oscilaciones estacionales mantienen su tamaño" };
+pub const dcdComponents: Localized = Localized { en: "Model components", es: "Componentes del modelo" };
+pub const dcdTrendSeasonal: Localized = Localized { en: "Trend plus seasonal", es: "Tendencia más estacional" };
+pub const dcdSeasonalOnly: Localized = Localized { en: "Seasonal only", es: "Solo estacional" };
+pub const dcdFirst: Localized = Localized { en: "First value’s place in the season", es: "Lugar del primer valor en la estación" };
+pub const dcdFirstHint: Localized = Localized {
+    en: "1 when the series starts at the start of a season, such as January; 4 if it starts in April.",
+    es: "1 cuando la serie empieza al inicio de una estación, como enero; 4 si empieza en abril.",
+};
+pub const dcdFirstBad: Localized = Localized { en: "A whole number, 1 or more.", es: "Un número entero, 1 o más." };
+pub const dcdFirstBeyond: Localized = Localized { en: "At most the seasonal length.", es: "Como máximo la longitud estacional." };
+// P9: cluster observations and cluster variables.
+pub const cldColumns: Localized = Localized { en: "Variables", es: "Variables" };
+pub const cldColumnsHint: Localized = Localized {
+    en: "2 to 50 numeric columns, one measurement each; a row with a missing value is left out.",
+    es: "De 2 a 50 columnas numéricas, una medición cada una; una fila con un valor faltante se deja fuera.",
+};
+pub const cldColumnsHintVariables: Localized = Localized {
+    en: "2 to 50 numeric columns, the variables to group; a row with a missing value is left out.",
+    es: "De 2 a 50 columnas numéricas, las variables que agrupar; una fila con un valor faltante se deja fuera.",
+};
+pub const cldTooMany: Localized = Localized { en: "Choose at most 50 columns.", es: "Elige como máximo 50 columnas." };
+pub const cldLabels: Localized = Localized { en: "Observation labels (optional)", es: "Etiquetas de las observaciones (opcional)" };
+pub const cldLabelsHint: Localized = Localized {
+    en: "A column naming each row, such as a part or a lot; without one, rows go by their numbers.",
+    es: "Una columna que nombra cada fila, como una pieza o un lote; sin ella, las filas van por su número.",
+};
+pub const cldStandardize: Localized = Localized { en: "Standardize the variables", es: "Estandarizar las variables" };
+pub const cldDistance: Localized = Localized { en: "Distance", es: "Distancia" };
+pub const cldEuclidean: Localized = Localized { en: "Euclidean", es: "Euclidiana" };
+pub const cldSquaredEuclidean: Localized = Localized { en: "Squared Euclidean", es: "Euclidiana al cuadrado" };
+pub const cldManhattan: Localized = Localized { en: "Manhattan", es: "Manhattan" };
+pub const cldPearson: Localized = Localized { en: "Pearson", es: "Pearson" };
+pub const cldSquaredPearson: Localized = Localized { en: "Squared Pearson", es: "Pearson al cuadrado" };
+pub const cldCorrelation: Localized = Localized { en: "Correlation (1 − r)", es: "Correlación (1 − r)" };
+pub const cldAbsolute: Localized = Localized { en: "Absolute correlation (1 − |r|)", es: "Correlación absoluta (1 − |r|)" };
+pub const cldLinkage: Localized = Localized { en: "Linkage", es: "Enlace" };
+pub const cldSingle: Localized = Localized { en: "Single", es: "Simple" };
+pub const cldComplete: Localized = Localized { en: "Complete", es: "Completo" };
+pub const cldAverage: Localized = Localized { en: "Average", es: "Promedio" };
+pub const cldCentroid: Localized = Localized { en: "Centroid", es: "Centroide" };
+pub const cldMedian: Localized = Localized { en: "Median", es: "Mediana" };
+pub const cldMcquitty: Localized = Localized { en: "McQuitty", es: "McQuitty" };
+pub const cldWard: Localized = Localized { en: "Ward", es: "Ward" };
+pub const cldPartition: Localized = Localized { en: "Final partition", es: "Partición final" };
+pub const cldByClusters: Localized = Localized { en: "Number of clusters", es: "Número de conglomerados" };
+pub const cldBySimilarity: Localized = Localized { en: "Similarity level", es: "Nivel de similitud" };
+pub const cldClusters: Localized = Localized { en: "Number of clusters", es: "Número de conglomerados" };
+pub const cldClustersInvalid: Localized =
+    Localized { en: "Enter a whole number from 1 to 2000.", es: "Escribe un número entero de 1 a 2000." };
+pub const cldSimilarity: Localized = Localized { en: "Similarity level", es: "Nivel de similitud" };
+pub const cldSimilarityHint: Localized = Localized {
+    en: "Joins are made in order while their similarity is at least this; 100 means identical items, 0 the farthest pair.",
+    es: "Las uniones se hacen en orden mientras su similitud sea al menos esta; 100 significa elementos idénticos y 0 el par más lejano.",
+};
+
+// Autocorrelation, partial autocorrelation and cross correlation (P9).
+pub const cgdColumn: Localized = Localized { en: "Series, in time order", es: "Serie, en orden de tiempo" };
+pub const cgdColumnHint: Localized = Localized {
+    en: "Readings taken at even intervals; empty cells at the ends are left out, a gap inside is refused.",
+    es: "Lecturas tomadas a intervalos regulares; las celdas vacías en los extremos se dejan fuera y un hueco intermedio se rechaza.",
+};
+pub const cgdX: Localized = Localized { en: "First series (the one that may lead)", es: "Primera serie (la que puede adelantarse)" };
+pub const cgdY: Localized = Localized { en: "Second series", es: "Segunda serie" };
+pub const cgdXHint: Localized = Localized {
+    en: "A peak at a negative lag means this series leads the second.",
+    es: "Un pico en un rezago negativo indica que esta serie se adelanta a la segunda.",
+};
+pub const cgdLags: Localized = Localized { en: "Number of lags", es: "Número de rezagos" };
+pub const cgdLagsHint: Localized = Localized {
+    en: "Blank for the default: n/4 for up to 240 values, √n + 45 above. At most n/2 and 1000.",
+    es: "En blanco para el de omisión: n/4 hasta 240 valores, √n + 45 por encima. A lo más n/2 y 1000.",
+};
+pub const cgdCrossLagsHint: Localized = Localized {
+    en: "Each way. Blank for the default: √n + 10. At most n/2 and 1000.",
+    es: "En cada sentido. En blanco para el de omisión: √n + 10. A lo más n/2 y 1000.",
+};
+pub const cgdDifference: Localized = Localized { en: "Differences at lag", es: "Diferencias en el rezago" };
+pub const cgdDifferenceHint: Localized = Localized {
+    en: "0 for none; 1 takes out a trend, 12 a monthly season.",
+    es: "0 para ninguna; 1 quita una tendencia, 12 una temporada mensual.",
+};
+pub const cgdWholeOne: Localized = Localized { en: "Enter a whole number from 1 to 1000.", es: "Escribe un número entero de 1 a 1000." };
+pub const cgdWholeZero: Localized =
+    Localized { en: "Enter a whole number of 0 or more.", es: "Escribe un número entero de 0 en adelante." };
+pub const cgdSame: Localized = Localized { en: "Choose two different columns.", es: "Elige dos columnas distintas." };
+// P9: principal components and item analysis.
+pub const pcaColumns: Localized = Localized { en: "Columns", es: "Columnas" };
+pub const pcaColumnsHint: Localized = Localized {
+    en: "2 to 50 numeric columns; rows with a missing value in any of them are left out.",
+    es: "De 2 a 50 columnas numéricas; las filas con un valor faltante en cualquiera se dejan fuera.",
+};
+pub const pcaTwoColumns: Localized = Localized { en: "Choose 2 to 50 columns.", es: "Elige de 2 a 50 columnas." };
+pub const pcaMatrix: Localized = Localized { en: "Matrix", es: "Matriz" };
+pub const pcaCorrelation: Localized =
+    Localized { en: "Correlation (columns on the same footing)", es: "Correlación (columnas en pie de igualdad)" };
+pub const pcaCovariance: Localized =
+    Localized { en: "Covariance (columns in the same units)", es: "Covarianza (columnas en las mismas unidades)" };
+pub const pcaComponents: Localized = Localized { en: "Number of components (optional)", es: "Número de componentes (opcional)" };
+pub const pcaComponentsHint: Localized = Localized {
+    en: "How many components to give eigenvectors for; empty for all.",
+    es: "Cuántos componentes dar con sus vectores propios; vacío para todos.",
+};
+pub const pcaComponentsInvalid: Localized =
+    Localized { en: "Type a whole number from 1 to the number of columns.", es: "Escribe un número entero de 1 al número de columnas." };
+pub const pcaScores: Localized = Localized { en: "List every row's scores", es: "Listar las puntuaciones de cada fila" };
+pub const itemColumns: Localized = Localized { en: "Items", es: "Ítems" };
+pub const itemColumnsHint: Localized = Localized {
+    en: "2 to 50 item columns, one row per person or part; rows with a missing answer are left out.",
+    es: "De 2 a 50 columnas de ítems, una fila por persona o pieza; las filas con una respuesta faltante se dejan fuera.",
+};
+pub const itemTwoColumns: Localized = Localized { en: "Choose 2 to 50 items.", es: "Elige de 2 a 50 ítems." };
+pub const itemStandardize: Localized = Localized {
+    en: "Standardize each item first (for items on different scales)",
+    es: "Estandarizar cada ítem primero (para ítems en escalas distintas)",
+};
+// Moving average, single and double exponential smoothing (P9).
+pub const smdSeries: Localized = Localized { en: "Series", es: "Serie" };
+pub const smdSeriesHint: Localized = Localized {
+    en: "One value a period, in time order, with none missing.",
+    es: "Un valor por periodo, en orden de tiempo, sin faltantes.",
+};
+pub const smdLength: Localized = Localized { en: "Length", es: "Longitud" };
+pub const smdLengthHint: Localized = Localized { en: "How many values each average takes.", es: "Cuántos valores toma cada promedio." };
+pub const smdCentered: Localized = Localized { en: "Center the moving averages", es: "Centrar los promedios móviles" };
+pub const smdWeights: Localized = Localized { en: "Weights", es: "Ponderaciones" };
+pub const smdOptimal: Localized = Localized {
+    en: "Optimal: the smallest squared errors one period ahead",
+    es: "Óptimas: los menores errores al cuadrado un periodo adelante",
+};
+pub const smdGiven: Localized = Localized { en: "Given", es: "Dadas" };
+pub const smdAlpha: Localized = Localized { en: "Level (alpha)", es: "Nivel (alfa)" };
+pub const smdGamma: Localized = Localized { en: "Trend (gamma)", es: "Tendencia (gamma)" };
+pub const smdForecasts: Localized = Localized { en: "Number of forecasts", es: "Número de pronósticos" };
+pub const smdForecastsHint: Localized = Localized { en: "Leave empty for none.", es: "Déjalo vacío para ninguno." };
+pub const smdOrigin: Localized = Localized { en: "Forecasts from period", es: "Pronósticos desde el periodo" };
+pub const smdOriginHint: Localized =
+    Localized { en: "Leave empty to start from the last period.", es: "Déjalo vacío para empezar desde el último periodo." };
+pub const smdWhole: Localized = Localized { en: "Enter a whole number of 1 or more.", es: "Escribe un número entero de 1 o más." };
+pub const smdForecastsRange: Localized =
+    Localized { en: "Enter a whole number from 0 to 1000.", es: "Escribe un número entero de 0 a 1000." };
+pub const smdWeightRange: Localized = Localized { en: "Enter a number from 0 to 1.", es: "Escribe un número de 0 a 1." };
+
+// P9: Winters' method.
+pub const windColumn: Localized = Localized { en: "Series in time order", es: "Serie en orden temporal" };
+pub const windColumnHint: Localized = Localized {
+    en: "One value a period, oldest first, with no gaps; empty cells after the last value are left out.",
+    es: "Un valor por periodo, del más antiguo al más reciente, sin huecos; las celdas vacías después del último valor se omiten.",
+};
+pub const windLength: Localized = Localized { en: "Seasonal length", es: "Longitud estacional" };
+pub const windLengthHint: Localized = Localized {
+    en: "Periods in one cycle: 12 for months in a year, 4 for quarters, 7 for days in a week.",
+    es: "Periodos de un ciclo: 12 para los meses de un año, 4 para trimestres, 7 para los días de una semana.",
+};
+pub const windLengthInvalid: Localized =
+    Localized { en: "Enter a whole number of 2 or more.", es: "Escribe un número entero de 2 o más." };
+pub const windModel: Localized = Localized { en: "Model", es: "Modelo" };
+pub const windMultiplicative: Localized =
+    Localized { en: "Multiplicative: the swings grow with the level", es: "Multiplicativo: las oscilaciones crecen con el nivel" };
+pub const windAdditive: Localized =
+    Localized { en: "Additive: the swings keep the same size", es: "Aditivo: las oscilaciones conservan su tamaño" };
+pub const windWeights: Localized = Localized { en: "Weights", es: "Pesos" };
+pub const windLevel: Localized = Localized { en: "Level (α)", es: "Nivel (α)" };
+pub const windTrend: Localized = Localized { en: "Trend (γ)", es: "Tendencia (γ)" };
+pub const windSeasonal: Localized = Localized { en: "Seasonal (δ)", es: "Estacional (δ)" };
+pub const windWeightHint: Localized = Localized {
+    en: "From 0 to 1: near 1 follows new values almost at once, near 0 barely moves.",
+    es: "De 0 a 1: cerca de 1 sigue los valores nuevos casi al instante; cerca de 0 apenas se mueve.",
+};
+pub const windWeightInvalid: Localized = Localized { en: "Enter a number from 0 to 1.", es: "Escribe un número de 0 a 1." };
+pub const windOptimize: Localized = Localized {
+    en: "Find the weights that make the one-step errors smallest",
+    es: "Buscar los pesos que hacen menores los errores a un paso",
+};
+pub const windOptimizeHint: Localized = Localized {
+    en: "The weights above are then left aside; this is StatLab's own option.",
+    es: "Entonces los pesos de arriba se dejan de lado; es una opción propia de StatLab.",
+};
+pub const windForecasts: Localized = Localized { en: "Number of forecasts", es: "Número de pronósticos" };
+pub const windForecastsHint: Localized = Localized {
+    en: "Periods to forecast beyond the origin; 0 for none.",
+    es: "Periodos a pronosticar después del origen; 0 para ninguno.",
+};
+pub const windForecastsInvalid: Localized =
+    Localized { en: "Enter a whole number from 0 to 10000.", es: "Escribe un número entero de 0 a 10000." };
+pub const windOrigin: Localized = Localized { en: "Origin", es: "Origen" };
+pub const windOriginHint: Localized = Localized {
+    en: "The row the forecasts start from; empty for the last value.",
+    es: "La fila desde la que parten los pronósticos; vacío para el último valor.",
+};
+pub const windOriginInvalid: Localized =
+    Localized { en: "Enter a whole number of 1 or more.", es: "Escribe un número entero de 1 o más." };
+pub const windLevelInvalid: Localized =
+    Localized { en: "Enter a percentage between 50 and 99.99.", es: "Escribe un porcentaje entre 50 y 99.99." };
 pub const DIALOGS: &[(&str, Localized)] = &[
     ("analysisVariables", analysisVariables),
     ("analysisNoNumeric", analysisNoNumeric),
@@ -3876,4 +4118,136 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("pcdGood", pcdGood),
     ("pcdGoodHint", pcdGoodHint),
     ("pcdGoodMissing", pcdGoodMissing),
+    // P9: trend analysis and decomposition.
+    ("tsdColumn", tsdColumn),
+    ("tsdColumnHint", tsdColumnHint),
+    ("tsdModel", tsdModel),
+    ("tsdLinear", tsdLinear),
+    ("tsdQuadratic", tsdQuadratic),
+    ("tsdExponential", tsdExponential),
+    ("tsdScurve", tsdScurve),
+    ("tsdLinearHint", tsdLinearHint),
+    ("tsdQuadraticHint", tsdQuadraticHint),
+    ("tsdExponentialHint", tsdExponentialHint),
+    ("tsdScurveHint", tsdScurveHint),
+    ("tsdForecasts", tsdForecasts),
+    ("tsdForecastsBad", tsdForecastsBad),
+    ("tsdOrigin", tsdOrigin),
+    ("tsdOriginHint", tsdOriginHint),
+    ("tsdOriginBad", tsdOriginBad),
+    ("dcdColumnHint", dcdColumnHint),
+    ("dcdLength", dcdLength),
+    ("dcdLengthHint", dcdLengthHint),
+    ("dcdLengthBad", dcdLengthBad),
+    ("dcdModel", dcdModel),
+    ("dcdMultiplicative", dcdMultiplicative),
+    ("dcdAdditive", dcdAdditive),
+    ("dcdComponents", dcdComponents),
+    ("dcdTrendSeasonal", dcdTrendSeasonal),
+    ("dcdSeasonalOnly", dcdSeasonalOnly),
+    ("dcdFirst", dcdFirst),
+    ("dcdFirstHint", dcdFirstHint),
+    ("dcdFirstBad", dcdFirstBad),
+    ("dcdFirstBeyond", dcdFirstBeyond),
+    // P9: cluster observations and cluster variables.
+    ("cldColumns", cldColumns),
+    ("cldColumnsHint", cldColumnsHint),
+    ("cldColumnsHintVariables", cldColumnsHintVariables),
+    ("cldTooMany", cldTooMany),
+    ("cldLabels", cldLabels),
+    ("cldLabelsHint", cldLabelsHint),
+    ("cldStandardize", cldStandardize),
+    ("cldDistance", cldDistance),
+    ("cldEuclidean", cldEuclidean),
+    ("cldSquaredEuclidean", cldSquaredEuclidean),
+    ("cldManhattan", cldManhattan),
+    ("cldPearson", cldPearson),
+    ("cldSquaredPearson", cldSquaredPearson),
+    ("cldCorrelation", cldCorrelation),
+    ("cldAbsolute", cldAbsolute),
+    ("cldLinkage", cldLinkage),
+    ("cldSingle", cldSingle),
+    ("cldComplete", cldComplete),
+    ("cldAverage", cldAverage),
+    ("cldCentroid", cldCentroid),
+    ("cldMedian", cldMedian),
+    ("cldMcquitty", cldMcquitty),
+    ("cldWard", cldWard),
+    ("cldPartition", cldPartition),
+    ("cldByClusters", cldByClusters),
+    ("cldBySimilarity", cldBySimilarity),
+    ("cldClusters", cldClusters),
+    ("cldClustersInvalid", cldClustersInvalid),
+    ("cldSimilarity", cldSimilarity),
+    ("cldSimilarityHint", cldSimilarityHint),
+    ("cgdColumn", cgdColumn),
+    ("cgdColumnHint", cgdColumnHint),
+    ("cgdX", cgdX),
+    ("cgdY", cgdY),
+    ("cgdXHint", cgdXHint),
+    ("cgdLags", cgdLags),
+    ("cgdLagsHint", cgdLagsHint),
+    ("cgdCrossLagsHint", cgdCrossLagsHint),
+    ("cgdDifference", cgdDifference),
+    ("cgdDifferenceHint", cgdDifferenceHint),
+    ("cgdWholeOne", cgdWholeOne),
+    ("cgdWholeZero", cgdWholeZero),
+    ("cgdSame", cgdSame),
+    // P9: principal components and item analysis.
+    ("pcaColumns", pcaColumns),
+    ("pcaColumnsHint", pcaColumnsHint),
+    ("pcaTwoColumns", pcaTwoColumns),
+    ("pcaMatrix", pcaMatrix),
+    ("pcaCorrelation", pcaCorrelation),
+    ("pcaCovariance", pcaCovariance),
+    ("pcaComponents", pcaComponents),
+    ("pcaComponentsHint", pcaComponentsHint),
+    ("pcaComponentsInvalid", pcaComponentsInvalid),
+    ("pcaScores", pcaScores),
+    ("itemColumns", itemColumns),
+    ("itemColumnsHint", itemColumnsHint),
+    ("itemTwoColumns", itemTwoColumns),
+    ("itemStandardize", itemStandardize),
+    // Moving average, single and double exponential smoothing (P9).
+    ("smdSeries", smdSeries),
+    ("smdSeriesHint", smdSeriesHint),
+    ("smdLength", smdLength),
+    ("smdLengthHint", smdLengthHint),
+    ("smdCentered", smdCentered),
+    ("smdWeights", smdWeights),
+    ("smdOptimal", smdOptimal),
+    ("smdGiven", smdGiven),
+    ("smdAlpha", smdAlpha),
+    ("smdGamma", smdGamma),
+    ("smdForecasts", smdForecasts),
+    ("smdForecastsHint", smdForecastsHint),
+    ("smdOrigin", smdOrigin),
+    ("smdOriginHint", smdOriginHint),
+    ("smdWhole", smdWhole),
+    ("smdForecastsRange", smdForecastsRange),
+    ("smdWeightRange", smdWeightRange),
+    // P9: Winters' method.
+    ("windColumn", windColumn),
+    ("windColumnHint", windColumnHint),
+    ("windLength", windLength),
+    ("windLengthHint", windLengthHint),
+    ("windLengthInvalid", windLengthInvalid),
+    ("windModel", windModel),
+    ("windMultiplicative", windMultiplicative),
+    ("windAdditive", windAdditive),
+    ("windWeights", windWeights),
+    ("windLevel", windLevel),
+    ("windTrend", windTrend),
+    ("windSeasonal", windSeasonal),
+    ("windWeightHint", windWeightHint),
+    ("windWeightInvalid", windWeightInvalid),
+    ("windOptimize", windOptimize),
+    ("windOptimizeHint", windOptimizeHint),
+    ("windForecasts", windForecasts),
+    ("windForecastsHint", windForecastsHint),
+    ("windForecastsInvalid", windForecastsInvalid),
+    ("windOrigin", windOrigin),
+    ("windOriginHint", windOriginHint),
+    ("windOriginInvalid", windOriginInvalid),
+    ("windLevelInvalid", windLevelInvalid),
 ];

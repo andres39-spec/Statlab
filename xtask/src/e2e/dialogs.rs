@@ -175,7 +175,8 @@ fn examples_listed(site: &Site) -> Result<()> {
             "Choosing a resin supplier in the lab",
             "Fill weights on a two-head filler",
             "Settings for a spot weld",
-            "Noisy pumps: a dominant-cause search"
+            "Noisy pumps: a dominant-cause search",
+            "A coffee roastery’s demand and taste"
         ]
     );
     let pdf = page.find(Some(items[0]), "link", Name::Is("Report (PDF)"))?;
@@ -241,7 +242,8 @@ fn examples_in_spanish(site: &Site) -> Result<()> {
             "/examples/es/resistencia-de-resina.pdf",
             "/examples/es/pesos-de-llenado.pdf",
             "/examples/es/soldadura-por-puntos.pdf",
-            "/examples/es/ruido-de-bombas.pdf"
+            "/examples/es/ruido-de-bombas.pdf",
+            "/examples/es/tostaduria-de-cafe.pdf"
         ]
     );
     page.no_errors()

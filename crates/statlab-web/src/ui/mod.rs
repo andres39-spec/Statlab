@@ -18,6 +18,7 @@ mod calc_tools;
 mod capability_dialogs;
 mod capability_more_dialogs;
 mod category_dialogs;
+mod cluster_dialogs;
 mod control_dialogs;
 mod data_tools;
 mod design_power_dialogs;
@@ -46,6 +47,9 @@ mod nonparametrics_dialogs;
 mod output;
 mod power_dialogs;
 mod pre_control_oee_dialogs;
+// P9: trend analysis and decomposition.
+// P9: the correlograms.
+mod correlogram_dialogs;
 mod project;
 mod quality_dialogs;
 mod rare_events_dialogs;
@@ -56,11 +60,15 @@ mod report_dialog;
 mod resampling_dialogs;
 mod sample_size_dialogs;
 mod sheet;
+mod smoothing_dialogs;
 mod special_charts_dialogs;
 mod super_calc;
 mod surface_dialogs;
 mod tables_dialogs;
 mod taguchi_dialogs;
+mod time_series_trend_dialogs;
+// P9: principal components and item analysis.
+mod principal_components_item_dialogs;
 mod time_weighted_dialogs;
 mod tolerance_sampling_dialogs;
 mod tools;
@@ -69,6 +77,8 @@ mod variation_dialogs;
 mod vda5_acceptance_dialogs;
 mod workspace;
 mod workspace_tool;
+// P9: Winters' method.
+mod winters_dialogs;
 
 use std::any::Any;
 use std::cell::RefCell;

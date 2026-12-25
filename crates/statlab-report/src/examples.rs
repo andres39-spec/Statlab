@@ -8,6 +8,7 @@
 pub mod ai_example;
 pub mod ai_file;
 pub mod build;
+pub mod coffee_roastery;
 pub mod commands;
 pub mod data;
 pub mod docs;
@@ -36,11 +37,12 @@ pub fn examples() -> Vec<Example> {
         fill_weights::fill_weights(),
         spot_welding::spot_welding(),
         pump_noise::pump_noise(),
+        coffee_roastery::coffee_roastery(),
     ]
 }
 
 /// `EXAMPLES_DATE`: when the examples' notes and results were last brought up to date, the date
-/// their projects and reports carry (12 January 2027, 05:00 UTC), in milliseconds.
+/// their projects and reports carry (14 January 2027, 05:00 UTC), in milliseconds.
 pub fn examples_date() -> f64 {
-    statlab_data::js::date_utc(2027.0, 0.0, 13.0).unwrap_or(f64::NAN) + 5.0 * 60.0 * 60_000.0
+    statlab_data::js::date_utc(2027.0, 0.0, 14.0).unwrap_or(f64::NAN) + 5.0 * 60.0 * 60_000.0
 }

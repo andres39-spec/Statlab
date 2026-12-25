@@ -1416,6 +1416,8 @@ pub fn read(id: &str, meta: &Js, value: Option<&Js>) -> Option<Js> {
         "stat.dominant-cause.b-vs-c" => super::end_count::read_b_vs_c(meta, value),
         "stat.dominant-cause.paired-comparisons" => super::end_count::read_search(meta, value, false),
         "stat.dominant-cause.product-process-search" => super::end_count::read_search(meta, value, true),
+        // P9: Winters' method.
+        "stat.time-series.winters" => super::winters::read_winters(meta, value),
         "stat.quality.attribute-agreement" => super::attribute_agreement::read_attribute_agreement(meta, value),
         "stat.quality.multi-vari" | "stat.quality.variability" => super::multi_vari::read_variation(meta, value),
         "stat.dominant-cause.measurement-agreement" => super::measurement_agreement::read_agreement(meta, value),
@@ -1496,6 +1498,21 @@ pub fn read(id: &str, meta: &Js, value: Option<&Js>) -> Option<Js> {
         "stat.dominant-cause.concentration" => super::concentration::read_concentration(meta, value),
         "stat.dominant-cause.pre-control" => super::pre_control::read_pre_control(meta, value),
         "stat.quality.oee" => super::oee::read_oee(meta, value),
+        // P9: trend analysis and decomposition.
+        "stat.time-series.trend" => super::trend_analysis::read_trend(meta, value),
+        "stat.time-series.decomposition" => super::decomposition::read_decomposition(meta, value),
+        // P9: cluster observations and cluster variables.
+        "stat.multivariate.cluster-observations" | "stat.multivariate.cluster-variables" => super::cluster::read_cluster(meta, value),
+        // P9: the correlograms.
+        "stat.time-series.autocorrelation" => super::correlogram::read_autocorrelation(meta, value),
+        "stat.time-series.partial-autocorrelation" => super::correlogram::read_partial_autocorrelation(meta, value),
+        "stat.time-series.cross-correlation" => super::correlogram::read_cross_correlation(meta, value),
+        // P9: principal components and item analysis.
+        "stat.multivariate.principal-components" => super::principal_components::read_principal_components(meta, value),
+        "stat.multivariate.item" => super::item_analysis::read_item_analysis(meta, value),
+        "stat.time-series.moving-average" | "stat.time-series.single-exponential" | "stat.time-series.double-exponential" => {
+            super::smoothing::read_smoothing(meta, value)
+        }
         id if id.starts_with("stat.control-charts.") => read_control_chart(value, meta),
         _ => None,
     }
