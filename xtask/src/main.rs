@@ -5,8 +5,9 @@
 //!   into src/sw/rust/ and the command line's for Node into src/node/rust/ (`build` runs it
 //!   first). It compiles statlab-web for wasm32-unknown-unknown
 //!   with each one's features, runs wasm-bindgen (whose version must be exactly the crate's),
-//!   shrinks the result with wasm-opt -Oz (from npm's binaryen) and fails if any is over its
-//!   size budget.
+//!   shrinks the result with wasm-opt -Oz (binaryen's own program where the build machine has it,
+//!   else npm's, which writes the same file about five times slower) while the next one compiles,
+//!   and fails if any is over its size budget.
 //!   It also renders the how-to-use guide (src/guide/) into src/app/rust/ for the guide dialog.
 //! - `build`: the whole site into dist/ (see build.rs), in place of v1's Vite build.
 //! - `serve`: serve dist/ at http://localhost:5173 as Cloudflare does (see serve.rs).
@@ -37,6 +38,8 @@ use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
+use std::sync::mpsc;
+use std::thread;
 
 /// The engine's WebAssembly may not grow past this many bytes (measured at 118 KB in R0 with
 /// Pareto alone, and at about 152 KB once serde_json reads every number exactly, its
@@ -401,6 +404,7 @@ struct Build {
     budget: u64,
 }
 
+/// The large ones first, since each is shrunk while those after it compile.
 const BUILDS: [Build; 5] = [
     Build {
         what: "The engine's WebAssembly",
@@ -419,6 +423,14 @@ const BUILDS: [Build; 5] = [
         budget: INTERFACE_BUDGET,
     },
     Build {
+        what: "The command line's WebAssembly",
+        features: &["--no-default-features", "--features", "cli"],
+        target: "nodejs",
+        name: "statlab_cli",
+        folder: "src/node/rust",
+        budget: CLI_BUDGET,
+    },
+    Build {
         what: "The Learn demos' WebAssembly",
         features: &["--no-default-features", "--features", "learn"],
         target: "web",
@@ -433,14 +445,6 @@ const BUILDS: [Build; 5] = [
         name: "statlab_sw",
         folder: "src/sw/rust",
         budget: SW_BUDGET,
-    },
-    Build {
-        what: "The command line's WebAssembly",
-        features: &["--no-default-features", "--features", "cli"],
-        target: "nodejs",
-        name: "statlab_cli",
-        folder: "src/node/rust",
-        budget: CLI_BUDGET,
     },
 ];
 
@@ -465,6 +469,24 @@ fn write_guides(root: &Path) -> Result<()> {
     Ok(())
 }
 
+/// Binaryen's wasm-opt: its own program on the path where its version is npm's (scripts/rust/cargo.sh
+/// installs it on build machines), else npm's, which runs inside Node.
+fn wasm_opt(root: &Path) -> Result<PathBuf> {
+    let package = fs::read_to_string(root.join("package.json")).map_err(|error| format!("package.json: {error}"))?;
+    let wanted = binaryen_version(&package).ok_or("package.json has no binaryen")?;
+    let native = Command::new("wasm-opt").arg("--version").output().ok().filter(|output| output.status.success());
+    if native.is_some_and(|output| String::from_utf8_lossy(&output.stdout).split_whitespace().nth(2) == Some(wanted)) {
+        return Ok("wasm-opt".into());
+    }
+    let npm = root.join(if cfg!(windows) { "node_modules/.bin/wasm-opt.cmd" } else { "node_modules/.bin/wasm-opt" });
+    if npm.exists() { Ok(npm) } else { Err("wasm-opt is missing: run npm ci (it comes from npm's binaryen package).".to_owned()) }
+}
+
+/// Binaryen's version as its programs give it (132) from package.json's "132.0.0".
+fn binaryen_version(package: &str) -> Option<&str> {
+    package.split_once("\"binaryen\": \"")?.1.split(['.', '"']).next()
+}
+
 fn wasm(args: &[String]) -> Result<()> {
     if !args.is_empty() {
         return Err("Usage: cargo xtask wasm".to_owned());
@@ -486,32 +508,48 @@ fn wasm(args: &[String]) -> Result<()> {
     }
     // After wasm-bindgen, not by stripping in Cargo, which loses the target-features section
     // wasm-bindgen reads.
-    let wasm_opt = root.join(if cfg!(windows) { "node_modules/.bin/wasm-opt.cmd" } else { "node_modules/.bin/wasm-opt" });
-    if !wasm_opt.exists() {
-        return Err("wasm-opt is missing: run npm ci (it comes from npm's binaryen package).".to_owned());
-    }
+    let wasm_opt = wasm_opt(&root)?;
+    let staging = |build: &Build| root.join("target").join(build.name);
+    let bound = |build: &Build| staging(build).join(format!("{}_bg.wasm", build.name));
+
+    // Cargo links each file on one core for minutes, so a second thread shrinks the one before it
+    // meanwhile, one at a time to keep within a build machine's memory.
+    thread::scope(|scope| {
+        let (sender, receiver) = mpsc::channel::<PathBuf>();
+        let shrink = scope.spawn(move || {
+            for wasm in receiver {
+                run(Command::new(&wasm_opt).arg("-Oz").arg(&wasm).arg("-o").arg(&wasm))?;
+            }
+            Ok(())
+        });
+        for build in &BUILDS {
+            run(Command::new(&cargo)
+                .current_dir(&root)
+                .args(["build", "--quiet", "--locked", "--profile", "wasm", "--package", "statlab-web", "--target", TARGET])
+                .args(build.features))?;
+            let staging = staging(build);
+            if staging.exists() {
+                fs::remove_dir_all(&staging).map_err(|error| error.to_string())?;
+            }
+            run(Command::new("wasm-bindgen")
+                .arg("--target")
+                .arg(build.target)
+                .arg("--out-name")
+                .arg(build.name)
+                .arg("--out-dir")
+                .arg(&staging)
+                .arg(root.join(format!("target/{TARGET}/wasm/statlab_web.wasm"))))?;
+            // Fails only once the thread has stopped on an error, which it returns below.
+            if sender.send(bound(build)).is_err() {
+                break;
+            }
+        }
+        drop(sender);
+        shrink.join().unwrap_or_else(|_| Err("wasm-opt's thread stopped.".to_owned()))
+    })?;
 
     for build in &BUILDS {
-        run(Command::new(&cargo)
-            .current_dir(&root)
-            .args(["build", "--quiet", "--locked", "--profile", "wasm", "--package", "statlab-web", "--target", TARGET])
-            .args(build.features))?;
-        let compiled = root.join(format!("target/{TARGET}/wasm/statlab_web.wasm"));
-        let staging = root.join("target").join(build.name);
-        if staging.exists() {
-            fs::remove_dir_all(&staging).map_err(|error| error.to_string())?;
-        }
-        run(Command::new("wasm-bindgen")
-            .arg("--target")
-            .arg(build.target)
-            .arg("--out-name")
-            .arg(build.name)
-            .arg("--out-dir")
-            .arg(&staging)
-            .arg(&compiled))?;
-        let wasm = staging.join(format!("{}_bg.wasm", build.name));
-        run(Command::new(&wasm_opt).arg("-Oz").arg(&wasm).arg("-o").arg(&wasm))?;
-
+        let (staging, wasm) = (staging(build), bound(build));
         let size = fs::metadata(&wasm).map_err(|error| error.to_string())?.len();
         let share = size as f64 / build.budget as f64;
         let summary =
@@ -769,5 +807,8 @@ mod tests {
         let script = std::fs::read_to_string(root.join("scripts/rust/cargo.sh")).unwrap();
         let pinned = script.lines().find_map(|line| line.strip_prefix("WASM_BINDGEN=")).unwrap();
         assert_eq!(Some(pinned.to_owned()), locked_version(&lock, "wasm-bindgen"));
+        let package = std::fs::read_to_string(root.join("package.json")).unwrap();
+        let binaryen = script.lines().find_map(|line| line.strip_prefix("BINARYEN=")).unwrap();
+        assert_eq!(Some(binaryen), super::binaryen_version(&package));
     }
 }

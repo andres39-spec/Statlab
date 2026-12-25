@@ -18,7 +18,8 @@ jobs:
   check:
     name: Lint, test, build
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # About 20 minutes with the cache; a runner's speed varies by half, and 30 cut a sound run off.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
