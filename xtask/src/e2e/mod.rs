@@ -28,6 +28,8 @@ mod factor_plots;
 mod files;
 mod gage;
 mod graphs;
+// P10: the parallel coordinates, binned scatter and wafer plots.
+mod advanced_graphs;
 mod grid;
 mod live;
 mod means;
@@ -283,6 +285,8 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(power::TESTS);
     tests.extend_from_slice(anova::TESTS);
     tests.extend_from_slice(graphs::TESTS);
+    // P10: the parallel coordinates, binned scatter and wafer plots.
+    tests.extend_from_slice(advanced_graphs::TESTS);
     tests.extend_from_slice(quality::TESTS);
     tests.extend_from_slice(live::TESTS);
     tests.extend_from_slice(recipes::TESTS);

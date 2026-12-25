@@ -789,6 +789,10 @@ const TOOLS: &[(&str, Build)] = &[
     ("graph.3d.contour", super::surface_dialogs::contour_plot),
     ("graph.3d.surface", super::surface_dialogs::surface_3d_plot),
     ("graph.3d.wireframe", super::surface_dialogs::wireframe_plot),
+    // P10: the parallel coordinates, binned scatter and wafer plots.
+    ("graph.advanced.parallel", super::advanced_dialogs::parallel),
+    ("graph.advanced.binned-scatterplot", super::advanced_dialogs::binned_scatterplot),
+    ("graph.advanced.wafer", super::advanced_dialogs::wafer),
     ("stat.control-charts.subgroups.xbar-r", super::control_dialogs::xbar_r),
     ("stat.control-charts.subgroups.xbar-s", super::control_dialogs::xbar_s),
     ("stat.control-charts.subgroups.xbar", super::control_dialogs::xbar),
