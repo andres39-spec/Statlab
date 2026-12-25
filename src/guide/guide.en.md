@@ -21,6 +21,7 @@ With StatLab you can:
 - run a capable process from its specification with **Stat › Dominant-Cause Tools › Pre-Control**;
 - find the dominant cause of a problem with **Stat › Dominant-Cause Tools**: Tukey's end-count test, the B vs C test, paired comparisons and product/process search;
 - group items or measurements that are alike with **Stat › Multivariate**: cluster observations and cluster variables;
+- forecast a series with a trend and a seasonal pattern with **Stat › Time Series › Winters' method**;
 - draw histograms, boxplots and the other graphs of the **Graph** menu, 3D plots among them;
 - read every result twice, **In plain words** and **The details**, and see the Python and Rust code behind it with **Show code**;
 - run an improvement project with the **Project** menu: a [workspace](#workspace) that follows a roadmap such as DMAIC, with its phases, tollgate reviews, tools such as the project charter and SIPOC, and the analyses attached to each phase;
@@ -1577,6 +1578,13 @@ The result gives Cronbach's alpha, the standardized alpha from the average corre
 ### Double exponential smoothing {#double-exponential}
 
 **Stat › Time Series › Double exponential smoothing…** (Holt's method) forecasts a series that climbs or falls, smoothing a level and a trend with weights α and γ. Choose the **Series** and the **Weights**, **Optimal** or **Given**. Given weights start from the least-squares line through every period, as common quality software does; when StatLab chooses them, it starts from the line through the first six periods, since a line through all of them already knows where the series ends. StatLab gives α and γ, the starting level and trend, MAPE, MAD and MSD, each period's level, trend, fit and residual, the forecasts along a straight line with 95% prediction limits that widen with each period ahead, and the chart. A series that peaks in the same months every year needs Winters' method, which follows the seasons too. The [Learn article](https://statlab.cc/learn/double-exponential-smoothing/) works an example, and [Help › Examples](#examples) shows why it does no better than a moving average on a seasonal series.
+### Time series {#time-series}
+
+**Stat › Time Series** analyzes one value a period, oldest first, in a single column: monthly sales, weekly demand, quarterly shipments. A series must have no gaps; empty cells after its last value are left out, so you can leave room below it. Draw it first with [Graph › Time series plot](#time-series-plot) to see whether it drifts and repeats a pattern.
+
+### Winters' method {#winters}
+
+**Stat › Time Series › Winters' method…** forecasts a series that drifts up or down and repeats a pattern every cycle, such as sales that grow each year and peak each December. Choose the **Series in time order** and the **Seasonal length**, the periods in one cycle (12 for months, 4 for quarters, 7 for days of the week); the series needs at least two full cycles. **Multiplicative** suits swings that grow with the level, **Additive** swings that keep their size. The three **Weights**, 0.2 each, set how quickly the level, the trend and the seasonal pattern follow new values, from 0 (never) to 1 (at once); tick **Find the weights that make the one-step errors smallest** to let StatLab search for them instead. Give a **Number of forecasts** and, if you like, an **Origin**, the row they start from: an origin inside the series lets the values after it check the forecasts. The result gives the weights, the accuracy of each guess one period ahead (MAPE, MAD and MSD), the starting values, the forecasts with their prediction limits at the **Confidence level**, and a table of every period's level, trend, seasonal index, fit and error, with a chart of the data, the fits and the forecasts. StatLab starts the method as common quality software's help describes and gives its prediction limits as that help does; where it differs, The details says so. The [Learn article](https://statlab.cc/learn/winters-method/) works an example, and [Help › Examples](#examples) forecasts the coffee roastery's bags for 2027.
 
 ### Show the code {#show-code}
 

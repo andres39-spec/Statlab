@@ -183,6 +183,8 @@ pub const ANALYSIS_IDS: &[&str] = &[
     "stat.time-series.moving-average",
     "stat.time-series.single-exponential",
     "stat.time-series.double-exponential",
+    // P9: Winters' method.
+    "stat.time-series.winters",
 ];
 
 /// `isAnalysisId`.

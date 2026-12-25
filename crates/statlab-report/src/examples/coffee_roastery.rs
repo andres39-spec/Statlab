@@ -117,7 +117,7 @@ pub fn coffee_roastery() -> Example {
             numeric("q5", named("Consistent quality", "Calidad constante"), &Q5),
             numeric("q6", named("Fast delivery", "Entrega rápida"), &Q6),
         ],
-        givens: &[],
+        givens: &["2027"],
         items: vec![
             INTRO,
             step("graph.time-series", |c, _| object([("columns", names(c, ["sales"])), ("stamp", text(c("month")))])),
@@ -185,6 +185,16 @@ pub fn coffee_roastery() -> Example {
             MOVING_AVERAGE,
             step("stat.time-series.double-exponential", |c, _| object([("column", text(c("sales"))), ("forecasts", number(12.0))])),
             DOUBLE_EXPONENTIAL,
+            // P9: Winters' method.
+            step("stat.time-series.winters", |c, _| {
+                object([
+                    ("column", text(c("sales"))),
+                    ("length", number(12.0)),
+                    ("model", text("multiplicative")),
+                    ("forecasts", number(12.0)),
+                ])
+            }),
+            WINTERS,
         ],
     }
 }
@@ -258,4 +268,10 @@ const MOVING_AVERAGE: ExampleItem = note(
 const DOUBLE_EXPONENTIAL: ExampleItem = note(
     "Double exponential smoothing (Stat › Time Series › Double exponential smoothing) adds a slope. Its best weights, 0.71 for the level and 0.0124 for the trend, let the level follow each month, so it ends on the December peak with a slope of 18.7 bags a month: it forecasts 3,279 bags for next January, climbing to 3,484 by December, when no January has sold more than 1,881. Its misses, 220 bags on average and 11.7% of the sales, are no smaller than the moving average's, since neither method knows that sales peak every November and December; Winters' method, which carries that seasonal pattern along with the level and the slope, is the one to forecast this series with.",
     "La suavización exponencial doble (Estadísticas › Series de tiempo › Suavización exponencial doble) agrega una pendiente. Sus mejores ponderaciones, 0.71 para el nivel y 0.0124 para la tendencia, dejan que el nivel siga cada mes, así que termina en el pico de diciembre con una pendiente de 18.7 bolsas al mes: pronostica 3,279 bolsas para el próximo enero, subiendo a 3,484 para diciembre, cuando ningún enero ha vendido más de 1,881. Sus errores, 220 bolsas en promedio y el 11.7% de las ventas, no son menores que los del promedio móvil, porque ningún método sabe que las ventas tienen su pico cada noviembre y diciembre; el método de Winters, que lleva ese patrón estacional junto con el nivel y la pendiente, es el indicado para pronosticar esta serie.",
+);
+
+// P9: Winters' method.
+const WINTERS: ExampleItem = note(
+    "Winters' method (Stat › Time Series › Winters' method) follows the level, the trend and the yearly pattern together: multiplicative, since the holiday peak grows as sales grow, with a seasonal length of 12, the default weights of 0.2 and 12 forecasts. Each month's guess made a month ahead missed by 4.79% on average (MAD 77.55 bags). By December 2026 the level stands at 2350 bags a month and rises by 21.4 bags a month, and December sells at about 144% of the level. For 2027 it forecasts about 29,800 bags in all, and for December 2027 (period 72) 3,762 bags, with 95% prediction limits from 3,511 to 4,013: the roastery should be ready to roast that much in its busiest month. The limits hold only while next year keeps the pattern of the last five.",
+    "El método de Winters (Estadísticas › Series de tiempo › Método de Winters) sigue juntos el nivel, la tendencia y el patrón anual: multiplicativo, porque el pico de fin de año crece cuando crecen las ventas, con una longitud estacional de 12, las ponderaciones por omisión de 0.2 y 12 pronósticos. Cada adivinanza de un mes hecha un mes antes falló en promedio por el 4.79% (MAD 77.55 bolsas). En diciembre de 2026 el nivel está en 2350 bolsas al mes y sube 21.4 bolsas por mes, y diciembre vende cerca del 144% del nivel. Para 2027 pronostica unas 29,800 bolsas en total, y para diciembre de 2027 (periodo 72) 3,762 bolsas, con límites de predicción del 95% de 3,511 a 4,013: la tostaduría debería estar lista para tostar esa cantidad en su mes de más trabajo. Los límites valen solo mientras el próximo año mantenga el patrón de los últimos cinco.",
 );

@@ -834,6 +834,8 @@ const TOOLS: &[(&str, Build)] = &[
     ("stat.time-series.moving-average", super::smoothing_dialogs::moving_average),
     ("stat.time-series.single-exponential", super::smoothing_dialogs::single_exponential),
     ("stat.time-series.double-exponential", super::smoothing_dialogs::double_exponential),
+    // P9: Winters' method.
+    ("stat.time-series.winters", super::winters_dialogs::winters),
     ("stat.dominant-cause.end-count", super::end_count_dialogs::end_count),
     ("stat.dominant-cause.b-vs-c", super::end_count_dialogs::b_vs_c),
     ("stat.dominant-cause.paired-comparisons", super::end_count_dialogs::paired_comparisons),

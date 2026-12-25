@@ -84,6 +84,8 @@ pub mod tolerance_sampling;
 pub mod decomposition;
 pub mod trend_analysis;
 pub mod vda5;
+// P9: Winters' method.
+pub mod winters;
 
 use serde::Serialize;
 use serde_json::Value;

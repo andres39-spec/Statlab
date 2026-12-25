@@ -76,6 +76,8 @@ pub mod vda5_acceptance;
 // P9: trend analysis and decomposition.
 pub mod decomposition;
 pub mod trend_analysis;
+// P9: Winters' method.
+pub mod winters;
 pub mod words;
 
 use serde_json::{Value, json};
@@ -142,6 +144,8 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         .chain(decomposition::WORDS)
         .chain(correlogram::WORDS)
         .chain(smoothing::WORDS)
+        // P9: Winters' method.
+        .chain(winters::WORDS)
 }
 
 /// In plain words and The details of a result whose view writes them from its own numbers (the

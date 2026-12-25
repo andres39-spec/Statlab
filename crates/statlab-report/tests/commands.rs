@@ -232,6 +232,10 @@ fn sample(id: &str) -> Json {
         "stat.time-series.double-exponential" => {
             json!({ "column": 0, "optimal": false, "alpha": 0.3, "gamma": 0.1, "forecasts": 3, "origin": 8 })
         }
+        "stat.time-series.winters" => json!({
+            "column": 0, "length": 2, "model": "multiplicative", "level": 0.2, "trend": 0.2, "seasonal": 0.2, "optimize": false,
+            "forecasts": 4, "origin": null, "confidence": 0.95,
+        }),
         "stat.quality.oee" => json!({
             "entry": "columns", "labels": 2, "planned": 1, "downtime": 6, "breakdowns": -1, "setups": -1, "smallStops": -1,
             "cycle": 3, "cycleValue": null, "total": 1, "good": 0, "startupRejects": -1,
@@ -455,7 +459,7 @@ fn changed(id: &str, change: Json) -> Outcome {
 
 #[test]
 fn keep_their_settings_by_column_name_and_run_them_again_wherever_the_columns_moved() {
-    assert_eq!(ANALYSES.len(), 155);
+    assert_eq!(ANALYSES.len(), 156);
     let (sheet, moved) = (sheet(), moved());
     for (id, _) in ANALYSES {
         let first = first_run(id, &sheet);

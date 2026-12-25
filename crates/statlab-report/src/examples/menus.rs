@@ -469,7 +469,7 @@ const STAT: MenuEntry = submenu(
                 command("moving-average", "Moving average…", "Promedio móvil…"),
                 command("single-exponential", "Single exponential smoothing…", "Suavización exponencial simple…"),
                 command("double-exponential", "Double exponential smoothing…", "Suavización exponencial doble…"),
-                leaf("winters", "Winters' method", "Método de Winters", "P9"),
+                command("winters", "Winters' method…", "Método de Winters…"),
                 SEP,
                 command("autocorrelation", "Autocorrelation…", "Autocorrelación…"),
                 command("partial-autocorrelation", "Partial autocorrelation…", "Autocorrelación parcial…"),

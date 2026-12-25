@@ -401,10 +401,11 @@ fn the_ai_file_lists_the_tests_and_distributions_and_the_commands_not_built_yet(
     assert!(section(&en, "Tests for special causes").contains("2. 9 points in a row on the same side of the center line"));
     assert!(section(&en, "Distributions").contains("- \"normal\": mean (any number), standard deviation (positive)"));
     assert!(section(&es, "Distribuciones").contains("- \"binomial\":"));
-    // Every P2, P3, P5, P6, P7 and P8 command is built, so the planned commands are later phases'.
+    // Every P2, P3, P5, P6, P7, P8 and P9 command is built, so the planned commands are later phases'.
     let planned = section(&en, "Not in StatLab yet");
     assert!(
-        planned.contains(", phase P9: ")
+        planned.contains(", phase P11: ")
+            && !planned.contains(", phase P9: ")
             && !planned.contains(", phase P5: ")
             && !planned.contains(", phase P8: ")
             && !planned.contains(", phase P7: ")

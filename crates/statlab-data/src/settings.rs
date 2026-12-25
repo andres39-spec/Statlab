@@ -540,6 +540,32 @@ fn pre_control_ok(s: &Js) -> bool {
     }
 }
 
+/// Winters' method's models.
+pub const WINTERS_MODELS: &[&str] = &["multiplicative", "additive"];
+
+/// Winters' method (P9): a column in time order, the seasonal length, the model, the level, trend
+/// and seasonal weights or a search for the best ones, the forecasts, their origin (null for the
+/// last value) and the confidence level of their limits.
+fn winters_shape() -> Shape {
+    obj(vec![
+        ("column", Shape::Column),
+        ("length", whole(2.0, 50_000.0)),
+        ("model", choice(WINTERS_MODELS)),
+        ("level", num_from(0.0, 1.0)),
+        ("trend", num_from(0.0, 1.0)),
+        ("seasonal", num_from(0.0, 1.0)),
+        ("optimize", Shape::Bool),
+        ("forecasts", whole(0.0, 10_000.0)),
+        ("origin", nullable(whole(1.0, 100_000.0))),
+        ("confidence", Shape::Percent { min: 50.0, max: 99.99 }),
+    ])
+}
+
+/// A confidence level below 100%.
+fn winters_ok(s: &Js) -> bool {
+    n(s, "confidence") < 1.0
+}
+
 /// The OEE calculator's time units.
 pub const OEE_UNITS: &[&str] = &["minutes", "hours", "seconds"];
 /// Cluster observations and Cluster variables (P9): 2 to 50 columns, for observations a column of
@@ -1576,6 +1602,8 @@ pub fn shape_of(id: &str) -> Option<Shape> {
         "stat.dominant-cause.paired-comparisons" | "stat.dominant-cause.product-process-search" => {
             obj(vec![("columns", columns(1, MANY)), ("status", Shape::Column), ("good", Shape::Text(200))])
         }
+        // P9: Winters' method.
+        "stat.time-series.winters" => winters_shape(),
         "stat.basic.descriptive" => obj(vec![("columns", columns(1, MANY))]),
         "stat.basic.graphical-summary" => obj(vec![("columns", columns(1, MANY)), ("confidence", Shape::Percent { min: 1.0, max: 99.99 })]),
         "stat.basic.normality" => obj(vec![("column", Shape::Column), ("test", choice(NORMALITY_TESTS))]),
@@ -2067,6 +2095,8 @@ pub fn valid(id: &str, s: &Js) -> bool {
             let status = n(s, "status");
             !items(s, "columns").iter().any(|c| maybe(c) == Some(status)) && !crate::js::trim(word(s, "good")).is_empty()
         }
+        // P9: Winters' method.
+        "stat.time-series.winters" => winters_ok(s),
         "stat.basic.one-z" | "stat.basic.one-t" | "stat.basic.two-t" | "stat.basic.paired-t" => means_data_ok(id, s),
         id if basic_shape(id).is_some() => basic_ok(id, s),
         "stat.basic.poisson-fit" => n(s, "frequencies") != n(s, "column") && maybe(field(s, "historical")).is_none_or(|mean| mean > 0.0),

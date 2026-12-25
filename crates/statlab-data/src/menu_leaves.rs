@@ -169,7 +169,7 @@ pub const MENU_LEAVES: &[(&str, Option<&str>)] = &[
     ("stat.time-series.moving-average", None),
     ("stat.time-series.single-exponential", None),
     ("stat.time-series.double-exponential", None),
-    ("stat.time-series.winters", Some("P9")),
+    ("stat.time-series.winters", None),
     ("stat.time-series.autocorrelation", None),
     ("stat.time-series.partial-autocorrelation", None),
     ("stat.time-series.cross-correlation", None),

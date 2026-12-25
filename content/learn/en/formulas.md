@@ -1248,6 +1248,27 @@ cₕ² = 1 + β/(1 + δ)³ · [(1 + 4δ + 5δ²) + 2β(1 + 3δ)h + 2β²h²],   
 L₀ and T₀ are the intercept at period 0 and the slope of the least-squares line through every period when the weights are given, and through the first six periods when StatLab chooses them.
 
 **Optimal weights** minimize the sum of squared one-step errors Σ eₜ² over 0 ≤ α ≤ 1 (and 0 ≤ γ ≤ 1): for single smoothing the root of the sum's derivative, bracketed by a scan and solved by Brent's method; for double smoothing Newton's method on the box from the four best points of a 21 × 21 scan, with the exact gradient and second derivatives carried through the recursion. Common quality software estimates the weights from an ARIMA(0,1,1) or ARIMA(0,2,2) fit instead, so its weights can differ; given weights must lie above 0 and at most 1. The values are taken less the first value before smoothing, so a series a billion off keeps its digits. See the [moving average forecast](learn:moving-average-forecast), [single exponential smoothing](learn:single-exponential-smoothing) and [double exponential smoothing](learn:double-exponential-smoothing).
+## Winters' method
+
+With seasonal length p, weights α, γ and δ from 0 to 1 and the series y₁, …, yₙ, the multiplicative model starts from L₀ and T₀, the intercept and slope of the least-squares line of y₁, …, yₚ on 1, …, p, and the seasonal indices S₁₋ₚ, …, S₀, each the mean over its season of yₜ / (a + b·t), a + b·t the least-squares line of the whole series on 1, …, n (the additive model takes yₜ − (a + b·t)). Then, for t = 1, …, n:
+
+```formula
+fitₜ = (Lₜ₋₁ + Tₜ₋₁) · Sₜ₋ₚ                     additive: Lₜ₋₁ + Tₜ₋₁ + Sₜ₋ₚ
+Lₜ = α·yₜ/Sₜ₋ₚ + (1 − α)(Lₜ₋₁ + Tₜ₋₁)            additive: α(yₜ − Sₜ₋ₚ) + (1 − α)(Lₜ₋₁ + Tₜ₋₁)
+Tₜ = γ(Lₜ − Lₜ₋₁) + (1 − γ)Tₜ₋₁
+Sₜ = δ·yₜ/Lₜ + (1 − δ)Sₜ₋ₚ                       additive: δ(yₜ − Lₜ) + (1 − δ)Sₜ₋ₚ
+eₜ = yₜ − fitₜ,   MAPE = 100·mean |eₜ/yₜ| (yₜ ≠ 0),   MAD = mean |eₜ|,   MSD = mean eₜ²
+```
+
+The smoothed value is Lₜ·Sₜ (Lₜ + Sₜ). From the origin o, the forecast m periods ahead is (Lₒ + m·Tₒ)·S, S the latest index of its season, within Brown's (1963) limits as common quality software's help gives them:
+
+```formula
+F ± z·dₘ·ΔW,   ΔW = mean over t = 1, …, o of |eₜ|   (multiplicative: |yₜ/Sₜ₋ₚ − (Lₜ₋₁ + Tₜ₋₁)|)
+dₘ = 1.25·√((1 + θ/(1 + ν)³·(1 + 4ν + 5ν² + 2θ(1 + 3ν)m + 2θ²m²)) / (1 + θ/(1 + ν)³·(1 + 4ν + 5ν² + 2θ(1 + 3ν) + 2θ²)))
+θ = max(α, γ, δ),   ν = 1 − θ
+```
+
+The optimal weights, a StatLab option, minimize Σ eₜ² over [0, 1]³: the best three points of a grid of step 0.1 start Nelder and Mead's simplex, kept inside the cube. StatLab works in units of (y − c)/2ᵏ, c the first value for the additive model and 0 for the multiplicative, so values a billion off or near 1e±200 keep their digits. See [Winters' method](learn:winters-method).
 
 ## Probability plots
 

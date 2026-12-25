@@ -58,6 +58,8 @@ mod updates;
 mod variation;
 mod vda5_acceptance;
 mod workspace;
+// P9: Winters' method.
+mod winters;
 
 use std::net::TcpListener;
 use std::panic::AssertUnwindSafe;
@@ -268,6 +270,8 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(end_count::TESTS);
     tests.extend_from_slice(time_weighted::TESTS);
     tests.extend_from_slice(correlogram::TESTS);
+    // P9: Winters' method.
+    tests.extend_from_slice(winters::TESTS);
     tests.extend_from_slice(anom::TESTS);
     tests.extend_from_slice(equal_variances::TESTS);
     tests.extend_from_slice(gage::TESTS);

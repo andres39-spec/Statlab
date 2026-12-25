@@ -1000,6 +1000,17 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             ("timeUnit", s("minutes")),
             ("cycleUnit", s("seconds")),
         ],
+        // P9: Winters' method.
+        "stat.time-series.winters" => vec![
+            ("model", s("multiplicative")),
+            ("level", Js::Number(0.2)),
+            ("trend", Js::Number(0.2)),
+            ("seasonal", Js::Number(0.2)),
+            ("optimize", Js::Bool(false)),
+            ("forecasts", Js::Number(0.0)),
+            ("origin", Js::Null),
+            ("confidence", Js::Number(95.0)),
+        ],
         "stat.quality.capability.normal" | "stat.quality.capability.summary" => vec![
             ("layout", s("column")),
             ("lsl", Js::Null),

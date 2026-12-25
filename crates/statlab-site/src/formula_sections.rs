@@ -316,6 +316,8 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         heading: Localized { en: "Moving average and exponential smoothing", es: "Promedio móvil y suavización exponencial" },
         tools: &["stat.time-series.moving-average", "stat.time-series.single-exponential", "stat.time-series.double-exponential"],
     },
+    // P9: Winters' method.
+    FormulaSection { heading: Localized { en: "Winters' method", es: "Método de Winters" }, tools: &["stat.time-series.winters"] },
     FormulaSection { heading: Localized { en: "Probability plots", es: "Gráficas de probabilidad" }, tools: &["graph.probability"] },
     FormulaSection {
         heading: Localized { en: "Graphs", es: "Gráficas" },

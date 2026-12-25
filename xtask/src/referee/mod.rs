@@ -78,6 +78,8 @@ mod multi_vari;
 mod cluster;
 // P9: moving average, single and double exponential smoothing.
 mod smoothing;
+// P9: Winters' method.
+mod winters;
 
 use std::io::{BufRead, BufReader, Write};
 use std::panic::AssertUnwindSafe;
@@ -525,6 +527,8 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(correlogram::TESTS);
     // P9: principal components and item analysis.
     tests.extend_from_slice(multivariate_pca_item::TESTS);
+    // P9: Winters' method.
+    tests.extend_from_slice(winters::TESTS);
     tests.extend_from_slice(end_count::TESTS);
     tests.extend_from_slice(probability_plot::TESTS);
     tests.extend_from_slice(distribution_plot::TESTS);
