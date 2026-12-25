@@ -25,11 +25,11 @@ pub const whatU: Localized = w("defects per unit", "conteos de defectos por unid
 pub const specTitle: Localized = w("Out of specification: {value}", "Fuera de especificación: {value}");
 pub const specHigh: Localized = w(
     "The largest allowed is {limit}. Set this part apart from the good ones.",
-    "Lo máximo permitido es {limit}. Separe esta pieza de las buenas.",
+    "Lo máximo permitido es {limit}. Separa esta pieza de las buenas.",
 );
 pub const specLow: Localized = w(
     "The smallest allowed is {limit}. Set this part apart from the good ones.",
-    "Lo mínimo permitido es {limit}. Separe esta pieza de las buenas.",
+    "Lo mínimo permitido es {limit}. Separa esta pieza de las buenas.",
 );
 
 // ---- Alarms: test 1, by panel -----------------------------------------------------------------
@@ -53,15 +53,15 @@ pub const farCLow: Localized = w("Sample {n} has fewer defects than usual", "La 
 
 pub const farAbove: Localized = w(
     "It comes to {value}, above the top line of the chart, {limit}. A steady process almost never goes there: look now for what changed.",
-    "Llega a {value}, por encima de la línea superior de la gráfica, {limit}. Un proceso estable casi nunca llega ahí: busque ahora qué cambió.",
+    "Llega a {value}, por encima de la línea superior de la gráfica, {limit}. Un proceso estable casi nunca llega ahí: busca ahora qué cambió.",
 );
 pub const farBelow: Localized = w(
     "It comes to {value}, below the bottom line of the chart, {limit}. A steady process almost never goes there: look now for what changed.",
-    "Llega a {value}, por debajo de la línea inferior de la gráfica, {limit}. Un proceso estable casi nunca llega ahí: busque ahora qué cambió.",
+    "Llega a {value}, por debajo de la línea inferior de la gráfica, {limit}. Un proceso estable casi nunca llega ahí: busca ahora qué cambió.",
 );
 pub const farBetter: Localized = w(
     "It comes to {value}, below the bottom line of the chart, {limit}. That is good news if it is real: check the count or the gauge, and write down what was different.",
-    "Llega a {value}, por debajo de la línea inferior de la gráfica, {limit}. Es buena noticia si es real: revise el conteo o el instrumento y anote qué fue diferente.",
+    "Llega a {value}, por debajo de la línea inferior de la gráfica, {limit}. Es buena noticia si es real: revisa el conteo o el instrumento y anota qué fue diferente.",
 );
 
 // ---- Alarms: the tests that look at several points --------------------------------------------
@@ -70,19 +70,19 @@ pub const sideHigh: Localized = w("9 {what} in a row above the middle line", "9 
 pub const sideLow: Localized = w("9 {what} in a row below the middle line", "9 {what} en fila por debajo de la línea central");
 pub const sideWhy: Localized = w(
     "If nothing had changed, 9 in a row on one side would come up only about once in 250 times. The process has most likely moved to a new level: look for what changed since these points began.",
-    "Si nada hubiera cambiado, 9 en fila de un mismo lado saldrían solo cerca de una vez en 250. Lo más probable es que el proceso se haya movido a otro nivel: busque qué cambió desde que empezaron estos puntos.",
+    "Si nada hubiera cambiado, 9 en fila de un mismo lado saldrían solo cerca de una vez en 250. Lo más probable es que el proceso se haya movido a otro nivel: busca qué cambió desde que empezaron estos puntos.",
 );
 pub const trendHigh: Localized =
     w("7 {what} in a row, each above the one before", "7 {what} en fila, cada punto más arriba que el anterior");
 pub const trendLow: Localized = w("7 {what} in a row, each below the one before", "7 {what} en fila, cada punto más abajo que el anterior");
 pub const trendWhy: Localized = w(
     "The process is drifting. Look for something that changes little by little: a tool that wears, a bath that weakens, a machine that warms up.",
-    "El proceso se está corriendo poco a poco. Busque algo que cambie así: una herramienta que se gasta, un baño que se debilita, una máquina que se calienta.",
+    "El proceso se está corriendo poco a poco. Busca algo que cambie así: una herramienta que se gasta, un baño que se debilita, una máquina que se calienta.",
 );
 pub const zigzag: Localized = w("15 {what} in a row going up and down in turn", "15 {what} en fila que suben y bajan por turnos");
 pub const zigzagWhy: Localized = w(
     "Something is taking turns: two machines, two materials or two people. Chart each one apart.",
-    "Algo se está turnando: dos máquinas, dos materiales o dos personas. Grafique cada uno por separado.",
+    "Algo se está turnando: dos máquinas, dos materiales o dos personas. Grafica cada uno por separado.",
 );
 pub const twoHigh: Localized =
     w("2 of the last 3 {what} are close to the top line", "2 de los últimos 3 puntos ({what}) están cerca de la línea superior");
@@ -90,7 +90,7 @@ pub const twoLow: Localized =
     w("2 of the last 3 {what} are close to the bottom line", "2 de los últimos 3 puntos ({what}) están cerca de la línea inferior");
 pub const twoWhy: Localized = w(
     "One so far from the middle line happens now and then; two so close together seldom do without a cause. Look for what changed.",
-    "Un punto tan lejos de la línea central ocurre de vez en cuando; dos tan seguidos rara vez ocurren sin una causa. Busque qué cambió.",
+    "Un punto tan lejos de la línea central ocurre de vez en cuando; dos tan seguidos rara vez ocurren sin una causa. Busca qué cambió.",
 );
 pub const fourHigh: Localized =
     w("4 of the last 5 {what} lean toward the top line", "4 de los últimos 5 puntos ({what}) se inclinan hacia la línea superior");
@@ -98,42 +98,42 @@ pub const fourLow: Localized =
     w("4 of the last 5 {what} lean toward the bottom line", "4 de los últimos 5 puntos ({what}) se inclinan hacia la línea inferior");
 pub const fourWhy: Localized = w(
     "The process has probably moved a little to that side. Look for a small change: a setting, a new lot, another gauge.",
-    "Es probable que el proceso se haya movido un poco hacia ese lado. Busque un cambio pequeño: un ajuste, un lote nuevo, otro instrumento.",
+    "Es probable que el proceso se haya movido un poco hacia ese lado. Busca un cambio pequeño: un ajuste, un lote nuevo, otro instrumento.",
 );
 pub const huddle: Localized = w("15 {what} in a row very close to the middle line", "15 {what} en fila muy cerca de la línea central");
 pub const huddleWhy: Localized = w(
     "Points should spread over more of the chart. The lines may be out of date, or each sample may mix parts from different machines: tell the person who set up this station.",
-    "Los puntos deberían repartirse más en la gráfica. Las líneas pueden estar atrasadas, o cada muestra puede mezclar piezas de distintas máquinas: avise a quien configuró esta estación.",
+    "Los puntos deberían repartirse más en la gráfica. Las líneas pueden estar atrasadas, o cada muestra puede mezclar piezas de distintas máquinas: avisa a quien configuró esta estación.",
 );
 pub const avoid: Localized =
     w("8 {what} in a row, none near the middle line", "8 {what} en fila, sin ningún punto cerca de la línea central");
 pub const avoidWhy: Localized = w(
     "The points seem to come from two different processes, one high and one low. Check whether machines, materials or people are being mixed.",
-    "Los puntos parecen venir de dos procesos distintos, uno alto y uno bajo. Revise si se están mezclando máquinas, materiales o personas.",
+    "Los puntos parecen venir de dos procesos distintos, uno alto y uno bajo. Revisa si se están mezclando máquinas, materiales o personas.",
 );
 
 // ---- Alarms: Pre-Control ----------------------------------------------------------------------
 
-pub const pcAdjustHigh: Localized = w("Adjust the process: it runs high", "Ajuste el proceso: está alto");
-pub const pcAdjustLow: Localized = w("Adjust the process: it runs low", "Ajuste el proceso: está bajo");
+pub const pcAdjustHigh: Localized = w("Adjust the process: it runs high", "Ajusta el proceso: está alto");
+pub const pcAdjustLow: Localized = w("Adjust the process: it runs low", "Ajusta el proceso: está bajo");
 pub const pcAdjustWhy: Localized = w(
     "Both parts of the pair fell in the yellow zone on the same side. Adjust, then get 5 parts in a row in the green zone before going on.",
-    "Las dos piezas del par cayeron en la zona amarilla del mismo lado. Ajuste y luego consiga 5 piezas seguidas en la zona verde antes de seguir.",
+    "Las dos piezas del par cayeron en la zona amarilla del mismo lado. Ajusta y luego consigue 5 piezas seguidas en la zona verde antes de seguir.",
 );
-pub const pcNotReady: Localized = w("Not ready to start: adjust the process", "Todavía no puede arrancar: ajuste el proceso");
+pub const pcNotReady: Localized = w("Not ready to start: adjust the process", "Todavía no puede arrancar: ajusta el proceso");
 pub const pcNotReadyWhy: Localized = w(
     "Production starts with 5 parts in a row in the green zone. Adjust, and begin counting again.",
-    "La producción arranca con 5 piezas seguidas en la zona verde. Ajuste y vuelva a contar desde el principio.",
+    "La producción arranca con 5 piezas seguidas en la zona verde. Ajusta y vuelve a contar desde el principio.",
 );
-pub const pcStop: Localized = w("Stop the process: a part is in the red zone", "Pare el proceso: una pieza está en la zona roja");
+pub const pcStop: Localized = w("Stop the process: a part is in the red zone", "Detén el proceso: una pieza está en la zona roja");
 pub const pcStopWhy: Localized = w(
     "A part in the red zone is out of specification. Find why and correct it, then get 5 parts in a row in the green zone.",
-    "Una pieza en la zona roja está fuera de especificación. Encuentre por qué y corríjalo; luego consiga 5 piezas seguidas en la zona verde.",
+    "Una pieza en la zona roja está fuera de especificación. Encuentra por qué y corrígelo; luego consigue 5 piezas seguidas en la zona verde.",
 );
-pub const pcScatter: Localized = w("Stop the process: it varies too much", "Pare el proceso: varía demasiado");
+pub const pcScatter: Localized = w("Stop the process: it varies too much", "Detén el proceso: varía demasiado");
 pub const pcScatterWhy: Localized = w(
     "One part of the pair fell in the yellow zone on the high side and the other on the low side. Adjusting will not help: find what makes the parts so different, then get 5 parts in a row in the green zone.",
-    "Una pieza del par cayó en la zona amarilla del lado alto y la otra en la del lado bajo. Ajustar no ayuda: encuentre qué hace tan distintas a las piezas y luego consiga 5 piezas seguidas en la zona verde.",
+    "Una pieza del par cayó en la zona amarilla del lado alto y la otra en la del lado bajo. Ajustar no ayuda: encuentra qué hace tan distintas a las piezas y luego consigue 5 piezas seguidas en la zona verde.",
 );
 
 // ---- Where the station stands -----------------------------------------------------------------
@@ -159,20 +159,20 @@ pub const limitsFrom: Localized =
 pub const limitsKnown: Localized = w("Lines from the values given in the setup.", "Líneas con los valores dados en la configuración.");
 pub const limitsOdd: Localized = w(
     "Point {list}, among those the lines came from, stands out from them, so the lines may be too wide. Tell the person who set up this station.",
-    "El punto {list}, de los que dieron las líneas, se sale de ellas, así que las líneas pueden ser demasiado anchas. Avise a quien configuró esta estación.",
+    "El punto {list}, de los que dieron las líneas, se sale de ellas, así que las líneas pueden ser demasiado anchas. Avisa a quien configuró esta estación.",
 );
 pub const limitsOddMany: Localized = w(
     "Points {list}, among those the lines came from, stand out from them, so the lines may be too wide. Tell the person who set up this station.",
-    "Los puntos {list}, de los que dieron las líneas, se salen de ellas, así que las líneas pueden ser demasiado anchas. Avise a quien configuró esta estación.",
+    "Los puntos {list}, de los que dieron las líneas, se salen de ellas, así que las líneas pueden ser demasiado anchas. Avisa a quien configuró esta estación.",
 );
-pub const steady: Localized = w("No alarm. Go on.", "Sin alarmas. Continúe.");
+pub const steady: Localized = w("No alarm. Go on.", "Sin alarmas. Continúa.");
 pub const waitingOne: Localized = w("1 alarm waits for an answer.", "1 alarma espera respuesta.");
 pub const waitingMany: Localized = w("{n} alarms wait for an answer.", "{n} alarmas esperan respuesta.");
 pub const pcQualify: Localized =
     w("Before starting: {k} of 5 parts in a row in the green zone.", "Antes de arrancar: {k} de 5 piezas seguidas en la zona verde.");
 pub const pcRunning: Localized =
-    w("Running. Measure two parts in a row at each check.", "En producción. Mida dos piezas seguidas en cada revisión.");
-pub const pcHalf: Localized = w("Running. Measure the second part of the pair now.", "En producción. Mida ahora la segunda pieza del par.");
+    w("Running. Measure two parts in a row at each check.", "En producción. Mide dos piezas seguidas en cada revisión.");
+pub const pcHalf: Localized = w("Running. Measure the second part of the pair now.", "En producción. Mide ahora la segunda pieza del par.");
 
 // ---- The chart --------------------------------------------------------------------------------
 
@@ -189,7 +189,7 @@ pub const keySpec: Localized = w("Ring: out of specification", "Anillo: fuera de
 
 pub const setupLead: Localized = w(
     "Set the station up once. The operator then sees only a keypad, a live chart and its alarms.",
-    "Configure la estación una sola vez. Después el operador solo ve un teclado, una gráfica en vivo y sus alarmas.",
+    "Configura la estación una sola vez. Después el operador solo ve un teclado, una gráfica en vivo y sus alarmas.",
 );
 pub const setupMeasure: Localized = w("What is measured or counted", "Qué se mide o se cuenta");
 pub const setupMeasureHint: Localized = w("Such as Diameter. It names the column.", "Por ejemplo, Diámetro. Da nombre a la columna.");
@@ -259,8 +259,8 @@ pub const setupLost: Localized = w(
     "Las columnas de la estación ({names}) ya no están en la hoja, así que empieza otras nuevas.",
 );
 
-pub const badNumber: Localized = w("Type a number.", "Escriba un número.");
-pub const badMeasure: Localized = w("Say what is measured or counted.", "Diga qué se mide o se cuenta.");
+pub const badNumber: Localized = w("Type a number.", "Escribe un número.");
+pub const badMeasure: Localized = w("Say what is measured or counted.", "Di qué se mide o se cuenta.");
 pub const badSubgroup: Localized = w("A whole number from 2 to 25.", "Un número entero de 2 a 25.");
 pub const badInspected: Localized = w("A whole number above 0.", "Un número entero mayor que 0.");
 pub const badUnits: Localized = w("A number above 0.", "Un número mayor que 0.");
@@ -272,9 +272,9 @@ pub const badShare: Localized = w("A number above 0 and below 1.", "Un número m
 pub const badRate: Localized = w("A number above 0.", "Un número mayor que 0.");
 pub const badSigma: Localized = w("A number above 0.", "Un número mayor que 0.");
 pub const badPoints: Localized = w("A whole number from 2 to 1000.", "Un número entero de 2 a 1000.");
-pub const badFieldNames: Localized = w("Give each line a name of its own.", "Dé a cada línea un nombre distinto.");
+pub const badFieldNames: Localized = w("Give each line a name of its own.", "Da a cada línea un nombre distinto.");
 pub const badFieldCount: Localized = w("No more than 6.", "No más de 6.");
-pub const badColumn: Localized = w("Choose a column of numbers.", "Elija una columna de números.");
+pub const badColumn: Localized = w("Choose a column of numbers.", "Elige una columna de números.");
 pub const badBaseline: Localized = w(
     "No limits can be worked out from that column: it needs two points or more that are not all the same.",
     "No se pueden calcular límites con esa columna: necesita dos puntos o más que no sean todos iguales.",
@@ -303,7 +303,7 @@ pub const enterDefectives: Localized = w("Defective parts", "Piezas defectuosas"
 pub const enterDefects: Localized = w("Defects", "Defectos");
 pub const enterInspected: Localized = w("Inspected", "Inspeccionados");
 pub const enterHint: Localized =
-    w("Tap, type, or send it from a gauge, then Enter.", "Toque, escriba o envíela desde un instrumento, y luego Enter.");
+    w("Tap, type, or send it from a gauge, then Enter.", "Toca, escribe o envíala desde un instrumento, y luego Enter.");
 pub const enterButton: Localized = w("Enter", "Registrar");
 pub const keypad: Localized = w("Keypad", "Teclado");
 pub const keyDelete: Localized = w("Delete the last digit", "Borrar el último dígito");
@@ -312,11 +312,11 @@ pub const keyMark: Localized = w("Decimal mark", "Signo decimal");
 pub const keyPlus: Localized = w("One more", "Uno más");
 pub const keyMinus: Localized = w("One fewer", "Uno menos");
 pub const undoLast: Localized = w("Undo last reading", "Deshacer la última lectura");
-pub const undone: Localized = w("Removed: {value}. Enter it again.", "Se quitó {value}. Regístrela de nuevo.");
+pub const undone: Localized = w("Removed: {value}. Enter it again.", "Se quitó {value}. Regístrala de nuevo.");
 pub const written: Localized = w("Written: {value}.", "Registrado: {value}.");
 pub const writtenMany: Localized = w("{n} readings written.", "{n} lecturas registradas.");
 pub const lastValue: Localized = w("Last", "Última");
-pub const pickOne: Localized = w("Choose…", "Elija…");
+pub const pickOne: Localized = w("Choose…", "Elige…");
 
 pub const notANumber: Localized = w("“{text}” is not a number. Nothing was written.", "“{text}” no es un número. No se registró nada.");
 pub const notACount: Localized =
@@ -326,11 +326,11 @@ pub const moreThanInspected: Localized = w(
     "{value} es más que el número inspeccionado. No se registró nada.",
 );
 pub const badInspectedNow: Localized =
-    w("Give the number inspected, above 0. Nothing was written.", "Dé el número inspeccionado, mayor que 0. No se registró nada.");
+    w("Give the number inspected, above 0. Nothing was written.", "Da el número inspeccionado, mayor que 0. No se registró nada.");
 
 pub const doubtTitle: Localized = w("Is {value} right?", "¿Es correcto {value}?");
 pub const doubtWhy: Localized = w("It is far from anything this station expects.", "Está muy lejos de lo que esta estación espera.");
-pub const doubtHeld: Localized = w("Answer first; {n} more wait behind it.", "Responda primero; hay {n} más en espera.");
+pub const doubtHeld: Localized = w("Answer first; {n} more wait behind it.", "Responde primero; hay {n} más en espera.");
 pub const doubtYes: Localized = w("Yes, write {value}", "Sí, registrar {value}");
 pub const doubtInstead: Localized = w("It was {value}", "Era {value}");
 pub const doubtNo: Localized = w("No, leave it out", "No, no registrarla");
@@ -343,23 +343,23 @@ pub const alarmChart: Localized = w("Chart", "Gráfica");
 pub const alarmAnswer: Localized = w("Write what was found and done", "Anotar lo encontrado y lo hecho");
 pub const alarmFound: Localized = w("What was found?", "¿Qué se encontró?");
 pub const alarmDone: Localized = w("What was done?", "¿Qué se hizo?");
-pub const alarmOther: Localized = w("In your own words", "Con sus palabras");
+pub const alarmOther: Localized = w("In your own words", "Con tus palabras");
 pub const alarmSave: Localized = w("Save the answer", "Guardar la respuesta");
-pub const alarmNeeds: Localized = w("Say what was found or what was done.", "Diga qué se encontró o qué se hizo.");
+pub const alarmNeeds: Localized = w("Say what was found or what was done.", "Di qué se encontró o qué se hizo.");
 pub const alarmSaved: Localized = w("The answer is beside the reading.", "La respuesta quedó junto a la lectura.");
 
-pub const soundOn: Localized = w("Sound on", "Con sonido");
-pub const soundOff: Localized = w("Sound off", "Sin sonido");
+pub const soundOn: Localized = w("Alarm sound: on", "Sonido de alarma: sí");
+pub const soundOff: Localized = w("Alarm sound: off", "Sonido de alarma: no");
 pub const sendChart: Localized = w("Send the chart to Output", "Enviar la gráfica a Resultados");
 pub const chartSent: Localized = w("The chart is in the Output pane.", "La gráfica está en el panel de resultados.");
 pub const changeSetup: Localized = w("Setup…", "Configuración…");
 pub const exit: Localized = w("Exit", "Salir");
 pub const columnsGone: Localized = w(
     "The station cannot write: {names} is no longer in the worksheet as it was. Open the setup, or exit and undo.",
-    "La estación no puede registrar: {names} ya no está en la hoja como estaba. Abra la configuración, o salga y deshaga.",
+    "La estación no puede registrar: {names} ya no está en la hoja como estaba. Abre la configuración, o sal y deshaz.",
 );
 pub const working: Localized = w("Working out the chart…", "Calculando la gráfica…");
 pub const stationLost: Localized = w(
     "The plant-floor station in “{name}” could not be read: it may come from a newer StatLab. Saving this project will leave it out.",
-    "No se pudo leer la estación de captura en planta de “{name}”: puede venir de un StatLab más nuevo. Si guarda este proyecto, quedará fuera.",
+    "No se pudo leer la estación de captura en planta de “{name}”: puede venir de un StatLab más nuevo. Si guardas este proyecto, quedará fuera.",
 );

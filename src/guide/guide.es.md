@@ -8,6 +8,7 @@ Con StatLab puedes:
 
 - capturar, pegar y editar datos en la hoja de trabajo; importar archivos CSV, de texto y de Excel y exportar a CSV y Excel; y guardar tu trabajo como archivo de proyecto de StatLab;
 - ordenar, filtrar, apilar, recodificar y convertir tus datos con el menú **Datos**, y calcular columnas nuevas, crear datos con patrón o aleatorios y obtener respuestas rápidas en la supercalculadora con el menú **Calc**;
+- capturar lecturas junto a la máquina con una gráfica de control en vivo y alarmas en la [captura en planta](#plant-floor);
 - describir tus datos y probarlos con **Estadísticas › Estadística básica**: estadísticas descriptivas, resumen gráfico, pruebas de normalidad, pruebas de medias, proporciones, tasas de Poisson y varianzas, correlación, covarianza y pruebas de valores atípicos;
 - comparar grupos con **Estadísticas › ANOVA** (ANOVA de un factor con las comparaciones de Tukey, Fisher y Games-Howell, análisis de medias, la prueba de varianzas iguales, el modelo lineal general y las gráficas de efectos principales y de interacción), **Estadísticas › Tablas**, **Estadísticas › No paramétricas** y **Estadísticas › Pruebas de equivalencia**;
 - planear un estudio con **Estadísticas › Potencia y tamaño de muestra**, y sacar conclusiones sin suponer una forma con **Estadísticas › Remuestreo**;
@@ -557,6 +558,24 @@ Estos cuatro comandos actúan sobre las celdas seleccionadas; no abren ningún d
 - **Datos › Eliminar columnas** elimina las columnas seleccionadas, con sus nombres. Las columnas de la derecha se recorren a la izquierda y cambian de etiqueta (C4 pasa a ser C3).
 
 Por ejemplo, para eliminar las filas 5 a 9, haz clic en el número de fila 5, <kbd>Shift</kbd>+clic en el número de fila 9 y elige **Datos › Eliminar filas**.
+
+### Captura en planta {#plant-floor}
+
+**Datos › Captura en planta…** convierte una tableta o un teléfono junto a una máquina en una estación: el operador captura cada lectura y ve una gráfica de control en vivo, con una alarma en palabras cuando algo cambió. El artículo [Captura en planta](/es/aprende/captura-en-planta/) resuelve un turno completo.
+
+**Configura la estación** (un ingeniero, una vez):
+
+- **Qué se mide o se cuenta**, su unidad y la **Gráfica**: I-MR, Xbar-R, Xbar-S, P, NP, C, U o precontrol. Da los límites de especificación si los hay; el precontrol los necesita.
+- **Los límites de la gráfica salen de**: los primeros puntos de la estación (20 si no dices otra cosa), que luego quedan fijos; lecturas que ya están en la hoja; o valores conocidos.
+- **Pruebas que dan alarma**: 1, 2, 5 y 6 si no eliges otras; el rango móvil solo lleva la prueba 1. **Respuestas a una alarma** guarda las causas y las acciones que el operador puede elegir.
+- **Otros datos que se anotan con cada lectura**, uno por línea: `Operador: Ana, Luis` da una lista para elegir, `Lote` un cuadro para escribir.
+- **Las lecturas van a** columnas nuevas, una columna que ya existe o las columnas de la estación, después de su última lectura.
+
+**Captura las lecturas** con el teclado de la pantalla, un teclado, un instrumento que escriba como uno, o pegando una columna; <kbd>Enter</kbd> registra cada una. La coma o el punto marcan los decimales, sea cual sea tu región. Los conteos tienen teclas **+** y **−**. Cada lectura entra a la hoja de inmediato con su hora, como un solo paso, así que el guardado automático la conserva, y **Deshacer la última lectura** la quita. Una lectura muy lejos de lo esperado se pregunta primero; nunca se descarta sin avisar.
+
+**Cuando llega una alarma**, dice qué lectura y por qué, y si viene de la **Gráfica** o de la **Especificación**. Espera, mientras se sigue capturando, hasta que se responde **Anotar lo encontrado y lo hecho**; la respuesta va a las columnas *Encontrado* y *Hecho* junto a la lectura, y la gráfica marca el punto con ✓. Después, las pruebas que cuentan puntos seguidos empiezan de nuevo. **Sonido de alarma** enciende o apaga un sonido (empieza apagado).
+
+**Enviar la gráfica a Resultados** agrega la gráfica como un resultado común. **Salir** (o <kbd>Esc</kbd>) regresa a StatLab con las lecturas en la hoja. Si la página se cierra con la estación abierta, se abre ahí de nuevo. La estación se guarda con el proyecto; las versiones anteriores de StatLab no pueden abrir un proyecto que tiene una.
 
 ## Calcular: el menú Calc {#calc}
 

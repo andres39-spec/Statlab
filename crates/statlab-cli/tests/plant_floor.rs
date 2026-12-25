@@ -471,3 +471,57 @@ fn an_undo_brings_the_limits_back_in_step() {
     assert!(settle(&mut known.station, &readings));
     assert_eq!((known.station.start, known.station.judged, known.station.limits), (0, 0, Some(limits)));
 }
+
+/// The shift worked in the Learn article `plant-floor-data-entry`, to the digits it prints.
+#[test]
+fn the_learn_articles_shift() {
+    let setup = Station {
+        measure: "Diameter".into(),
+        lsl: Some(7.95),
+        usl: Some(8.05),
+        tests: USUAL_TESTS.to_vec(),
+        decimals: Some(3),
+        ..station("i-mr")
+    };
+    let mut floor = Floor::new(setup);
+    let first = [
+        8.002, 7.996, 8.005, 7.999, 8.008, 7.994, 8.001, 8.004, 7.997, 8.0, 8.006, 7.993, 8.003, 7.998, 8.007, 8.001, 7.995, 8.002, 7.999,
+        8.004,
+    ];
+    let words = |floor: &Floor, live: &Live| -> Vec<(String, String)> {
+        let Some(alarm) = live.waiting().next() else { return vec![] };
+        alarm.signals.iter().map(|signal| signal_words(signal, alarm, &floor.station, &floor.readings(), US, Lang::En)).collect()
+    };
+    for value in first {
+        assert_eq!(words(&floor, &floor.enter(value, None).unwrap()), []);
+    }
+    let limits = floor.station.limits.unwrap();
+    assert_eq!((format!("{:.4}", limits.mean), format!("{:.5}", limits.sigma.unwrap())), ("8.0007".into(), "0.00625".into()));
+    let live = floor.look().unwrap();
+    let Points::Control { panels, .. } = &live.points else { panic!() };
+    assert_eq!((format!("{:.3}", panels[0].ucl[0].unwrap()), format!("{:.3}", panels[0].lcl[0].unwrap())), ("8.019".into(), "7.982".into()));
+    assert_eq!(live.odd, [], "the first readings are steady");
+
+    floor.enter(8.003, None);
+    floor.enter(7.999, None);
+    let live = floor.enter(8.024, None).unwrap();
+    let said = words(&floor, &live);
+    assert_eq!(said[0].0, "Reading 23 is unusually high");
+    assert!(said[0].1.starts_with("It comes to 8.024, above the top line of the chart, 8.0194."), "{}", said[0].1);
+    assert_eq!(said[1].0, "Readings 22 and 23 are unusually far apart");
+    floor.answer(22);
+    // The decimal mark slips.
+    let doubted = statlab_report::plant_floor::entry::doubt(&floor.station, &floor.readings(), 80.02, None).unwrap();
+    assert_eq!(doubted.instead, Some(8.002));
+    for value in [8.002, 7.998, 8.005, 8.008, 8.01, 8.012] {
+        let live = floor.enter(value, None).unwrap();
+        assert_eq!(words(&floor, &live), []);
+    }
+    let live = floor.enter(8.011, None).unwrap();
+    assert_eq!(words(&floor, &live)[0].0, "4 of the last 5 readings lean toward the top line");
+    floor.answer(29);
+    for value in [8.001, 7.997] {
+        let live = floor.enter(value, None).unwrap();
+        assert_eq!(live.waiting().count(), 0);
+    }
+}

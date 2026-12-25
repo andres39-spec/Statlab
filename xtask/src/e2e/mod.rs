@@ -5,6 +5,7 @@
 
 pub(crate) mod cdp;
 mod page;
+mod plant_floor;
 mod power;
 
 mod analyses;
@@ -280,6 +281,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(nonparametrics::TESTS);
     tests.extend_from_slice(resampling::TESTS);
     tests.extend_from_slice(equivalence::TESTS);
+    tests.extend_from_slice(plant_floor::TESTS);
     tests.extend_from_slice(power::TESTS);
     tests.extend_from_slice(anova::TESTS);
     tests.extend_from_slice(graphs::TESTS);
