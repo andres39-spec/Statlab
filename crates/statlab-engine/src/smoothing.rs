@@ -443,9 +443,7 @@ pub fn smoothing(input: &SmoothingInput) -> Result<SmoothingOutput, EngineError>
                 return Err(err("The length of the moving average must be a whole number of 1 or more."));
             }
             let plain = moving_averages(&d, k);
-            for t in k..n {
-                fits_d[t] = plain[t - 1];
-            }
+            fits_d[k..n].copy_from_slice(&plain[k - 1..n - 1]);
             let shown = if input.centered { centered_averages(&plain, k) } else { plain.clone() };
             averages = Some(shown.iter().map(|v| v.map(back)).collect::<Vec<_>>());
             origin_min = k;

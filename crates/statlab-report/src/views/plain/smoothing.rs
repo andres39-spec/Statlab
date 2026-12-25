@@ -118,7 +118,10 @@ pub fn smoothing_readings(value: &Value) -> Vec<Value> {
     let mut out = Vec::new();
     let fitted = num("count", f(&value["fitted"]));
     out.push(if value["mape"].is_number() {
-        m("smReadAccuracy", &[("mape", num("sig3", f(&value["mape"]))), ("mad", sig(&value["mad"])), ("msd", sig(&value["msd"])), ("fitted", fitted)])
+        m(
+            "smReadAccuracy",
+            &[("mape", num("sig3", f(&value["mape"]))), ("mad", sig(&value["mad"])), ("msd", sig(&value["msd"])), ("fitted", fitted)],
+        )
     } else {
         m("smReadAccuracyNoMape", &[("mad", sig(&value["mad"])), ("msd", sig(&value["msd"])), ("fitted", fitted)])
     });
