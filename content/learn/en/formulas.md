@@ -1114,6 +1114,47 @@ dᵢ² = (uᵢ − u)² + (vᵢ − v)²,   wᵢ = 1/dᵢ²
 
 Every ẑ lies between the smallest and largest Z, and the surface passes through each row. The contour levels are the multiples of the smallest step 1, 2, 2.5 or 5 × 10ᵏ that puts at most 6 levels strictly between the lowest and highest node, or the number asked for spaced evenly between them. StatLab takes every sum with a correctly rounded sum and each weight as the nearest row's d² over this row's, so none overflows. See the [contour plot](learn:contour-plot).
 
+## Parallel coordinates plot
+
+Each axis runs over its own column's range, over all the columns' common range, or in standard deviations from the column's mean, and a flipped axis takes 1 less its place:
+
+```formula
+place = (x − x_min)/(x_max − x_min)          by each column's range
+z = (x − x̄)/s                               by z-scores, all axes on one scale
+```
+
+Each pair of neighboring axes is compared by Pearson's r over the rows with both values, with its t test on N − 2 degrees of freedom; a pattern is named only when p < 0.05/(axes − 1). For a group of k rows against the other n − k, each axis gives the share of pairs in which the group's row is the higher, ties counting a half (Mann-Whitney's U over k(n − k)), and whether the two ranges stay apart. Luck alone keeps them apart on one axis unrelated to the groups with probability
+
+```formula
+P = 2 / C(n, k)
+```
+
+and the sum of these over the axes bounds the chance that at least one does. See [parallel coordinates plots](learn:parallel-coordinates-plot).
+
+## Binned scatterplot
+
+Automatic bins take Scott's width for two variables on each axis, rounded down to 1, 2, 2.5 or 5 × 10ᵏ, with the edges at its whole multiples:
+
+```formula
+h = 3.5·s / n^(1/4)
+bin of x = ⌊(x − start)/h⌋
+nearest hexagon: least (Δx/w)² + ¾(Δy/h)²
+```
+
+A value on an edge, or within a billionth of a width of it, belongs to the bin above. Hexagons' centers stand in rows h apart, every second row half a width w along. The correlation, the least-squares line and each strip's mean and standard error s/√n come from the points themselves, not from the bins. See [binned scatterplots](learn:binned-scatterplot).
+
+## Wafer plot
+
+With the sites' values v at (x, y) mm from the wafer's center, r their distance from it and R the wafer's radius:
+
+```formula
+Non-uniformity by range = (v_max − v_min)/(2·v̄) × 100%,   by σ = s/v̄ × 100%
+v = b₀ + b₁(x/R) + b₂(y/R) + b₃(r/R)²
+edge less center = b₃,   side to side = 2√(b₁² + b₂²) toward atan2(b₂, b₁)
+```
+
+The bowl and the tilt are fitted together by least squares, each tested by the F test of what the fit loses without it, and named only when p < 0.05 over the patterns looked at (two for each map). The rings have equal widths, and a site on a border belongs to the outer one. For dies, the yield is the passing dies over all of them; the lowest ring and the lowest quadrant are each compared with the rest of the wafer by Fisher's exact test, its p-value multiplied by how many rings or quadrants were compared. The shading is Shepard's inverse-distance mean of the sites, as for the contour plot. See [wafer plots](learn:wafer-plot).
+
 ## End-count and B vs C tests
 
 Tukey's end count compares two groups of n₁ and n₂ values. The group holding the highest value alone (its maximum above the other's) is the high group, provided the other holds the lowest value alone; otherwise the count is 0. With the high group's values xᵢ and the other's yⱼ:

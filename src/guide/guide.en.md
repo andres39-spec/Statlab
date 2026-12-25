@@ -35,15 +35,16 @@ To see all of it at work, open [Help › Examples](#examples).
 
 ## Examples {#examples}
 
-**Help › Examples** offers seven finished projects that together use every tool StatLab has today:
+**Help › Examples** offers eight finished projects that together use every tool StatLab has today:
 
 - **Shaft diameters on a CNC lathe:** descriptive statistics, normality, tests of means, control charts for subgroups and individuals, a run chart, the chunky-data check, gage studies (gage R&R, run chart, type 1, linearity and bias, an attribute gage, EMP and a VDA 5 budget), capability within and between subgroups and beyond the normal, the Box-Cox transformation, an acceptance control chart and a dominant-cause search (a measurement agreement plot, multi-vari and variability charts and a realistic tolerance parallelogram), among others.
 - **Defects in an injection-molding cell:** attributes and Laney charts, rare-event charts, Pareto charts, a cause-and-effect diagram, tests of proportions and Poisson rates, tables and chi-square tests, attribute agreement, binary logistic and Poisson regression, binomial and Poisson capability, acceptance sampling and the OEE of a week of shifts, among others.
-- **Choosing a resin supplier in the lab:** graphs of relations, a probability plot, one-way ANOVA, analysis of means, equal variances, nonparametric tests, regression with stepwise selection and best subsets, the response optimizer, a mixture design, multivariate charts and batch capability, among others.
+- **Choosing a resin supplier in the lab:** graphs of relations, a parallel coordinates plot, a probability plot, one-way ANOVA, analysis of means, equal variances, nonparametric tests, regression with stepwise selection and best subsets, the response optimizer, a mixture design, multivariate charts and batch capability, among others.
 - **Fill weights on a two-head filler:** tests of means and variances, outlier tests, nonparametric and equivalence tests, resampling, time-weighted charts, Pre-Control and tolerance intervals, among others.
 - **Settings for a spot weld:** main effects and interaction plots, a two-level factorial and its binary response, a general linear model, a response surface design with contour and 3D plots, a Taguchi design, power for designs, a nested gage R&R, a Friedman test, a 2×2 crossover and a dominant-cause search (paired comparisons, product/process search, a B vs C test and an end-count test), among others.
 - **Noisy pumps, a dominant-cause search:** a components search on two pumps, a variables search of the assembly settings and a concentration chart of where the test-bench leaks come from.
 - **A coffee roastery’s demand and taste:** trend analysis, decomposition, moving averages, single and double exponential smoothing, Winters’ method, autocorrelation, partial autocorrelation and cross correlation of five years of monthly sales, a promotion budget and a roaster’s temperature, and principal components, cluster analysis of observations and variables and an item analysis of a tasting panel and a customer survey.
+- **An uneven oxide film on wafers:** wafer plots of a film’s thickness, wafer by wafer and stacked, a map of which dies fail, and a binned scatterplot of a day of the furnace’s log.
 
 Each one tells a factory story. Notes between the results explain each analysis (why it was run, what its result shows and what the team decides), and the last note lists the findings and actions.
 
@@ -1710,6 +1711,39 @@ A pie suits a few large shares of a meaningful whole. To compare similar shares,
 - **3D wireframe plot…** shows the same landscape as a net of lines, so you can see through it to the back.
 
 When the rows cover every pairing of the values of X and Y, as a factorial or a table of trials does, each point of the plot is the mean of its rows, with nothing guessed. Otherwise StatLab fills a mesh between the rows (**Mesh nodes along each axis**, 25 to start, from 2 to 100), each node an average of the rows weighted toward the nearest ones; the surface passes through every row and never goes above the highest or below the lowest, and the contour plot marks the rows with dots. **Contour levels** at 0 picks round levels by itself; 1 to 6 spaces that many evenly between the lowest and highest Z. The tables give how the plot was drawn, the highest and lowest points with whether each lies on the edge of the region tried, and the contour levels. Between the rows the picture is a smooth guess, not a fitted model: to fit one and find its peak, use [Analyze response surface design](#doe-response-surface-analyze). The [Learn article](https://statlab.cc/learn/contour-plot/) explains how to read them.
+
+### Parallel coordinates plot {#parallel-coordinates-plot}
+
+**Graph › Advanced plots › Parallel coordinates plot…** draws every row of the data as a line across one upright axis per column, so whole batches or parts can be compared at once.
+
+- Choose 2 to 20 numeric columns under **Columns (one axis each)**. **Order of the axes** lists them from left to right: the arrow buttons move an axis, and **Upside down** turns it over. Only neighboring axes show how two columns go together, so put side by side the ones you want to compare.
+- **Scale of the axes:** each column from its own smallest value to its largest, in standard deviations from its mean, or all on one scale, for columns in the same units.
+- **Groups** colors the lines by a column of up to 7 groups, and **Group on top** draws one of them last, thicker, and compares it with everyone else.
+- A row with a missing value is drawn in the pieces that exist, and the reading says how many there are.
+
+The tables give each axis's range, the correlation of each pair of neighbors and, for the group on top, whether its values stay apart from the rest on each axis and the share of pairs in which its value is the higher. The more columns you look at, the more easily luck alone separates a small group on one of them; the reading gives that chance, so take a separation as a lead to confirm. The [Learn article](https://statlab.cc/learn/parallel-coordinates-plot/) works an example.
+
+### Binned scatterplot {#binned-scatterplot}
+
+**Graph › Advanced plots › Binned scatterplot…** is a scatterplot for thousands or millions of rows: it divides the picture into small bins and colors each by how many points fall in it, leaving empty bins blank.
+
+- Choose the **Y variable** and the **X variable**, and the **Shape of the bins**, rectangles or hexagons.
+- **Size of the bins** is automatic (Scott's rule, rounded to a round number), a number of bins along each axis, or a width in each, with an edge to start from if you want one.
+- **Color of the counts** takes even steps, or logarithmic steps so that bins with few points still show beside very full ones.
+- The mean of Y in each strip of X can be drawn on top, with its standard error.
+
+The tables give the fullest bins with their share of the points, the correlation, the least-squares line and, if asked, the means of the strips, all worked out from the points themselves rather than from the bins. The [Learn article](https://statlab.cc/learn/binned-scatterplot/) works an example.
+
+### Wafer plot {#wafer-plot}
+
+**Graph › Advanced plots › Wafer plot…** puts each measurement, or each die, at its place on a round silicon wafer.
+
+- Choose the **X position** and **Y position**, in mm from the wafer's center, and **What to draw**: a measurement at each site, or a column of pass and fail or bin codes, with the codes that pass.
+- With a **Wafer** column, draw a map for each wafer (up to 25, all on one color scale) or stack them, each site showing its mean over the wafers.
+- Leave **Diameter** blank for the smallest of 100, 125, 150, 200 and 300 mm that holds every site. **Notch** says where the notch is, **Edge exclusion** leaves out the sites near the edge, which stay drawn as outlines, and **Rings** sets how many rings are compared.
+- **Colors** go from low to high, or below and above a target. **Shade between the sites** fills the wafer with a smooth guess from the sites around each place; the sites stay drawn, since only they were measured.
+
+For measurements the tables give the mean, both usual measures of non-uniformity, by the range and by the standard deviation, each ring's mean, and two patterns: the center against the edge, and the lean from one side to the other. For codes they give the yield, by ring and by quadrant. The reading names a pattern, a ring or a quadrant only when luck would hardly give it. The [Learn article](https://statlab.cc/learn/wafer-plot/) works an example.
 
 ### Time series plot {#time-series-plot}
 

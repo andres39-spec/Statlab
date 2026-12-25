@@ -74,6 +74,12 @@ Dos ajustes separan los lotes. Los tres lotes fallidos corrieron calientes, de 8
 - **Segmentos paralelos** entre ejes vecinos indican una relación positiva; **segmentos que se cruzan**, una negativa.
 - **Una línea solitaria** que se sale del haz en un eje es un elemento inusual que vale la pena revisar.
 
+## Cómo dibujarla en StatLab
+
+Elige **Gráfica › Gráficas avanzadas › Gráfica de coordenadas paralelas**, marca de 2 a 20 columnas numéricas y ponlas en orden con los botones de subir y bajar; **Al revés** voltea un eje. Los ejes pueden ir del mínimo al máximo de cada columna, en desviaciones estándar desde la media de cada una, o todos en una misma escala. Elige una columna de grupo (hasta 7 grupos) para colorear las líneas, y el grupo que se dibuja al final, encima.
+
+Junto a la imagen, el resultado da el rango de cada eje, la correlación de cada par de ejes vecinos y, para el grupo de encima, si sus valores quedan separados de los demás en cada eje y la proporción de pares de filas en que el suyo es el mayor. Con los lotes de arriba y Falla encima, los lotes fallados quedan separados en temperatura, pH y viscosidad (proporciones de 1, 0 y 1) y se mezclan con el resto en tiempo de mezclado y catalizador (0.667 y 0.433). Con 3 lotes fallados entre 8 y cinco ejes, el puro azar podría separar los grupos en al menos un eje con una probabilidad de hasta 0.179, así que incluso una separación limpia es aquí una pista por comprobar, no un hallazgo. Una fila con un valor faltante se dibuja en los tramos que existen, y se cuenta.
+
 ## Errores comunes
 
 - **Leer relaciones entre ejes que no son vecinos.** Reordena los ejes para comparar otro par.

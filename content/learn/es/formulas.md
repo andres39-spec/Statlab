@@ -1114,6 +1114,47 @@ dᵢ² = (uᵢ − u)² + (vᵢ − v)²,   wᵢ = 1/dᵢ²
 
 Cada ẑ queda entre la Z más chica y la más grande, y la superficie pasa por cada fila. Los niveles de contorno son los múltiplos del paso más chico 1, 2, 2.5 o 5 × 10ᵏ que deja a lo sumo 6 niveles estrictamente entre el nodo más bajo y el más alto, o los que se pidan repartidos por igual entre ellos. StatLab toma cada suma con una suma redondeada correctamente y cada peso como el d² de la fila más cercana entre el de esta fila, para que ninguno se desborde. Consulta la [gráfica de contorno](learn:contour-plot).
 
+## Gráfica de coordenadas paralelas
+
+Cada eje recorre el rango de su propia columna, el rango común de todas, o desviaciones estándar desde la media de la columna, y un eje al revés toma 1 menos su lugar:
+
+```formula
+lugar = (x − x_mín)/(x_máx − x_mín)          por el rango de cada columna
+z = (x − x̄)/s                               por puntuaciones z, todos los ejes en una escala
+```
+
+Cada par de ejes vecinos se compara por la r de Pearson en las filas con ambos valores, con su prueba t con N − 2 grados de libertad; un patrón se nombra solo cuando p < 0.05/(ejes − 1). Para un grupo de k filas contra las otras n − k, cada eje da la proporción de pares en que la fila del grupo es la mayor, con los empates contando la mitad (la U de Mann-Whitney entre k(n − k)), y si los dos rangos quedan separados. El puro azar los separa en un eje sin relación con los grupos con probabilidad
+
+```formula
+P = 2 / C(n, k)
+```
+
+y la suma sobre los ejes acota la probabilidad de que al menos uno lo haga. Consulta la [gráfica de coordenadas paralelas](learn:parallel-coordinates-plot).
+
+## Gráfica de dispersión agrupada
+
+Las celdas automáticas toman en cada eje el ancho de Scott para dos variables, redondeado hacia abajo a 1, 2, 2.5 o 5 × 10ᵏ, con los bordes en sus múltiplos enteros:
+
+```formula
+h = 3.5·s / n^(1/4)
+celda de x = ⌊(x − inicio)/h⌋
+hexágono más cercano: menor (Δx/w)² + ¾(Δy/h)²
+```
+
+Un valor en un borde, o a menos de una milmillonésima de ancho de él, pertenece a la celda de arriba. Los centros de los hexágonos van en filas separadas h, una sí y otra no corrida medio ancho w. La correlación, la recta de mínimos cuadrados y la media de cada franja con su error estándar s/√n salen de los puntos mismos, no de las celdas. Consulta la [gráfica de dispersión agrupada](learn:binned-scatterplot).
+
+## Gráfica de oblea
+
+Con los valores v de los sitios en (x, y) mm desde el centro de la oblea, r su distancia a él y R el radio de la oblea:
+
+```formula
+No uniformidad por rango = (v_máx − v_mín)/(2·v̄) × 100%,   por σ = s/v̄ × 100%
+v = b₀ + b₁(x/R) + b₂(y/R) + b₃(r/R)²
+borde menos centro = b₃,   de lado a lado = 2√(b₁² + b₂²) hacia atan2(b₂, b₁)
+```
+
+El tazón y la inclinación se ajustan juntos por mínimos cuadrados, cada uno se prueba con la prueba F de lo que el ajuste pierde sin él, y se nombra solo cuando p < 0.05 entre los patrones que se miran (dos por mapa). Los anillos tienen el mismo ancho, y un sitio en un límite pertenece al de afuera. Para dados, el rendimiento son los dados que pasan entre todos; el anillo y el cuadrante más bajos se comparan cada uno con el resto de la oblea por la prueba exacta de Fisher, con su valor p multiplicado por cuántos anillos o cuadrantes se compararon. El sombreado es la media de los sitios ponderada por la inversa de la distancia de Shepard, como en la gráfica de contorno. Consulta la [gráfica de oblea](learn:wafer-plot).
+
 ## Pruebas de conteo de extremos y B vs C
 
 El conteo de extremos de Tukey compara dos grupos de n₁ y n₂ valores. El grupo que tiene solo él el valor más alto (su máximo arriba del del otro) es el grupo alto, siempre que el otro tenga solo él el valor más bajo; si no, el conteo es 0. Con los valores xᵢ del grupo alto y los yⱼ del otro:

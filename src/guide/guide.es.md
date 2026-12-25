@@ -35,15 +35,16 @@ Para verlo todo en acción, abre [Ayuda › Ejemplos](#examples).
 
 ## Ejemplos {#examples}
 
-**Ayuda › Ejemplos** ofrece siete proyectos terminados que juntos usan todas las herramientas que StatLab tiene hoy:
+**Ayuda › Ejemplos** ofrece ocho proyectos terminados que juntos usan todas las herramientas que StatLab tiene hoy:
 
 - **Diámetros de ejes en un torno CNC:** estadística descriptiva, normalidad, pruebas de medias, gráficas de control para subgrupos y para individuos, una gráfica de corridas, la revisión de resolución de datos, estudios del sistema de medición (R&R, gráfica de corridas del sistema de medición, tipo 1, linealidad y sesgo, de atributos, EMP y un presupuesto VDA 5), capacidad entre y dentro de subgrupos y más allá de la normal, la transformación de Box-Cox, una gráfica de control de aceptación y una búsqueda de la causa dominante (una gráfica de concordancia de mediciones, gráficas multi-vari y de variabilidad y un paralelogramo de tolerancia realista), entre otros.
 - **Defectos en una celda de moldeo por inyección:** gráficas de control de atributos y de Laney, gráficas de eventos raros, diagramas de Pareto, un diagrama de causa y efecto, pruebas de proporciones y de tasas de Poisson, tablas y pruebas de chi-cuadrada, concordancia de atributos, regresión logística binaria y de Poisson, capacidad binomial y de Poisson, muestreo de aceptación y la OEE de una semana de turnos, entre otros.
-- **Elegir proveedor de resina en el laboratorio:** gráficas de relaciones, una gráfica de probabilidad, ANOVA de un factor, análisis de medias, varianzas iguales, pruebas no paramétricas, regresión con selección por pasos y mejores subconjuntos, el optimizador de respuesta, un diseño de mezclas, gráficas multivariadas y capacidad por lotes, entre otros.
+- **Elegir proveedor de resina en el laboratorio:** gráficas de relaciones, una gráfica de coordenadas paralelas, una gráfica de probabilidad, ANOVA de un factor, análisis de medias, varianzas iguales, pruebas no paramétricas, regresión con selección por pasos y mejores subconjuntos, el optimizador de respuesta, un diseño de mezclas, gráficas multivariadas y capacidad por lotes, entre otros.
 - **Pesos de llenado en una llenadora de dos cabezales:** pruebas de medias y de varianzas, pruebas de valores atípicos, pruebas no paramétricas y de equivalencia, remuestreo, gráficas ponderadas en el tiempo, precontrol e intervalos de tolerancia, entre otros.
 - **Ajustes de una soldadura por puntos:** gráficas de efectos principales y de interacción, un factorial de dos niveles y su respuesta binaria, un modelo lineal general, un diseño de superficie de respuesta con gráficas de contorno y 3D, un diseño de Taguchi, potencia para diseños, un R&R anidado, una prueba de Friedman, un diseño cruzado 2×2 y una búsqueda de la causa dominante (comparaciones pareadas, búsqueda de producto/proceso, una prueba B vs C y una prueba de conteo de extremos), entre otros.
 - **Bombas ruidosas, una búsqueda de la causa dominante:** una búsqueda de componentes en dos bombas, una búsqueda de variables de los ajustes del ensamble y una gráfica de concentración de dónde vienen las fugas del banco de pruebas.
 - **Demanda y sabor en una tostaduría de café:** análisis de tendencia, descomposición, promedios móviles, suavización exponencial simple y doble, método de Winters, autocorrelación, autocorrelación parcial y correlación cruzada de cinco años de ventas mensuales, un presupuesto de promoción y la temperatura de un tostador, y componentes principales, conglomerados de observaciones y de variables y un análisis de ítems de un panel de cata y una encuesta de clientes.
+- **Una película de óxido dispareja en obleas:** gráficas de oblea del espesor de una película, oblea por oblea y apiladas, un mapa de los dados que fallan y una gráfica de dispersión agrupada de un día del registro del horno.
 
 Cada uno cuenta una historia de planta. Entre los resultados, unas notas explican cada análisis (por qué se hizo, qué muestra su resultado y qué decide el equipo), y la última nota resume los hallazgos y las acciones.
 
@@ -1712,6 +1713,39 @@ Una gráfica circular sirve para pocas partes grandes de un todo con sentido. Pa
 - **Gráfica de malla 3D…** muestra el mismo paisaje como una red de líneas, para que se vea a través de ella hasta el fondo.
 
 Cuando las filas cubren cada combinación de los valores de X y de Y, como lo hace un factorial o una tabla de pruebas, cada punto de la gráfica es la media de sus filas, sin adivinar nada. Si no, StatLab llena una malla entre las filas (**Nodos de la malla en cada eje**, 25 para empezar, de 2 a 100), cada nodo un promedio de las filas ponderado hacia las más cercanas; la superficie pasa por cada fila y nunca sube más que la más alta ni baja más que la más baja, y la gráfica de contorno marca las filas con puntos. **Niveles de contorno** en 0 elige niveles redondos por sí solo; de 1 a 6 reparte esa cantidad por igual entre la Z más baja y la más alta. Las tablas dan cómo se dibujó la gráfica, los puntos más alto y más bajo con si cada uno queda en el borde de la región probada, y los niveles de contorno. Entre las filas el dibujo es una suposición suave, no un modelo ajustado: para ajustar uno y encontrar su máximo, usa [Analizar diseño de superficie de respuesta](#doe-response-surface-analyze). El [artículo de Aprende](https://statlab.cc/es/aprende/grafica-de-contorno/) explica cómo leerlas.
+
+### Gráfica de coordenadas paralelas {#parallel-coordinates-plot}
+
+**Gráfica › Gráficas avanzadas › Gráfica de coordenadas paralelas…** dibuja cada fila de los datos como una línea que recorre un eje vertical por columna, para comparar de una vez lotes o piezas enteras.
+
+- Elige de 2 a 20 columnas numéricas en **Columnas (un eje cada una)**. **Orden de los ejes** las lista de izquierda a derecha: los botones de flecha mueven un eje, y **Al revés** lo voltea. Solo los ejes vecinos muestran cómo van juntas dos columnas, así que pon lado a lado las que quieras comparar.
+- **Escala de los ejes:** cada columna de su valor más chico al más grande, en desviaciones estándar desde su media, o todas en una misma escala, para columnas en las mismas unidades.
+- **Grupos** colorea las líneas según una columna de hasta 7 grupos, y **Grupo encima** dibuja uno de ellos al final, más grueso, y lo compara con todos los demás.
+- Una fila con un valor faltante se dibuja en los tramos que existen, y la lectura dice cuántas hay.
+
+Las tablas dan el rango de cada eje, la correlación de cada par de vecinos y, para el grupo de encima, si sus valores quedan separados del resto en cada eje y la proporción de pares en que su valor es el mayor. Entre más columnas mires, más fácil es que el puro azar separe a un grupo chico en alguna; la lectura da esa probabilidad, así que toma una separación como una pista por confirmar. El [artículo de Aprende](https://statlab.cc/es/aprende/grafica-de-coordenadas-paralelas/) trabaja un ejemplo.
+
+### Gráfica de dispersión agrupada {#binned-scatterplot}
+
+**Gráfica › Gráficas avanzadas › Gráfica de dispersión agrupada…** es una gráfica de dispersión para miles o millones de filas: divide la imagen en celdas pequeñas y colorea cada una según cuántos puntos caen en ella, dejando en blanco las vacías.
+
+- Elige la **Variable Y** y la **Variable X**, y la **Forma de las celdas**, rectángulos o hexágonos.
+- **Tamaño de las celdas** es automático (la regla de Scott, redondeada a un número redondo), un número de celdas en cada eje, o un ancho en cada uno, con un borde de inicio si lo quieres.
+- **Color de los conteos** va en pasos iguales, o en pasos logarítmicos para que las celdas con pocos puntos se vean junto a las muy llenas.
+- Encima se puede dibujar la media de Y en cada franja de X, con su error estándar.
+
+Las tablas dan las celdas más llenas con su proporción de los puntos, la correlación, la recta de mínimos cuadrados y, si se piden, las medias de las franjas, todo calculado con los puntos mismos y no con las celdas. El [artículo de Aprende](https://statlab.cc/es/aprende/grafica-de-dispersion-agrupada/) trabaja un ejemplo.
+
+### Gráfica de oblea {#wafer-plot}
+
+**Gráfica › Gráficas avanzadas › Gráfica de oblea…** pone cada medición, o cada dado, en su lugar de una oblea redonda de silicio.
+
+- Elige la **Posición X** y la **Posición Y**, en mm desde el centro de la oblea, y **Qué dibujar**: una medición en cada sitio, o una columna de pasa y falla o de códigos, con los códigos que pasan.
+- Con una columna de **Oblea**, dibuja un mapa para cada una (hasta 25, todos con una misma escala de color) o apílalas, con cada sitio mostrando su media entre las obleas.
+- Deja **Diámetro** en blanco para el menor de 100, 125, 150, 200 y 300 mm en que caben todos los sitios. **Muesca** dice dónde está la muesca, **Exclusión del borde** deja fuera los sitios cercanos al borde, que quedan dibujados como contornos, y **Anillos** fija cuántos anillos se comparan.
+- Los **Colores** van de bajo a alto, o por debajo y por encima de un objetivo. **Sombrear entre los sitios** llena la oblea con una suposición suave a partir de los sitios alrededor de cada lugar; los sitios quedan dibujados, porque solo ellos se midieron.
+
+Para mediciones, las tablas dan la media, las dos medidas usuales de no uniformidad, por el rango y por la desviación estándar, la media de cada anillo, y dos patrones: el centro contra el borde, y la inclinación de un lado al otro. Para códigos dan el rendimiento, por anillo y por cuadrante. La lectura nombra un patrón, un anillo o un cuadrante solo cuando el azar difícilmente lo daría. El [artículo de Aprende](https://statlab.cc/es/aprende/grafica-de-oblea/) trabaja un ejemplo.
 
 ### Gráfica de series de tiempo {#time-series-plot}
 
