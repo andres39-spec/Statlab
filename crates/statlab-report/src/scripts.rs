@@ -87,6 +87,10 @@ pub mod correlation_map;
 pub mod decomposition;
 pub mod trend_analysis;
 pub mod vda5;
+// P10: the parallel coordinates, binned scatter and wafer plots.
+pub mod binned_scatter;
+pub mod parallel_plot;
+pub mod wafer;
 // P9: Winters' method.
 pub mod winters;
 

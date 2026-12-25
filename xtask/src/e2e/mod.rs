@@ -31,6 +31,8 @@ mod factor_plots;
 mod files;
 mod gage;
 mod graphs;
+// P10: the parallel coordinates, binned scatter and wafer plots.
+mod advanced_plots;
 mod grid;
 mod learning;
 mod live;
@@ -289,6 +291,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(anova::TESTS);
     tests.extend_from_slice(graphs::TESTS);
     tests.extend_from_slice(advanced_graphs::TESTS);
+    tests.extend_from_slice(advanced_plots::TESTS);
     tests.extend_from_slice(quality::TESTS);
     tests.extend_from_slice(live::TESTS);
     tests.extend_from_slice(recipes::TESTS);

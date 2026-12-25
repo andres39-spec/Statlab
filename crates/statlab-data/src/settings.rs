@@ -620,6 +620,42 @@ fn cluster_ok(s: &Js) -> bool {
     distinct && labels_apart && level
 }
 
+/// A parallel coordinates plot (P10): each column once and not the groups', each flipped axis one of
+/// them, and a group to put on top only when there are groups.
+fn parallel_ok(s: &Js) -> bool {
+    let of = |key: &str| -> Vec<f64> { items(s, key).iter().filter_map(maybe).collect() };
+    let (chosen, flipped) = (of("columns"), of("flipped"));
+    let once = |list: &[f64]| list.iter().enumerate().all(|(i, c)| !list[..i].contains(c));
+    once(&chosen)
+        && once(&flipped)
+        && flipped.iter().all(|c| chosen.contains(c))
+        && !chosen.contains(&n(s, "group"))
+        && (is_column(s, "group") || matches!(field(s, "top"), Js::Null))
+}
+
+/// A binned scatterplot (P10): two columns, and the numbers of bins or the widths its rule needs.
+fn binned_ok(s: &Js) -> bool {
+    let given = |key: &str| maybe(field(s, key)).is_some_and(|v| v > 0.0);
+    n(s, "x") != n(s, "y")
+        && match word(s, "rule") {
+            "count" => given("xBins") && given("yBins"),
+            "width" => given("xWidth") && given("yWidth"),
+            _ => true,
+        }
+}
+
+/// A wafer plot (P10): a column for each part, a diameter above twice the edge exclusion, and a
+/// target when the colors part from it.
+fn wafer_ok(s: &Js) -> bool {
+    let mut used = vec![n(s, "x"), n(s, "y"), n(s, "value")];
+    if is_column(s, "wafer") {
+        used.push(n(s, "wafer"));
+    }
+    let apart = used.iter().enumerate().all(|(i, c)| !used[..i].contains(c));
+    let target = word(s, "measure") == "code" || word(s, "scale") != "diverging" || maybe(field(s, "target")).is_some();
+    apart && target && maybe(field(s, "diameter")).is_none_or(|d| d > 2.0 * n(s, "exclusion"))
+}
+
 /// The units of its ideal cycle time.
 pub const OEE_CYCLE_UNITS: &[&str] = &["seconds", "minutes", "hours"];
 
@@ -1824,6 +1860,47 @@ pub fn shape_of(id: &str) -> Option<Shape> {
             ("order", choice(&["given", "cluster"])),
             ("shape", choice(&["triangle", "square"])),
         ]),
+        // P10: the parallel coordinates, binned scatter and wafer plots.
+        "graph.advanced.parallel" => obj(vec![
+            ("columns", columns(2, 20)),
+            ("scale", choice(&["range", "z", "common"])),
+            ("flipped", columns(0, 20)),
+            ("group", Shape::OptionalColumn),
+            ("top", nullable(Shape::Text(200))),
+        ]),
+        "graph.advanced.binned-scatterplot" => {
+            let bins = || nullable(whole(1.0, 100.0));
+            obj(vec![
+                ("y", Shape::Column),
+                ("x", Shape::Column),
+                ("shape", choice(&["rectangles", "hexagons"])),
+                ("rule", choice(&["auto", "count", "width"])),
+                ("xBins", bins()),
+                ("yBins", bins()),
+                ("xWidth", nullable(num())),
+                ("yWidth", nullable(num())),
+                ("xStart", nullable(num())),
+                ("yStart", nullable(num())),
+                ("means", Shape::Bool),
+                ("scale", choice(&["linear", "log"])),
+            ])
+        }
+        "graph.advanced.wafer" => obj(vec![
+            ("x", Shape::Column),
+            ("y", Shape::Column),
+            ("measure", choice(&["value", "code"])),
+            ("value", Shape::Column),
+            ("pass", nullable(Shape::Text(500))),
+            ("wafer", Shape::OptionalColumn),
+            ("layout", choice(&["each", "stack"])),
+            ("diameter", nullable(num())),
+            ("notch", choice(&["bottom", "top", "left", "right"])),
+            ("exclusion", num_from(0.0, 1e6)),
+            ("rings", whole(1.0, 10.0)),
+            ("scale", choice(&["sequential", "diverging"])),
+            ("target", nullable(num())),
+            ("smooth", Shape::Bool),
+        ]),
         "graph.bubble" => obj(vec![
             ("y", Shape::Column),
             ("x", Shape::Column),
@@ -2262,6 +2339,10 @@ pub fn valid(id: &str, s: &Js) -> bool {
                 && (!is_column(s, "standard") || ![rating, sample, appraiser].contains(&standard))
         }
         "stat.quality.pareto" => combine_ok(field(s, "combine")),
+        // P10: the parallel coordinates, binned scatter and wafer plots.
+        "graph.advanced.parallel" => parallel_ok(s),
+        "graph.advanced.binned-scatterplot" => binned_ok(s),
+        "graph.advanced.wafer" => wafer_ok(s),
         "graph.3d.contour" | "graph.3d.surface" | "graph.3d.wireframe" => {
             let (z, y, x) = (n(s, "z"), n(s, "y"), n(s, "x"));
             z != y && z != x && y != x

@@ -81,6 +81,18 @@ La película promedia 99.62 nm, cerca de su objetivo de 100 nm, pero el mapa mue
 - **Grupos:** una partícula o una fuente local de defectos.
 - **Patrones que se repiten en varias obleas** apuntan al equipo; patrones que cambian de oblea a oblea apuntan al material de entrada o al manejo.
 
+## Cómo dibujarla en StatLab
+
+Elige **Gráfica › Gráficas avanzadas › Gráfica de oblea** y da las columnas x e y, en mm desde el centro de la oblea, y una columna de valores medidos o una de pasa y falla o códigos. El diámetro de la oblea es el que des, o el menor de 100, 125, 150, 200 y 300 mm en que caben todos los sitios. Con una columna de oblea, StatLab dibuja un mapa por oblea, hasta 25 con una misma escala de color, o las apila, con cada sitio mostrando su media entre las obleas.
+
+Para los 13 sitios de arriba da las dos no uniformidades, 1.56% y 1.08%, la media de cada anillo y dos patrones ajustados juntos por mínimos cuadrados, un tazón y una inclinación: el borde queda 2.77 nm por debajo del centro, y la película sube 1.91 nm de un lado al otro, hacia la derecha. Cada uno se nombra solo cuando la dispersión de los sitios difícilmente lo daría por azar (aquí los dos valores p son menores que 0.001). El sombreado suave, si lo activas, es una media de los sitios ponderada por la inversa de la distancia, y los sitios quedan dibujados encima.
+
+```formula
+valor = b₀ + b₁(x/R) + b₂(y/R) + b₃(r/R)²
+```
+
+Para dados da el rendimiento, por anillo y por cuadrante, y dice si el anillo y el cuadrante más bajos caen más por debajo del resto de lo que el azar daría fácilmente.
+
 ## Errores comunes
 
 - **Perder la orientación.** Grafica siempre con la muesca o el plano en una posición fija; si no, los patrones giran de un mapa a otro y no se pueden comparar.

@@ -407,6 +407,15 @@ fn sample(id: &str) -> Json {
         "graph.bar" => {
             json!({ "bars": "function", "ys": [0], "stat": "mean", "categories": [2, 5], "layout": "cluster", "percent": "none", "order": "alphabetical", "labels": true })
         }
+        "graph.advanced.parallel" => json!({ "columns": [0, 1, 6], "scale": "range", "flipped": [1], "group": 2, "top": "A" }),
+        "graph.advanced.binned-scatterplot" => json!({
+            "y": 0, "x": 1, "shape": "hexagons", "rule": "count", "xBins": 4, "yBins": 5, "xWidth": null, "yWidth": null,
+            "xStart": null, "yStart": null, "means": true, "scale": "log",
+        }),
+        "graph.advanced.wafer" => json!({
+            "x": 0, "y": 6, "measure": "value", "value": 1, "pass": null, "wafer": 2, "layout": "each", "diameter": 100, "notch": "top",
+            "exclusion": 3, "rings": 4, "scale": "diverging", "target": 181, "smooth": true,
+        }),
         "graph.3d.contour" | "graph.3d.surface" | "graph.3d.wireframe" => json!({ "z": 0, "y": 1, "x": 6, "mesh": 12, "levels": 4 }),
         "graph.pie" => {
             json!({ "pies": "table", "columns": [6], "categories": 5, "by": 2, "order": "decreasing", "combine": 5, "labels": "both" })
@@ -470,7 +479,7 @@ fn changed(id: &str, change: Json) -> Outcome {
 
 #[test]
 fn keep_their_settings_by_column_name_and_run_them_again_wherever_the_columns_moved() {
-    assert_eq!(ANALYSES.len(), 159);
+    assert_eq!(ANALYSES.len(), 162);
     let (sheet, moved) = (sheet(), moved());
     for (id, _) in ANALYSES {
         let first = first_run(id, &sheet);

@@ -452,6 +452,111 @@ fn is_variation(plot: Option<&Js>) -> bool {
             || (is_object(lower) && is_message(get(lower, "yTitle"), 0) && every(get(lower, "lines"), is_line) && reference(lower)))
 }
 
+/// A parallel coordinates plot (P10): 2 to 20 axes with their ends, up to 7 groups and the one on
+/// top, and up to 2,000 lines, each a place from 0 to 1 (or none) on every axis.
+fn is_parallel(plot: Option<&Js>) -> bool {
+    let axes = array(get(plot, "axes")).map_or(0, <[Js]>::len);
+    let groups = array(get(plot, "groups")).map_or(0, <[Js]>::len);
+    let whole = |v: Option<&Js>, below: usize| number(v).is_some_and(|x| x.fract() == 0.0 && x >= 0.0 && x < below as f64);
+    is_object(plot)
+        && is_message(get(plot, "title"), 0)
+        && is_message(get(plot, "key"), 0)
+        && (2..=20).contains(&axes)
+        && every(get(plot, "axes"), |axis| {
+            is_object(axis) && is_text(get(axis, "name")) && is_number(get(axis, "bottom")) && is_number(get(axis, "top"))
+        })
+        && is_text(get(plot, "groupTitle"))
+        && groups <= 7
+        && every(get(plot, "groups"), is_text)
+        && (get(plot, "top").is_none() || is_null(get(plot, "top")) || whole(get(plot, "top"), groups))
+        && array(get(plot, "lines")).is_some_and(|lines| {
+            lines.len() <= 2000
+                && lines.iter().all(|line| {
+                    let line = Some(line);
+                    is_object(line)
+                        && is_count(get(line, "row"))
+                        && whole(get(line, "group"), groups.max(1))
+                        && array(get(line, "at")).is_some_and(|at| {
+                            at.len() == axes
+                                && at.iter().all(|v| is_null(Some(v)) || number(Some(v)).is_some_and(|v| (0.0..=1.0).contains(&v)))
+                        })
+                })
+        })
+}
+
+/// A binned scatterplot (P10): each bin's centre and count, the bins' widths, the least-squares
+/// line and, if asked, each strip's mean with its standard error.
+fn is_binned(plot: Option<&Js>) -> bool {
+    let finite = |v: &Js| number(Some(v)).is_some_and(f64::is_finite);
+    let width = |key| number(get(plot, key)).is_some_and(|w| w > 0.0 && w.is_finite());
+    is_object(plot)
+        && ["title", "xTitle", "yTitle", "keyTitle", "key"].iter().all(|key| is_message(get(plot, key), 0))
+        && ["hexagons", "log"].iter().all(|key| matches!(get(plot, key), Some(Js::Bool(_))))
+        && width("xWidth")
+        && width("yWidth")
+        && array(get(plot, "cells")).is_some_and(|cells| {
+            (1..=10_500).contains(&cells.len())
+                && cells.iter().all(|cell| {
+                    array(Some(cell)).is_some_and(|c| c.len() == 3 && c.iter().all(finite) && number(Some(&c[2])).is_some_and(|c| c >= 1.0))
+                })
+        })
+        && (is_null(get(plot, "line")) || array(get(plot, "line")).is_some_and(|line| line.len() == 2 && line.iter().all(finite)))
+        && array(get(plot, "means")).is_some_and(|means| {
+            means.len() <= 200
+                && means.iter().all(|mean| {
+                    array(Some(mean)).is_some_and(|c| c.len() == 3 && c[..2].iter().all(finite) && (is_null(Some(&c[2])) || finite(&c[2])))
+                })
+        })
+}
+
+/// A wafer plot (P10): the wafer's size, notch and edge exclusion, how it is colored, and 1 to 25
+/// maps, each its sites (x, y, value, code and whether the edge leaves it out) and its shading, a
+/// square mesh or none.
+fn is_wafers(plot: Option<&Js>) -> bool {
+    let finite = |v: Option<&Js>| number(v).is_some_and(f64::is_finite);
+    let size = |key| number(get(plot, key)).filter(|v| v.is_finite());
+    let kind = text(get(plot, "kind"));
+    let codes = array(get(plot, "codes")).map_or(0, <[Js]>::len);
+    let is_site = |site: &Js| {
+        array(Some(site)).is_some_and(|s| {
+            s.len() == 5
+                && s[..3].iter().all(|v| finite(Some(v)))
+                && (is_null(Some(&s[3])) || number(Some(&s[3])).is_some_and(|c| c.fract() == 0.0 && c >= 0.0 && c < codes as f64))
+                && matches!(s[4], Js::Bool(_))
+        })
+    };
+    let is_shading = |mesh: Option<&Js>| {
+        array(mesh).is_some_and(|rows| {
+            rows.is_empty()
+                || ((2..=101).contains(&rows.len())
+                    && rows
+                        .iter()
+                        .all(|row| array(Some(row)).is_some_and(|row| row.len() == rows.len() && row.iter().all(|v| finite(Some(v))))))
+        })
+    };
+    is_object(plot)
+        && ["title", "keyTitle", "key"].iter().all(|key| is_message(get(plot, key), 0))
+        && size("diameter").is_some_and(|d| d > 0.0 && size("exclusion").is_some_and(|e| e >= 0.0 && e < d / 2.0))
+        && text(get(plot, "notch")).is_some_and(|notch| ["bottom", "top", "left", "right"].contains(&notch))
+        && kind.is_some_and(|kind| ["sequential", "diverging", "codes"].contains(&kind))
+        && finite(get(plot, "low"))
+        && finite(get(plot, "high"))
+        && (finite(get(plot, "target")) || (kind != Some("diverging") && is_null(get(plot, "target"))))
+        && every(get(plot, "codes"), is_text)
+        && array(get(plot, "passes")).is_some_and(|passes| passes.len() == codes && passes.iter().all(|v| matches!(v, Js::Bool(_))))
+        && text(get(plot, "format")).is_some_and(is_format)
+        && array(get(plot, "maps")).is_some_and(|maps| {
+            (1..=25).contains(&maps.len())
+                && maps.iter().all(|map| {
+                    let map = Some(map);
+                    is_object(map)
+                        && is_text(get(map, "name"))
+                        && array(get(map, "sites")).is_some_and(|sites| (1..=5000).contains(&sites.len()) && sites.iter().all(is_site))
+                        && is_shading(get(map, "shading"))
+                })
+        })
+}
+
 /// Whether a value read from a project file is a complete result of a P2 test.
 pub fn is_test_result(value: Option<&Js>) -> bool {
     if !is_object(value) || text(get(value, "kind")) != Some("test") {
@@ -478,6 +583,10 @@ pub fn is_test_result(value: Option<&Js>) -> bool {
         && (v("zones").is_none() || every(v("zones"), is_zones))
         && (v("variation").is_none() || every(v("variation"), is_variation))
         && (v("dendrograms").is_none() || every(v("dendrograms"), is_dendrogram))
+        // P10: the parallel coordinates, binned scatter and wafer plots.
+        && (v("parallels").is_none() || every(v("parallels"), is_parallel))
+        && (v("binned").is_none() || every(v("binned"), is_binned))
+        && (v("wafers").is_none() || every(v("wafers"), is_wafers))
         && (v("correlograms").is_none() || every(v("correlograms"), is_correlogram))
         && every(v("glossary"), |pair| array(pair).is_some_and(|pair| pair.len() == 2 && pair.iter().all(|part| is_message(Some(part), 0))))
 }

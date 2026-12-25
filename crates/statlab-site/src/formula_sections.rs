@@ -300,6 +300,16 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         heading: Localized { en: "Contour, surface and wireframe plots", es: "Gráficas de contorno, de superficie y de malla" },
         tools: &["graph.3d.contour", "graph.3d.surface", "graph.3d.wireframe"],
     },
+    // P10: the parallel coordinates, binned scatter and wafer plots.
+    FormulaSection {
+        heading: Localized { en: "Parallel coordinates plot", es: "Gráfica de coordenadas paralelas" },
+        tools: &["graph.advanced.parallel"],
+    },
+    FormulaSection {
+        heading: Localized { en: "Binned scatterplot", es: "Gráfica de dispersión agrupada" },
+        tools: &["graph.advanced.binned-scatterplot"],
+    },
+    FormulaSection { heading: Localized { en: "Wafer plot", es: "Gráfica de oblea" }, tools: &["graph.advanced.wafer"] },
     FormulaSection {
         heading: Localized { en: "End-count and B vs C tests", es: "Pruebas de conteo de extremos y B vs C" },
         tools: &[

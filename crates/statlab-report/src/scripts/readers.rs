@@ -1476,6 +1476,10 @@ pub fn read(id: &str, meta: &Js, value: Option<&Js>) -> Option<Js> {
         "graph.advanced.heatmap" => super::heatmap::read_heatmap(meta, value),
         "graph.advanced.correlogram" => super::correlation_map::read_correlation_map(meta, value),
         "stat.tables.tabulated" => super::tabulated::read_tabulated(meta, value),
+        // P10: the parallel coordinates, binned scatter and wafer plots.
+        "graph.advanced.parallel" => super::parallel_plot::read_parallel_plot(meta, value),
+        "graph.advanced.binned-scatterplot" => super::binned_scatter::read_binned_scatter(meta, value),
+        "graph.advanced.wafer" => super::wafer::read_wafer(meta, value),
         "graph.bar" => read_bar_chart(value, meta),
         "graph.pie" => read_pie_chart(value, meta),
         "stat.quality.run-chart" => read_run_chart(value, meta),

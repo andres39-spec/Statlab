@@ -2,6 +2,8 @@
 
 pub mod axes;
 pub mod bar_chart;
+// P10: the binned scatterplot.
+pub mod binned;
 pub mod capability;
 pub mod category_map;
 pub mod control_chart;
@@ -17,6 +19,8 @@ pub mod heatmap;
 pub mod histogram;
 pub mod matrix_plot;
 pub mod means_plot;
+// P10: the parallel coordinates plot.
+pub mod parallel;
 pub mod pareto;
 pub mod pie_chart;
 pub mod power_curve;
@@ -30,3 +34,5 @@ pub mod summary_plot;
 pub mod surface_plot;
 pub mod time_series;
 pub mod variation_plot;
+// P10: the wafer plot.
+pub mod wafer;

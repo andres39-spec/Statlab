@@ -50,7 +50,7 @@ Colored by count, the grid shows:
 - **A diagonal band.** Dense bins step up and to the right: at higher temperatures, the bore comes out larger.
 - **A sparse tail to the lower left.** 330 parts were made below 28 °C, mostly in the first hour after each start-up. Among them are all 31 parts below −8 µm, and 5 of those are beyond the −10 µm limit.
 
-The average deviation in each temperature column makes the trend explicit: −5.96, −2.73, 0.03, 1.84 and 3.43 µm from the coldest to the warmest column. A least-squares line through all 2,400 points has a slope of 0.90 µm per °C, and the correlation is 0.737. The spindle grows with heat, and parts made before it warms up are undersized.
+The average deviation in each temperature column makes the trend explicit: −5.84, −2.85, −0.09, 1.81 and 3.58 µm from the coldest to the warmest column. A least-squares line through all 2,400 points has a slope of 0.90 µm per °C, and the correlation is 0.753. The spindle grows with heat, and parts made before it warms up are undersized.
 
 Two actions follow: a warm-up cycle before production starts, and possibly a thermal compensation of about −0.9 µm per °C in the machine control. Both target the tail the binned plot revealed.
 
@@ -67,6 +67,20 @@ Most bores come out close to size: nearly half of all parts sit in just two squa
 - **Isolated light bins** away from the band are small groups or outliers worth tracing.
 - **The color legend** tells you how many points a shade represents; check whether it is linear or logarithmic.
 - **Column or row averages** summarize the relationship when the cloud is too wide to judge by eye.
+
+## Drawing it in StatLab
+
+Choose **Graph › Advanced plots › Binned scatterplot** and give the X and Y columns. The bins are rectangles or hexagons, sized in one of three ways:
+
+- **Automatic:** a width of 3.5·s·n^(−1/4) on each axis, s the standard deviation of its values and n the number of points (Scott's rule for two variables), rounded down to 1, 2, 2.5 or 5 times a power of 10, so the edges fall on round numbers. For the bores it gives narrower bins than the example's table.
+- **A number of bins** along each axis.
+- **Your own widths**, with a starting edge if you want one: 3 from 22 °C and 4 from −12 µm draw the table above.
+
+```formula
+bin width = 3.5 × s / n^(1/4)
+```
+
+A value exactly on an edge belongs to the bin above it. The color scale is linear or logarithmic, and empty bins stay blank. The means of Y in each strip of X can be drawn on top with their standard errors, and so can the least-squares line. The result names the fullest bins and how many hold half of the points, and gives the correlation and the line worked out from the points themselves. A million rows take a few seconds.
 
 ## Common mistakes
 

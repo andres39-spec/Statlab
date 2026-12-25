@@ -3372,3 +3372,63 @@ select {
     min-height: 44px;
   }
 }
+
+/* The order of a parallel coordinates plot's axes: each axis's name, its check box and the buttons
+   that move it. */
+.axis-order {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.axis-order__axis {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 4px 8px;
+}
+
+.axis-order__axis + .axis-order__axis {
+  border-top: 1px solid var(--border);
+}
+
+.axis-order__name {
+  flex: 1 1 8em;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.axis-order__flip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.axis-order__move {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+}
+
+.axis-order__move:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+
+.axis-order__move:disabled {
+  opacity: 0.35;
+}
+
+@media (pointer: coarse) {
+  .axis-order__flip,
+  .axis-order__move {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

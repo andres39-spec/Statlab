@@ -55,6 +55,10 @@ const SCRIPTS: &[(&str, &str)] = &[
     ("heatmap.py", "src/analyses/references/heatmap.json"),
     ("correlationMap.py", "src/analyses/references/correlation-map.json"),
     ("tabulated.py", "src/analyses/references/tabulated.json"),
+    // P10: the parallel coordinates, binned scatter and wafer plots.
+    ("parallelCoordinates.py", "src/analyses/references/parallel-coordinates.json"),
+    ("binnedScatterplot.py", "src/analyses/references/binned-scatterplot.json"),
+    ("waferPlot.py", "src/analyses/references/wafer-plot.json"),
     ("timeWeighted.py", "src/analyses/references/time-weighted.json"),
     ("specialCharts.py", "src/analyses/references/special-charts.json"),
     ("rareEvents.py", "src/analyses/references/rare-events.json"),
@@ -190,5 +194,9 @@ scripts!(
     "decomposition.py",
     "smoothing.py",
     // P9: Winters' method.
-    "winters.py"
+    "winters.py",
+    // P10: the parallel coordinates, binned scatter and wafer plots.
+    "parallelCoordinates.py",
+    "binnedScatterplot.py",
+    "waferPlot.py"
 );

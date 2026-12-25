@@ -29,8 +29,8 @@ use serde_json::{Map, Value};
 
 use super::descriptive::statistic as stat_text;
 use super::results::{
-    CategoryMap, CorrelogramChart, CurveName, CurvePlot, DendrogramPlot, EffectsPlot, HeatmapPlot, MeansPlot, SurfacePlot, TestBars,
-    TestChart, TestHistogram, TestMessage, TestResult, TestTable, ZonesChart,
+    BinnedPlot, CategoryMap, CorrelogramChart, CurveName, CurvePlot, DendrogramPlot, EffectsPlot, HeatmapPlot, MeansPlot, ParallelPlot,
+    SurfacePlot, TestBars, TestChart, TestHistogram, TestMessage, TestResult, TestTable, WaferPlot, ZonesChart,
 };
 use super::results::{VariationLine, VariationPanel, VariationPlot};
 use super::{
@@ -1117,6 +1117,12 @@ pub fn known(result: &TestResult) -> bool {
             && lines_known(&plot.lines)
             && plot.lower.iter().all(|lower| message_known(&lower.y_title) && lines_known(&lower.lines))
     }) && result.dendrograms.iter().all(|plot| message_known(&plot.title) && message_known(&plot.y_title) && message_known(&plot.key))
+        && result.parallels.iter().all(|plot| message_known(&plot.title) && message_known(&plot.key))
+        && result
+            .binned
+            .iter()
+            .all(|plot| [&plot.title, &plot.x_title, &plot.y_title, &plot.key_title, &plot.key].into_iter().all(message_known))
+        && result.wafers.iter().all(|plot| [&plot.title, &plot.key_title, &plot.key].into_iter().all(message_known))
         && result.zones.iter().all(|chart| {
             message_known(&chart.title)
                 && message_known(&chart.x_title)
@@ -1735,6 +1741,152 @@ fn map_view(writer: &Writer, map: &CategoryMap) -> Option<ViewGraph> {
     Some(ViewGraph { title, drawing, parts: Vec::new(), key: Some(writer.message(&map.key)) })
 }
 
+/// A chart's own words with values already written.
+fn say(writer: &Writer, key: &str, values: &[(&str, String)]) -> String {
+    writer.message(&TestMessage {
+        key: key.to_owned(),
+        values: values.iter().map(|(name, value)| ((*name).to_owned(), Value::String(value.clone()))).collect(),
+    })
+}
+
+/// A parallel coordinates plot (P10): each row a line across the axes.
+fn parallel_view(writer: &Writer, plot: &ParallelPlot) -> ViewGraph {
+    use crate::charts::parallel::{ParallelAxis, ParallelInput, ParallelLine, parallel_drawing};
+    let title = writer.message(&plot.title);
+    let end = |v: f64| writer.number("sig6", Some(v));
+    let drawing = parallel_drawing(&ParallelInput {
+        title: title.clone(),
+        label: title.clone(),
+        axes: plot.axes.iter().map(|axis| ParallelAxis { name: axis.name.clone(), top: end(axis.top), bottom: end(axis.bottom) }).collect(),
+        lines: plot
+            .lines
+            .iter()
+            .map(|line| {
+                let row = ("row", js::number_to_string(line.row));
+                let tip = match plot.groups.get(line.group) {
+                    Some(group) => say(writer, "paxRowTipGroup", &[row, ("group", group.clone())]),
+                    None => say(writer, "paxRowTip", &[row]),
+                };
+                ParallelLine { group: line.group, at: line.at.clone(), tip: Some(tip) }
+            })
+            .collect(),
+        group_title: plot.group_title.clone(),
+        groups: plot.groups.clone(),
+        top: plot.top,
+    });
+    ViewGraph { title, drawing, parts: Vec::new(), key: Some(writer.message(&plot.key)) }
+}
+
+/// A binned scatterplot (P10).
+fn binned_view(writer: &Writer, plot: &BinnedPlot) -> ViewGraph {
+    let title = writer.message(&plot.title);
+    let (x_title, y_title) = (writer.message(&plot.x_title), writer.message(&plot.y_title));
+    let n = |v: f64| writer.number("sig6", Some(v));
+    let names = [("x", x_title.clone()), ("y", y_title.clone())];
+    let tip = |k: usize| {
+        let (x, y, count) = plot.cells[k];
+        let mut values = names.to_vec();
+        values.push(("count", js::number_to_string(count)));
+        if plot.hexagons {
+            values.extend([("cx", n(x)), ("cy", n(y))]);
+            return say(writer, "bspHexTip", &values);
+        }
+        let (w, h) = (plot.x_width / 2.0, plot.y_width / 2.0);
+        values.extend([("from", n(x - w)), ("to", n(x + w)), ("low", n(y - h)), ("high", n(y + h))]);
+        say(writer, "bspBinTip", &values)
+    };
+    let mean_tip = |k: usize| {
+        let mut values = names.to_vec();
+        values.extend([("cx", n(plot.means[k].0)), ("mean", writer.number("sig4", Some(plot.means[k].1)))]);
+        say(writer, "bspMeanTip", &values)
+    };
+    let drawing = crate::charts::binned::binned_drawing(&crate::charts::binned::BinnedInput {
+        title: title.clone(),
+        x_title: x_title.clone(),
+        y_title: y_title.clone(),
+        key_title: writer.message(&plot.key_title),
+        label: title.clone(),
+        hexagons: plot.hexagons,
+        log: plot.log,
+        x_width: plot.x_width,
+        y_width: plot.y_width,
+        cells: &plot.cells,
+        line: plot.line,
+        means: &plot.means,
+        decimal: chart_decimal(writer.regional),
+        tip: &tip,
+        mean_tip: &mean_tip,
+    });
+    ViewGraph { title, drawing, parts: Vec::new(), key: Some(writer.message(&plot.key)) }
+}
+
+/// A wafer plot (P10): each wafer's sites or dies at their places.
+fn wafer_view(writer: &Writer, plot: &WaferPlot) -> ViewGraph {
+    use crate::charts::wafer::{WaferColors, WaferInput, WaferPanel, WaferSite, wafer_drawing};
+    let title = writer.message(&plot.title);
+    let colors = match (plot.kind.as_str(), plot.target) {
+        ("codes", _) => WaferColors::Codes { names: plot.codes.clone(), passes: plot.passes.clone(), other: say(writer, "wfOther", &[]) },
+        ("diverging", Some(target)) => WaferColors::Diverging { target, reach: (target - plot.low).abs().max((plot.high - target).abs()) },
+        _ => WaferColors::Sequential { low: plot.low, high: plot.high },
+    };
+    // The key's steps are written to two digits of a step.
+    let step = match &colors {
+        WaferColors::Diverging { reach, .. } => 2.0 * reach / 7.0,
+        _ => (plot.high - plot.low) / 7.0,
+    };
+    let digits = if step > 0.0 { 1.0 - step.log10().floor() } else { 0.0 };
+    let number = |v: f64| {
+        if (0.0..=9.0).contains(&digits.max(0.0)) && v.abs() < 1e9 {
+            writer.number(&format!("fixed{}", digits.max(0.0)), Some(v))
+        } else {
+            writer.number("sig4", Some(v))
+        }
+    };
+    let place = |v: f64| writer.number("sig4", Some(v));
+    let panels = plot
+        .maps
+        .iter()
+        .map(|map| WaferPanel {
+            name: map.name.clone(),
+            sites: map
+                .sites
+                .iter()
+                .map(|&(x, y, value, code, excluded)| {
+                    let shown = writer.number(&plot.format, Some(value));
+                    let text = match code.and_then(|code| plot.codes.get(code)) {
+                        Some(code) => code.clone(),
+                        None if plot.kind == "codes" => format!("{shown}%"),
+                        None => shown.clone(),
+                    };
+                    let told = match code {
+                        None if plot.kind == "codes" => say(writer, "wfPercentPass", &[("value", shown)]),
+                        _ => text.clone(),
+                    };
+                    let tip = say(
+                        writer,
+                        if excluded { "wfSiteTipOut" } else { "wfSiteTip" },
+                        &[("x", place(x)), ("y", place(y)), ("value", told)],
+                    );
+                    WaferSite { x, y, value, text, code, excluded, tip }
+                })
+                .collect(),
+            shading: &map.shading,
+        })
+        .collect();
+    let drawing = wafer_drawing(&WaferInput {
+        title: title.clone(),
+        label: title.clone(),
+        key_title: writer.message(&plot.key_title),
+        diameter: plot.diameter,
+        exclusion: plot.exclusion,
+        notch: plot.notch.clone(),
+        colors,
+        panels,
+        number: &number,
+    });
+    ViewGraph { title, drawing, parts: Vec::new(), key: Some(writer.message(&plot.key)) }
+}
+
 /// A dendrogram: each join a bracket at its distance, the final clusters in their colors.
 fn dendrogram_view(writer: &Writer, plot: &DendrogramPlot) -> Option<ViewGraph> {
     let title = writer.message(&plot.title);
@@ -1865,6 +2017,9 @@ pub fn test_view(result: &TestResult, regional: Regional, lang: Lang) -> ResultV
         .chain(result.surfaces.iter().filter_map(|plot| surface_view(&writer, plot)))
         .chain(result.heatmaps.iter().filter_map(|plot| heatmap_view(&writer, plot)))
         .chain(result.maps.iter().filter_map(|map| map_view(&writer, map)))
+        .chain(result.parallels.iter().map(|plot| parallel_view(&writer, plot)))
+        .chain(result.binned.iter().map(|plot| binned_view(&writer, plot)))
+        .chain(result.wafers.iter().map(|plot| wafer_view(&writer, plot)))
         .chain(result.dendrograms.iter().filter_map(|plot| dendrogram_view(&writer, plot)))
         .chain(result.plots.iter().filter_map(|plot| plot_view(&writer, plot)))
         .chain(result.variation.iter().filter_map(|plot| variation_view(&writer, plot)))

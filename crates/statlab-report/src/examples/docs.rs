@@ -1896,6 +1896,164 @@ pub fn notes(id: &str) -> Notes {
                 ),
             ),
         ],
+        // P10: the parallel coordinates, binned scatter and wafer plots.
+        "graph.advanced.parallel" => vec![
+            (
+                "columns",
+                n(
+                    "2 to 20 numeric columns, one axis each, in the order drawn. Only neighbours are easy to compare, so put side by side the ones you want to compare.",
+                    "De 2 a 20 columnas numéricas, un eje cada una, en el orden en que se dibujan. Solo los vecinos se comparan con facilidad, así que pon juntos los que quieras comparar.",
+                ),
+            ),
+            (
+                "scale",
+                n(
+                    "\"range\" (default): each axis from its column's smallest value to its largest; \"z\": each in standard deviations from its mean; \"common\": all on one scale, only for columns in the same units.",
+                    "\"range\" (por omisión): cada eje del valor más pequeño de su columna al más grande; \"z\": cada uno en desviaciones estándar desde su media; \"common\": todos en una misma escala, solo para columnas en las mismas unidades.",
+                ),
+            ),
+            (
+                "flipped",
+                n(
+                    "Those of \"columns\" drawn upside down, their largest value at the bottom, which turns crossing lines into parallel ones; [] for none.",
+                    "Las de \"columns\" que se dibujan al revés, con su valor más grande abajo, lo que convierte líneas que se cruzan en paralelas; [] para ninguna.",
+                ),
+            ),
+            ("group", n("A column whose groups (up to 7) color the lines.", "Una columna cuyos grupos (hasta 7) dan color a las líneas.")),
+            (
+                "top",
+                n(
+                    "The group drawn last, over the others, as its text (\"No\"); null for the last one. Put the group being looked for on top.",
+                    "El grupo que se dibuja al final, sobre los demás, como su texto (\"No\"); null para el último. Pon encima el grupo que se busca.",
+                ),
+            ),
+        ],
+        "graph.advanced.binned-scatterplot" => vec![
+            ("y", n("The numeric column for the vertical axis.", "La columna numérica del eje vertical.")),
+            ("x", n("The numeric column for the horizontal axis.", "La columna numérica del eje horizontal.")),
+            ("shape", n("\"rectangles\" (default) or \"hexagons\".", "\"rectangles\" (por omisión) o \"hexagons\" (hexágonos).")),
+            (
+                "rule",
+                n(
+                    "\"auto\" (default) picks round bin widths from the spread and the number of rows; \"count\" takes \"xBins\" and \"yBins\", 1 to 100 each; \"width\" takes \"xWidth\" and \"yWidth\".",
+                    "\"auto\" (por omisión) elige anchos redondos según la dispersión y el número de filas; \"count\" toma \"xBins\" y \"yBins\", de 1 a 100 cada uno; \"width\" toma \"xWidth\" y \"yWidth\".",
+                ),
+            ),
+            ("xBins", n("With \"count\", the bins along X.", "Con \"count\", las celdas a lo largo de X.")),
+            ("yBins", n("With \"count\", the bins along Y.", "Con \"count\", las celdas a lo largo de Y.")),
+            ("xWidth", n("With \"width\", each bin's width along X.", "Con \"width\", el ancho de cada celda en X.")),
+            ("yWidth", n("With \"width\", each bin's height along Y.", "Con \"width\", el alto de cada celda en Y.")),
+            (
+                "xStart",
+                n(
+                    "With \"width\", a value of X where a bin starts; null for multiples of the width.",
+                    "Con \"width\", un valor de X donde empieza una celda; null para múltiplos del ancho.",
+                ),
+            ),
+            (
+                "yStart",
+                n(
+                    "With \"width\", a value of Y where a bin starts; null for multiples of the height.",
+                    "Con \"width\", un valor de Y donde empieza una celda; null para múltiplos del alto.",
+                ),
+            ),
+            (
+                "means",
+                n(
+                    "Also draw the mean of Y in each strip of X, with its standard error.",
+                    "Dibuja también la media de Y en cada franja de X, con su error estándar.",
+                ),
+            ),
+            (
+                "scale",
+                n(
+                    "Color by the count, \"linear\" (default), or by its logarithm, \"log\", which shows the thin bins beside very full ones.",
+                    "El color según el conteo, \"linear\" (por omisión), o según su logaritmo, \"log\", que deja ver las celdas con pocas filas junto a otras muy llenas.",
+                ),
+            ),
+        ],
+        "graph.advanced.wafer" => vec![
+            (
+                "x",
+                n(
+                    "The numeric column of each site's position in mm to the right of the wafer's center.",
+                    "La columna numérica con la posición de cada sitio en mm a la derecha del centro de la oblea.",
+                ),
+            ),
+            (
+                "y",
+                n(
+                    "The numeric column of each site's position in mm above the wafer's center.",
+                    "La columna numérica con la posición de cada sitio en mm por encima del centro de la oblea.",
+                ),
+            ),
+            (
+                "measure",
+                n(
+                    "\"value\" (default) for a measurement such as a thickness; \"code\" for pass or fail, or a bin code, of each die.",
+                    "\"value\" (por omisión) para una medición como un espesor; \"code\" para pasa o falla, o un código, de cada dado.",
+                ),
+            ),
+            ("value", n("The column of values or codes.", "La columna de valores o de códigos.")),
+            (
+                "pass",
+                n(
+                    "With \"code\", the codes that mean the die passes, separated by semicolons (\"1; 2\"); null for the first code in order.",
+                    "Con \"code\", los códigos que significan que el dado pasa, separados por punto y coma (\"1; 2\"); null para el primer código en orden.",
+                ),
+            ),
+            ("wafer", n("A column that names each row's wafer.", "Una columna que nombra la oblea de cada fila.")),
+            (
+                "layout",
+                n(
+                    "With \"wafer\", \"each\" (default) draws a map for each wafer, up to 25; \"stack\" one map with each site's mean, or its percent passing, over the wafers.",
+                    "Con \"wafer\", \"each\" (por omisión) dibuja un mapa por oblea, hasta 25; \"stack\" un solo mapa con la media de cada sitio, o su porcentaje que pasa, entre las obleas.",
+                ),
+            ),
+            (
+                "diameter",
+                n(
+                    "The wafer's diameter in mm; null for the smallest of 100, 125, 150, 200 and 300 that holds every site. Better given.",
+                    "El diámetro de la oblea en mm; null para el menor de 100, 125, 150, 200 y 300 que contiene todos los sitios. Mejor darlo.",
+                ),
+            ),
+            (
+                "notch",
+                n(
+                    "Where the notch is: \"bottom\" (default), \"top\", \"left\" or \"right\".",
+                    "Dónde está la muesca: \"bottom\" (abajo, por omisión), \"top\" (arriba), \"left\" (izquierda) o \"right\" (derecha).",
+                ),
+            ),
+            (
+                "exclusion",
+                n(
+                    "The width in mm of the edge left out of the numbers; its sites are still drawn, hollow.",
+                    "El ancho en mm del borde que queda fuera de los números; sus sitios se dibujan de todos modos, huecos.",
+                ),
+            ),
+            (
+                "rings",
+                n(
+                    "1 to 10 rings of equal width for the profile from center to edge (3 by default).",
+                    "De 1 a 10 anillos de igual ancho para el perfil del centro al borde (3 por omisión).",
+                ),
+            ),
+            (
+                "scale",
+                n(
+                    "\"sequential\" (default), one color growing stronger with the value; \"diverging\", two colors on either side of \"target\".",
+                    "\"sequential\" (por omisión), un color cada vez más intenso con el valor; \"diverging\", dos colores a cada lado de \"target\".",
+                ),
+            ),
+            ("target", n("The value aimed at.", "El valor que se busca.")),
+            (
+                "smooth",
+                n(
+                    "Shade between the sites by the inverse-distance mean of their values; the sites are always drawn.",
+                    "Sombrea entre los sitios con la media de sus valores ponderada por el inverso de la distancia; los sitios siempre se dibujan.",
+                ),
+            ),
+        ],
         "graph.pie" => vec![
             (
                 "pies",
@@ -4577,6 +4735,19 @@ pub fn rules(id: &str) -> Option<Text> {
         "graph.3d.contour" | "graph.3d.surface" | "graph.3d.wireframe" => n(
             "\"z\", \"y\" and \"x\" are three different columns; at least 3 rows have all three, with at least 2 values of X and 2 of Y.",
             "\"z\", \"y\" y \"x\" son tres columnas distintas; al menos 3 filas tienen las tres, con al menos 2 valores de X y 2 de Y.",
+        ),
+        // P10: the parallel coordinates, binned scatter and wafer plots.
+        "graph.advanced.parallel" => n(
+            "Each column is given once, \"group\" is not one of them, \"flipped\" names some of \"columns\", and \"top\" goes with a \"group\".",
+            "Cada columna se da una sola vez, \"group\" no es una de ellas, \"flipped\" nombra algunas de \"columns\" y \"top\" va con un \"group\".",
+        ),
+        "graph.advanced.binned-scatterplot" => n(
+            "\"x\" and \"y\" are different columns with at least 2 rows that have both. \"count\" needs both numbers of bins, and \"width\" both widths, above 0 and wide enough for at most 100 bins along an axis.",
+            "\"x\" y \"y\" son columnas distintas con al menos 2 filas que tienen las dos. \"count\" necesita los dos números de celdas, y \"width\" los dos anchos, mayores que 0 y suficientes para como máximo 100 celdas por eje.",
+        ),
+        "graph.advanced.wafer" => n(
+            "\"x\", \"y\", \"value\" and \"wafer\" are different columns; the positions are in mm from the wafer's center and at least 3 rows have a position and a value. \"diverging\" needs a \"target\", and the diameter holds every site and is more than twice \"exclusion\".",
+            "\"x\", \"y\", \"value\" y \"wafer\" son columnas distintas; las posiciones van en mm desde el centro de la oblea y al menos 3 filas tienen posición y valor. \"diverging\" necesita un \"target\", y el diámetro contiene todos los sitios y es más del doble de \"exclusion\".",
         ),
         "graph.pie" => n(
             "\"table\" pies need the \"categories\" column, and \"counts\" pies take none. \"combine\" is between 0 and 100.",

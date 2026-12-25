@@ -81,6 +81,18 @@ The film averages 99.62 nm, close to its 100 nm target, but the map shows two pa
 - **Clusters:** a particle or a local defect source.
 - **Patterns repeated across wafers** point to the tool; patterns that move from wafer to wafer point to the incoming material or handling.
 
+## Drawing it in StatLab
+
+Choose **Graph › Advanced plots › Wafer plot** and give the x and y columns, in mm from the wafer's center, and either a column of measured values or a column of pass and fail or bin codes. The wafer's diameter is the one you give, or the smallest of 100, 125, 150, 200 and 300 mm that holds every site. With a wafer column, StatLab draws one map per wafer, up to 25 on one color scale, or stacks them, each site showing its mean over the wafers.
+
+For the 13 sites above it gives both non-uniformities, 1.56% and 1.08%, the mean of each ring, and two patterns fitted together by least squares, a bowl and a tilt: the edge lies 2.77 nm below the center, and the film rises 1.91 nm from one side to the other, toward the right. Each is named only when the sites' scatter could hardly give it by chance (here both p-values are below 0.001). The smooth shading, if you turn it on, is an inverse-distance mean of the sites, which stay drawn on top.
+
+```formula
+value = b₀ + b₁(x/R) + b₂(y/R) + b₃(r/R)²
+```
+
+For dies it gives the yield, by ring and by quadrant, and says whether the lowest ring and the lowest quadrant fall further below the rest than luck would easily give.
+
 ## Common mistakes
 
 - **Losing the orientation.** Always plot with the notch or flat in a fixed position; otherwise patterns rotate from map to map and cannot be compared.

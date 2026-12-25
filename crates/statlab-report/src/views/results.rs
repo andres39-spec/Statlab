@@ -522,6 +522,86 @@ pub struct CategoryMap {
     pub key: TestMessage,
 }
 
+/// An axis of a parallel coordinates plot (P10) and the values at its ends.
+#[derive(Clone, Debug, Deserialize)]
+pub struct ParallelAxisData {
+    pub name: String,
+    pub bottom: f64,
+    pub top: f64,
+}
+
+/// A row of a parallel coordinates plot: its place on each axis from 0 to 1, none where it has no value.
+#[derive(Clone, Debug, Deserialize)]
+pub struct ParallelRow {
+    pub row: f64,
+    pub group: usize,
+    pub at: Vec<Option<f64>>,
+}
+
+/// A parallel coordinates plot (P10).
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ParallelPlot {
+    pub title: TestMessage,
+    pub axes: Vec<ParallelAxisData>,
+    pub group_title: String,
+    pub groups: Vec<String>,
+    #[serde(default)]
+    pub top: Option<usize>,
+    pub lines: Vec<ParallelRow>,
+    pub key: TestMessage,
+}
+
+/// A binned scatterplot (P10): each bin's centre and count.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BinnedPlot {
+    pub title: TestMessage,
+    pub x_title: TestMessage,
+    pub y_title: TestMessage,
+    pub key_title: TestMessage,
+    pub hexagons: bool,
+    pub log: bool,
+    pub x_width: f64,
+    pub y_width: f64,
+    pub cells: Vec<(f64, f64, f64)>,
+    #[serde(default)]
+    pub line: Option<(f64, f64)>,
+    pub means: Vec<(f64, f64, Option<f64>)>,
+    pub key: TestMessage,
+}
+
+/// A map of a wafer plot: its sites (x, y, value, code, left out by the edge) and its shading.
+#[derive(Clone, Debug, Deserialize)]
+pub struct WaferMapData {
+    pub name: String,
+    pub sites: Vec<(f64, f64, f64, Option<usize>, bool)>,
+    pub shading: Vec<Vec<f64>>,
+}
+
+/// A wafer plot (P10): one map or several, on one scale of color.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WaferPlot {
+    pub title: TestMessage,
+    pub key_title: TestMessage,
+    pub diameter: f64,
+    pub exclusion: f64,
+    pub notch: String,
+    /// "sequential", "diverging" or "codes".
+    pub kind: String,
+    pub low: f64,
+    pub high: f64,
+    #[serde(default)]
+    pub target: Option<f64>,
+    pub codes: Vec<String>,
+    pub passes: Vec<bool>,
+    /// How a site's value is written.
+    pub format: String,
+    pub maps: Vec<WaferMapData>,
+    pub key: TestMessage,
+}
+
 /// A dendrogram (P9's cluster analyses): the items' names in the order drawn, each join's two
 /// nodes (the items by place, then the joins in order) and height, each item's final cluster and
 /// the height of the cut into them.
@@ -637,6 +717,13 @@ pub struct TestResult {
     pub dendrograms: Vec<DendrogramPlot>,
     #[serde(default)]
     pub zones: Vec<ZonesChart>,
+    /// Parallel coordinates, binned scatter and wafer plots (P10).
+    #[serde(default)]
+    pub parallels: Vec<ParallelPlot>,
+    #[serde(default)]
+    pub binned: Vec<BinnedPlot>,
+    #[serde(default)]
+    pub wafers: Vec<WaferPlot>,
     /// Correlograms (P9).
     #[serde(default)]
     pub correlograms: Vec<CorrelogramChart>,

@@ -95,9 +95,24 @@ pub struct SurfaceGrid {
 }
 
 /// The mean in two passes, as one-way ANOVA takes its means.
-fn mean(values: &[f64]) -> f64 {
+pub(crate) fn mean(values: &[f64]) -> f64 {
     let rough = fsum(values.iter().copied()) / values.len() as f64;
     rough + remainder(values, rough)
+}
+
+/// Shepard's mean of `values`, each weighted by the inverse of its squared distance `d2`, worked as
+/// their mean `centre` plus the weighted mean of their departures from it; the mean of those at a
+/// distance of 0 when there are any. Each weight is the nearest one's d² over its own, so none
+/// overflows.
+pub(crate) fn inverse_distance(d2: &[f64], values: &[f64], centre: f64, departures: &[f64]) -> f64 {
+    let on: Vec<f64> = d2.iter().zip(values).filter(|(d, _)| **d == 0.0).map(|(_, v)| *v).collect();
+    if !on.is_empty() {
+        return mean(&on);
+    }
+    let nearest = d2.iter().copied().fold(f64::INFINITY, f64::min);
+    let weights: Vec<f64> = d2.iter().map(|d| nearest / d).collect();
+    let top = fsum(weights.iter().zip(departures).map(|(w, d)| w * d));
+    centre + top / fsum(weights.iter().copied())
 }
 
 /// The different values, in order.
@@ -109,7 +124,7 @@ fn distinct(values: &[f64]) -> Vec<f64> {
 }
 
 /// A round number k·c·10ᵉ, as the double nearest its decimal digits; `c10` is 10c.
-fn round_number(k: i128, c10: i128, e: i32) -> f64 {
+pub(crate) fn round_number(k: i128, c10: i128, e: i32) -> f64 {
     format!("{}e{}", k * c10, e - 1).parse().unwrap_or(f64::NAN)
 }
 
@@ -233,16 +248,7 @@ pub fn surface_grid(input: &SurfaceGridInput) -> Result<SurfaceGrid, EngineError
                     let (du, dv) = (u[k] - un, v[k] - vn);
                     d2[k] = du * du + dv * dv;
                 }
-                let on: Vec<f64> = (0..n).filter(|&k| d2[k] == 0.0).map(|k| zs[k]).collect();
-                let value = if on.is_empty() {
-                    let nearest = d2.iter().copied().fold(f64::INFINITY, f64::min);
-                    let weights: Vec<f64> = d2.iter().map(|d| nearest / d).collect();
-                    let top = fsum(weights.iter().zip(&departures).map(|(w, d)| w * d));
-                    centre + top / fsum(weights.iter().copied())
-                } else {
-                    mean(&on)
-                };
-                line.push(value);
+                line.push(inverse_distance(&d2, &zs, centre, &departures));
             }
             z.push(line);
         }

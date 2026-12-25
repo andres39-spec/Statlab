@@ -159,6 +159,11 @@ fn check_level(level: f64) -> Result<(), EngineError> {
     if level > 0.0 && level < 1.0 { Ok(()) } else { Err(EngineError::new("The confidence level must be between 0 and 1.")) }
 }
 
+/// N, r, its interval and p-value for one pair of columns, for the graphs that show them.
+pub(crate) fn correlation_of(x: &[f64], y: &[f64], method: CorrelationMethod, level: f64) -> (usize, f64, f64, f64, f64) {
+    correlation_pair(&Centered::of(x, method), &Centered::of(y, method), method, level)
+}
+
 fn correlation_pair(x: &Centered, y: &Centered, method: CorrelationMethod, level: f64) -> (usize, f64, f64, f64, f64) {
     let n = x.d.len();
     let nan = f64::NAN;

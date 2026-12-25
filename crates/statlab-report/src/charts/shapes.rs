@@ -138,6 +138,10 @@ pub const DIVERGING: [ColorRole; 9] = [
     ColorRole::Div9,
 ];
 
+/// The diverging ramp in seven steps (the wafer plot's), its middle and its ends the same.
+pub const DIVERGING_7: [ColorRole; 7] =
+    [ColorRole::Div1, ColorRole::Div3, ColorRole::Div4, ColorRole::Div5, ColorRole::Div6, ColorRole::Div7, ColorRole::Div9];
+
 pub const PRINT_PALETTE: ChartPalette = ChartPalette([
     "#1f4fbf", "#e3eafa", "#b42318", "#1b1f24", "#57606b", "#b8bec7", "#ffffff", "#e8eaed", "#b42318", "#1f4fbf", "#c2410c", "#0d9488",
     "#7e22ce", "#a16207", "#db2777", "#65a30d", "#15803d", "#b42318", "#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac",

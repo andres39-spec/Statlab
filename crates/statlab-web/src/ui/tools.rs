@@ -797,6 +797,10 @@ const TOOLS: &[(&str, Build)] = &[
     ("graph.3d.wireframe", super::surface_dialogs::wireframe_plot),
     ("graph.advanced.heatmap", super::advanced_graph_dialogs::heatmap),
     ("graph.advanced.correlogram", super::advanced_graph_dialogs::correlogram),
+    // P10: the parallel coordinates, binned scatter and wafer plots.
+    ("graph.advanced.parallel", super::advanced_dialogs::parallel),
+    ("graph.advanced.binned-scatterplot", super::advanced_dialogs::binned_scatterplot),
+    ("graph.advanced.wafer", super::advanced_dialogs::wafer),
     ("stat.control-charts.subgroups.xbar-r", super::control_dialogs::xbar_r),
     ("stat.control-charts.subgroups.xbar-s", super::control_dialogs::xbar_s),
     ("stat.control-charts.subgroups.xbar", super::control_dialogs::xbar),
