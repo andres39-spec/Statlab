@@ -105,6 +105,7 @@ Las ocho señales forman tres grupos: las tres temperaturas; las señales del ac
 - **Elige representantes con un motivo.** Escoge la variable más fácil de medir, la más cercana al requisito del cliente o la más confiable.
 - **Revisa el signo dentro de cada grupo.** Un grupo formado con 1 − |r| puede tener variables de signo opuesto, como el grupo del filtro.
 - **Confirma con el conocimiento del proceso.** Un grupo sin sentido físico suele reflejar un problema compartido de datos, como dos sensores registrados por el mismo canal defectuoso.
+- **Cuidado con una variable forzada a entrar en un grupo.** El corte pone cada variable en algún grupo, así que una que no se mueve con ninguna otra igual cae en uno, y agrupar encuentra grupos incluso en datos que no los tienen. StatLab nombra cualquier variable cuya correlación promedio con el resto de su grupo (en valor absoluto, con 1 − |r|) es menor que 0.3, y no ofrece quitar ninguna cuando ningún grupo se mueve junto.
 
 ## Errores comunes
 

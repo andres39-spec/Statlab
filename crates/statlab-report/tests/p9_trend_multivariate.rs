@@ -149,3 +149,56 @@ fn principal_components_say_what_fits() {
     let text = all_texts(&three);
     assert!(text.contains("the first 3 together carry") && text.contains("give the first 3 components names"), "{text}");
 }
+
+fn variables(change: impl Fn(&mut Value)) -> Value {
+    let case = reference("cluster.json", "The six attributes (Help › Examples)");
+    let mut value = case["expected"].clone();
+    value["n"] = json!(18);
+    change(&mut value);
+    let k = value["correlations"].as_array().unwrap().len();
+    let meta = json!({
+        "kind": "variables",
+        "names": (1..=k).map(|i| format!("v{i}")).collect::<Vec<_>>(),
+        "distance": case["input"]["distance"],
+        "linkage": case["input"]["linkage"],
+        "partition": "clusters",
+        "clusters": value["clusters"].as_array().unwrap().len(),
+        "decimals": 1,
+    });
+    to_serde(&statlab_report::scripts::cluster::read_cluster(&from_serde(&meta), Some(&from_serde(&value))).unwrap())
+}
+
+/// A measurement the cut puts in a group it barely moves with is named, the caution that grouping
+/// always finds groups is given, and with no group that moves together nothing is offered to drop.
+#[test]
+fn cluster_variables_name_a_measurement_forced_into_a_group() {
+    let six = variables(|_| {});
+    let text = all_texts(&six);
+    assert!(text.contains("Grouping always finds groups"), "{text}");
+    assert!(text.contains("within a group of measurements that move together") && !text.contains("barely move"), "{text}");
+
+    // v6 moves with v1 to v3 at 0.28 on average: in their group only because of the cut.
+    let forced = variables(|v| {
+        v["clusters"] = json!([[1, 2, 3, 6], [4, 5]]);
+        v["done"] = json!(4);
+    });
+    let text = all_texts(&forced);
+    assert!(text.contains("v6 barely moves with the rest of its group") && text.contains("it sits at 0.28"), "{text}");
+    assert!(text.contains("Keep the measurements that go with no group"), "{text}");
+
+    // Nothing moves together: no measurement is offered to drop.
+    let apart = variables(|v| {
+        let mut r = vec![vec![0.0; 6]; 6];
+        for (i, row) in r.iter_mut().enumerate() {
+            row[i] = 1.0;
+        }
+        r[0][1] = 0.05;
+        r[1][0] = 0.05;
+        v["correlations"] = json!(r);
+        v["clusters"] = json!([[1, 2, 3, 6], [4, 5]]);
+        v["done"] = json!(4);
+    });
+    let text = all_texts(&apart);
+    assert!(text.contains("v1, v2, v3, v4, v5 and v6 barely move with the rest of their groups"), "{text}");
+    assert!(text.contains("keep every measurement for now") && !text.contains("one may be enough to keep"), "{text}");
+}
