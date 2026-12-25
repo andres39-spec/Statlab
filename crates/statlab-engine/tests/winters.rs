@@ -164,3 +164,49 @@ fn refuses_what_it_cannot_work_with() {
     let out = run(&base(json!({ "values": [0, -4, 9, 12, 17, -11, 13, 19], "model": "additive" })));
     assert_eq!(out["accuracy"]["mape"].as_f64().is_some(), true);
 }
+
+/// The Learn article's compressor shipments (content/learn/*/winters-method.md), to every digit it
+/// prints.
+#[test]
+fn reproduces_the_learn_article() {
+    let shipments = json!([438, 592, 687, 351, 506, 684, 751, 428, 522, 699, 850, 446, 551, 747, 898, 483, 610, 806, 951, 502]);
+    let at = |x: &Value, digits: i32| {
+        let scale = 10f64.powi(digits);
+        (x.as_f64().unwrap() * scale).round() / scale
+    };
+    let out = run(&json!({ "values": shipments, "length": 4, "model": "multiplicative", "forecasts": 4 }));
+    assert_eq!((at(&out["initial"]["level"], 1), at(&out["initial"]["trend"], 1)), (558.5, -16.6));
+    let indices: Vec<f64> = out["initial"]["seasonal"].as_array().unwrap().iter().map(|s| at(s, 4)).collect();
+    assert_eq!(indices, [0.8631, 1.1390, 1.3098, 0.6876]);
+    // The first update.
+    assert_eq!(at(&out["fits"][0], 1), 467.7);
+    assert_eq!(at(&out["level"][0], 2), 535.01);
+    assert_eq!(at(&out["trend"][0], 2), -17.98);
+    assert_eq!(at(&out["seasonal"][0], 4), 0.8542);
+    let fits: Vec<f64> = out["fits"].as_array().unwrap().iter().map(|f| at(f, 1)).collect();
+    assert_eq!(
+        fits,
+        [
+            467.7, 588.9, 654.5, 335.4, 406.9, 556.6, 665.0, 355.0, 472.7, 645.3, 754.2, 415.2, 538.7, 729.4, 855.4, 462.6, 594.4, 808.7,
+            949.8, 508.9
+        ]
+    );
+    let acc = &out["accuracy"];
+    assert_eq!((at(&acc["mape"], 2), at(&acc["mad"], 2), at(&acc["msd"], 1)), (6.82, 40.77, 2970.9));
+    assert_eq!((at(&out["final"]["level"], 2), at(&out["final"]["trend"], 2)), (697.18, 12.34));
+    let last: Vec<f64> = out["final"]["seasonal"].as_array().unwrap().iter().map(|s| at(s, 4)).collect();
+    assert_eq!(last, [0.9075, 1.1993, 1.3845, 0.7263]);
+    assert_eq!(at(&out["deltaW"], 2), 40.79);
+    let forecasts: Vec<[f64; 3]> =
+        out["forecasts"].as_array().unwrap().iter().map(|f| [at(&f["forecast"], 1), at(&f["lower"], 1), at(&f["upper"], 1)]).collect();
+    assert_eq!(forecasts, [[643.9, 543.9, 743.8], [865.8, 763.7, 967.8], [1016.5, 912.3, 1120.8], [542.3, 435.6, 648.9]]);
+    // The weights searched for, and the additive form's MAPE.
+    let searched = run(&json!({ "values": shipments, "length": 4, "model": "multiplicative", "forecasts": 4, "optimize": true }));
+    let w = &searched["weights"];
+    assert_eq!((at(&w["level"], 3), at(&w["trend"], 3), at(&w["seasonal"], 3)), (0.818, 0.207, 0.0));
+    assert_eq!(at(&searched["accuracy"]["msd"], 1), 794.6);
+    let forecasts: Vec<f64> = searched["forecasts"].as_array().unwrap().iter().map(|f| at(&f["forecast"], 1)).collect();
+    assert_eq!(forecasts, [639.7, 855.5, 996.8, 530.1]);
+    let additive = run(&json!({ "values": shipments, "length": 4, "model": "additive" }));
+    assert_eq!(at(&additive["accuracy"]["mape"], 2), 8.08);
+}
