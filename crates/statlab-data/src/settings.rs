@@ -1568,14 +1568,15 @@ pub fn shape_of(id: &str) -> Option<Shape> {
         // P9: cluster observations and cluster variables.
         "stat.multivariate.cluster-observations" => cluster_shape(false),
         "stat.multivariate.cluster-variables" => cluster_shape(true),
-        // P9: the correlograms; lags null for the default, differences at a lag (0 for none).
+        // P9: the correlograms; lags null for the default (at most 1,000, and n/2, which the engine
+        // checks), differences at a lag (0 for none).
         "stat.time-series.autocorrelation" | "stat.time-series.partial-autocorrelation" => {
-            obj(vec![("column", Shape::Column), ("lags", nullable(whole(1.0, 100_000.0))), ("difference", whole(0.0, 100_000.0))])
+            obj(vec![("column", Shape::Column), ("lags", nullable(whole(1.0, 1000.0))), ("difference", whole(0.0, 100_000.0))])
         }
         "stat.time-series.cross-correlation" => obj(vec![
             ("x", Shape::Column),
             ("y", Shape::Column),
-            ("lags", nullable(whole(1.0, 100_000.0))),
+            ("lags", nullable(whole(1.0, 1000.0))),
             ("difference", whole(0.0, 100_000.0)),
         ]),
         // P9: principal components and item analysis.

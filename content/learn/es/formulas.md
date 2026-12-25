@@ -1224,7 +1224,7 @@ La correlación cruzada de dos series del mismo largo empareja la primera en el 
 rₓᵧ(k) = Σₜ (xₜ₊ₖ − x̄)(yₜ − ȳ) / √(Σₜ (xₜ − x̄)² · Σₜ (yₜ − ȳ)²)
 ```
 
-Los rezagos de omisión son n/4 hasta 240 valores y √n + 45 por encima, y √n + 10 en cada sentido para la correlación cruzada (a lo más n − 1). Cada serie se centra en su primer valor más la media de las desviaciones respecto a él, y cada suma se redondea correctamente, así que los valores lejos de 0 conservan sus dígitos. Ver [autocorrelación](learn:autocorrelation), [autocorrelación parcial](learn:partial-autocorrelation) y [correlación cruzada](learn:cross-correlation).
+Los rezagos de omisión son n/4 hasta 240 valores y √n + 45 por encima, y √n + 10 en cada sentido para la correlación cruzada, todos a lo más n/2 y 1000. Cada serie se centra en su primer valor más la media de las desviaciones respecto a él, y cada suma se redondea correctamente o se compensa, así que los valores lejos de 0 conservan sus dígitos. Ver [autocorrelación](learn:autocorrelation), [autocorrelación parcial](learn:partial-autocorrelation) y [correlación cruzada](learn:cross-correlation).
 ## Promedio móvil y suavización exponencial
 
 La serie y₁ … yₙ tiene un valor en cada periodo. Cada método da un ajuste para el periodo t, su pronóstico hecho un periodo antes, y el error eₜ = yₜ − ŷₜ. Sobre los m periodos con ajuste:

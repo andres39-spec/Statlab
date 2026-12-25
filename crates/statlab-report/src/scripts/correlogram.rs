@@ -1,7 +1,8 @@
 //! Stat › Time Series › Autocorrelation, Partial autocorrelation and Cross correlation (P9). The
 //! builders write Show-code Python that works each function out as the Rust engine does
 //! (statlab-engine's `correlogram.rs`): the series without the empty cells at its ends, differenced
-//! if asked, its deviations from the mean scaled by a power of two and every sum by `math.fsum`;
+//! if asked, its deviations from the mean scaled by a power of two and every sum by `math.fsum`
+//! (the engine's long sums of products are compensated, which agrees to the last bit or so);
 //! Bartlett's standard errors, the limits from Student's t and Ljung and Box's Q with its
 //! chi-square p-value; the Durbin-Levinson recursion; and the cross correlation at each shift.
 //! Also the engine's input, and the readers that turn the engine's output into a "test" result.
@@ -43,6 +44,7 @@ from scipy.stats import t as student_t
 
 MOST_VALUES = 100_000
 FEWEST = 3
+MOST_LAGS = 1000  # and at most n/2: past it fewer than half the values pair up
 
 
 def whole(value, what):
@@ -78,24 +80,31 @@ def series(values, difference):
 
 def deviations(x):
     """The mean, and the deviations from it scaled by a power of two (None if all are the same):
-    the first value plus the mean of the departures from it, so values far from 0 keep their digits."""
-    origin = x[0]
-    departures = [v - origin for v in x]
+    the first value plus the mean of the departures from it, so values far from 0 keep their digits.
+    Values near the largest double, whose departures pass it, are worked in eighths."""
+    unit = 0 if all(math.isfinite(v - x[0]) for v in x) else 3
+    origin = math.ldexp(x[0], -unit)
+    departures = [math.ldexp(v, -unit) - origin for v in x]
     shift = math.fsum(departures) / len(x)
     d = [v - shift for v in departures]
+    mean = math.ldexp(origin + shift, unit)
     largest = max(abs(v) for v in d)
     if largest == 0 or not math.isfinite(largest):
-        return origin + shift, None
+        return mean, None
     exponent = math.frexp(largest)[1] - 1
-    return origin + shift, [math.ldexp(v, -exponent) for v in d]
+    return mean, [math.ldexp(v, -exponent) for v in d]
+
+
+def most_lags(n):
+    return min(n // 2, MOST_LAGS)
 
 
 def lags_of(lags, n, default):
     if lags is None:
-        return default
+        return min(default, most_lags(n))
     lags = whole(lags, "number of lags")
-    if lags < 1 or lags > n - 1:
-        raise ValueError(f"With {n} values, ask for 1 to {n - 1} lags.")
+    if lags < 1 or lags > most_lags(n):
+        raise ValueError(f"With {n} values, ask for 1 to {most_lags(n)} lags.")
     return lags
 "#;
 
@@ -166,7 +175,7 @@ mean_x, dx = deviations(x)
 mean_y, dy = deviations(y)
 if dx is None or dy is None:
     raise ValueError("Every value of a series is the same, so it cannot move with the other.")
-lags = lags_of(lags, n, min(math.isqrt(n) + 10, n - 1))
+lags = lags_of(lags, n, math.isqrt(n) + 10)
 scale = math.sqrt(math.fsum(v * v for v in dx)) * math.sqrt(math.fsum(v * v for v in dy))
 rows = []
 for k in range(-lags, lags + 1):

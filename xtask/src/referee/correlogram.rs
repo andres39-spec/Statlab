@@ -154,7 +154,7 @@ fn random(referee: &mut Referee) -> Result<()> {
             _ => 0.0,
         };
         let usable = n.saturating_sub(difference as usize);
-        let lags = if k % 3 == 0 && usable > 2 { json!(1 + (random.next() * (usable - 1) as f64).floor() as usize) } else { Value::Null };
+        let lags = if k % 3 == 0 && usable > 2 { json!(1 + (random.next() * (usable / 2) as f64).floor() as usize) } else { Value::Null };
         let command = if k % 2 == 0 { ACF } else { PACF };
         let (columns, settings) = auto(cells, lags, difference);
         check(referee, command, columns, &settings, &format!("random correlogram {k}"))?;
@@ -166,7 +166,7 @@ fn random(referee: &mut Referee) -> Result<()> {
         let y: Vec<Option<f64>> = (0..n).map(|t| Some(((3.0 * driver[t] + normal(&mut random)) * 1e3).round() / 1e3)).collect();
         let x: Vec<Option<f64>> = (0..n).map(|t| Some(driver[t + lead])).collect();
         let difference = if k % 4 == 3 { 1.0 } else { 0.0 };
-        let lags = if k % 3 == 0 { json!(1 + (random.next() * (n - 2) as f64).floor() as usize) } else { Value::Null };
+        let lags = if k % 3 == 0 { json!(1 + (random.next() * (n / 2) as f64).floor() as usize) } else { Value::Null };
         let (columns, settings) = cross(x, y, lags, difference);
         check(referee, CCF, columns, &settings, &format!("random cross correlation {k}"))?;
     }
@@ -182,6 +182,7 @@ fn edges(referee: &mut Referee) -> Result<()> {
         ("near 1e150", wavy.iter().map(|v| Some(1e150 * v)).collect()),
         ("near 1e-150", wavy.iter().map(|v| Some(1e-150 * v)).collect()),
         ("near 1e300", wavy.iter().map(|v| Some(1e300 * v)).collect()),
+        ("near the largest double", some(&[1e308, -1e308, 1.7e308, -0.5e308, 0.9e308, -1.6e308, 1.2e308])),
         ("a constant", some(&[4.0; 10])),
         ("a gap inside", vec![Some(1.0), Some(2.0), None, Some(4.0), Some(3.0)]),
         ("two values", some(&[1.0, 2.0])),
@@ -193,8 +194,8 @@ fn edges(referee: &mut Referee) -> Result<()> {
         }
     }
     for (label, lags, difference) in [
-        ("the most lags", json!(39), 0.0),
-        ("too many lags", json!(40), 0.0),
+        ("the most lags", json!(20), 0.0),
+        ("too many lags", json!(21), 0.0),
         ("lags of 0", json!(0), 0.0),
         ("lags of 2.5", json!(2.5), 0.0),
     ] {
@@ -219,6 +220,7 @@ fn edges(referee: &mut Referee) -> Result<()> {
         ),
         ("cross: different lengths", some(&wavy), some(&shifted[..30])),
         ("cross: a constant", some(&wavy), some(&[2.0; 40])),
+        ("cross: near the largest double", wavy.iter().map(|v| Some(1.5e307 * v)).collect(), some(&shifted)),
     ] {
         let (columns, settings) = cross(x, y, Value::Null, 0.0);
         check(referee, CCF, columns, &settings, label)?;

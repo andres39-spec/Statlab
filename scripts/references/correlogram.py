@@ -19,7 +19,8 @@ For a series x₁, …, xₙ (after lag-d differences xₜ − xₜ₋d when ask
   and common quality software's help example (upstream and downstream sediment) give it. Limits
   ±2/√n.
 - The default number of lags: n/4 for up to 240 values, √n + 45 above (whole lags, at least 1),
-  as common quality software takes them; for cross correlation √n + 10 each way, at most n − 1.
+  as common quality software takes them; for cross correlation √n + 10 each way. At most n/2 lags
+  (each way for cross correlation) and at most 1,000, as the engine allows.
 
 Published cases: the e-Handbook's autocorrelations of LEW.DAT (section 1.3.5.12, the beam
 deflections, printed to two decimals for lags 1 to 49: −0.31, −0.74, 0.77, …), and the three Learn
@@ -28,7 +29,7 @@ booth's humidity against coating weight). Every case is also held to statsmodels
 (method 'ldbiased'), `ccf` (adjusted=False) and `acorr_ljungbox` within 1e-9 where its double
 precision allows (not past 1e±100 or a billion off). Then seeded cases: an AR(1) and an AR(2)
 series, white noise, differenced and seasonally differenced series, the fewest values (3), the
-most lags (n − 1), more than 240 values, values a billion off and near 1e±150.
+most lags (n/2), more than 240 values, values a billion off, near 1e±150 and near the largest double.
 
 The output is src/analyses/references/correlogram.json. Run from the repository root:
 
@@ -74,12 +75,16 @@ def number(v):
     return float(v)
 
 
+def most_lags(n):
+    return min(n // 2, 1000)
+
+
 def default_lags(n):
-    return max(1, n // 4 if n <= 240 else int(math.isqrt(n)) + 45)
+    return min(most_lags(n), max(1, n // 4 if n <= 240 else int(math.isqrt(n)) + 45))
 
 
 def default_cross_lags(n):
-    return min(n - 1, int(math.isqrt(n)) + 10)
+    return min(most_lags(n), int(math.isqrt(n)) + 10)
 
 
 def series(values, difference):
@@ -260,8 +265,8 @@ add('autocorrelation', acf_case('300 values, the default lags (√n + 45)', long
 add('partial', pacf_case('300 values, the default lags (√n + 45)', long))
 add('autocorrelation', acf_case('The fewest values, 3', [2.0, 5.0, 3.5]))
 add('partial', pacf_case('The fewest values, 3', [2.0, 5.0, 3.5]), statsmodels=False)
-add('autocorrelation', acf_case('The most lags, n − 1', noise[:12], lags=11))
-add('partial', pacf_case('The most lags, n − 1', noise[:12], lags=11), statsmodels=False)  # statsmodels stops at n/2
+add('autocorrelation', acf_case('The most lags, n/2', noise[:12], lags=6))
+add('partial', pacf_case('The most lags, n/2', noise[:12], lags=6), statsmodels=False)  # statsmodels stops below n/2
 far = [v + 1e9 for v in ar(60, [0.6], 0.01, 0.0, 4)]
 add('autocorrelation', acf_case('Values a billion off', far), statsmodels=False)
 add('partial', pacf_case('Values a billion off', far), statsmodels=False)
@@ -283,5 +288,11 @@ add('cross', ccf_case('Values a billion off', [v + 1e9 for v in lead[:40]], [v *
 for scale in (1e150, 1e-150):
     add('cross', ccf_case(f'Values near {scale:g}', [v * scale for v in lead[:50]], [v * scale for v in follow[:50]]),
         statsmodels=False)
+
+# Values near the largest double, whose departures from each other pass it.
+huge = [1e308, -1e308, 1.7e308, -0.5e308, 0.9e308, -1.6e308, 1.2e308, 0.3e308]
+add('autocorrelation', acf_case('Values near the largest double', huge), statsmodels=False)
+add('partial', pacf_case('Values near the largest double', huge, lags=4), statsmodels=False)
+add('cross', ccf_case('Values near the largest double', huge, [v * 1e-300 for v in reversed(huge)]), statsmodels=False)
 
 print(json.dumps(CASES, indent=1, ensure_ascii=False))

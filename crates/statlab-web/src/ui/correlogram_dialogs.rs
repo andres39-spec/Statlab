@@ -13,7 +13,7 @@ use super::gage_dialogs::{number_box, number_reader};
 use super::tools::{Form, Tool, column_choice, empty};
 
 fn whole_one(value: f64) -> Option<Localized> {
-    (!(value >= 1.0 && value.fract() == 0.0 && value <= 100_000.0)).then_some(dl::cgdWholeOne)
+    (!(value >= 1.0 && value.fract() == 0.0 && value <= 1000.0)).then_some(dl::cgdWholeOne)
 }
 
 fn whole_zero(value: f64) -> Option<Localized> {

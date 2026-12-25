@@ -1224,7 +1224,7 @@ The cross correlation of two series of one length pairs the first at time t + k 
 rₓᵧ(k) = Σₜ (xₜ₊ₖ − x̄)(yₜ − ȳ) / √(Σₜ (xₜ − x̄)² · Σₜ (yₜ − ȳ)²)
 ```
 
-The default lags are n/4 for up to 240 values and √n + 45 above, and √n + 10 each way for cross correlation (at most n − 1). Each series is centered on its first value plus the mean of the departures from it, and every sum is correctly rounded, so values far from 0 keep their digits. See [autocorrelation](learn:autocorrelation), [partial autocorrelation](learn:partial-autocorrelation) and [cross correlation](learn:cross-correlation).
+The default lags are n/4 for up to 240 values and √n + 45 above, and √n + 10 each way for cross correlation, all at most n/2 and 1,000. Each series is centered on its first value plus the mean of the departures from it, and every sum is correctly rounded or compensated, so values far from 0 keep their digits. See [autocorrelation](learn:autocorrelation), [partial autocorrelation](learn:partial-autocorrelation) and [cross correlation](learn:cross-correlation).
 ## Moving average and exponential smoothing
 
 The series y₁ … yₙ has a value in every period. Each method gives a fit for period t, its forecast made one period earlier, and the error eₜ = yₜ − ŷₜ. Over the m periods with a fit:

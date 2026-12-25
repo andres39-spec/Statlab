@@ -4,7 +4,8 @@
 
 use serde_json::{Value, json};
 use statlab_engine::correlogram::{
-    CorrelogramInput, CrossInput, autocorrelation, cross_correlation, default_cross_lags, default_lags, partial_autocorrelation,
+    CorrelogramInput, CrossInput, MOST_LAGS, autocorrelation, cross_correlation, default_cross_lags, default_lags, most_lags,
+    partial_autocorrelation,
 };
 
 fn cases(kind: &str) -> Vec<Value> {
@@ -157,7 +158,82 @@ fn reads_the_paint_booth_article() {
 #[test]
 fn takes_the_default_lags() {
     assert_eq!([default_lags(3), default_lags(50), default_lags(240), default_lags(241), default_lags(10_000)], [1, 12, 60, 60, 145]);
-    assert_eq!([default_cross_lags(3), default_cross_lags(40), default_cross_lags(60), default_cross_lags(120)], [2, 16, 17, 20]);
+    // Cross correlation's default stops at n/2 each way, so 3 values take 1 lag and 20 values 10.
+    assert_eq!(
+        [default_cross_lags(3), default_cross_lags(20), default_cross_lags(40), default_cross_lags(60), default_cross_lags(120)],
+        [1, 10, 16, 17, 20]
+    );
+    assert_eq!([most_lags(3), most_lags(12), most_lags(2001), most_lags(100_000)], [1, 6, MOST_LAGS, MOST_LAGS]);
+}
+
+/// A seeded series of `n` values (an AR(1) about 50).
+fn seeded(n: usize) -> Vec<f64> {
+    let mut state = 0x9e37_79b9_7f4a_7c15_u64;
+    let mut previous = 0.0;
+    (0..n)
+        .map(|_| {
+            state = state.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+            let u = (state >> 11) as f64 / (1u64 << 53) as f64 - 0.5;
+            previous = 0.4 * previous + u;
+            50.0 + previous
+        })
+        .collect()
+}
+
+/// The most lags a series may ask for is n/2 and at most 1,000 (each way for cross correlation):
+/// 100,000 values at 1,000 lags take a fraction of a second where every lag up to n − 1 took
+/// minutes, each lag's sum running over every value.
+#[test]
+fn caps_the_lags_and_stays_quick() {
+    let x = seeded(100_000);
+    let y: Vec<f64> = x.iter().rev().copied().collect();
+    let start = std::time::Instant::now();
+    let a = autocorrelation(&CorrelogramInput { values: x.iter().map(|v| Some(*v)).collect(), lags: Some(1000.0), difference: 0.0 })
+        .unwrap();
+    let p = partial_autocorrelation(&CorrelogramInput {
+        values: x.iter().map(|v| Some(*v)).collect(),
+        lags: Some(1000.0),
+        difference: 1.0,
+    })
+    .unwrap();
+    let c = cross_correlation(&CrossInput {
+        x: x.iter().map(|v| Some(*v)).collect(),
+        y: y.iter().map(|v| Some(*v)).collect(),
+        lags: Some(1000.0),
+        difference: 0.0,
+    })
+    .unwrap();
+    // Unoptimized test builds run several times slower than the app; the old quadratic sums took
+    // minutes here.
+    assert!(start.elapsed().as_secs_f64() < 30.0, "{:?}", start.elapsed());
+    assert_eq!((a["rows"].as_array().unwrap().len(), p["rows"].as_array().unwrap().len()), (1000, 1000));
+    assert_eq!(c["rows"].as_array().unwrap().len(), 2001);
+    // The compensated sums agree with correctly rounded ones.
+    let d: Vec<f64> = x.iter().map(|v| v - a["mean"].as_f64().unwrap()).collect();
+    let total = statlab_core::sum::fsum(d.iter().map(|v| v * v));
+    for k in [1usize, 17, 999] {
+        let exact = statlab_core::sum::fsum((0..d.len() - k).map(|t| d[t] * d[t + k])) / total;
+        let got = a["rows"][k - 1]["r"].as_f64().unwrap();
+        assert!((got - exact).abs() < 1e-14, "lag {k}: {got} against {exact}");
+    }
+    let refused = |lags: f64, n: usize| {
+        autocorrelation(&CorrelogramInput { values: x[..n].iter().map(|v| Some(*v)).collect(), lags: Some(lags), difference: 0.0 })
+            .unwrap_err()
+            .to_string()
+    };
+    assert_eq!(refused(1001.0, 100_000), "With 100000 values, ask for 1 to 1000 lags.");
+    assert_eq!(refused(51.0, 100), "With 100 values, ask for 1 to 50 lags.");
+}
+
+/// Values near the largest double part by more than it; they are worked in eighths, not read as
+/// all the same.
+#[test]
+fn measures_values_near_the_largest_double() {
+    let out = acf(&json!({ "values": [1e308, -1e308, 1e308] }));
+    assert!((out["rows"][0]["r"].as_f64().unwrap() + 2.0 / 3.0).abs() < 1e-15, "{out}");
+    assert!((out["mean"].as_f64().unwrap() - 1e308 / 3.0).abs() < 1e293);
+    let cross = ccf(&json!({ "x": [1e308, -1e308, 1e308, -1e308], "y": [1.0, -1.0, 1.0, -1.0] }));
+    assert!((cross["rows"][2]["r"].as_f64().unwrap() - 1.0).abs() < 1e-15, "{cross}");
 }
 
 #[test]
@@ -187,8 +263,8 @@ fn refuses_what_it_cannot_measure() {
     );
     assert_eq!(refusal(json!({ "values": [1.0, 2.0] })), "A series needs at least 3 values.");
     assert_eq!(refusal(json!({ "values": [null, null] })), "The series has no values.");
-    assert_eq!(refusal(json!({ "values": [1.0, 2.0, 4.0, 3.0], "lags": 4 })), "With 4 values, ask for 1 to 3 lags.");
-    assert_eq!(refusal(json!({ "values": [1.0, 2.0, 4.0, 3.0], "lags": 0 })), "With 4 values, ask for 1 to 3 lags.");
+    assert_eq!(refusal(json!({ "values": [1.0, 2.0, 4.0, 3.0], "lags": 3 })), "With 4 values, ask for 1 to 2 lags.");
+    assert_eq!(refusal(json!({ "values": [1.0, 2.0, 4.0, 3.0], "lags": 0 })), "With 4 values, ask for 1 to 2 lags.");
     assert_eq!(refusal(json!({ "values": [1.0, 2.0, 4.0, 3.0], "lags": 1.5 })), "The number of lags must be a whole number.");
     assert_eq!(refusal(json!({ "values": [1.0, 2.0, 4.0, 3.0], "difference": -1 })), "The lag of the differences must be a whole number.");
     assert_eq!(refusal(json!({ "values": [1.0, 2.0, 4.0, 3.0], "difference": 2 })), "Differences at lag 2 need at least 5 values.");

@@ -2696,18 +2696,20 @@ pub const cgdXHint: Localized = Localized {
 };
 pub const cgdLags: Localized = Localized { en: "Number of lags", es: "Número de rezagos" };
 pub const cgdLagsHint: Localized = Localized {
-    en: "Blank for the default: n/4 for up to 240 values, √n + 45 above.",
-    es: "En blanco para el de omisión: n/4 hasta 240 valores, √n + 45 por encima.",
+    en: "Blank for the default: n/4 for up to 240 values, √n + 45 above. At most n/2 and 1000.",
+    es: "En blanco para el de omisión: n/4 hasta 240 valores, √n + 45 por encima. A lo más n/2 y 1000.",
 };
-pub const cgdCrossLagsHint: Localized =
-    Localized { en: "Each way. Blank for the default: √n + 10.", es: "En cada sentido. En blanco para el de omisión: √n + 10." };
+pub const cgdCrossLagsHint: Localized = Localized {
+    en: "Each way. Blank for the default: √n + 10. At most n/2 and 1000.",
+    es: "En cada sentido. En blanco para el de omisión: √n + 10. A lo más n/2 y 1000.",
+};
 pub const cgdDifference: Localized = Localized { en: "Differences at lag", es: "Diferencias en el rezago" };
 pub const cgdDifferenceHint: Localized = Localized {
     en: "0 for none; 1 takes out a trend, 12 a monthly season.",
     es: "0 para ninguna; 1 quita una tendencia, 12 una temporada mensual.",
 };
 pub const cgdWholeOne: Localized =
-    Localized { en: "Enter a whole number of 1 or more.", es: "Escribe un número entero de 1 en adelante." };
+    Localized { en: "Enter a whole number from 1 to 1000.", es: "Escribe un número entero de 1 a 1000." };
 pub const cgdWholeZero: Localized =
     Localized { en: "Enter a whole number of 0 or more.", es: "Escribe un número entero de 0 en adelante." };
 pub const cgdSame: Localized = Localized { en: "Choose two different columns.", es: "Elige dos columnas distintas." };

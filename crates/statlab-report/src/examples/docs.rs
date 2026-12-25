@@ -3406,8 +3406,8 @@ pub fn notes(id: &str) -> Notes {
             (
                 "lags",
                 n(
-                    "The number of lags, a whole number from 1 to one fewer than the values; null (the default) for n/4 with up to 240 values, √n + 45 above.",
-                    "El número de rezagos, un entero de 1 a uno menos que los valores; null (por omisión) para n/4 con hasta 240 valores, √n + 45 por encima.",
+                    "The number of lags, a whole number from 1 to half the values, at most 1000; null (the default) for n/4 with up to 240 values, √n + 45 above.",
+                    "El número de rezagos, un entero de 1 a la mitad de los valores, a lo más 1000; null (por omisión) para n/4 con hasta 240 valores, √n + 45 por encima.",
                 ),
             ),
             (
@@ -3430,8 +3430,8 @@ pub fn notes(id: &str) -> Notes {
             (
                 "lags",
                 n(
-                    "The lags each way, a whole number from 1 to one fewer than the values; null (the default) for √n + 10.",
-                    "Los rezagos en cada sentido, un entero de 1 a uno menos que los valores; null (por omisión) para √n + 10.",
+                    "The lags each way, a whole number from 1 to half the values, at most 1000; null (the default) for √n + 10.",
+                    "Los rezagos en cada sentido, un entero de 1 a la mitad de los valores, a lo más 1000; null (por omisión) para √n + 10.",
                 ),
             ),
             (
