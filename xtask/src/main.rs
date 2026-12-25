@@ -109,8 +109,9 @@ use std::process::{Command, ExitCode};
 /// and Poisson regression and P6f's predictions, raised to 1400 KB for the general linear model and
 /// the response optimizer; 1600 KB for P7's designs of experiments, and 1700 KB at 1498.9 KB with
 /// P7h's Taguchi designs, for the rest of P7; 2000 KB at 1550.9 KB with P8a's time-weighted
-/// charts, for P8's advanced control charts and capability.
-const ENGINE_BUDGET: u64 = 2000 * 1024;
+/// charts, for P8's advanced control charts and capability; 2100 KB at 2009.3 KB with P9's
+/// cluster observations and cluster variables.
+const ENGINE_BUDGET: u64 = 2100 * 1024;
 /// The command line for the npx package (R7): the recipes' checks, the engine, the outputs and the
 /// MCP server in one file, which Node loads from the package, so its size costs only the download:
 /// 2320.7 KB, 59 KB of it the native programs' locale tables, which the WebAssembly does not use (it

@@ -206,13 +206,16 @@ fn random(referee: &mut Referee) -> Result<()> {
     Ok(())
 }
 
+/// A worksheet's numeric columns, each cell a number or missing.
+type Data = Vec<Vec<Option<f64>>>;
+
 fn edges(referee: &mut Referee) -> Result<()> {
     let some = |values: &[f64]| values.iter().map(|&v| Some(v)).collect::<Vec<_>>();
     let base = [[1.2, 1.9, 3.1, 4.4, 5.0, 6.8, 7.1], [0.4, 0.3, 0.9, 0.7, 1.6, 1.1, 1.9]];
     let shifted = |offset: f64, factor: f64| {
         base.iter().map(|c| some(&c.iter().map(|v| offset + factor * v).collect::<Vec<_>>())).collect::<Vec<_>>()
     };
-    let cases: Vec<(&str, &str, Vec<Vec<Option<f64>>>, Value)> = vec![
+    let cases: Vec<(&str, &str, Data, Value)> = vec![
         (
             "identical observations",
             OBSERVATIONS,

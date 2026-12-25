@@ -79,12 +79,8 @@ fn run(case: &Value) -> Value {
         _ => {
             let rows: Vec<Vec<f64>> = serde_json::from_value(input["distances"].clone()).unwrap();
             let n = rows.len();
-            let mut d = Vec::new();
-            for i in 0..n {
-                for j in i + 1..n {
-                    d.push(rows[j][i]);
-                }
-            }
+            // The lower triangle, row by row, as the condensed upper one: d(i, j) for i < j.
+            let d: Vec<f64> = (0..n).flat_map(|i| rows[i + 1..].iter().map(move |row| row[i])).collect();
             let dmax = d.iter().copied().fold(0.0f64, f64::max);
             let joins = amalgamate(n, d, input["linkage"].as_str().unwrap());
             json!({
