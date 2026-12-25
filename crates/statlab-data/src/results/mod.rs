@@ -140,6 +140,7 @@ pub const ANALYSIS_IDS: &[&str] = &[
     "graph.3d.wireframe",
     "graph.advanced.heatmap",
     "graph.advanced.correlogram",
+    "graph.builder",
     "stat.quality.capability.normal",
     "stat.quality.capability.summary",
     "stat.quality.capability.nonnormal",

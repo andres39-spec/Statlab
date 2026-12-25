@@ -41,6 +41,7 @@ pub mod gage;
 pub mod gage_accuracy;
 pub mod gage_run;
 pub mod glm;
+pub mod graph_builder;
 pub mod graphical_summary;
 pub mod graphs;
 pub mod heatmap;

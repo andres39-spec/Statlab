@@ -61,6 +61,7 @@ use super::decomposition::{DecompositionSettings, decomposition_script};
 use super::cluster::{ClusterSettings, cluster_script};
 // P10: the heatmap, the correlogram and tabulated statistics.
 use super::correlation_map::{CorrelationMapSettings, correlation_map_script};
+use super::graph_builder::{Filter, GraphBuilderSettings, graph_builder_script};
 use super::heatmap::{HeatmapSettings, heatmap_script};
 use super::optimizer::{OptimizerGoal, OptimizerSettings, optimizer_script};
 use super::pareto::{ParetoSettings, pareto_script};
@@ -168,6 +169,7 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("graph.3d.surface", "surface_plot.py"),
     ("graph.3d.wireframe", "wireframe_plot.py"),
     ("graph.advanced.heatmap", "heatmap.py"),
+    ("graph.builder", "graph_builder.py"),
     ("graph.advanced.correlogram", "correlogram.py"),
     ("stat.control-charts.subgroups.xbar-r", "xbar_r_chart.py"),
     ("stat.control-charts.subgroups.xbar-s", "xbar_s_chart.py"),
@@ -645,6 +647,38 @@ fn power_settings(test: &str, s: &Value) -> Result<PowerSettings, String> {
     })
 }
 
+/// The Graph builder's settings, as its picture (live, in the app) and its analysis read them.
+pub fn builder_settings(s: &Value) -> Result<GraphBuilderSettings, String> {
+    let filter = field(s, "filter")?;
+    Ok(GraphBuilderSettings {
+        kind: text(s, "type")?,
+        ys: columns(s, "ys")?,
+        x: optional_column(s, "x")?,
+        color: optional_column(s, "color")?,
+        panel: optional_column(s, "panel")?,
+        size: optional_column(s, "size")?,
+        statistic: text(s, "statistic")?,
+        overlay: flag(s, "overlay")?,
+        connect: flag(s, "connect")?,
+        means: flag(s, "means")?,
+        fit: flag(s, "fit")?,
+        shared: flag(s, "shared")?,
+        filter: if filter.is_null() {
+            None
+        } else {
+            Some(Filter {
+                column: column(filter, "column")?,
+                levels: field(filter, "levels")?
+                    .as_array()
+                    .map(|levels| levels.iter().filter_map(|level| level.as_str().map(str::to_owned)).collect()),
+                low: nullable(filter, "low")?,
+                high: nullable(filter, "high")?,
+            })
+        },
+        title: text(s, "title")?,
+    })
+}
+
 fn anom_settings(s: &Value) -> Result<AnomSettings, String> {
     Ok(AnomSettings {
         column: column(s, "column")?,
@@ -849,6 +883,7 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
             };
             heatmap_script(ws, &settings, regional, natural)?
         }
+        "graph.builder" => graph_builder_script(ws, &builder_settings(s)?, regional, natural)?,
         "graph.advanced.correlogram" => {
             let settings = CorrelationMapSettings {
                 columns: columns(s, "columns")?,

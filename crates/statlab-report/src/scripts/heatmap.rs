@@ -71,7 +71,7 @@ high = ${high}
 
 "#;
 
-const CODE: &str = r#"
+pub(super) const CODE: &str = r#"
 
 
 def mean(values):

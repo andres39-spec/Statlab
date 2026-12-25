@@ -611,7 +611,7 @@ const GRAPH: MenuEntry = submenu(
             ],
         ),
         SEP,
-        leaf("builder", "Graph builder", "Generador de gráficas", "P10"),
+        command("builder", "Graph builder…", "Generador de gráficas…"),
     ],
 );
 

@@ -652,6 +652,21 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
         "graph.advanced.correlogram" => {
             vec![("method", s("pearson")), ("level", Js::Number(95.0)), ("order", s("given")), ("shape", s("triangle"))]
         }
+        "graph.builder" => vec![
+            ("ys", Js::Array(Vec::new())),
+            ("x", Js::Null),
+            ("color", Js::Null),
+            ("panel", Js::Null),
+            ("size", Js::Null),
+            ("statistic", s("mean")),
+            ("overlay", Js::Bool(false)),
+            ("connect", Js::Bool(false)),
+            ("means", Js::Bool(false)),
+            ("fit", Js::Bool(false)),
+            ("shared", Js::Bool(true)),
+            ("filter", Js::Null),
+            ("title", s("")),
+        ],
         "graph.bar" => vec![
             ("ys", Js::Array(Vec::new())),
             ("stat", s("mean")),

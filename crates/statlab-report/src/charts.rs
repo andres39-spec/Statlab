@@ -17,6 +17,7 @@ pub mod heatmap;
 pub mod histogram;
 pub mod matrix_plot;
 pub mod means_plot;
+pub mod panels;
 pub mod pareto;
 pub mod pie_chart;
 pub mod power_curve;

@@ -1185,6 +1185,30 @@ pub const ENGINE_ERRORS: &[(&str, &str)] = &[
     ),
     ("σ_z must be above 0.", "σ_z debe ser mayor que 0."),
     ("σ_z needs two subgroups in a row with counts.", "σ_z necesita dos subgrupos seguidos con conteos."),
+    // graph_builder.rs, and the filter's refusal by its builder.
+    ("This graph needs a column of numbers for Y.", "Esta gráfica necesita una columna de números para Y."),
+    ("The graph builder takes at most {} columns for Y.", "El generador de gráficas toma como máximo {} columnas para Y."),
+    ("A scatterplot needs a column of numbers for X.", "Un diagrama de dispersión necesita una columna de números para X."),
+    ("A heat map needs a column for X and one for the color.", "Un mapa de calor necesita una columna para X y otra para el color."),
+    ("This graph needs a column for X.", "Esta gráfica necesita una columna para X."),
+    ("No row has a value for every column chosen.", "Ninguna fila tiene un valor en cada columna elegida."),
+    (
+        "X has {} different values, and this graph takes at most {} along its axis.",
+        "X tiene {} valores distintos, y esta gráfica admite como máximo {} a lo largo de su eje.",
+    ),
+    (
+        "The color column has {} different values, and this graph takes at most {}.",
+        "La columna del color tiene {} valores distintos, y esta gráfica admite como máximo {}.",
+    ),
+    (
+        "An individual value plot takes at most {} values: draw a boxplot or a histogram of so many.",
+        "Una gráfica de valores individuales admite como máximo {} valores: para tantos, dibuja un diagrama de caja o un histograma.",
+    ),
+    (
+        "Points with a size of their own are readable up to {}: take the size away.",
+        "Los puntos con tamaño propio se leen bien hasta {}: quita el tamaño.",
+    ),
+    ("The filter leaves no rows to draw.", "El filtro no deja filas para dibujar."),
     // heatmap.rs
     (
         "A heatmap takes at most {} categories on each axis; these data have {}.",

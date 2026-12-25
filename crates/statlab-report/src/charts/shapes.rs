@@ -434,20 +434,30 @@ pub fn drawing_to_svg(drawing: &Drawing, palette: &ChartPalette) -> String {
     svg
 }
 
-fn moved(shape: &Shape, dy: f64) -> Shape {
+/// The shape moved right by dx and down by dy.
+pub(crate) fn moved(shape: &Shape, dx: f64, dy: f64) -> Shape {
     let mut shape = shape.clone();
     match &mut shape.kind {
-        Kind::Line { y1, y2, .. } => {
+        Kind::Line { x1, y1, x2, y2, .. } => {
+            *x1 += dx;
+            *x2 += dx;
             *y1 += dy;
             *y2 += dy;
         }
         Kind::Polygon { points, .. } | Kind::Path { points, .. } => {
             for point in points {
+                point[0] += dx;
                 point[1] += dy;
             }
         }
-        Kind::Circle { cy, .. } => *cy += dy,
-        Kind::Rect { y, .. } | Kind::Text { y, .. } => *y += dy,
+        Kind::Circle { cx, cy, .. } => {
+            *cx += dx;
+            *cy += dy;
+        }
+        Kind::Rect { x, y, .. } | Kind::Text { x, y, .. } => {
+            *x += dx;
+            *y += dy;
+        }
     }
     shape
 }
@@ -462,7 +472,7 @@ pub fn stack_drawings(drawings: &[Drawing], label: &str) -> Option<Drawing> {
             let mut shapes = Vec::new();
             let mut width = f64::NEG_INFINITY;
             for drawing in drawings {
-                shapes.extend(drawing.shapes.iter().map(|shape| moved(shape, top)));
+                shapes.extend(drawing.shapes.iter().map(|shape| moved(shape, 0.0, top)));
                 top += drawing.height;
                 width = js::max(width, drawing.width);
             }

@@ -46,6 +46,7 @@ pub mod gage_accuracy;
 pub mod gage_run;
 pub mod general_linear_model;
 pub mod glm;
+pub mod graph_builder;
 pub mod graphs;
 pub mod heatmap;
 pub mod item_analysis;
@@ -151,6 +152,7 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         .chain(winters::WORDS)
         // P10: the heatmap, the correlogram and tabulated statistics.
         .chain(heatmap::WORDS)
+        .chain(graph_builder::WORDS)
         .chain(correlation_map::WORDS)
         .chain(tabulated::WORDS)
 }

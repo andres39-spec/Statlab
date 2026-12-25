@@ -322,6 +322,16 @@ pub fn resin_strength() -> Example {
                 object([("columns", names(c, ["strength", "elongation", "temperature", "moisture", "area"])), ("order", text("cluster"))])
             }),
             N::correlogram,
+            step("graph.builder", |c, _| {
+                object([
+                    ("type", text("scatter")),
+                    ("ys", names(c, ["strength"])),
+                    ("x", text(c("moisture"))),
+                    ("color", text(c("supplier"))),
+                    ("fit", statlab_data::json::Js::Bool(true)),
+                ])
+            }),
+            N::builder,
             N::conclusion,
         ],
     }
