@@ -32,7 +32,7 @@ fn forecasts(site: &Site) -> Result<()> {
     assert_eq!(call["input"]["forecasts"], 4);
     // L₀ = 558.5; MAPE 6.82274%; the first forecast, period 21, 643.879 between 543.940 and 743.819.
     let text = page.text(entry)?;
-    for expected in ["Shipments", "558.5", "6.82274", "643.9", "543.9", "743.8"] {
+    for expected in ["Shipments", "558.5", "6.82274", "643.879", "543.940", "743.819", "prediction limits are dashed"] {
         assert!(text.contains(expected), "{expected} in {text}");
     }
     page.no_errors()

@@ -481,6 +481,7 @@ pub fn read_winters(meta: &statlab_data::json::Js, value: Option<&statlab_data::
         "series": series,
         "marks": [],
         "fitY": true,
+        "key": p("winPlotKey"),
     });
 
     let readings = crate::views::plain::winters::winters_readings(&meta, &value);
