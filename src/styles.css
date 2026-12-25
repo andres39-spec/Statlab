@@ -2922,6 +2922,8 @@ select {
 }
 
 .simpane__body {
+  /* What only screen readers read stays inside the scroller. */
+  position: relative;
   padding: 10px 14px 18px;
   line-height: 1.5;
 }
@@ -2972,11 +2974,23 @@ select {
   margin-bottom: 10px;
 }
 
-.simpane__form input:not([type]),
-.simpane__settings input:not([type]),
+.simpane input:not([type='checkbox'], [type='radio']),
 .simpane__settings select {
   width: 100%;
   min-width: 0;
+}
+
+.simpane input:not([type='checkbox'], [type='radio']) {
+  padding: 5px 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font: inherit;
+}
+
+.simpane input[aria-invalid='true'] {
+  border-color: var(--danger);
 }
 
 .simpane__other {
