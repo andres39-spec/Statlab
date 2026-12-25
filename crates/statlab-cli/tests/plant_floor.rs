@@ -130,7 +130,7 @@ fn reading(random: &mut Seeded, i: usize) -> f64 {
     let shift = match i / 40 % 4 {
         1 => 0.018,
         2 => -0.0004 * (i % 40) as f64,
-        3 if i % 2 == 0 => 0.02,
+        3 if i.is_multiple_of(2) => 0.02,
         _ => 0.0,
     };
     Seeded::round(25.0 + 0.01 * random.normal() + shift + if i % 57 == 56 { 0.06 } else { 0.0 }, 3)
