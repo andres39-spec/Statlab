@@ -221,8 +221,10 @@ const CLI_BUDGET: u64 = 10_000 * 1024;
 /// of P9.
 const INTERFACE_BUDGET: u64 = 11_000 * 1024;
 /// The interactive demos of the Learn pages (R11), which a page loads only when it has one: the six
-/// demos with their charts, numbers and words in both languages, measured at 250.8 KB.
-const LEARN_BUDGET: u64 = 260 * 1024;
+/// demos with their charts, numbers and words in both languages, measured at 250.8 KB; 300 KB at
+/// 287.1 KB with P10's quizzes, exercises and learning paths (marking answers, reading numbers with
+/// either decimal mark, and the progress kept in the browser), which most articles now load.
+const LEARN_BUDGET: u64 = 300 * 1024;
 /// The service worker (R11), which the build writes into sw.js as base64 so it starts at once:
 /// measured at 43.9 KB, most of it web-sys's and wasm-bindgen-futures's code for the Cache API.
 const SW_BUDGET: u64 = 50 * 1024;

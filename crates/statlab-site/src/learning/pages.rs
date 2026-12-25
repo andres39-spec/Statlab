@@ -36,23 +36,23 @@ fn w(key: &str, lang: Lang) -> &'static str {
         "onPaths" => ("This article is on these learning paths:", "Este artículo está en estas rutas de aprendizaje:"),
         "paths" => ("Learning paths", "Rutas de aprendizaje"),
         "pathsTitle" => {
-            ("Learning paths: Six Sigma belts, SPC, MSA, DOE and root cause", "Rutas de aprendizaje: cinturones Six Sigma, CEP, MSA y DOE")
+            ("Learning paths: Six Sigma belts, SPC, MSA, DOE and root cause", "Rutas de aprendizaje: cinturones Six Sigma, SPC, MSA y DOE")
         }
         "pathsDescription" => (
             "Free learning paths in order: articles, quizzes and practice exercises with data for Yellow, Green and Black Belt topics, SPC, measurement systems and experiments.",
-            "Rutas de aprendizaje gratuitas y en orden: artículos, cuestionarios y ejercicios con datos para los temas de Yellow, Green y Black Belt, CEP, sistemas de medición y experimentos.",
+            "Rutas de aprendizaje gratuitas y en orden: artículos, cuestionarios y ejercicios con datos para los temas de Yellow, Green y Black Belt, SPC, sistemas de medición y experimentos.",
         ),
         "pathsIntro" => (
             "A path puts the articles in an order that builds, with a quiz after each one, exercises on real-looking data and a final check. Take one from start to finish, or pick the parts you need.",
-            "Una ruta pone los artículos en un orden que construye paso a paso, con un cuestionario después de cada uno, ejercicios con datos como los de una planta y una revisión final. Recórrela completa o toma solo las partes que necesites.",
+            "Una ruta pone los artículos en un orden donde cada uno se apoya en el anterior, con un cuestionario después de cada uno, ejercicios con datos como los de una planta y una revisión final. Recórrela completa o toma solo las partes que necesites.",
         ),
         "practice" => ("Practice exercises", "Ejercicios de práctica"),
         "practiceTitle" => {
-            ("Practice exercises with data: SPC, capability, MSA and more", "Ejercicios de práctica con datos: CEP, capacidad, MSA y más")
+            ("Practice exercises with data: SPC, capability, MSA and more", "Ejercicios de práctica con datos: SPC, capacidad, MSA y más")
         }
         "practiceDescription" => (
             "Free practice exercises for quality and process engineers: a plant situation, a data set to analyze, answers the page checks and a worked solution.",
-            "Ejercicios de práctica gratuitos para ingeniería de calidad y procesos: una situación de planta, datos para analizar, respuestas que la página revisa y una solución resuelta.",
+            "Ejercicios de práctica gratuitos para ingeniería de calidad y procesos: una situación de planta, datos para analizar, respuestas que la página revisa y una solución paso a paso.",
         ),
         "practiceIntro" => (
             "Each exercise gives you a situation at a plant and its data. Open the data in StatLab, run the analysis, and check your numbers and your decision here. The situations and the data are invented.",
@@ -109,18 +109,18 @@ fn w(key: &str, lang: Lang) -> &'static str {
         "run" => ("What to run", "Qué correr"),
         "yourAnswers" => ("Your answers", "Tus respuestas"),
         "numbersNote" => ("Write numbers with a decimal point or a decimal comma.", "Escribe los números con punto o con coma decimal."),
-        "solution" => ("Worked solution", "Solución resuelta"),
+        "solution" => ("Worked solution", "Solución paso a paso"),
         "plain" => ("In plain words", "En palabras sencillas"),
         "details" => ("The details", "Los detalles"),
         "learnFirst" => ("Read first:", "Lee primero:"),
         "hubPaths" => ("Follow a path", "Sigue una ruta"),
         "hubPathsText" => (
             "The articles in an order that builds, with quizzes and a final check: Yellow, Green and Black Belt topics, SPC, measurement systems, experiments and dominant-cause search.",
-            "Los artículos en un orden que construye, con cuestionarios y una revisión final: temas de Yellow, Green y Black Belt, CEP, sistemas de medición, experimentos y búsqueda de la causa dominante.",
+            "Los artículos en un orden donde cada uno se apoya en el anterior, con cuestionarios y una revisión final: temas de Yellow, Green y Black Belt, SPC, sistemas de medición, experimentos y búsqueda de la causa dominante.",
         ),
         "hubPracticeText" => (
             "Plant situations with data to analyze in StatLab, answers the page checks and worked solutions.",
-            "Situaciones de planta con datos para analizar en StatLab, respuestas que la página revisa y soluciones resueltas.",
+            "Situaciones de planta con datos para analizar en StatLab, respuestas que la página revisa y soluciones paso a paso.",
         ),
         "learn" => ("Learn", "Aprende"),
         "breadcrumb" => ("Breadcrumb", "Ruta de navegación"),

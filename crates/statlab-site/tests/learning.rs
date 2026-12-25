@@ -187,7 +187,7 @@ fn an_article_ends_with_its_quiz_which_reads_without_javascript() {
 fn an_exercise_opens_its_data_in_statlab_and_checks_its_answers() {
     for exercise in &SITE.lessons.exercises {
         for (lang, open, solution) in
-            [(Lang::En, "Open the data in StatLab", "Worked solution"), (Lang::Es, "Abrir los datos en StatLab", "Solución resuelta")]
+            [(Lang::En, "Open the data in StatLab", "Worked solution"), (Lang::Es, "Abrir los datos en StatLab", "Solución paso a paso")]
         {
             let html = page(&exercise_page_path(exercise, lang));
             let file = format!("/examples/{}/practice/{}", lang.code(), exercise.slug.get(lang));

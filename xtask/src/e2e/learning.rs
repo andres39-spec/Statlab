@@ -110,7 +110,7 @@ fn quiz(site: &Site) -> Result<()> {
 fn exercise_in_spanish(site: &Site) -> Result<()> {
     let mut page = open(site, "/es/aprende/ejercicios/t-de-2-muestras-adhesivos/")?;
     let asked = questions(&mut page)?;
-    let mut answer = |page: &mut Page, index: usize, text: &str, said: &str| -> Result<String> {
+    let answer = |page: &mut Page, index: usize, text: &str, said: &str| -> Result<String> {
         let field = page.find(Some(asked[index]), "textbox", Name::Is("Tu respuesta"))?;
         page.fill(field, text)?;
         page.press("Enter")?;

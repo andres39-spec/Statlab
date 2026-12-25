@@ -1904,11 +1904,11 @@ Junto a los artículos hay tres páginas de referencia:
 
 ### Rutas de aprendizaje, cuestionarios y ejercicios {#learning-paths}
 
-**Ayuda › Rutas de aprendizaje** abre [statlab.cc/es/aprende/rutas](https://statlab.cc/es/aprende/rutas/) en una pestaña nueva: los artículos en un orden que construye, con algo que hacer en el camino.
+**Ayuda › Rutas de aprendizaje** abre [statlab.cc/es/aprende/rutas](https://statlab.cc/es/aprende/rutas/) en una pestaña nueva: los artículos en un orden donde cada uno se apoya en el anterior, con algo que hacer en el camino.
 
 - **Rutas.** Son siete: los temas de los cursos típicos de Yellow, Green y Black Belt, control estadístico de procesos, sistemas de medición, diseño de experimentos y búsqueda de la causa dominante. Cada una muestra sus módulos, por qué importa cada uno y más o menos cuántas horas toma, y termina con una revisión final. Una ruta de Belt cubre los temas de un curso típico; no es una certificación.
 - **Cuestionarios.** Cada artículo de una ruta termina con unas preguntas. Elige una respuesta y presiona **Revisar respuesta**: la página dice por qué es correcta o incorrecta, y puedes volver a intentarlo cuantas veces quieras.
-- **Ejercicios de práctica.** Situaciones cortas de una planta, cada una con sus datos, en [statlab.cc/es/aprende/ejercicios](https://statlab.cc/es/aprende/ejercicios/). **Abrir los datos en StatLab** los abre en la hoja, en una pestaña nueva; si hay trabajo sin guardar, StatLab pregunta antes de reemplazarlo. Corre el análisis, escribe lo que encontraste (con punto o con coma decimal) y la página lo revisa. La solución resuelta está ahí cuando la quieras.
+- **Ejercicios de práctica.** Situaciones cortas de una planta, cada una con sus datos, en [statlab.cc/es/aprende/ejercicios](https://statlab.cc/es/aprende/ejercicios/). **Abrir los datos en StatLab** los abre en la hoja, en una pestaña nueva; si hay trabajo sin guardar, StatLab pregunta antes de reemplazarlo. Corre el análisis, escribe lo que encontraste (con punto o con coma decimal) y la página lo revisa. La solución paso a paso está ahí cuando la quieras.
 
 Las rutas recuerdan lo que leíste, contestaste y practicaste, y muestran el paso siguiente. Ese avance se queda en este navegador, en esta computadora: no se envía a ningún lado, no te sigue a otra computadora, y puedes empezar una ruta de nuevo o borrarlo todo desde las páginas de las rutas.
 
