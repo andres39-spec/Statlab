@@ -1499,6 +1499,8 @@ pub fn read(id: &str, meta: &Js, value: Option<&Js>) -> Option<Js> {
         // P9: trend analysis and decomposition.
         "stat.time-series.trend" => super::trend_analysis::read_trend(meta, value),
         "stat.time-series.decomposition" => super::decomposition::read_decomposition(meta, value),
+        // P9: cluster observations and cluster variables.
+        "stat.multivariate.cluster-observations" | "stat.multivariate.cluster-variables" => super::cluster::read_cluster(meta, value),
         id if id.starts_with("stat.control-charts.") => read_control_chart(value, meta),
         _ => None,
     }

@@ -542,6 +542,37 @@ fn pre_control_ok(s: &Js) -> bool {
 
 /// The OEE calculator's time units.
 pub const OEE_UNITS: &[&str] = &["minutes", "hours", "seconds"];
+/// Cluster observations and Cluster variables (P9): 2 to 50 columns, for observations a column of
+/// labels and whether to standardize, the distance and linkage, and the final partition by a
+/// number of clusters or a similarity level.
+fn cluster_shape(variables: bool) -> Shape {
+    let mut fields = vec![("columns", columns(2, 50))];
+    if variables {
+        fields.push(("distance", choice(&["correlation", "absolute"])));
+    } else {
+        fields.push(("labels", Shape::OptionalColumn));
+        fields.push(("standardize", Shape::Bool));
+        fields.push(("distance", choice(&["euclidean", "squaredEuclidean", "manhattan", "pearson", "squaredPearson"])));
+    }
+    fields.extend([
+        ("linkage", choice(&["single", "complete", "average", "centroid", "median", "mcquitty", "ward"])),
+        ("partition", choice(&["clusters", "similarity"])),
+        ("clusters", whole(1.0, 2000.0)),
+        ("similarity", nullable(num())),
+    ]);
+    obj(fields)
+}
+
+/// No column given twice, the labels not among the measurements, and a similarity level when the
+/// partition is by one.
+fn cluster_ok(s: &Js) -> bool {
+    let chosen: Vec<f64> = items(s, "columns").iter().filter_map(maybe).collect();
+    let distinct = chosen.iter().enumerate().all(|(i, c)| !chosen[..i].contains(c));
+    let labels_apart = !is_column(s, "labels") || !chosen.contains(&n(s, "labels"));
+    let level = word(s, "partition") != "similarity" || maybe(field(s, "similarity")).is_some_and(f64::is_finite);
+    distinct && labels_apart && level
+}
+
 /// The units of its ideal cycle time.
 pub const OEE_CYCLE_UNITS: &[&str] = &["seconds", "minutes", "hours"];
 
@@ -1476,6 +1507,9 @@ pub fn shape_of(id: &str) -> Option<Shape> {
             ("forecasts", whole(0.0, 1000.0)),
             ("origin", nullable(whole(1.0, 100_000.0))),
         ]),
+        // P9: cluster observations and cluster variables.
+        "stat.multivariate.cluster-observations" => cluster_shape(false),
+        "stat.multivariate.cluster-variables" => cluster_shape(true),
         "stat.dominant-cause.end-count" => obj(vec![
             ("first", Shape::OptionalColumn),
             ("second", Shape::OptionalColumn),
@@ -1957,6 +1991,8 @@ pub fn valid(id: &str, s: &Js) -> bool {
         "stat.quality.oee" => oee_ok(s),
         // P9: decomposition's first value lies within its season.
         "stat.time-series.decomposition" => n(s, "first") <= n(s, "length"),
+        // P9: cluster observations and cluster variables.
+        "stat.multivariate.cluster-observations" | "stat.multivariate.cluster-variables" => cluster_ok(s),
         "stat.dominant-cause.end-count" => {
             // A column not given is null or −1.
             let given = |key: &str| n(s, key) >= 0.0;

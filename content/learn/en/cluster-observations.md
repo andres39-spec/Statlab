@@ -25,7 +25,7 @@ Suppose you have eight machines, each described by several measurements, and you
 
 **1. Standardize.** If the variables are in different units, convert each to z = (x − x̄)/s so that no variable dominates just because of its unit.
 
-**2. Measure distance.** The usual choice is Euclidean distance between standardized items. Others include Manhattan distance and squared Euclidean.
+**2. Measure distance.** The usual choice is Euclidean distance between standardized items. Others include squared Euclidean, Manhattan (the sum of the absolute differences) and Pearson distance, which divides each squared difference by its variable's variance, a way of standardizing inside the distance.
 
 **3. Choose a linkage**, the rule for the distance between two clusters:
 
@@ -33,10 +33,24 @@ Suppose you have eight machines, each described by several measurements, and you
 - **Complete linkage:** the farthest pair. Gives compact clusters of similar size.
 - **Average linkage:** the average of all pairwise distances. A common compromise, used in this example.
 - **Ward's method:** joins the pair that least increases the total within-cluster sum of squares. Gives compact, even clusters.
+- **Centroid and median linkage:** the distance between the clusters' centers, the median method weighing both clusters alike whatever their sizes. A later join can come at a smaller distance than an earlier one, which makes the tree harder to read.
+- **McQuitty's linkage:** the new cluster's distance to another is the plain average of the two joined clusters' distances to it.
+
+All of these follow one recursion, Lance and Williams's (1967), which updates the distances after each join from the distances before it. Ward's, centroid and median linkage have their textbook meaning on squared Euclidean distances.
 
 **4. Join step by step.** At each step, join the two closest clusters and record the distance at which they joined. Some programs also report a similarity level, 100 × (1 − d / d_max), where d_max is the largest distance between any two items.
 
 **5. Cut the tree.** Look for a large jump in the joining distance. Stopping just before the jump gives clusters that are tight inside and far apart.
+
+## How to do it in StatLab
+
+1. Put each measurement in its own numeric column, one row per item, and, if you like, a column naming each item (a die, a lot, a supplier).
+2. Choose **Stat › Multivariate › Cluster observations…**, pick 2 to 50 **Variables** and, optionally, the **Observation labels**. Tick **Standardize the variables** when they are in different units.
+3. Pick the **Distance** (Euclidean, squared Euclidean, Manhattan, Pearson or squared Pearson) and the **Linkage** (single, complete, average, centroid, median, McQuitty or Ward).
+4. Under **Final partition**, give the **Number of clusters** to keep, or a **Similarity level**: StatLab then carries out the joins in order while their similarity is at least that level.
+5. Press **OK**. StatLab lists every join with its similarity and distance levels, the clusters joined, the new cluster's number and its size, and draws the dendrogram with the final clusters in color and the cut as a dashed line. For the final partition it gives each cluster's size, its within-cluster sum of squares and the average and largest distance of its members from its centroid, the centroids (and, when standardized, each cluster's means in the data's units), the distances between the centroids and each item's cluster. A row with a missing value in a chosen column is left out, and the result says how many.
+
+StatLab starts from single linkage, Euclidean distance, no standardizing and one cluster, as common quality software does. Two things to know when comparing the two. When two joins are tied (their distances within 10⁻¹² of the largest distance apart), StatLab joins the pair with the lowest row numbers first, and the new cluster keeps the smaller number; common quality software does not say how it breaks ties, so with tied distances its joins can come in another order. And Ward's, centroid and median linkage are worked by the Lance-Williams recursion on whichever distance is chosen, as common quality software does too; on a distance other than squared Euclidean they lose their textbook meaning, and a join can pass the largest distance between two items, which gives a similarity below 0.
 
 ## Example
 
@@ -53,7 +67,7 @@ An extrusion plant runs eight dies for the same profile. To plan maintenance, th
 | D7 | 0.082 | 1.15 | 460 |
 | D8 | 0.116 | 1.48 | 385 |
 
-Each variable is standardized (means 0.0739 mm, 1.155 µm and 422.0 kg/h; standard deviations 0.0328 mm, 0.327 µm and 33.4 kg/h). With Euclidean distance and average linkage, the joins are:
+Each variable is standardized (means 0.0739 mm, 1.155 µm and 422.0 kg/h; standard deviations 0.0328 mm, 0.326 µm and 33.4 kg/h). With Euclidean distance and average linkage, the joins are:
 
 | Step | Joined | Distance | Clusters left |
 | --- | --- | --- | --- |
@@ -77,7 +91,7 @@ The distance climbs slowly to 1.244 and then jumps to 2.041. Stopping at three c
 | 2 | D2, D6, D7 | 0.081 mm | 1.10 µm | 458 kg/h |
 | 3 | D4, D8 | 0.115 mm | 1.62 µm | 381 kg/h |
 
-Cluster 1 holds accurate, smooth dies at normal output. Cluster 2 runs faster but with more wall deviation, likely a speed setting worth reviewing. Cluster 3 is worse on all three measures: the worn dies, first in line for refurbishment. Complete and single linkage give the same three clusters on these data, which adds confidence.
+Cluster 1 holds accurate, smooth dies at normal output. Cluster 2 runs faster but with more wall deviation, likely a speed setting worth reviewing. Cluster 3 is worse on all three measures: the worn dies, first in line for refurbishment. Complete and single linkage give the same three clusters on these data, which adds confidence. In StatLab, these choices (standardized, Euclidean, average linkage, 3 clusters) give the same joins, with similarity levels from 89.9034 for D2 and D7 down to 15.4993 for the last join.
 
 ## How to read the results
 

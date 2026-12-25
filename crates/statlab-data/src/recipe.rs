@@ -936,6 +936,23 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             ("forecasts", Js::Number(0.0)),
             ("origin", Js::Null),
         ],
+        // P9: cluster observations and cluster variables.
+        "stat.multivariate.cluster-observations" => vec![
+            ("labels", Js::Null),
+            ("standardize", Js::Bool(false)),
+            ("distance", s("euclidean")),
+            ("linkage", s("single")),
+            ("partition", s("clusters")),
+            ("clusters", Js::Number(1.0)),
+            ("similarity", Js::Null),
+        ],
+        "stat.multivariate.cluster-variables" => vec![
+            ("distance", s("correlation")),
+            ("linkage", s("single")),
+            ("partition", s("clusters")),
+            ("clusters", Js::Number(1.0)),
+            ("similarity", Js::Null),
+        ],
         "stat.quality.oee" => vec![
             ("entry", s("columns")),
             ("labels", Js::Null),

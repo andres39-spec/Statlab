@@ -34,6 +34,8 @@ mod menubar;
 mod nonparametrics;
 mod pre_control_oee;
 // P9: trend analysis and decomposition.
+// P9: cluster observations and cluster variables.
+mod cluster;
 mod projects;
 mod quality;
 mod rare_multivariate;
@@ -252,6 +254,8 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(pre_control_oee::TESTS);
     // P9: trend analysis and decomposition.
     tests.extend_from_slice(time_series_trend::TESTS);
+    // P9: cluster observations and cluster variables.
+    tests.extend_from_slice(cluster::TESTS);
     tests.extend_from_slice(end_count::TESTS);
     tests.extend_from_slice(time_weighted::TESTS);
     tests.extend_from_slice(anom::TESTS);

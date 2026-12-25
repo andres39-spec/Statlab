@@ -20,6 +20,7 @@ pub mod capability_python;
 pub mod category_graphs;
 pub mod cause_effect;
 pub mod chunky;
+pub mod cluster;
 pub mod commands;
 pub mod concentration;
 pub mod control_charts;

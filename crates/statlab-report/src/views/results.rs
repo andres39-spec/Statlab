@@ -475,6 +475,23 @@ pub struct HeatmapPlot {
     pub key: TestMessage,
 }
 
+/// A dendrogram (P9's cluster analyses): the items' names in the order drawn, each join's two
+/// nodes (the items by place, then the joins in order) and height, each item's final cluster and
+/// the height of the cut into them.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DendrogramPlot {
+    pub title: TestMessage,
+    pub y_title: TestMessage,
+    pub labels: Vec<String>,
+    pub joins: Vec<(usize, usize, f64)>,
+    #[serde(default)]
+    pub groups: Vec<usize>,
+    #[serde(default)]
+    pub cut: Option<f64>,
+    pub key: TestMessage,
+}
+
 /// A label under a chart of variation: its text and the first and last slot it spans.
 #[derive(Clone, Debug, Deserialize)]
 pub struct VariationSpan {
@@ -565,6 +582,9 @@ pub struct TestResult {
     pub variation: Vec<VariationPlot>,
     #[serde(default)]
     pub heatmaps: Vec<HeatmapPlot>,
+    /// Dendrograms of hierarchical clusterings (P9).
+    #[serde(default)]
+    pub dendrograms: Vec<DendrogramPlot>,
     #[serde(default)]
     pub zones: Vec<ZonesChart>,
     pub readings: Vec<TestMessage>,

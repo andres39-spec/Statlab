@@ -57,6 +57,8 @@ use super::normality::normality_script;
 use super::oee::{OeeNumbers, OeeSettings, oee_script};
 // P9: trend analysis and decomposition.
 use super::decomposition::{DecompositionSettings, decomposition_script};
+// P9: cluster observations and cluster variables.
+use super::cluster::{ClusterSettings, cluster_script};
 use super::optimizer::{OptimizerGoal, OptimizerSettings, optimizer_script};
 use super::pareto::{ParetoSettings, pareto_script};
 use super::power::{PowerSettings, power_script};
@@ -224,6 +226,9 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.dominant-cause.concentration", "concentration_chart.py"),
     ("stat.dominant-cause.pre-control", "pre_control.py"),
     ("stat.quality.oee", "oee_calculator.py"),
+    // P9: cluster observations and cluster variables.
+    ("stat.multivariate.cluster-observations", "cluster_observations.py"),
+    ("stat.multivariate.cluster-variables", "cluster_variables.py"),
     ("stat.dominant-cause.end-count", "end_count_test.py"),
     ("stat.dominant-cause.b-vs-c", "b_vs_c_test.py"),
     ("stat.dominant-cause.paired-comparisons", "paired_comparisons.py"),
@@ -1437,6 +1442,24 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                     },
                     time_unit: text(s, "timeUnit")?,
                     cycle_unit: text(s, "cycleUnit")?,
+                },
+            )?
+        }
+        // P9: cluster observations and cluster variables.
+        "stat.multivariate.cluster-observations" | "stat.multivariate.cluster-variables" => {
+            let variables = id.ends_with("variables");
+            cluster_script(
+                ws,
+                &ClusterSettings {
+                    variables,
+                    columns: columns(s, "columns")?,
+                    labels: if variables { None } else { optional_column(s, "labels").ok().flatten() },
+                    standardize: !variables && flag(s, "standardize")?,
+                    distance: text(s, "distance")?,
+                    linkage: text(s, "linkage")?,
+                    partition: text(s, "partition")?,
+                    clusters: number(s, "clusters")?,
+                    similarity: nullable(s, "similarity")?,
                 },
             )?
         }

@@ -5,10 +5,10 @@
 
 use statlab_data::worksheet::{CellValue, ColumnType, Value};
 
-use super::example::{ColumnValues, Example, ExampleColumn, ExampleItem, names, note, object, step, text};
+use statlab_data::json::Js;
+
+use super::example::{ColumnValues, Example, ExampleColumn, ExampleItem, names, note, number, object, step, text};
 use crate::i18n::Localized;
-// P9: trend analysis and decomposition.
-use super::example::number;
 
 fn named(en: &'static str, es: &'static str) -> Localized {
     Localized { en, es }
@@ -136,6 +136,29 @@ pub fn coffee_roastery() -> Example {
                 ])
             }),
             DECOMPOSITION,
+            // P9: cluster observations and cluster variables.
+            step("stat.multivariate.cluster-observations", |c, _| {
+                object([
+                    ("columns", names(c, ["acidity", "aroma", "sweetness", "body", "bitterness", "aftertaste"])),
+                    ("labels", text(c("coffee"))),
+                    ("standardize", Js::Bool(true)),
+                    ("distance", text("squaredEuclidean")),
+                    ("linkage", text("ward")),
+                    ("partition", text("clusters")),
+                    ("clusters", number(3.0)),
+                ])
+            }),
+            CLUSTER_OBSERVATIONS,
+            step("stat.multivariate.cluster-variables", |c, _| {
+                object([
+                    ("columns", names(c, ["acidity", "aroma", "sweetness", "body", "bitterness", "aftertaste"])),
+                    ("distance", text("correlation")),
+                    ("linkage", text("average")),
+                    ("partition", text("clusters")),
+                    ("clusters", number(3.0)),
+                ])
+            }),
+            CLUSTER_VARIABLES,
         ],
     }
 }
@@ -159,4 +182,14 @@ const TREND: ExampleItem = note(
 const DECOMPOSITION: ExampleItem = note(
     "The multiplicative decomposition (Stat › Time Series › Decomposition) with a season of 12 months separates that peak: December’s seasonal index is 1.44799, so December’s sales run that many times the trend, November’s 1.1692 and October’s 1.10954, while August’s 0.873887 is the lowest. With the seasons taken out the trend is 1201.32 + 18.4475·t bags. Trend and seasons together miss by a MAD of 55.7302 bags and a MAPE of 3.19771%, against 218.647 and 11.2442% for the trend alone, and forecast 2103.64 bags for the next January and 3662.75 for the next December.",
     "La descomposición multiplicativa (Estadísticas › Series de tiempo › Descomposición) con una estación de 12 meses separa ese pico: el índice estacional de diciembre es 1.44799, así que las ventas de diciembre son esas veces la tendencia, el de noviembre 1.1692 y el de octubre 1.10954, mientras que el de agosto, 0.873887, es el más bajo. Quitadas las estaciones, la tendencia es 1201.32 + 18.4475·t bolsas. Tendencia y estaciones juntas fallan por un MAD de 55.7302 bolsas y un MAPE de 3.19771%, frente a 218.647 y 11.2442% de la tendencia sola, y pronostican 2103.64 bolsas para el próximo enero y 3662.75 para el próximo diciembre.",
+);
+// P9: cluster observations and cluster variables.
+const CLUSTER_OBSERVATIONS: ExampleItem = note(
+    "Cluster observations (Stat › Multivariate › Cluster observations) groups the 18 coffees by all six scores at once, each score standardized so none counts more for its scale, with Ward’s linkage on squared Euclidean distances. Cut into 3 clusters, they are six coffees each, K01 to K06, K07 to K12 and K13 to K18, and the cut is clear: the last join inside a cluster comes at a distance of 5.76203, while joining two of them takes 59.9637. The cluster means in the data’s units tell the clusters apart: the first scores high on acidity (7.70), aroma (7.28) and sweetness (7.37) and low on body (4.43) and bitterness (4.48); the second the other way round, body 7.10, bitterness 7.57 and aftertaste 7.00; the third sits low on nearly everything, acidity 4.65 and aroma 4.72.",
+    "Conglomerado de observaciones (Estadísticas › Multivariado › Conglomerado de observaciones) agrupa los 18 cafés por las seis calificaciones a la vez, cada una estandarizada para que ninguna cuente más por su escala, con el enlace de Ward sobre distancias euclidianas al cuadrado. Cortados en 3 conglomerados, quedan seis cafés en cada uno, K01 a K06, K07 a K12 y K13 a K18, y el corte es claro: la última unión dentro de un conglomerado llega a una distancia de 5.76203, mientras que unir dos de ellos requiere 59.9637. Las medias de los conglomerados en las unidades de los datos los distinguen: el primero califica alto en acidez (7.70), aroma (7.28) y dulzor (7.37) y bajo en cuerpo (4.43) y amargor (4.48); el segundo al revés, cuerpo 7.10, amargor 7.57 y retrogusto 7.00; el tercero queda bajo en casi todo, acidez 4.65 y aroma 4.72.",
+);
+
+const CLUSTER_VARIABLES: ExampleItem = note(
+    "Cluster variables (Stat › Multivariate › Cluster variables) asks which of the six scores say the same thing, with 1 − r as the distance and average linkage. Acidity and sweetness join first (r = 0.944456, similarity 97.2228), then body and bitterness (similarity 95.8955), and aroma joins acidity and sweetness; cut into 3 clusters, the panel is really scoring a bright side (acidity, aroma, sweetness), a heavy side (body, bitterness) and aftertaste on its own.",
+    "Conglomerado de variables (Estadísticas › Multivariado › Conglomerado de variables) pregunta cuáles de las seis calificaciones dicen lo mismo, con 1 − r como distancia y el enlace promedio. Acidez y dulzor se unen primero (r = 0.944456, similitud 97.2228), luego cuerpo y amargor (similitud 95.8955), y el aroma se une a acidez y dulzor; cortado en 3 conglomerados, el panel en realidad califica un lado brillante (acidez, aroma, dulzor), un lado pesado (cuerpo, amargor) y el retrogusto por separado.",
 );

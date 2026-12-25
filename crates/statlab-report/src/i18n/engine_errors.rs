@@ -1378,6 +1378,66 @@ pub const ENGINE_ERRORS: &[(&str, &str)] = &[
         "Give at least one row with the planned time, the ideal cycle time and the total and good counts.",
         "Indica al menos una fila con el tiempo planificado, el tiempo de ciclo ideal y las cantidades total y buena.",
     ),
+    // cluster.rs
+    (
+        "The final partition's number of clusters is a whole number, 1 or more.",
+        "El número de conglomerados de la partición final es un número entero, de 1 en adelante.",
+    ),
+    (
+        "The final partition asks for {} clusters, but only {} items have every value.",
+        "La partición final pide {} conglomerados, pero solo {} elementos tienen todos los valores.",
+    ),
+    ("Give the final partition's similarity level.", "Indica el nivel de similitud de la partición final."),
+    (
+        "The final partition is by a number of clusters or a similarity level.",
+        "La partición final es por un número de conglomerados o por un nivel de similitud.",
+    ),
+    (
+        "The linkage is single, complete, average, centroid, median, McQuitty or Ward.",
+        "El enlace es simple, completo, promedio, centroide, mediana, McQuitty o Ward.",
+    ),
+    ("Clustering takes 2 to {} columns.", "El análisis de conglomerados admite de 2 a {} columnas."),
+    ("Clustering needs finite values.", "El análisis de conglomerados necesita valores finitos."),
+    (
+        "The distance is Euclidean, squared Euclidean, Manhattan, Pearson or squared Pearson.",
+        "La distancia es euclidiana, euclidiana al cuadrado, Manhattan, Pearson o Pearson al cuadrado.",
+    ),
+    (
+        "Cluster observations needs at least 2 rows with a value in every column.",
+        "El conglomerado de observaciones necesita al menos 2 filas con un valor en cada columna.",
+    ),
+    (
+        "Cluster observations takes at most {} observations; these data have {}.",
+        "El conglomerado de observaciones admite como máximo {} observaciones; estos datos tienen {}.",
+    ),
+    (
+        "Standardizing needs every column to vary; column {} has one value in every row used.",
+        "Estandarizar necesita que cada columna varíe; la columna {} tiene un solo valor en todas las filas usadas.",
+    ),
+    (
+        "Pearson distance needs every column to vary; column {} has one value in every row used.",
+        "La distancia de Pearson necesita que cada columna varíe; la columna {} tiene un solo valor en todas las filas usadas.",
+    ),
+    (
+        "The values are too far apart to measure distances between them; record them in other units.",
+        "Los valores están demasiado alejados para medir distancias entre ellos; regístralos en otras unidades.",
+    ),
+    (
+        "The distance between variables is 1 − r (correlation) or 1 − |r| (absolute correlation).",
+        "La distancia entre variables es 1 − r (correlación) o 1 − |r| (correlación absoluta).",
+    ),
+    (
+        "Cluster variables needs at least 2 rows with a value in every column.",
+        "El conglomerado de variables necesita al menos 2 filas con un valor en cada columna.",
+    ),
+    (
+        "Cluster variables takes at most {} rows; these data have {}.",
+        "El conglomerado de variables admite como máximo {} filas; estos datos tienen {}.",
+    ),
+    (
+        "A correlation needs every column to vary; column {} has one value in every row used.",
+        "Una correlación necesita que cada columna varíe; la columna {} tiene un solo valor en todas las filas usadas.",
+    ),
     // Messages a helper fills with a word of its own, spelled out so that the word reads in Spanish too.
     ("The hypothesized standard deviation is not above 0.", "La desviación estándar hipotética no es mayor que 0."),
     ("The hypothesized ratio is not above 0.", "El cociente hipotético no es mayor que 0."),

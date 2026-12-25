@@ -209,6 +209,14 @@ fn sample(id: &str) -> Json {
         "stat.time-series.decomposition" => json!({
             "column": 0, "length": 4, "model": "multiplicative", "components": "trend", "first": 1, "forecasts": 4, "origin": null,
         }),
+        // P9: cluster observations and cluster variables.
+        "stat.multivariate.cluster-observations" => json!({
+            "columns": [0, 1, 6], "labels": 2, "standardize": true, "distance": "euclidean", "linkage": "average",
+            "partition": "clusters", "clusters": 3, "similarity": null,
+        }),
+        "stat.multivariate.cluster-variables" => json!({
+            "columns": [0, 1, 6], "distance": "correlation", "linkage": "average", "partition": "clusters", "clusters": 2, "similarity": null,
+        }),
         "stat.quality.oee" => json!({
             "entry": "columns", "labels": 2, "planned": 1, "downtime": 6, "breakdowns": -1, "setups": -1, "smallStops": -1,
             "cycle": 3, "cycleValue": null, "total": 1, "good": 0, "startupRejects": -1,
@@ -432,7 +440,7 @@ fn changed(id: &str, change: Json) -> Outcome {
 
 #[test]
 fn keep_their_settings_by_column_name_and_run_them_again_wherever_the_columns_moved() {
-    assert_eq!(ANALYSES.len(), 145);
+    assert_eq!(ANALYSES.len(), 147);
     let (sheet, moved) = (sheet(), moved());
     for (id, _) in ANALYSES {
         let first = first_run(id, &sheet);

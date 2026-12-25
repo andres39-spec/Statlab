@@ -162,6 +162,9 @@ pub const ANALYSIS_IDS: &[&str] = &[
     "stat.dominant-cause.pre-control",
     // P5: the OEE calculator.
     "stat.quality.oee",
+    // P9: cluster observations and cluster variables.
+    "stat.multivariate.cluster-observations",
+    "stat.multivariate.cluster-variables",
     "stat.dominant-cause.end-count",
     "stat.dominant-cause.b-vs-c",
     "stat.dominant-cause.paired-comparisons",

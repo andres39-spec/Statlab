@@ -162,6 +162,14 @@ fn settings(id: &str) -> Value {
         "stat.time-series.decomposition" => json!({
             "column": 0, "length": 4, "model": "multiplicative", "components": "trend", "first": 1, "forecasts": 4, "origin": null,
         }),
+        // P9: cluster observations and cluster variables.
+        "stat.multivariate.cluster-observations" => json!({
+            "columns": [0, 2], "labels": 1, "standardize": true, "distance": "squaredEuclidean", "linkage": "ward",
+            "partition": "clusters", "clusters": 3, "similarity": null,
+        }),
+        "stat.multivariate.cluster-variables" => json!({
+            "columns": [0, 2], "distance": "absolute", "linkage": "single", "partition": "similarity", "clusters": 1, "similarity": 50,
+        }),
         "stat.quality.oee" => json!({
             "entry": "columns", "labels": 1, "planned": 3, "downtime": 2, "breakdowns": -1, "setups": -1, "smallStops": -1,
             "cycle": 0, "cycleValue": null, "total": 3, "good": 2, "startupRejects": -1,
@@ -364,7 +372,7 @@ fn settings(id: &str) -> Value {
 
 #[test]
 fn every_command_builds_its_python_and_engine_input() {
-    assert_eq!(ANALYSES.len(), 145);
+    assert_eq!(ANALYSES.len(), 147);
     for (id, file_name) in ANALYSES {
         let output = call(
             "build.run",

@@ -18,6 +18,7 @@ mod calc_tools;
 mod capability_dialogs;
 mod capability_more_dialogs;
 mod category_dialogs;
+mod cluster_dialogs;
 mod control_dialogs;
 mod data_tools;
 mod design_power_dialogs;

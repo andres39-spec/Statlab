@@ -65,6 +65,8 @@ const SCRIPTS: &[(&str, &str)] = &[
     ("preControl.py", "src/analyses/references/pre-control.json"),
     ("oee.py", "src/analyses/references/oee.json"),
     ("endCount.py", "src/analyses/references/end-count.json"),
+    // P9: cluster observations and cluster variables.
+    ("cluster.py", "src/analyses/references/cluster.json"),
     ("multiVari.py", "src/analyses/references/multi-vari.json"),
     ("agreementTolerance.py", "src/analyses/references/agreement-tolerance.json"),
     // P9: trend analysis and decomposition.
@@ -162,6 +164,7 @@ scripts!(
     "preControl.py",
     "oee.py",
     "endCount.py",
+    "cluster.py",
     "multiVari.py",
     "agreementTolerance.py",
     // P9: trend analysis and decomposition.

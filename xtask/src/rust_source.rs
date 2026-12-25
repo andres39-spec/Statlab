@@ -45,6 +45,8 @@ pub fn module_of(command: &str) -> Option<&'static str> {
         // P9: trend analysis and decomposition.
         "stat.time-series.trend" => "trend_analysis",
         "stat.time-series.decomposition" => "decomposition",
+        // P9: cluster observations and cluster variables.
+        "stat.multivariate.cluster-observations" | "stat.multivariate.cluster-variables" => "cluster",
         "stat.dominant-cause.end-count"
         | "stat.dominant-cause.b-vs-c"
         | "stat.dominant-cause.paired-comparisons"

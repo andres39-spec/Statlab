@@ -70,6 +70,8 @@ mod vda5_acceptance;
 // P5: the multi-vari and variability charts, the measurement agreement plot and the tolerance parallelogram.
 mod agreement_tolerance;
 mod multi_vari;
+// P9: cluster observations and cluster variables.
+mod cluster;
 
 use std::io::{BufRead, BufReader, Write};
 use std::panic::AssertUnwindSafe;
@@ -510,6 +512,8 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(tolerance_sampling::TESTS);
     tests.extend_from_slice(vda5_acceptance::TESTS);
     tests.extend_from_slice(multi_vari::TESTS);
+    // P9: cluster observations and cluster variables.
+    tests.extend_from_slice(cluster::TESTS);
     tests.extend_from_slice(agreement_tolerance::TESTS);
     tests.extend_from_slice(pre_control_oee::TESTS);
     tests.extend_from_slice(end_count::TESTS);
