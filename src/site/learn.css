@@ -878,9 +878,15 @@ path.c-series {
   text-decoration: none;
 }
 
-.quiz__list,
 .quiz__answers ol {
   padding-left: 1.4em;
+}
+
+/* A list's own number would sit beside the first line after the legend, so the legend has it. */
+.quiz__list {
+  padding-left: 0;
+  list-style: none;
+  counter-reset: question;
 }
 
 .quiz__question {
@@ -897,6 +903,11 @@ path.c-series {
 .quiz__question legend {
   padding: 0;
   font-weight: 600;
+}
+
+.quiz__question legend::before {
+  counter-increment: question;
+  content: counter(question) ". ";
 }
 
 .quiz__how,
@@ -1051,7 +1062,10 @@ path.c-series {
 }
 
 .exercise__open .button {
-  padding: 10px 20px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 20px;
 }
 
 .button--quiet,
@@ -1066,9 +1080,19 @@ path.c-series {
   margin-top: 32px;
 }
 
+.hub-paths {
+  margin-bottom: 32px;
+}
+
 .cards .state {
   display: block;
   margin-top: 8px;
+}
+
+.path-step__more .state[data-state] {
+  margin-left: 6px;
+  padding-left: 8px;
+  border-left: 1px solid var(--border);
 }
 
 .state,

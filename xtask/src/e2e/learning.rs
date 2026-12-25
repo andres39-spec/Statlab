@@ -75,12 +75,16 @@ fn quiz(site: &Site) -> Result<()> {
     assert!(said.contains("Hardly any shaft is that size.") && said.contains("Choose again and check."), "{said}");
     assert!(!said.contains("Splitting the data"), "a wrong answer does not give the right one away: {said}");
     // With the keyboard: the arrows move the choice, and Tab reaches the button.
+    let chosen = page.find(Some(asked[0]), "radio", Name::Starts("Report the average"))?;
+    page.call(chosen, "function () { this.focus() }", &[])?;
     page.press("ArrowDown")?;
     page.wait_for("the old verdict to leave", |page| {
         let status = page.find(Some(asked[0]), "status", Name::Any)?;
         Ok(page.text(status)?.is_empty())
     })?;
-    choose(&mut page, asked[0], "Split the data by machine, shift or supplier")?;
+    page.press("ArrowDown")?;
+    let split = page.find(Some(asked[0]), "radio", Name::Is("Split the data by machine, shift or supplier"))?;
+    assert_eq!(page.prop(split, "checked")?, true);
     page.press("Tab")?;
     page.press("Enter")?;
     told(&mut page, asked[0], "Right. Two humps usually mean two groups mixed together.")?;
@@ -150,19 +154,19 @@ fn path(site: &Site) -> Result<()> {
     let next = page.css_one(None, ".progress__next a")?.ok_or("no next step")?;
     assert_eq!(page.attr(next, "href")?.as_deref(), Some("/learn/six-sigma-explained/"));
     // Two readings ticked, one of them with the space bar.
-    let first = page.find(None, "checkbox", Name::Starts("I have read it: Six Sigma"))?;
+    let first = page.find(None, "checkbox", Name::Starts("I have read it: What is Six Sigma?"))?;
     page.click(first)?;
     page.wait_eq(format!("1 of {steps} steps done"), count)?;
     let second = page.find(None, "checkbox", Name::Starts("I have read it: DMAIC"))?;
     page.call(second, "function () { this.focus() }", &[])?;
-    page.press("Space")?;
+    page.press(" ")?;
     page.wait_eq(format!("2 of {steps} steps done"), count)?;
 
     // It is still there on the next visit, and on the list of paths.
     page.goto(PATH)?;
     page = started(page)?;
     page.wait_eq(format!("2 of {steps} steps done"), count)?;
-    let first = page.find(None, "checkbox", Name::Starts("I have read it: Six Sigma"))?;
+    let first = page.find(None, "checkbox", Name::Starts("I have read it: What is Six Sigma?"))?;
     assert_eq!(page.prop(first, "checked")?, true);
     page.goto("/learn/paths/")?;
     page = started(page)?;
@@ -191,7 +195,7 @@ fn damaged(site: &Site) -> Result<()> {
     for text in ["{", "[1,2]", "{\"version\":1,\"steps\":{\"quiz/histogram\":\"many\",\"read/histogram\":-4}}"] {
         let mut page = started(site.open(Setup { path: PATH, ..Setup::default() }.store(KEY, text))?)?;
         page.wait_for("no step done", |page| Ok(count(page)?.starts_with("0 of ")))?;
-        let first = page.find(None, "checkbox", Name::Starts("I have read it: Six Sigma"))?;
+        let first = page.find(None, "checkbox", Name::Starts("I have read it: What is Six Sigma?"))?;
         page.click(first)?;
         page.wait_for("one step done", |page| Ok(count(page)?.starts_with("1 of ")))?;
         page.no_errors()?;
@@ -260,7 +264,7 @@ fn help_menu(site: &Site) -> Result<()> {
 /// Nothing wider than the screen, and nothing to press lower than 44 pixels.
 const TOO_SMALL: &str = "(() => {
   const wide = document.documentElement.scrollWidth > innerWidth;
-  const small = [...document.querySelectorAll('main button, .quiz__option, .tick, a.button, .quiz__number input, .solution > summary')]
+  const small = [...document.querySelectorAll('main button, .quiz__option, .tick, .exercise__open a, .quiz__number input, .solution > summary')]
     .filter((el) => el.offsetParent !== null && el.getBoundingClientRect().height < 44)
     .map((el) => el.className + ' ' + el.textContent.slice(0, 30));
   return [wide, small];

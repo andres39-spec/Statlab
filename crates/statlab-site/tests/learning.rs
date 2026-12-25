@@ -226,7 +226,10 @@ fn a_path_reads_as_a_plan_and_a_belt_is_no_certification() {
             for step in steps {
                 if let PathStep::Article(id) = step {
                     let at = article_path(SITE.library.get(id, lang).unwrap());
-                    assert!(html.contains(&format!("<a href=\"{at}\">")) && html.contains(&format!("<a href=\"{at}#quiz\">")), "{id}");
+                    assert!(
+                        html.contains(&format!("<a href=\"{at}\">")) && html.contains(&format!("<a href=\"{at}#quiz\" aria-label=")),
+                        "{id}"
+                    );
                 }
             }
             // The boxes to tick and the progress wait for the script; the plan does not.

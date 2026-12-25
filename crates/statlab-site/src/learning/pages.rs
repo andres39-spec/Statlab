@@ -612,9 +612,9 @@ fn hours(path: &LearningPath, lessons: &Lessons, library: &Library, lang: Lang) 
 fn step_html(step: &PathStep, number: usize, lessons: &Lessons, library: &Library, lang: Lang) -> String {
     let tick = |key: &str, words: &str, title: &str| {
         format!(
-            "<label class=\"tick\" hidden><input type=\"checkbox\" data-mark=\"{key}\" autocomplete=\"off\"><span>{}<span class=\"sr-only\">: {}</span></span></label>",
-            w(words, lang),
-            esc(title)
+            "<label class=\"tick\" hidden><input type=\"checkbox\" data-mark=\"{key}\" autocomplete=\"off\" aria-label=\"{words}: {}\"><span>{words}</span></label>",
+            esc(title),
+            words = w(words, lang)
         )
     };
     let (keys, body) = match step {
@@ -626,11 +626,11 @@ fn step_html(step: &PathStep, number: usize, lessons: &Lessons, library: &Librar
                 let n = quiz.questions.len();
                 keys.push_str(&format!(" quiz/{id}"));
                 format!(
-                    "<span class=\"path-step__quiz\"><a href=\"{path}#quiz\">{}<span class=\"sr-only\">: {}</span></a>, {} {}</span>",
-                    w("quiz", lang),
+                    "<span class=\"path-step__quiz\"><a href=\"{path}#quiz\" aria-label=\"{quiz_word}: {}\">{quiz_word}</a>, {} {}</span>",
                     esc(&short_title(&article.title)),
                     wn("questions", lang, n),
-                    score_span(&format!("quiz/{id}"), n)
+                    score_span(&format!("quiz/{id}"), n),
+                    quiz_word = w("quiz", lang)
                 )
             });
             let body = format!(
