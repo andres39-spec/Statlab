@@ -66,9 +66,12 @@ fn styles(dark: bool) -> impl Fn(&str) -> String {
     }
 }
 
+/// What color each role takes.
+type Colors = Box<dyn Fn(ColorRole) -> String>;
+
 /// Each mode's ramps with the ink, paper and RampInk: the app's two and the files'.
-fn modes() -> Vec<(&'static str, Box<dyn Fn(ColorRole) -> String>)> {
-    let app = |dark: bool| -> Box<dyn Fn(ColorRole) -> String> {
+fn modes() -> Vec<(&'static str, Colors)> {
+    let app = |dark: bool| -> Colors {
         let style = styles(dark);
         Box::new(move |role| {
             let place = |ramp: &[ColorRole]| ramp.iter().position(|r| *r == role).map(|k| k + 1);

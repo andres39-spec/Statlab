@@ -127,13 +127,13 @@ pub(crate) fn heatmap(tool: Tool) -> Form {
             let columns_hint: Hint = Some(Box::new(move || tool.t(if same.get() { dl::mapSame } else { dl::mapColumnsHint })().to_owned()));
             let statistics = || {
                 vec![
-                    ("mean", dl::statMean),
-                    ("median", dl::statMedian),
-                    ("sum", dl::statSum),
-                    ("count", dl::statCount),
-                    ("minimum", dl::statMinimum),
-                    ("maximum", dl::statMaximum),
-                    ("stdev", dl::statStdev),
+                    ("mean", dl::tabStatMean),
+                    ("median", dl::tabStatMedian),
+                    ("sum", dl::tabStatSum),
+                    ("count", dl::tabStatCount),
+                    ("minimum", dl::tabStatMinimum),
+                    ("maximum", dl::tabStatMaximum),
+                    ("stdev", dl::tabStatStdev),
                 ]
             };
             view! {
@@ -220,20 +220,20 @@ pub(crate) fn correlogram(tool: Tool) -> Form {
 
 fn statistic_words(statistic: &str) -> Localized {
     match statistic {
-        "count" => dl::statCount,
-        "missing" => dl::statMissing,
-        "sum" => dl::statSum,
-        "mean" => dl::statMean,
-        "stdev" => dl::statStdev,
-        "variance" => dl::statVariance,
-        "minimum" => dl::statMinimum,
-        "q1" => dl::statQ1,
-        "median" => dl::statMedian,
-        "q3" => dl::statQ3,
-        "maximum" => dl::statMaximum,
-        "rowPercent" => dl::statRowPercent,
-        "columnPercent" => dl::statColumnPercent,
-        _ => dl::statTotalPercent,
+        "count" => dl::tabStatCount,
+        "missing" => dl::tabStatMissing,
+        "sum" => dl::tabStatSum,
+        "mean" => dl::tabStatMean,
+        "stdev" => dl::tabStatStdev,
+        "variance" => dl::tabStatVariance,
+        "minimum" => dl::tabStatMinimum,
+        "q1" => dl::tabStatQ1,
+        "median" => dl::tabStatMedian,
+        "q3" => dl::tabStatQ3,
+        "maximum" => dl::tabStatMaximum,
+        "rowPercent" => dl::tabStatRowPercent,
+        "columnPercent" => dl::tabStatColumnPercent,
+        _ => dl::tabStatTotalPercent,
     }
 }
 

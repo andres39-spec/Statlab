@@ -108,7 +108,7 @@ pub const mapValueHint: Localized = Localized {
 };
 pub const mapStatistic: Localized = Localized { en: "Statistic of each cell", es: "Estadístico de cada celda" };
 pub const mapScale: Localized = Localized { en: "Colors", es: "Colores" };
-pub const mapSequential: Localized = Localized { en: "From light to dark, for amounts", es: "De claro a oscuro, para cantidades" };
+pub const mapSequential: Localized = Localized { en: "One color, for amounts", es: "Un color, para cantidades" };
 pub const mapDiverging: Localized =
     Localized { en: "Two colors, above and below a center", es: "Dos colores, arriba y abajo de un centro" };
 pub const mapCenter: Localized = Localized { en: "Center", es: "Centro" };
@@ -149,20 +149,20 @@ pub const tabColumnsOptional: Localized = Localized { en: "For columns (optional
 pub const tabVariables: Localized = Localized { en: "Columns to summarize", es: "Columnas por resumir" };
 pub const tabStatistics: Localized = Localized { en: "Statistics", es: "Estadísticos" };
 pub const tabNoStatistics: Localized = Localized { en: "Choose at least one statistic.", es: "Elige al menos un estadístico." };
-pub const statCount: Localized = Localized { en: "Count (N)", es: "Cantidad (N)" };
-pub const statMissing: Localized = Localized { en: "Missing values (N*)", es: "Valores faltantes (N*)" };
-pub const statSum: Localized = Localized { en: "Sum", es: "Suma" };
-pub const statMean: Localized = Localized { en: "Mean", es: "Media" };
-pub const statStdev: Localized = Localized { en: "Standard deviation", es: "Desviación estándar" };
-pub const statVariance: Localized = Localized { en: "Variance", es: "Varianza" };
-pub const statMinimum: Localized = Localized { en: "Minimum", es: "Mínimo" };
-pub const statQ1: Localized = Localized { en: "First quartile (Q1)", es: "Primer cuartil (Q1)" };
-pub const statMedian: Localized = Localized { en: "Median", es: "Mediana" };
-pub const statQ3: Localized = Localized { en: "Third quartile (Q3)", es: "Tercer cuartil (Q3)" };
-pub const statMaximum: Localized = Localized { en: "Maximum", es: "Máximo" };
-pub const statRowPercent: Localized = Localized { en: "Percent of the row", es: "Porcentaje de la fila" };
-pub const statColumnPercent: Localized = Localized { en: "Percent of the column", es: "Porcentaje de la columna" };
-pub const statTotalPercent: Localized = Localized { en: "Percent of the total", es: "Porcentaje del total" };
+pub const tabStatCount: Localized = Localized { en: "Count (N)", es: "Cantidad (N)" };
+pub const tabStatMissing: Localized = Localized { en: "Missing values (N*)", es: "Valores faltantes (N*)" };
+pub const tabStatSum: Localized = Localized { en: "Sum", es: "Suma" };
+pub const tabStatMean: Localized = Localized { en: "Mean", es: "Media" };
+pub const tabStatStdev: Localized = Localized { en: "Standard deviation", es: "Desviación estándar" };
+pub const tabStatVariance: Localized = Localized { en: "Variance", es: "Varianza" };
+pub const tabStatMinimum: Localized = Localized { en: "Minimum", es: "Mínimo" };
+pub const tabStatQ1: Localized = Localized { en: "First quartile (Q1)", es: "Primer cuartil (Q1)" };
+pub const tabStatMedian: Localized = Localized { en: "Median", es: "Mediana" };
+pub const tabStatQ3: Localized = Localized { en: "Third quartile (Q3)", es: "Tercer cuartil (Q3)" };
+pub const tabStatMaximum: Localized = Localized { en: "Maximum", es: "Máximo" };
+pub const tabStatRowPercent: Localized = Localized { en: "Percent of the row", es: "Porcentaje de la fila" };
+pub const tabStatColumnPercent: Localized = Localized { en: "Percent of the column", es: "Porcentaje de la columna" };
+pub const tabStatTotalPercent: Localized = Localized { en: "Percent of the total", es: "Porcentaje del total" };
 pub const graphBubbleSize: Localized = Localized { en: "Bubble size", es: "Tamaño de burbuja" };
 pub const graphBubbleSizeHint: Localized = Localized {
     en: "Each bubble’s area is proportional to this column; rows with a negative size are left out.",
@@ -3388,20 +3388,20 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("tabVariables", tabVariables),
     ("tabStatistics", tabStatistics),
     ("tabNoStatistics", tabNoStatistics),
-    ("statCount", statCount),
-    ("statMissing", statMissing),
-    ("statSum", statSum),
-    ("statMean", statMean),
-    ("statStdev", statStdev),
-    ("statVariance", statVariance),
-    ("statMinimum", statMinimum),
-    ("statQ1", statQ1),
-    ("statMedian", statMedian),
-    ("statQ3", statQ3),
-    ("statMaximum", statMaximum),
-    ("statRowPercent", statRowPercent),
-    ("statColumnPercent", statColumnPercent),
-    ("statTotalPercent", statTotalPercent),
+    ("tabStatCount", tabStatCount),
+    ("tabStatMissing", tabStatMissing),
+    ("tabStatSum", tabStatSum),
+    ("tabStatMean", tabStatMean),
+    ("tabStatStdev", tabStatStdev),
+    ("tabStatVariance", tabStatVariance),
+    ("tabStatMinimum", tabStatMinimum),
+    ("tabStatQ1", tabStatQ1),
+    ("tabStatMedian", tabStatMedian),
+    ("tabStatQ3", tabStatQ3),
+    ("tabStatMaximum", tabStatMaximum),
+    ("tabStatRowPercent", tabStatRowPercent),
+    ("tabStatColumnPercent", tabStatColumnPercent),
+    ("tabStatTotalPercent", tabStatTotalPercent),
     ("tablesVariables", tablesVariables),
     ("tablesVariablesHint", tablesVariablesHint),
     ("tablesPercents", tablesPercents),

@@ -57,6 +57,9 @@ pub struct TabulatedInput {
     pub statistics: Vec<TableStatistic>,
 }
 
+/// A cell's statistics, in the order asked for.
+pub type Cell = Vec<Option<f64>>;
+
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct TabulatedOutput {
     /// The rows used, and those left out for want of a level.
@@ -68,7 +71,7 @@ pub struct TabulatedOutput {
     /// For each variable, layer (then every layer together, when there is a third factor), row
     /// (then every row) and column (then every column; that alone with one factor), the statistics
     /// in the order asked for; none where the values give none.
-    pub cells: Vec<Vec<Vec<Vec<Vec<Option<f64>>>>>>,
+    pub cells: Vec<Vec<Vec<Vec<Cell>>>>,
 }
 
 /// A percent of a total, rounded once.

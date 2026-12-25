@@ -8,14 +8,14 @@ use super::{join, m, num, p};
 words! {
     // The map and its key.
     hmTitle: "{what} by {rows} and {columns}", "{what} por {rows} y {columns}";
-    hmKey: "Each cell takes the shade of the band its value falls in, darker for higher; a cell with no data is left empty.",
-        "Cada celda toma el tono de la banda en que cae su valor, más oscuro cuanto más alto; una celda sin datos queda vacía.";
-    hmKeyFew: "Each cell takes the shade of the band its value falls in, darker for higher; a dot marks a cell that rests on fewer than 5 values, and a cell with no data is left empty.",
-        "Cada celda toma el tono de la banda en que cae su valor, más oscuro cuanto más alto; un punto marca una celda que descansa en menos de 5 valores, y una celda sin datos queda vacía.";
-    hmKeyDiverging: "Each cell takes the shade of the band its value falls in: pale near {center}, blue below it and orange above, stronger the farther away; a cell with no data is left empty.",
-        "Cada celda toma el tono de la banda en que cae su valor: pálido cerca de {center}, azul por debajo y naranja por encima, más intenso cuanto más lejos; una celda sin datos queda vacía.";
-    hmKeyDivergingFew: "Each cell takes the shade of the band its value falls in: pale near {center}, blue below it and orange above, stronger the farther away; a dot marks a cell that rests on fewer than 5 values, and a cell with no data is left empty.",
-        "Cada celda toma el tono de la banda en que cae su valor: pálido cerca de {center}, azul por debajo y naranja por encima, más intenso cuanto más lejos; un punto marca una celda que descansa en menos de 5 valores, y una celda sin datos queda vacía.";
+    hmKey: "Each cell takes the shade of the band its value falls in, as the key shows; a cell with no data is left empty.",
+        "Cada celda toma el tono de la banda en que cae su valor, como muestra la clave; una celda sin datos queda vacía.";
+    hmKeyFew: "Each cell takes the shade of the band its value falls in, as the key shows; a dot marks a cell that rests on fewer than 5 values, and a cell with no data is left empty.",
+        "Cada celda toma el tono de la banda en que cae su valor, como muestra la clave; un punto marca una celda que descansa en menos de 5 valores, y una celda sin datos queda vacía.";
+    hmKeyDiverging: "Each cell takes the shade of the band its value falls in: gray near {center}, blue below it and orange above, stronger the farther away; a cell with no data is left empty.",
+        "Cada celda toma el tono de la banda en que cae su valor: gris cerca de {center}, azul por debajo y naranja por encima, más intenso cuanto más lejos; una celda sin datos queda vacía.";
+    hmKeyDivergingFew: "Each cell takes the shade of the band its value falls in: gray near {center}, blue below it and orange above, stronger the farther away; a dot marks a cell that rests on fewer than 5 values, and a cell with no data is left empty.",
+        "Cada celda toma el tono de la banda en que cae su valor: gris cerca de {center}, azul por debajo y naranja por encima, más intenso cuanto más lejos; un punto marca una celda que descansa en menos de 5 valores, y una celda sin datos queda vacía.";
     hmBand: "{from} to {to}", "{from} a {to}";
     hmEmptyCell: "no data", "sin datos";
     // What the cells hold.
@@ -64,8 +64,8 @@ words! {
     plainHmRows: "how many rows of data there are", "cuántas filas de datos hay";
     plainHmAsk: "This map shows {what} for every pairing of {rows}, down the side, with {columns}, across. Each cell's shade tells how high its value is, as heat on a weather map does, and the key beside it says what range each shade covers.",
         "Este mapa muestra {what} para cada combinación de {rows}, a un lado, con {columns}, a lo ancho. El tono de cada celda dice qué tan alto es su valor, como el calor en un mapa del tiempo, y la clave junto a él dice qué rango cubre cada tono.";
-    plainHmDiverging: "Pale cells are close to {center}; blue ones are below it and orange ones above.",
-        "Las celdas pálidas están cerca de {center}; las azules están por debajo y las naranjas por encima.";
+    plainHmDiverging: "Gray cells are close to {center}; blue ones are below it and orange ones above.",
+        "Las celdas grises están cerca de {center}; las azules están por debajo y las naranjas por encima.";
     plainHmFlat: "Every cell holds {value}, so the map shows no pattern.", "Todas las celdas tienen {value}, así que el mapa no muestra ningún patrón.";
     plainHmHighLow: "The highest cell is {row} with {column}, at {value}, and the lowest is {lowRow} with {lowColumn}, at {lowValue}.",
         "La celda más alta es {row} con {column}, con {value}, y la más baja es {lowRow} con {lowColumn}, con {lowValue}.";
@@ -97,10 +97,10 @@ words! {
     detailsHmQuartile: "The median is the value at rank (n + 1)/2, as Descriptive statistics takes it.", "La mediana es el valor en el rango (n + 1)/2, como la toma Estadísticas descriptivas.";
     detailsHmStdev: "The standard deviation has n − 1 in its denominator, so a cell with one value has none.",
         "La desviación estándar lleva n − 1 en el denominador, así que una celda con un solo valor no la tiene.";
-    detailsHmSequential: "Sequential scale: one hue from light to dark, its bands parted at every multiple of the smallest round step (1, 2, 2.5 or 5 times a power of 10) that puts at most 6 breaks strictly between {low} and {high}; a value on a break belongs to the band above it.",
-        "Escala secuencial: un solo tono de claro a oscuro, con bandas separadas en cada múltiplo del menor paso redondo (1, 2, 2,5 o 5 por una potencia de 10) que pone a lo más 6 cortes estrictamente entre {low} y {high}; un valor sobre un corte pertenece a la banda de arriba.";
+    detailsHmSequential: "Sequential scale: one hue, its bands parted at every multiple of the smallest round step (1, 2, 2.5 or 5 times a power of 10) that puts at most 6 breaks strictly between {low} and {high}; a value on a break belongs to the band above it.",
+        "Escala secuencial: un solo tono, con bandas separadas en cada múltiplo del menor paso redondo (1, 2, 2.5 o 5 por una potencia de 10) que pone a lo más 6 cortes estrictamente entre {low} y {high}; un valor sobre un corte pertenece a la banda de arriba.";
     detailsHmDiverging: "Diverging scale about {center}: a neutral band and up to 4 of each hue, parted at {center} ± s(k − ½) for the smallest round step s (1, 2, 2.5 or 5 times a power of 10) that reaches the farther end, so equal distances either way take equally strong shades.",
-        "Escala divergente alrededor de {center}: una banda neutra y hasta 4 de cada tono, separadas en {center} ± s(k − ½) con el menor paso redondo s (1, 2, 2,5 o 5 por una potencia de 10) que llega al extremo más lejano, así que distancias iguales hacia cada lado toman tonos igual de intensos.";
+        "Escala divergente alrededor de {center}: una banda neutra y hasta 4 de cada tono, separadas en {center} ± s(k − ½) con el menor paso redondo s (1, 2, 2.5 o 5 por una potencia de 10) que llega al extremo más lejano, así que distancias iguales hacia cada lado toman tonos igual de intensos.";
     detailsHmCaps: "The scale's ends were set by hand; values beyond them take the end bands' shades, and the table and each cell's label keep their own values.",
         "Los extremos de la escala se fijaron a mano; los valores más allá toman los tonos de las bandas extremas, y la tabla y la etiqueta de cada celda conservan sus valores.";
     detailsHmCluster: "Clustered order: average linkage on the Euclidean distances between the lines' cells, over the cells both lines have and scaled up for those either lacks (d² times the number of cells over the number shared), drawn in the dendrogram's order. It shows likeness, not significance.",

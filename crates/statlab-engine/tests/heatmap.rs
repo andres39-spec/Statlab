@@ -76,7 +76,7 @@ fn bands_hold_every_scale() {
     assert_eq!(diverging_breaks(5.0, 0.0), Vec::<f64>::new());
     for half in [1e-300, 0.3, 4.5, 4.500001, 7.0, 1e300] {
         let breaks = diverging_breaks(0.0, half);
-        assert!(breaks.len() % 2 == 0 && (4..=8).contains(&breaks.len()), "{half}: {breaks:?}");
+        assert!(breaks.len().is_multiple_of(2) && (4..=8).contains(&breaks.len()), "{half}: {breaks:?}");
         assert!(breaks.iter().zip(breaks.iter().rev()).all(|(a, b)| *a == -*b));
     }
 }

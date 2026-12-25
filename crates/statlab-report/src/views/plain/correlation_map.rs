@@ -8,8 +8,8 @@ use super::{cutoff, join, list, m, num, p};
 words! {
     cmTitle: "Correlogram (Pearson)", "Correlograma (Pearson)";
     cmTitleSpearman: "Correlogram (Spearman)", "Correlograma (Spearman)";
-    cmKey: "Orange for two that rise together, blue for one that falls as the other rises, pale near 0. Bold: the pair's own p-value is below {alpha}. A dot: it stays below {alpha} by Holm's method, which allows for every pair tested.",
-        "Naranja para dos que suben juntas, azul para una que baja cuando la otra sube, pálido cerca de 0. Negrita: el valor p propio del par está por debajo de {alpha}. Un punto: sigue por debajo de {alpha} con el método de Holm, que toma en cuenta todos los pares probados.";
+    cmKey: "Orange for two that rise together, blue for one that falls as the other rises, gray near 0. Bold: the pair's own p-value is below {alpha}. A dot: it stays below {alpha} by Holm's method, which allows for every pair tested.",
+        "Naranja para dos que suben juntas, azul para una que baja cuando la otra sube, gris cerca de 0. Negrita: el valor p propio del par está por debajo de {alpha}. Un punto: sigue por debajo de {alpha} con el método de Holm, que toma en cuenta todos los pares probados.";
     // Tables.
     cmSummaryCaption: "The pairs as a whole", "Los pares en conjunto";
     cmPairs: "Pairs tested", "Pares probados";

@@ -1847,8 +1847,8 @@ pub fn notes(id: &str) -> Notes {
             (
                 "scale",
                 n(
-                    "\"sequential\", light to dark, or \"diverging\", two colors either side of \"center\", for values with a natural middle such as a target or 0.",
-                    "\"sequential\", de claro a oscuro, o \"diverging\", dos colores a cada lado de \"center\", para valores con un medio natural como un objetivo o 0.",
+                    "\"sequential\", one color, or \"diverging\", two colors either side of \"center\", for values with a natural middle such as a target or 0.",
+                    "\"sequential\", un solo color, o \"diverging\", dos colores a cada lado de \"center\", para valores con un medio natural como un objetivo o 0.",
                 ),
             ),
             (

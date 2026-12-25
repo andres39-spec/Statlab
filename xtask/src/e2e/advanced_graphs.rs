@@ -86,7 +86,7 @@ fn heatmaps(site: &Site) -> Result<()> {
 
 fn heatmap_in_spanish(site: &Site) -> Result<()> {
     let mut page = site.open(Setup::default().locale("es-MX").store("statlab.lang", "es").worksheet(json!(presses())))?;
-    page.wait_eq("P1".to_owned(), |page| cell(page, 0, 0))?;
+    page.wait_for("the worksheet", |page| Ok(!page.all(None, "gridcell", Name::Is("P1"))?.is_empty()))?;
     let dialog = open_dialog(&mut page, &["Gráfica", "Gráficas avanzadas", "Mapa de calor"], "Mapa de calor")?;
     press_button(&mut page, Some(dialog), "Aceptar")?;
     let entry = finished_entry(&mut page)?;

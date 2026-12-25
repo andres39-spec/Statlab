@@ -2914,3 +2914,14 @@ select {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ---- Dialog fields on touch screens (P10) ----------------------------------- */
+
+@media (pointer: coarse) {
+  .field--radios label,
+  .field--check,
+  .field select:not([multiple]),
+  .field input:not([type="checkbox"], [type="radio"]) {
+    min-height: 44px;
+  }
+}
