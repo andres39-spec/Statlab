@@ -34,8 +34,8 @@ and dW the mean, over t = 1, ..., o, of |y_t - fit_t| (additive) or |y_t / S_{t-
 T_{t-1})| (multiplicative, the error in the deseasonalized units).
 
 Optimal weights minimize the sum of squared one-step errors over [0, 1]^3; this script finds them
-independently, by SciPy's L-BFGS-B from every point of a grid, polished, and holds the engine to
-them more loosely, since both sides solve by iteration.
+independently, by SciPy's L-BFGS-B from every point of a grid and then Newton's method at 60 digits,
+and holds the engine to them more loosely, since the engine solves by iteration in doubles.
 
 Checked against:
 - The Learn article's compressor shipments (20 quarters, multiplicative and additive).
@@ -148,9 +148,65 @@ def sse_float(ys, p, model, weights, initial):
     return total
 
 
+def sse_mp(ys, p, model, weights, initial):
+    """The sum of squared one-step errors at the working precision."""
+    fits = smooth(ys, p, model, weights, initial)['fits']
+    return mpm.fsum((mpm.mpf(y) - f) ** 2 for y, f in zip(ys, fits))
+
+
+def polish(ys, p, model, initial, x):
+    """The minimum next to x at 60 digits, so that the weights are the same on every processor
+    (the search in doubles stops where its rounding does, a few units in the 9th digit apart):
+    Newton's method on the weights off the faces of the cube, its derivatives by central
+    differences, and the ones on a face held there while the sum of squares would fall past it."""
+    with mpm.workdps(60):
+        h = mpm.mpf(10) ** -14
+        scale = mpm.fsum(mpm.mpf(y) ** 2 for y in ys) / len(ys)
+
+        def f(w):
+            return sse_mp(ys, p, model, w, initial) / scale
+
+        def moved(w, *steps):
+            w = list(w)
+            for k, d in steps:
+                w[k] += d
+            return f(w)
+
+        def slope(w, i):
+            return (moved(w, (i, h)) - moved(w, (i, -h))) / (2 * h)
+
+        w = [mpm.mpf(0) if v < 1e-5 else mpm.mpf(1) if v > 1 - 1e-5 else mpm.mpf(v) for v in x]
+        free = [i for i in range(3) if 0 < w[i] < 1]
+        for _ in range(30):
+            if not free:
+                break
+            g = mpm.matrix([slope(w, i) for i in free])
+            H = mpm.matrix(len(free))
+            for r, i in enumerate(free):
+                for c, j in enumerate(free):
+                    if i == j:
+                        H[r, c] = (moved(w, (i, h)) - 2 * f(w) + moved(w, (i, -h))) / h ** 2
+                    else:
+                        H[r, c] = (moved(w, (i, h), (j, h)) - moved(w, (i, h), (j, -h)) - moved(w, (i, -h), (j, h))
+                                   + moved(w, (i, -h), (j, -h))) / (4 * h ** 2)
+            step = mpm.lu_solve(H, -g)
+            for r, i in enumerate(free):
+                w[i] += step[r]
+            if max(abs(v) for v in step) < mpm.mpf(10) ** -22:
+                break
+        else:
+            sys.exit('check failed: the optimal weights did not settle')
+        check(all(0 < w[i] < 1 for i in free), 'the optimal weights inside the cube')
+        check(max(abs(a - b) for a, b in zip(w, x)) < 1e-4, 'the optimal weights beside the search in doubles')
+        for i in range(3):
+            if i not in free:
+                check(slope(w, i) >= 0 if w[i] == 0 else slope(w, i) <= 0, 'the optimal weights on a face of the cube')
+        return [float(v) for v in w]
+
+
 def optimal_weights(ys, p, model, initial):
     """The weights in [0, 1]^3 with the least sum of squared one-step errors: L-BFGS-B from every
-    point of a grid of step 0.25, then the best point polished from where it stopped."""
+    point of a grid of step 0.25, then the best point polished at 60 digits."""
     scale = float(np.mean(np.square(ys))) or 1.0
     f = lambda w: sse_float(ys, p, model, [min(1.0, max(0.0, x)) for x in w], initial) / scale
     best = None
@@ -162,11 +218,7 @@ def optimal_weights(ys, p, model, initial):
                              options={'ftol': 1e-15, 'gtol': 1e-12, 'maxiter': 5000})
                 if best is None or r.fun < best.fun:
                     best = r
-    for _ in range(3):
-        best = minimize(f, best.x, method='L-BFGS-B', bounds=[(0, 1)] * 3, options={'ftol': 1e-16, 'gtol': 1e-13, 'maxiter': 5000})
-    # Kept to 9 digits, so that the last bits of the search, which can follow the processor's
-    # vector code, do not reach the file; the sum of squares is flat at its minimum.
-    return [float(f'{min(1.0, max(0.0, x)):.9g}') for x in best.x]
+    return polish(ys, p, model, initial, [min(1.0, max(0.0, float(v))) for v in best.x])
 
 
 def d_m(theta, m):
@@ -322,7 +374,7 @@ def main():
     case('Optimal weights: the level weight off 0', optimize=True, values=REVIEW_A, length=4, model='additive', forecasts=4)
     case('Optimal weights: the trend weight at 1', optimize=True, values=REVIEW_B, length=10, model='multiplicative', forecasts=10)
 
-    json.dump({'source': 'scripts/references/winters.py (mpmath at 40 digits; the optimal weights by SciPy\'s L-BFGS-B)',
+    json.dump({'source': 'scripts/references/winters.py (mpmath at 40 digits; the optimal weights by SciPy\'s L-BFGS-B and Newton\'s method at 60 digits)',
                'cases': cases}, sys.stdout, indent=1, ensure_ascii=False)
     sys.stdout.write('\n')
 
