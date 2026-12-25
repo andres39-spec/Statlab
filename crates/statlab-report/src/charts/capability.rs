@@ -364,12 +364,13 @@ pub fn last_subgroups_plot(input: &LastSubgroupsInput) -> Drawing {
         flush(&mut run, &mut shapes);
     }
     for (i, group) in input.subgroups.iter().enumerate() {
-        for value in group {
+        for (j, value) in group.iter().enumerate() {
             let at = input.first + i as f64;
             shapes.push(
                 Shape::circle(f.x(at), f.y(*value), 3.2, Some(ColorRole::Point), ColorRole::Paper, 0.75)
                     .part("point")
-                    .tip((input.tip)(at, *value)),
+                    .tip((input.tip)(at, *value))
+                    .stands_for(i, [(j, f.x(at), f.y(*value))]),
             );
         }
     }

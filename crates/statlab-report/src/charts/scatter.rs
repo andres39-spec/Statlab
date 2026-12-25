@@ -5,6 +5,7 @@
 use super::axes::{AxisSpec, Decimal, FrameOptions, frame, max_of, min_of, nice_ticks, text_width};
 use super::geometry::{Box, clip_line};
 use super::shapes::{Anchor, ColorRole, Drawing, Point, SERIES, Shape};
+use super::thin::{self, Dot};
 use statlab_data::js;
 use std::cmp::Ordering;
 
@@ -21,6 +22,17 @@ pub const SYMBOLS: [MarkerSymbol; 4] = [MarkerSymbol::Circle, MarkerSymbol::Squa
 /// Group i's color and symbol: four colors with circles, then the same with squares, and so on.
 pub fn group_style(i: usize) -> (ColorRole, MarkerSymbol) {
     (SERIES[i % SERIES.len()], SYMBOLS[(i / SERIES.len()) % SYMBOLS.len()])
+}
+
+/// A marker of radius r at (x, y): what it surely hides and what it can reach, for `thin::seen`.
+pub fn marker_dot(symbol: MarkerSymbol, x: f64, y: f64, r: f64) -> Dot {
+    let (covers, reach) = match symbol {
+        MarkerSymbol::Circle => (r, r),
+        MarkerSymbol::Square => (0.88 * r, 1.3 * r),
+        MarkerSymbol::Triangle => (0.6 * r, 1.5 * r),
+        MarkerSymbol::Diamond => (0.84 * r, 1.25 * r),
+    };
+    Dot { x, y, covers, reach }
 }
 
 /// A point drawn as a symbol of about radius r.
@@ -229,20 +241,30 @@ pub fn scatter_drawing(input: &ScatterInput) -> Drawing {
         }
         all.sort_by(|a, b| order(b.size - a.size));
         let radius = |size: f64| js::max(if largest > 0.0 { BUBBLE * (size / largest).sqrt() } else { 0.0 }, 1.5);
-        for item in &all {
+        let dots: Vec<Dot> = all
+            .iter()
+            .map(|item| {
+                let r = radius(item.size);
+                Dot { x: f.x(item.x), y: f.y(item.y), covers: if grouped { 0.0 } else { r }, reach: r + 0.6 }
+            })
+            .collect();
+        for one in thin::seen(&dots, width, plot_height) {
+            let item = &all[one.dot];
             let color = if grouped { group_style(item.k).0 } else { ColorRole::Box };
-            shapes.push(
-                Shape::circle(
-                    f.x(item.x),
-                    f.y(item.y),
-                    radius(item.size),
-                    if grouped { None } else { Some(ColorRole::BoxFill) },
-                    color,
-                    if grouped { 1.8 } else { 1.2 },
-                )
-                .part("bubble")
-                .tip((item.series.tip)(item.i)),
-            );
+            let mut shape = Shape::circle(
+                f.x(item.x),
+                f.y(item.y),
+                radius(item.size),
+                if grouped { None } else { Some(ColorRole::BoxFill) },
+                color,
+                if grouped { 1.8 } else { 1.2 },
+            )
+            .part("bubble")
+            .tip((item.series.tip)(item.i));
+            for &other in &one.stands_for {
+                shape = shape.stands_for(all[other].k, [(all[other].i, dots[other].x, dots[other].y)]);
+            }
+            shapes.push(shape);
         }
         // Labels after every bubble, so no bubble hides one.
         for item in &all {
@@ -278,19 +300,25 @@ pub fn scatter_drawing(input: &ScatterInput) -> Drawing {
             cursor = cy + r + 8.0;
         }
     } else {
-        for (k, series) in input.series.iter().enumerate() {
-            let (color, symbol) = if grouped { group_style(k) } else { (ColorRole::Point, MarkerSymbol::Circle) };
-            for (i, x) in series.x.iter().enumerate() {
-                shapes.push(marker(
-                    symbol,
-                    f.x(*x),
-                    f.y(series.y.get(i).copied().unwrap_or(f64::NAN)),
-                    POINT,
-                    color,
-                    Some((series.tip)(i)),
-                    "point",
-                ));
+        let style = |k: usize| if grouped { group_style(k) } else { (ColorRole::Point, MarkerSymbol::Circle) };
+        let points: Vec<(usize, usize)> =
+            input.series.iter().enumerate().flat_map(|(k, series)| (0..series.x.len()).map(move |i| (k, i))).collect();
+        let dots: Vec<Dot> = points
+            .iter()
+            .map(|&(k, i)| {
+                let series = &input.series[k];
+                marker_dot(style(k).1, f.x(series.x[i]), f.y(series.y.get(i).copied().unwrap_or(f64::NAN)), POINT)
+            })
+            .collect();
+        for one in thin::seen(&dots, width, plot_height) {
+            let (k, i) = points[one.dot];
+            let (color, symbol) = style(k);
+            let Dot { x, y, .. } = dots[one.dot];
+            let mut shape = marker(symbol, x, y, POINT, color, Some((input.series[k].tip)(i)), "point");
+            for &other in &one.stands_for {
+                shape = shape.stands_for(points[other].0, [(points[other].1, dots[other].x, dots[other].y)]);
             }
+            shapes.push(shape);
         }
     }
 

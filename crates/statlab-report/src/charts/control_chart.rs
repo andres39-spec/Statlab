@@ -6,6 +6,7 @@
 
 use super::axes::{AxisSpec, Decimal, FrameOptions, Tick, frame, max_of, nice_ticks, text_width};
 use super::shapes::{Anchor, ColorRole, Drawing, Point, Shape};
+use super::thin::{self, Dot};
 use statlab_data::js;
 use std::cmp::Ordering;
 
@@ -222,7 +223,7 @@ fn panel_drawing(
                     }
                 }
             }
-            shapes.push(Shape::path(points, color, if color == ColorRole::Limit { 1.4 } else { 1.6 }).part(part));
+            shapes.push(Shape::path(thin::line(&points), color, if color == ColorRole::Limit { 1.4 } else { 1.6 }).part(part));
         }
     };
     line(&mut shapes, &panel.ucl, "ucl", ColorRole::Limit);
@@ -231,11 +232,14 @@ fn panel_drawing(
 
     // The observations behind each point, small and muted.
     if let Some(observations) = &panel.observations {
-        for (i, values) in observations.iter().enumerate() {
-            for value in values.iter().flatten() {
-                shapes
-                    .push(Shape::circle(x(i as f64), f.y(*value), 1.5, Some(ColorRole::Muted), ColorRole::Muted, 0.0).part("observation"));
-            }
+        let at = |(i, values): (usize, &Vec<Option<f64>>)| {
+            let cx = x(i as f64);
+            values.iter().flatten().map(|value| Dot { x: cx, y: f.y(*value), covers: 1.5, reach: 1.5 }).collect::<Vec<_>>()
+        };
+        let dots: Vec<Dot> = observations.iter().enumerate().flat_map(at).collect();
+        for one in thin::seen(&dots, width, height) {
+            let Dot { x, y, .. } = dots[one.dot];
+            shapes.push(Shape::circle(x, y, 1.5, Some(ColorRole::Muted), ColorRole::Muted, 0.0).part("observation"));
         }
     }
 
@@ -243,24 +247,33 @@ fn panel_drawing(
     for (from, to) in runs(panel.values.len(), &stage_starts, |i| panel.values[i].is_some()) {
         if to - from > 1 {
             let points: Vec<Point> = (from..to).map(|i| [x(i as f64), f.y(panel.values[i].unwrap_or(f64::NAN))]).collect();
-            shapes.push(Shape::path(points, ColorRole::Muted, 1.0).part("line"));
+            shapes.push(Shape::path(thin::line(&points), ColorRole::Muted, 1.0).part("line"));
         }
     }
     let r = js::max(1.6, js::min(3.2 * font / 12.0, ((f.right - f.left) / length) * 0.3));
-    for (i, value) in panel.values.iter().enumerate() {
-        let Some(value) = *value else { continue };
+    let shown: Vec<(usize, f64)> = panel.values.iter().enumerate().filter_map(|(i, value)| Some((i, (*value)?))).collect();
+    let dots: Vec<Dot> =
+        shown.iter().map(|&(i, value)| Dot { x: x(i as f64), y: f.y(value), covers: r, reach: 1.2 * (r + 0.8) }).collect();
+    for one in thin::seen(&dots, width, height) {
+        let (i, value) = shown[one.dot];
         let failed = panel.failures.get(i).map_or(&[][..], |failed| &failed[..]);
-        let cx = x(i as f64);
-        let cy = f.y(value);
+        let (cx, cy) = (dots[one.dot].x, dots[one.dot].y);
+        let marks = one.stands_for.iter().map(|&other| (shown[other].0, dots[other].x, dots[other].y));
         if failed.is_empty() {
-            shapes.push(Shape::circle(cx, cy, r, Some(ColorRole::Point), ColorRole::Paper, 0.6).part("point").tip((panel.tip)(i, value)));
+            shapes.push(
+                Shape::circle(cx, cy, r, Some(ColorRole::Point), ColorRole::Paper, 0.6)
+                    .part("point")
+                    .tip((panel.tip)(i, value))
+                    .stands_for(0, marks),
+            );
             continue;
         }
         let s = r + 0.8;
         shapes.push(
             Shape::rect(cx - s, cy - s, 2.0 * s, 2.0 * s, Some(ColorRole::Limit), ColorRole::Paper, 0.6)
                 .part("alarm")
-                .tip((panel.tip)(i, value)),
+                .tip((panel.tip)(i, value))
+                .stands_for(0, marks),
         );
         let tests: Vec<String> = failed.iter().filter(|test| **test != 0.0).map(|test| js::number_to_string(*test)).collect();
         if !tests.is_empty() {

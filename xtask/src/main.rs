@@ -14,6 +14,8 @@
 //! - `licenses`: write public/licenses/rust.txt, the licenses of the crates compiled into those
 //!   WebAssembly files, which the site serves at /licenses/ (a test fails when it is out of date).
 
+#[cfg(test)]
+mod brushing;
 mod build;
 mod cli_smoke;
 #[cfg(test)]

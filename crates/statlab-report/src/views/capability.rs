@@ -365,10 +365,11 @@ fn summary_graph(result: &CapabilityResult, regional: Regional, t: Say) -> Optio
         width: Some(SUMMARY_WIDTH),
     });
 
+    // The points of the control charts, the last subgroups and the probability plot (`brush::rows`).
     let mut parts = charts;
-    parts.push(last);
+    parts.push(last.as_plot(1));
     parts.push(histogram(result, regional, t, Some(SUMMARY_WIDTH), Some(340.0)));
-    parts.push(probability);
+    parts.push(probability.as_plot(2));
     parts.push(plot);
     let label = t.v(
         results::capSummaryLabel,

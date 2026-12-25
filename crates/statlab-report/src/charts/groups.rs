@@ -3,6 +3,7 @@
 
 use super::axes::{AxisSpec, Decimal, Frame, FrameOptions, frame};
 use super::shapes::{ColorRole, Drawing, Shape};
+use super::thin::{self, Dot};
 use statlab_data::js;
 
 pub struct GroupFrameInput {
@@ -92,8 +93,14 @@ pub fn boxplot_drawing(input: &GroupFrameInput, boxes: &[Option<VerticalBox>]) -
             .tip(b.tip.clone()),
         );
         shapes.push(Shape::line(cx - half, f.y(b.median), cx + half, f.y(b.median), ColorRole::Box, 2.5).part("median"));
-        for value in &b.outliers {
-            shapes.push(Shape::circle(cx, f.y(*value), 3.5, None, ColorRole::Mean, 1.5).part("outlier").tip((b.outlier_tip)(*value)));
+        let dots: Vec<Dot> = b.outliers.iter().map(|value| Dot { x: cx, y: f.y(*value), covers: 0.0, reach: 4.0 }).collect();
+        for one in thin::seen(&dots, width, height) {
+            shapes.push(
+                Shape::circle(cx, dots[one.dot].y, 3.5, None, ColorRole::Mean, 1.5)
+                    .part("outlier")
+                    .tip((b.outlier_tip)(b.outliers[one.dot]))
+                    .stands_for(i, one.stands_for.iter().map(|&k| (k, cx, dots[k].y))),
+            );
         }
         if let Some(mean) = b.mean {
             shapes.push(mean_mark(cx, f.y(mean), &b.mean_tip));
@@ -142,11 +149,14 @@ pub fn individual_value_drawing(input: &GroupFrameInput, groups: &[PointGroup]) 
         let heights: Vec<f64> = group.values.iter().map(|value| f.y(*value)).collect();
         // Sorted values give heights in reverse order; offsets only need them in order either way.
         let offsets = side_by_side(&heights, 2.0 * r + 0.6, room);
-        for (j, value) in group.values.iter().enumerate() {
+        let dots: Vec<Dot> =
+            heights.iter().zip(&offsets).map(|(y, offset)| Dot { x: cx + offset, y: *y, covers: r, reach: r }).collect();
+        for one in thin::seen(&dots, width, height) {
             shapes.push(
-                Shape::circle(cx + offsets[j], heights[j], r, Some(ColorRole::Point), ColorRole::Paper, 0.6)
+                Shape::circle(dots[one.dot].x, dots[one.dot].y, r, Some(ColorRole::Point), ColorRole::Paper, 0.6)
                     .part("point")
-                    .tip((group.tip)(*value)),
+                    .tip((group.tip)(group.values[one.dot]))
+                    .stands_for(i, one.stands_for.iter().map(|&k| (k, dots[k].x, dots[k].y))),
             );
         }
         if let Some(mean) = group.mean {
@@ -182,11 +192,14 @@ pub fn interval_drawing(input: &GroupFrameInput, marks: &[Option<IntervalMark>])
             let px = f.x(i as f64) - js::min(f.x_band * 0.14, 16.0);
             let heights: Vec<f64> = values.iter().map(|value| f.y(*value)).collect();
             let offsets = side_by_side(&heights, 2.0 * r + 0.4, js::max(0.0, f.x_band * 0.22));
-            for (j, value) in values.iter().enumerate() {
+            let dots: Vec<Dot> =
+                heights.iter().zip(&offsets).map(|(y, offset)| Dot { x: px + offset, y: *y, covers: r, reach: r + 0.4 }).collect();
+            for one in thin::seen(&dots, width, height) {
                 shapes.push(
-                    Shape::circle(px + offsets[j], heights[j], r, Some(ColorRole::BoxFill), ColorRole::Muted, 0.8)
+                    Shape::circle(dots[one.dot].x, dots[one.dot].y, r, Some(ColorRole::BoxFill), ColorRole::Muted, 0.8)
                         .part("value")
-                        .maybe_tip(mark.value_tip.map(|tip| tip(*value))),
+                        .maybe_tip(mark.value_tip.map(|tip| tip(values[one.dot])))
+                        .stands_for(i, one.stands_for.iter().map(|&k| (k, dots[k].x, dots[k].y))),
                 );
             }
         }

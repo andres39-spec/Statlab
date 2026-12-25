@@ -142,7 +142,7 @@ pub fn scatter_view(result: &ScatterplotResult, regional: Regional, lang: Lang) 
 
     let mut graphs: Vec<ViewGraph> = Vec::new();
     let mut explain: Vec<String> = Vec::new();
-    for pair in &result.pairs {
+    for (plot, pair) in result.pairs.iter().enumerate() {
         let shown: Vec<_> = pair.groups.iter().filter(|group| !group.x.is_empty()).collect();
         let title = match group_name {
             Some(group) => t.v(results::scatterTitleBy, &[("y", &pair.y.name), ("x", &pair.x.name), ("group", group)]),
@@ -229,7 +229,7 @@ pub fn scatter_view(result: &ScatterplotResult, regional: Regional, lang: Lang) 
             },
             group_name.map_or_else(String::new, |group| t.v(results::scatterKeyGroups, &[("group", group)])),
         ]);
-        graphs.push(ViewGraph { title, drawing, parts: Vec::new(), key: Some(key) });
+        graphs.push(ViewGraph { title, drawing, parts: Vec::new(), key: Some(key) }.as_plot(plot));
 
         let mut sentences: Vec<String> = Vec::new();
         for group in &shown {

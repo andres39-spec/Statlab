@@ -3,6 +3,8 @@
 //! analyses' builders with the Show-code Python, the reports and notebooks, the examples and the
 //! file for AI assistants.
 
+// P10: the worksheet rows behind a graph's points, for selecting them on screen.
+pub mod brush;
 pub mod charts;
 pub mod commands;
 pub mod examples;
