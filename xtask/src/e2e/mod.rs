@@ -16,6 +16,7 @@ mod autosave;
 mod basic;
 mod calc;
 mod capability_more;
+mod correlogram;
 mod demos;
 mod dialogs;
 mod dominant_cause;
@@ -250,6 +251,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(pre_control_oee::TESTS);
     tests.extend_from_slice(end_count::TESTS);
     tests.extend_from_slice(time_weighted::TESTS);
+    tests.extend_from_slice(correlogram::TESTS);
     tests.extend_from_slice(anom::TESTS);
     tests.extend_from_slice(equal_variances::TESTS);
     tests.extend_from_slice(gage::TESTS);
