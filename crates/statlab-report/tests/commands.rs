@@ -243,7 +243,12 @@ fn sample(id: &str) -> Json {
                 "assistant.doe" => "stat.doe.factorial.analyze",
                 _ => "stat.control-charts.individuals.i-mr",
             };
-            let mut card = json!({ "analysis": { "command": command, "settings": sample(command) } });
+            // A card checks one column at a time.
+            let mut checked = sample(command);
+            if let Some(columns) = checked.get_mut("columns").and_then(Json::as_array_mut) {
+                columns.truncate(1);
+            }
+            let mut card = json!({ "analysis": { "command": command, "settings": checked } });
             if matches!(id, "assistant.tests" | "assistant.doe") {
                 card["difference"] = json!(0.5);
             }

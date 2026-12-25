@@ -4,7 +4,7 @@ description: How StatLab's Assistant chooses an analysis from everyday questions
 slug: assistant-report-cards
 category: quality-tools
 tools: assistant.msa, assistant.capability, assistant.graphs, assistant.tests, assistant.regression, assistant.doe, assistant.control-charts
-related: choosing-a-hypothesis-test, choosing-a-control-chart, how-many-samples, statistical-power
+related: choosing-a-hypothesis-test, choosing-a-control-chart, how-many-samples, hypothesis-testing-explained
 updated: 2026-12-25
 ---
 
