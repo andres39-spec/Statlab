@@ -120,3 +120,32 @@ fn item_analysis_reverses_only_a_clearly_negative_item() {
     assert!(text.contains("q5 runs against the other items") && text.contains("reverse its scale"), "{text}");
     assert!(!text.contains("does not follow the other items"), "{text}");
 }
+
+fn pca(case: &str) -> Value {
+    let value = reference("principal-components.json", case)["output"].clone();
+    let p = value["eigenvalues"].as_array().unwrap().len();
+    let meta = json!({ "names": (1..=p).map(|i| format!("x{i}")).collect::<Vec<_>>() });
+    to_serde(
+        &statlab_report::scripts::principal_components::read_principal_components(&from_serde(&meta), Some(&from_serde(&value))).unwrap(),
+    )
+}
+
+/// The first two components' share is said once, and the next step names as many components as
+/// pass Kaiser's line, not two when only one does.
+#[test]
+fn principal_components_say_what_fits() {
+    let two = pca("The coffee roastery: 18 coffees, six attributes");
+    let text = all_texts(&two);
+    let english = text.split("Los componentes principales").next().unwrap();
+    assert_eq!(english.matches("together").count(), 1, "{english}");
+    assert!(english.contains("so those two are the ones to keep") && english.contains("give the first 2 components names"), "{english}");
+
+    let one = pca("e-Handbook 6.5.5.2: wafers, correlation matrix");
+    let text = all_texts(&one);
+    assert!(text.contains("Only the first component carries more") && text.contains("give the first component a name"), "{text}");
+    assert!(!text.contains("the first 2 components"), "{text}");
+
+    let three = pca("Seeded random, 9 columns, 23 rows");
+    let text = all_texts(&three);
+    assert!(text.contains("the first 3 together carry") && text.contains("give the first 3 components names"), "{text}");
+}
