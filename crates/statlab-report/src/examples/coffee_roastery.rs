@@ -122,7 +122,6 @@ pub fn coffee_roastery() -> Example {
             INTRO,
             step("graph.time-series", |c, _| object([("columns", names(c, ["sales"])), ("stamp", text(c("month")))])),
             TIME_SERIES,
-            // P9: trend analysis and decomposition.
             step("stat.time-series.trend", |c, _| {
                 object([("column", text(c("sales"))), ("model", text("exponential")), ("forecasts", number(12.0))])
             }),
@@ -136,7 +135,36 @@ pub fn coffee_roastery() -> Example {
                 ])
             }),
             DECOMPOSITION,
-            // P9: cluster observations and cluster variables.
+            step("stat.time-series.moving-average", |c, _| {
+                object([("column", text(c("sales"))), ("length", number(12.0)), ("forecasts", number(12.0))])
+            }),
+            MOVING_AVERAGE,
+            step("stat.time-series.double-exponential", |c, _| object([("column", text(c("sales"))), ("forecasts", number(12.0))])),
+            DOUBLE_EXPONENTIAL,
+            step("stat.time-series.winters", |c, _| {
+                object([
+                    ("column", text(c("sales"))),
+                    ("length", number(12.0)),
+                    ("model", text("multiplicative")),
+                    ("forecasts", number(12.0)),
+                ])
+            }),
+            WINTERS,
+            step("stat.time-series.cross-correlation", |c, _| object([("x", text(c("promotion"))), ("y", text(c("sales")))])),
+            step("stat.time-series.cross-correlation", |c, _| {
+                object([("x", text(c("promotion"))), ("y", text(c("sales"))), ("lags", number(6.0)), ("difference", number(12.0))])
+            }),
+            CROSS_CORRELATION,
+            step("stat.time-series.autocorrelation", |c, _| object([("column", text(c("exhaust")))])),
+            AUTOCORRELATION,
+            step("stat.time-series.partial-autocorrelation", |c, _| object([("column", text(c("exhaust")))])),
+            PARTIAL_AUTOCORRELATION,
+            step("stat.time-series.single-exponential", |c, _| object([("column", text(c("exhaust"))), ("forecasts", number(5.0))])),
+            SINGLE_EXPONENTIAL,
+            step("stat.multivariate.principal-components", |c, _| {
+                object([("columns", names(c, ["acidity", "aroma", "sweetness", "body", "bitterness", "aftertaste"]))])
+            }),
+            PRINCIPAL_COMPONENTS,
             step("stat.multivariate.cluster-observations", |c, _| {
                 object([
                     ("columns", names(c, ["acidity", "aroma", "sweetness", "body", "bitterness", "aftertaste"])),
@@ -159,42 +187,9 @@ pub fn coffee_roastery() -> Example {
                 ])
             }),
             CLUSTER_VARIABLES,
-            // P9: the correlograms.
-            step("stat.time-series.autocorrelation", |c, _| object([("column", text(c("exhaust")))])),
-            AUTOCORRELATION,
-            step("stat.time-series.partial-autocorrelation", |c, _| object([("column", text(c("exhaust")))])),
-            PARTIAL_AUTOCORRELATION,
-            step("stat.time-series.cross-correlation", |c, _| object([("x", text(c("promotion"))), ("y", text(c("sales")))])),
-            step("stat.time-series.cross-correlation", |c, _| {
-                object([("x", text(c("promotion"))), ("y", text(c("sales"))), ("lags", number(6.0)), ("difference", number(12.0))])
-            }),
-            CROSS_CORRELATION,
-            // P9: principal components of the tasting panel and item analysis of the survey.
-            step("stat.multivariate.principal-components", |c, _| {
-                object([("columns", names(c, ["acidity", "aroma", "sweetness", "body", "bitterness", "aftertaste"]))])
-            }),
-            PRINCIPAL_COMPONENTS,
             step("stat.multivariate.item", |c, _| object([("columns", names(c, ["q1", "q2", "q3", "q4", "q5", "q6"]))])),
             ITEM_ANALYSIS,
-            // P9: moving average, single and double exponential smoothing.
-            step("stat.time-series.single-exponential", |c, _| object([("column", text(c("exhaust"))), ("forecasts", number(5.0))])),
-            SINGLE_EXPONENTIAL,
-            step("stat.time-series.moving-average", |c, _| {
-                object([("column", text(c("sales"))), ("length", number(12.0)), ("forecasts", number(12.0))])
-            }),
-            MOVING_AVERAGE,
-            step("stat.time-series.double-exponential", |c, _| object([("column", text(c("sales"))), ("forecasts", number(12.0))])),
-            DOUBLE_EXPONENTIAL,
-            // P9: Winters' method.
-            step("stat.time-series.winters", |c, _| {
-                object([
-                    ("column", text(c("sales"))),
-                    ("length", number(12.0)),
-                    ("model", text("multiplicative")),
-                    ("forecasts", number(12.0)),
-                ])
-            }),
-            WINTERS,
+            CONCLUSION,
         ],
     }
 }
@@ -274,4 +269,9 @@ const DOUBLE_EXPONENTIAL: ExampleItem = note(
 const WINTERS: ExampleItem = note(
     "Winters' method (Stat › Time Series › Winters' method) follows the level, the trend and the yearly pattern together: multiplicative, since the holiday peak grows as sales grow, with a seasonal length of 12, the default weights of 0.2 and 12 forecasts. Each month's guess made a month ahead missed by 4.79% on average (MAD 77.55 bags). By December 2026 the level stands at 2350 bags a month and rises by 21.4 bags a month, and December sells at about 144% of the level. For 2027 it forecasts about 29,800 bags in all, and for December 2027 (period 72) 3,762 bags, with 95% prediction limits from 3,511 to 4,013: the roastery should be ready to roast that much in its busiest month. The limits hold only while next year keeps the pattern of the last five.",
     "El método de Winters (Estadísticas › Series de tiempo › Método de Winters) sigue juntos el nivel, la tendencia y el patrón anual: multiplicativo, porque el pico de fin de año crece cuando crecen las ventas, con una longitud estacional de 12, las ponderaciones por omisión de 0.2 y 12 pronósticos. Cada adivinanza de un mes hecha un mes antes falló en promedio por el 4.79% (MAD 77.55 bolsas). En diciembre de 2026 el nivel está en 2350 bolsas al mes y sube 21.4 bolsas por mes, y diciembre vende cerca del 144% del nivel. Para 2027 pronostica unas 29,800 bolsas en total, y para diciembre de 2027 (periodo 72) 3,762 bolsas, con límites de predicción del 95% de 3,511 a 4,013: la tostaduría debería estar lista para tostar esa cantidad en su mes de más trabajo. Los límites valen solo mientras el próximo año mantenga el patrón de los últimos cinco.",
+);
+
+const CONCLUSION: ExampleItem = note(
+    "Conclusion: for next year’s plan, Winters’ method is the forecast to use, since it follows both the yearly climb and the holiday peak that the trend line, the moving average and double smoothing each miss in part; buy green beans and book roasting shifts for a December of about 3,762 bags. Promotion pays a month later, so campaigns belong in the month before a peak. The roaster’s exhaust temperature remembers only its last minute, so a control chart of it needs a model of that memory first. The 18 coffees fall into three styles that the panel tastes along two directions, brightness and richness, and the survey holds together once the packaging statement, which measures something else, is left out.",
+    "Conclusión: para el plan del próximo año, el método de Winters es el pronóstico que conviene usar, pues sigue a la vez el ascenso anual y el pico de fin de año que la recta de tendencia, el promedio móvil y la suavización doble pierden cada uno en parte; hay que comprar café verde y reservar turnos de tostado para un diciembre de unas 3,762 bolsas. La promoción rinde un mes después, así que las campañas van en el mes anterior a un pico. La temperatura de salida del tostador solo recuerda su último minuto, así que una gráfica de control de ella necesita primero un modelo de esa memoria. Los 18 cafés forman tres estilos que el panel prueba en dos direcciones, brillo y riqueza, y la encuesta se sostiene una vez que se deja fuera la afirmación del empaque, que mide otra cosa.",
 );
