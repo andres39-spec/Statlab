@@ -1188,7 +1188,7 @@ pub const ENGINE_ERRORS: &[(&str, &str)] = &[
     // graph_builder.rs, and the filter's refusal by its builder.
     ("This graph needs a column of numbers for Y.", "Esta gráfica necesita una columna de números para Y."),
     ("The graph builder takes at most {} columns for Y.", "El generador de gráficas toma como máximo {} columnas para Y."),
-    ("A scatterplot needs a column of numbers for X.", "Un diagrama de dispersión necesita una columna de números para X."),
+    ("A scatterplot needs a column of numbers for X.", "Una gráfica de dispersión necesita una columna de números para X."),
     ("A heat map needs a column for X and one for the color.", "Un mapa de calor necesita una columna para X y otra para el color."),
     ("This graph needs a column for X.", "Esta gráfica necesita una columna para X."),
     ("No row has a value for every column chosen.", "Ninguna fila tiene un valor en cada columna elegida."),
@@ -1202,7 +1202,7 @@ pub const ENGINE_ERRORS: &[(&str, &str)] = &[
     ),
     (
         "An individual value plot takes at most {} values: draw a boxplot or a histogram of so many.",
-        "Una gráfica de valores individuales admite como máximo {} valores: para tantos, dibuja un diagrama de caja o un histograma.",
+        "Una gráfica de valores individuales admite como máximo {} valores: para tantos, dibuja una gráfica de caja o un histograma.",
     ),
     (
         "Points with a size of their own are readable up to {}: take the size away.",

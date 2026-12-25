@@ -30,6 +30,7 @@ mod equivalence;
 mod factor_plots;
 mod files;
 mod gage;
+mod graph_builder;
 mod graphs;
 mod grid;
 mod learning;
@@ -288,6 +289,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(power::TESTS);
     tests.extend_from_slice(anova::TESTS);
     tests.extend_from_slice(graphs::TESTS);
+    tests.extend_from_slice(graph_builder::TESTS);
     tests.extend_from_slice(advanced_graphs::TESTS);
     tests.extend_from_slice(quality::TESTS);
     tests.extend_from_slice(live::TESTS);

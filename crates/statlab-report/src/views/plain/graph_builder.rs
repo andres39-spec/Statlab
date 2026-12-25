@@ -162,7 +162,7 @@ words! {
     detailsGbDotplot: "Dotplot: values stack in intervals as wide as the data's resolution, or the smallest of 1, 2 or 5 times a power of 10 that is at least 1/60 of the range, the same for every group that shares a scale.",
         "Gráfica de puntos: los valores se apilan en intervalos del ancho de la resolución de los datos, o del menor de 1, 2 o 5 por una potencia de 10 que sea al menos 1/60 del rango, el mismo para cada grupo que comparte escala.";
     detailsGbBoxplot: "Boxplot: quartiles at rank (n + 1)p; whiskers to the farthest values within 1.5 × IQR of the box (Tukey, 1977), the values beyond them drawn on their own.",
-        "Diagrama de caja: cuartiles en el rango (n + 1)p; bigotes a los valores más lejanos dentro de 1.5 × RIC de la caja (Tukey, 1977), y los valores más allá dibujados por separado.";
+        "Gráfica de caja: cuartiles en el rango (n + 1)p; bigotes a los valores más lejanos dentro de 1.5 × RIC de la caja (Tukey, 1977), y los valores más allá dibujados por separado.";
     detailsGbIndividual: "Individual values: every value drawn; the sideways shift only keeps ties apart and carries no number.",
         "Valores individuales: se dibuja cada valor; el corrimiento a los lados solo separa los empates y no lleva ningún número.";
     detailsGbInterval: "Intervals: x̄ ± t(0.975, n − 1)·s/√n for each group from its own s, not pooled; two intervals may overlap a little and the means still differ.",
@@ -172,15 +172,15 @@ words! {
     detailsGbBands: "The map's bands part at the multiples of the smallest round step (1, 2, 2.5 or 5 times a power of 10) that leaves at most 6 breaks inside the range; a value on a break belongs to the band above it.",
         "Las bandas del mapa se separan en los múltiplos del menor paso redondo (1, 2, 2.5 o 5 por una potencia de 10) que deja a lo más 6 cortes dentro del rango; un valor sobre un corte pertenece a la banda de arriba.";
     detailsGbScatter: "Scatterplot: one point a row with both values; the fitted lines are least squares of {y} on {x} within each group.",
-        "Diagrama de dispersión: un punto por fila con ambos valores; las líneas ajustadas son mínimos cuadrados de {y} sobre {x} dentro de cada grupo.";
+        "Gráfica de dispersión: un punto por fila con ambos valores; las líneas ajustadas son mínimos cuadrados de {y} sobre {x} dentro de cada grupo.";
     detailsGbSeries: "Series: each row's place among the rows drawn, from 1; a missing value breaks the line. No test is made: neighboring values are seldom independent, which the comparisons of means below other graphs assume.",
         "Serie: el lugar de cada fila entre las dibujadas, desde 1; un valor faltante corta la línea. No se hace ninguna prueba: los valores vecinos rara vez son independientes, como suponen las comparaciones de medias de otras gráficas.";
     detailsGbNumbers: "The table's means take a second pass that corrects rounding, the medians stand at rank (n + 1)/2 and the standard deviations have n − 1 in the denominator.",
         "Las medias de la tabla llevan una segunda pasada que corrige el redondeo, las medianas están en el rango (n + 1)/2 y las desviaciones estándar llevan n − 1 en el denominador.";
     detailsGbWelch: "Comparisons of means: Welch's analysis of variance on one factor at a time, every row taken whatever its other factors, groups of one value left out and no equal variances assumed. It takes the values as independent and roughly normal; it does not separate factors that go together, which General linear model does.",
         "Comparaciones de medias: análisis de varianza de Welch con un factor a la vez, tomando cada fila sin importar sus otros factores, dejando fuera los grupos de un valor y sin suponer varianzas iguales. Toma los valores como independientes y más o menos normales; no separa factores que van juntos, lo que sí hace Modelo lineal general.";
-    detailsGbLine: "The rise with {x}: one slope for every group, each group about its own means (an analysis of covariance's common slope), tested by Student's t.",
-        "La subida con {x}: una sola pendiente para todos los grupos, cada uno alrededor de sus propias medias (la pendiente común de un análisis de covarianza), probada con la t de Student.";
+    detailsGbLine: "The slope on {x}: one slope for every group, each group about its own means (an analysis of covariance's common slope), tested by Student's t.",
+        "La pendiente con {x}: una sola pendiente para todos los grupos, cada uno alrededor de sus propias medias (la pendiente común de un análisis de covarianza), probada con la t de Student.";
     detailsGbChi: "Counts: Pearson's chi-square, against equal shares for one factor and against independence for two, made only where every expected count is 5 or more.",
         "Conteos: chi-cuadrada de Pearson, contra partes iguales con un factor y contra independencia con dos, solo donde cada conteo esperado es de 5 o más.";
     detailsGbF: "{name}: F({df1}, {df2}) = {statistic}, p = {p}.", "{name}: F({df1}, {df2}) = {statistic}, p = {p}.";

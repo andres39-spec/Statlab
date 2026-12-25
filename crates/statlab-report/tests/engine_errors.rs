@@ -252,7 +252,8 @@ fn every_message_of_the_engine_has_its_spanish() {
 #[test]
 fn the_table_holds_only_what_the_engine_says() {
     // Every entry is one of the engine's messages, an instance of one (a helper's word spelled
-    // out), or EMP crossed's wording of a crossed gage R&R study's.
+    // out), EMP crossed's wording of a crossed gage R&R study's, or the graph builder's own refusal,
+    // whose filter works before the engine does.
     let messages = engine_messages();
     let templates: Vec<Vec<&str>> = messages.keys().map(|message| message.split("{}").collect()).collect();
     let stale: Vec<&str> = ENGINE_ERRORS
@@ -261,6 +262,7 @@ fn the_table_holds_only_what_the_engine_says() {
         .filter(|en| {
             let emp = en.strip_prefix("An EMP study").map(|rest| format!("A gage R&R study{rest}"));
             !messages.contains_key(*en)
+                && *en != "The filter leaves no rows to draw."
                 && !emp.is_some_and(|gage| messages.contains_key(&gage))
                 && !templates.iter().any(|segments| segments.len() > 1 && slots(en, segments).is_some())
         })

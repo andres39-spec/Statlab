@@ -34,7 +34,6 @@ words! {
     bldPutIn: "Put in {role}", "Poner en {role}";
     bldPutMenu: "Put {column} in…", "Poner {column} en…";
     bldTakeOut: "Take out of {role}", "Quitar de {role}";
-    bldInRole: "{column}, in {role}", "{column}, en {role}";
     bldAdd: "Add a column…", "Agregar una columna…";
     bldRemove: "Take {column} out of Y", "Quitar {column} de Y";
     bldClear: "Clear {role}", "Vaciar {role}";
@@ -48,11 +47,10 @@ words! {
     bldRedo: "Redo", "Rehacer";
     bldUndone: "Undone.", "Deshecho.";
     bldRedone: "Done again.", "Hecho de nuevo.";
-    bldStartOver: "Start over", "Empezar de nuevo";
     bldKinds: "Kind of picture", "Tipo de gráfica";
     bldHistogram: "Histogram", "Histograma";
-    bldDotplot: "Dotplot", "Puntos apilados";
-    bldBoxplot: "Boxplot", "Diagrama de caja";
+    bldDotplot: "Dotplot", "Gráfica de puntos";
+    bldBoxplot: "Boxplot", "Gráfica de caja";
     bldIndividual: "Individual values", "Valores individuales";
     bldInterval: "Interval", "Intervalos";
     bldBar: "Bars", "Barras";
@@ -71,7 +69,7 @@ words! {
     bldWhyColorMany: "Color has {n} different values, and this picture takes at most {most}.",
         "Color tiene {n} valores distintos, y esta gráfica admite como máximo {most}.";
     bldWhyRows: "{kind} draws at most {most} values: a boxplot or a histogram shows so many better.",
-        "{kind}: dibuja como máximo {most} valores. Un diagrama de caja o un histograma muestra mejor tantos.";
+        "{kind}: dibuja como máximo {most} valores. Una gráfica de caja o un histograma muestra mejor tantos.";
     bldOptions: "Options", "Opciones";
     bldStatistic: "Show of each group", "Mostrar de cada grupo";
     bldOverlay: "Draw the Y columns on the same axes", "Dibujar las columnas Y en los mismos ejes";
