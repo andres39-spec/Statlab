@@ -64,6 +64,7 @@ const SCRIPTS: &[(&str, &str)] = &[
     ("concentrationChart.py", "src/analyses/references/concentration-chart.json"),
     ("preControl.py", "src/analyses/references/pre-control.json"),
     ("oee.py", "src/analyses/references/oee.json"),
+    ("correlogram.py", "src/analyses/references/correlogram.json"),
     ("endCount.py", "src/analyses/references/end-count.json"),
     // P9: cluster observations and cluster variables.
     ("cluster.py", "src/analyses/references/cluster.json"),
@@ -163,6 +164,7 @@ scripts!(
     "concentrationChart.py",
     "preControl.py",
     "oee.py",
+    "correlogram.py",
     "endCount.py",
     "cluster.py",
     "multiVari.py",

@@ -5,7 +5,7 @@ slug: cross-correlation
 category: time-series
 tools: stat.time-series.cross-correlation
 related: autocorrelation, correlation, arima, scatterplot
-updated: 2026-12-02
+updated: 2026-12-24
 ---
 
 The **cross correlation function (CCF)** measures the correlation between two time series at different time shifts (lags). It answers questions such as "does a change in booth humidity show up in coating weight, and how many samples later?". The lag with the strongest correlation estimates the delay between the two series, and its sign tells you whether they move together or in opposite directions. An ordinary [correlation](learn:correlation) looks only at lag 0 and can miss a strong relationship that takes time to appear.
@@ -27,12 +27,16 @@ For series x and y of length n, with means x̄ and ȳ and standard deviations s�
 
 ```formula
 rₓᵧ(k) = c(k) / (sₓ · s_y)
-c(k) = (1/n) · Σₜ (xₜ − x̄)(yₜ₊ₖ − ȳ)
+c(k) = (1/n) · Σₜ (xₜ₊ₖ − x̄)(yₜ − ȳ)
 ```
 
-In this article a positive k pairs x at time t with y at time t + k, so a large value at k = 2 means x leads y by two periods. Negative k means y leads x. Conventions differ between textbooks and programs, so check which series leads at positive lags before interpreting the result.
+StatLab, like R's ccf and common quality software, pairs x at time t + k with y at time t, so a large value at k = −2 means x leads y by two periods: what x does now shows up in y two periods later. A peak at a positive k means y leads x. Some textbooks use the opposite sign, so check which series leads at negative lags before comparing results.
 
 For two unrelated random series, each rₓᵧ(k) falls within about ±2/√n. That bound assumes that at least one of the series is not autocorrelated. If both are, spurious cross correlations appear, and the peak spreads to the neighboring lags. The fix is **prewhitening**: fit a time series model to x (often an AR model), apply the same filter to y, and compute the CCF of the two filtered series.
+
+## How to do it in StatLab
+
+Type the two series into two columns, in time order and of the same length. Choose **Stat › Time Series › Cross correlation**, pick the series that may lead as the **First series** and the other as the **Second series**. Leave **Number of lags** blank for the default, √n + 10 each way (at most n − 1), or give a number. **Differences at lag** takes each value less the one that many steps before it in both series first: 1 removes a trend, 12 a monthly season, either of which makes every lag look linked. Empty cells at the ends of a column are left out; a gap inside a series is refused. StatLab gives the cross correlation at each lag from −k to k, the limits ±2/√n, a correlogram with the limits dashed, the pairing it uses in words, and both explanations; it does not prewhiten, so for two autocorrelated series filter them first, as the example does by hand. On the readings below, with 6 lags, it gives the article's thirteen values and the bound ±0.316.
 
 ## Example
 
@@ -48,12 +52,12 @@ A paint line logs booth relative humidity (%) and the coating weight (g/m²) on 
 The ordinary correlation at lag 0 is 0.015: no visible relationship. The CCF tells a different story:
 
 ```chart
-{"type": "bar", "title": "Cross correlation of humidity with coating weight", "categories": ["-6", "-5", "-4", "-3", "-2", "-1", "0", "1", "2", "3", "4", "5", "6"], "values": [0.245, 0.106, 0.024, 0.01, 0.01, -0.134, 0.015, -0.287, -0.875, -0.394, 0.078, 0.111, 0.107], "yLabel": "Cross correlation"}
+{"type": "bar", "title": "Cross correlation of humidity with coating weight", "categories": ["-6", "-5", "-4", "-3", "-2", "-1", "0", "1", "2", "3", "4", "5", "6"], "values": [0.107, 0.111, 0.078, -0.394, -0.875, -0.287, 0.015, -0.134, 0.01, 0.01, 0.024, 0.106, 0.245], "yLabel": "Cross correlation"}
 ```
 
-The bound is ±2/√40 = ±0.316. The peak is at lag +2, r = −0.875: humidity leads coating weight by two readings (20 minutes), matching the cure time, and higher humidity goes with lower coating weight. Lag 3 (−0.394) is also beyond the bound and lag 1 (−0.287) is close to it.
+The bound is ±2/√40 = ±0.316. The peak is at lag −2, r = −0.875: humidity leads coating weight by two readings (20 minutes), matching the cure time, and higher humidity goes with lower coating weight. Lag −3 (−0.394) is also beyond the bound and lag −1 (−0.287) is close to it.
 
-Those side lags come partly from the autocorrelation of the humidity series, whose lag-1 autocorrelation is 0.39. Prewhitening checks this: an AR(1) model for humidity, xₜ = 32.51 + 0.403·xₜ₋₁, filters both series, and the CCF of the filtered series is −0.841 at lag 2 but only 0.027 at lag 1 and −0.148 at lag 3 (bound ±0.320 with 39 points). The relationship is a single delay of two readings.
+Those side lags come partly from the autocorrelation of the humidity series, whose lag-1 autocorrelation is 0.39. Prewhitening checks this: an AR(1) model for humidity, xₜ = 32.51 + 0.403·xₜ₋₁, filters both series, and the CCF of the filtered series is −0.841 at lag −2 but only 0.027 at lag −1 and −0.148 at lag −3 (bound ±0.320 with 39 points). The relationship is a single delay of two readings.
 
 Regressing coating weight on humidity two readings earlier gives a slope of −0.345 g/m² per percentage point (r = −0.901). The team adds the humidity reading to the booth display with a note that the coating weight responds 20 minutes later, and plans a test of a humidity setpoint to confirm the effect.
 
@@ -67,7 +71,7 @@ Side by side, humidity and coating weight seem unrelated. But shifted by two rea
 
 - **The lag of the peak** estimates the delay. Check that it makes physical sense, such as a transport or cure time.
 - **The sign of the peak** says whether the series move together (positive) or opposite (negative).
-- **Values at negative lags** would mean the output leads the input, which usually points to feedback, such as an operator adjusting the input after seeing the output.
+- **Values at positive lags** would mean the output leads the input, which usually points to feedback, such as an operator adjusting the input after seeing the output.
 - **A broad peak** spread over several lags often means one or both series are autocorrelated; prewhiten before concluding that the effect is spread out.
 
 ## Common mistakes
@@ -81,7 +85,7 @@ Side by side, humidity and coating weight seem unrelated. But shifted by two rea
 
 ### Which series should be x and which y?
 
-Put the suspected input as x and the output as y. Then a peak at a positive lag means the input leads, as expected.
+Put the suspected input as x, the first series, and the output as y. Then a peak at a negative lag means the input leads, as expected.
 
 ### Why is the CCF not symmetric like the ACF?
 

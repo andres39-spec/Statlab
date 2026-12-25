@@ -1170,6 +1170,34 @@ Ward:   α = (N_j + N_k)/(N_j + N_m), (N_j + N_l)/(N_j + N_m),   β = −N_j/(N_
 ```
 
 El nivel de similitud de cada unión es s = 100(1 − d/d_máx), con d_máx la mayor distancia entre dos elementos (2 para 1 − r y 1 para 1 − |r|); los enlaces de Ward, centroide y mediana pueden unir más allá de d_máx, por debajo de 0. Las distancias a no más de 10⁻¹² · d_máx de la menor están empatadas, y se une primero el par con los números más bajos. Para la partición final, el centroide c de cada conglomerado es la media de sus miembros, su suma de cuadrados dentro del conglomerado Σ ‖x − c‖², y las distancias de los miembros a los centroides y entre centroides van con la distancia elegida. Consulta [conglomerado de observaciones](learn:cluster-observations) y [conglomerado de variables](learn:cluster-variables).
+## Autocorrelación y correlación cruzada
+
+Para una serie x₁, …, xₙ en orden de tiempo con media x̄ (después de las diferencias en el rezago d, xₜ − xₜ₋d, si se piden), la autocorrelación en el rezago k, su error estándar por la fórmula de Bartlett y los límites son:
+
+```formula
+rₖ = Σₜ₌₁ⁿ⁻ᵏ (xₜ − x̄)(xₜ₊ₖ − x̄) / Σₜ₌₁ⁿ (xₜ − x̄)²
+EEₖ = √((1 + 2·Σₘ₌₁ᵏ⁻¹ rₘ²) / n),   t = rₖ / EEₖ,   límites ± t(n − 1; 0.975)·EEₖ
+```
+
+La Q de Ljung y Box en el rezago k se compara con una ji cuadrada con k grados de libertad:
+
+```formula
+Q = n(n + 2) · Σⱼ₌₁ᵏ rⱼ² / (n − j)
+```
+
+Las autocorrelaciones parciales φₖₖ salen de las rₖ por la recursión de Durbin–Levinson, con error estándar 1/√n y límites ± t(n − 1; 0.975)/√n:
+
+```formula
+φₖₖ = (rₖ − Σⱼ₌₁ᵏ⁻¹ φₖ₋₁,ⱼ rₖ₋ⱼ) / (1 − Σⱼ₌₁ᵏ⁻¹ φₖ₋₁,ⱼ rⱼ),   φₖⱼ = φₖ₋₁,ⱼ − φₖₖ·φₖ₋₁,ₖ₋ⱼ
+```
+
+La correlación cruzada de dos series del mismo largo empareja la primera en el tiempo t + k con la segunda en el tiempo t, así que un pico en un rezago negativo indica que la primera serie se adelanta; los límites son ±2/√n:
+
+```formula
+rₓᵧ(k) = Σₜ (xₜ₊ₖ − x̄)(yₜ − ȳ) / √(Σₜ (xₜ − x̄)² · Σₜ (yₜ − ȳ)²)
+```
+
+Los rezagos de omisión son n/4 hasta 240 valores y √n + 45 por encima, y √n + 10 en cada sentido para la correlación cruzada (a lo más n − 1). Cada serie se centra en su primer valor más la media de las desviaciones respecto a él, y cada suma se redondea correctamente, así que los valores lejos de 0 conservan sus dígitos. Ver [autocorrelación](learn:autocorrelation), [autocorrelación parcial](learn:partial-autocorrelation) y [correlación cruzada](learn:cross-correlation).
 
 ## Gráficas de probabilidad
 

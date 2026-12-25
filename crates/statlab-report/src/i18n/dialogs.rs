@@ -2681,6 +2681,36 @@ pub const cldSimilarityHint: Localized = Localized {
     en: "Joins are made in order while their similarity is at least this; 100 means identical items, 0 the farthest pair.",
     es: "Las uniones se hacen en orden mientras su similitud sea al menos esta; 100 significa elementos idénticos y 0 el par más lejano.",
 };
+
+// Autocorrelation, partial autocorrelation and cross correlation (P9).
+pub const cgdColumn: Localized = Localized { en: "Series, in time order", es: "Serie, en orden de tiempo" };
+pub const cgdColumnHint: Localized = Localized {
+    en: "Readings taken at even intervals; empty cells at the ends are left out, a gap inside is refused.",
+    es: "Lecturas tomadas a intervalos regulares; las celdas vacías en los extremos se dejan fuera y un hueco intermedio se rechaza.",
+};
+pub const cgdX: Localized = Localized { en: "First series (the one that may lead)", es: "Primera serie (la que puede adelantarse)" };
+pub const cgdY: Localized = Localized { en: "Second series", es: "Segunda serie" };
+pub const cgdXHint: Localized = Localized {
+    en: "A peak at a negative lag means this series leads the second.",
+    es: "Un pico en un rezago negativo indica que esta serie se adelanta a la segunda.",
+};
+pub const cgdLags: Localized = Localized { en: "Number of lags", es: "Número de rezagos" };
+pub const cgdLagsHint: Localized = Localized {
+    en: "Blank for the default: n/4 for up to 240 values, √n + 45 above.",
+    es: "En blanco para el de omisión: n/4 hasta 240 valores, √n + 45 por encima.",
+};
+pub const cgdCrossLagsHint: Localized =
+    Localized { en: "Each way. Blank for the default: √n + 10.", es: "En cada sentido. En blanco para el de omisión: √n + 10." };
+pub const cgdDifference: Localized = Localized { en: "Differences at lag", es: "Diferencias en el rezago" };
+pub const cgdDifferenceHint: Localized = Localized {
+    en: "0 for none; 1 takes out a trend, 12 a monthly season.",
+    es: "0 para ninguna; 1 quita una tendencia, 12 una temporada mensual.",
+};
+pub const cgdWholeOne: Localized =
+    Localized { en: "Enter a whole number of 1 or more.", es: "Escribe un número entero de 1 en adelante." };
+pub const cgdWholeZero: Localized =
+    Localized { en: "Enter a whole number of 0 or more.", es: "Escribe un número entero de 0 en adelante." };
+pub const cgdSame: Localized = Localized { en: "Choose two different columns.", es: "Elige dos columnas distintas." };
 pub const DIALOGS: &[(&str, Localized)] = &[
     ("analysisVariables", analysisVariables),
     ("analysisNoNumeric", analysisNoNumeric),
@@ -4042,4 +4072,17 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("cldClustersInvalid", cldClustersInvalid),
     ("cldSimilarity", cldSimilarity),
     ("cldSimilarityHint", cldSimilarityHint),
+    ("cgdColumn", cgdColumn),
+    ("cgdColumnHint", cgdColumnHint),
+    ("cgdX", cgdX),
+    ("cgdY", cgdY),
+    ("cgdXHint", cgdXHint),
+    ("cgdLags", cgdLags),
+    ("cgdLagsHint", cgdLagsHint),
+    ("cgdCrossLagsHint", cgdCrossLagsHint),
+    ("cgdDifference", cgdDifference),
+    ("cgdDifferenceHint", cgdDifferenceHint),
+    ("cgdWholeOne", cgdWholeOne),
+    ("cgdWholeZero", cgdWholeZero),
+    ("cgdSame", cgdSame),
 ];

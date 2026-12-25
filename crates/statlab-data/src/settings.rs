@@ -1510,6 +1510,16 @@ pub fn shape_of(id: &str) -> Option<Shape> {
         // P9: cluster observations and cluster variables.
         "stat.multivariate.cluster-observations" => cluster_shape(false),
         "stat.multivariate.cluster-variables" => cluster_shape(true),
+        // P9: the correlograms; lags null for the default, differences at a lag (0 for none).
+        "stat.time-series.autocorrelation" | "stat.time-series.partial-autocorrelation" => {
+            obj(vec![("column", Shape::Column), ("lags", nullable(whole(1.0, 100_000.0))), ("difference", whole(0.0, 100_000.0))])
+        }
+        "stat.time-series.cross-correlation" => obj(vec![
+            ("x", Shape::Column),
+            ("y", Shape::Column),
+            ("lags", nullable(whole(1.0, 100_000.0))),
+            ("difference", whole(0.0, 100_000.0)),
+        ]),
         "stat.dominant-cause.end-count" => obj(vec![
             ("first", Shape::OptionalColumn),
             ("second", Shape::OptionalColumn),
@@ -1993,6 +2003,8 @@ pub fn valid(id: &str, s: &Js) -> bool {
         "stat.time-series.decomposition" => n(s, "first") <= n(s, "length"),
         // P9: cluster observations and cluster variables.
         "stat.multivariate.cluster-observations" | "stat.multivariate.cluster-variables" => cluster_ok(s),
+        // P9: two different series.
+        "stat.time-series.cross-correlation" => n(s, "x") != n(s, "y"),
         "stat.dominant-cause.end-count" => {
             // A column not given is null or −1.
             let given = |key: &str| n(s, key) >= 0.0;

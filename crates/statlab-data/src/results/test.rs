@@ -3,7 +3,7 @@
 //! have a heading, a meaning (or null) and a format, and every row a cell for each column that its
 //! format can write; a result may also carry decision charts (`is_chart`), plots of means (`is_plot`) and
 //! power curves (`is_curve`), histograms of resampled statistics (`is_histogram`), clustered bars
-//! (`is_bars`) and Pre-Control charts (`is_zones`). A decision chart may name its own key and its three lines (a control chart's). Whether a message's key names a text is the view's to check, since the texts
+//! (`is_bars`), Pre-Control charts (`is_zones`) and correlograms (`is_correlogram`). A decision chart may name its own key and its three lines (a control chart's). Whether a message's key names a text is the view's to check, since the texts
 //! are statlab-report's.
 
 use crate::json::{Js, array, every, get, is_count, is_null, is_number, is_object, is_stat, is_text, number, text};
@@ -202,6 +202,28 @@ fn is_zones(chart: Option<&Js>) -> bool {
         && (is_number(get(chart, "lsl")) || is_number(get(chart, "usl")))
         && places("qualified")
         && places("signals")
+}
+
+/// A correlogram (P9): the autocorrelation, partial autocorrelation or cross correlation at each
+/// lag, whole numbers in rising order (negative ones for cross correlation), each value a number
+/// or a gap, and each lag's limit, a number at least 0.
+fn is_correlogram(chart: Option<&Js>) -> bool {
+    let lags = array(get(chart, "lags")).unwrap_or_default();
+    let width = lags.len();
+    let sized = |key| array(get(chart, key)).is_some_and(|items| items.len() == width);
+    is_object(chart)
+        && width > 0
+        && is_message(get(chart, "title"), 0)
+        && is_message(get(chart, "xTitle"), 0)
+        && is_message(get(chart, "yTitle"), 0)
+        && is_message(get(chart, "key"), 0)
+        && is_message(get(chart, "limitLine"), 0)
+        && lags.iter().all(|lag| number(Some(lag)).is_some_and(|lag| lag.fract() == 0.0 && lag.abs() <= 1e6))
+        && lags.windows(2).all(|pair| number(Some(&pair[0])) < number(Some(&pair[1])))
+        && sized("values")
+        && every(get(chart, "values"), is_stat)
+        && sized("limits")
+        && every(get(chart, "limits"), |limit| number(limit).is_some_and(|limit| limit >= 0.0 && limit.is_finite()))
 }
 
 /// A histogram of resampled statistics (bootstrapping and the randomization test): bars over
@@ -417,6 +439,7 @@ pub fn is_test_result(value: Option<&Js>) -> bool {
         && (v("zones").is_none() || every(v("zones"), is_zones))
         && (v("variation").is_none() || every(v("variation"), is_variation))
         && (v("dendrograms").is_none() || every(v("dendrograms"), is_dendrogram))
+        && (v("correlograms").is_none() || every(v("correlograms"), is_correlogram))
         && every(v("glossary"), |pair| array(pair).is_some_and(|pair| pair.len() == 2 && pair.iter().all(|part| is_message(Some(part), 0))))
 }
 

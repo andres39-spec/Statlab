@@ -19,6 +19,8 @@ pub mod pareto;
 pub mod pie_chart;
 pub mod power_curve;
 pub mod pre_control;
+// P9: the correlogram of autocorrelation, partial autocorrelation and cross correlation.
+pub mod correlogram;
 pub mod probability_plot;
 pub mod scatter;
 pub mod shapes;

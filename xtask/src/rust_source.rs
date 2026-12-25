@@ -47,6 +47,10 @@ pub fn module_of(command: &str) -> Option<&'static str> {
         "stat.time-series.decomposition" => "decomposition",
         // P9: cluster observations and cluster variables.
         "stat.multivariate.cluster-observations" | "stat.multivariate.cluster-variables" => "cluster",
+        // P9: the correlograms.
+        "stat.time-series.autocorrelation" | "stat.time-series.partial-autocorrelation" | "stat.time-series.cross-correlation" => {
+            "correlogram"
+        }
         "stat.dominant-cause.end-count"
         | "stat.dominant-cause.b-vs-c"
         | "stat.dominant-cause.paired-comparisons"

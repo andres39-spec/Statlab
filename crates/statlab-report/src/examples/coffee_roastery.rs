@@ -159,6 +159,16 @@ pub fn coffee_roastery() -> Example {
                 ])
             }),
             CLUSTER_VARIABLES,
+            // P9: the correlograms.
+            step("stat.time-series.autocorrelation", |c, _| object([("column", text(c("exhaust")))])),
+            AUTOCORRELATION,
+            step("stat.time-series.partial-autocorrelation", |c, _| object([("column", text(c("exhaust")))])),
+            PARTIAL_AUTOCORRELATION,
+            step("stat.time-series.cross-correlation", |c, _| object([("x", text(c("promotion"))), ("y", text(c("sales")))])),
+            step("stat.time-series.cross-correlation", |c, _| {
+                object([("x", text(c("promotion"))), ("y", text(c("sales"))), ("lags", number(6.0)), ("difference", number(12.0))])
+            }),
+            CROSS_CORRELATION,
         ],
     }
 }
@@ -192,4 +202,19 @@ const CLUSTER_OBSERVATIONS: ExampleItem = note(
 const CLUSTER_VARIABLES: ExampleItem = note(
     "Cluster variables (Stat › Multivariate › Cluster variables) asks which of the six scores say the same thing, with 1 − r as the distance and average linkage. Acidity and sweetness join first (r = 0.944456, similarity 97.2228), then body and bitterness (similarity 95.8955), and aroma joins acidity and sweetness; cut into 3 clusters, the panel is really scoring a bright side (acidity, aroma, sweetness), a heavy side (body, bitterness) and aftertaste on its own.",
     "Conglomerado de variables (Estadísticas › Multivariado › Conglomerado de variables) pregunta cuáles de las seis calificaciones dicen lo mismo, con 1 − r como distancia y el enlace promedio. Acidez y dulzor se unen primero (r = 0.944456, similitud 97.2228), luego cuerpo y amargor (similitud 95.8955), y el aroma se une a acidez y dulzor; cortado en 3 conglomerados, el panel en realidad califica un lado brillante (acidez, aroma, dulzor), un lado pesado (cuerpo, amargor) y el retrogusto por separado.",
+);
+// P9: the correlograms.
+const AUTOCORRELATION: ExampleItem = note(
+    "Before charting the roaster’s exhaust temperature, the analyst checks whether its minute-by-minute readings are independent (Stat › Time Series › Autocorrelation). They are not: each reading moves with the one a minute before (0.7478) and the link fades over the next minutes (0.5473, 0.4835, 0.3741), the first four lags past their limits, and Ljung and Box’s test over 30 lags gives 279.19 with p below 0.001. An individuals chart of these readings would draw its limits too tight and raise false alarms.",
+    "Antes de graficar la temperatura de salida del tostador, el analista revisa si sus lecturas minuto a minuto son independientes (Estadísticas › Series de tiempo › Autocorrelación). No lo son: cada lectura se mueve con la del minuto anterior (0.7478) y el vínculo se desvanece en los minutos siguientes (0.5473, 0.4835, 0.3741), los primeros cuatro rezagos fuera de sus límites, y la prueba de Ljung y Box sobre 30 rezagos da 279.19 con p menor que 0.001. Una gráfica de individuales de estas lecturas trazaría sus límites demasiado juntos y daría falsas alarmas.",
+);
+
+const PARTIAL_AUTOCORRELATION: ExampleItem = note(
+    "The partial autocorrelation (Stat › Time Series › Partial autocorrelation) says how far back the roaster remembers: once the minute before is counted, the minute before that adds almost nothing (0.7478, then −0.0271), the signature of a first-order autoregressive process, the heat of the drum carried from one minute to the next. Lag 3 just crosses its line (0.1892 against ±0.1808), which one lag in 30 can do by chance.",
+    "La autocorrelación parcial (Estadísticas › Series de tiempo › Autocorrelación parcial) dice qué tan atrás recuerda el tostador: una vez contado el minuto anterior, el de antes casi no agrega nada (0.7478, luego −0.0271), la firma de un proceso autorregresivo de primer orden, el calor del tambor que pasa de un minuto al siguiente. El rezago 3 apenas cruza su línea (0.1892 contra ±0.1808), lo que un rezago de cada 30 puede hacer por azar.",
+);
+
+const CROSS_CORRELATION: ExampleItem = note(
+    "Does promotion move sales, and how soon (Stat › Time Series › Cross correlation)? On the raw months the answer hides: the largest cross correlation, 0.2493 at lag −1, stays inside the limits of ±0.2582, because the yearly climb and the holiday peak swamp everything else. Taking each month against the same month a year before (Differences at lag 12) leaves 48 changes, and the second run shows the link plainly: 0.8205 at lag −1, far past ±0.2887. A negative lag means the first series, Promotion, leads: what is spent one month shows up in the next month’s bags.",
+    "¿La promoción mueve las ventas, y qué tan pronto (Estadísticas › Series de tiempo › Correlación cruzada)? En los meses tal cual la respuesta se esconde: la mayor correlación cruzada, 0.2493 en el rezago −1, queda dentro de los límites de ±0.2582, porque la subida anual y el pico de fin de año tapan todo lo demás. Tomar cada mes contra el mismo mes del año anterior (Diferencias en el rezago 12) deja 48 cambios, y la segunda corrida muestra el vínculo con claridad: 0.8205 en el rezago −1, muy por fuera de ±0.2887. Un rezago negativo indica que la primera serie, Promoción, se adelanta: lo que se gasta un mes se nota en las bolsas del mes siguiente.",
 );

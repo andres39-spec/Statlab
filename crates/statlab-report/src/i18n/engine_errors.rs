@@ -1578,4 +1578,34 @@ pub const ENGINE_ERRORS: &[(&str, &str)] = &[
         "The seasonal medians add up to 0 or less, so they cannot be scaled to average 1.",
         "Las medianas estacionales suman 0 o menos, así que no se pueden escalar para promediar 1.",
     ),
+    // P9: autocorrelation, partial autocorrelation and cross correlation (correlogram.rs).
+    ("The {} must be a whole number.", "El {} debe ser un número entero."),
+    ("The number of lags must be a whole number.", "El número de rezagos debe ser un número entero."),
+    ("The lag of the differences must be a whole number.", "El rezago de las diferencias debe ser un número entero."),
+    ("A series may hold at most {} values.", "Una serie admite como máximo {} valores."),
+    ("The series has no values.", "La serie no tiene valores."),
+    (
+        "The series has a missing value in row {}; the readings must be evenly spaced, so fill the gap or shorten the series.",
+        "La serie tiene un valor faltante en la fila {}; las lecturas deben estar igualmente espaciadas, así que llena el hueco o acorta la serie.",
+    ),
+    ("Differences at lag {} need at least {} values.", "Las diferencias en el rezago {} necesitan al menos {} valores."),
+    ("The differences are too large to work with.", "Las diferencias son demasiado grandes para trabajar con ellas."),
+    ("A series needs at least {} values.", "Una serie necesita al menos {} valores."),
+    (
+        "Every difference is the same, so the series has no pattern to measure.",
+        "Todas las diferencias son iguales, así que la serie no tiene un patrón que medir.",
+    ),
+    (
+        "Every value is the same, so the series has no pattern to measure.",
+        "Todos los valores son iguales, así que la serie no tiene un patrón que medir.",
+    ),
+    ("With {} values, ask for 1 to {} lags.", "Con {} valores, pide de 1 a {} rezagos."),
+    (
+        "The two series must have the same number of values (the first has {}, the second {}).",
+        "Las dos series deben tener el mismo número de valores (la primera tiene {}, la segunda {}).",
+    ),
+    (
+        "Every value of a series is the same, so it cannot move with the other.",
+        "Todos los valores de una serie son iguales, así que no puede moverse con la otra.",
+    ),
 ];

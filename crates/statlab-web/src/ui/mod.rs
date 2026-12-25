@@ -48,6 +48,8 @@ mod output;
 mod power_dialogs;
 mod pre_control_oee_dialogs;
 // P9: trend analysis and decomposition.
+// P9: the correlograms.
+mod correlogram_dialogs;
 mod project;
 mod quality_dialogs;
 mod rare_events_dialogs;

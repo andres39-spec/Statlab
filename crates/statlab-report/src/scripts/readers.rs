@@ -1501,6 +1501,10 @@ pub fn read(id: &str, meta: &Js, value: Option<&Js>) -> Option<Js> {
         "stat.time-series.decomposition" => super::decomposition::read_decomposition(meta, value),
         // P9: cluster observations and cluster variables.
         "stat.multivariate.cluster-observations" | "stat.multivariate.cluster-variables" => super::cluster::read_cluster(meta, value),
+        // P9: the correlograms.
+        "stat.time-series.autocorrelation" => super::correlogram::read_autocorrelation(meta, value),
+        "stat.time-series.partial-autocorrelation" => super::correlogram::read_partial_autocorrelation(meta, value),
+        "stat.time-series.cross-correlation" => super::correlogram::read_cross_correlation(meta, value),
         id if id.starts_with("stat.control-charts.") => read_control_chart(value, meta),
         _ => None,
     }

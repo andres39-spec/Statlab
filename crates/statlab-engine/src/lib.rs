@@ -53,6 +53,8 @@ pub mod multivariate;
 pub mod nonparametrics;
 pub mod normality;
 pub mod oee;
+// P9: autocorrelation, partial autocorrelation and cross correlation.
+pub mod correlogram;
 pub mod optimizer;
 pub mod pareto;
 pub mod parts;
@@ -204,6 +206,10 @@ pub const COMMANDS: &[&str] = &[
     // P9: cluster observations and cluster variables.
     "stat.multivariate.cluster-observations",
     "stat.multivariate.cluster-variables",
+    // P9: autocorrelation, partial autocorrelation and cross correlation.
+    "stat.time-series.autocorrelation",
+    "stat.time-series.partial-autocorrelation",
+    "stat.time-series.cross-correlation",
     "stat.quality.cause-effect",
     "stat.quality.chunky-data",
     "stat.quality.pareto",
@@ -383,6 +389,10 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         // P9: cluster observations and cluster variables.
         "stat.multivariate.cluster-observations" => run_with(input, |input| cluster::cluster_observations(&input)),
         "stat.multivariate.cluster-variables" => run_with(input, |input| cluster::cluster_variables(&input)),
+        // P9: autocorrelation, partial autocorrelation and cross correlation.
+        "stat.time-series.autocorrelation" => run_with(input, |input| correlogram::autocorrelation(&input)),
+        "stat.time-series.partial-autocorrelation" => run_with(input, |input| correlogram::partial_autocorrelation(&input)),
+        "stat.time-series.cross-correlation" => run_with(input, |input| correlogram::cross_correlation(&input)),
         "stat.quality.cause-effect" => run_with(input, |input| Ok(quality_tools::cause_effect(&input))),
         "stat.quality.chunky-data" => run_with(input, |input| quality_tools::chunky_check(&input)),
         "stat.quality.pareto" => run_with(input, |input| Ok(pareto::pareto_chart(&input))),

@@ -3394,6 +3394,54 @@ pub fn notes(id: &str) -> Notes {
                 ),
             ),
         ],
+        // P9: the correlograms.
+        "stat.time-series.autocorrelation" | "stat.time-series.partial-autocorrelation" => vec![
+            (
+                "column",
+                n(
+                    "The numeric column of readings in time order, at even intervals; empty cells at its ends are left out, a gap inside is refused.",
+                    "La columna numérica de lecturas en orden de tiempo, a intervalos regulares; las celdas vacías en sus extremos se dejan fuera y un hueco intermedio se rechaza.",
+                ),
+            ),
+            (
+                "lags",
+                n(
+                    "The number of lags, a whole number from 1 to one fewer than the values; null (the default) for n/4 with up to 240 values, √n + 45 above.",
+                    "El número de rezagos, un entero de 1 a uno menos que los valores; null (por omisión) para n/4 con hasta 240 valores, √n + 45 por encima.",
+                ),
+            ),
+            (
+                "difference",
+                n(
+                    "Difference the series at this lag first (xₜ − xₜ₋d): 0 (the default) for none, 1 for a trend, 12 for a monthly season.",
+                    "Diferenciar primero la serie en este rezago (xₜ − xₜ₋d): 0 (por omisión) para ninguno, 1 para una tendencia, 12 para una temporada mensual.",
+                ),
+            ),
+        ],
+        "stat.time-series.cross-correlation" => vec![
+            (
+                "x",
+                n(
+                    "The first series: at lag k it is taken at time t + k against the second at time t, so a peak at a negative lag means it leads.",
+                    "La primera serie: en el rezago k se toma en el tiempo t + k contra la segunda en el tiempo t, así que un pico en un rezago negativo indica que se adelanta.",
+                ),
+            ),
+            ("y", n("The second series, as long as the first.", "La segunda serie, tan larga como la primera.")),
+            (
+                "lags",
+                n(
+                    "The lags each way, a whole number from 1 to one fewer than the values; null (the default) for √n + 10.",
+                    "Los rezagos en cada sentido, un entero de 1 a uno menos que los valores; null (por omisión) para √n + 10.",
+                ),
+            ),
+            (
+                "difference",
+                n(
+                    "Difference the series at this lag first (xₜ − xₜ₋d): 0 (the default) for none, 1 for a trend, 12 for a monthly season.",
+                    "Diferenciar primero la serie en este rezago (xₜ − xₜ₋d): 0 (por omisión) para ninguno, 1 para una tendencia, 12 para una temporada mensual.",
+                ),
+            ),
+        ],
         "stat.dominant-cause.pre-control" => vec![
             (
                 "column",
@@ -4296,6 +4344,15 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.quality.gage.vda-5" => n(
             "At least one component of the measurement system, or readings of a reference with its value; both limits with the lower one smaller, or a tolerance above 0; each expanded uncertainty's k above 0.",
             "Al menos un componente del sistema de medición, o lecturas de un patrón con su valor; ambos límites con el inferior menor, o una tolerancia mayor que 0; el k de cada incertidumbre expandida mayor que 0.",
+        ),
+        // P9: the correlograms.
+        "stat.time-series.autocorrelation" | "stat.time-series.partial-autocorrelation" => n(
+            "At least 3 values after the differences, not all the same, with no gap inside the series; at most 100,000 values.",
+            "Al menos 3 valores después de las diferencias, no todos iguales, sin huecos dentro de la serie; como máximo 100,000 valores.",
+        ),
+        "stat.time-series.cross-correlation" => n(
+            "Two different columns of the same length once the empty cells at their ends are left out, each with at least 3 values after the differences, not all the same, and no gap inside.",
+            "Dos columnas distintas del mismo largo una vez quitadas las celdas vacías de sus extremos, cada una con al menos 3 valores después de las diferencias, no todos iguales, y sin huecos intermedios.",
         ),
         "stat.dominant-cause.pre-control" => n(
             "Give \"lsl\", \"usl\" or both, the lower one smaller and no target with both; an upper limit alone above the target (0 if null); a lower limit alone with a target above it. At least one reading.",

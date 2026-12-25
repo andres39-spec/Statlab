@@ -170,6 +170,11 @@ fn settings(id: &str) -> Value {
         "stat.multivariate.cluster-variables" => json!({
             "columns": [0, 2], "distance": "absolute", "linkage": "single", "partition": "similarity", "clusters": 1, "similarity": 50,
         }),
+        // P9: the correlograms.
+        "stat.time-series.autocorrelation" | "stat.time-series.partial-autocorrelation" => {
+            json!({ "column": 0, "lags": null, "difference": 0 })
+        }
+        "stat.time-series.cross-correlation" => json!({ "x": 0, "y": 2, "lags": 2, "difference": 0 }),
         "stat.quality.oee" => json!({
             "entry": "columns", "labels": 1, "planned": 3, "downtime": 2, "breakdowns": -1, "setups": -1, "smallStops": -1,
             "cycle": 0, "cycleValue": null, "total": 3, "good": 2, "startupRejects": -1,
@@ -372,7 +377,7 @@ fn settings(id: &str) -> Value {
 
 #[test]
 fn every_command_builds_its_python_and_engine_input() {
-    assert_eq!(ANALYSES.len(), 147);
+    assert_eq!(ANALYSES.len(), 150);
     for (id, file_name) in ANALYSES {
         let output = call(
             "build.run",

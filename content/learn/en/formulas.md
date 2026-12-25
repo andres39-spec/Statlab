@@ -1170,6 +1170,34 @@ Ward:   α = (N_j + N_k)/(N_j + N_m), (N_j + N_l)/(N_j + N_m),   β = −N_j/(N_
 ```
 
 Each join's similarity level is s = 100(1 − d/d_max), d_max the largest distance between two items (2 for 1 − r and 1 for 1 − |r|); Ward's, centroid and median linkage can join past d_max, below 0. Distances within 10⁻¹² · d_max of the smallest are tied, and the pair with the lowest numbers joins first. For the final partition, each cluster's centroid c is its members' mean, its within-cluster sum of squares Σ ‖x − c‖², and the distances from members to centroids and between centroids are by the chosen distance. See [cluster observations](learn:cluster-observations) and [cluster variables](learn:cluster-variables).
+## Autocorrelation and cross correlation
+
+For a series x₁, …, xₙ in time order with mean x̄ (after differences at lag d, xₜ − xₜ₋d, when asked), the autocorrelation at lag k, its standard error by Bartlett's formula and the limits are:
+
+```formula
+rₖ = Σₜ₌₁ⁿ⁻ᵏ (xₜ − x̄)(xₜ₊ₖ − x̄) / Σₜ₌₁ⁿ (xₜ − x̄)²
+SEₖ = √((1 + 2·Σₘ₌₁ᵏ⁻¹ rₘ²) / n),   t = rₖ / SEₖ,   limits ± t(n − 1; 0.975)·SEₖ
+```
+
+Ljung and Box's Q at lag k is compared with chi-square on k degrees of freedom:
+
+```formula
+Q = n(n + 2) · Σⱼ₌₁ᵏ rⱼ² / (n − j)
+```
+
+The partial autocorrelations φₖₖ come from the rₖ by the Durbin–Levinson recursion, with standard error 1/√n and limits ± t(n − 1; 0.975)/√n:
+
+```formula
+φₖₖ = (rₖ − Σⱼ₌₁ᵏ⁻¹ φₖ₋₁,ⱼ rₖ₋ⱼ) / (1 − Σⱼ₌₁ᵏ⁻¹ φₖ₋₁,ⱼ rⱼ),   φₖⱼ = φₖ₋₁,ⱼ − φₖₖ·φₖ₋₁,ₖ₋ⱼ
+```
+
+The cross correlation of two series of one length pairs the first at time t + k with the second at time t, so a peak at a negative lag means the first series leads; the limits are ±2/√n:
+
+```formula
+rₓᵧ(k) = Σₜ (xₜ₊ₖ − x̄)(yₜ − ȳ) / √(Σₜ (xₜ − x̄)² · Σₜ (yₜ − ȳ)²)
+```
+
+The default lags are n/4 for up to 240 values and √n + 45 above, and √n + 10 each way for cross correlation (at most n − 1). Each series is centered on its first value plus the mean of the departures from it, and every sum is correctly rounded, so values far from 0 keep their digits. See [autocorrelation](learn:autocorrelation), [partial autocorrelation](learn:partial-autocorrelation) and [cross correlation](learn:cross-correlation).
 
 ## Probability plots
 

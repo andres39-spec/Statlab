@@ -839,6 +839,10 @@ const TOOLS: &[(&str, Build)] = &[
     ("stat.quality.variability", super::variation_dialogs::variability),
     ("stat.dominant-cause.measurement-agreement", super::variation_dialogs::measurement_agreement),
     ("stat.dominant-cause.tolerance-parallelogram", super::variation_dialogs::tolerance_parallelogram),
+    // P9: the correlograms.
+    ("stat.time-series.autocorrelation", super::correlogram_dialogs::autocorrelation),
+    ("stat.time-series.partial-autocorrelation", super::correlogram_dialogs::partial_autocorrelation),
+    ("stat.time-series.cross-correlation", super::correlogram_dialogs::cross_correlation),
 ];
 
 /// An open dialog, until the app lets go of it.

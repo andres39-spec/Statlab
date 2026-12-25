@@ -5,7 +5,7 @@ slug: autocorrelation
 category: time-series
 tools: stat.time-series.autocorrelation
 related: partial-autocorrelation, arima, cross-correlation, i-mr-chart, runs-test
-updated: 2026-12-02
+updated: 2026-12-24
 ---
 
 **Autocorrelation** is the correlation of a time series with itself shifted by k periods (the lag). The **autocorrelation function (ACF)** lists it for lags 1, 2, 3 and so on. A large lag-1 autocorrelation means each value resembles the one before it, as in a chemical bath, a furnace temperature or a slowly wearing tool. The ACF answers two questions: are consecutive observations independent, as most control charts and tests assume, and if not, what kind of time series model describes them?
@@ -35,7 +35,7 @@ It ranges from −1 to 1, like an ordinary correlation. For a purely random seri
 ± 2 / √n
 ```
 
-A more careful version, Bartlett's formula, widens the bound at lag k to account for the autocorrelations at smaller lags: SEₖ = √[(1 + 2·(r₁² + … + rₖ₋₁²)) / n], and the bound is ±2·SEₖ.
+A more careful version, Bartlett's formula, widens the bound at lag k to account for the autocorrelations at smaller lags: SEₖ = √[(1 + 2·(r₁² + … + rₖ₋₁²)) / n], and the bound is ±2·SEₖ. StatLab, as common quality software does, puts Student's t on n − 1 degrees of freedom in place of the 2 (2.0096 for 50 values, 1.9801 for 120), so its limits at lag k are ±t(n − 1; 0.975)·SEₖ.
 
 To test many lags at once, the **Ljung–Box statistic** combines the first K autocorrelations:
 
@@ -44,6 +44,10 @@ Q = n(n + 2) · Σₖ₌₁ᴷ rₖ² / (n − k)
 ```
 
 If the series is random, Q follows approximately a chi-square distribution with K degrees of freedom. When Q is computed on the residuals of a fitted ARMA model, subtract the number of estimated coefficients from K.
+
+## How to do it in StatLab
+
+Type the readings into one column in time order, taken at even intervals. Choose **Stat › Time Series › Autocorrelation** and pick the column. Leave **Number of lags** blank for the default, n/4 for up to 240 values and √n + 45 above, or give a number from 1 to one fewer than the values. **Differences at lag** takes each value less the one that many steps before it first: 1 removes a trend, 12 a monthly season; 0, the default, leaves the series as it is. Empty cells at the ends of the column are left out; a gap inside the series is refused, since the lags count on evenly spaced readings, so fill it or shorten the series. StatLab gives each lag's autocorrelation with Bartlett's standard error, its t, its limit and Ljung and Box's Q with its degrees of freedom and p-value, a correlogram with the limits as dashed lines that widen with the lag, and both explanations. On the readings below it reproduces every autocorrelation and Q in the article.
 
 ## Example
 
@@ -57,7 +61,7 @@ The mean is 3.998 g/L and the standard deviation 0.148. For lag 1, the sum of pr
 {"type": "bar", "title": "Autocorrelation of hourly brightener readings", "categories": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "values": [0.627, 0.343, 0.14, 0.046, 0.015, 0.003, -0.006, 0.041, -0.067, -0.186, -0.292, -0.224], "yLabel": "Autocorrelation"}
 ```
 
-The bound is ±2/√50 = ±0.283. Lags 1 and 2 are clearly beyond it, and the ACF dies out gradually (0.627, 0.343, 0.140), the pattern of a first-order autoregressive process. Lag 11, at −0.292, is just past ±0.283, but Bartlett's bound at lag 11 is ±0.415, so it is consistent with chance. The Ljung–Box test agrees that the series is not random:
+The simple bound is ±2/√50 = ±0.283, which lags 1 and 2 pass. StatLab's limit at lag 1 is 2.0096/√50 = ±0.284, which r₁ = 0.627 passes clearly; at lag 2 Bartlett's formula widens it to ±0.380, which r₂ = 0.343 does not reach, since much of the likeness two hours apart is carried through the hour between. The ACF dies out gradually (0.627, 0.343, 0.140), the pattern of a first-order autoregressive process. Lag 11, at −0.292, is past ±0.283 but well inside its own limit of ±0.417, so it is consistent with chance. The Ljung–Box test agrees that the series is not random:
 
 | Lags K | Q | df | p-value |
 | --- | --- | --- | --- |
@@ -78,7 +82,7 @@ Each reading looks a lot like the one before it: neighbors move together strongl
 - **A sharp cutoff after lag q** suggests a moving average process of order q.
 - **Spikes at the seasonal lag** (4, 12, 7) mean a seasonal pattern.
 - **Alternating signs** suggest overcorrection, such as an operator adjusting after every reading.
-- **One bar slightly past ±2/√n among many lags** is expected by chance: with 20 lags, about one will cross.
+- **One bar slightly past its limit among many lags** is expected by chance: with 20 lags, about one will cross.
 
 ## Common mistakes
 

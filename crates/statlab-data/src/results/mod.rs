@@ -172,6 +172,10 @@ pub const ANALYSIS_IDS: &[&str] = &[
     // P9: trend analysis and decomposition.
     "stat.time-series.trend",
     "stat.time-series.decomposition",
+    // P9: the correlograms.
+    "stat.time-series.autocorrelation",
+    "stat.time-series.partial-autocorrelation",
+    "stat.time-series.cross-correlation",
 ];
 
 /// `isAnalysisId`.

@@ -32,6 +32,7 @@ pub mod binary_factorial;
 pub mod capability_more;
 pub mod cluster;
 pub mod control;
+pub mod correlogram;
 pub mod design_power;
 pub mod dominant_cause;
 pub mod emp;
@@ -133,6 +134,7 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         // P9: trend analysis and decomposition.
         .chain(trend_analysis::WORDS)
         .chain(decomposition::WORDS)
+        .chain(correlogram::WORDS)
 }
 
 /// In plain words and The details of a result whose view writes them from its own numbers (the
