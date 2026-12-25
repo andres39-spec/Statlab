@@ -41,6 +41,18 @@
   --chart-ramp-5: #2370cd;
   --chart-ramp-6: #1757ac;
   --chart-ramp-7: #0e3d7e;
+  /* A diverging ramp, blue below and orange above a neutral middle: heatmaps about a center, correlograms. */
+  --chart-div-1: #0e3d7e;
+  --chart-div-2: #2068c0;
+  --chart-div-3: #64a5ee;
+  --chart-div-4: #b3d3f8;
+  --chart-div-5: #eeefee;
+  --chart-div-6: #fac9ab;
+  --chart-div-7: #ec9259;
+  --chart-div-8: #bb4d14;
+  --chart-div-9: #722405;
+  /* Text on the sequential ramp's middle step. */
+  --chart-ramp-ink: #1b1f24;
   --shadow-menu: 0 10px 28px rgb(16 24 40 / 0.16), 0 2px 6px rgb(16 24 40 / 0.08);
   --radius: 6px;
 
@@ -86,6 +98,16 @@
     --chart-ramp-5: #6aabf1;
     --chart-ramp-6: #9dc8f7;
     --chart-ramp-7: #cce3fd;
+    --chart-div-1: #a9cffc;
+    --chart-div-2: #5c9ff0;
+    --chart-div-3: #205fb0;
+    --chart-div-4: #1d4678;
+    --chart-div-5: #31353c;
+    --chart-div-6: #753710;
+    --chart-div-7: #a84a13;
+    --chart-div-8: #ee8a4d;
+    --chart-div-9: #ffc6a3;
+    --chart-ramp-ink: #1a1d22;
     --shadow-menu: 0 10px 28px rgb(0 0 0 / 0.55), 0 2px 6px rgb(0 0 0 / 0.4);
   }
 }

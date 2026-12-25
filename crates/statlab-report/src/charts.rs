@@ -3,7 +3,9 @@
 pub mod axes;
 pub mod bar_chart;
 pub mod capability;
+pub mod category_map;
 pub mod control_chart;
+pub mod correlation_map;
 pub mod dendrogram;
 pub mod distribution_plot;
 pub mod dotplot;
