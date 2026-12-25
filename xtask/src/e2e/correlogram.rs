@@ -90,10 +90,10 @@ fn cross_runs(site: &Site) -> Result<()> {
     let call = last_call(&mut page)?;
     assert_eq!(call["command"], "stat.time-series.cross-correlation");
     assert_eq!(call["input"]["lags"], 6.0);
-    // The peak, −0.875 at lag −2: humidity leads the coating weight by two readings; the limits
+    // The peak, −0.8748 at lag −2: humidity leads the coating weight by two readings; the limits
     // are ±2/√40 = ±0.316.
     let text = page.text(entry)?;
-    for expected in ["Humidity", "Coating", "0.875", "0.316"] {
+    for expected in ["Humidity", "Coating", "-0.8748", "0.316"] {
         assert!(text.contains(expected), "{expected} in {text}");
     }
     assert!(text.contains("−2") || text.contains("-2"), "{text}");
