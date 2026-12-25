@@ -65,6 +65,8 @@ mod sample_size;
 mod special_charts;
 mod spread_graphs;
 mod surface_grid;
+// P10: the parallel coordinates, binned scatter and wafer plots.
+mod advanced_graphs;
 mod tables;
 mod taguchi;
 mod time_series_trend;
@@ -511,6 +513,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(spread_graphs::TESTS);
     tests.extend_from_slice(relation_graphs::TESTS);
     tests.extend_from_slice(surface_grid::TESTS);
+    tests.extend_from_slice(advanced_graphs::TESTS);
     tests.extend_from_slice(category_graphs::TESTS);
     tests.extend_from_slice(pareto::TESTS);
     tests.extend_from_slice(quality_tools::TESTS);
