@@ -20,6 +20,7 @@ With StatLab you can:
 - measure how well a process meets its specification with **Stat › Quality Tools**: normal, nonnormal, nonparametric, between/within, batch, binomial and Poisson capability, the Box-Cox transformation, tolerance intervals, acceptance sampling and the OEE calculator, besides the run chart, Pareto chart, cause-and-effect diagram and chunky-data check;
 - run a capable process from its specification with **Stat › Dominant-Cause Tools › Pre-Control**;
 - find the dominant cause of a problem with **Stat › Dominant-Cause Tools**: Tukey's end-count test, the B vs C test, paired comparisons and product/process search;
+- forecast a series with a trend and a seasonal pattern with **Stat › Time Series › Winters' method**;
 - draw histograms, boxplots and the other graphs of the **Graph** menu, 3D plots among them;
 - read every result twice, **In plain words** and **The details**, and see the Python and Rust code behind it with **Show code**;
 - run an improvement project with the **Project** menu: a [workspace](#workspace) that follows a roadmap such as DMAIC, with its phases, tollgate reviews, tools such as the project charter and SIPOC, and the analyses attached to each phase;
@@ -1522,6 +1523,14 @@ The result gives each zone's or cell's count, share of the area, expected count,
 ### Product/process search {#product-process-search}
 
 **Stat › Dominant-Cause Tools › Product/process search…** does the same with the process records of good and bad units: the settings and readings logged while each unit was made, such as a machine's pressures, temperatures and times. Choose the **Process parameters**, the **Good/bad column** and the **Value that means good**. Each parameter gets its end count and exact chance, ranked, with its medians for the good and the bad units, so the condition that sets the bad units apart rises to the top. Set the lead suspect on purpose, high and low, to confirm it. The [Learn article](https://statlab.cc/learn/product-process-search/) works an example, and [Help › Examples](#examples) searches the spot welder's logs.
+
+### Time series {#time-series}
+
+**Stat › Time Series** analyzes one value a period, oldest first, in a single column: monthly sales, weekly demand, quarterly shipments. A series must have no gaps; empty cells after its last value are left out, so you can leave room below it. Draw it first with [Graph › Time series plot](#time-series-plot) to see whether it drifts and repeats a pattern.
+
+### Winters' method {#winters}
+
+**Stat › Time Series › Winters' method…** forecasts a series that drifts up or down and repeats a pattern every cycle, such as sales that grow each year and peak each December. Choose the **Series in time order** and the **Seasonal length**, the periods in one cycle (12 for months, 4 for quarters, 7 for days of the week); the series needs at least two full cycles. **Multiplicative** suits swings that grow with the level, **Additive** swings that keep their size. The three **Weights**, 0.2 each, set how quickly the level, the trend and the seasonal pattern follow new values, from 0 (never) to 1 (at once); tick **Find the weights that make the one-step errors smallest** to let StatLab search for them instead. Give a **Number of forecasts** and, if you like, an **Origin**, the row they start from: an origin inside the series lets the values after it check the forecasts. The result gives the weights, the accuracy of each guess one period ahead (MAPE, MAD and MSD), the starting values, the forecasts with their prediction limits at the **Confidence level**, and a table of every period's level, trend, seasonal index, fit and error, with a chart of the data, the fits and the forecasts. StatLab starts the method as common quality software's help describes and gives its prediction limits as that help does; where it differs, The details says so. The [Learn article](https://statlab.cc/learn/winters-method/) works an example, and [Help › Examples](#examples) forecasts the coffee roastery's bags for 2027.
 
 ### Show the code {#show-code}
 

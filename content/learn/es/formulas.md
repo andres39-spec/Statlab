@@ -1111,6 +1111,28 @@ P = 1 / C(n_B + n_C, n_B)      (1/20 para 3 y 3)
 
 Si no, StatLab da la prueba exacta unilateral de Mann-Whitney de la suma de rangos W de B (rangos promedio para empates), P(W ≥ w) donde lo más alto es mejor y P(W ≤ w) donde lo es lo más bajo, de la distribución exacta de las sumas de rangos dados los empates. Consulta la [prueba de conteo de extremos de Tukey](learn:tukey-end-count-test) y la [prueba B vs C](learn:b-vs-c-test).
 
+## Método de Winters
+
+Con longitud estacional p, pesos α, γ y δ de 0 a 1 y la serie y₁, …, yₙ, el modelo multiplicativo parte de L₀ y T₀, la ordenada y la pendiente de la recta de mínimos cuadrados de y₁, …, yₚ sobre 1, …, p, y de los índices estacionales S₁₋ₚ, …, S₀, cada uno la media en su estación de yₜ / (a + b·t), con a + b·t la recta de mínimos cuadrados de toda la serie sobre 1, …, n (el modelo aditivo toma yₜ − (a + b·t)). Luego, para t = 1, …, n:
+
+```formula
+ajusteₜ = (Lₜ₋₁ + Tₜ₋₁) · Sₜ₋ₚ                   aditivo: Lₜ₋₁ + Tₜ₋₁ + Sₜ₋ₚ
+Lₜ = α·yₜ/Sₜ₋ₚ + (1 − α)(Lₜ₋₁ + Tₜ₋₁)            aditivo: α(yₜ − Sₜ₋ₚ) + (1 − α)(Lₜ₋₁ + Tₜ₋₁)
+Tₜ = γ(Lₜ − Lₜ₋₁) + (1 − γ)Tₜ₋₁
+Sₜ = δ·yₜ/Lₜ + (1 − δ)Sₜ₋ₚ                       aditivo: δ(yₜ − Lₜ) + (1 − δ)Sₜ₋ₚ
+eₜ = yₜ − ajusteₜ,   MAPE = 100·media |eₜ/yₜ| (yₜ ≠ 0),   MAD = media |eₜ|,   MSD = media eₜ²
+```
+
+El valor suavizado es Lₜ·Sₜ (Lₜ + Sₜ). Desde el origen o, el pronóstico m periodos adelante es (Lₒ + m·Tₒ)·S, con S el índice más reciente de su estación, dentro de los límites de Brown (1963) como los da la ayuda del software de calidad habitual:
+
+```formula
+F ± z·dₘ·ΔW,   ΔW = media en t = 1, …, o de |eₜ|   (multiplicativo: |yₜ/Sₜ₋ₚ − (Lₜ₋₁ + Tₜ₋₁)|)
+dₘ = 1.25·√((1 + θ/(1 + ν)³·(1 + 4ν + 5ν² + 2θ(1 + 3ν)m + 2θ²m²)) / (1 + θ/(1 + ν)³·(1 + 4ν + 5ν² + 2θ(1 + 3ν) + 2θ²)))
+θ = máx(α, γ, δ),   ν = 1 − θ
+```
+
+Los pesos óptimos, una opción de StatLab, minimizan Σ eₜ² en [0, 1]³: los tres mejores puntos de una rejilla de paso 0.1 inician el símplex de Nelder y Mead, mantenido dentro del cubo. StatLab trabaja en unidades de (y − c)/2ᵏ, con c el primer valor en el modelo aditivo y 0 en el multiplicativo, así que valores a mil millones o cerca de 1e±200 conservan sus dígitos. Ver [método de Winters](learn:winters-method).
+
 ## Gráficas de probabilidad
 
 Cada valor se grafica en su rango mediano (i − 0.3)/(N + 0.4), sobre ejes estirados para que una muestra de la distribución elegida caiga en línea recta. La línea ajustada es:

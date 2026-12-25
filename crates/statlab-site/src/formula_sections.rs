@@ -289,6 +289,8 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
             "stat.dominant-cause.product-process-search",
         ],
     },
+    // P9: Winters' method.
+    FormulaSection { heading: Localized { en: "Winters' method", es: "Método de Winters" }, tools: &["stat.time-series.winters"] },
     FormulaSection { heading: Localized { en: "Probability plots", es: "Gráficas de probabilidad" }, tools: &["graph.probability"] },
     FormulaSection {
         heading: Localized { en: "Graphs", es: "Gráficas" },
