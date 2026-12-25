@@ -1,7 +1,7 @@
 //! StatLab in the browser, built by `cargo xtask wasm` into five WebAssembly files: with the
 //! `engine` feature, the Rust engine and its web worker (`worker.rs`); with `ui`, the interface
-//! (Leptos), which the page loads before it starts; with `learn`, the interactive demos of the Learn
-//! pages, which load it only when they have one; with `sw`, the service worker that keeps the app
+//! (Leptos), which the page loads before it starts; with `learn`, the interactive demos, quizzes and
+//! progress of the Learn pages, which load it only when they have one; with `sw`, the service worker that keeps the app
 //! working offline; and with `cli`, the command line for the npx package, which Node runs.
 
 use wasm_bindgen::prelude::*;
@@ -25,6 +25,12 @@ mod worker;
 
 #[cfg(feature = "learn")]
 mod learn;
+
+#[cfg(feature = "learn")]
+mod learn_lessons;
+
+#[cfg(any(feature = "ui", test))]
+mod links;
 
 #[cfg(any(feature = "sw", test))]
 mod routes;

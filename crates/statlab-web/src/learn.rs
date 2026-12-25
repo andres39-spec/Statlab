@@ -1,5 +1,6 @@
 //! The script behind the interactive demos on the Learn pages, a translation of v1's
-//! `src/site/demoClient.ts`. The pages load it only when they have a demo. It shows each demo's
+//! `src/site/demoClient.ts`. The pages load it only when they have a demo, a quiz or a path's
+//! progress (`learn_lessons.rs`). It shows each demo's
 //! sliders and redraws the chart, numbers and summary as they move, with the same code and seeded
 //! data the build used (statlab-site's `demos`), so nothing jumps when it starts.
 //!
@@ -186,8 +187,9 @@ pub fn start_demos(root: JsValue) {
     }
 }
 
-/// Starts the page's demos as soon as the script loads, as v1's did.
+/// Starts the page's demos as soon as the script loads, as v1's did, then its quizzes and progress.
 #[wasm_bindgen(start)]
 pub fn start() {
     start_demos(JsValue::UNDEFINED);
+    crate::learn_lessons::start_lessons();
 }

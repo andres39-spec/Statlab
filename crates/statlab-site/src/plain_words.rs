@@ -16,7 +16,7 @@ pub const READING: [&str; 2] = ["How to read the results", "Cómo interpretar lo
 
 /// Markdown as a reader reads it: links by their words, without emphasis, code marks or list
 /// bullets, a paragraph per block.
-fn prose(markdown: &str) -> Vec<String> {
+pub fn prose(markdown: &str) -> Vec<String> {
     let mut paragraphs = Vec::new();
     for block in markdown.split("\n\n") {
         let mut text = String::new();

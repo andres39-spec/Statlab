@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "A run chart of daily downtime shows nine days in a row below its median after a new lubricant. What do you conclude?", "es": "Una gráfica de corridas del paro diario muestra nueve días seguidos debajo de su mediana después de un lubricante nuevo. ¿Qué concluyes?"},
+      "options": [
+        {"text": {"en": "It is luck, since each day is as likely above as below", "es": "Es suerte, porque cada día puede caer arriba o abajo"},
+         "why": {"en": "One day, yes. Nine in a row is like nine heads in a row.", "es": "Un día, sí. Nueve seguidos es como nueve águilas seguidas."}},
+        {"right": true, "text": {"en": "The process shifted, and the lubricant is worth checking", "es": "El proceso se movió, y vale la pena revisar el lubricante"},
+         "why": {"en": "Nine in a row on one side is very unlikely by chance. The chart says that something changed and when; the team still has to confirm what.", "es": "Nueve seguidos de un lado es muy poco probable por azar. La gráfica dice que algo cambió y cuándo; al equipo le falta confirmar qué."}},
+        {"text": {"en": "The lubricant is proven to be the only cause of the change", "es": "Está comprobado que el lubricante es la única causa del cambio"},
+         "why": {"en": "Something else may have changed the same week. Go back to the old lubricant for a few days and see.", "es": "Otra cosa pudo cambiar esa misma semana. Regresa unos días al lubricante anterior y observa."}}
+      ]
+    },
+    {
+      "text": {"en": "Why does the order of the data matter in a run chart?", "es": "¿Por qué importa el orden de los datos en una gráfica de corridas?"},
+      "options": [
+        {"text": {"en": "The software would refuse to draw the points otherwise", "es": "Si no, el programa se negaría a dibujar los puntos"},
+         "why": {"en": "It draws any order you give it, and that is the danger.", "es": "Dibuja cualquier orden que le des, y ese es el peligro."}},
+        {"right": true, "text": {"en": "Drifts and shifts only show in time order", "es": "Las derivas y los cambios solo se ven en orden de tiempo"},
+         "why": {"en": "The same thirty values shuffled have the same average and the same histogram, and the trend is gone.", "es": "Los mismos treinta valores revueltos tienen el mismo promedio y el mismo histograma, y la tendencia desaparece."}},
+        {"text": {"en": "The median can't be worked out unless the data are in order", "es": "La mediana no se puede calcular si no están en orden"},
+         "why": {"en": "The median is the same whatever the order they came in.", "es": "La mediana es la misma sin importar el orden en que llegaron."}}
+      ]
+    },
+    {
+      "text": {"en": "When is a control chart a better choice than a run chart?", "es": "¿Cuándo conviene más una gráfica de control que una de corridas?"},
+      "options": [
+        {"text": {"en": "When there are fewer than ten values to look at so far", "es": "Cuando hay menos de diez valores hasta ahora"},
+         "why": {"en": "With so few, control limits are rough. A run chart asks for less.", "es": "Con tan pocos, los límites de control son muy aproximados. La de corridas pide menos."}},
+        {"text": {"en": "When the data have no order in time, such as one per supplier", "es": "Cuando los datos no tienen orden de tiempo, como uno por proveedor"},
+         "why": {"en": "Neither suits it. Both are charts of something over time.", "es": "Ninguna sirve. Las dos son gráficas de algo en el tiempo."}},
+        {"right": true, "text": {"en": "When you must decide point by point whether to react", "es": "Cuando hay que decidir punto por punto si reaccionar"},
+         "why": {"en": "Its limits say how far one point can go by chance. A run chart has no limits, and suits a first look or a short series.", "es": "Sus límites dicen hasta dónde puede llegar un punto por azar. La de corridas no tiene límites, y sirve para una primera mirada o una serie corta."}}
+      ]
+    }
+  ]
+}

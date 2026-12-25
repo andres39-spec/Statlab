@@ -9,6 +9,8 @@ use statlab_report::i18n::Localized;
 use statlab_report::writers::intl::{DateStyle, format_date};
 
 use crate::articles::{Article, Library, SITE, article_path, category_name, hub_path};
+use crate::learning::Lessons;
+use crate::learning::pages::{after_article, exercise_page_path, hub_links, path_page_path, paths_path, practice_path};
 use crate::markdown::{Faq, RenderOptions, render_article};
 use crate::{Lang, escape_html as esc};
 
@@ -115,11 +117,11 @@ fn json_ld(data: &Js) -> String {
     format!("<script type=\"application/ld+json\">{}</script>", json::stringify(data).replace('<', "\\u003c"))
 }
 
-fn obj(entries: Vec<(&str, Js)>) -> Js {
+pub(crate) fn obj(entries: Vec<(&str, Js)>) -> Js {
     Js::Object(entries.into_iter().map(|(key, value)| (key.to_owned(), value)).collect())
 }
 
-fn s(text: impl Into<String>) -> Js {
+pub(crate) fn s(text: impl Into<String>) -> Js {
     Js::String(text.into())
 }
 
@@ -159,6 +161,15 @@ fn tool_info(id: &str) -> Option<(Vec<Localized>, MenuLeaf)> {
     walk(MENUS, "", &[], id)
 }
 
+/// A command's menu path in words, such as Stat › Quality Tools › Pareto chart.
+pub(crate) fn menu_path(id: &str, lang: Lang) -> Option<String> {
+    tool_info(id).map(|(path, _)| path_words(&path, lang))
+}
+
+fn path_words(path: &[Localized], lang: Lang) -> String {
+    path.iter().map(|part| part.get(lang.into()).strip_suffix('…').unwrap_or(part.get(lang.into()))).collect::<Vec<_>>().join(" › ")
+}
+
 fn tool_box(article: &Article) -> String {
     if article.tools.is_empty() {
         return String::new();
@@ -168,11 +179,7 @@ fn tool_box(article: &Article) -> String {
     let items: String = infos
         .iter()
         .map(|(path, leaf)| {
-            let label = path
-                .iter()
-                .map(|part| part.get(lang.into()).strip_suffix('…').unwrap_or(part.get(lang.into())))
-                .collect::<Vec<_>>()
-                .join(" › ");
+            let label = path_words(path, lang);
             let status = match leaf.phase {
                 Some(phase) => format!(
                     "<span class=\"badge\">{}</span>",
@@ -194,22 +201,22 @@ fn tool_box(article: &Article) -> String {
 
 // ---- Shared page parts --------------------------------------------------------------------------
 
-struct Head<'a> {
-    lang: Lang,
-    title: String,
-    description: String,
-    path: String,
+pub(crate) struct Head<'a> {
+    pub lang: Lang,
+    pub title: String,
+    pub description: String,
+    pub path: String,
     /// The same page in each language, for hreflang.
-    alternates: Option<(String, String)>,
-    article: bool,
-    css: &'a str,
-    structured: Vec<Js>,
-    noindex: bool,
+    pub alternates: Option<(String, String)>,
+    pub article: bool,
+    pub css: &'a str,
+    pub structured: Vec<Js>,
+    pub noindex: bool,
     /// A module script the page loads, such as the interactive demos'.
-    script: Option<&'a str>,
+    pub script: Option<&'a str>,
 }
 
-fn head(h: Head) -> String {
+pub(crate) fn head(h: Head) -> String {
     let url = format!("{SITE}{}", h.path);
     let alternates = match &h.alternates {
         Some((en, es)) => [
@@ -268,7 +275,7 @@ fn head(h: Head) -> String {
     )
 }
 
-fn site_header(lang: Lang, other_lang_path: &str) -> String {
+pub(crate) fn site_header(lang: Lang, other_lang_path: &str) -> String {
     let other = lang.other();
     format!(
         "<a class=\"skip\" href=\"#main\">{}</a>
@@ -290,7 +297,7 @@ fn site_header(lang: Lang, other_lang_path: &str) -> String {
     )
 }
 
-fn site_footer(lang: Lang) -> String {
+pub(crate) fn site_footer(lang: Lang) -> String {
     format!(
         "<footer class=\"site-footer\">
 <p>{}</p>
@@ -310,7 +317,7 @@ fn site_footer(lang: Lang) -> String {
     )
 }
 
-fn organization() -> Js {
+pub(crate) fn organization() -> Js {
     obj(vec![
         ("@type", s("Organization")),
         ("name", s("StatLab")),
@@ -321,6 +328,13 @@ fn organization() -> Js {
 
 fn list_item(position: f64, name: &str, item: String) -> Js {
     obj(vec![("@type", s("ListItem")), ("position", Js::Number(position)), ("name", s(name)), ("item", s(item))])
+}
+
+/// A page's trail as schema.org's BreadcrumbList: names and paths after the site itself.
+pub(crate) fn json_ld_breadcrumbs(trail: &[(String, String)]) -> Js {
+    let mut items = vec![list_item(1.0, "StatLab", format!("{SITE}/"))];
+    items.extend(trail.iter().enumerate().map(|(i, (name, path))| list_item(i as f64 + 2.0, name, format!("{SITE}{path}"))));
+    obj(vec![("@context", s("https://schema.org")), ("@type", s("BreadcrumbList")), ("itemListElement", Js::Array(items))])
 }
 
 // ---- Article pages ------------------------------------------------------------------------------
@@ -347,19 +361,26 @@ fn faq_data(faq: &[Faq]) -> Js {
 }
 
 /// `title.split(':')[0]`.
-fn short_title(title: &str) -> String {
+pub(crate) fn short_title(title: &str) -> String {
     title.split(':').next().unwrap_or("").to_owned()
 }
 
 /// Renders one article, with its broken links and charts in the problems. `demo_script` is the URL
-/// of the script behind the interactive demos, loaded only by pages that have one.
-pub fn article_page(article: &Article, library: &Library, css: &str, demo_script: Option<&str>) -> (String, Vec<String>) {
+/// of the script behind the interactive demos and the quizzes, loaded only by pages that have one.
+pub fn article_page(
+    article: &Article,
+    library: &Library,
+    lessons: &Lessons,
+    css: &str,
+    demo_script: Option<&str>,
+) -> (String, Vec<String>) {
     let lang = article.lang;
     let other = library.get(&article.id, lang.other());
     let resolve = |id: &str| library.get(id, lang).map(article_path);
     let title_of = |id: &str| library.get(id, lang).map(|a| short_title(&a.title));
     let rendered = render_article(&article.body, &RenderOptions { lang, resolve: &resolve, title_of: &title_of });
     let path = article_path(article);
+    let after = after_article(article, lessons);
     let category = category_name(&article.category, lang);
     let related: Vec<&Article> = article.related.iter().filter_map(|id| library.get(id, lang)).collect();
     let mut structured = vec![
@@ -421,7 +442,7 @@ pub fn article_page(article: &Article, library: &Library, css: &str, demo_script
         css,
         structured,
         noindex: false,
-        script: if rendered.demos > 0 { demo_script } else { None },
+        script: if rendered.demos > 0 || after.contains("data-quiz=") || after.contains("data-score=") { demo_script } else { None },
     });
     let other_path = other.map_or_else(|| hub_path(lang.other()).to_owned(), article_path);
     let html = format!(
@@ -440,7 +461,7 @@ pub fn article_page(article: &Article, library: &Library, css: &str, demo_script
 {body}
 </div>
 </article>
-{related_list}
+{after}{related_list}
 <section class=\"cta\" aria-labelledby=\"cta-title\">
 <h2 id=\"cta-title\">{cta_title}</h2>
 <p>{cta_text}</p>
@@ -471,7 +492,7 @@ pub fn article_page(article: &Article, library: &Library, css: &str, demo_script
 
 // ---- Hubs, 404, sitemap, robots -----------------------------------------------------------------
 
-pub fn hub_page(lang: Lang, library: &Library, css: &str) -> String {
+pub fn hub_page(lang: Lang, library: &Library, lessons: &Lessons, css: &str) -> String {
     let articles = library.in_lang(lang);
     let mut groups: Vec<(&str, Vec<&Article>)> = Vec::new();
     for a in &articles {
@@ -536,13 +557,14 @@ pub fn hub_page(lang: Lang, library: &Library, css: &str) -> String {
 <p class=\"lede\">{intro}</p>
 <p class=\"meta\">{count}</p>
 </header>
-<nav class=\"hub-toc\" aria-labelledby=\"toc-title\"><h2 id=\"toc-title\" class=\"sr-only\">{topics}</h2><ul>{toc}</ul></nav>
+{follow}<nav class=\"hub-toc\" aria-labelledby=\"toc-title\"><h2 id=\"toc-title\" class=\"sr-only\">{topics}</h2><ul>{toc}</ul></nav>
 {sections}
 </main>
 {footer}",
         header = site_header(lang, hub_path(lang.other())),
         heading = esc(&tw("hubHeading", lang)),
         intro = esc(&tw("hubIntro", lang)),
+        follow = hub_links(lessons, lang),
         count = esc(&t("articles", lang, &[("count", &articles.len().to_string())])),
         topics = esc(&tw("topics", lang)),
         footer = site_footer(lang),
@@ -589,7 +611,7 @@ pub fn not_found_page(css: &str) -> String {
     )
 }
 
-pub fn sitemap(library: &Library, today: &str) -> String {
+pub fn sitemap(library: &Library, lessons: &Lessons, today: &str) -> String {
     let entry = |loc: &str, lastmod: &str, en: Option<String>, es: Option<String>| {
         let mut links = Vec::new();
         if let Some(en) = &en {
@@ -601,7 +623,8 @@ pub fn sitemap(library: &Library, today: &str) -> String {
         if let Some(en) = &en {
             links.push(format!("<xhtml:link rel=\"alternate\" hreflang=\"x-default\" href=\"{SITE}{en}\"/>"));
         }
-        format!("<url><loc>{SITE}{loc}</loc><lastmod>{lastmod}</lastmod>{}</url>", links.concat())
+        let lastmod = if lastmod.is_empty() { String::new() } else { format!("<lastmod>{lastmod}</lastmod>") };
+        format!("<url><loc>{SITE}{loc}</loc>{lastmod}{}</url>", links.concat())
     };
     let latest = library.articles.iter().fold("0000-00-00", |max, a| if a.updated.as_str() > max { a.updated.as_str() } else { max });
     let mut urls = vec![format!("<url><loc>{SITE}/</loc><lastmod>{today}</lastmod></url>")];
@@ -612,6 +635,22 @@ pub fn sitemap(library: &Library, today: &str) -> String {
         let en = library.get(&a.id, Lang::En).map(article_path);
         let es = library.get(&a.id, Lang::Es).map(article_path);
         urls.push(entry(&article_path(a), &a.updated, en, es));
+    }
+    // The paths and the exercises, which carry no date of their own.
+    let mut pairs: Vec<(String, String)> = Vec::new();
+    let mut pair = |of: &dyn Fn(Lang) -> String| pairs.push((of(Lang::En), of(Lang::Es)));
+    if !lessons.paths.is_empty() {
+        pair(&paths_path);
+        lessons.paths.iter().for_each(|path| pair(&|lang| path_page_path(path, lang)));
+    }
+    if !lessons.exercises.is_empty() {
+        pair(&practice_path);
+        lessons.exercises.iter().for_each(|exercise| pair(&|lang| exercise_page_path(exercise, lang)));
+    }
+    for (en, es) in pairs {
+        for own in [&en, &es] {
+            urls.push(entry(own, "", Some(en.clone()), Some(es.clone())));
+        }
     }
     format!(
         "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\" xmlns:xhtml=\"http://www.w3.org/1999/xhtml\">\n{}\n</urlset>\n",

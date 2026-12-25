@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "On day one of a project on leaking pumps, the team already wants to change the gasket. Which question should stop them?", "es": "El primer día de un proyecto sobre bombas que fugan, el equipo ya quiere cambiar el empaque. ¿Qué pregunta debería detenerlos?"},
+      "options": [
+        {"text": {"en": "How much does the new gasket cost for each pump?", "es": "¿Cuánto cuesta el empaque nuevo por bomba?"},
+         "why": {"en": "Cost matters once you know the gasket is the cause. A cheap change to the wrong part fixes nothing.", "es": "El costo importa cuando ya sabes que el empaque es la causa. Un cambio barato en la pieza equivocada no arregla nada."}},
+        {"text": {"en": "Which supplier can deliver fastest?", "es": "¿Qué proveedor entrega más rápido?"},
+         "why": {"en": "Speed toward an unproven fix is still a guess.", "es": "Ir rápido hacia un arreglo sin comprobar sigue siendo adivinar."}},
+        {"right": true, "text": {"en": "What data show that the gasket causes the leaks?", "es": "¿Qué datos muestran que el empaque causa las fugas?"},
+         "why": {"en": "Improve comes after Analyze because a change without a confirmed cause is a guess, and a guess can hide the real cause for months.", "es": "Mejorar viene después de Analizar porque un cambio sin causa confirmada es una adivinanza, y una adivinanza puede esconder la causa real por meses."}}
+      ]
+    },
+    {
+      "text": {"en": "In Measure, a team finds that its leak tester gives different readings on the same pump. What should it do?", "es": "En Medir, un equipo encuentra que su probador de fugas da lecturas distintas en la misma bomba. ¿Qué debe hacer?"},
+      "options": [
+        {"right": true, "text": {"en": "Fix or replace the tester before trusting any leak data", "es": "Arreglar o cambiar el probador antes de confiar en cualquier dato de fugas"},
+         "why": {"en": "Every later step rests on those readings. A bad tester makes good pumps look bad and hides what an improvement does.", "es": "Todos los pasos siguientes descansan en esas lecturas. Un mal probador hace ver malas a las bombas buenas y esconde lo que logra una mejora."}},
+        {"text": {"en": "Go on and average more readings of each pump forever", "es": "Seguir adelante y promediar más lecturas de cada bomba para siempre"},
+         "why": {"en": "Averaging can help for a short study, but it does not say whether the tester is off, and nobody will do it on every pump.", "es": "Promediar puede ayudar en un estudio corto, pero no dice si el probador está descalibrado, y nadie lo hará con cada bomba."}},
+        {"text": {"en": "Move to Analyze, since the tester is not part of the process", "es": "Pasar a Analizar, porque el probador no es parte del proceso"},
+         "why": {"en": "The team sees the process only through the tester, so its error is mixed into everything the team sees.", "es": "El equipo solo ve el proceso a través del probador, así que su error está mezclado en todo lo que ve."}}
+      ]
+    },
+    {
+      "text": {"en": "Leaks fell from 6% to 1% after a change to the press. The team wants to close the project the same week. What is missing?", "es": "Las fugas bajaron de 6% a 1% después de un cambio en la prensa. El equipo quiere cerrar el proyecto esa misma semana. ¿Qué falta?"},
+      "options": [
+        {"text": {"en": "A bigger improvement, since 1% is not zero", "es": "Una mejora más grande, porque 1% no es cero"},
+         "why": {"en": "Whether 1% is enough depends on the goal in the charter. A gain that slips back is worth nothing either way.", "es": "Si 1% alcanza depende de la meta de la carta del proyecto. De cualquier modo, una mejora que se pierde no vale nada."}},
+        {"right": true, "text": {"en": "A chart to watch, a reaction plan and an owner", "es": "Una gráfica que vigilar, un plan de reacción y un responsable"},
+         "why": {"en": "That is what Control is for. Without it, the setting drifts back and nobody notices until the customer does.", "es": "Para eso es Controlar. Sin eso, el ajuste vuelve poco a poco a como estaba y nadie lo nota hasta que lo nota el cliente."}},
+        {"text": {"en": "A new charter to spread the fix to the next product", "es": "Una carta nueva para llevar el arreglo al siguiente producto"},
+         "why": {"en": "Spreading the fix comes after making sure that it stays where it is.", "es": "Extender el arreglo viene después de asegurar que se quede donde está."}}
+      ]
+    }
+  ]
+}

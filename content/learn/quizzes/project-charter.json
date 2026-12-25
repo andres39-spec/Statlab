@@ -1,0 +1,33 @@
+{
+  "questions": [
+    {
+      "text": {"en": "Which problem statement helps a team most?", "es": "¿Qué enunciado del problema le sirve más a un equipo?"},
+      "options": [
+        {"right": true, "text": {"en": "Since March, 4.2% of housings on line 3 fail the leak test, against 1.5% last year", "es": "Desde marzo, 4.2% de las carcasas de la línea 3 falla la prueba de fugas, contra 1.5% el año pasado"},
+         "why": {"en": "It says what, where, since when and how much, and blames no one. The team can check it and later prove that it improved.", "es": "Dice qué, dónde, desde cuándo y cuánto, y no culpa a nadie. El equipo puede comprobarlo y después demostrar que mejoró."}},
+        {"text": {"en": "Line 3 needs a new leak tester, because the old one is slow and often down for repair", "es": "La línea 3 necesita un probador de fugas nuevo, porque el viejo es lento y seguido está en reparación"},
+         "why": {"en": "That is a solution dressed as a problem. It closes the search before it starts.", "es": "Eso es una solución disfrazada de problema. Cierra la búsqueda antes de empezarla."}},
+        {"text": {"en": "Quality on line 3 is poor because operators rush", "es": "La calidad de la línea 3 es mala porque los operadores van con prisa"},
+         "why": {"en": "It names a cause nobody has proved and gives no number, so nobody can tell when it is solved.", "es": "Nombra una causa que nadie ha comprobado y no da ningún número, así que nadie sabrá cuándo quedó resuelto."}}
+      ]
+    },
+    {
+      "text": {"en": "The charter's scope says \"all leaks, all products, all plants\". What is the likely result?", "es": "El alcance de la carta dice \"todas las fugas, todos los productos, todas las plantas\". ¿Cuál es el resultado probable?"},
+      "options": [
+        {"right": true, "text": {"en": "The team never finishes: it holds many problems in one", "es": "El equipo nunca termina: son muchos problemas en uno"},
+         "why": {"en": "Different products leak for different reasons. One line and one kind of leak is a project; the rest are the next ones.", "es": "Productos distintos fugan por razones distintas. Una línea y un tipo de fuga son un proyecto; lo demás son los siguientes."}},
+        {"text": {"en": "The savings are larger, so the project gets more support", "es": "Los ahorros son mayores, así que el proyecto recibe más apoyo"},
+         "why": {"en": "Large promised savings help it start, but support fades when nothing is finished in months.", "es": "Los ahorros prometidos ayudan a arrancar, pero el apoyo se acaba cuando en meses no se termina nada."}},
+        {"text": {"en": "The team learns the cause of all leaks at once", "es": "El equipo aprende la causa de todas las fugas a la vez"},
+         "why": {"en": "Mixing many causes in one study hides each of them behind the others.", "es": "Mezclar muchas causas en un estudio esconde cada una detrás de las demás."}}
+      ]
+    },
+    {
+      "text": {"en": "Rework costs 38 dollars a housing and the line makes 50,000 housings a year. The goal is to lower the failures from 4.2% to 1.5%. How much would the goal save a year, in dollars?", "es": "El retrabajo cuesta 38 dólares por carcasa y la línea hace 50,000 carcasas al año. La meta es bajar las fallas de 4.2% a 1.5%. ¿Cuántos dólares ahorraría la meta al año?"},
+      "answer": 51300, "tolerance": 100,
+      "why": {"en": "The drop is 2.7 points: 1,350 fewer housings to rework, at 38 dollars each. A number like this in the charter lets management decide with facts.", "es": "La baja es de 2.7 puntos: 1,350 carcasas menos que retrabajar, a 38 dólares cada una. Un número así en la carta deja que la gerencia decida con hechos."},
+      "hint": {"en": "Take the difference of the two percentages, turn it into housings a year, and multiply by the cost of each.", "es": "Saca la diferencia de los dos porcentajes, conviértela en carcasas al año y multiplica por el costo de cada una."},
+      "traps": [{"value": 79800, "why": {"en": "That is the cost of all failures today. The goal still leaves 1.5% of them.", "es": "Ese es el costo de todas las fallas de hoy. La meta todavía deja 1.5%."}}]
+    }
+  ]
+}

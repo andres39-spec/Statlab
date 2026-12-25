@@ -44,6 +44,7 @@ mod means_dialogs;
 mod menubar;
 mod mixture_dialogs;
 mod nonparametrics_dialogs;
+mod open_link;
 mod output;
 mod power_dialogs;
 mod pre_control_oee_dialogs;

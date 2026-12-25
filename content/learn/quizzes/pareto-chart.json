@@ -1,0 +1,34 @@
+{
+  "questions": [
+    {
+      "text": {"en": "By count, scratches are the biggest bar. By cost, cracks are. The team has time for one project. Which chart should decide?", "es": "Por cantidad, los rayones son la barra más grande. Por costo, las grietas. El equipo tiene tiempo para un proyecto. ¿Qué gráfica debe decidir?"},
+      "options": [
+        {"right": true, "text": {"en": "The one that measures what the plant wants to reduce", "es": "La que mide lo que la planta quiere reducir"},
+         "why": {"en": "If the goal is money, chart the money; if it is complaints, chart the complaints. Choose the measure before drawing the bars.", "es": "Si la meta es dinero, grafica el dinero; si son quejas, grafica las quejas. Elige la medida antes de dibujar las barras."}},
+        {"text": {"en": "Neither, until both charts put the same bar first", "es": "Ninguna, hasta que las dos pongan la misma barra primero"},
+         "why": {"en": "They may never agree, because they answer different questions.", "es": "Tal vez nunca coincidan, porque contestan preguntas distintas."}},
+        {"text": {"en": "The one by count, because counts can't be argued with", "es": "La de cantidad, porque un conteo no se discute"},
+         "why": {"en": "A hundred light scratches may cost less than three cracked housings.", "es": "Cien rayones leves pueden costar menos que tres carcasas agrietadas."}}
+      ]
+    },
+    {
+      "text": {"en": "The tallest bar is \"Other\", with 40% of the defects. What does it tell you?", "es": "La barra más alta es \"Otros\", con 40% de los defectos. ¿Qué te dice?"},
+      "options": [
+        {"text": {"en": "The process has no important few, so the chart is useless", "es": "El proceso no tiene pocos vitales, así que la gráfica no sirve"},
+         "why": {"en": "You can't know yet: the important few may be hidden inside \"Other\".", "es": "Aún no se sabe: los pocos vitales pueden estar escondidos dentro de \"Otros\"."}},
+        {"text": {"en": "\"Other\" is the first problem the team should attack", "es": "\"Otros\" es el primer problema que debe atacar el equipo"},
+         "why": {"en": "It is a mix of many small things, with no single cause to find.", "es": "Es una mezcla de muchas cosas pequeñas, sin una causa única que encontrar."}},
+        {"right": true, "text": {"en": "The categories need to be redone", "es": "Hay que rehacer las categorías"},
+         "why": {"en": "Nobody can work on \"Other\". Open it up and split out what repeats.", "es": "Nadie puede trabajar en \"Otros\". Ábrela y separa lo que se repite."}}
+      ]
+    },
+    {
+      "text": {"en": "A week's defects are 90 dents, 45 scratches, 10 stains and 5 chips. What percent do the first two bars reach together on the cumulative line?", "es": "Los defectos de una semana son 90 golpes, 45 rayones, 10 manchas y 5 despostillados. ¿Qué porcentaje alcanzan juntas las dos primeras barras en la línea acumulada?"},
+      "answer": 90, "tolerance": 0.5, "unit": {"en": "%", "es": "%"},
+      "why": {"en": "90 + 45 = 135 of 150 defects, 90%. Working on those two leaves only 15 of the week's defects untouched.", "es": "90 + 45 = 135 de 150 defectos, 90%. Trabajar en esos dos deja sin tocar solo 15 de los defectos de la semana."},
+      "hint": {"en": "Add the first two counts and divide by the total of the four.", "es": "Suma los dos primeros conteos y divide entre el total de los cuatro."},
+      "traps": [{"value": 60, "why": {"en": "That is the first bar alone.", "es": "Esa es solo la primera barra."}},
+        {"value": 30, "why": {"en": "That is the second bar alone. The line adds the first one too.", "es": "Esa es solo la segunda barra. La línea también suma la primera."}}]
+    }
+  ]
+}

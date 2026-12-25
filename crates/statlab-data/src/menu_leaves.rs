@@ -279,6 +279,7 @@ pub const MENU_LEAVES: &[(&str, Option<&str>)] = &[
     ("help.examples", None),
     ("help.shortcuts", None),
     ("help.learn", None),
+    ("help.paths", None),
     ("help.ai-assistants", None),
     ("help.about", None),
 ];

@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "Seven repairs took 12, 14, 15, 15, 16, 18 and 94 minutes. Which number tells the next customer what a usual repair takes?", "es": "Siete reparaciones tardaron 12, 14, 15, 15, 16, 18 y 94 minutos. ¿Qué número le dice al siguiente cliente lo que tarda una reparación normal?"},
+      "options": [
+        {"text": {"en": "The mean, about 26 minutes", "es": "La media, unos 26 minutos"},
+         "why": {"en": "The single 94-minute repair pulls the mean above six of the seven repairs.", "es": "Una sola reparación de 94 minutos sube la media por encima de seis de las siete."}},
+        {"right": true, "text": {"en": "The median, 15 minutes", "es": "La mediana, 15 minutos"},
+         "why": {"en": "Half the repairs took less and half more, and the one very long repair does not move it.", "es": "La mitad de las reparaciones tardó menos y la mitad más, y la reparación muy larga no la mueve."}},
+        {"text": {"en": "The range, 82 minutes", "es": "El rango, 82 minutos"},
+         "why": {"en": "The range says how far apart the extremes are, not what is usual.", "es": "El rango dice qué tan lejos están los extremos, no lo que es normal."}}
+      ]
+    },
+    {
+      "text": {"en": "Two suppliers' rods both average 20.00 mm. The standard deviations are 0.01 mm and 0.05 mm. What does the difference mean on the assembly line?", "es": "Las varillas de dos proveedores promedian 20.00 mm. Las desviaciones estándar son 0.01 mm y 0.05 mm. ¿Qué significa la diferencia en la línea de ensamble?"},
+      "options": [
+        {"text": {"en": "The second supplier's rods are 0.05 mm longer on average", "es": "Las varillas del segundo proveedor son 0.05 mm más largas en promedio"},
+         "why": {"en": "The averages are equal. The standard deviation describes the spread around them.", "es": "Los promedios son iguales. La desviación estándar describe la variación alrededor de ellos."}},
+        {"text": {"en": "One rod in twenty from the second supplier is defective", "es": "Una de cada veinte varillas del segundo proveedor está defectuosa"},
+         "why": {"en": "Defects depend on the limits too, and the standard deviation knows nothing about them.", "es": "Los defectos también dependen de los límites, y la desviación estándar no sabe nada de ellos."}},
+        {"right": true, "text": {"en": "The second supplier's rods differ more from one another", "es": "Las varillas del segundo proveedor difieren más entre sí"},
+         "why": {"en": "The standard deviation is the typical distance of a rod from the average. Five times larger means more rods that are too tight or too loose.", "es": "La desviación estándar es la distancia típica de una varilla al promedio. Cinco veces mayor significa más varillas apretadas o flojas."}}
+      ]
+    },
+    {
+      "text": {"en": "A report gives only the average fill of the month, 500.2 mL. What should you ask for before saying the line is fine?", "es": "Un reporte da solo el promedio de llenado del mes, 500.2 mL. ¿Qué deberías pedir antes de decir que la línea está bien?"},
+      "options": [
+        {"text": {"en": "The average with two more decimal places, to be sure", "es": "El promedio con dos decimales más, para estar seguros"},
+         "why": {"en": "More digits of the same summary show nothing new about the bottles.", "es": "Más cifras del mismo resumen no muestran nada nuevo de las botellas."}},
+        {"right": true, "text": {"en": "The spread, and a graph of the values in time order", "es": "La variación, y una gráfica de los valores en el tiempo"},
+         "why": {"en": "An average can hide bottles far too full balanced by others far too empty, or a drift that went down after going up.", "es": "Un promedio puede esconder botellas muy llenas compensadas por otras muy vacías, o una deriva que subió y luego bajó."}},
+        {"text": {"en": "Last month's average, which settles the question", "es": "El promedio del mes pasado, que resuelve la duda"},
+         "why": {"en": "Two averages can match while both months had bottles out of limits.", "es": "Dos promedios pueden coincidir aunque los dos meses tuvieran botellas fuera de límites."}}
+      ]
+    }
+  ]
+}

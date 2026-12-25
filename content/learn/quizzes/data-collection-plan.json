@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "Two inspectors count \"scratched\" panels on the same pallet. One finds 4 and the other 11. What did the plan miss?", "es": "Dos inspectores cuentan paneles \"rayados\" en la misma tarima. Uno encuentra 4 y el otro 11. ¿Qué le faltó al plan?"},
+      "options": [
+        {"right": true, "text": {"en": "A definition of which mark counts as a scratch", "es": "Una definición de qué marca cuenta como rayón"},
+         "why": {"en": "It should say how big, seen from how far and under what light. Without it each inspector uses a private rule, and the numbers compare inspectors rather than panels.", "es": "Debe decir de qué tamaño, a qué distancia y con qué luz. Sin ella cada inspector usa su propia regla, y los números comparan inspectores en lugar de paneles."}},
+        {"text": {"en": "A third inspector to break the tie", "es": "Un tercer inspector para desempatar"},
+         "why": {"en": "A third private rule gives a third number.", "es": "Una tercera regla personal da un tercer número."}},
+        {"text": {"en": "A larger pallet, so that a few scratches matter less", "es": "Una tarima más grande, para que unos rayones pesen menos"},
+         "why": {"en": "More panels would give two larger numbers that still disagree.", "es": "Más paneles darían dos números más grandes que seguirían sin coincidir."}}
+      ]
+    },
+    {
+      "text": {"en": "To see whether scrap depends on the shift, a team records the total scrap of each day. Why won't it work?", "es": "Para ver si la merma depende del turno, un equipo registra la merma total de cada día. ¿Por qué no va a funcionar?"},
+      "options": [
+        {"text": {"en": "Scrap should be measured in weight and not in pieces", "es": "La merma se debe medir en peso y no en piezas"},
+         "why": {"en": "The unit matters, but either one hides the shift if only the day is recorded.", "es": "La unidad importa, pero cualquiera de las dos esconde el turno si solo se anota el día."}},
+        {"right": true, "text": {"en": "Nobody will know which shift each piece came from", "es": "Nadie sabrá de qué turno salió cada pieza"},
+         "why": {"en": "Data can only be split by what was recorded with each value. Decide the splits (shift, machine, lot) before the first reading.", "es": "Los datos solo se pueden separar por lo que se anotó con cada valor. Decide las separaciones (turno, máquina, lote) antes de la primera lectura."}},
+        {"text": {"en": "One day has too little scrap to give a reliable figure", "es": "Un solo día tiene muy poca merma para dar un dato confiable"},
+         "why": {"en": "Even a mountain of daily totals says nothing about shifts.", "es": "Ni una montaña de totales diarios dice algo sobre los turnos."}}
+      ]
+    },
+    {
+      "text": {"en": "The plan is ready. What is the best next step?", "es": "El plan está listo. ¿Cuál es el mejor paso siguiente?"},
+      "options": [
+        {"right": true, "text": {"en": "Try it for an hour with those who will use it", "es": "Probarlo una hora con quienes lo van a usar"},
+         "why": {"en": "A short trial finds the missing box, the unclear word and the gauge that is somewhere else, while they still cost an hour and not a month.", "es": "Una prueba corta encuentra la casilla que falta, la palabra confusa y el calibrador que está en otro lado, cuando todavía cuestan una hora y no un mes."}},
+        {"text": {"en": "Start collecting for the full month", "es": "Empezar a registrar el mes completo"},
+         "why": {"en": "If the form has a flaw, a month of data carries it.", "es": "Si el formato tiene una falla, un mes de datos la trae completa."}},
+        {"text": {"en": "Ask management to approve the form's layout", "es": "Pedirle a la gerencia que apruebe el diseño del formato"},
+         "why": {"en": "Approval doesn't show whether the form works at the machine.", "es": "La aprobación no muestra si el formato funciona junto a la máquina."}}
+      ]
+    }
+  ]
+}

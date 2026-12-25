@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "The histogram of a shaft's diameter has two separate humps. What is the most useful next step?", "es": "El histograma del diámetro de una flecha tiene dos montañas separadas. ¿Cuál es el paso más útil?"},
+      "options": [
+        {"text": {"en": "Report the average, which falls between the humps", "es": "Reportar el promedio, que cae entre las dos montañas"},
+         "why": {"en": "Hardly any shaft is that size. The average of two groups describes neither.", "es": "Casi ninguna flecha mide eso. El promedio de dos grupos no describe a ninguno."}},
+        {"text": {"en": "Use fewer bars until the two humps become a single one", "es": "Usar menos barras hasta que las dos montañas sean una sola"},
+         "why": {"en": "That hides the clue. The two groups are still there on the floor.", "es": "Eso esconde la pista. Los dos grupos siguen ahí en el piso."}},
+        {"right": true, "text": {"en": "Split the data by machine, shift or supplier", "es": "Separar los datos por máquina, turno o proveedor"},
+         "why": {"en": "Two humps usually mean two groups mixed together. Splitting the data by what could differ shows which.", "es": "Dos montañas casi siempre son dos grupos mezclados. Separar los datos por lo que pudo cambiar muestra cuáles."}}
+      ]
+    },
+    {
+      "text": {"en": "A histogram of 500 lengths stops sharply at the lower limit, as if cut with a knife. What probably happened?", "es": "El histograma de 500 longitudes se corta de golpe en el límite inferior, como con cuchillo. ¿Qué pasó probablemente?"},
+      "options": [
+        {"text": {"en": "The process is very capable at its lower limit", "es": "El proceso es muy capaz en su límite inferior"},
+         "why": {"en": "A capable process thins out well before the limit rather than being cut off at it.", "es": "En un proceso capaz los valores se acaban mucho antes del límite; no se cortan en él."}},
+        {"right": true, "text": {"en": "Short pieces were sorted out before measuring", "es": "Las piezas cortas se separaron antes de medir"},
+         "why": {"en": "A process does not know where the limit is. A sharp edge exactly there points to sorting, or to readings nudged back inside.", "es": "Un proceso no sabe dónde está el límite. Un corte justo ahí apunta a selección, o a lecturas \"acomodadas\" para quedar dentro."}},
+        {"text": {"en": "The gauge measures short pieces better than long ones", "es": "El calibrador mide mejor las piezas cortas que las largas"},
+         "why": {"en": "That would change the spread a little, not draw a wall at the limit.", "es": "Eso cambiaría un poco la variación, no pondría una pared en el límite."}}
+      ]
+    },
+    {
+      "text": {"en": "What can a histogram not show you?", "es": "¿Qué no te puede mostrar un histograma?"},
+      "options": [
+        {"right": true, "text": {"en": "Whether the process drifted during the week", "es": "Si el proceso se fue moviendo durante la semana"},
+         "why": {"en": "A histogram drops the order of the values. Draw a run chart or a control chart to see time.", "es": "Un histograma pierde el orden de los valores. Para ver el tiempo dibuja una gráfica de corridas o de control."}},
+        {"text": {"en": "Whether some pieces are outside the limits", "es": "Si algunas piezas están fuera de los límites"},
+         "why": {"en": "Draw the limits on it and you see them at once.", "es": "Dibuja los límites sobre él y las ves de inmediato."}},
+        {"text": {"en": "Whether the values pile up toward one side", "es": "Si los valores se cargan hacia un lado"},
+         "why": {"en": "The shape is exactly what it shows.", "es": "La forma es justo lo que muestra."}}
+      ]
+    }
+  ]
+}

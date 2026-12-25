@@ -722,6 +722,7 @@ const HELP: MenuEntry = submenu(
         command("examples", "Examples…", "Ejemplos…"),
         command("shortcuts", "Keyboard shortcuts", "Atajos de teclado"),
         command("learn", "Learn statistics (articles)", "Aprende estadística (artículos)"),
+        command("paths", "Learning paths", "Rutas de aprendizaje"),
         command("ai-assistants", "StatLab for AI assistants…", "StatLab para asistentes de IA…"),
         SEP,
         command("about", "About StatLab", "Acerca de StatLab"),

@@ -1,0 +1,61 @@
+{
+  "slug": {"en": "chi-square-shifts", "es": "chi-cuadrada-turnos"},
+  "title": {"en": "Does the night shift have its own problem?", "es": "¿El turno de noche tiene su propio problema?"},
+  "description": {"en": "Practice a cross tabulation with a chi-square test on 221 rejected units, by defect and shift, and find the cell that matters.", "es": "Practica una tabulación cruzada con prueba de chi-cuadrada en 221 unidades rechazadas, por defecto y turno, y encuentra la celda que importa."},
+  "article": "cross-tabulation-chi-square",
+  "story": {"en": "An assembly plant sorted a month of rejected units by defect and by shift. The night shift has the most rejects, and it also builds the most units. The question is whether it fails in a different way.", "es": "Una planta de ensamble clasificó un mes de unidades rechazadas por defecto y por turno. El turno de noche tiene más rechazos, y también es el que arma más unidades. La pregunta es si falla de una manera distinta."},
+  "columns": [
+    {"key": "defect", "name": {"en": "Defect", "es": "Defecto"}, "values": {"en": ["Dent", "Dent", "Dent", "Loose screw", "Loose screw", "Loose screw", "Bad label", "Bad label", "Bad label"], "es": ["Golpe", "Golpe", "Golpe", "Tornillo flojo", "Tornillo flojo", "Tornillo flojo", "Etiqueta mal", "Etiqueta mal", "Etiqueta mal"]}, "text": true},
+    {"key": "shift", "name": {"en": "Shift", "es": "Turno"}, "values": {"en": ["Morning", "Evening", "Night", "Morning", "Evening", "Night", "Morning", "Evening", "Night"], "es": ["Mañana", "Tarde", "Noche", "Mañana", "Tarde", "Noche", "Mañana", "Tarde", "Noche"]}, "text": true},
+    {"key": "count", "name": {"en": "Units", "es": "Unidades"}, "values": [31, 28, 30, 14, 17, 39, 22, 19, 21]}
+  ],
+  "task": {"en": "Is the mix of defects the same on the three shifts? If not, where is the difference?", "es": "¿La mezcla de defectos es igual en los tres turnos? Si no, ¿dónde está la diferencia?"},
+  "run": [
+    {"en": "Open {menu:stat.tables.cross-tabulation} with **Defect** in the rows, **Shift** in the columns and **Units** as the frequencies.", "es": "Abre {menu:stat.tables.cross-tabulation} con **Defecto** en los renglones, **Turno** en las columnas y **Unidades** como frecuencias."},
+    {"en": "Ask for column percents and for the residuals.", "es": "Pide porcentajes por columna y los residuos."}
+  ],
+  "steps": [
+    {"command": "stat.tables.cross-tabulation", "settings": {"rowVariable": "$defect", "columnVariable": "$shift", "frequencies": "$count", "percents": "column", "residuals": true}}
+  ],
+  "questions": [
+    {
+      "text": {"en": "What is the p-value of Pearson's chi-square test?", "es": "¿Cuál es el valor p de la prueba chi-cuadrada de Pearson?"},
+      "answer": 0.04, "tolerance": 0.001, "from": "1:/tables/5/rows/0/3",
+      "why": {"en": "If the three shifts had the same mix, a table this uneven would come up about 4 times in 100.", "es": "Si los tres turnos tuvieran la misma mezcla, una tabla así de dispareja saldría unas 4 veces de cada 100."},
+      "hint": {"en": "Check that the counts are the frequencies: without them each row counts as one unit.", "es": "Revisa que los conteos sean las frecuencias: sin ellos cada fila cuenta como una unidad."}
+    },
+    {
+      "text": {"en": "What percent of the night shift's rejects are loose screws?", "es": "¿Qué porcentaje de los rechazos de la noche son tornillos flojos?"},
+      "answer": 43.3, "tolerance": 0.2, "unit": {"en": "%", "es": "%"}, "from": "1:/tables/1/rows/2/3 | 1:/tables/1/rows/2/2",
+      "why": {"en": "39 of its 90, against roughly a quarter on the other two shifts.", "es": "39 de sus 90, contra cerca de la cuarta parte en los otros dos turnos."},
+      "hint": {"en": "Read the column percents, not the row ones, in the column of the night.", "es": "Lee los porcentajes por columna, no por renglón, en la columna de la noche."},
+      "traps": [{"value": 55.7, "why": {"en": "That is the share of all loose screws that come from the night: the row percent.", "es": "Esa es la parte de todos los tornillos flojos que viene de la noche: el porcentaje del renglón."}},
+        {"value": 17.6, "why": {"en": "That is the share of all 221 units.", "es": "Esa es la parte de las 221 unidades."}}]
+    },
+    {
+      "text": {"en": "What does the table say?", "es": "¿Qué dice la tabla?"},
+      "options": [
+        {"right": true, "text": {"en": "Screws are looser at night than the other defects explain", "es": "De noche hay más tornillos flojos de lo que explican los demás"},
+         "why": {"en": "That cell has the largest adjusted residual, 3.088. The rest of the table is close to what an equal mix gives.", "es": "Esa celda tiene el mayor residuo ajustado, 3.088. El resto de la tabla está cerca de lo que da una mezcla igual."}},
+        {"text": {"en": "Every defect is more common at night, so the whole shift is at fault", "es": "Todos los defectos son más comunes de noche, así que falla todo el turno"},
+         "why": {"en": "Dents and bad labels take a smaller share at night than by day.", "es": "Los golpes y las etiquetas mal puestas ocupan de noche una parte menor que de día."}},
+        {"text": {"en": "The night shift is the worst, since it has the most rejects", "es": "El turno de noche es el peor, porque tiene más rechazos"},
+         "why": {"en": "It also builds the most units. This table says nothing about its rate.", "es": "También arma más unidades. Esta tabla no dice nada de su tasa."}}
+      ]
+    },
+    {
+      "text": {"en": "Where would you look on the night shift?", "es": "¿Dónde buscarías en el turno de noche?"},
+      "options": [
+        {"right": true, "text": {"en": "At its screwdrivers: air pressure, bits and torque", "es": "En sus atornilladores: presión de aire, puntas y par"},
+         "why": {"en": "The difference is in one defect, so look for what touches only that one.", "es": "La diferencia está en un defecto, así que busca lo que solo afecta a ese."}},
+        {"text": {"en": "At the lighting of the final inspection station", "es": "En la iluminación de la estación de inspección final"},
+         "why": {"en": "Poor light would hide dents and labels first.", "es": "La mala luz escondería primero los golpes y las etiquetas."}},
+        {"text": {"en": "At the training of the whole crew in every operation", "es": "En la capacitación de todo el personal en todas las operaciones"},
+         "why": {"en": "Poor training would spread over the three defects.", "es": "La falta de capacitación se repartiría en los tres defectos."}}
+      ]
+    }
+  ],
+  "givens": ["221", "39"],
+  "plain": {"en": "The day shifts fail in similar ways: dents come first, then the labels and the screws. At night loose screws take over, with more than 4 of every 10 rejected units. A mix that different would come from luck only about 4 times in 100.\n\nThe night crew doesn't do everything worse: it has trouble with screws. Go there at night and check the air pressure, the bits and the torque of the screwdrivers, and compare them with the morning's.", "es": "Los turnos de día fallan de forma parecida: primero los golpes, luego las etiquetas y los tornillos. De noche mandan los tornillos flojos, con más de 4 de cada 10 unidades rechazadas. Una mezcla tan distinta saldría por suerte solo unas 4 veces de cada 100.\n\nEl personal de noche no hace todo peor: tiene problemas con los tornillos. Ve de noche y revisa la presión del aire, las puntas y el par de los atornilladores, y compáralos con los de la mañana."},
+  "details": {"en": "χ² = 10.0363 on 4 degrees of freedom, p = 0.0398; the likelihood ratio gives 10.0527. The adjusted residual of loose screws at night is 3.088, and that of the morning −2.272. The smallest expected count is 17.955, so the approximation is sound.\n\nThe test compares the mix of the rejects, not the rejection rates: for those, the units built on each shift are needed.", "es": "χ² = 10.0363 con 4 grados de libertad, p = 0.0398; la razón de verosimilitudes da 10.0527. El residuo ajustado de los tornillos flojos de noche es 3.088, y el de la mañana −2.272. El menor conteo esperado es 17.955, así que la aproximación es buena.\n\nLa prueba compara la mezcla de los rechazos, no las tasas de rechazo: para esas hacen falta las unidades armadas en cada turno."}
+}

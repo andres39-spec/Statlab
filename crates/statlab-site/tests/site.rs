@@ -484,7 +484,7 @@ fn file<'a>(site: &'a Site, name: &str) -> &'a str {
 }
 
 fn site() -> Site {
-    build_site(&sources(), "/assets/learn.css", "2026-12-02", None)
+    build_site(&sources(), &[], "/assets/learn.css", "2026-12-02", None)
 }
 
 #[test]
@@ -551,6 +551,7 @@ fn build_site_shows_where_each_tool_is_in_the_menus_and_whether_it_works_yet() {
                 format!("{}Cuerpo.", front(&[("slug", "generador-de-graficas"), ("tools", "graph.builder")])),
             ),
         ],
+        &[],
         "/c.css",
         "2026-12-02",
         None,
@@ -590,7 +591,7 @@ fn build_site_lists_every_page_in_the_sitemap_with_its_translations() {
 fn build_site_loads_the_demo_script_only_on_pages_with_a_demo() {
     let mut sources = sources();
     sources[2].text.push_str("\n\n```demo\n{\"type\": \"normal-area\", \"title\": \"Area\"}\n```");
-    let site = build_site(&sources, "/c.css", "2026-12-02", Some("/assets/learn-demos.js"));
+    let site = build_site(&sources, &[], "/c.css", "2026-12-02", Some("/assets/learn-demos.js"));
     assert_eq!(site.problems, Vec::<String>::new());
     assert!(file(&site, "learn/xbar-r-chart/index.html").contains("<script type=\"module\" src=\"/assets/learn-demos.js\"></script>"));
     assert!(file(&site, "learn/xbar-r-chart/index.html").contains("<figure class=\"demo demo--normal-area\""));
@@ -602,6 +603,6 @@ fn build_site_loads_the_demo_script_only_on_pages_with_a_demo() {
 fn build_site_reports_what_keeps_the_site_from_building() {
     let mut sources = sources();
     sources[3] = source(Lang::Es, "xbar-r-chart", format!("{}[x](learn:nope)", front(&[("slug", "g")])));
-    let broken = build_site(&sources, "/c.css", "2026-12-02", None);
+    let broken = build_site(&sources, &[], "/c.css", "2026-12-02", None);
     assert_eq!(broken.problems, ["es/xbar-r-chart: link to unknown article \"nope\""]);
 }

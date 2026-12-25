@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "The team filled a fishbone with 32 possible causes of porosity. What has it found?", "es": "El equipo llenó un diagrama de pescado con 32 causas posibles de porosidad. ¿Qué ha encontrado?"},
+      "options": [
+        {"text": {"en": "Thirty-two improvements to put in place, one after another", "es": "Treinta y dos mejoras que poner en marcha, una tras otra"},
+         "why": {"en": "Most of the 32 have little to do with the problem, and changing them all costs time and hides what worked.", "es": "La mayoría de las 32 tiene poco que ver con el problema, y cambiarlas todas cuesta tiempo y esconde qué funcionó."}},
+        {"right": true, "text": {"en": "A list of ideas to check", "es": "Una lista de ideas por comprobar"},
+         "why": {"en": "The diagram makes sure nothing obvious is forgotten. Data must then say which few matter.", "es": "El diagrama cuida que no se olvide nada evidente. Después los datos deben decir cuáles pocas importan."}},
+        {"text": {"en": "The causes of the porosity, sorted by their importance", "es": "Las causas de la porosidad, ordenadas por importancia"},
+         "why": {"en": "Nothing in the drawing measures importance. A long bone only means that the team had more to say.", "es": "Nada en el dibujo mide la importancia. Una espina larga solo significa que el equipo tuvo más que decir."}}
+      ]
+    },
+    {
+      "text": {"en": "The effect at the head says \"Quality problems\". How would you improve it?", "es": "El efecto en la cabeza dice \"Problemas de calidad\". ¿Cómo lo mejorarías?"},
+      "options": [
+        {"right": true, "text": {"en": "\"Porosity in housing 7, line 2, since May\"", "es": "\"Porosidad en la carcasa 7, línea 2, desde mayo\""},
+         "why": {"en": "A narrow effect brings causes that can be checked. A vague one collects every complaint in the plant.", "es": "Un efecto concreto trae causas que se pueden comprobar. Uno vago junta todas las quejas de la planta."}},
+        {"text": {"en": "\"All of the defects found in the plant during this year\"", "es": "\"Todos los defectos encontrados en la planta durante este año\""},
+         "why": {"en": "Each kind of defect has its own causes. One diagram can't hold them all.", "es": "Cada tipo de defecto tiene sus propias causas. No caben todas en un diagrama."}},
+        {"text": {"en": "\"Quality problems caused by a lack of training\"", "es": "\"Problemas de calidad por falta de capacitación\""},
+         "why": {"en": "That puts a cause at the head, so everyone will only confirm it.", "es": "Eso pone una causa en la cabeza, y todos se dedicarán a confirmarla."}}
+      ]
+    },
+    {
+      "text": {"en": "Who should be in the room when it is drawn?", "es": "¿Quiénes deben estar en la sala cuando se dibuja?"},
+      "options": [
+        {"right": true, "text": {"en": "Those who run, maintain and inspect the process", "es": "Quienes operan, mantienen e inspeccionan el proceso"},
+         "why": {"en": "Each of them sees a side that the others miss, and the operators usually know when it started.", "es": "Cada uno ve un lado que los demás no ven, y los operadores suelen saber cuándo empezó."}},
+        {"text": {"en": "One expert, who can fill in every bone much faster alone", "es": "Un experto, que solo puede llenar todas las espinas mucho más rápido"},
+         "why": {"en": "Fast, and limited to what one person already believed.", "es": "Rápido, y limitado a lo que esa persona ya creía."}},
+        {"text": {"en": "Only the engineers, who can judge what is technically possible", "es": "Solo ingeniería, que puede juzgar lo técnicamente posible"},
+         "why": {"en": "Judging comes later. Leaving out the people at the machine loses the best clues.", "es": "Juzgar viene después. Dejar fuera a la gente de la máquina pierde las mejores pistas."}}
+      ]
+    }
+  ]
+}

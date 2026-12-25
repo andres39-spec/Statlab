@@ -1,0 +1,63 @@
+{
+  "slug": {"en": "tolerance-interval-cable", "es": "intervalo-de-tolerancia-cable"},
+  "title": {"en": "What strength can you promise?", "es": "¿Qué resistencia puedes prometer?"},
+  "description": {"en": "Practice a tolerance bound on the pull force of 30 crimped cables, and see why the average or the lowest value is not a promise.", "es": "Practica un límite de tolerancia con la fuerza de 30 cables engarzados, y ve por qué el promedio o el valor más bajo no son una promesa."},
+  "article": "tolerance-intervals",
+  "story": {"en": "A customer wants a figure for the data sheet: a pull force that at least 99% of all the crimped cables exceed. The lab pulled 30 cables. Sales wants to print 171 N, \"because no cable broke below that\".", "es": "Un cliente quiere un dato para la hoja técnica: una fuerza que supere al menos 99% de todos los cables engarzados. El laboratorio jaló 30 cables. Ventas quiere imprimir 171 N, \"porque ningún cable falló debajo de eso\"."},
+  "columns": [
+    {"key": "force", "name": {"en": "Pull force (N)", "es": "Fuerza (N)"}, "values": [174.5, 184.3, 188.1, 178.9, 173.9, 181.6, 184.9, 188.7, 174.6, 174.1, 186.3, 184.9, 191.4, 188.0, 181.4, 180.3, 197.7, 180.2, 177.2, 175.1, 182.6, 182.9, 179.9, 181.6, 183.7, 186.2, 188.7, 183.3, 171.1, 186.3]}
+  ],
+  "task": {"en": "Which figure can the plant stand behind with 95% confidence?", "es": "¿Qué dato puede respaldar la planta con 95% de confianza?"},
+  "run": [
+    {"en": "Open {menu:stat.quality.tolerance-intervals} with **Pull force (N)**: 99% of the population, 95% confidence, and a lower bound.", "es": "Abre {menu:stat.quality.tolerance-intervals} con **Fuerza (N)**: 99% de la población, 95% de confianza y un límite inferior."}
+  ],
+  "steps": [
+    {"command": "stat.quality.tolerance-intervals", "settings": {"columns": ["$force"], "coverage": 99, "confidence": 95, "interval": "lower"}}
+  ],
+  "questions": [
+    {
+      "text": {"en": "What is the lower bound by the normal method, in N?", "es": "¿Cuál es el límite inferior por el método normal, en N?"},
+      "answer": 164.2, "tolerance": 0.2, "unit": {"en": "N", "es": "N"}, "from": "1:/tables/0/rows/0/5",
+      "why": {"en": "The mean less 3.0639 standard deviations. With 95% confidence, at least 99% of the cables hold more.", "es": "La media menos 3.0639 desviaciones estándar. Con 95% de confianza, al menos 99% de los cables aguanta más."},
+      "hint": {"en": "Choose a lower bound rather than a two-sided interval, and read the normal method.", "es": "Elige un límite inferior y no un intervalo bilateral, y lee el método normal."},
+      "traps": [{"value": 162.5, "why": {"en": "That is close to the lower end of a two-sided interval. The customer cares only about weak cables.", "es": "Eso se acerca al extremo inferior de un intervalo bilateral. Al cliente solo le importan los cables débiles."}},
+        {"value": 171.1, "why": {"en": "That is the weakest of the 30.", "es": "Ese es el más débil de los 30."}}]
+    },
+    {
+      "text": {"en": "Why can't sales print 171 N?", "es": "¿Por qué ventas no puede imprimir 171 N?"},
+      "options": [
+        {"text": {"en": "They can: 30 cables without a failure below it are enough", "es": "Sí puede: bastan 30 cables sin una falla debajo"},
+         "why": {"en": "Thirty cables say little about 1 in 100. To lean on the lowest value alone takes 299 of them.", "es": "Treinta cables dicen poco de 1 en 100. Para apoyarse solo en el valor más bajo hacen falta 299."}},
+        {"right": true, "text": {"en": "Weaker cables than the weakest of 30 will surely be made", "es": "Seguro se harán cables más débiles que el más débil de 30"},
+         "why": {"en": "As a promise about 99% of all cables, the weakest of 30 carries only 26% confidence.", "es": "Como promesa sobre 99% de todos los cables, el más débil de 30 tiene solo 26% de confianza."}},
+        {"text": {"en": "Because the lab should have pulled its cables more slowly", "es": "Porque el laboratorio debió jalar los cables más despacio"},
+         "why": {"en": "Nothing says the test was wrong. The question is what 30 cables can say about the rest.", "es": "Nada dice que el ensayo estuviera mal. La cuestión es qué pueden decir 30 cables de los demás."}}
+      ]
+    },
+    {
+      "text": {"en": "What does the normal method need to be true?", "es": "¿Qué necesita el método normal para ser válido?"},
+      "options": [
+        {"text": {"en": "The specification limit has been agreed with the customer", "es": "Que el límite de especificación esté acordado con el cliente"},
+         "why": {"en": "The bound comes from the data, whatever anyone agreed.", "es": "El límite sale de los datos, sin importar lo acordado."}},
+        {"text": {"en": "The mean is well above the figure that will be printed", "es": "Que la media esté muy por arriba del dato que se imprimirá"},
+         "why": {"en": "The mean is only one part. The spread decides how far down the bound must go.", "es": "La media es solo una parte. La variación decide hasta dónde debe bajar el límite."}},
+        {"right": true, "text": {"en": "The pull forces follow a bell curve", "es": "Que las fuerzas sigan una campana"},
+         "why": {"en": "The bound reaches past every value measured, so it leans on the curve's shape. The test here (p 0.681) shows no sign against it.", "es": "El límite va más allá de todos los valores medidos, así que descansa en la forma de la curva. La prueba aquí (p 0.681) no muestra señales en contra."}}
+      ]
+    },
+    {
+      "text": {"en": "How is this bound different from a 95% confidence interval for the mean?", "es": "¿En qué se distingue este límite de un intervalo de confianza de 95% para la media?"},
+      "options": [
+        {"text": {"en": "It is the same thing worked out with a different formula", "es": "Es lo mismo calculado con otra fórmula"},
+         "why": {"en": "One says where the average is. The other says how low single cables go.", "es": "Uno dice dónde está el promedio. El otro dice qué tan abajo llega un cable."}},
+        {"text": {"en": "It gets narrower and narrower toward 0 with more cables", "es": "Se cierra más y más hacia 0 con más cables"},
+         "why": {"en": "The interval for the mean does that. This bound settles at the strength that 99% of the cables exceed.", "es": "Eso hace el intervalo de la media. Este límite se asienta en la fuerza que supera 99% de los cables."}},
+        {"right": true, "text": {"en": "It speaks of cables, not of their average", "es": "Habla de los cables, no de su promedio"},
+         "why": {"en": "The mean can be pinned down to a newton or two while single cables still differ by twenty.", "es": "La media se puede conocer con uno o dos newtons de margen mientras los cables siguen difiriendo por veinte."}}
+      ]
+    }
+  ],
+  "givens": ["99", "95", "164", "299", "0.99", "100"],
+  "plain": {"en": "The 30 cables held 182.4 N on average and the weakest 171.1 N. Neither figure is a promise: half of all cables fall below the average, and among thousands some will be weaker than the weakest of 30.\n\nThe bound worked out here is 164.2 N. If cables keep coming from the same process, at least 99 of every 100 hold more than that, and the way it is worked out gets it right for 95 of every 100 samples. Print 164 N. To promise more, make the crimps more alike rather than testing the same ones again.", "es": "Los 30 cables aguantaron 182.4 N en promedio y el más débil 171.1 N. Ningún dato es una promesa: la mitad de todos los cables queda debajo del promedio, y entre miles habrá alguno más débil que el más débil de 30.\n\nEl límite calculado aquí es 164.2 N. Si los cables siguen saliendo del mismo proceso, al menos 99 de cada 100 aguantan más que eso, y la forma de calcularlo acierta con 95 de cada 100 muestras. Imprime 164 N. Para prometer más, haz los engarces más parejos en lugar de volver a probar los mismos."},
+  "details": {"en": "Normal method: 182.413 − 3.0639 × 5.94374 = 164.202 N, with the exact one-sided factor from the noncentral t for n = 30, 99% coverage and 95% confidence. The Anderson-Darling test gives A² = 0.2618, p = 0.681.\n\nThe nonparametric bound can only be the smallest value, 171.1 N, whose confidence is 1 − 0.99³⁰ = 26%; 95% needs 299 values. With so few data the shape beyond the sample is assumed, not seen.", "es": "Método normal: 182.413 − 3.0639 × 5.94374 = 164.202 N, con el factor unilateral exacto de la t no central para n = 30, 99% de cobertura y 95% de confianza. La prueba de Anderson-Darling da A² = 0.2618, p = 0.681.\n\nEl límite no paramétrico solo puede ser el valor más pequeño, 171.1 N, cuya confianza es 1 − 0.99³⁰ = 26%; 95% necesita 299 valores. Con tan pocos datos la forma más allá de la muestra se supone, no se ve."}
+}

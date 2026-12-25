@@ -27,6 +27,7 @@ mod limits;
 mod notices;
 #[cfg(test)]
 mod plain_words;
+mod practice;
 mod referee;
 #[cfg(test)]
 mod repo_checks;

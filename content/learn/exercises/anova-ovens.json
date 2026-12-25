@@ -1,0 +1,58 @@
+{
+  "slug": {"en": "anova-four-ovens", "es": "anova-cuatro-hornos"},
+  "title": {"en": "Which of the four ovens is different?", "es": "¿Cuál de los cuatro hornos es distinto?"},
+  "description": {"en": "Practice a one-way ANOVA with Tukey's comparisons on the hardness from four ovens, and name the one to repair.", "es": "Practica un ANOVA de un factor con comparaciones de Tukey en la dureza de cuatro hornos, y nombra el que hay que reparar."},
+  "article": "one-way-anova",
+  "story": {"en": "Four ovens age the same aluminum part. Eight parts from each were tested for hardness. Maintenance has time to open one oven this week.", "es": "Cuatro hornos envejecen la misma pieza de aluminio. A ocho piezas de cada uno se les midió la dureza. Mantenimiento tiene tiempo de abrir un horno esta semana."},
+  "columns": [
+    {"key": "oven", "name": {"en": "Oven", "es": "Horno"}, "values": ["A", "B", "C", "D", "A", "B", "C", "D", "A", "B", "C", "D", "A", "B", "C", "D", "A", "B", "C", "D", "A", "B", "C", "D", "A", "B", "C", "D", "A", "B", "C", "D"], "text": true},
+    {"key": "hardness", "name": {"en": "Hardness (HRB)", "es": "Dureza (HRB)"}, "values": [70.4, 72.1, 69.2, 71.0, 72.4, 72.0, 69.2, 72.9, 71.2, 70.8, 68.2, 71.0, 72.2, 72.6, 70.4, 73.0, 73.1, 72.5, 70.6, 72.0, 71.2, 72.6, 69.5, 71.3, 73.4, 72.6, 69.0, 71.4, 73.7, 71.7, 70.1, 72.0]}
+  ],
+  "task": {"en": "Do the ovens differ, and if they do, which one should maintenance open?", "es": "¿Los hornos difieren y, si es así, cuál debe abrir mantenimiento?"},
+  "run": [
+    {"en": "Open {menu:stat.anova.one-way} with **Hardness (HRB)** as the response and **Oven** as the factor.", "es": "Abre {menu:stat.anova.one-way} con **Dureza (HRB)** como respuesta y **Horno** como factor."},
+    {"en": "Tick Tukey's comparisons.", "es": "Marca las comparaciones de Tukey."}
+  ],
+  "steps": [
+    {"command": "stat.anova.one-way", "settings": {"columns": ["$hardness"], "factor": "$oven", "equalVariances": true, "level": 95, "comparisons": ["tukey"]}}
+  ],
+  "questions": [
+    {
+      "text": {"en": "What is the F-value of the ovens?", "es": "¿Cuál es el valor F de los hornos?"},
+      "answer": 16.85, "tolerance": 0.05, "from": "1:/tables/0/rows/0/4",
+      "why": {"en": "The averages of the ovens differ about 17 times as much as the scatter inside each one would give.", "es": "Los promedios de los hornos difieren unas 17 veces lo que daría la dispersión dentro de cada uno."},
+      "hint": {"en": "Read the F-value in the row Oven of the analysis of variance table.", "es": "Lee el valor F en el renglón Horno de la tabla de análisis de varianza."}
+    },
+    {
+      "text": {"en": "Which ovens differ, by Tukey's comparisons?", "es": "¿Qué hornos difieren, según las comparaciones de Tukey?"},
+      "options": [
+        {"right": true, "text": {"en": "Only C differs from the other three", "es": "Solo C difiere de los otros tres"},
+         "why": {"en": "C has a letter of its own in the grouping; A, B and D share theirs.", "es": "C tiene su propia letra en la agrupación; A, B y D comparten la suya."}},
+        {"text": {"en": "A differs from D, since their averages are not equal", "es": "A difiere de D, porque sus promedios no son iguales"},
+         "why": {"en": "They are 0.375 apart, and the adjusted p-value is 0.827: chance gives that easily.", "es": "Los separan 0.375, y el valor p ajustado es 0.827: el azar da eso fácilmente."}},
+        {"text": {"en": "All four differ, because the F test is significant", "es": "Los cuatro difieren, porque la prueba F es significativa"},
+         "why": {"en": "The F test says that at least one differs. The comparisons say which.", "es": "La prueba F dice que al menos uno difiere. Las comparaciones dicen cuál."}}
+      ]
+    },
+    {
+      "text": {"en": "How much softer than A does C leave the parts, in HRB?", "es": "¿Cuánto más blandas que A deja C las piezas, en HRB?"},
+      "answer": 2.7, "tolerance": 0.05, "unit": {"en": "HRB", "es": "HRB"}, "from": "-1*1:/tables/4/rows/1/1",
+      "why": {"en": "72.20 against 69.525, a difference of 2.675.", "es": "72.20 contra 69.525, una diferencia de 2.675."},
+      "hint": {"en": "Read the row C − A of the comparisons, without its sign.", "es": "Lee el renglón C − A de las comparaciones, sin su signo."}
+    },
+    {
+      "text": {"en": "Why not run six 2-sample t-tests, one for each pair?", "es": "¿Por qué no correr seis pruebas t de 2 muestras, una por cada par?"},
+      "options": [
+        {"text": {"en": "A t-test can't be used on hardness values", "es": "Una prueba t no se puede usar con valores de dureza"},
+         "why": {"en": "It can. The trouble is the number of tests, not the measure.", "es": "Sí se puede. El problema es la cantidad de pruebas, no la medida."}},
+        {"right": true, "text": {"en": "Six chances of a false alarm add up", "es": "Seis oportunidades de una falsa alarma se suman"},
+         "why": {"en": "At 5% each, the chance of at least one false alarm would be near 20%. Tukey's method keeps it at 5% for the whole set.", "es": "Con 5% cada una, la probabilidad de al menos una falsa alarma rondaría 20%. El método de Tukey la mantiene en 5% para todo el conjunto."}},
+        {"text": {"en": "It would take much longer to run them all", "es": "Tomaría mucho más tiempo correrlas todas"},
+         "why": {"en": "It takes seconds. What costs is chasing a difference that isn't there.", "es": "Toma segundos. Lo que cuesta es perseguir una diferencia que no existe."}}
+      ]
+    }
+  ],
+  "givens": ["0.001", "2.675", "0.375", "5", "20"],
+  "plain": {"en": "Parts from oven C come out softer than parts from the other three, by a little more than 2 hardness points. The gap is far too large and too steady to blame on luck. Ovens A, B and D also have slightly different averages, but no more than chance gives with eight parts each.\n\nMaintenance should open oven C: check its thermocouple, its fan and its door seal. Then test eight new parts from it before giving it work again.", "es": "Las piezas del horno C salen más blandas que las de los otros tres, por algo más de 2 puntos de dureza. La brecha es demasiado grande y constante para culpar a la suerte. Los hornos A, B y D también tienen promedios algo distintos, pero no más de lo que da el azar con ocho piezas de cada uno.\n\nMantenimiento debe abrir el horno C: revisar su termopar, su ventilador y el sello de su puerta. Después, prueba ocho piezas nuevas antes de volver a darle trabajo."},
+  "details": {"en": "F = 16.85 on 3 and 28 degrees of freedom, p < 0.001; the ovens explain 64.36% of the variation and S = 0.875434 HRB. Tukey's simultaneous intervals put C below A by 1.4799 to 3.8701, below B by 1.3924 to 3.7826 and below D by 1.1049 to 3.4951; every other interval holds 0.\n\nThe means are 72.2000, 72.1125, 69.5250 and 71.8250. The test pools the four spreads (0.6289 to 1.1820): a test for equal variances would check that.", "es": "F = 16.85 con 3 y 28 grados de libertad, p < 0.001; los hornos explican 64.36% de la variación y S = 0.875434 HRB. Los intervalos simultáneos de Tukey ponen a C debajo de A por 1.4799 a 3.8701, de B por 1.3924 a 3.7826 y de D por 1.1049 a 3.4951; todos los demás incluyen el 0.\n\nLas medias son 72.2000, 72.1125, 69.5250 y 71.8250. La prueba combina las cuatro dispersiones (0.6289 a 1.1820): una prueba de igualdad de varianzas lo revisaría."}
+}

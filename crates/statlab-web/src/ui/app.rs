@@ -780,8 +780,13 @@ impl App {
             "help.examples" => super::examples::open(self),
             "help.ai-assistants" => super::recipe_dialogs::ai(self),
             // The Learn articles are web pages, so they open beside the app.
-            "help.learn" => {
-                let path = if self.lang.get_untracked() == Lang::Es { "/es/aprende/" } else { "/learn/" };
+            "help.learn" | "help.paths" => {
+                let path = match (id, self.lang.get_untracked() == Lang::Es) {
+                    ("help.paths", true) => "/es/aprende/rutas/",
+                    ("help.paths", false) => "/learn/paths/",
+                    (_, true) => "/es/aprende/",
+                    (_, false) => "/learn/",
+                };
                 _ = window().open_with_url_and_target_and_features(path, "_blank", "noopener");
             }
             _ if id.starts_with("project.") && super::workspace::command(self, id) => {}
@@ -1023,7 +1028,16 @@ pub(crate) fn start(shell: Shell, parent: web_sys::HtmlElement, options: Options
         env: StoredValue::new_local(env),
     });
     // Restore the last worksheet and output, unless the user has already started.
+    // Then the project the page's address asks for, once both are back, so it asks before replacing them.
+    let restoring = Rc::new(std::cell::Cell::new(2));
+    let restored = move || {
+        restoring.set(restoring.get() - 1);
+        if restoring.get() == 0 {
+            super::open_link::open(app);
+        }
+    };
     let (sheet_store, session_store) = app.env.with_value(|env| (Store(env.store.0.clone()), Store(env.session.0.clone())));
+    let sheet_restored = restored.clone();
     wasm_bindgen_futures::spawn_local(async move {
         if let Some(saved) = sheet_store.load().await.and_then(|value| worksheet_from_js(&value))
             && app.sheet_touched.try_get_value() == Some(false)
@@ -1031,6 +1045,7 @@ pub(crate) fn start(shell: Shell, parent: web_sys::HtmlElement, options: Options
             let snapshot = Snapshot::of(&saved, &Snapshot(Vec::new()));
             app.set_history(History::new(snapshot));
         }
+        sheet_restored();
     });
     wasm_bindgen_futures::spawn_local(async move {
         if let Some((info, output, report, workspace)) = session_store.load().await.and_then(|value| session_from_js(&value))
@@ -1046,6 +1061,7 @@ pub(crate) fn start(shell: Shell, parent: web_sys::HtmlElement, options: Options
             });
             app.show_workspace();
         }
+        restored();
     });
     let mounted = owner.with(|| super::layout::mount(app, parent));
     Box::new((mounted, owner, app.env))
