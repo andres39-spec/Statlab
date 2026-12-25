@@ -181,7 +181,8 @@ pub fn item_analysis(input: &ItemAnalysisInput) -> Result<Value, EngineError> {
 }
 
 /// A symmetric k × k matrix from its entries on and above the diagonal.
-pub(crate) fn symmetric(k: usize, entry: impl Fn(usize, usize) -> Dd) -> Vec<Vec<Dd>> {
+#[allow(clippy::needless_range_loop, reason = "each entry is written at (a, b) and at (b, a)")]
+fn symmetric(k: usize, entry: impl Fn(usize, usize) -> Dd) -> Vec<Vec<Dd>> {
     let mut matrix = vec![vec![Dd::ZERO; k]; k];
     for a in 0..k {
         for b in a..k {
