@@ -40,6 +40,7 @@ fn project(exercise: &Exercise, lang: Lang) -> Result<ProjectContent> {
         output: Js::Array(vec![note]),
         report: Js::Object(vec![("toggled".to_owned(), Js::Array(Vec::new())), ("paper".to_owned(), s("auto"))]),
         workspace: Js::Null,
+        plant_floor: Js::Null,
     })
 }
 
