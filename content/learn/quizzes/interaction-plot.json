@@ -1,0 +1,34 @@
+{
+  "questions": [
+    {
+      "text": {"en": "On an interaction plot the two lines are parallel. What does it mean?", "es": "En una gráfica de interacción las dos líneas son paralelas. ¿Qué significa?"},
+      "options": [
+        {"right": true, "text": {"en": "Each factor acts the same whatever the other does", "es": "Cada factor actúa igual sin importar el otro"},
+         "why": {"en": "Heat adds the same with the fine powder as with the coarse one, so you can choose them apart.", "es": "El calor suma lo mismo con polvo fino que con grueso, así que se pueden elegir por separado."}},
+        {"text": {"en": "Neither of the two factors changes the result", "es": "Ninguno de los dos factores cambia el resultado"},
+         "why": {"en": "Parallel lines can both climb steeply.", "es": "Dos líneas paralelas pueden subir mucho las dos."}},
+        {"text": {"en": "The two factors depend strongly on each other", "es": "Los dos factores dependen mucho uno del otro"},
+         "why": {"en": "That is what crossing or spreading lines show.", "es": "Eso lo muestran las líneas que se cruzan o se abren."}}
+      ]
+    },
+    {
+      "text": {"en": "The lines cross: machine 1 is better with resin A and machine 2 with resin B. Which resin is best?", "es": "Las líneas se cruzan: la máquina 1 es mejor con la resina A y la 2 con la B. ¿Qué resina es mejor?"},
+      "options": [
+        {"text": {"en": "The one with the higher average over both", "es": "La que tenga el mayor promedio en las dos"},
+         "why": {"en": "It would be the wrong choice on one of the machines.", "es": "Sería la elección equivocada en una de las máquinas."}},
+        {"text": {"en": "Neither: crossing lines mean an error in the data", "es": "Ninguna: las líneas cruzadas indican un error en los datos"},
+         "why": {"en": "They are a finding, often the most useful one.", "es": "Son un hallazgo, a menudo el más útil."}},
+        {"right": true, "text": {"en": "It depends on the machine", "es": "Depende de la máquina"},
+         "why": {"en": "Ask about pairs, not about resins. That is what an interaction is.", "es": "Pregunta por pares, no por resinas. Eso es una interacción."}}
+      ]
+    },
+    {
+      "text": {"en": "At the low pressure, more heat adds 2 units. At the high pressure it adds 8. What is the interaction effect (half the difference)?", "es": "Con presión baja, más calor suma 2 unidades. Con presión alta suma 8. ¿Cuál es el efecto de la interacción (la mitad de la diferencia)?"},
+      "answer": 3, "tolerance": 0.01,
+      "why": {"en": "(8 − 2) / 2 = 3. The main effect of heat is the average, 5.", "es": "(8 − 2) / 2 = 3. El efecto principal del calor es el promedio, 5."},
+      "hint": {"en": "Subtract the two effects of heat and halve the result.", "es": "Resta los dos efectos del calor y toma la mitad."},
+      "traps": [{"value": 6, "why": {"en": "That is the whole difference; the effect is half of it.", "es": "Esa es la diferencia completa; el efecto es la mitad."}},
+        {"value": 5, "why": {"en": "That is the main effect of heat, the average of 2 and 8.", "es": "Ese es el efecto principal del calor, el promedio de 2 y 8."}}]
+    }
+  ]
+}

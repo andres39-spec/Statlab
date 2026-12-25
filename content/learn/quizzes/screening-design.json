@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "You have 7 factors and can afford 8 runs. What do you give up?", "es": "Tienes 7 factores y puedes pagar 8 corridas. ¿A qué renuncias?"},
+      "options": [
+        {"right": true, "text": {"en": "Telling main effects from two-factor interactions", "es": "A distinguir efectos principales de interacciones"},
+         "why": {"en": "Each main effect is mixed with several interactions. Good for finding suspects, not for final settings.", "es": "Cada efecto principal queda mezclado con varias interacciones. Sirve para hallar sospechosos, no ajustes finales."}},
+        {"text": {"en": "Nothing, if the runs are made in random order", "es": "A nada, si las corridas se hacen en orden aleatorio"},
+         "why": {"en": "Random order protects against drift. It doesn't separate what was mixed.", "es": "El orden aleatorio protege de la deriva. No separa lo que se mezcló."}},
+        {"text": {"en": "Knowing which way each of the factors acts", "es": "A saber hacia dónde actúa cada uno de los factores"},
+         "why": {"en": "The signs do come out, for whatever each column holds.", "es": "Los signos sí salen, para lo que cada columna contiene."}}
+      ]
+    },
+    {
+      "text": {"en": "A screening points to A, B and D. What is the next step?", "es": "Un filtrado señala a A, B y D. ¿Cuál es el siguiente paso?"},
+      "options": [
+        {"text": {"en": "A second screening with all of the factors", "es": "Un segundo filtrado con todos los factores"},
+         "why": {"en": "The first one did its job: it shortened the list.", "es": "El primero cumplió: acortó la lista."}},
+        {"text": {"en": "Setting them at their best levels in production", "es": "Ponerlos en producción en sus mejores niveles"},
+         "why": {"en": "A may have been standing in for an interaction.", "es": "A podría estar representando a una interacción."}},
+        {"right": true, "text": {"en": "A full factorial with those three", "es": "Un factorial completo con esos tres"},
+         "why": {"en": "Eight runs show their interactions clearly and confirm that they matter.", "es": "Ocho corridas muestran bien sus interacciones y confirman que importan."}}
+      ]
+    },
+    {
+      "text": {"en": "What is a resolution III design good for?", "es": "¿Para qué sirve un diseño de resolución III?"},
+      "options": [
+        {"text": {"en": "Finding a curve between the low and high levels", "es": "Encontrar una curva entre los niveles bajo y alto"},
+         "why": {"en": "Two levels can't show a curve, at any resolution.", "es": "Dos niveles no muestran una curva, con ninguna resolución."}},
+        {"right": true, "text": {"en": "Finding the few large effects among many factors", "es": "Hallar los pocos efectos grandes entre muchos factores"},
+         "why": {"en": "It tests the most factors in the fewest runs, trusting that interactions are small.", "es": "Prueba el mayor número de factores con las menos corridas, confiando en que las interacciones son pequeñas."}},
+        {"text": {"en": "Estimating the interactions of three factors", "es": "Estimar las interacciones de tres factores"},
+         "why": {"en": "It can't even separate those of two.", "es": "Ni siquiera separa las de dos."}}
+      ]
+    }
+  ]
+}

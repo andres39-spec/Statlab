@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "Three parts made the new way and three the old way. What result confirms the new way at 95%?", "es": "Tres piezas hechas de la manera nueva y tres de la vieja. ¿Qué resultado confirma la nueva al 95%?"},
+      "options": [
+        {"text": {"en": "A better average for the three new ones", "es": "Un mejor promedio en las tres nuevas"},
+         "why": {"en": "By luck, that happens half of the time.", "es": "Por suerte, eso pasa la mitad de las veces."}},
+        {"right": true, "text": {"en": "All three new ones better than all three old ones", "es": "Las tres nuevas mejores que las tres viejas"},
+         "why": {"en": "There are 20 ways to rank them, and only one does that: 1 in 20 by luck.", "es": "Hay 20 maneras de ordenarlas y solo una hace eso: 1 de 20 por suerte."}},
+        {"text": {"en": "Two of the three new ones better than all the old ones", "es": "Dos de las tres nuevas mejores que todas las viejas"},
+         "why": {"en": "Luck does that far more often than 1 in 20.", "es": "La suerte hace eso mucho más seguido que 1 de 20."}}
+      ]
+    },
+    {
+      "text": {"en": "What must be done so that the ranking means what it says?", "es": "¿Qué se debe hacer para que el orden signifique lo que dice?"},
+      "options": [
+        {"text": {"en": "Make the three new ones first, while they are fresh in mind", "es": "Hacer primero las tres nuevas, mientras se tienen frescas"},
+         "why": {"en": "Then the hour goes with the method, and nobody can tell them apart.", "es": "Entonces la hora va con el método y nadie puede separarlos."}},
+        {"text": {"en": "Choose the three best parts made the new way", "es": "Escoger las tres mejores piezas de la manera nueva"},
+         "why": {"en": "Choosing them makes the result worthless.", "es": "Escogerlas le quita todo valor al resultado."}},
+        {"right": true, "text": {"en": "Make the six in random order, going back and forth", "es": "Hacer las seis en orden aleatorio, yendo y viniendo"},
+         "why": {"en": "Otherwise anything that changed in the meantime could be the cause.", "es": "Si no, cualquier cosa que cambió entre tanto podría ser la causa."}}
+      ]
+    },
+    {
+      "text": {"en": "When is a B vs C test with three and three a poor choice?", "es": "¿Cuándo es mala idea una prueba B contra C de tres y tres?"},
+      "options": [
+        {"text": {"en": "When the parts are expensive to make", "es": "Cuando las piezas son caras de hacer"},
+         "why": {"en": "That is when six parts are most welcome.", "es": "Ahí es cuando más conviene usar seis piezas."}},
+        {"right": true, "text": {"en": "When a small gain would already be worth having", "es": "Cuando una ganancia pequeña ya valdría la pena"},
+         "why": {"en": "A small gain seldom gives a clean split. Use a larger test.", "es": "Una ganancia pequeña rara vez da una separación limpia. Usa una prueba más grande."}},
+        {"text": {"en": "When the improvement is expected to be large", "es": "Cuando se espera una mejora grande"},
+         "why": {"en": "That is what the test is for.", "es": "Para eso es la prueba."}}
+      ]
+    }
+  ]
+}

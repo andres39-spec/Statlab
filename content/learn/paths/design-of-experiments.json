@@ -1,0 +1,36 @@
+{
+  "order": 6,
+  "slug": {"en": "design-of-experiments", "es": "diseno-de-experimentos"},
+  "title": {"en": "Design of experiments", "es": "Diseño de experimentos"},
+  "description": {"en": "A path from changing one thing at a time to planned experiments: effects, interactions, screening, response surfaces, mixtures and optimization.", "es": "Una ruta de cambiar una cosa a la vez a los experimentos planeados: efectos, interacciones, filtrado, superficies de respuesta, mezclas y optimización."},
+  "who": {"en": "For process and product engineers who can change settings on purpose and want the most from each run.", "es": "Para ingenieros de proceso y de producto que pueden cambiar ajustes a propósito y quieren sacar lo más de cada corrida."},
+  "modules": [
+    {"title": {"en": "Why plan an experiment", "es": "Por qué planear un experimento"},
+     "why": {"en": "Changing one setting at a time costs more runs and misses settings that work together. See it before learning the designs.", "es": "Cambiar un ajuste a la vez cuesta más corridas y no ve los ajustes que trabajan juntos. Míralo antes de aprender los diseños."},
+     "steps": [{"article": "doe-explained"}, {"article": "main-effects-plot"}, {"article": "interaction-plot"}]},
+    {"title": {"en": "Two levels", "es": "Dos niveles"},
+     "why": {"en": "The workhorse: every combination of a few settings, high and low, and how to tell an effect from noise.", "es": "El caballo de batalla: todas las combinaciones de unos pocos ajustes, alto y bajo, y cómo distinguir un efecto del ruido."},
+     "steps": [{"article": "factorial-design"}, {"article": "effects-plots"}, {"exercise": "factorial-powder-coat"}, {"example": "spot-welding"}]},
+    {"title": {"en": "Many suspects", "es": "Muchos sospechosos"},
+     "why": {"en": "With eight or ten settings, a full design is too large. Screen first, at a price you should know.", "es": "Con ocho o diez ajustes un diseño completo es demasiado grande. Filtra primero, a un precio que conviene conocer."},
+     "steps": [{"article": "screening-design"}]},
+    {"title": {"en": "Find the best point", "es": "Encontrar el mejor punto"},
+     "why": {"en": "Once you know which settings matter, add levels to see the curve and settle on the best compromise.", "es": "Cuando ya sabes qué ajustes importan, agrega niveles para ver la curva y elige el mejor equilibrio."},
+     "steps": [{"article": "response-surface-design"}, {"article": "contour-plot"}, {"article": "response-optimizer"}]},
+    {"title": {"en": "Special cases", "es": "Casos especiales"},
+     "why": {"en": "Recipes whose parts add up to a whole, and products that must work in conditions you can’t control.", "es": "Recetas cuyas partes suman un todo, y productos que deben funcionar en condiciones que no controlas."},
+     "steps": [{"article": "mixture-design"}, {"article": "taguchi-design"}]}
+  ],
+  "final": [
+    {"quiz": "doe-explained", "question": 1},
+    {"quiz": "main-effects-plot", "question": 1},
+    {"quiz": "interaction-plot", "question": 1},
+    {"quiz": "factorial-design", "question": 2},
+    {"quiz": "effects-plots", "question": 1},
+    {"quiz": "screening-design", "question": 2},
+    {"quiz": "response-surface-design", "question": 2},
+    {"quiz": "response-optimizer", "question": 1},
+    {"quiz": "mixture-design", "question": 1},
+    {"quiz": "taguchi-design", "question": 1}
+  ]
+}

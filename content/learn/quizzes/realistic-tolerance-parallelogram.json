@@ -1,0 +1,34 @@
+{
+  "questions": [
+    {
+      "text": {"en": "Why not take the cause's limits straight from the fitted line, without the band?", "es": "¿Por qué no sacar los límites de la causa directo de la línea ajustada, sin la banda?"},
+      "options": [
+        {"right": true, "text": {"en": "At those ends half the parts would be out", "es": "En esos extremos la mitad de las piezas quedaría fuera"},
+         "why": {"en": "The line is the average. The band leaves room for the scatter around it.", "es": "La línea es el promedio. La banda deja lugar a la dispersión alrededor."}},
+        {"text": {"en": "The line can't be drawn through so few points", "es": "La línea no se puede trazar con tan pocos puntos"},
+         "why": {"en": "It can. It says nothing about single parts.", "es": "Sí se puede. No dice nada de las piezas sueltas."}},
+        {"text": {"en": "The band makes the tolerance wider for the plant", "es": "La banda le da más tolerancia a la planta"},
+         "why": {"en": "It makes it narrower, and honest.", "es": "La hace más angosta, y honesta."}}
+      ]
+    },
+    {
+      "text": {"en": "The band's lower line and upper line meet the output's limits so that no range is left for the cause. What does it mean?", "es": "Las líneas de la banda cruzan los límites del resultado de modo que no queda rango para la causa. ¿Qué significa?"},
+      "options": [
+        {"text": {"en": "The specification of the output must be widened", "es": "Hay que ampliar la especificación del resultado"},
+         "why": {"en": "That is up to the customer, and wouldn't better the process.", "es": "Eso lo decide el cliente, y no mejoraría el proceso."}},
+        {"text": {"en": "The cause can be set anywhere without harm", "es": "La causa se puede poner donde sea sin daño"},
+         "why": {"en": "It is the other way round: no setting is safe.", "es": "Es al revés: ningún ajuste es seguro."}},
+        {"right": true, "text": {"en": "Holding this cause alone isn't enough", "es": "Con sostener solo esta causa no alcanza"},
+         "why": {"en": "The scatter around the line already fills the specification. Another cause is at work.", "es": "La dispersión alrededor de la línea ya llena la especificación. Actúa otra causa."}}
+      ]
+    },
+    {
+      "text": {"en": "Thickness = 2 + 3 × current. The scatter takes 0.5 µm on each side, and the thickness must stay under 12 µm. What is the largest safe current?", "es": "Espesor = 2 + 3 × corriente. La dispersión toma 0.5 µm por lado y el espesor debe quedar abajo de 12 µm. ¿Cuál es la mayor corriente segura?"},
+      "answer": 3.17, "tolerance": 0.01,
+      "why": {"en": "(12 − 0.5 − 2) / 3 = 3.17.", "es": "(12 − 0.5 − 2) / 3 = 3.17."},
+      "hint": {"en": "Leave 0.5 µm below the limit, then solve the line for the current.", "es": "Deja 0.5 µm abajo del límite y luego despeja la corriente de la línea."},
+      "traps": [{"value": 3.33, "why": {"en": "That puts the average on the limit, with half the parts above it.", "es": "Eso pone el promedio en el límite, con la mitad de las piezas arriba."}},
+        {"value": 3.5, "why": {"en": "The scatter was added. It must be taken away from the upper limit.", "es": "Se sumó la dispersión. Hay que restarla del límite superior."}}]
+    }
+  ]
+}
