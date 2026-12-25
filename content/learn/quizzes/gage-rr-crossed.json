@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "Repeatability is small and reproducibility is large. Where do you look?", "es": "La repetibilidad es pequeña y la reproducibilidad grande. ¿Dónde buscas?"},
+      "options": [
+        {"text": {"en": "At the parts, which must be too different from one another", "es": "En las piezas, que deben ser demasiado distintas entre sí"},
+         "why": {"en": "Differences between parts are what a study needs. They are not an error.", "es": "Las diferencias entre piezas son lo que el estudio necesita. No son un error."}},
+        {"text": {"en": "At the gauge, which must be worn out or loose", "es": "En el calibrador, que debe estar gastado o flojo"},
+         "why": {"en": "A worn gauge would scatter the readings of the same person too.", "es": "Un calibrador gastado también dispersaría las lecturas de una misma persona."}},
+        {"right": true, "text": {"en": "At how each person uses the gauge", "es": "En cómo usa el calibrador cada persona"},
+         "why": {"en": "Each person agrees with themself and not with the others: method, training or how they hold the part.", "es": "Cada persona coincide consigo misma y no con las demás: método, capacitación o cómo sujetan la pieza."}}
+      ]
+    },
+    {
+      "text": {"en": "The study gave 12% of the study variation. The ten parts came from the scrap bin, chosen for being very different. What is wrong?", "es": "El estudio dio 12% de la variación del estudio. Las diez piezas salieron del cajón de desecho, elegidas por ser muy distintas. ¿Qué está mal?"},
+      "options": [
+        {"text": {"en": "Scrap parts wear the gauge during the study", "es": "Las piezas de desecho gastan el calibrador durante el estudio"},
+         "why": {"en": "Sixty readings wear nothing. The trouble is the choice of parts.", "es": "Sesenta lecturas no gastan nada. El problema es la elección de piezas."}},
+        {"text": {"en": "Nothing, since 12% is close enough to the usual 10%", "es": "Nada, porque 12% está bastante cerca del 10% habitual"},
+         "why": {"en": "With usual parts the same gauge could be at 40%.", "es": "Con piezas normales el mismo calibrador podría dar 40%."}},
+        {"right": true, "text": {"en": "Such parts make the gauge look better than it is", "es": "Piezas así hacen ver al calibrador mejor de lo que es"},
+         "why": {"en": "The percentage compares the gauge with the parts' spread. Use parts that span the usual production.", "es": "El porcentaje compara al calibrador con la variación de las piezas. Usa piezas que cubran la producción normal."}}
+      ]
+    },
+    {
+      "text": {"en": "An inspector writes the first reading of each part on a slip and looks at it before the second. What does that do to the study?", "es": "Un inspector apunta la primera lectura de cada pieza y la mira antes de la segunda. ¿Qué le hace eso al estudio?"},
+      "options": [
+        {"text": {"en": "It helps, since it avoids mistakes when writing them down", "es": "Ayuda, porque evita errores al escribirlas"},
+         "why": {"en": "A typing mistake shows on the chart. A reading that was nudged doesn't.", "es": "Un error de captura se ve en la gráfica. Una lectura acomodada no."}},
+        {"text": {"en": "It has no effect, since the gauge gives what it gives", "es": "No tiene efecto, porque el calibrador da lo que da"},
+         "why": {"en": "People choose how hard to press and when to read, and they aim for the number they expect.", "es": "La gente decide cuánto apretar y cuándo leer, y apunta al número que espera."}},
+        {"right": true, "text": {"en": "It hides part of the repeatability error", "es": "Esconde parte del error de repetibilidad"},
+         "why": {"en": "The second reading drifts toward the first. Hide the readings and shuffle the parts.", "es": "La segunda lectura se acerca a la primera. Oculta las lecturas y revuelve las piezas."}}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "questions": [
+    {
+      "text": {"en": "Cp is 1.8 and Cpk is 0.9. What is the cheapest way to better parts?", "es": "Cp es 1.8 y Cpk es 0.9. ¿Cuál es la manera más barata de tener mejores piezas?"},
+      "options": [
+        {"text": {"en": "Inspect every part", "es": "Inspeccionar todas las piezas"},
+         "why": {"en": "That sorts bad parts out after paying for them.", "es": "Eso separa las piezas malas después de haberlas pagado."}},
+        {"right": true, "text": {"en": "Recenter the process", "es": "Volver a centrar el proceso"},
+         "why": {"en": "The gap between Cp and Cpk is all position. Centered, Cpk would come close to 1.8.", "es": "La diferencia entre Cp y Cpk es pura posición. Centrado, Cpk llegaría cerca de 1.8."}},
+        {"text": {"en": "Reduce the variation", "es": "Reducir la variación"},
+         "why": {"en": "The spread already fits twice over. Moving the average costs much less.", "es": "La variación ya cabe casi dos veces. Mover el promedio cuesta mucho menos."}}
+      ]
+    },
+    {
+      "text": {"en": "Cpk is 1.5 and Ppk is 0.8 on the same data. What do you suspect?", "es": "Cpk es 1.5 y Ppk es 0.8 con los mismos datos. ¿Qué sospechas?"},
+      "options": [
+        {"text": {"en": "The specification limits were typed the wrong way round", "es": "Los límites de especificación se escribieron al revés"},
+         "why": {"en": "Both indices use the same limits, so that can't part them.", "es": "Los dos índices usan los mismos límites, así que eso no los separa."}},
+        {"text": {"en": "The process is off center by about half the tolerance", "es": "El proceso está descentrado como media tolerancia"},
+         "why": {"en": "Being off center lowers both in the same way.", "es": "Estar descentrado baja los dos por igual."}},
+        {"right": true, "text": {"en": "The process drifts between subgroups", "es": "El proceso se mueve entre subgrupos"},
+         "why": {"en": "Cpk uses the spread inside the subgroups and Ppk all of it. A gap this large is movement over time.", "es": "Cpk usa la variación dentro de los subgrupos y Ppk toda. Una diferencia así es movimiento en el tiempo."}}
+      ]
+    },
+    {
+      "text": {"en": "The mean is 10.02 mm, the standard deviation 0.01 mm and the limits 9.95 to 10.05 mm. What is Cpk?", "es": "La media es 10.02 mm, la desviación estándar 0.01 mm y los límites 9.95 a 10.05 mm. ¿Cuánto vale Cpk?"},
+      "answer": 1, "tolerance": 0.005,
+      "why": {"en": "The upper limit is nearer: (10.05 − 10.02) / (3 × 0.01) = 1. On the lower side it would be 2.33.", "es": "El límite superior está más cerca: (10.05 − 10.02) / (3 × 0.01) = 1. Del lado inferior sería 2.33."},
+      "hint": {"en": "Take the distance from the mean to the nearer limit and divide it by three standard deviations.", "es": "Toma la distancia de la media al límite más cercano y divídela entre tres desviaciones estándar."},
+      "traps": [{"value": 1.67, "why": {"en": "That is Cp, which ignores where the mean is.", "es": "Ese es Cp, que no toma en cuenta dónde está la media."}},
+        {"value": 2.33, "why": {"en": "That is the farther limit. Cpk takes the worse side.", "es": "Ese es el límite más lejano. Cpk toma el lado peor."}}]
+    }
+  ]
+}

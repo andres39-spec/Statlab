@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "The limits on a chart are the mean plus and minus three standard errors. Who sets them?", "es": "Los límites de una gráfica son la media más y menos tres errores estándar. ¿Quién los fija?"},
+      "options": [
+        {"right": true, "text": {"en": "The process, through its own data", "es": "El proceso, con sus propios datos"},
+         "why": {"en": "They describe what it does when nothing special happens.", "es": "Describen lo que hace cuando no pasa nada especial."}},
+        {"text": {"en": "The customer, through the drawing", "es": "El cliente, con el plano"},
+         "why": {"en": "Those are specification limits, and they don't belong on this chart.", "es": "Esos son los límites de especificación, y no van en esta gráfica."}},
+        {"text": {"en": "The manager, through the year's goal", "es": "El gerente, con la meta del año"},
+         "why": {"en": "Wishing for a narrower process doesn't narrow it; it only gives false alarms.", "es": "Desear un proceso más angosto no lo hace más angosto; solo da falsas alarmas."}}
+      ]
+    },
+    {
+      "text": {"en": "A point falls just outside the upper limit. What is the right first move?", "es": "Un punto cae apenas afuera del límite superior. ¿Cuál es el primer paso correcto?"},
+      "options": [
+        {"text": {"en": "Turn the machine's setting down by the same amount", "es": "Bajar el ajuste de la máquina por esa misma cantidad"},
+         "why": {"en": "If the cause was a one-time event, the adjustment itself is now the problem.", "es": "Si la causa fue un evento único, ahora el problema es el ajuste."}},
+        {"right": true, "text": {"en": "Find out what was different at that moment", "es": "Averiguar qué fue distinto en ese momento"},
+         "why": {"en": "A point outside says it is worth looking. Look soon, while people remember.", "es": "Un punto afuera dice que vale la pena buscar. Busca pronto, mientras la gente se acuerda."}},
+        {"text": {"en": "Wait for a second one, since one point proves nothing", "es": "Esperar otro, porque un punto no prueba nada"},
+         "why": {"en": "Chance gives one like this about 3 times in 1,000. By the second, the trail is cold.", "es": "El azar da uno así unas 3 veces en 1,000. Para el segundo, la pista ya se enfrió."}}
+      ]
+    },
+    {
+      "text": {"en": "All points are inside the limits, but the last 12 are on the same side of the center line. Is the process steady?", "es": "Todos los puntos están dentro de los límites, pero los últimos 12 están del mismo lado de la línea central. ¿El proceso está estable?"},
+      "options": [
+        {"text": {"en": "Yes, because no point is beyond a limit", "es": "Sí, porque ningún punto pasó un límite"},
+         "why": {"en": "Limits catch large, sudden changes. Patterns inside them count too.", "es": "Los límites atrapan cambios grandes y súbitos. Los patrones dentro también cuentan."}},
+        {"text": {"en": "Yes, if those points are on the good side", "es": "Sí, si esos puntos están del lado bueno"},
+         "why": {"en": "Good news has a cause as well, and it is worth keeping.", "es": "Las buenas noticias también tienen una causa, y vale la pena conservarla."}},
+        {"right": true, "text": {"en": "Probably not: the average seems to have moved", "es": "Probablemente no: el promedio parece haberse movido"},
+         "why": {"en": "Twelve heads in a row is not luck. Rules for runs catch small shifts that no single point shows.", "es": "Doce águilas seguidas no son suerte. Las reglas de rachas atrapan cambios chicos que ningún punto solo muestra."}}
+      ]
+    }
+  ]
+}
