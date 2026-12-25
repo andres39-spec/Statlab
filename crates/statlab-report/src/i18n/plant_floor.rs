@@ -184,3 +184,182 @@ pub const chartEmpty: Localized = w("The chart starts with the first point.", "L
 pub const keyAlarm: Localized = w("Red square: an alarm", "Cuadro rojo: una alarma");
 pub const keyExplained: Localized = w("✓ answered", "✓ con respuesta");
 pub const keySpec: Localized = w("Ring: out of specification", "Anillo: fuera de especificación");
+
+// ---- The setup --------------------------------------------------------------------------------
+
+pub const setupLead: Localized = w(
+    "Set the station up once. The operator then sees only a keypad, a live chart and its alarms.",
+    "Configure la estación una sola vez. Después el operador solo ve un teclado, una gráfica en vivo y sus alarmas.",
+);
+pub const setupMeasure: Localized = w("What is measured or counted", "Qué se mide o se cuenta");
+pub const setupMeasureHint: Localized = w("Such as Diameter. It names the column.", "Por ejemplo, Diámetro. Da nombre a la columna.");
+pub const setupUnit: Localized = w("Unit", "Unidad");
+pub const setupChart: Localized = w("Chart", "Gráfica");
+pub const chartIMR: Localized = w("I-MR: one measurement at a time", "I-MR: una medición a la vez");
+pub const chartXbarR: Localized = w("Xbar-R: samples of a few parts", "Xbar-R: muestras de pocas piezas");
+pub const chartXbarS: Localized = w("Xbar-S: larger samples", "Xbar-S: muestras más grandes");
+pub const chartP: Localized = w("P: share of defective parts", "P: proporción de piezas defectuosas");
+pub const chartNP: Localized = w("NP: number of defective parts", "NP: número de piezas defectuosas");
+pub const chartC: Localized = w("C: defects in samples of one size", "C: defectos en muestras de un mismo tamaño");
+pub const chartU: Localized = w("U: defects per unit", "U: defectos por unidad");
+pub const chartPC: Localized = w("Pre-Control: zones from the specification", "Precontrol: zonas a partir de la especificación");
+pub const setupSubgroup: Localized = w("Readings in each sample", "Lecturas en cada muestra");
+pub const setupInspected: Localized = w("Parts usually inspected in each sample", "Piezas que se inspeccionan normalmente en cada muestra");
+pub const setupUnits: Localized = w("Units usually inspected in each sample", "Unidades que se inspeccionan normalmente en cada muestra");
+pub const setupInspectedHint: Localized = w("The operator can change it for a sample.", "El operador puede cambiarlo en una muestra.");
+pub const setupLsl: Localized = w("Lower specification limit", "Límite inferior de especificación");
+pub const setupUsl: Localized = w("Upper specification limit", "Límite superior de especificación");
+pub const setupSpecHint: Localized = w(
+    "Optional. A reading beyond it is said apart from the chart's alarms.",
+    "Opcional. Una lectura fuera de él se avisa aparte de las alarmas de la gráfica.",
+);
+pub const setupZonesHint: Localized = w("Both limits, or one with the target.", "Los dos límites, o uno con el objetivo.");
+pub const setupTarget: Localized = w("Target, with one limit only", "Objetivo, solo con un límite");
+pub const setupDecimals: Localized = w("Decimals shown", "Decimales que se muestran");
+pub const setupDecimalsAsTyped: Localized = w("As they are typed", "Los que se escriban");
+pub const setupLimits: Localized = w("The chart's limits come from", "Los límites de la gráfica salen de");
+pub const setupKeep: Localized = w("The limits in force, kept as they are", "Los límites en uso, tal como están");
+pub const setupEstimate: Localized = w("The station's first points, then held", "Los primeros puntos de la estación, y quedan fijos");
+pub const setupBaseline: Localized = w("Readings already in the worksheet", "Lecturas que ya están en la hoja");
+pub const setupKnown: Localized = w("Known values", "Valores conocidos");
+pub const setupPoints: Localized = w("Points to wait for", "Puntos que se esperan");
+pub const setupPointsHint: Localized = w(
+    "20 to 25 are usual. Until then only the specification raises an alarm.",
+    "Lo usual son de 20 a 25. Hasta entonces solo la especificación da alarma.",
+);
+pub const setupBaselineColumn: Localized = w("Column of readings", "Columna de lecturas");
+pub const setupBaselineSizes: Localized = w("Column of numbers inspected", "Columna de números inspeccionados");
+pub const setupMean: Localized = w("Process mean (μ)", "Media del proceso (μ)");
+pub const setupShare: Localized = w("Share of defective parts, from 0 to 1", "Proporción de piezas defectuosas, de 0 a 1");
+pub const setupRateC: Localized = w("Defects in a sample, on average", "Defectos en una muestra, en promedio");
+pub const setupRateU: Localized = w("Defects per unit, on average", "Defectos por unidad, en promedio");
+pub const setupSigma: Localized = w("Standard deviation of single readings (σ)", "Desviación estándar de lecturas individuales (σ)");
+pub const setupTests: Localized = w("Tests that raise an alarm", "Pruebas que dan alarma");
+pub const setupTestsHint: Localized = w(
+    "Each one added stops a steady process more often for nothing. On the moving range only test 1 counts.",
+    "Cada una que se agrega detiene más veces un proceso estable sin motivo. En el rango móvil solo cuenta la prueba 1.",
+);
+pub const setupFields: Localized = w("Other things to record with each reading", "Otros datos que se anotan con cada lectura");
+pub const setupFieldsHint: Localized = w(
+    "One a line, with the choices after a colon. For example: Operator: Ana, Luis, Marta",
+    "Uno por línea, con las opciones después de dos puntos. Por ejemplo: Operador: Ana, Luis, Marta",
+);
+pub const setupCauses: Localized = w("What may be found (one a line)", "Lo que se puede encontrar (uno por línea)");
+pub const setupActions: Localized = w("What may be done (one a line)", "Lo que se puede hacer (uno por línea)");
+pub const setupReaction: Localized = w("Answers to an alarm", "Respuestas a una alarma");
+pub const setupColumns: Localized = w("The readings go into", "Las lecturas van a");
+pub const setupNewColumns: Localized = w("New columns", "Columnas nuevas");
+pub const setupGoOn: Localized =
+    w("The station's columns, after its {n} readings", "Las columnas de la estación, después de sus {n} lecturas");
+pub const setupOnto: Localized = w("A column already there, after its readings", "Una columna que ya existe, después de sus lecturas");
+pub const setupOntoColumn: Localized = w("Column to go on with", "Columna que se continúa");
+pub const setupStart: Localized = w("Open the station", "Abrir la estación");
+pub const setupLost: Localized = w(
+    "The station's columns ({names}) are no longer in the worksheet, so it starts new ones.",
+    "Las columnas de la estación ({names}) ya no están en la hoja, así que empieza otras nuevas.",
+);
+
+pub const badNumber: Localized = w("Type a number.", "Escriba un número.");
+pub const badMeasure: Localized = w("Say what is measured or counted.", "Diga qué se mide o se cuenta.");
+pub const badSubgroup: Localized = w("A whole number from 2 to 25.", "Un número entero de 2 a 25.");
+pub const badInspected: Localized = w("A whole number above 0.", "Un número entero mayor que 0.");
+pub const badUnits: Localized = w("A number above 0.", "Un número mayor que 0.");
+pub const badOrder: Localized = w("The upper limit must be above the lower one.", "El límite superior debe ser mayor que el inferior.");
+pub const badNoSpec: Localized = w("Pre-Control needs the specification.", "El precontrol necesita la especificación.");
+pub const badTarget: Localized =
+    w("With one limit only, the target must lie on its good side.", "Con un solo límite, el objetivo debe quedar de su lado bueno.");
+pub const badShare: Localized = w("A number above 0 and below 1.", "Un número mayor que 0 y menor que 1.");
+pub const badRate: Localized = w("A number above 0.", "Un número mayor que 0.");
+pub const badSigma: Localized = w("A number above 0.", "Un número mayor que 0.");
+pub const badPoints: Localized = w("A whole number from 2 to 1000.", "Un número entero de 2 a 1000.");
+pub const badFieldNames: Localized = w("Give each line a name of its own.", "Dé a cada línea un nombre distinto.");
+pub const badFieldCount: Localized = w("No more than 6.", "No más de 6.");
+pub const badColumn: Localized = w("Choose a column of numbers.", "Elija una columna de números.");
+pub const badBaseline: Localized = w(
+    "No limits can be worked out from that column: it needs two points or more that are not all the same.",
+    "No se pueden calcular límites con esa columna: necesita dos puntos o más que no sean todos iguales.",
+);
+pub const engineFailed: Localized = w("The chart could not be worked out: {why}", "La gráfica no se pudo calcular: {why}");
+
+pub const usualCauses: Localized = w(
+    "Tool worn or broken\nSetting changed\nNew material or lot\nMeasuring mistake\nChange of shift or operator\nCause not found",
+    "Herramienta gastada o rota\nAjuste cambiado\nMaterial o lote nuevo\nError al medir\nCambio de turno o de operador\nCausa no encontrada",
+);
+pub const usualActions: Localized = w(
+    "Adjusted the machine\nChanged the tool\nSet parts apart\nMeasured again\nStopped and called for help\nNothing to do",
+    "Se ajustó la máquina\nSe cambió la herramienta\nSe separaron piezas\nSe midió otra vez\nSe paró y se pidió ayuda\nNada que hacer",
+);
+
+/// The columns a station makes.
+pub const columnTime: Localized = w("Time", "Hora");
+pub const columnSize: Localized = w("Inspected", "Inspeccionados");
+pub const columnCause: Localized = w("Found", "Encontrado");
+pub const columnAction: Localized = w("Done", "Hecho");
+
+// ---- The entry screen -------------------------------------------------------------------------
+
+pub const enterReading: Localized = w("Reading", "Lectura");
+pub const enterDefectives: Localized = w("Defective parts", "Piezas defectuosas");
+pub const enterDefects: Localized = w("Defects", "Defectos");
+pub const enterInspected: Localized = w("Inspected", "Inspeccionados");
+pub const enterHint: Localized =
+    w("Tap, type, or send it from a gauge, then Enter.", "Toque, escriba o envíela desde un instrumento, y luego Enter.");
+pub const enterButton: Localized = w("Enter", "Registrar");
+pub const keypad: Localized = w("Keypad", "Teclado");
+pub const keyDelete: Localized = w("Delete the last digit", "Borrar el último dígito");
+pub const keySign: Localized = w("Change the sign", "Cambiar el signo");
+pub const keyMark: Localized = w("Decimal mark", "Signo decimal");
+pub const keyPlus: Localized = w("One more", "Uno más");
+pub const keyMinus: Localized = w("One fewer", "Uno menos");
+pub const undoLast: Localized = w("Undo last reading", "Deshacer la última lectura");
+pub const undone: Localized = w("Removed: {value}. Enter it again.", "Se quitó {value}. Regístrela de nuevo.");
+pub const written: Localized = w("Written: {value}.", "Registrado: {value}.");
+pub const writtenMany: Localized = w("{n} readings written.", "{n} lecturas registradas.");
+pub const lastValue: Localized = w("Last", "Última");
+pub const pickOne: Localized = w("Choose…", "Elija…");
+
+pub const notANumber: Localized = w("“{text}” is not a number. Nothing was written.", "“{text}” no es un número. No se registró nada.");
+pub const notACount: Localized =
+    w("A count is a whole number, 0 or more. Nothing was written.", "Un conteo es un número entero, 0 o más. No se registró nada.");
+pub const moreThanInspected: Localized = w(
+    "{value} is more than the number inspected. Nothing was written.",
+    "{value} es más que el número inspeccionado. No se registró nada.",
+);
+pub const badInspectedNow: Localized =
+    w("Give the number inspected, above 0. Nothing was written.", "Dé el número inspeccionado, mayor que 0. No se registró nada.");
+
+pub const doubtTitle: Localized = w("Is {value} right?", "¿Es correcto {value}?");
+pub const doubtWhy: Localized = w("It is far from anything this station expects.", "Está muy lejos de lo que esta estación espera.");
+pub const doubtHeld: Localized = w("Answer first; {n} more wait behind it.", "Responda primero; hay {n} más en espera.");
+pub const doubtYes: Localized = w("Yes, write {value}", "Sí, registrar {value}");
+pub const doubtInstead: Localized = w("It was {value}", "Era {value}");
+pub const doubtNo: Localized = w("No, leave it out", "No, no registrarla");
+pub const leftOut: Localized = w("{value} was left out.", "{value} no se registró.");
+
+pub const alarmTitle: Localized = w("ALARM", "ALARMA");
+pub const alarmOf: Localized = w("{k} of {n}", "{k} de {n}");
+pub const alarmSpec: Localized = w("Specification", "Especificación");
+pub const alarmChart: Localized = w("Chart", "Gráfica");
+pub const alarmAnswer: Localized = w("Write what was found and done", "Anotar lo encontrado y lo hecho");
+pub const alarmFound: Localized = w("What was found?", "¿Qué se encontró?");
+pub const alarmDone: Localized = w("What was done?", "¿Qué se hizo?");
+pub const alarmOther: Localized = w("In your own words", "Con sus palabras");
+pub const alarmSave: Localized = w("Save the answer", "Guardar la respuesta");
+pub const alarmNeeds: Localized = w("Say what was found or what was done.", "Diga qué se encontró o qué se hizo.");
+pub const alarmSaved: Localized = w("The answer is beside the reading.", "La respuesta quedó junto a la lectura.");
+
+pub const soundOn: Localized = w("Sound on", "Con sonido");
+pub const soundOff: Localized = w("Sound off", "Sin sonido");
+pub const sendChart: Localized = w("Send the chart to Output", "Enviar la gráfica a Resultados");
+pub const chartSent: Localized = w("The chart is in the Output pane.", "La gráfica está en el panel de resultados.");
+pub const changeSetup: Localized = w("Setup…", "Configuración…");
+pub const exit: Localized = w("Exit", "Salir");
+pub const columnsGone: Localized = w(
+    "The station cannot write: {names} is no longer in the worksheet as it was. Open the setup, or exit and undo.",
+    "La estación no puede registrar: {names} ya no está en la hoja como estaba. Abra la configuración, o salga y deshaga.",
+);
+pub const working: Localized = w("Working out the chart…", "Calculando la gráfica…");
+pub const stationLost: Localized = w(
+    "The plant-floor station in “{name}” could not be read: it may come from a newer StatLab. Saving this project will leave it out.",
+    "No se pudo leer la estación de captura en planta de “{name}”: puede venir de un StatLab más nuevo. Si guarda este proyecto, quedará fuera.",
+);

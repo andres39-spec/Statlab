@@ -46,6 +46,22 @@ pub fn read_number(text: &str) -> Option<f64> {
     only(&runs.iter().collect::<Vec<_>>()).or_else(|| only(&runs.iter().filter(|(_, telling)| *telling).collect::<Vec<_>>()))
 }
 
+/// A whole number: digits and nothing else, since the mark in "1,000" could be read either way.
+fn read_whole(text: &str) -> Option<f64> {
+    let text = js::trim(text);
+    (!text.is_empty() && text.chars().all(|c| c.is_ascii_digit())).then(|| text.parse::<f64>().ok()).flatten().filter(|x| x.is_finite())
+}
+
+/// An entry of the station's kind: a count is digits alone.
+pub fn read_value(station: &Station, text: &str) -> Option<f64> {
+    if station.counts() { read_whole(text) } else { read_number(text) }
+}
+
+/// The number inspected: whole where parts are counted, a length or an area for defects per unit.
+pub fn read_size(station: &Station, text: &str) -> Option<f64> {
+    if station.chart == "u" { read_number(text) } else { read_whole(text) }
+}
+
 /// A pasted block as readings in order: one on each line, or apart by tabs, semicolons or spaces.
 /// The first text that is not a number comes back as the error, so nothing is left out unsaid.
 pub fn read_pasted(text: &str) -> Result<Vec<f64>, String> {

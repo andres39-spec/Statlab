@@ -2892,3 +2892,359 @@ select {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ---- Plant-floor data entry (P10) ------------------------------------------ */
+
+/* Over the whole window: a tablet at a machine shows nothing else. */
+.dialog--floor {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+  border: 0;
+  border-radius: 0;
+}
+
+.dialog--floor .dialog__header {
+  padding: 6px 12px;
+}
+
+.dialog--floor .dialog__title {
+  font-size: 20px;
+}
+
+.dialog--floor .dialog__close {
+  width: 44px;
+  height: 44px;
+  font-size: 28px;
+}
+
+.dialog--floor .dialog__body {
+  padding: 0;
+}
+
+.dialog--floor .dialog__footer {
+  justify-content: flex-start;
+  padding: 6px 12px;
+}
+
+.dialog--floor .button {
+  min-height: 44px;
+  font-size: 16px;
+}
+
+.floor {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.floor p {
+  margin: 0;
+}
+
+.floor__main {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 400px);
+  gap: 12px 20px;
+  padding: 12px;
+}
+
+.floor__view,
+.floor__entry {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.floor__now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 24px;
+  font-size: 20px;
+}
+
+.floor__last strong {
+  font-size: clamp(32px, 6vw, 64px);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.floor__label,
+.floor__key,
+.floor__lines,
+.floor__hint {
+  color: var(--text-muted);
+}
+
+/* The picture takes the room there is and never makes it, or measuring it would change it. */
+.floor__chart {
+  position: relative;
+  flex: 1;
+  min-height: 220px;
+  overflow: hidden;
+}
+
+.floor__picture {
+  position: absolute;
+  inset: 0;
+}
+
+.floor__picture svg {
+  display: block;
+}
+
+.floor__empty {
+  padding: 24px 0;
+  color: var(--text-muted);
+  font-size: 18px;
+}
+
+.floor__key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 20px;
+}
+
+.floor__next {
+  font-size: 20px;
+  font-weight: 650;
+}
+
+.floor__value label,
+.floor__field label,
+.floor__question legend,
+.floor__own {
+  display: block;
+  padding: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.floor__value input {
+  width: 100%;
+  height: 72px;
+  padding: 0 14px;
+  background: var(--surface);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  color: var(--text);
+  font: 650 40px/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.floor__field input,
+.floor__field select,
+.floor__question input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font: inherit;
+  font-size: 18px;
+}
+
+.floor__keypad {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.floor__key-button {
+  min-height: 60px;
+  background: var(--surface-hover);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 26px;
+  font-weight: 600;
+  touch-action: manipulation;
+}
+
+.floor__key-button:active {
+  background: var(--accent-soft);
+}
+
+.floor__key-button--aside {
+  background: var(--surface);
+}
+
+.floor__key-button--zero {
+  grid-column: span 2;
+}
+
+.floor__key-button--enter {
+  grid-row: 3 / span 2;
+  grid-column: 4;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+.floor__said {
+  min-height: 1.5em;
+  font-size: 18px;
+}
+
+.floor .floor__said--problem,
+.floor__gone {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.floor .floor__gone {
+  padding: 12px;
+  font-size: 18px;
+}
+
+.floor__doubt {
+  padding: 12px;
+  background: var(--accent-soft);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  font-size: 18px;
+}
+
+.floor__doubt-buttons,
+.floor__picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* An alarm fills the width: words, a sign and a heavy edge, not the color alone. */
+.floor__alarm--on {
+  padding: 12px;
+  background: var(--danger);
+  border-block: 6px double var(--surface);
+  color: var(--surface);
+}
+
+.floor__alarm-title {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.floor__signal {
+  margin-top: 6px;
+}
+
+.floor__what {
+  font-size: clamp(20px, 3vw, 30px);
+  line-height: 1.2;
+}
+
+.floor__why {
+  font-size: 18px;
+}
+
+.floor__kind {
+  display: inline-block;
+  padding: 1px 8px;
+  border: 1px solid currentcolor;
+  border-radius: var(--radius);
+  font-size: 15px;
+  vertical-align: middle;
+}
+
+.floor .floor__answer-button {
+  margin-top: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 650;
+}
+
+.floor__answer {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 12px 24px;
+  margin-top: 10px;
+}
+
+.floor__answer > .floor__answer-button {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.floor__question {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.floor__own {
+  margin-top: 8px;
+}
+
+.floor__pick {
+  min-height: 44px;
+  padding: 6px 14px;
+  background: var(--surface);
+  border: 2px solid var(--surface);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-size: 16px;
+}
+
+.floor__pick--on {
+  background: var(--text);
+  color: var(--surface);
+}
+
+.floor__pick--on::before {
+  content: '✓ ';
+}
+
+.floor__alarm :focus-visible {
+  outline-color: var(--surface);
+}
+
+.floor-setup__more > summary {
+  padding: 4px 0;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+/* Upright tablets and phones: the chart over the keypad. */
+@media (max-width: 800px) {
+  .floor__main {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 8px;
+  }
+
+  .floor__chart {
+    flex: none;
+    height: max(200px, 34dvh);
+  }
+
+  .floor__now {
+    font-size: 17px;
+  }
+
+  .floor__value input {
+    height: 56px;
+    font-size: 32px;
+  }
+
+  .floor__key-button {
+    min-height: 52px;
+  }
+
+  .dialog--floor .button {
+    padding: 4px 10px;
+    font-size: 15px;
+  }
+}

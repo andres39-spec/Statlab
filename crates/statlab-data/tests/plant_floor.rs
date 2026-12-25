@@ -108,6 +108,42 @@ fn a_station_goes_on_with_columns_already_there() {
 }
 
 #[test]
+fn a_new_setup_goes_on_with_the_columns_of_the_one_before() {
+    let mut before = station("i-mr");
+    let sheet = make_columns(&Worksheet::default(), &mut before, None, None, &NAMES);
+    let found = find_columns(&sheet, &before).unwrap();
+    let (sheet, _) = add_entry(&sheet, &found, &entry(3.0, 1.0));
+    // Another chart, the lot no longer written, a machine added.
+    let mut now = Station {
+        fields: vec![EntryField { name: "Machine".into(), choices: vec![] }, EntryField { name: "operator".into(), choices: vec![] }],
+        ..station("p")
+    };
+    let after = go_on(&sheet, &before, &mut now, &NAMES).unwrap();
+    assert_eq!(names(&after), ["Time", "Bore", "Operator", "Lot", "Found", "Done", "Inspected", "Machine"]);
+    assert_eq!(now.columns.fields, ["Machine", "Operator"]);
+    let data = readings(&after, &find_columns(&after, &now).unwrap());
+    assert_eq!((data.values, data.sizes), (vec![Some(3.0)], vec![Some(50.0)]));
+    assert_eq!(go_on(&Worksheet::default(), &before, &mut now, &NAMES), None);
+}
+
+#[test]
+fn a_column_already_there_gives_the_readings_limits_come_from() {
+    let sheet = Worksheet {
+        columns: vec![
+            Column {
+                name: "Bad".into(),
+                kind: ColumnType::Numeric,
+                values: vec![Some(Value::Number(1.0)), None, Some(Value::Number(2.0)), None],
+            },
+            Column { name: "Of".into(), kind: ColumnType::Numeric, values: numbers(&[10.0, 20.0, 30.0, 40.0]) },
+        ],
+    };
+    let given = column_readings(&sheet, 0, Some(1), 50.0);
+    assert_eq!((given.values.clone(), given.sizes), (vec![Some(1.0), None, Some(2.0)], vec![Some(10.0), Some(20.0), Some(30.0)]));
+    assert_eq!(column_readings(&sheet, 0, None, 50.0).sizes, [Some(50.0); 3]);
+}
+
+#[test]
 fn a_column_gone_or_of_another_kind_is_named() {
     let mut station = station("i-mr");
     let mut sheet = make_columns(&Worksheet::default(), &mut station, None, None, &NAMES);

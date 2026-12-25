@@ -19,6 +19,7 @@ use statlab_data::format::column_label;
 use statlab_data::history::History;
 use statlab_data::json::{self, Js};
 use statlab_data::operations::{delete_columns, delete_rows, insert_columns, insert_rows};
+use statlab_data::plant_floor::checked_station;
 use statlab_data::regional::Regional;
 use statlab_data::report_settings::read_report_settings;
 use statlab_data::storage::{deserialize, serialize};
@@ -96,6 +97,7 @@ impl Default for Output {
             info: Arc::new(fields(Vec::new())),
             report: Arc::new(Js::Null),
             workspace: Arc::new(Js::Null),
+            plant_floor: Arc::new(Js::Null),
             revision: 0,
             removed: Vec::new(),
         }
@@ -155,6 +157,8 @@ pub(crate) struct Output {
     pub report: Arc<Js>,
     /// The project workspace (P4): its roadmap, phases, tools and attached results; `null` for none.
     pub workspace: Arc<Js>,
+    /// The plant-floor station (P10, statlab-data's `plant_floor`); `null` for none.
+    pub plant_floor: Arc<Js>,
     /// Counts changes to what the project saves, to tell whether there are unsaved changes.
     pub revision: u64,
     /// The entries last removed and where they were, for Undo.
@@ -209,8 +213,9 @@ fn worksheet_from_js(value: &JsValue) -> Option<Worksheet> {
     deserialize(&serde_json::from_str(&js_text(value)?).ok()?)
 }
 
-/// A stored session: the details, the entries, the report settings and the workspace.
-type StoredSession = (Js, Vec<Js>, Js, Js);
+/// A stored session: the details, the entries, the report settings, the workspace and the
+/// plant-floor station.
+type StoredSession = (Js, Vec<Js>, Js, Js, Js);
 
 /// `readSession`: a stored session, or none.
 fn session_from_js(value: &JsValue) -> Option<StoredSession> {
@@ -223,7 +228,13 @@ fn session_from_js(value: &JsValue) -> Option<StoredSession> {
         read_entries(data.get("output")).0,
         read_report_settings(data.get("report")),
         read_workspace(data.get("workspace")),
+        checked_station(data.get("plantFloor")).0,
     ))
+}
+
+/// A session as autosave writes it.
+fn session_fields(info: Js, output: Vec<Js>, report: Js, workspace: Js, plant_floor: Js) -> Js {
+    fields(vec![("info", info), ("output", Js::Array(output)), ("report", report), ("workspace", workspace), ("plantFloor", plant_floor)])
 }
 
 /// What the app was started with, besides its state.
@@ -513,13 +524,30 @@ impl App {
         self.set_output(true, |output| output.workspace = Arc::new(workspace));
     }
 
-    /// Start over with another project's output and workspace; the new revision.
-    pub fn replace_output(self, info: Js, entries: Vec<Js>, report: Js, workspace: Js) -> u64 {
+    /// The plant-floor station, `null` when the project has none.
+    pub fn plant_floor(self) -> Arc<Js> {
+        self.output.with_untracked(|output| Arc::clone(&output.plant_floor))
+    }
+
+    /// Replace the plant-floor station. Whether its screen is open is remembered for a reload but is
+    /// no change to the project (`saved` false).
+    pub fn set_plant_floor(self, station: Js, saved: bool) {
+        self.output.update(|output| {
+            output.plant_floor = Arc::new(station);
+            output.revision += u64::from(saved);
+        });
+        self.output_touched.set_value(true);
+        self.schedule_save();
+    }
+
+    /// Start over with another project's output, workspace and station; the new revision.
+    pub fn replace_output(self, info: Js, entries: Vec<Js>, report: Js, workspace: Js, plant_floor: Js) -> u64 {
         self.set_output(true, |output| {
             output.entries = entries.into_iter().map(Arc::new).collect();
             output.info = Arc::new(info);
             output.report = Arc::new(report);
             output.workspace = Arc::new(workspace);
+            output.plant_floor = Arc::new(plant_floor);
             output.removed.clear();
         });
         self.show_workspace();
@@ -561,8 +589,8 @@ impl App {
                 }
                 if output_touched {
                     let (info, output, report) = self.session();
-                    let workspace = (*self.workspace()).clone();
-                    let session = fields(vec![("info", info), ("output", Js::Array(output)), ("report", report), ("workspace", workspace)]);
+                    let (workspace, plant_floor) = ((*self.workspace()).clone(), (*self.plant_floor()).clone());
+                    let session = session_fields(info, output, report, workspace, plant_floor);
                     let value = to_js(&json::stringify(&session));
                     if flush { env.session.flush(&value) } else { env.session.save(&value) }
                 }
@@ -770,6 +798,7 @@ impl App {
             "file.export.csv" => super::project::export(self, false),
             "file.export.xlsx" => super::project::export(self, true),
             "data.insert-rows" | "data.delete-rows" | "data.insert-columns" | "data.delete-columns" => self.rows_and_columns(id),
+            "data.plant-floor" => super::plant_floor::set_up(self),
             "calc.super" => self.pad.update(|(open, focus)| {
                 *open = true;
                 *focus += 1;
@@ -908,8 +937,8 @@ fn browser_stores() -> (JsValue, JsValue) {
         if saved_at.as_f64().is_none() {
             return JsValue::NULL;
         }
-        let Some((info, output, report, workspace)) = session_from_js(&get(&data, "value")) else { return JsValue::NULL };
-        let session = fields(vec![("info", info), ("output", Js::Array(output)), ("report", report), ("workspace", workspace)]);
+        let Some((info, output, report, workspace, plant_floor)) = session_from_js(&get(&data, "value")) else { return JsValue::NULL };
+        let session = session_fields(info, output, report, workspace, plant_floor);
         object(&[("savedAt", saved_at), ("value", to_js(&json::stringify(&session)))])
     });
     let sheet = super::autosave::record_store(
@@ -1033,7 +1062,7 @@ pub(crate) fn start(shell: Shell, parent: web_sys::HtmlElement, options: Options
         }
     });
     wasm_bindgen_futures::spawn_local(async move {
-        if let Some((info, output, report, workspace)) = session_store.load().await.and_then(|value| session_from_js(&value))
+        if let Some((info, output, report, workspace, plant_floor)) = session_store.load().await.and_then(|value| session_from_js(&value))
             && app.output_touched.try_get_value() == Some(false)
         {
             // Anything logged before it loaded stays, after the restored entries.
@@ -1043,8 +1072,10 @@ pub(crate) fn start(shell: Shell, parent: web_sys::HtmlElement, options: Options
                 current.info = Arc::new(info);
                 current.report = Arc::new(report);
                 current.workspace = Arc::new(workspace);
+                current.plant_floor = Arc::new(plant_floor);
             });
             app.show_workspace();
+            super::plant_floor::resume(app);
         }
     });
     let mounted = owner.with(|| super::layout::mount(app, parent));

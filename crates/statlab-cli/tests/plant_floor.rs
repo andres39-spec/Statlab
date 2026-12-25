@@ -87,8 +87,7 @@ impl Floor {
         let readings = self.readings();
         let answer = ask(&question(&self.station, &readings)?);
         if let Some(limits) = new_limits(&self.station, &readings, &answer) {
-            self.station.limits = Some(limits);
-            self.station.judged = limits.points * self.station.subgroup();
+            take_limits(&mut self.station, limits);
             return self.look();
         }
         Some(read(&self.station, &readings, &answer).expect("an answer to its question"))
@@ -341,6 +340,8 @@ fn out_of_specification_is_its_own_alarm() {
     let rows: Vec<usize> = live.waiting().map(|alarm| alarm.row).collect();
     assert_eq!(rows, [0, 2], "on a limit is within it");
     assert_eq!(live.alarms[0].signals, [Signal::OutOfSpec { high: true, value: 25.051, limit: 25.05 }]);
+    assert_eq!(spec_alarms(&floor.station, &floor.readings()), live.alarms, "told without the engine too");
+    assert!(new_since(&live.alarms, &live.alarms[..1]) && !new_since(&live.alarms, &live.alarms));
 
     let mut later = floor.station.clone();
     later.start = 3;
@@ -429,4 +430,44 @@ fn the_chart_draws_the_last_points_at_the_screens_size() {
         assert_eq!(drawn, 2 * points);
         assert!(drawing.label.starts_with("Live chart of Diameter, 50 points. The last is "), "{}", drawing.label);
     }
+}
+
+/// A mistyped reading among those the limits came from: taken away, the limits wait for it again,
+/// and one judged by limits given beforehand is judged again.
+#[test]
+fn an_undo_brings_the_limits_back_in_step() {
+    let mut floor = Floor::new(station("i-mr"));
+    let mut random = Random(5);
+    for i in 0..20 {
+        let value = if i == 19 { 25.9 } else { 25.0 + 0.01 * random.normal() };
+        floor.enter(value, None);
+    }
+    let wrong = floor.station.limits.unwrap();
+    assert_eq!((wrong.points, floor.station.judged), (20, 20));
+    let undo = |floor: &mut Floor| {
+        let found = find_columns(&floor.sheet, &floor.station).unwrap();
+        floor.sheet = remove_last(&floor.sheet, &floor.station, &found).unwrap().0;
+        settle(&mut floor.station, &readings(&floor.sheet, &found))
+    };
+    assert!(undo(&mut floor));
+    assert_eq!(floor.station.limits, None);
+    floor.enter(25.003, None);
+    assert!(floor.station.limits.unwrap().sigma < wrong.sigma);
+    // Past them, an undo changes nothing.
+    floor.enter(25.0, None);
+    assert!(!undo(&mut floor));
+    assert_eq!(floor.station.judged, 20);
+
+    let limits = Limits { mean: 25.0, sigma: Some(0.01), points: 0 };
+    let mut known = Floor::new(Station { from: LimitsFrom::Known, limits: Some(limits), ..station("i-mr") });
+    assert_eq!(known.enter(25.0, None).unwrap().alarms, []);
+    assert_eq!(known.enter(25.045, None).unwrap().alarms.len(), 1);
+    // Rows cleared in the worksheet itself, from where the station began on.
+    known.station.start = 2;
+    known.station.judged = 2;
+    known.sheet = Worksheet::default();
+    known.sheet = make_columns(&known.sheet, &mut known.station, None, None, &NAMES);
+    let readings = known.readings();
+    assert!(settle(&mut known.station, &readings));
+    assert_eq!((known.station.start, known.station.judged, known.station.limits), (0, 0, Some(limits)));
 }

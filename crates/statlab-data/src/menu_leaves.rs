@@ -27,6 +27,7 @@ pub const MENU_LEAVES: &[(&str, Option<&str>)] = &[
     ("data.delete-rows", None),
     ("data.insert-columns", None),
     ("data.delete-columns", None),
+    ("data.plant-floor", None),
     ("calc.calculator", None),
     ("calc.super", None),
     ("calc.patterned", None),

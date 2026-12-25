@@ -375,50 +375,94 @@ pub struct Names<'a> {
     pub action: &'a str,
 }
 
-/// Make the columns a station lacks after the worksheet's last, and write in the station where
-/// everything goes. `value` is a numeric column of readings to go on with, or none for a new one;
-/// `size` its column of numbers inspected. A station whose columns are all still there keeps them.
-pub fn make_columns(worksheet: &Worksheet, station: &mut Station, value: Option<usize>, size: Option<usize>, names: &Names) -> Worksheet {
-    let mut sheet = worksheet.clone();
-    let mut taken: HashSet<String> =
-        sheet.columns.iter().map(|column| column.name.to_lowercase()).filter(|name| !name.is_empty()).collect();
-    let mut at = used_column_count(&sheet);
-    let mut new = |sheet: &mut Worksheet, name: &str, kind: ColumnType, values: Vec<CellValue>| {
-        let name = unique_name(name, &taken);
-        taken.insert(name.to_lowercase());
-        *sheet = store_column(sheet, at, Column { name: name.clone(), kind, values });
-        at += 1;
+/// Adds columns after a worksheet's last, each with a name of its own.
+struct Adding {
+    sheet: Worksheet,
+    taken: HashSet<String>,
+    at: usize,
+}
+
+impl Adding {
+    fn to(worksheet: &Worksheet) -> Adding {
+        let taken = worksheet.columns.iter().map(|column| column.name.to_lowercase()).filter(|name| !name.is_empty()).collect();
+        Adding { sheet: worksheet.clone(), taken, at: used_column_count(worksheet) }
+    }
+
+    fn column(&mut self, name: &str, kind: ColumnType, values: Vec<CellValue>) -> String {
+        let name = unique_name(name, &self.taken);
+        self.taken.insert(name.to_lowercase());
+        self.sheet = store_column(&self.sheet, self.at, Column { name: name.clone(), kind, values });
+        self.at += 1;
         name
-    };
-    // A column the station reads has a name to find it by.
-    let kept = |sheet: &mut Worksheet, index: usize| {
-        if sheet.columns[index].name.is_empty() {
-            let label = crate::format::column_label(index, None);
-            let others = sheet.columns.iter().map(|column| column.name.to_lowercase()).collect();
-            sheet.columns[index].name = unique_name(&label, &others);
+    }
+
+    /// A column already there; it needs a name for the station to find it by.
+    fn kept(&mut self, index: usize) -> String {
+        if self.sheet.columns[index].name.is_empty() {
+            let name = unique_name(&crate::format::column_label(index, None), &self.taken);
+            self.taken.insert(name.to_lowercase());
+            self.sheet.columns[index].name = name;
         }
-        sheet.columns[index].name.clone()
-    };
+        self.sheet.columns[index].name.clone()
+    }
+
+    /// The number inspected for readings already in column `value`: the usual one.
+    fn usual_sizes(&mut self, name: &str, station: &Station, value: Option<usize>) -> String {
+        let before = value.map(|value| self.sheet.columns[value].values.clone()).unwrap_or_default();
+        let sizes = before.iter().map(|cell| cell.as_ref().map(|_| Value::Number(station.size))).collect();
+        self.column(name, ColumnType::Numeric, sizes)
+    }
+}
+
+/// Make a new station's columns after the worksheet's last, and write in the station where
+/// everything goes. `value` is a numeric column of readings to go on with, or none for a new one;
+/// `size` its column of numbers inspected.
+pub fn make_columns(worksheet: &Worksheet, station: &mut Station, value: Option<usize>, size: Option<usize>, names: &Names) -> Worksheet {
+    let mut adding = Adding::to(worksheet);
     station.columns = Columns {
-        time: new(&mut sheet, names.time, ColumnType::Date, Vec::new()),
+        time: adding.column(names.time, ColumnType::Date, Vec::new()),
         value: match value {
-            Some(value) => kept(&mut sheet, value),
-            None => new(&mut sheet, &station.measure, ColumnType::Numeric, Vec::new()),
+            Some(value) => adding.kept(value),
+            None => adding.column(&station.measure, ColumnType::Numeric, Vec::new()),
         },
         size: station.sized().then(|| match size {
-            Some(size) => kept(&mut sheet, size),
-            None => {
-                // The readings already there were of the usual number inspected.
-                let before = value.map(|value| sheet.columns[value].values.clone()).unwrap_or_default();
-                let sizes = before.iter().map(|cell| cell.as_ref().map(|_| Value::Number(station.size))).collect();
-                new(&mut sheet, names.size, ColumnType::Numeric, sizes)
-            }
+            Some(size) => adding.kept(size),
+            None => adding.usual_sizes(names.size, station, value),
         }),
-        fields: station.fields.iter().map(|field| new(&mut sheet, &field.name, ColumnType::Text, Vec::new())).collect(),
-        cause: new(&mut sheet, names.cause, ColumnType::Text, Vec::new()),
-        action: new(&mut sheet, names.action, ColumnType::Text, Vec::new()),
+        fields: station.fields.iter().map(|field| adding.column(&field.name, ColumnType::Text, Vec::new())).collect(),
+        cause: adding.column(names.cause, ColumnType::Text, Vec::new()),
+        action: adding.column(names.action, ColumnType::Text, Vec::new()),
     };
-    sheet
+    adding.sheet
+}
+
+/// Go on with the columns of the station that was set up before, adding only those the new setup
+/// needs and the old one lacked; none when some of the old ones are gone.
+pub fn go_on(worksheet: &Worksheet, before: &Station, station: &mut Station, names: &Names) -> Option<Worksheet> {
+    let found = find_columns(worksheet, before).ok()?;
+    let mut adding = Adding::to(worksheet);
+    let had = &before.columns;
+    let size = station.sized().then(|| had.size.clone().unwrap_or_else(|| adding.usual_sizes(names.size, station, Some(found.value))));
+    let fields = station.fields.iter().map(|field| {
+        let same = before.fields.iter().position(|old| old.name.to_lowercase() == field.name.to_lowercase());
+        same.map_or_else(|| adding.column(&field.name, ColumnType::Text, Vec::new()), |at| had.fields[at].clone())
+    });
+    let fields = fields.collect();
+    station.columns =
+        Columns { time: had.time.clone(), value: had.value.clone(), size, fields, cause: had.cause.clone(), action: had.action.clone() };
+    Some(adding.sheet)
+}
+
+/// The readings of a column that was not a station's, to work limits out from: its rows down to the
+/// last one, the number inspected the usual one where there is no column of them.
+pub fn column_readings(worksheet: &Worksheet, value: usize, size: Option<usize>, usual: f64) -> Readings {
+    let column = &worksheet.columns[value];
+    let rows = column.values.iter().rposition(Option::is_some).map_or(0, |row| row + 1);
+    let sizes = (0..rows).map(|row| match size {
+        Some(size) => cell_number(&worksheet.columns[size], row),
+        None => Some(usual),
+    });
+    Readings { values: (0..rows).map(|row| cell_number(column, row)).collect(), sizes: sizes.collect(), explained: vec![false; rows] }
 }
 
 /// One entry at the station.

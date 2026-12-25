@@ -183,8 +183,14 @@ impl Live {
 
     /// Whether one of the waiting alarms was not waiting before: a sound is due.
     pub fn new_since(&self, before: &[Alarm]) -> bool {
-        self.waiting().any(|alarm| !before.iter().any(|old| old.row == alarm.row && old.signals == alarm.signals))
+        new_since(&self.alarms, before)
     }
+}
+
+/// Whether an alarm waits among these that did not among those before.
+pub fn new_since(alarms: &[Alarm], before: &[Alarm]) -> bool {
+    let waited = |alarm: &Alarm| before.iter().any(|old| old.row == alarm.row && old.signals == alarm.signals);
+    alarms.iter().any(|alarm| !alarm.explained && !waited(alarm))
 }
 
 fn numbers(value: Option<&Js>) -> Vec<Option<f64>> {
@@ -239,6 +245,27 @@ pub fn new_limits(station: &Station, readings: &Readings, answer: &Js) -> Option
     of("first", station.points).or_else(|| of("all", count))
 }
 
+/// Take new limits: the points they came from are not judged by them, nor those there before the
+/// station began.
+pub fn take_limits(station: &mut Station, limits: Limits) {
+    station.limits = Some(limits);
+    station.judged = station.start.max(limits.points * station.subgroup());
+}
+
+/// Bring the station back in step with its columns after readings were taken away (an undo at the
+/// station, or in the worksheet): limits whose own points are no longer all there wait for them
+/// again, and a reading written anew is judged. Whether anything changed.
+pub fn settle(station: &mut Station, readings: &Readings) -> bool {
+    let before = (station.limits, station.start, station.judged);
+    let rows = readings.rows();
+    station.start = station.start.min(rows);
+    if station.from == LimitsFrom::Estimate && station.limits.is_some_and(|limits| limits.points * station.subgroup() > rows) {
+        station.limits = None;
+    }
+    station.judged = station.judged.min(rows).max(station.start);
+    before != (station.limits, station.start, station.judged)
+}
+
 /// Whether the reading is beyond the specification.
 fn out_of_spec(station: &Station, value: f64) -> Option<Signal> {
     if station.counts() {
@@ -246,6 +273,18 @@ fn out_of_spec(station: &Station, value: f64) -> Option<Signal> {
     }
     let high = station.usl.filter(|&usl| value > usl).map(|limit| Signal::OutOfSpec { high: true, value, limit });
     high.or_else(|| station.lsl.filter(|&lsl| value < lsl).map(|limit| Signal::OutOfSpec { high: false, value, limit }))
+}
+
+/// The readings beyond the specification since the station began: what can be told without the
+/// engine, before the first point is whole or while the engine starts.
+pub fn spec_alarms(station: &Station, readings: &Readings) -> Vec<Alarm> {
+    let mut alarms = Vec::new();
+    for (row, value) in readings.values.iter().enumerate().skip(station.start) {
+        if let Some(signal) = value.and_then(|value| out_of_spec(station, value)) {
+            raise(&mut alarms, station, readings, row, signal);
+        }
+    }
+    alarms
 }
 
 /// Add a signal to its row's alarm, after those already there.
@@ -269,12 +308,7 @@ fn upwards(panel: &Panel, test: u8, point: usize) -> bool {
 
 /// What the engine's answer means at the station; none when it is not an answer to its question.
 pub fn read(station: &Station, readings: &Readings, answer: &Js) -> Option<Live> {
-    let mut alarms: Vec<Alarm> = Vec::new();
-    for (row, value) in readings.values.iter().enumerate().skip(station.start) {
-        if let Some(signal) = value.and_then(|value| out_of_spec(station, value)) {
-            raise(&mut alarms, station, readings, row, signal);
-        }
-    }
+    let mut alarms = spec_alarms(station, readings);
     if station.pre_control() {
         return read_zones(station, readings, answer, alarms);
     }
