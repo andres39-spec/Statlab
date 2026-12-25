@@ -48,7 +48,9 @@ pub(crate) fn winters(tool: Tool) -> Form {
     let forecasts = Memo::new(move |_| forecasts_text.with(|text| whole_number(text, 0.0).filter(|&n| n <= 10_000.0)));
     // The origin: none when empty, else a whole number of 1 or more.
     let origin = Memo::new(move |_| -> Result<Option<f64>, ()> {
-        origin_text.with(|text| if trim(text).is_empty() { Ok(None) } else { whole_number(text, 1.0).filter(|&n| n <= 100_000.0).map(Some).ok_or(()) })
+        origin_text.with(|text| {
+            if trim(text).is_empty() { Ok(None) } else { whole_number(text, 1.0).filter(|&n| n <= 100_000.0).map(Some).ok_or(()) }
+        })
     });
     let can_submit = Signal::derive(move || {
         let weights = optimize.get() || [level, trend, seasonal].iter().all(|w| w.with(|(value, _)| value.is_some()));
@@ -90,7 +92,8 @@ pub(crate) fn winters(tool: Tool) -> Form {
                 text_box(tool, words(tool, label), text, hint, bad, String::new, Some("numeric"))
             };
             let origin_bad = Signal::derive(move || origin.get().is_err());
-            let origin_hint = move || Some(tool.t(if origin.get().is_err() { dl::windOriginInvalid } else { dl::windOriginHint })().to_owned());
+            let origin_hint =
+                move || Some(tool.t(if origin.get().is_err() { dl::windOriginInvalid } else { dl::windOriginHint })().to_owned());
             let weights = move || {
                 (!optimize.get()).then(|| {
                     view! {

@@ -115,7 +115,8 @@ pub fn coffee_roastery() -> Example {
             numeric("q5", named("Consistent quality", "Calidad constante"), &Q5),
             numeric("q6", named("Fast delivery", "Entrega rápida"), &Q6),
         ],
-        givens: &[],
+        // P9: the year Winters' method forecasts.
+        givens: &["2027"],
         items: vec![
             INTRO,
             step("graph.time-series", |c, _| object([("columns", names(c, ["sales"])), ("stamp", text(c("month")))])),

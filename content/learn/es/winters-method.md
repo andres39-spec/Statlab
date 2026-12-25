@@ -1,6 +1,6 @@
 ---
 title: Método de Winters: pronóstico de datos estacionales con tendencia
-description: Cómo el método de Winters (Holt-Winters) suaviza nivel, tendencia y índices estacionales para pronosticar series estacionales, con un ejemplo trimestral.
+description: Cómo el método de Winters (Holt-Winters) suaviza nivel, tendencia y factores estacionales para pronosticar series estacionales, con un ejemplo trimestral.
 slug: metodo-de-winters
 category: time-series
 tools: stat.time-series.winters

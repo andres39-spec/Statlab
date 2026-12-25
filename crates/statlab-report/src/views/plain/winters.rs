@@ -48,9 +48,12 @@ words! {
     glossaryWinAccuracy: "the mean absolute percentage error, the mean absolute deviation and the mean squared deviation of the one-step fits from the data.", "el error porcentual absoluto medio, la desviación absoluta media y la desviación cuadrática media de los ajustes a un paso respecto de los datos.";
     glossaryWinLimits: "a range around each forecast that widens with the horizon, after Brown (1963): the forecast ± z·dₘ times the mean absolute one-step error.", "un rango alrededor de cada pronóstico que se ensancha con el horizonte, según Brown (1963): el pronóstico ± z·dₘ veces el error absoluto medio a un paso.";
     // Readings.
-    winReadAccuracy: "MAPE {mape}, MAD {mad}, MSD {msd}.", "MAPE {mape}, MAD {mad}, MSD {msd}.";
-    winReadAccuracyNoMape: "MAD {mad}, MSD {msd} (every value is 0, so there is no MAPE).", "MAD {mad}, MSD {msd} (todos los valores son 0, así que no hay MAPE).";
-    winReadForecast: "Forecast for period {period}: {forecast}, with {level} prediction limits from {lower} to {upper}.", "Pronóstico del periodo {period}: {forecast}, con límites de predicción del {level} de {lower} a {upper}.";
+    winReadAccuracy: "One period ahead, the fits missed by {mape}% of the value on average (MAPE) and by {mad} in the data's units (MAD); MSD {msd}.", "Un periodo adelante, los ajustes fallaron en promedio por {mape}% del valor (MAPE) y por {mad} en las unidades de los datos (MAD); MSD {msd}.";
+    winReadAccuracyNoMape: "One period ahead, the fits missed by {mad} on average (MAD); MSD {msd}. Every value is 0, so there is no MAPE.", "Un periodo adelante, los ajustes fallaron en promedio por {mad} (MAD); MSD {msd}. Todos los valores son 0, así que no hay MAPE.";
+    winReadState: "At period {origin} the level is {level} and the trend {trend} a period.", "En el periodo {origin} el nivel es {level} y la tendencia {trend} por periodo.";
+    winReadSeasonMult: "Season {hi} runs highest, at {hiShare}% of the level, and season {lo} lowest, at {loShare}%.", "La estación {hi} es la más alta, al {hiShare}% del nivel, y la estación {lo} la más baja, al {loShare}%.";
+    winReadSeasonAdd: "Season {hi} runs highest and season {lo} lowest, {gap} apart.", "La estación {hi} es la más alta y la estación {lo} la más baja, a {gap} de distancia.";
+    winReadForecast: "The {count} forecasts add up to {total}; for period {period}, {forecast}, with {level} prediction limits from {lower} to {upper}.", "Los {count} pronósticos suman {total}; para el periodo {period}, {forecast}, con límites de predicción del {level} de {lower} a {upper}.";
 
     // In plain words.
     plainWinIntro: "Winters' method follows a series that drifts up or down and repeats a pattern every {p} periods, here {name}. It keeps three running figures: the current level, how much the level changes from one period to the next, and how far each period of the cycle usually sits above or below the level. After each new value it nudges each figure toward what it just saw, and from the three it guesses what comes next.", "El método de Winters sigue una serie que sube o baja y repite un patrón cada {p} periodos, aquí {name}. Lleva tres cifras al día: el nivel actual, cuánto cambia el nivel de un periodo al siguiente y qué tan arriba o abajo del nivel suele quedar cada periodo del ciclo. Tras cada nuevo valor acerca cada cifra a lo que acaba de ver, y con las tres adivina lo que sigue.";
@@ -108,23 +111,59 @@ fn d_m(theta: f64, m: f64) -> f64 {
     1.25 * (top / bottom).sqrt()
 }
 
-/// The readings of Winters' method.
+/// The highest and lowest season of the latest indices, when they differ.
+fn extremes(seasons: &[f64]) -> Option<(usize, usize)> {
+    let hi = (0..seasons.len()).reduce(|b, i| if seasons[i] > seasons[b] { i } else { b })?;
+    let lo = (0..seasons.len()).reduce(|b, i| if seasons[i] < seasons[b] { i } else { b })?;
+    (hi != lo).then_some((hi, lo))
+}
+
+/// The readings of Winters' method, with In plain words' rounding, so that every number In plain
+/// words gives is shown.
 pub fn winters_readings(_meta: &Value, value: &Value) -> Vec<Value> {
     let acc = &value["accuracy"];
     let mut out = vec![if acc["mape"].is_number() {
-        m("winReadAccuracy", &[("mape", sig(&acc["mape"])), ("mad", sig(&acc["mad"])), ("msd", sig(&acc["msd"]))])
+        m(
+            "winReadAccuracy",
+            &[("mape", num("sig3", f(&acc["mape"]))), ("mad", num("sig4", f(&acc["mad"]))), ("msd", num("sig4", f(&acc["msd"])))],
+        )
     } else {
-        m("winReadAccuracyNoMape", &[("mad", sig(&acc["mad"])), ("msd", sig(&acc["msd"]))])
+        m("winReadAccuracyNoMape", &[("mad", num("sig4", f(&acc["mad"]))), ("msd", num("sig4", f(&acc["msd"])))])
     }];
-    if let Some(last) = value["forecasts"].as_array().and_then(|f| f.last()) {
+    let fin = &value["final"];
+    out.push(m(
+        "winReadState",
+        &[
+            ("origin", num("count", f(&value["origin"]))),
+            ("level", num("sig4", f(&fin["level"]))),
+            ("trend", num("sig3", f(&fin["trend"]))),
+        ],
+    ));
+    let seasons: Vec<f64> = fin["seasonal"].as_array().map(|s| s.iter().map(f).collect()).unwrap_or_default();
+    if let Some((hi, lo)) = extremes(&seasons) {
+        let (hi_season, lo_season) = (("hi", num("count", (hi + 1) as f64)), ("lo", num("count", (lo + 1) as f64)));
+        out.push(if value["model"] == json!("multiplicative") {
+            m(
+                "winReadSeasonMult",
+                &[hi_season, ("hiShare", num("sig3", seasons[hi] * 100.0)), lo_season, ("loShare", num("sig3", seasons[lo] * 100.0))],
+            )
+        } else {
+            m("winReadSeasonAdd", &[hi_season, lo_season, ("gap", num("sig3", seasons[hi] - seasons[lo]))])
+        });
+    }
+    let forecasts = value["forecasts"].as_array().cloned().unwrap_or_default();
+    if let Some(last) = forecasts.last() {
+        let total: f64 = forecasts.iter().map(|r| f(&r["forecast"])).sum();
         out.push(m(
             "winReadForecast",
             &[
+                ("count", num("count", forecasts.len() as f64)),
+                ("total", num("sig4", total)),
                 ("period", num("count", f(&last["period"]))),
-                ("forecast", sig(&last["forecast"])),
+                ("forecast", num("sig4", f(&last["forecast"]))),
                 ("level", num("percent", f(&value["confidence"]))),
-                ("lower", sig(&last["lower"])),
-                ("upper", sig(&last["upper"])),
+                ("lower", num("sig4", f(&last["lower"]))),
+                ("upper", num("sig4", f(&last["upper"]))),
             ],
         ));
     }
@@ -168,11 +207,7 @@ pub fn winters_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     };
     let seasons: Vec<f64> = value["final"]["seasonal"].as_array().map(|s| s.iter().map(f).collect()).unwrap_or_default();
     let mut parts = vec![standing];
-    if let (Some(hi), Some(lo)) = (
-        (0..seasons.len()).reduce(|b, i| if seasons[i] > seasons[b] { i } else { b }),
-        (0..seasons.len()).reduce(|b, i| if seasons[i] < seasons[b] { i } else { b }),
-    ) && hi != lo
-    {
+    if let Some((hi, lo)) = extremes(&seasons) {
         parts.push(if multiplicative {
             m(
                 "plainWinSeasonMult",

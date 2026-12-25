@@ -12,8 +12,10 @@ pub const TESTS: &[Test] = &[
     ("winters: a seasonal length of 1 is refused, and the search hides the weights", refuses_and_searches),
 ];
 
-const SHIPMENTS: [f64; 20] =
-    [438.0, 592.0, 687.0, 351.0, 506.0, 684.0, 751.0, 428.0, 522.0, 699.0, 850.0, 446.0, 551.0, 747.0, 898.0, 483.0, 610.0, 806.0, 951.0, 502.0];
+const SHIPMENTS: [f64; 20] = [
+    438.0, 592.0, 687.0, 351.0, 506.0, 684.0, 751.0, 428.0, 522.0, 699.0, 850.0, 446.0, 551.0, 747.0, 898.0, 483.0, 610.0, 806.0, 951.0,
+    502.0,
+];
 
 fn forecasts(site: &Site) -> Result<()> {
     let mut page = site.open(mx().worksheet(json!([{ "name": "Shipments", "type": "numeric", "values": SHIPMENTS }])))?;
