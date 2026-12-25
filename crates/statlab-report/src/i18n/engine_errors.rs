@@ -1,7 +1,8 @@
 //! The engine's refusals in Spanish. `statlab-engine` refuses an input with a message in English
 //! (`EngineError`), which a failed Output entry keeps as it is (`steps.rs`), so a project saved in
 //! one language reads in the other; the message is translated where it is shown, by
-//! [`engine_error`], against [`ENGINE_ERRORS`]: one pair of templates for each message the engine
+//! [`engine_error`], against [`ENGINE_ERRORS`] (and
+//! the builders' own refusals, `builder_errors.rs`): one pair of templates for each message the engine
 //! can give, each `{}` a slot that takes any text (a column's name, a number), filled into the
 //! Spanish in the same order. A message no template matches, such as one the engine gains after
 //! this table, comes back as it is. `tests/engine_errors.rs` reads the engine's source and fails
@@ -10,6 +11,7 @@
 use std::sync::OnceLock;
 
 use super::Lang;
+use super::builder_errors::{BUILDER_ERRORS, BUILDER_WORDS};
 
 /// The engine's message in `lang`: its Spanish template filled with what the English message
 /// holds in its slots, the most specific template (the most literal text) winning where several
@@ -37,7 +39,7 @@ fn templates() -> &'static [Template] {
     static TEMPLATES: OnceLock<Vec<Template>> = OnceLock::new();
     TEMPLATES.get_or_init(|| {
         let mut templates: Vec<Template> =
-            ENGINE_ERRORS.iter().map(|&(en, es)| Template { segments: en.split("{}").collect(), es }).collect();
+            ENGINE_ERRORS.iter().chain(BUILDER_ERRORS).map(|&(en, es)| Template { segments: en.split("{}").collect(), es }).collect();
         templates.sort_by_key(|template| std::cmp::Reverse(template.segments.iter().map(|segment| segment.len()).sum::<usize>()));
         templates
     })
@@ -77,7 +79,7 @@ fn fill(es: &str, pieces: &[&str]) -> String {
 
 /// A word the engine puts in a slot (a distribution's name) in Spanish, or the piece as it is.
 fn word(piece: &str) -> &str {
-    WORDS.iter().find(|(en, _)| *en == piece).map_or(piece, |(_, es)| es)
+    WORDS.iter().chain(BUILDER_WORDS).find(|(en, _)| *en == piece).map_or(piece, |(_, es)| es)
 }
 
 /// The words the engine fills into its messages that read differently in Spanish: the

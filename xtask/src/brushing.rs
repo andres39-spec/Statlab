@@ -61,7 +61,10 @@ fn every_selectable_point_of_the_examples_leads_to_its_row() {
                 *found.entry(command.clone()).or_default() += all.len();
                 let on_parts: usize = graph.parts.iter().map(|part| points(part, &result, &rows).len()).sum();
                 assert!(graph.parts.is_empty() || on_parts == all.len(), "{command}: the parts' points are not the whole's");
-                assert!(!drawing_to_svg(&graph.drawing, &PRINT_PALETTE).contains("mark"), "{command}");
+                let mut bare = graph.drawing.clone();
+                bare.shapes.iter_mut().for_each(|shape| shape.marks.clear());
+                let files = [&graph.drawing, &bare].map(|drawing| drawing_to_svg(drawing, &PRINT_PALETTE));
+                assert!(files[0] == files[1], "{command}: a file's graph holds its points' rows");
                 assert!(!serde_json::to_string(&graph.drawing).unwrap().contains("\"marks\""), "{command}");
             }
             check(&command, &result, &rows, worksheet, &shown, &mut failures);
@@ -137,8 +140,9 @@ fn check(
         AnalysisResult::Test(result) if command == "stat.regression.fitted-line" => {
             let marks = &result.curves[0].marks;
             let settings = &shown["source"]["settings"];
-            same(settings["x"].as_str().unwrap(), brush::CURVES, 0, &marks.iter().map(|(x, _)| *x).collect::<Vec<_>>());
-            same(settings["y"].as_str().unwrap(), brush::CURVES, 0, &marks.iter().map(|(_, y)| *y).collect::<Vec<_>>());
+            let column = |key: &str| worksheet.columns[settings[key].as_u64().unwrap() as usize].name.as_str();
+            same(column("x"), brush::CURVES, 0, &marks.iter().map(|(x, _)| *x).collect::<Vec<_>>());
+            same(column("y"), brush::CURVES, 0, &marks.iter().map(|(_, y)| *y).collect::<Vec<_>>());
         }
         _ => {}
     }

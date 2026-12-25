@@ -303,6 +303,8 @@ pub(crate) struct App {
     pub ws_attach: StoredValue<Option<(String, String)>>,
     /// Bumped to show the Output pane from its first entry.
     pub from_top: RwSignal<u32>,
+    /// The rows selected in the graphs (P10).
+    pub brush: super::brush::Brushing,
     /// What the worksheet's header says about the last edit (a conversion, a duplicate name).
     pub notice: RwSignal<String>,
     pub env: StoredValue<Env, LocalStorage>,
@@ -1053,6 +1055,7 @@ pub(crate) fn start(shell: Shell, parent: web_sys::HtmlElement, options: Options
         ws_removed: RwSignal::new(None),
         ws_attach: StoredValue::new(None),
         from_top: RwSignal::new(0),
+        brush: super::brush::Brushing::new(),
         notice: RwSignal::new(String::new()),
         env: StoredValue::new_local(env),
     });

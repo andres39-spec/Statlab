@@ -53,12 +53,22 @@ impl Rows {
 
     /// The rows of a point, none when they are not known.
     pub fn of(&self, plot: u32, series: u32, index: u32) -> Vec<u32> {
+        let mut out = Vec::new();
+        self.any(plot, series, index, |row| {
+            out.push(row);
+            false
+        });
+        out
+    }
+
+    /// Whether `test` holds for a row of the point.
+    pub fn any(&self, plot: u32, series: u32, index: u32, test: impl FnMut(u32) -> bool) -> bool {
         let at = index as usize;
         match self.0.get(&(plot, series)) {
-            None => Vec::new(),
-            Some(Series::Each(rows)) => rows.get(at).copied().into_iter().collect(),
-            Some(Series::Runs(rows)) => rows.get(at).map(|(first, last)| (*first..=*last).collect()).unwrap_or_default(),
-            Some(Series::Any(rows)) => rows.get(at).cloned().unwrap_or_default(),
+            None => false,
+            Some(Series::Each(rows)) => rows.get(at).copied().into_iter().any(test),
+            Some(Series::Runs(rows)) => rows.get(at).is_some_and(|(first, last)| (*first..=*last).any(test)),
+            Some(Series::Any(rows)) => rows.get(at).is_some_and(|rows| rows.iter().copied().any(test)),
         }
     }
 

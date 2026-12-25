@@ -63,9 +63,13 @@ From top to bottom:
 3. **Worksheet.** Your data, in columns C1, C2, C3… like a spreadsheet. Messages about your data (for example, a column that changed type) appear at the right end of its title bar.
 4. **The status bar.** A reminder that your data stays on this computer, and the build number of the version you are using (for example *Build 6d7a121*), with **Check for updates** beside it (see [Updates](#updates)). Please include the build number when you report a problem.
 
+A new result shows from its start: scroll down for the rest of it. Drag the bar between **Output** and **Worksheet** to give either more room, or move to it with Tab and press the up and down arrow keys; Home and End take it to its limits, and a double click (or Enter) puts it back. This browser remembers where you left it. On a phone the two are stacked and the page scrolls, so there is no bar.
+
 When the [super calculator](#super-calculator) is open, it sits to the right of the output and the worksheet (above them on a phone).
 
 In a window narrower than about 1100 pixels (1360 in Spanish, whose words are longer) or shorter than 760, a menu's submenus open inside it, indented, instead of to its side, and a long menu scrolls, so no command falls off the screen.
+
+In a dialog, a field that has to be filled says **(required)** after its name, and a field you may leave alone says (optional). While something is missing, or a field in red needs correcting, **OK** waits and the dialog says so beside it.
 
 When you press **OK** in a dialog and the settings can't be used with your data (a column of groups that has three groups where a 2-sample t needs two, say), the dialog stays open and says why in red above its buttons, so you can change what it asks and try again.
 
@@ -1631,6 +1635,26 @@ Every Stat and Graph analysis runs in StatLab's own engine, written in Rust and 
 ## Graphs: the Graph menu {#graph}
 
 Graphs read columns of the worksheet and draw in the **Output** pane, like analyses: each comes with a small table of the numbers behind it, a reading in words, **Show code** and a place in reports. Point at a bar, box or point to see its value. Graphs are drawn the same way on screen, in reports and in downloaded SVG and PNG files.
+
+A graph of more than 5,000 points leaves out those that would fall on the same half pixel as others already drawn, so it looks the same and opens quickly; a time series keeps the lowest and the highest value at each place along the axis. The key under the graph says how many values it stands for and how many it drew. The statistics always use every value.
+
+### Selecting points {#brushing}
+
+A graph whose points are rows of the worksheet has a **Select points** button above it: scatterplots, matrix and bubble plots, time series, individual value plots, dotplots, the outliers of boxplots, probability plots, residual plots, control charts, parallel coordinates and wafer plots, among others. Press it, then:
+
+- **Click** a point to select its row, or **drag** a box around several. With Shift or Ctrl held, a click adds a point or takes it out and a box adds its points. A click on an empty place clears the selection.
+- **On a touch screen**, tap points to add them or take them out, or drag a box with a finger.
+- **From the keyboard**, move to the graph with Tab. The arrow keys go from point to point, Page Up and Page Down in larger steps, and Home and End to the first and the last; Space selects or releases the point, Enter selects it alone, Shift with an arrow selects on the way and Ctrl+A selects them all. Each point's row and values are read out and shown under the graph. Escape clears the selection, and pressed again leaves the graph.
+
+The rows you select are ringed in every graph that is up to date with the worksheet, and marked in the worksheet, which scrolls to the first. A panel above the results says how many there are and lists up to 100 of them; open **Columns to list** to see other columns beside them, such as a machine or a cavity, and press a row's number to go to it. From the panel you can:
+
+- **Mark** the rows with a 1 in a new column, where the others get 0, or in a column that marks rows already, whose other marks stay.
+- **Keep only these rows**, which takes every other row out of the worksheet, as [Subset worksheet](#subset) does.
+- **Clear the selection.**
+
+Marking and keeping are one step each for [undo](#undo). Several rows can share a place on a graph, and a point of a chart of subgroups stands for its whole subgroup: selecting it selects them all.
+
+The selection lasts until you close the page and is not saved with the project. When the data a graph was drawn from change, its points may no longer match the rows, so the selection is cleared and the panel says why; update the result to select its points again. The Learn article on [selecting points](https://statlab.cc/learn/select-points-in-a-graph/) traces two odd points to one cavity of a mold.
 
 ### Histogram {#histogram}
 

@@ -17,6 +17,7 @@ mod app;
 mod association;
 mod autosave;
 mod basic;
+mod brushing;
 mod calc;
 mod capability_more;
 mod correlogram;
@@ -255,6 +256,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(analyses::TESTS);
     tests.extend_from_slice(means::TESTS);
     tests.extend_from_slice(basic::TESTS);
+    tests.extend_from_slice(brushing::TESTS);
     tests.extend_from_slice(association::TESTS);
     tests.extend_from_slice(regression::TESTS);
     tests.extend_from_slice(special_charts::TESTS);

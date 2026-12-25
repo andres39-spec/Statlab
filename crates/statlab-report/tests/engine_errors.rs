@@ -6,11 +6,19 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::Path;
 
 use statlab_report::i18n::Lang;
+use statlab_report::i18n::builder_errors::{BUILDER_ERRORS, BUILDER_WORDS};
 use statlab_report::i18n::engine_errors::{ENGINE_ERRORS, WORDS, engine_error, slots};
 
 /// Calls whose argument is a message: the error's constructor, the helpers several modules wrap it
 /// in (`fn err(message: &str)`), and gage.rs's `balanced`, which takes the message it refuses with.
 const CALLS: &[&str] = &["EngineError::new(", "err(", "balanced("];
+
+/// Calls whose argument is a builder's message (P10): the errors and the ways to them.
+const BUILDER_CALLS: &[&str] = &["Err(", "ok_or(", "ok_or_else("];
+
+/// The builders' files whose messages no reader of a dialog or a report sees: Python and Rust text
+/// for Show code, and the commands that take JSON.
+const NOT_BUILDERS: &[&str] = &["commands.rs", "steps.rs", "rust_program.rs"];
 
 /// Literals in the engine's messages that are not messages: none so far. A literal that is not
 /// user-facing may be listed here, with a comment saying why.
@@ -18,7 +26,16 @@ const SKIP: &[&str] = &[];
 
 /// The engine's source, each module's tests left out and its comments blanked.
 fn engine_sources() -> Vec<(String, String)> {
-    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../statlab-engine/src");
+    sources("../statlab-engine/src")
+}
+
+fn builder_sources() -> Vec<(String, String)> {
+    let files = sources("src/scripts").into_iter();
+    files.filter(|(name, _)| !NOT_BUILDERS.contains(&name.as_str()) && !name.ends_with("_python.rs")).collect()
+}
+
+fn sources(folder: &str) -> Vec<(String, String)> {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join(folder);
     let mut files: Vec<_> = std::fs::read_dir(&dir).unwrap().map(|entry| entry.unwrap().path()).collect();
     files.sort();
     files
@@ -142,7 +159,10 @@ enum Paren {
 /// slots), and the `&str` constants named there. A literal compared with `==` or `!=`, an argument
 /// of a method (`.replace(…)`) or empty is not a message.
 fn engine_messages() -> BTreeMap<String, String> {
-    let sources = engine_sources();
+    messages_in(engine_sources(), CALLS)
+}
+
+fn messages_in(sources: Vec<(String, String)>, calls: &[&str]) -> BTreeMap<String, String> {
     let mut constants = HashMap::new();
     for (_, code) in &sources {
         let mut rest = code.as_str();
@@ -164,9 +184,10 @@ fn engine_messages() -> BTreeMap<String, String> {
         let bytes = code.as_bytes();
         let mut i = 0;
         while i < bytes.len() {
-            let Some(call) = CALLS.iter().find(|call| {
+            let Some(call) = calls.iter().find(|call| {
                 code[i..].starts_with(**call)
                     && (call.starts_with("EngineError")
+                        || call.starts_with("ok_or")
                         || i == 0
                         || !(bytes[i - 1].is_ascii_alphanumeric() || b"_.:".contains(&bytes[i - 1])))
             }) else {
@@ -268,10 +289,28 @@ fn the_table_holds_only_what_the_engine_says() {
     assert!(stale.is_empty(), "these entries match nothing the engine says:\n{}", stale.join("\n"));
 }
 
+/// A builder's messages: P10's table, or the engine's when both say the same.
+#[test]
+fn every_refusal_of_a_builder_has_its_spanish_and_the_table_nothing_else() {
+    let messages = messages_in(builder_sources(), BUILDER_CALLS);
+    assert!(messages.len() > 120, "found only {} messages; have the builders moved?", messages.len());
+    let table: BTreeSet<&str> = ENGINE_ERRORS.iter().chain(BUILDER_ERRORS).map(|(en, _)| *en).collect();
+    let missing: Vec<String> =
+        messages.iter().filter(|(message, _)| !table.contains(message.as_str())).map(|(message, file)| format!("{file}: {message}")).collect();
+    assert!(missing.is_empty(), "these refusals have no Spanish in i18n/builder_errors.rs:\n{}", missing.join("\n"));
+    let stale: Vec<&str> = BUILDER_ERRORS.iter().map(|(en, _)| *en).filter(|en| !messages.contains_key(*en)).collect();
+    assert!(stale.is_empty(), "these entries match nothing a builder says:\n{}", stale.join("\n"));
+    assert_eq!(
+        engine_error("Turno has 5 different settings: give its low and high levels, so runs set off them are coded as they were run, or keep two levels and center points at their midpoint.", Lang::Es),
+        "Turno tiene 5 ajustes distintos: indica sus niveles bajo y alto, para codificar como se corrieron las corridas que se apartaron de ellos, o deja dos niveles y puntos centrales a la mitad."
+    );
+    assert_eq!(engine_error("Cluster variables takes 2 to 50 columns.", Lang::Es), "Agrupar variables admite de 2 a 50 columnas.");
+}
+
 #[test]
 fn each_pair_has_the_same_slots_and_reads_in_spanish() {
     let mut seen = BTreeSet::new();
-    for (en, es) in ENGINE_ERRORS {
+    for (en, es) in ENGINE_ERRORS.iter().chain(BUILDER_ERRORS) {
         assert!(seen.insert(*en), "{en:?} is in the table twice");
         assert_eq!(en.matches("{}").count(), es.matches("{}").count(), "{en:?} and {es:?} have different slots");
         assert_ne!(en, es, "{en:?} is not translated");
@@ -280,7 +319,7 @@ fn each_pair_has_the_same_slots_and_reads_in_spanish() {
         let last = es.chars().last().unwrap();
         assert_eq!(en.chars().last(), Some(last), "{en:?} and {es:?} end differently");
     }
-    for (en, es) in WORDS {
+    for (en, es) in WORDS.iter().chain(BUILDER_WORDS) {
         assert_ne!(en, es);
     }
 }
