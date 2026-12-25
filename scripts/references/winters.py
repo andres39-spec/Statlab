@@ -42,6 +42,7 @@ Checked against:
 - The e-Handbook's quarterly sales of section 6.4.3.6 (24 quarters), with the e-Handbook's own
   initial trend (9.75) and yearly means (380, 419, 510.5, 591, 675, 716.75) checked here too.
 - The coffee roastery of Help > Examples (60 months, multiplicative, 12 forecasts).
+- The gate review's two series, where a search held inside the cube stopped on a face of it.
 - Seeded random series of seasonal lengths 2 to 12, every weight from 0 to 1, an origin inside
   the series, levels of 90% and 99%, the fewest values (two seasons), a constant series, values a
   billion off and near 1e150 and 1e-150, and empty cells at the end.
@@ -248,6 +249,12 @@ COFFEE = [1181, 1215, 1267, 1281, 1215, 1136, 1249, 1149, 1258, 1554, 1673, 1994
           1774, 1832, 2411, 1481, 1532, 1520, 1753, 1651, 1439, 1537, 1562, 1627, 1908, 2060, 2568, 1665, 1670, 1804, 1880, 1892, 1806,
           1729, 1839, 2016, 2308, 2498, 3164, 1881, 1910, 2160, 1992, 2050, 1954, 1999, 1988, 2097, 2446, 2682, 3532]
 
+REVIEW_A = [113.9557, 109.0137, 112.5486, 114.3191, 114.2105, 109.8336, 115.5515, 115.0068, 118.3974, 110.7894, 122.5862, 115.1422,
+            117.7502, 116.6165, 117.8906, 118.1997, 120.666, 110.7506, 120.5538, 119.228, 122.1132, 119.7242]
+REVIEW_B = [87.7183, 134.264, 100.265, 123.1474, 75.6069, 91.6064, 88.7902, 119.6164, 98.2693, 124.3819, 91.2557, 138.105, 105.2808,
+            125.2414, 80.9182, 95.2225, 89.1557, 126.1303, 103.7386, 126.4041, 98.3581, 145.0027, 114.4093, 138.618, 82.0809, 100.2339,
+            94.5129, 133.3396, 106.8967, 136.3819, 101.3529, 148.0208, 115.8412, 141.6344, 87.1301]
+
 
 def main():
     cases = []
@@ -309,6 +316,11 @@ def main():
     case('Optimal weights: the coffee roastery', optimize=True, values=COFFEE, length=12, model='multiplicative', forecasts=12)
     case('Optimal weights: an additive series', optimize=True, values=[0, 4, -2, 1, 2, 6, 0, 3, 4, 8, 2, 5, 6, 9, 4, 7], length=4,
          model='additive', forecasts=4)
+    # The gate review's two series, where a simplex held inside the cube stopped on a face of it: at
+    # alpha = 0, where gamma has no effect (the least is at about 0.00856, 1, 0), and at gamma = 0
+    # (the least at about 0.00541, 1, 0).
+    case('Optimal weights: the level weight off 0', optimize=True, values=REVIEW_A, length=4, model='additive', forecasts=4)
+    case('Optimal weights: the trend weight at 1', optimize=True, values=REVIEW_B, length=10, model='multiplicative', forecasts=10)
 
     json.dump({'source': 'scripts/references/winters.py (mpmath at 40 digits; the optimal weights by SciPy\'s L-BFGS-B)',
                'cases': cases}, sys.stdout, indent=1, ensure_ascii=False)

@@ -159,10 +159,11 @@ def sse(w):
     """The sum of squared one-step errors, infinite where the smoothing runs off the doubles."""
     a, g, d = w
     lv, tr = level0, trend0
-    seasonals = list(seasonal0)
+    seasonals = list(seasonal0)  # the latest component of each season, S_{t-p} at slot t mod p
+    slot = 0
     total = 0.0
-    for i, y in enumerate(us):
-        s = seasonals[i]
+    for y in us:
+        s = seasonals[slot]
         if multiplicative:
             fit = (lv + tr) * s
             new_l = div(a * y, s) + (1.0 - a) * (lv + tr)
@@ -173,75 +174,232 @@ def sse(w):
             new_s = d * (y - new_l) + (1.0 - d) * s
         tr = g * (new_l - lv) + (1.0 - g) * tr
         lv = new_l
-        seasonals.append(new_s)
+        seasonals[slot] = new_s
+        slot = 0 if slot + 1 == p else slot + 1
         e = y - fit
         total += e * e
     return total if math.isfinite(total) else math.inf
 
 
-def clamp(x):
-    return min(max(x, 0.0), 1.0)
+# A value with its gradient and Hessian in the three weights (alpha, gamma, delta): a tuple
+# (v, [g0, g1, g2], [h00, h01, h02, h11, h12, h22]), the Hessian's upper triangle.
+PAIRS = [(0, 0), (0, 1), (0, 2), (1, 1), (1, 2), (2, 2)]
 
 
-def nelder_mead(x0):
-    """Nelder and Mead's simplex from x0, each trial point held inside [0, 1]^3."""
-    simplex = [list(x0)]
-    for i in range(3):
-        x = list(x0)
-        x[i] = x0[i] + 0.1 if x0[i] + 0.1 <= 1.0 else x0[i] - 0.1
-        simplex.append(x)
-    vals = [sse(x) for x in simplex]
-    for _ in range(5000):
-        order = sorted(range(4), key=vals.__getitem__)
-        simplex = [simplex[i] for i in order]
-        vals = [vals[i] for i in order]
-        best, worst = vals[0], vals[3]
-        size = max(abs(x[j] - simplex[0][j]) for x in simplex[1:] for j in range(3))
-        if size <= 1e-13 or (size <= 1e-10 and worst - best <= 1e-15 * abs(best)):
-            break
-        c = [(simplex[0][j] + simplex[1][j] + simplex[2][j]) / 3.0 for j in range(3)]
-        w = simplex[3]
+def d_const(v):
+    return (v, [0.0, 0.0, 0.0], [0.0] * 6)
 
-        def toward(f, x):
-            return [clamp(c[j] + f * (x[j] - c[j])) for j in range(3)]
 
-        reflected = toward(-1.0, w)
-        fr = sse(reflected)
-        if fr < best:
-            expanded = toward(-2.0, w)
-            fe = sse(expanded)
-            simplex[3], vals[3] = (expanded, fe) if fe < fr else (reflected, fr)
-        elif fr < vals[2]:
-            simplex[3], vals[3] = reflected, fr
+def d_var(v, i):
+    g = [0.0, 0.0, 0.0]
+    g[i] = 1.0
+    return (v, g, [0.0] * 6)
+
+
+def d_add(x, o):
+    return (x[0] + o[0], [x[1][i] + o[1][i] for i in range(3)], [x[2][k] + o[2][k] for k in range(6)])
+
+
+def d_sub(x, o):
+    return (x[0] - o[0], [x[1][i] - o[1][i] for i in range(3)], [x[2][k] - o[2][k] for k in range(6)])
+
+
+def d_from(x, c):
+    """The number c less x."""
+    return (c - x[0], [-v for v in x[1]], [-v for v in x[2]])
+
+
+def d_mul(x, o):
+    h = [x[2][k] * o[0] + x[1][i] * o[1][j] + x[1][j] * o[1][i] + x[0] * o[2][k] for k, (i, j) in enumerate(PAIRS)]
+    return (x[0] * o[0], [x[1][i] * o[0] + x[0] * o[1][i] for i in range(3)], h)
+
+
+def d_times(x, c):
+    return (x[0] * c, [v * c for v in x[1]], [v * c for v in x[2]])
+
+
+def d_recip(x):
+    r = div(1.0, x[0])
+    r2 = r * r
+    r3 = r2 * r
+    h = [2.0 * x[1][i] * x[1][j] * r3 - x[2][k] * r2 for k, (i, j) in enumerate(PAIRS)]
+    return (r, [-v * r2 for v in x[1]], h)
+
+
+def sse_derivatives(w):
+    """The sum of squared one-step errors with its gradient and Hessian in the weights, None where
+    the smoothing runs off the doubles."""
+    a, g, d = d_var(w[0], 0), d_var(w[1], 1), d_var(w[2], 2)
+    one_a, one_g, one_d = d_from(a, 1.0), d_from(g, 1.0), d_from(d, 1.0)
+    lv, tr = d_const(level0), d_const(trend0)
+    seasonals = [d_const(x) for x in seasonal0]
+    total = d_const(0.0)
+    slot = 0
+    for y in us:
+        s = seasonals[slot]
+        lt = d_add(lv, tr)
+        if multiplicative:
+            fit = d_mul(lt, s)
+            new_l = d_add(d_mul(d_times(a, y), d_recip(s)), d_mul(one_a, lt))
+            new_s = d_add(d_mul(d_times(d, y), d_recip(new_l)), d_mul(one_d, s))
         else:
-            if fr < worst:
-                x = toward(0.5, reflected)
-                fc = sse(x)
-                take = fc <= fr
-            else:
-                x = toward(0.5, w)
-                fc = sse(x)
-                take = fc < worst
-            if take:
-                simplex[3], vals[3] = x, fc
-            else:
-                for i in range(1, 4):
-                    simplex[i] = [simplex[0][j] + 0.5 * (simplex[i][j] - simplex[0][j]) for j in range(3)]
-                    vals[i] = sse(simplex[i])
-    best = min(range(4), key=vals.__getitem__)
-    return simplex[best], vals[best]
+            fit = d_add(lt, s)
+            new_l = d_add(d_mul(a, d_from(s, y)), d_mul(one_a, lt))
+            new_s = d_add(d_mul(d, d_from(new_l, y)), d_mul(one_d, s))
+        tr = d_add(d_mul(g, d_sub(new_l, lv)), d_mul(one_g, tr))
+        lv = new_l
+        seasonals[slot] = new_s
+        slot = 0 if slot + 1 == p else slot + 1
+        e = d_from(fit, y)
+        total = d_add(total, d_mul(e, e))
+    if all(math.isfinite(v) for v in [total[0]] + total[1] + total[2]):
+        return total
+    return None
 
+
+def free_mask(x, g):
+    """The weights a step may move: one at 0 with the sum rising inward, or at 1 with the sum
+    falling outward, is held there."""
+    return [not ((x[i] <= 0.0 and g[i] > 0.0) or (x[i] >= 1.0 and g[i] < 0.0)) for i in range(3)]
+
+
+def free_norm(x, g):
+    free = free_mask(x, g)
+    return math.sqrt(sum(g[i] * g[i] for i in range(3) if free[i]))
+
+
+def cholesky(index, h, mu):
+    """The Cholesky factor of the free weights' Hessian plus mu on its diagonal; None where that
+    matrix is not positive definite."""
+    def at(i, j):
+        i, j = min(i, j), max(i, j)
+        v = h[PAIRS.index((i, j))]
+        return v + mu if i == j else v
+
+    c = [[0.0] * 3 for _ in range(3)]
+    for r in range(len(index)):
+        for q in range(r + 1):
+            total = at(index[r], index[q])
+            for m in range(q):
+                total -= c[r][m] * c[q][m]
+            if r == q:
+                if not (total > 0.0 and math.isfinite(total)):
+                    return None
+                c[r][r] = math.sqrt(total)
+            else:
+                c[r][q] = total / c[q][q]
+    return c
+
+
+def newton_step(free, g, h):
+    """Newton's step over the free weights, -(H + mu I)^-1 g, mu 0 where their Hessian H is
+    positive definite, else the smallest of 1e-8, 1e-7, ... times its largest entry that makes it so."""
+    index = [i for i in range(3) if free[i]]
+    if not index or all(g[i] == 0.0 for i in index):
+        return None
+    top = max([0.0] + [abs(v) for v in h])
+    c = cholesky(index, h, 0.0)
+    mu = 1e-8 * top
+    while c is None and mu > 0.0 and mu <= 1e8 * top:
+        c = cholesky(index, h, mu)
+        mu *= 10.0
+    if c is None:
+        return None
+    k = len(index)
+    z = [0.0] * 3
+    for r in range(k):
+        total = -g[index[r]]
+        for m in range(r):
+            total -= c[r][m] * z[m]
+        z[r] = total / c[r][r]
+    sol = [0.0] * 3
+    for r in reversed(range(k)):
+        total = z[r]
+        for m in range(r + 1, k):
+            total -= c[m][r] * sol[m]
+        sol[r] = total / c[r][r]
+    step = [0.0] * 3
+    for r, i in enumerate(index):
+        step[i] = sol[r]
+    return step if all(math.isfinite(v) for v in step) else None
+
+
+def gradient_step(free, g):
+    """A step down the gradient over the free weights, a quarter of the cube long."""
+    gf = [g[i] if free[i] else 0.0 for i in range(3)]
+    top = max(abs(gf[0]), abs(gf[1]), abs(gf[2]))
+    if top > 0.0 and math.isfinite(top):
+        return [-0.25 * v / top for v in gf]
+    return None
+
+
+def newton_box(x):
+    """Newton's method within [0, 1]^3 from x: Newton's step over the weights free to move, or down
+    the gradient, halved until the sum falls; it stops where neither lowers it."""
+    x = list(x)
+    f = sse(x)
+    d = sse_derivatives(x)
+    if d is None:
+        return x, f
+    for _ in range(100):
+        free = free_mask(x, d[1])
+        norm = free_norm(x, d[1])
+        moved = None
+        for direction in (newton_step(free, d[1], d[2]), gradient_step(free, d[1])):
+            if direction is None:
+                continue
+            step = 1.0
+            for _ in range(40):
+                xn = [min(max(x[i] + step * direction[i], 0.0), 1.0) for i in range(3)]
+                if xn == x:
+                    break
+                fn = sse(xn)
+                # A step is taken when the sum falls, or when it holds within rounding and the
+                # gradient shrinks, so the last steps of Newton's method still land on the least.
+                if fn < f:
+                    dn = sse_derivatives(xn)
+                    if dn is not None:
+                        moved = (xn, fn, dn)
+                        break
+                elif fn <= f + 8.0 * EPS * abs(f):
+                    dn = sse_derivatives(xn)
+                    if dn is not None and free_norm(xn, dn[1]) < norm:
+                        moved = (xn, fn, dn)
+                        break
+                step /= 2.0
+            if moved is not None:
+                break
+        if moved is None:
+            break
+        xn, fn, dn = moved
+        change = max(abs(xn[i] - x[i]) for i in range(3))
+        x, f, d = xn, fn, dn
+        if change <= 1e-15:
+            break
+    return x, f
+
+
+EPS = 2.0 ** -52
 
 if optimize:
-    # A grid of step 0.1, then the simplex from its three best points.
+    # A grid of step 0.1, then Newton's method from its two best points and the best on each face.
     grid = [[a / 10, g / 10, d / 10] for a in range(11) for g in range(11) for d in range(11)]
     grid = sorted(((w, sse(w)) for w in grid), key=lambda item: item[1])
+    starts = [w for w, _ in grid[:2]]
+    for i in range(3):
+        for end in (0.0, 1.0):
+            w = next((w for w, _ in grid if w[i] == end), None)
+            if w is not None and w not in starts:
+                starts.append(w)
     found = None
-    for start, _ in grid[:3]:
-        trial = nelder_mead(start)
+    for start in starts:
+        trial = newton_box(start)
         if found is None or trial[1] < found[1]:
             found = trial
     weights = found[0]
+    # With alpha at 0 the level never follows the data and the trend never changes: gamma has no effect.
+    if weights[0] == 0.0:
+        weights[1] = 0.0
 else:
     weights = [level, trend, seasonal]
 

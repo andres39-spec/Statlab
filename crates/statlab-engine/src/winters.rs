@@ -31,8 +31,12 @@
 //! neither overflow nor underflow; every result is scaled back at the end.
 //!
 //! Optimal weights, if asked, minimize the sum of squared one-step errors over [0, 1]³: a grid of
-//! step 0.1, then Nelder and Mead's simplex, each trial point held inside the cube, from the three
-//! best points of the grid. The Show-code Python repeats this search step for step.
+//! step 0.1, then Newton's method within the cube, on the sum's exact gradient and Hessian, from
+//! the two best points of the grid and the best on each of its six faces. A weight at 0 or 1 is
+//! held there while the sum falls outward, and the search stops where no step lowers the sum, so
+//! the weights it gives meet the conditions for a least on the cube's faces as well as inside it.
+//! With α at 0 the level never follows the data and the trend never changes, so γ has no effect;
+//! it is then given as 0. The Show-code Python repeats this search step for step.
 
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -162,10 +166,13 @@ fn smooth(us: &[f64], multiplicative: bool, weights: [f64; 3], initial: (f64, f6
 fn sse(us: &[f64], multiplicative: bool, weights: [f64; 3], initial: (f64, f64, &[f64])) -> f64 {
     let [a, g, d] = weights;
     let (mut l, mut t) = (initial.0, initial.1);
+    // The latest seasonal component of each season, S_{t−p} at slot t mod p.
     let mut seasonal = initial.2.to_vec();
+    let p = seasonal.len();
+    let mut slot = 0;
     let mut total = 0.0;
-    for (i, &y) in us.iter().enumerate() {
-        let s = seasonal[i];
+    for &y in us {
+        let s = seasonal[slot];
         let (fit, new_l, new_s);
         if multiplicative {
             fit = (l + t) * s;
@@ -178,95 +185,248 @@ fn sse(us: &[f64], multiplicative: bool, weights: [f64; 3], initial: (f64, f64, 
         }
         t = g * (new_l - l) + (1.0 - g) * t;
         l = new_l;
-        seasonal.push(new_s);
+        seasonal[slot] = new_s;
+        slot = if slot + 1 == p { 0 } else { slot + 1 };
         let e = y - fit;
         total += e * e;
     }
     if total.is_finite() { total } else { f64::INFINITY }
 }
 
-fn clamp(x: f64) -> f64 {
-    if x.is_nan() { 0.0 } else { x.clamp(0.0, 1.0) }
+/// A value with its gradient and Hessian in the three weights (α, γ, δ); the Hessian is kept as
+/// its upper triangle, [αα, αγ, αδ, γγ, γδ, δδ].
+#[derive(Clone, Copy)]
+struct D3 {
+    v: f64,
+    g: [f64; 3],
+    h: [f64; 6],
 }
 
-/// Nelder and Mead's simplex from x0, each trial point held inside [0, 1]³.
-fn nelder_mead(f: &dyn Fn([f64; 3]) -> f64, x0: [f64; 3]) -> ([f64; 3], f64) {
-    let mut simplex = vec![x0];
-    for i in 0..3 {
-        let mut x = x0;
-        x[i] = if x0[i] + 0.1 <= 1.0 { x0[i] + 0.1 } else { x0[i] - 0.1 };
-        simplex.push(x);
+/// The pairs (i, j) of the Hessian's upper triangle, in the order it is kept.
+const PAIRS: [(usize, usize); 6] = [(0, 0), (0, 1), (0, 2), (1, 1), (1, 2), (2, 2)];
+
+impl D3 {
+    fn constant(v: f64) -> D3 {
+        D3 { v, g: [0.0; 3], h: [0.0; 6] }
     }
-    let mut values: Vec<f64> = simplex.iter().map(|x| f(*x)).collect();
-    for _ in 0..5000 {
-        let mut order: Vec<usize> = (0..4).collect();
-        order.sort_by(|&i, &j| values[i].partial_cmp(&values[j]).unwrap_or(std::cmp::Ordering::Equal));
-        simplex = order.iter().map(|&i| simplex[i]).collect();
-        values = order.iter().map(|&i| values[i]).collect();
-        let (best, worst) = (values[0], values[3]);
-        let mut size: f64 = 0.0;
-        for x in &simplex[1..] {
-            for j in 0..3 {
-                size = size.max((x[j] - simplex[0][j]).abs());
+    fn variable(v: f64, i: usize) -> D3 {
+        let mut g = [0.0; 3];
+        g[i] = 1.0;
+        D3 { v, g, h: [0.0; 6] }
+    }
+    fn add(self, o: D3) -> D3 {
+        D3 { v: self.v + o.v, g: [0, 1, 2].map(|i| self.g[i] + o.g[i]), h: [0, 1, 2, 3, 4, 5].map(|k| self.h[k] + o.h[k]) }
+    }
+    fn sub(self, o: D3) -> D3 {
+        D3 { v: self.v - o.v, g: [0, 1, 2].map(|i| self.g[i] - o.g[i]), h: [0, 1, 2, 3, 4, 5].map(|k| self.h[k] - o.h[k]) }
+    }
+    /// The number c less this value.
+    fn from(self, c: f64) -> D3 {
+        D3 { v: c - self.v, g: self.g.map(|x| -x), h: self.h.map(|x| -x) }
+    }
+    fn mul(self, o: D3) -> D3 {
+        let mut h = [0.0; 6];
+        for (k, &(i, j)) in PAIRS.iter().enumerate() {
+            h[k] = self.h[k] * o.v + self.g[i] * o.g[j] + self.g[j] * o.g[i] + self.v * o.h[k];
+        }
+        D3 { v: self.v * o.v, g: [0, 1, 2].map(|i| self.g[i] * o.v + self.v * o.g[i]), h }
+    }
+    /// This value times the number c.
+    fn times(self, c: f64) -> D3 {
+        D3 { v: self.v * c, g: self.g.map(|x| x * c), h: self.h.map(|x| x * c) }
+    }
+    fn recip(self) -> D3 {
+        let r = 1.0 / self.v;
+        let r2 = r * r;
+        let r3 = r2 * r;
+        let mut h = [0.0; 6];
+        for (k, &(i, j)) in PAIRS.iter().enumerate() {
+            h[k] = 2.0 * self.g[i] * self.g[j] * r3 - self.h[k] * r2;
+        }
+        D3 { v: r, g: self.g.map(|x| -x * r2), h }
+    }
+}
+
+/// The sum of squared one-step errors with its gradient and Hessian in the weights, in the working
+/// units; None where the smoothing runs off the doubles.
+fn sse_derivatives(us: &[f64], multiplicative: bool, weights: [f64; 3], initial: (f64, f64, &[f64])) -> Option<D3> {
+    let (a, g, d) = (D3::variable(weights[0], 0), D3::variable(weights[1], 1), D3::variable(weights[2], 2));
+    let (one_a, one_g, one_d) = (a.from(1.0), g.from(1.0), d.from(1.0));
+    let (mut l, mut t) = (D3::constant(initial.0), D3::constant(initial.1));
+    let p = initial.2.len();
+    let mut seasonal: Vec<D3> = initial.2.iter().map(|&s| D3::constant(s)).collect();
+    let mut total = D3::constant(0.0);
+    let mut slot = 0;
+    for &y in us {
+        let s = seasonal[slot];
+        let lt = l.add(t);
+        let (fit, new_l, new_s);
+        if multiplicative {
+            fit = lt.mul(s);
+            new_l = a.times(y).mul(s.recip()).add(one_a.mul(lt));
+            new_s = d.times(y).mul(new_l.recip()).add(one_d.mul(s));
+        } else {
+            fit = lt.add(s);
+            new_l = a.mul(s.from(y)).add(one_a.mul(lt));
+            new_s = d.mul(new_l.from(y)).add(one_d.mul(s));
+        }
+        t = g.mul(new_l.sub(l)).add(one_g.mul(t));
+        l = new_l;
+        seasonal[slot] = new_s;
+        slot = if slot + 1 == p { 0 } else { slot + 1 };
+        let e = fit.from(y);
+        total = total.add(e.mul(e));
+    }
+    let finite = total.v.is_finite() && total.g.iter().chain(&total.h).all(|x| x.is_finite());
+    finite.then_some(total)
+}
+
+/// The coordinates a step may move: a weight at 0 with the sum rising inward, or at 1 with the sum
+/// falling outward, is held there.
+fn free_mask(x: [f64; 3], g: [f64; 3]) -> [bool; 3] {
+    [0, 1, 2].map(|i| !((x[i] <= 0.0 && g[i] > 0.0) || (x[i] >= 1.0 && g[i] < 0.0)))
+}
+
+/// The length of the gradient over the coordinates that may move.
+fn free_norm(x: [f64; 3], g: [f64; 3]) -> f64 {
+    let free = free_mask(x, g);
+    (0..3).filter(|&i| free[i]).map(|i| g[i] * g[i]).sum::<f64>().sqrt()
+}
+
+/// The Cholesky factor of the free coordinates' Hessian plus μ on its diagonal, row by row; None
+/// where that matrix is not positive definite.
+fn cholesky(index: &[usize], h: [f64; 6], mu: f64) -> Option<[[f64; 3]; 3]> {
+    let at = |i: usize, j: usize| {
+        let (i, j) = if i <= j { (i, j) } else { (j, i) };
+        let k = PAIRS.iter().position(|&pair| pair == (i, j)).unwrap_or(0);
+        if i == j { h[k] + mu } else { h[k] }
+    };
+    let mut c = [[0.0; 3]; 3];
+    for r in 0..index.len() {
+        for q in 0..=r {
+            let mut sum = at(index[r], index[q]);
+            for (a, b) in c[r][..q].iter().zip(&c[q][..q]) {
+                sum -= a * b;
+            }
+            if r == q {
+                if !(sum > 0.0 && sum.is_finite()) {
+                    return None;
+                }
+                c[r][r] = sum.sqrt();
+            } else {
+                c[r][q] = sum / c[q][q];
             }
         }
-        if size <= 1e-13 || (size <= 1e-10 && worst - best <= 1e-15 * best.abs()) {
+    }
+    Some(c)
+}
+
+/// Newton's step over the free coordinates: −(H + μI)⁻¹g with μ = 0 where their Hessian H is
+/// positive definite, else the smallest μ of 10⁻⁸, 10⁻⁷, … times its largest entry that makes it
+/// so; None where no μ does or the free gradient is 0.
+fn newton_step(free: [bool; 3], g: [f64; 3], h: [f64; 6]) -> Option<[f64; 3]> {
+    let index: Vec<usize> = (0..3).filter(|&i| free[i]).collect();
+    if index.is_empty() || index.iter().all(|&i| g[i] == 0.0) {
+        return None;
+    }
+    let top = h.iter().fold(0.0_f64, |m, x| m.max(x.abs()));
+    let mut found = cholesky(&index, h, 0.0);
+    let mut mu = 1e-8 * top;
+    while found.is_none() && mu > 0.0 && mu <= 1e8 * top {
+        found = cholesky(&index, h, mu);
+        mu *= 10.0;
+    }
+    let c = found?;
+    let k = index.len();
+    // Solve C·Cᵀ·s = −g.
+    let mut z = [0.0; 3];
+    for r in 0..k {
+        let mut sum = -g[index[r]];
+        for m in 0..r {
+            sum -= c[r][m] * z[m];
+        }
+        z[r] = sum / c[r][r];
+    }
+    let mut s = [0.0; 3];
+    for r in (0..k).rev() {
+        let mut sum = z[r];
+        for m in r + 1..k {
+            sum -= c[m][r] * s[m];
+        }
+        s[r] = sum / c[r][r];
+    }
+    let mut step = [0.0; 3];
+    for (r, &i) in index.iter().enumerate() {
+        step[i] = s[r];
+    }
+    step.iter().all(|x| x.is_finite()).then_some(step)
+}
+
+/// A step down the gradient over the free coordinates, a quarter of the cube long; None where the
+/// gradient is 0 there.
+fn gradient_step(free: [bool; 3], g: [f64; 3]) -> Option<[f64; 3]> {
+    let gf = [0, 1, 2].map(|i| if free[i] { g[i] } else { 0.0 });
+    let top = gf[0].abs().max(gf[1].abs()).max(gf[2].abs());
+    (top > 0.0 && top.is_finite()).then(|| gf.map(|x| -0.25 * x / top))
+}
+
+/// Newton's method within [0, 1]³ from x0: each step Newton's over the weights free to move (a
+/// weight at an end held there while the sum falls outward), its Hessian made positive definite
+/// where it is not, or else down the gradient, halved until the sum falls; it stops where neither
+/// lowers it, so a weight at an end has its gradient pointing outward and the others a gradient of
+/// 0, as far as rounding can tell.
+fn newton_box(us: &[f64], multiplicative: bool, initial: (f64, f64, &[f64]), x0: [f64; 3]) -> ([f64; 3], f64) {
+    let mut x = x0;
+    let mut f = sse(us, multiplicative, x, initial);
+    let Some(mut d) = sse_derivatives(us, multiplicative, x, initial) else { return (x, f) };
+    for _ in 0..100 {
+        let free = free_mask(x, d.g);
+        let norm = free_norm(x, d.g);
+        let mut moved = None;
+        for direction in [newton_step(free, d.g, d.h), gradient_step(free, d.g)].into_iter().flatten() {
+            let mut step = 1.0;
+            for _ in 0..40 {
+                let xn = [0, 1, 2].map(|i| (x[i] + step * direction[i]).clamp(0.0, 1.0));
+                if xn == x {
+                    break;
+                }
+                let fn_ = sse(us, multiplicative, xn, initial);
+                // A step is taken when the sum falls, or when it holds within rounding and the
+                // gradient shrinks, so the last steps of Newton's method still land on the least.
+                if fn_ < f {
+                    if let Some(dn) = sse_derivatives(us, multiplicative, xn, initial) {
+                        moved = Some((xn, fn_, dn));
+                        break;
+                    }
+                } else if fn_ <= f + 8.0 * f64::EPSILON * f.abs()
+                    && let Some(dn) = sse_derivatives(us, multiplicative, xn, initial)
+                    && free_norm(xn, dn.g) < norm
+                {
+                    moved = Some((xn, fn_, dn));
+                    break;
+                }
+                step /= 2.0;
+            }
+            if moved.is_some() {
+                break;
+            }
+        }
+        let Some((xn, fn_, dn)) = moved else { break };
+        let change = (0..3).fold(0.0_f64, |c, i| c.max((xn[i] - x[i]).abs()));
+        (x, f, d) = (xn, fn_, dn);
+        if change <= 1e-15 {
             break;
         }
-        let mut c = [0.0; 3];
-        for (j, cj) in c.iter_mut().enumerate() {
-            *cj = (simplex[0][j] + simplex[1][j] + simplex[2][j]) / 3.0;
-        }
-        let w = simplex[3];
-        let toward = |k: f64, x: [f64; 3]| -> [f64; 3] {
-            let mut out = [0.0; 3];
-            for j in 0..3 {
-                out[j] = clamp(c[j] + k * (x[j] - c[j]));
-            }
-            out
-        };
-        let reflected = toward(-1.0, w);
-        let fr = f(reflected);
-        if fr < best {
-            let expanded = toward(-2.0, w);
-            let fe = f(expanded);
-            if fe < fr {
-                (simplex[3], values[3]) = (expanded, fe);
-            } else {
-                (simplex[3], values[3]) = (reflected, fr);
-            }
-        } else if fr < values[2] {
-            (simplex[3], values[3]) = (reflected, fr);
-        } else {
-            let (contracted, take) = if fr < worst {
-                let x = toward(0.5, reflected);
-                let fc = f(x);
-                (x, (fc <= fr).then_some(fc))
-            } else {
-                let x = toward(0.5, w);
-                let fc = f(x);
-                (x, (fc < worst).then_some(fc))
-            };
-            if let Some(fc) = take {
-                (simplex[3], values[3]) = (contracted, fc);
-            } else {
-                for i in 1..4 {
-                    let mut x = [0.0; 3];
-                    for j in 0..3 {
-                        x[j] = simplex[0][j] + 0.5 * (simplex[i][j] - simplex[0][j]);
-                    }
-                    simplex[i] = x;
-                    values[i] = f(x);
-                }
-            }
-        }
     }
-    let best = (0..4).fold(0, |b, i| if values[i] < values[b] { i } else { b });
-    (simplex[best], values[best])
+    (x, f)
 }
 
-/// The weights with the least sum of squared one-step errors.
-fn optimal_weights(f: &dyn Fn([f64; 3]) -> f64) -> [f64; 3] {
+/// The weights with the least sum of squared one-step errors: a grid of step 0.1, then Newton's
+/// method within the cube from the two best points of the grid and from the best on each of its
+/// six faces (the weights at 0 or 1 that a search from inside can miss); the lowest sum wins. With
+/// α at 0 the level never follows the data, so the trend never changes either and γ has no effect:
+/// it is set to 0.
+fn optimal_weights(f: &dyn Fn([f64; 3]) -> f64, polish: &dyn Fn([f64; 3]) -> ([f64; 3], f64)) -> [f64; 3] {
     let mut grid: Vec<([f64; 3], f64)> = Vec::with_capacity(1331);
     for a in 0..=10 {
         for g in 0..=10 {
@@ -277,14 +437,28 @@ fn optimal_weights(f: &dyn Fn([f64; 3]) -> f64) -> [f64; 3] {
         }
     }
     grid.sort_by(|x, y| x.1.partial_cmp(&y.1).unwrap_or(std::cmp::Ordering::Equal));
+    let mut starts: Vec<[f64; 3]> = grid.iter().take(2).map(|&(w, _)| w).collect();
+    for i in 0..3 {
+        for end in [0.0, 1.0] {
+            if let Some(&(w, _)) = grid.iter().find(|(w, _)| w[i] == end)
+                && !starts.contains(&w)
+            {
+                starts.push(w);
+            }
+        }
+    }
     let mut best: Option<([f64; 3], f64)> = None;
-    for &(start, _) in grid.iter().take(3) {
-        let found = nelder_mead(f, start);
+    for start in starts {
+        let found = polish(start);
         if best.is_none_or(|b| found.1 < b.1) {
             best = Some(found);
         }
     }
-    best.map_or([0.2; 3], |b| b.0)
+    let mut w = best.map_or([0.2; 3], |b| b.0);
+    if w[0] == 0.0 {
+        w[1] = 0.0;
+    }
+    w
 }
 
 /// Brown's factor for the width of the m-th forecast's limits.
@@ -383,7 +557,8 @@ pub fn winters(input: &WintersInput) -> Result<Value, EngineError> {
 
     let weights = if input.optimize {
         let f = |w: [f64; 3]| sse(&us, multiplicative, w, initial);
-        optimal_weights(&f)
+        let polish = |w: [f64; 3]| newton_box(&us, multiplicative, initial, w);
+        optimal_weights(&f, &polish)
     } else {
         weights
     };

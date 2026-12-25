@@ -87,4 +87,32 @@ fn says_what_the_forecasts_promise_and_where_they_held() {
     let optimal = read(find("Optimal weights: compressor shipments"));
     let plain = texts(&optimal, "plain", Lang::En).join(" ");
     assert!(plain.contains("were chosen to make the misses one period ahead as small as they can be"), "{plain}");
+
+    // A level weight of 0 leaves the trend's weight with no effect, and says so.
+    let zero = read(find("Every weight 0"));
+    let plain = texts(&zero, "plain", Lang::En).join(" ");
+    assert!(plain.contains("The weight for the level is 0, so the level never follows new values"), "{plain}");
+    assert!(plain.contains("so its weight, 0, makes no difference"), "{plain}");
+    let details = texts(&zero, "details", Lang::En).join(" ");
+    assert!(details.contains("γ = 0 has no effect on the fits"), "{details}");
+
+    // An optimal level weight of 0: the trend's weight is shown as 0 and said not to matter.
+    let mut flat = find("Optimal weights: compressor shipments").clone();
+    flat["output"]["weights"] = json!({ "level": 0.0, "trend": 0.0, "seasonal": 0.25 });
+    let result = read(&flat);
+    for lang in [Lang::En, Lang::Es] {
+        let words = texts(&result, "plain", lang);
+        statlab_report::views::plain::check(&words, lang).unwrap();
+        let words = words.join(" ");
+        assert!(
+            words.contains(if lang == Lang::En {
+                "the best weight for the level came out as 0"
+            } else {
+                "la mejor ponderación del nivel resultó ser 0"
+            }),
+            "{words}"
+        );
+    }
+    let details = texts(&result, "details", Lang::En).join(" ");
+    assert!(details.contains("the search gives it as 0"), "{details}");
 }

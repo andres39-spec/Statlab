@@ -39,7 +39,7 @@ La actualización del nivel desestacionaliza la observación nueva con el índic
 
 **Valores iniciales.** StatLab los fija como los describe la ayuda del software de calidad habitual: L₀ y T₀ son la ordenada y la pendiente de la recta de mínimos cuadrados de los primeros p valores sobre los periodos 1, …, p, y cada índice estacional es la media, estación por estación, de los datos menos la recta de mínimos cuadrados de toda la serie sobre 1, …, n (la forma aditiva). Para la forma multiplicativa StatLab toma en cambio los datos entre esa recta, cosa que la ayuda no detalla; los índices promedian entonces 1. La actualización empieza en el periodo 1.
 
-**Pesos.** StatLab usa 0.2 para los tres por omisión. También puede buscar los pesos de 0 a 1 que hacen mínima la suma de los errores a un paso al cuadrado: una rejilla con pasos de 0.1 y luego el método símplex desde los tres mejores puntos, una opción de StatLab que el software de calidad habitual no ofrece.
+**Pesos.** StatLab usa 0.2 para los tres por omisión. También puede buscar los pesos de 0 a 1 que hacen mínima la suma de los errores a un paso al cuadrado: una rejilla con pasos de 0.1 y luego el método de Newton desde los dos mejores puntos y el mejor de cada cara del cubo, de modo que un peso que debe estar en 0 o en 1 se encuentra allí, una opción de StatLab que el software de calidad habitual no ofrece. Con el peso del nivel en 0 el nivel nunca sigue a los datos, así que la tendencia nunca cambia y su peso no influye; la búsqueda lo da entonces como 0.
 
 **Precisión.** MAPE es la media de |eₜ/yₜ| en porcentaje (sobre los valores distintos de 0, que StatLab deja fuera), MAD la media de |eₜ| y MSD la media de eₜ².
 

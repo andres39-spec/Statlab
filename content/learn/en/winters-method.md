@@ -39,7 +39,7 @@ The level update deseasonalizes the new observation with last cycle's index for 
 
 **Starting values.** StatLab sets them as common quality software's help describes: L₀ and T₀ are the intercept and slope of the least-squares line of the first p values on the periods 1, …, p, and each seasonal index is the mean, season by season, of the data less the least-squares line of the whole series on 1, …, n (the additive form). For the multiplicative form StatLab takes the data over that line instead, which the help does not spell out; the indices then average 1. Updating starts with period 1.
 
-**Weights.** StatLab's default is 0.2 for all three. It can also search for the weights from 0 to 1 that make the sum of squared one-step errors smallest: a grid with steps of 0.1, then the simplex method from the three best points, a StatLab option that common quality software does not offer.
+**Weights.** StatLab's default is 0.2 for all three. It can also search for the weights from 0 to 1 that make the sum of squared one-step errors smallest: a grid with steps of 0.1, then Newton's method from the two best points and the best on each face of the cube, so a weight that belongs at 0 or 1 is found there, a StatLab option that common quality software does not offer. With the level's weight at 0 the level never follows the data, so the trend never changes and its weight has no effect; the search then gives it as 0.
 
 **Accuracy.** MAPE is the mean of |eₜ/yₜ| as a percentage (over the values that are not 0, which StatLab leaves out), MAD the mean of |eₜ| and MSD the mean of eₜ².
 
