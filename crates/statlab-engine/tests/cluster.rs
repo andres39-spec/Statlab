@@ -26,7 +26,15 @@ fn scales(path: &str, value: &Value, out: &mut std::collections::HashMap<String,
     }
 }
 
-fn worst(standardized: bool, path: &str, key: &str, got: &Value, expected: &Value, scale: &std::collections::HashMap<String, f64>, out: &mut (f64, String)) {
+fn worst(
+    standardized: bool,
+    path: &str,
+    key: &str,
+    got: &Value,
+    expected: &Value,
+    scale: &std::collections::HashMap<String, f64>,
+    out: &mut (f64, String),
+) {
     match expected {
         Value::Object(map) => {
             for (k, value) in map {
@@ -146,6 +154,10 @@ fn the_extrusion_dies() {
         prints(&got["grandMeans"][j], mean, decimals);
         prints(&got["sds"][j], sd, decimals);
     }
+    // The similarity levels the article quotes, from the first join to the last.
+    let steps = got["steps"].as_array().unwrap();
+    prints(&steps[0]["similarity"], 89.9034, 4);
+    prints(&steps[6]["similarity"], 15.4993, 4);
 }
 
 fn observations(columns: Value, extra: Value) -> Result<Value, String> {
@@ -186,9 +198,9 @@ fn refusals() {
 /// join (centroid or median linkage) comes back above it.
 #[test]
 fn partition_by_similarity_stops_at_the_first_join_below() {
-    let got = observations(
-        json!([[0.0, 1.0, 5.0, 6.0, 20.0], [0.0, 0.0, 0.0, 0.0, 0.0]]),
-        json!({"partition": "similarity", "similarity": 90})).unwrap();
+    let got =
+        observations(json!([[0.0, 1.0, 5.0, 6.0, 20.0], [0.0, 0.0, 0.0, 0.0, 0.0]]), json!({"partition": "similarity", "similarity": 90}))
+            .unwrap();
     assert_eq!(got["done"], 2);
     assert_eq!(got["clusters"], json!([[1, 2], [3, 4], [5]]));
 }
@@ -206,4 +218,33 @@ fn two_thousand_observations() {
     let got = observations(json!(columns), json!({"linkage": "average", "distance": "squaredEuclidean", "clusters": 5})).unwrap();
     assert_eq!(got["steps"].as_array().unwrap().len(), 1999);
     assert!(start.elapsed().as_secs_f64() < 30.0);
+}
+
+/// The Learn article on clustering variables: eight extrusion signals from their correlations, by
+/// average linkage on 1 − |r| (similarity 100(1 − d), since d_max = 1) and, for its last
+/// paragraph, on 1 − r.
+#[test]
+fn the_extrusion_signals() {
+    let r = [
+        [1.0, 0.81, 0.65, -0.03, -0.23, 0.01, 0.12, -0.02],
+        [0.81, 1.0, 0.65, -0.05, -0.24, 0.08, 0.16, -0.14],
+        [0.65, 0.65, 1.0, 0.15, 0.02, 0.21, 0.05, -0.11],
+        [-0.03, -0.05, 0.15, 1.0, 0.84, 0.86, 0.35, -0.17],
+        [-0.23, -0.24, 0.02, 0.84, 1.0, 0.79, 0.26, -0.07],
+        [0.01, 0.08, 0.21, 0.86, 0.79, 1.0, 0.38, -0.19],
+        [0.12, 0.16, 0.05, 0.35, 0.26, 0.38, 1.0, -0.69],
+        [-0.02, -0.14, -0.11, -0.17, -0.07, -0.19, -0.69, 1.0],
+    ];
+    let condensed = |f: fn(f64) -> f64| -> Vec<f64> { (0..8).flat_map(|i| ((i + 1)..8).map(move |j| f(r[i][j]))).collect() };
+    let joins = amalgamate(8, condensed(|r| 1.0 - r.abs()), "average");
+    let printed: Vec<String> = joins.iter().map(|j| format!("{:.3}", j.distance)).collect();
+    assert_eq!(printed, ["0.140", "0.185", "0.190", "0.310", "0.350", "0.763", "0.892"]);
+    let similarity: Vec<String> = joins.iter().map(|j| format!("{:.1}", 100.0 * (1.0 - j.distance))).collect();
+    assert_eq!(similarity, ["86.0", "81.5", "81.0", "69.0", "65.0", "23.7", "10.8"]);
+    // Speed and output first, then motor load joins them (the average of 1 − 0.84 and 1 − 0.79).
+    assert_eq!((joins[0].a, joins[0].b), (3, 5));
+    assert_eq!(joins[1].b, 4);
+    // On 1 − r, die pressure and screen age are 1.69 apart, and screen age joins last, alone.
+    let signed = amalgamate(8, condensed(|r| 1.0 - r), "average");
+    assert_eq!(signed.last().map(|j| j.b), Some(7));
 }

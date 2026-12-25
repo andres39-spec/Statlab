@@ -446,17 +446,12 @@ pub fn cluster_observations(input: &ObservationsInput) -> Result<Value, EngineEr
         means.push((0..p).map(|j| cols[j].first + ldexp(mean_of(&raw, members, j), raw_power)).collect::<Vec<f64>>());
         measured_centroids.push(cm);
     }
-    let between: Vec<Vec<f64>> = measured_centroids
-        .iter()
-        .map(|a| measured_centroids.iter().map(|b| scale_d(distance(&input.distance, a, b))).collect())
-        .collect();
+    let between: Vec<Vec<f64>> =
+        measured_centroids.iter().map(|a| measured_centroids.iter().map(|b| scale_d(distance(&input.distance, a, b))).collect()).collect();
     let all: Vec<usize> = (0..n).collect();
     let grand: Vec<f64> = (0..p).map(|j| clustered_value(j, mean_of(clustered, &all, j))).collect();
     let grand_means: Vec<f64> = cols.iter().map(|c| c.first + c.mean_shift).collect();
-    let sds: Vec<f64> = cols
-        .iter()
-        .map(|c| ldexp((fsum(c.scaled.iter().map(|d| d * d)) / (n as f64 - 1.0)).sqrt(), c.power))
-        .collect();
+    let sds: Vec<f64> = cols.iter().map(|c| ldexp((fsum(c.scaled.iter().map(|d| d * d)) / (n as f64 - 1.0)).sqrt(), c.power)).collect();
     let monotone = joins.windows(2).all(|w| w[1].distance >= w[0].distance);
     Ok(json!({
         "n": n,

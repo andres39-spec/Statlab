@@ -3421,7 +3421,13 @@ pub fn notes(id: &str) -> Notes {
                     "De 2 a 50 columnas numéricas, una medición cada una; una fila con un valor faltante se deja fuera.",
                 ),
             ),
-            ("labels", n("A column naming each observation (a part, a lot), or null for row numbers.", "Una columna que nombra cada observación (una pieza, un lote), o null para los números de fila.")),
+            (
+                "labels",
+                n(
+                    "A column naming each observation (a part, a lot), or null for row numbers.",
+                    "Una columna que nombra cada observación (una pieza, un lote), o null para los números de fila.",
+                ),
+            ),
             (
                 "standardize",
                 n(
@@ -3450,7 +3456,13 @@ pub fn notes(id: &str) -> Notes {
                     "La partición final: \"clusters\" (parar en un número de conglomerados) o \"similarity\" (parar en un nivel de similitud).",
                 ),
             ),
-            ("clusters", n("With \"clusters\", how many clusters to keep (1 by default).", "Con \"clusters\", cuántos conglomerados conservar (1 por omisión).")),
+            (
+                "clusters",
+                n(
+                    "With \"clusters\", how many clusters to keep (1 by default).",
+                    "Con \"clusters\", cuántos conglomerados conservar (1 por omisión).",
+                ),
+            ),
             (
                 "similarity",
                 n(
@@ -3488,7 +3500,13 @@ pub fn notes(id: &str) -> Notes {
                     "La partición final: \"clusters\" (parar en un número de conglomerados) o \"similarity\" (parar en un nivel de similitud).",
                 ),
             ),
-            ("clusters", n("With \"clusters\", how many clusters to keep (1 by default).", "Con \"clusters\", cuántos conglomerados conservar (1 por omisión).")),
+            (
+                "clusters",
+                n(
+                    "With \"clusters\", how many clusters to keep (1 by default).",
+                    "Con \"clusters\", cuántos conglomerados conservar (1 por omisión).",
+                ),
+            ),
             (
                 "similarity",
                 n(

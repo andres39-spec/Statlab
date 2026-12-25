@@ -1111,6 +1111,30 @@ P = 1 / C(n_B + n_C, n_B)      (1/20 para 3 y 3)
 
 Si no, StatLab da la prueba exacta unilateral de Mann-Whitney de la suma de rangos W de B (rangos promedio para empates), P(W ≥ w) donde lo más alto es mejor y P(W ≤ w) donde lo es lo más bajo, de la distribución exacta de las sumas de rangos dados los empates. Consulta la [prueba de conteo de extremos de Tukey](learn:tukey-end-count-test) y la [prueba B vs C](learn:b-vs-c-test).
 
+## Conglomerado de observaciones y conglomerado de variables
+
+Entre dos observaciones x e y de p variables (cada una estandarizada a z = (x − x̄)/s con s sobre n − 1 si se pide):
+
+```formula
+Euclidiana:   d = √Σ (xⱼ − yⱼ)²,   euclidiana al cuadrado:   d = Σ (xⱼ − yⱼ)²
+Manhattan:   d = Σ |xⱼ − yⱼ|
+Pearson:   d = √Σ (xⱼ − yⱼ)² / sⱼ²,   Pearson al cuadrado:   d = Σ (xⱼ − yⱼ)² / sⱼ²
+```
+
+y entre dos variables, a partir de la r de Pearson, d = 1 − r o d = 1 − |r|. Los dos conglomerados más cercanos k y l se unen en m, y la distancia de cada otro conglomerado j a m sigue la recursión de Lance y Williams d(m, j) = α_k d(k, j) + α_l d(l, j) + β d(k, l) + γ |d(k, j) − d(l, j)|:
+
+```formula
+simple:   α = ½, ½,   β = 0,   γ = −½
+completo:   α = ½, ½,   β = 0,   γ = ½
+promedio:   α = N_k/N_m, N_l/N_m,   β = γ = 0
+McQuitty:   α = ½, ½,   β = γ = 0
+centroide:   α = N_k/N_m, N_l/N_m,   β = −N_k N_l / N_m²,   γ = 0
+mediana:   α = ½, ½,   β = −¼,   γ = 0
+Ward:   α = (N_j + N_k)/(N_j + N_m), (N_j + N_l)/(N_j + N_m),   β = −N_j/(N_j + N_m),   γ = 0
+```
+
+El nivel de similitud de cada unión es s = 100(1 − d/d_máx), con d_máx la mayor distancia entre dos elementos (2 para 1 − r y 1 para 1 − |r|); los enlaces de Ward, centroide y mediana pueden unir más allá de d_máx, por debajo de 0. Las distancias a no más de 10⁻¹² · d_máx de la menor están empatadas, y se une primero el par con los números más bajos. Para la partición final, el centroide c de cada conglomerado es la media de sus miembros, su suma de cuadrados dentro del conglomerado Σ ‖x − c‖², y las distancias de los miembros a los centroides y entre centroides van con la distancia elegida. Consulta [conglomerado de observaciones](learn:cluster-observations) y [conglomerado de variables](learn:cluster-variables).
+
 ## Gráficas de probabilidad
 
 Cada valor se grafica en su rango mediano (i − 0.3)/(N + 0.4), sobre ejes estirados para que una muestra de la distribución elegida caiga en línea recta. La línea ajustada es:

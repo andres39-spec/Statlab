@@ -29,8 +29,8 @@ use serde_json::{Map, Value};
 
 use super::descriptive::statistic as stat_text;
 use super::results::{
-    CurveName, CurvePlot, DendrogramPlot, EffectsPlot, HeatmapPlot, MeansPlot, SurfacePlot, TestBars, TestChart, TestHistogram, TestMessage, TestResult,
-    TestTable, ZonesChart,
+    CurveName, CurvePlot, DendrogramPlot, EffectsPlot, HeatmapPlot, MeansPlot, SurfacePlot, TestBars, TestChart, TestHistogram,
+    TestMessage, TestResult, TestTable, ZonesChart,
 };
 use super::results::{VariationLine, VariationPanel, VariationPlot};
 use super::{
@@ -1113,15 +1113,15 @@ pub fn known(result: &TestResult) -> bool {
             && message_known(&plot.y_title)
             && lines_known(&plot.lines)
             && plot.lower.iter().all(|lower| message_known(&lower.y_title) && lines_known(&lower.lines))
-    }) && result.dendrograms.iter().all(|plot| {
-        message_known(&plot.title) && message_known(&plot.y_title) && message_known(&plot.key)
-    }) && result.zones.iter().all(|chart| {
-        message_known(&chart.title)
-            && message_known(&chart.x_title)
-            && message_known(&chart.y_title)
-            && message_known(&chart.key)
-            && chart.names.iter().chain(&chart.lines).all(message_known)
-    }) && result.readings.iter().all(message_known)
+    }) && result.dendrograms.iter().all(|plot| message_known(&plot.title) && message_known(&plot.y_title) && message_known(&plot.key))
+        && result.zones.iter().all(|chart| {
+            message_known(&chart.title)
+                && message_known(&chart.x_title)
+                && message_known(&chart.y_title)
+                && message_known(&chart.key)
+                && chart.names.iter().chain(&chart.lines).all(message_known)
+        })
+        && result.readings.iter().all(message_known)
         && result.plain.iter().all(message_known)
         && result.details.iter().all(message_known)
         && result.glossary.iter().all(|(term, text)| message_known(term) && message_known(text))

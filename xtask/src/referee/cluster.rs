@@ -154,9 +154,8 @@ fn normal(random: &mut impl Random) -> f64 {
 /// Rows drawn about a few centers, each column in its own units, rounded to its decimals, with a
 /// cell left out now and then.
 fn draw(random: &mut impl Random, rows: usize, p: usize, groups: usize, missing: bool) -> Vec<Vec<Option<f64>>> {
-    let units: Vec<(f64, f64, i32)> = (0..p)
-        .map(|j| [(10.0, 1.0, 2), (0.05, 0.004, 4), (400.0, 25.0, 1), (-3.0, 0.5, 3)][(j + groups) % 4])
-        .collect();
+    let units: Vec<(f64, f64, i32)> =
+        (0..p).map(|j| [(10.0, 1.0, 2), (0.05, 0.004, 4), (400.0, 25.0, 1), (-3.0, 0.5, 3)][(j + groups) % 4]).collect();
     let centers: Vec<Vec<f64>> = (0..groups).map(|_| (0..p).map(|_| 3.0 * normal(random)).collect()).collect();
     let mut data = vec![Vec::with_capacity(rows); p];
     for i in 0..rows {
@@ -210,25 +209,52 @@ fn random(referee: &mut Referee) -> Result<()> {
 fn edges(referee: &mut Referee) -> Result<()> {
     let some = |values: &[f64]| values.iter().map(|&v| Some(v)).collect::<Vec<_>>();
     let base = [[1.2, 1.9, 3.1, 4.4, 5.0, 6.8, 7.1], [0.4, 0.3, 0.9, 0.7, 1.6, 1.1, 1.9]];
-    let shifted = |offset: f64, factor: f64| base.iter().map(|c| some(&c.iter().map(|v| offset + factor * v).collect::<Vec<_>>())).collect::<Vec<_>>();
+    let shifted = |offset: f64, factor: f64| {
+        base.iter().map(|c| some(&c.iter().map(|v| offset + factor * v).collect::<Vec<_>>())).collect::<Vec<_>>()
+    };
     let cases: Vec<(&str, &str, Vec<Vec<Option<f64>>>, Value)> = vec![
-        ("identical observations", OBSERVATIONS, vec![some(&[1.0, 1.0, 2.0, 2.0, 5.0]), some(&[3.0, 3.0, 4.0, 4.0, 1.0])], json!({ "clusters": 2 })),
+        (
+            "identical observations",
+            OBSERVATIONS,
+            vec![some(&[1.0, 1.0, 2.0, 2.0, 5.0]), some(&[3.0, 3.0, 4.0, 4.0, 1.0])],
+            json!({ "clusters": 2 }),
+        ),
         ("one row per cluster", OBSERVATIONS, shifted(0.0, 1.0), json!({ "clusters": 7, "linkage": "average" })),
         ("two observations", OBSERVATIONS, vec![some(&[1.0, 2.0]), some(&[5.0, 3.0])], json!({ "linkage": "ward" })),
         ("a billion off", OBSERVATIONS, shifted(1e9, 1.0), json!({ "standardize": true, "linkage": "centroid", "clusters": 3 })),
         ("near 1e150", OBSERVATIONS, shifted(0.0, 1e150), json!({ "linkage": "ward", "distance": "squaredEuclidean", "clusters": 2 })),
         ("near 1e-150", OBSERVATIONS, shifted(0.0, 1e-150), json!({ "linkage": "median", "distance": "manhattan", "clusters": 2 })),
-        ("Pearson distance", OBSERVATIONS, shifted(0.0, 1.0), json!({ "distance": "squaredPearson", "linkage": "mcquitty", "clusters": 3 })),
-        ("a constant column, standardized", OBSERVATIONS, vec![some(&[1.0, 2.0, 3.0]), some(&[4.0, 4.0, 4.0])], json!({ "standardize": true })),
+        (
+            "Pearson distance",
+            OBSERVATIONS,
+            shifted(0.0, 1.0),
+            json!({ "distance": "squaredPearson", "linkage": "mcquitty", "clusters": 3 }),
+        ),
+        (
+            "a constant column, standardized",
+            OBSERVATIONS,
+            vec![some(&[1.0, 2.0, 3.0]), some(&[4.0, 4.0, 4.0])],
+            json!({ "standardize": true }),
+        ),
         ("a constant column, unstandardized", OBSERVATIONS, vec![some(&[1.0, 2.0, 3.0]), some(&[4.0, 4.0, 4.0])], json!({ "clusters": 2 })),
-        ("missing values", OBSERVATIONS, vec![vec![Some(1.0), None, Some(3.0), Some(4.5), Some(9.0)], vec![Some(2.0), Some(2.0), None, Some(5.0), Some(8.0)]], json!({ "clusters": 2 })),
+        (
+            "missing values",
+            OBSERVATIONS,
+            vec![vec![Some(1.0), None, Some(3.0), Some(4.5), Some(9.0)], vec![Some(2.0), Some(2.0), None, Some(5.0), Some(8.0)]],
+            json!({ "clusters": 2 }),
+        ),
         ("similarity 100", OBSERVATIONS, shifted(0.0, 1.0), json!({ "partition": "similarity", "similarity": 100 })),
         ("similarity below 0", OBSERVATIONS, shifted(0.0, 1.0), json!({ "partition": "similarity", "similarity": -50, "linkage": "ward" })),
         ("variables a billion off", VARIABLES, shifted(1e9, 1.0), json!({ "linkage": "average" })),
         ("variables near 1e-150", VARIABLES, shifted(0.0, 1e-150), json!({ "distance": "absolute" })),
         ("two variables, two rows", VARIABLES, vec![some(&[1.0, 2.0]), some(&[5.0, 3.0])], json!({})),
         ("a constant variable", VARIABLES, vec![some(&[1.0, 2.0, 3.0]), some(&[4.0, 4.0, 4.0])], json!({})),
-        ("identical variables", VARIABLES, vec![some(&[1.0, 2.0, 4.0]), some(&[1.0, 2.0, 4.0]), some(&[3.0, 1.0, 2.0])], json!({ "clusters": 2, "linkage": "ward" })),
+        (
+            "identical variables",
+            VARIABLES,
+            vec![some(&[1.0, 2.0, 4.0]), some(&[1.0, 2.0, 4.0]), some(&[3.0, 1.0, 2.0])],
+            json!({ "clusters": 2, "linkage": "ward" }),
+        ),
     ];
     for (label, command, data, options) in cases {
         let (columns, settings) = study(command, &data, &options);

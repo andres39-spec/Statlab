@@ -34,9 +34,19 @@ d = 1 − r      (con signo)
 
 Con 1 − |r|, dos variables que se mueven en direcciones opuestas (r = −0.9) cuentan como cercanas, porque una predice a la otra. Eso sirve para preguntas de redundancia. Con 1 − r cuentan como lejanas, lo que sirve para preguntas sobre variables que suben juntas. Este ejemplo usa 1 − |r|.
 
-**3. Une paso a paso.** Empieza con cada variable sola. En cada paso, une los dos grupos más cercanos con una regla de enlace (simple, completo o promedio) y registra la distancia. Este ejemplo usa enlace promedio. Junto con la distancia se suele reportar un nivel de similitud, 100 × (1 − d).
+**3. Une paso a paso.** Empieza con cada variable sola. En cada paso, une los dos grupos más cercanos con una regla de enlace (simple, completo, promedio, o las reglas centroide, mediana, McQuitty y Ward del [conglomerado de observaciones](learn:cluster-observations)) y registra la distancia. Este ejemplo usa enlace promedio. Junto con la distancia se suele reportar un nivel de similitud, 100 × (1 − d/d_máx), donde d_máx es la mayor distancia posible: 1 para 1 − |r|, así que la similitud es 100 × (1 − d), y 2 para 1 − r.
 
 **4. Elige los grupos.** Busca un salto grande en la distancia de unión y comprueba que cada grupo tenga sentido físico.
+
+## Cómo hacerlo en StatLab
+
+1. Pon cada variable en su propia columna numérica, una fila por observación (una hora, una pieza, un lote), con las variables registradas juntas en cada fila.
+2. Elige **Estadísticas › Multivariado › Conglomerado de variables…** y escoge de 2 a 50 **Variables**.
+3. Escoge la **Distancia**, **Correlación (1 − r)** o **Correlación absoluta (1 − |r|)**, y el **Enlace** (simple, completo, promedio, centroide, mediana, McQuitty o Ward).
+4. En **Partición final**, da el **Número de conglomerados** que conservar, o un **Nivel de similitud**: StatLab hace entonces las uniones en orden mientras su similitud sea al menos ese nivel.
+5. Presiona **Aceptar**. StatLab da las correlaciones entre las variables (la r de Pearson, sobre las filas en que cada variable elegida tiene un valor; una fila con un valor faltante se deja fuera, y el resultado dice cuántas), cada unión con sus niveles de similitud y de distancia, el dendrograma con los conglomerados finales en color y las variables de cada conglomerado final.
+
+StatLab parte del enlace simple y de 1 − r, y su similitud divide entre la mayor distancia posible (2 para 1 − r, 1 para 1 − |r|), como el software de calidad habitual. Cuando dos uniones empatan, StatLab une primero el par de variables con el orden de columna más bajo; el software de calidad habitual no dice cómo rompe los empates, así que con correlaciones empatadas sus uniones pueden llegar en otro orden. StatLab trabaja con las columnas de los datos, no con una matriz de correlación: el ejemplo de abajo da las correlaciones que produjeron las 60 filas por hora del equipo.
 
 ## Ejemplo
 

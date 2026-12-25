@@ -181,6 +181,14 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         tools: &["stat.quality.tolerance-intervals", "stat.quality.acceptance-sampling"],
     },
     FormulaSection { heading: Localized { en: "OEE calculator", es: "Calculadora de OEE" }, tools: &["stat.quality.oee"] },
+    // P9: cluster observations and cluster variables.
+    FormulaSection {
+        heading: Localized {
+            en: "Cluster observations and cluster variables",
+            es: "Conglomerado de observaciones y conglomerado de variables",
+        },
+        tools: &["stat.multivariate.cluster-observations", "stat.multivariate.cluster-variables"],
+    },
     FormulaSection { heading: Localized { en: "Run chart", es: "Gráfica de corridas" }, tools: &["stat.quality.run-chart"] },
     FormulaSection {
         heading: Localized { en: "Chunky-data check", es: "Revisión de resolución de los datos" },

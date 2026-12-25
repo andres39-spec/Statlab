@@ -2579,11 +2579,20 @@ pub const pcdGoodMissing: Localized =
     Localized { en: "Type the value that marks a good unit.", es: "Escribe el valor que marca una unidad buena." };
 // P9: cluster observations and cluster variables.
 pub const cldColumns: Localized = Localized { en: "Variables", es: "Variables" };
-pub const cldColumnsHint: Localized = Localized { en: "2 to 50 numeric columns, one measurement each; a row with a missing value is left out.", es: "De 2 a 50 columnas numéricas, una medición cada una; una fila con un valor faltante se deja fuera." };
-pub const cldColumnsHintVariables: Localized = Localized { en: "2 to 50 numeric columns, the variables to group; a row with a missing value is left out.", es: "De 2 a 50 columnas numéricas, las variables que agrupar; una fila con un valor faltante se deja fuera." };
+pub const cldColumnsHint: Localized = Localized {
+    en: "2 to 50 numeric columns, one measurement each; a row with a missing value is left out.",
+    es: "De 2 a 50 columnas numéricas, una medición cada una; una fila con un valor faltante se deja fuera.",
+};
+pub const cldColumnsHintVariables: Localized = Localized {
+    en: "2 to 50 numeric columns, the variables to group; a row with a missing value is left out.",
+    es: "De 2 a 50 columnas numéricas, las variables que agrupar; una fila con un valor faltante se deja fuera.",
+};
 pub const cldTooMany: Localized = Localized { en: "Choose at most 50 columns.", es: "Elige como máximo 50 columnas." };
 pub const cldLabels: Localized = Localized { en: "Observation labels (optional)", es: "Etiquetas de las observaciones (opcional)" };
-pub const cldLabelsHint: Localized = Localized { en: "A column naming each row, such as a part or a lot; without one, rows go by their numbers.", es: "Una columna que nombra cada fila, como una pieza o un lote; sin ella, las filas van por su número." };
+pub const cldLabelsHint: Localized = Localized {
+    en: "A column naming each row, such as a part or a lot; without one, rows go by their numbers.",
+    es: "Una columna que nombra cada fila, como una pieza o un lote; sin ella, las filas van por su número.",
+};
 pub const cldStandardize: Localized = Localized { en: "Standardize the variables", es: "Estandarizar las variables" };
 pub const cldDistance: Localized = Localized { en: "Distance", es: "Distancia" };
 pub const cldEuclidean: Localized = Localized { en: "Euclidean", es: "Euclidiana" };
@@ -2605,9 +2614,13 @@ pub const cldPartition: Localized = Localized { en: "Final partition", es: "Part
 pub const cldByClusters: Localized = Localized { en: "Number of clusters", es: "Número de conglomerados" };
 pub const cldBySimilarity: Localized = Localized { en: "Similarity level", es: "Nivel de similitud" };
 pub const cldClusters: Localized = Localized { en: "Number of clusters", es: "Número de conglomerados" };
-pub const cldClustersInvalid: Localized = Localized { en: "Enter a whole number from 1 to 2000.", es: "Escribe un número entero de 1 a 2000." };
+pub const cldClustersInvalid: Localized =
+    Localized { en: "Enter a whole number from 1 to 2000.", es: "Escribe un número entero de 1 a 2000." };
 pub const cldSimilarity: Localized = Localized { en: "Similarity level", es: "Nivel de similitud" };
-pub const cldSimilarityHint: Localized = Localized { en: "Joins are made in order while their similarity is at least this; 100 means identical items, 0 the farthest pair.", es: "Las uniones se hacen en orden mientras su similitud sea al menos esta; 100 significa elementos idénticos y 0 el par más lejano." };
+pub const cldSimilarityHint: Localized = Localized {
+    en: "Joins are made in order while their similarity is at least this; 100 means identical items, 0 the farthest pair.",
+    es: "Las uniones se hacen en orden mientras su similitud sea al menos esta; 100 significa elementos idénticos y 0 el par más lejano.",
+};
 pub const DIALOGS: &[(&str, Localized)] = &[
     ("analysisVariables", analysisVariables),
     ("analysisNoNumeric", analysisNoNumeric),

@@ -25,7 +25,7 @@ Imagina que tienes ocho máquinas, cada una descrita por varias mediciones, y qu
 
 **1. Estandariza.** Si las variables están en unidades distintas, convierte cada una a z = (x − x̄)/s para que ninguna domine solo por su unidad.
 
-**2. Mide la distancia.** La opción usual es la distancia euclidiana entre elementos estandarizados. Otras son la distancia Manhattan y la euclidiana al cuadrado.
+**2. Mide la distancia.** La opción usual es la distancia euclidiana entre elementos estandarizados. Otras son la euclidiana al cuadrado, la Manhattan (la suma de las diferencias absolutas) y la de Pearson, que divide cada diferencia al cuadrado entre la varianza de su variable, una forma de estandarizar dentro de la distancia.
 
 **3. Elige un enlace**, la regla para la distancia entre dos grupos:
 
@@ -33,10 +33,24 @@ Imagina que tienes ocho máquinas, cada una descrita por varias mediciones, y qu
 - **Enlace completo:** el par más lejano. Da grupos compactos de tamaño parecido.
 - **Enlace promedio:** el promedio de todas las distancias entre pares. Un punto medio común, usado en este ejemplo.
 - **Método de Ward:** une el par que menos aumenta la suma de cuadrados total dentro de los grupos. Da grupos compactos y parejos.
+- **Enlaces centroide y mediana:** la distancia entre los centros de los grupos; el de la mediana pesa igual a ambos grupos sea cual sea su tamaño. Una unión posterior puede llegar a una distancia menor que una anterior, lo que hace el árbol más difícil de leer.
+- **Enlace de McQuitty:** la distancia del grupo nuevo a otro es el promedio simple de las distancias de los dos grupos unidos a él.
+
+Todos siguen una misma recursión, la de Lance y Williams (1967), que actualiza las distancias después de cada unión a partir de las de antes. Los enlaces de Ward, centroide y mediana tienen su significado de libro con distancias euclidianas al cuadrado.
 
 **4. Une paso a paso.** En cada paso, une los dos grupos más cercanos y registra la distancia a la que se unieron. Algunos programas reportan también un nivel de similitud, 100 × (1 − d / d_máx), donde d_máx es la mayor distancia entre dos elementos.
 
 **5. Corta el árbol.** Busca un salto grande en la distancia de unión. Detenerte justo antes del salto da grupos compactos por dentro y separados entre sí.
+
+## Cómo hacerlo en StatLab
+
+1. Pon cada medición en su propia columna numérica, una fila por elemento, y, si quieres, una columna que nombre cada elemento (un dado, un lote, un proveedor).
+2. Elige **Estadísticas › Multivariado › Conglomerado de observaciones…**, escoge de 2 a 50 **Variables** y, si quieres, las **Etiquetas de las observaciones**. Marca **Estandarizar las variables** cuando están en unidades distintas.
+3. Escoge la **Distancia** (euclidiana, euclidiana al cuadrado, Manhattan, Pearson o Pearson al cuadrado) y el **Enlace** (simple, completo, promedio, centroide, mediana, McQuitty o Ward).
+4. En **Partición final**, da el **Número de conglomerados** que conservar, o un **Nivel de similitud**: StatLab hace entonces las uniones en orden mientras su similitud sea al menos ese nivel.
+5. Presiona **Aceptar**. StatLab lista cada unión con sus niveles de similitud y de distancia, los conglomerados unidos, el número del conglomerado nuevo y su tamaño, y dibuja el dendrograma con los conglomerados finales en color y el corte como una línea punteada. Para la partición final da el tamaño de cada conglomerado, su suma de cuadrados dentro del conglomerado y la distancia promedio y máxima de sus miembros a su centroide, los centroides (y, si se estandarizó, las medias de cada conglomerado en las unidades de los datos), las distancias entre los centroides y el conglomerado de cada elemento. Una fila con un valor faltante en una columna elegida se deja fuera, y el resultado dice cuántas.
+
+StatLab parte del enlace simple, la distancia euclidiana, sin estandarizar y un conglomerado, como el software de calidad habitual. Dos cosas que saber al compararlos. Cuando dos uniones empatan (sus distancias a no más de 10⁻¹² de la mayor distancia una de otra), StatLab une primero el par con los números de fila más bajos, y el conglomerado nuevo conserva el número menor; el software de calidad habitual no dice cómo rompe los empates, así que con distancias empatadas sus uniones pueden llegar en otro orden. Y los enlaces de Ward, centroide y mediana se calculan con la recursión de Lance y Williams sobre la distancia elegida, como también lo hace el software de calidad habitual; con una distancia que no sea la euclidiana al cuadrado pierden su significado de libro, y una unión puede pasar la mayor distancia entre dos elementos, lo que da una similitud menor que 0.
 
 ## Ejemplo
 
@@ -53,7 +67,7 @@ Una planta de extrusión trabaja con ocho dados para el mismo perfil. Para plane
 | D7 | 0.082 | 1.15 | 460 |
 | D8 | 0.116 | 1.48 | 385 |
 
-Cada variable se estandariza (medias de 0.0739 mm, 1.155 µm y 422.0 kg/h; desviaciones estándar de 0.0328 mm, 0.327 µm y 33.4 kg/h). Con distancia euclidiana y enlace promedio, las uniones son:
+Cada variable se estandariza (medias de 0.0739 mm, 1.155 µm y 422.0 kg/h; desviaciones estándar de 0.0328 mm, 0.326 µm y 33.4 kg/h). Con distancia euclidiana y enlace promedio, las uniones son:
 
 | Paso | Se unen | Distancia | Grupos restantes |
 | --- | --- | --- | --- |
@@ -77,7 +91,7 @@ La distancia sube despacio hasta 1.244 y luego salta a 2.041. Deteniéndose en t
 | 2 | D2, D6, D7 | 0.081 mm | 1.10 µm | 458 kg/h |
 | 3 | D4, D8 | 0.115 mm | 1.62 µm | 381 kg/h |
 
-El grupo 1 reúne dados precisos y lisos con producción normal. El grupo 2 produce más rápido, pero con más desviación de pared, probablemente un ajuste de velocidad que conviene revisar. El grupo 3 es peor en las tres medidas: los dados desgastados, primeros en la fila para reacondicionar. Con enlace completo y enlace simple salen los mismos tres grupos con estos datos, lo que da más confianza.
+El grupo 1 reúne dados precisos y lisos con producción normal. El grupo 2 produce más rápido, pero con más desviación de pared, probablemente un ajuste de velocidad que conviene revisar. El grupo 3 es peor en las tres medidas: los dados desgastados, primeros en la fila para reacondicionar. Con enlace completo y enlace simple salen los mismos tres grupos con estos datos, lo que da más confianza. En StatLab, estas opciones (estandarizado, euclidiana, enlace promedio, 3 conglomerados) dan las mismas uniones, con niveles de similitud desde 89.9034 para D2 y D7 hasta 15.4993 en la última unión.
 
 ## Cómo interpretar los resultados
 

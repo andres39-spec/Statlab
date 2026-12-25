@@ -197,15 +197,14 @@ pub fn cluster_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
         plain.push(p("plainClNextVar"));
     } else {
         // The question, and how the measurements were weighed.
-        let mut first = vec![
-            m("plainClAskObs", &[("n", num("count", n)), ("p", num("count", pcount)), ("names", name_list.clone())]),
-            p("plainClHow"),
-        ];
+        let mut first =
+            vec![m("plainClAskObs", &[("n", num("count", n)), ("p", num("count", pcount)), ("names", name_list.clone())]), p("plainClHow")];
         let sds = numbers(&value["sds"]);
         if meta["standardize"].as_bool() == Some(true) {
             first.push(p("plainClStandardized"));
         } else if !distance.contains("earson") && sds.len() == names.len() && sds.iter().all(|s| s.is_finite() && *s > 0.0) {
-            let (big, small) = (0..sds.len()).fold((0, 0), |(b, s), j| (if sds[j] > sds[b] { j } else { b }, if sds[j] < sds[s] { j } else { s }));
+            let (big, small) =
+                (0..sds.len()).fold((0, 0), |(b, s), j| (if sds[j] > sds[b] { j } else { b }, if sds[j] < sds[s] { j } else { s }));
             let ratio = sds[big] / sds[small];
             if ratio >= 10.0 {
                 first.push(m(
@@ -244,7 +243,9 @@ pub fn cluster_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
                 let who = if ids.len() == 1 { m("plainClAlone", &[("name", json!(item_name(meta, ids[0])))]) } else { members(meta, ids) };
                 let values = [("g", num("count", (g + 1) as f64)), ("members", who)];
                 said.push(match (high.is_empty(), low.is_empty()) {
-                    (false, false) => m("plainClGroupHighLow", &[values[0].clone(), values[1].clone(), ("high", named(high)), ("low", named(low))]),
+                    (false, false) => {
+                        m("plainClGroupHighLow", &[values[0].clone(), values[1].clone(), ("high", named(high)), ("low", named(low))])
+                    }
                     (false, true) => m("plainClGroupHigh", &[values[0].clone(), values[1].clone(), ("high", named(high))]),
                     (true, false) => m("plainClGroupLow", &[values[0].clone(), values[1].clone(), ("low", named(low))]),
                     (true, true) => m("plainClGroupMiddle", &values),
@@ -324,7 +325,8 @@ pub fn cluster_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     );
     details.push(p("detailsClRecursion"));
     details.push(p("detailsClTies"));
-    let partition_values = [("k", num("count", k as f64)), ("done", num("count", done as f64)), ("steps", num("count", steps.len() as f64))];
+    let partition_values =
+        [("k", num("count", k as f64)), ("done", num("count", done as f64)), ("steps", num("count", steps.len() as f64))];
     match meta["similarity"].as_f64().filter(|_| meta["partition"].as_str() == Some("similarity")) {
         Some(level) => {
             let mut values = partition_values.to_vec();

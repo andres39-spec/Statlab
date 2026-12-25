@@ -123,7 +123,13 @@ fn cluster(tool: Tool, variables: bool) -> Form {
             });
             let level = move || {
                 if partition.get() == "similarity" {
-                    field(tool, dl::cldSimilarity, similarity_text, Signal::derive(move || similarity.with(|(_, p)| p.clone())), Some(dl::cldSimilarityHint))
+                    field(
+                        tool,
+                        dl::cldSimilarity,
+                        similarity_text,
+                        Signal::derive(move || similarity.with(|(_, p)| p.clone())),
+                        Some(dl::cldSimilarityHint),
+                    )
                 } else {
                     field(tool, dl::cldClusters, clusters_text, Signal::derive(move || clusters.with(|(_, p)| p.clone())), None)
                 }

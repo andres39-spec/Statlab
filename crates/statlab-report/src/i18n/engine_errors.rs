@@ -1379,7 +1379,10 @@ pub const ENGINE_ERRORS: &[(&str, &str)] = &[
         "Indica al menos una fila con el tiempo planificado, el tiempo de ciclo ideal y las cantidades total y buena.",
     ),
     // cluster.rs
-    ("The final partition's number of clusters is a whole number, 1 or more.", "El número de conglomerados de la partición final es un número entero, de 1 en adelante."),
+    (
+        "The final partition's number of clusters is a whole number, 1 or more.",
+        "El número de conglomerados de la partición final es un número entero, de 1 en adelante.",
+    ),
     (
         "The final partition asks for {} clusters, but only {} items have every value.",
         "La partición final pide {} conglomerados, pero solo {} elementos tienen todos los valores.",
@@ -1427,7 +1430,10 @@ pub const ENGINE_ERRORS: &[(&str, &str)] = &[
         "Cluster variables needs at least 2 rows with a value in every column.",
         "El conglomerado de variables necesita al menos 2 filas con un valor en cada columna.",
     ),
-    ("Cluster variables takes at most {} rows; these data have {}.", "El conglomerado de variables admite como máximo {} filas; estos datos tienen {}."),
+    (
+        "Cluster variables takes at most {} rows; these data have {}.",
+        "El conglomerado de variables admite como máximo {} filas; estos datos tienen {}.",
+    ),
     (
         "A correlation needs every column to vary; column {} has one value in every row used.",
         "Una correlación necesita que cada columna varíe; la columna {} tiene un solo valor en todas las filas usadas.",

@@ -1111,6 +1111,30 @@ P = 1 / C(n_B + n_C, n_B)      (1/20 for 3 and 3)
 
 Otherwise StatLab gives the exact one-sided Mann-Whitney test of B's rank sum W (average ranks for ties), P(W ≥ w) where higher is better and P(W ≤ w) where lower is, from the exact distribution of the rank sums given the ties. See the [Tukey end-count test](learn:tukey-end-count-test) and the [B vs C test](learn:b-vs-c-test).
 
+## Cluster observations and cluster variables
+
+Between two observations x and y on p variables (each standardized to z = (x − x̄)/s with s on n − 1 when asked):
+
+```formula
+Euclidean:   d = √Σ (xⱼ − yⱼ)²,   squared Euclidean:   d = Σ (xⱼ − yⱼ)²
+Manhattan:   d = Σ |xⱼ − yⱼ|
+Pearson:   d = √Σ (xⱼ − yⱼ)² / sⱼ²,   squared Pearson:   d = Σ (xⱼ − yⱼ)² / sⱼ²
+```
+
+and between two variables, from Pearson's r, d = 1 − r or d = 1 − |r|. The two closest clusters k and l are joined into m, and every other cluster j's distance to m follows Lance and Williams's recursion d(m, j) = α_k d(k, j) + α_l d(l, j) + β d(k, l) + γ |d(k, j) − d(l, j)|:
+
+```formula
+single:   α = ½, ½,   β = 0,   γ = −½
+complete:   α = ½, ½,   β = 0,   γ = ½
+average:   α = N_k/N_m, N_l/N_m,   β = γ = 0
+McQuitty:   α = ½, ½,   β = γ = 0
+centroid:   α = N_k/N_m, N_l/N_m,   β = −N_k N_l / N_m²,   γ = 0
+median:   α = ½, ½,   β = −¼,   γ = 0
+Ward:   α = (N_j + N_k)/(N_j + N_m), (N_j + N_l)/(N_j + N_m),   β = −N_j/(N_j + N_m),   γ = 0
+```
+
+Each join's similarity level is s = 100(1 − d/d_max), d_max the largest distance between two items (2 for 1 − r and 1 for 1 − |r|); Ward's, centroid and median linkage can join past d_max, below 0. Distances within 10⁻¹² · d_max of the smallest are tied, and the pair with the lowest numbers joins first. For the final partition, each cluster's centroid c is its members' mean, its within-cluster sum of squares Σ ‖x − c‖², and the distances from members to centroids and between centroids are by the chosen distance. See [cluster observations](learn:cluster-observations) and [cluster variables](learn:cluster-variables).
+
 ## Probability plots
 
 Each value is plotted at its median rank (i − 0.3)/(N + 0.4), on axes stretched so that a sample from the chosen distribution falls on a straight line. The fitted line is:

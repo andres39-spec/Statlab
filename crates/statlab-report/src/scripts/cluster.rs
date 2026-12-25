@@ -360,7 +360,9 @@ pub fn cluster_script(worksheet: &Worksheet, settings: &ClusterSettings) -> Resu
     }
     let names: Vec<String> = settings.columns.iter().map(|&c| variable_name(worksheet, c)).collect();
     let labels: Vec<String> = (0..rows)
-        .map(|i| settings.labels.filter(|_| !settings.variables).and_then(|c| cell_text(worksheet, c, i)).unwrap_or_else(|| (i + 1).to_string()))
+        .map(|i| {
+            settings.labels.filter(|_| !settings.variables).and_then(|c| cell_text(worksheet, c, i)).unwrap_or_else(|| (i + 1).to_string())
+        })
         .collect();
     let title = command;
     let mut code = format!(
@@ -373,7 +375,10 @@ pub fn cluster_script(worksheet: &Worksheet, settings: &ClusterSettings) -> Resu
             .join("\n"),
     );
     if settings.variables {
-        code.push_str(&format!("# The distance between variables: \"correlation\" (1 − r) or \"absolute\" (1 − |r|).\ndistance_kind = {}\n", json!(settings.distance)));
+        code.push_str(&format!(
+            "# The distance between variables: \"correlation\" (1 − r) or \"absolute\" (1 − |r|).\ndistance_kind = {}\n",
+            json!(settings.distance)
+        ));
     } else {
         code.push_str(&format!(
             "# Standardize each column to (x − mean)/s first; the distance: \"euclidean\", \"squaredEuclidean\",\n# \"manhattan\", \"pearson\" or \"squaredPearson\".\nstandardize = {}\ndistance_kind = {}\n",
@@ -562,10 +567,18 @@ pub fn read_cluster(meta: &statlab_data::json::Js, value: Option<&statlab_data::
             .iter()
             .enumerate()
             .map(|(g, members)| {
-                vec![cluster_name(g), json!(members.len()), json!(members.iter().map(|id| item_name(&meta, *id)).collect::<Vec<_>>().join(", "))]
+                vec![
+                    cluster_name(g),
+                    json!(members.len()),
+                    json!(members.iter().map(|id| item_name(&meta, *id)).collect::<Vec<_>>().join(", ")),
+                ]
             })
             .collect();
-        tables.push(table(p("clFinalVariables"), &[(p("clCluster"), "text"), (p("clSizeVariables"), "count"), (p("clMembers"), "text")], rows));
+        tables.push(table(
+            p("clFinalVariables"),
+            &[(p("clCluster"), "text"), (p("clSizeVariables"), "count"), (p("clMembers"), "text")],
+            rows,
+        ));
     } else {
         let stats = value["stats"].as_array()?;
         let rows: Vec<Vec<Value>> = stats

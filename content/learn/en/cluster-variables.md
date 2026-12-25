@@ -34,9 +34,19 @@ d = 1 − r      (sign kept)
 
 With 1 − |r|, two variables that move in opposite directions (r = −0.9) count as close, because one predicts the other. That suits redundancy questions. With 1 − r, they count as far apart, which suits questions about variables that rise together. This example uses 1 − |r|.
 
-**3. Join step by step.** Start with each variable alone. At each step, join the two closest clusters using a linkage rule (single, complete or average) and record the distance. This example uses average linkage. A similarity level, 100 × (1 − d), is often reported alongside the distance.
+**3. Join step by step.** Start with each variable alone. At each step, join the two closest clusters using a linkage rule (single, complete, average, or the centroid, median, McQuitty and Ward rules of [clustering observations](learn:cluster-observations)) and record the distance. This example uses average linkage. A similarity level, 100 × (1 − d/d_max), is often reported alongside the distance, where d_max is the largest distance possible: 1 for 1 − |r|, so the similarity is 100 × (1 − d), and 2 for 1 − r.
 
 **4. Choose the clusters.** Look for a large jump in the joining distance, and check that each group makes physical sense.
+
+## How to do it in StatLab
+
+1. Put each variable in its own numeric column, one row per observation (an hour, a part, a batch), with the variables recorded together on each row.
+2. Choose **Stat › Multivariate › Cluster variables…** and pick 2 to 50 **Variables**.
+3. Pick the **Distance**, **Correlation (1 − r)** or **Absolute correlation (1 − |r|)**, and the **Linkage** (single, complete, average, centroid, median, McQuitty or Ward).
+4. Under **Final partition**, give the **Number of clusters** to keep, or a **Similarity level**: StatLab then carries out the joins in order while their similarity is at least that level.
+5. Press **OK**. StatLab gives the correlations between the variables (Pearson's r, over the rows where every chosen variable has a value; a row with a missing value is left out, and the result says how many), every join with its similarity and distance levels, the dendrogram with the final clusters in color, and the variables in each final cluster.
+
+StatLab starts from single linkage and 1 − r, and its similarity divides by the largest distance possible (2 for 1 − r, 1 for 1 − |r|), as common quality software does. When two joins are tied, StatLab joins the pair of variables with the lowest column order first; common quality software does not say how it breaks ties, so with tied correlations its joins can come in another order. StatLab works from the data's columns, not from a correlation matrix: the example below gives the correlations the team's 60 hourly rows produced.
 
 ## Example
 

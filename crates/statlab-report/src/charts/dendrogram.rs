@@ -87,12 +87,7 @@ pub fn dendrogram_drawing(input: &DendrogramInput) -> Option<Drawing> {
         };
         let (xl, xr) = (f.x(x[left]), f.x(x[right]));
         let top = f.y(height);
-        let points = vec![
-            [xl, f.y(y[left])],
-            [xl, top],
-            [xr, top],
-            [xr, f.y(y[right])],
-        ];
+        let points = vec![[xl, f.y(y[left])], [xl, top], [xr, top], [xr, f.y(y[right])]];
         shapes.push(Shape::path(points, color, 1.5).part("join").tip((input.tip)(i)));
         x.push((x[left] + x[right]) / 2.0);
         y.push(height);
