@@ -311,8 +311,7 @@ impl<'a> Builder<'a> {
                     let (a, b) = (column("first").unwrap_or(0), column("second").unwrap_or(0));
                     let (first, second) = (values_of(self.worksheet, a), values_of(self.worksheet, b));
                     let pairs = first.iter().zip(second).enumerate();
-                    let kept: Vec<(usize, f64)> =
-                        pairs.filter_map(|(row, (a, b))| Some((row + 1, less(finite(a)?, finite(b)?)))).collect();
+                    let kept: Vec<(usize, f64)> = pairs.filter_map(|(row, (a, b))| Some((row + 1, less(finite(a)?, finite(b)?)))).collect();
                     (vec![kept.iter().map(|(_, d)| *d).collect()], vec![kept.iter().map(|(row, _)| *row).collect()])
                 }
                 "two-t" | "two-variances" => {
@@ -347,7 +346,14 @@ impl<'a> Builder<'a> {
             if matches!(test.as_str(), "two-t" | "one-way") {
                 let ws = Worksheet { columns: vec![numeric("a", &PLACEHOLDER), numeric("b", &PLACEHOLDER)] };
                 let settings = json!({ "columns": ["a", "b"] });
-                self.section("spread", "stat.anova.equal-variances", &ws, settings, &[("levels", "levels"), ("names", "[str(i) for i in range(len(levels))]")], "levels")?;
+                self.section(
+                    "spread",
+                    "stat.anova.equal-variances",
+                    &ws,
+                    settings,
+                    &[("levels", "levels"), ("names", "[str(i) for i in range(len(levels))]")],
+                    "levels",
+                )?;
             }
             let mut settings = json!({ "sizes": [2], "differences": [1], "powers": [], "sigma": 1, "alpha": alpha });
             if test == "one-way" {
@@ -674,7 +680,8 @@ impl<'a> Builder<'a> {
             }
             self.option("lows", "lows", json!(lows));
             self.option("highs", "highs", json!(highs));
-            let settings = json!({ "factors": 2, "corners": 4, "order": 1, "replicates": [1], "effects": [1], "sigma": 1, "alpha": s["alpha"] });
+            let settings =
+                json!({ "factors": 2, "corners": 4, "order": 1, "replicates": [1], "effects": [1], "sigma": 1, "alpha": s["alpha"] });
             let parameters = [("corners", "corners"), ("terms", "terms"), ("sigma", "sigma"), ("effects", "effects")];
             let empty = Worksheet { columns: Vec::new() };
             self.section("power", "stat.power.factorial", &empty, settings, &parameters, "corners, terms, sigma, effects")?;

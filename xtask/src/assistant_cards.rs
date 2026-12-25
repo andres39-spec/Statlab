@@ -164,12 +164,12 @@ fn good(kind: &str, random: &mut impl Random) -> (Worksheet, Value) {
 }
 
 /// How many cards of good data hold a Caution or a Stop. A card makes three to eight checks at once
-/// on good data, each a hypothesis test at 1 in 100 or a rule luck breaks about as rarely, so some
-/// cards in ten or twenty caution by luck, which the card itself says.
+/// on good data, each a hypothesis test at 1 in 100 or a rule luck breaks about as rarely, so
+/// 2 to 7 cards in 100 caution by luck, which the card itself says.
 #[test]
 fn good_data_are_rarely_cautioned() {
-    // Enough here to hold the rates below their bound; the article's come from 4,000 of each kind,
-    // `STATLAB_SETS=4000 cargo test --release -p xtask good_data -- --nocapture`.
+    // Enough here to hold the rates below their bound; the article's come from 1,000 of each kind,
+    // `STATLAB_SETS=1000 cargo test --release -p xtask good_data -- --nocapture`.
     let sets: usize = std::env::var("STATLAB_SETS").ok().and_then(|n| n.parse().ok()).unwrap_or(100);
     let kinds =
         ["two samples", "three groups", "capability", "individuals chart", "averages chart", "gauge study", "regression", "experiment"];
@@ -185,10 +185,13 @@ fn good_data_are_rarely_cautioned() {
                     for _ in 0..sets {
                         let (worksheet, step) = good(kind, &mut random);
                         let (_, checks) = card(&worksheet, &step).unwrap();
-                        let raised: Vec<&Value> = checks.iter().filter(|each| ["caution", "stop"].contains(&word(each, "verdict"))).collect();
+                        let raised: Vec<&Value> =
+                            checks.iter().filter(|each| ["caution", "stop"].contains(&word(each, "verdict"))).collect();
                         cautioned += usize::from(!raised.is_empty());
                         for each in raised {
-                            *by_check.entry(format!("{} {} {}", word(each, "verdict"), word(each, "id"), word(each, "case"))).or_insert(0) += 1;
+                            *by_check
+                                .entry(format!("{} {} {}", word(each, "verdict"), word(each, "id"), word(each, "case")))
+                                .or_insert(0) += 1;
                         }
                     }
                     (*kind, cautioned, by_check)
@@ -216,11 +219,16 @@ fn the_examples_have_their_report_cards() {
         for lang in [Lang::En, Lang::Es] {
             let built = crate::build::run_example(&example, lang).unwrap();
             let entries = to_serde(&built.content.output);
-            let entry = entries.as_array().unwrap().iter().find(|entry| entry["analysis"] == area).unwrap_or_else(|| panic!("{id}: no card"));
+            let entry =
+                entries.as_array().unwrap().iter().find(|entry| entry["analysis"] == area).unwrap_or_else(|| panic!("{id}: no card"));
             let result = AnalysisResult::from_value(&entry["status"]["result"]).unwrap_or_else(|_| panic!("{id}: {}", entry["status"]));
             let view = result_view(&result, example_regional(lang), lang);
             assert!(view.tables[0].table.rows.len() >= 5, "{id}");
-            println!("{id} {lang:?}\n{}\n{}", view.plain.join("\n"), view.tables.iter().flat_map(|t| &t.table.rows).map(|row| row.join(" | ")).collect::<Vec<_>>().join("\n"));
+            println!(
+                "{id} {lang:?}\n{}\n{}",
+                view.plain.join("\n"),
+                view.tables.iter().flat_map(|t| &t.table.rows).map(|row| row.join(" | ")).collect::<Vec<_>>().join("\n")
+            );
         }
     }
 }

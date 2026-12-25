@@ -41,8 +41,7 @@ fn settings_of(worksheet: &Worksheet, step: &Value) -> Result<(String, Value)> {
 /// Hold a card's Python to the engine; its checks' verdicts, or None if both refuse.
 fn card(referee: &mut Referee, worksheet: &Worksheet, step: &Value, label: &str) -> Result<Option<Vec<String>>> {
     let (id, settings) = settings_of(worksheet, step).map_err(|error| format!("{label}: {error}"))?;
-    let run =
-        analysis_run(&id, worksheet, &settings, DEFAULT_REGIONAL, &natural_compare).map_err(|error| format!("{label}: {error}"))?;
+    let run = analysis_run(&id, worksheet, &settings, DEFAULT_REGIONAL, &natural_compare).map_err(|error| format!("{label}: {error}"))?;
     match referee.verdict(&id, worksheet, &settings).map_err(|error| format!("{label}: {error}"))? {
         Verdict::BothRefused => Ok(None),
         Verdict::Differ(found) => {
@@ -126,11 +125,32 @@ fn step(command: &str, settings: Value, more: Value) -> Value {
 }
 
 const COMPARISONS_FINDINGS: &[&str] = &[
-        "good:power", "caution:weak", "stop:blind", "good:sees", "caution:few", "caution:unusual", "good:nothingUnusual", "good:large",
-        "good:ordinary", "caution:skewed", "good:alike", "caution:unequalPooled", "good:unequal", "good:steady", "good:oneWay",
-        "caution:otherWay", "good:bothWays", "stop:spreadUnknown", "caution:spreadRough", "good:spreadKnown", "good:cells",
-        "caution:rareEvents", "good:exact", "good:rate", "caution:manyGaps",
-    ];
+    "good:power",
+    "caution:weak",
+    "stop:blind",
+    "good:sees",
+    "caution:few",
+    "caution:unusual",
+    "good:nothingUnusual",
+    "good:large",
+    "good:ordinary",
+    "caution:skewed",
+    "good:alike",
+    "caution:unequalPooled",
+    "good:unequal",
+    "good:steady",
+    "good:oneWay",
+    "caution:otherWay",
+    "good:bothWays",
+    "stop:spreadUnknown",
+    "caution:spreadRough",
+    "good:spreadKnown",
+    "good:cells",
+    "caution:rareEvents",
+    "good:exact",
+    "good:rate",
+    "caution:manyGaps",
+];
 
 pub fn comparisons_sets() -> Vec<Set> {
     let mut random = create_random(20261225);
@@ -161,7 +181,10 @@ pub fn comparisons_sets() -> Vec<Set> {
             0 => ("stat.basic.one-t", with(json!({ "columns": ["A"], "hypothesized": 20 }))),
             1 | 2 => ("stat.basic.two-t", with(json!({ "first": "A", "second": "B", "pooled": case % 2 == 1 }))),
             3 => ("stat.basic.paired-t", with(json!({ "first": "A", "second": "B" }))),
-            4 => ("stat.anova.one-way", json!({ "columns": ["A", "B", "C"], "level": level, "equalVariances": case % 2 == 0, "comparisons": ([["tukey"], ["games-howell"]][case % 2]) })),
+            4 => (
+                "stat.anova.one-way",
+                json!({ "columns": ["A", "B", "C"], "level": level, "equalVariances": case % 2 == 0, "comparisons": ([["tukey"], ["games-howell"]][case % 2]) }),
+            ),
             5 => ("stat.basic.two-variances", with(json!({ "first": "A", "second": "B", "normal": case % 2 == 1 }))),
             _ => ("stat.basic.one-variance", with(json!({ "columns": ["A"], "hypothesized": sd }))),
         };
@@ -176,11 +199,12 @@ pub fn comparisons_sets() -> Vec<Set> {
         let (a, b) = (events(&mut random, p), events(&mut random, p * 1.5));
         let counts: Vec<Option<f64>> = (0..n).map(|_| Some((random.next() * 3.0 * p).floor())).collect();
         let kinds: Vec<Option<&str>> = (0..n)
-            .map(|_| if case % 5 == 0 && random.next() < 0.2 { None } else { Some(["scratch", "dent", "short"][(random.next() * 3.0) as usize]) })
+            .map(|_| {
+                if case % 5 == 0 && random.next() < 0.2 { None } else { Some(["scratch", "dent", "short"][(random.next() * 3.0) as usize]) }
+            })
             .collect();
         let shifts: Vec<Option<&str>> = (0..n).map(|_| Some(if random.next() < 0.6 { "day" } else { "night" })).collect();
-        let ws =
-            sheet(vec![numeric("A", a), numeric("B", b), numeric("Counts", counts), texts("Defect", &kinds), texts("Shift", &shifts)]);
+        let ws = sheet(vec![numeric("A", a), numeric("B", b), numeric("Counts", counts), texts("Defect", &kinds), texts("Shift", &shifts)]);
         let alternative = ["not-equal", "less", "greater"][case % 3];
         let more = json!({ "difference": if case % 4 == 3 { Value::Null } else { json!([0.1, 0.25][case % 2]) } });
         let (command, settings) = match case % 5 {
@@ -200,7 +224,16 @@ fn comparisons(referee: &mut Referee) -> Result<()> {
     hold(referee, comparisons_sets(), COMPARISONS_FINDINGS)
 }
 
-const CAPABILITY_FINDINGS: &[&str] = &["good:values", "caution:valuesFew", "stop:valuesHardlyAny", "good:steady", "good:bell", "caution:notBell", "good:fine", "good:oneLimit"];
+const CAPABILITY_FINDINGS: &[&str] = &[
+    "good:values",
+    "caution:valuesFew",
+    "stop:valuesHardlyAny",
+    "good:steady",
+    "good:bell",
+    "caution:notBell",
+    "good:fine",
+    "good:oneLimit",
+];
 
 pub fn capability_sets() -> Vec<Set> {
     let mut random = create_random(31415);
@@ -212,7 +245,8 @@ pub fn capability_sets() -> Vec<Set> {
         let values = sample(&mut random, n, 25.0, if fault == 6 { 1.0 } else { 0.5 }, fault);
         let counts: Vec<Option<f64>> = (0..n.min(30)).map(|_| Some((random.next() * [12.0, 6.0][case % 2]).floor())).collect();
         let ws = sheet(vec![numeric("Diameter", values), numeric("Counts", counts)]);
-        let (lsl, usl) = [(json!(23), json!(27)), (json!(24), json!(29)), (Value::Null, json!(27)), (json!(20), json!(35))][case % 4].clone();
+        let (lsl, usl) =
+            [(json!(23), json!(27)), (json!(24), json!(29)), (Value::Null, json!(27)), (json!(20), json!(35))][case % 4].clone();
         let (command, settings) = match case % 7 {
             0..=3 => {
                 let size = [1, 5, 10][case % 3];
@@ -221,7 +255,9 @@ pub fn capability_sets() -> Vec<Set> {
                     json!({ "columns": ["Diameter"], "subgroup": { "kind": "number", "value": size }, "lsl": lsl, "usl": usl }),
                 )
             }
-            4 => ("stat.quality.capability.nonnormal", json!({ "columns": ["Diameter"], "distribution": "weibull", "lsl": lsl, "usl": usl })),
+            4 => {
+                ("stat.quality.capability.nonnormal", json!({ "columns": ["Diameter"], "distribution": "weibull", "lsl": lsl, "usl": usl }))
+            }
             5 => ("stat.quality.capability.binomial", json!({ "columns": ["Counts"], "size": { "kind": "number", "value": 100 } })),
             _ => ("stat.quality.capability.poisson", json!({ "columns": ["Counts"], "size": { "kind": "number", "value": 10 } })),
         };
@@ -236,9 +272,18 @@ fn capability(referee: &mut Referee) -> Result<()> {
 }
 
 const CONTROL_CHARTS_FINDINGS: &[&str] = &[
-        "good:points", "caution:pointsFew", "stop:pointsHardlyAny", "good:subgroups", "good:rational", "caution:between", "good:forgets",
-        "good:counts", "caution:smallCounts", "good:chanceScatter", "good:steady",
-    ];
+    "good:points",
+    "caution:pointsFew",
+    "stop:pointsHardlyAny",
+    "good:subgroups",
+    "good:rational",
+    "caution:between",
+    "good:forgets",
+    "good:counts",
+    "caution:smallCounts",
+    "good:chanceScatter",
+    "good:steady",
+];
 
 pub fn control_charts_sets() -> Vec<Set> {
     let mut random = create_random(271828);
@@ -279,7 +324,8 @@ fn control_charts(referee: &mut Referee) -> Result<()> {
     hold(referee, control_charts_sets(), CONTROL_CHARTS_FINDINGS)
 }
 
-const MEASUREMENT_FINDINGS: &[&str] = &["good:parts", "caution:fewParts", "good:operators", "good:balanced", "good:masters", "good:repeated"];
+const MEASUREMENT_FINDINGS: &[&str] =
+    &["good:parts", "caution:fewParts", "good:operators", "good:balanced", "good:masters", "good:repeated"];
 
 pub fn measurement_sets() -> Vec<Set> {
     let mut random = create_random(161803);
@@ -302,7 +348,8 @@ pub fn measurement_sets() -> Vec<Set> {
                 }
             }
         }
-        let known: Vec<Option<&str>> = part.iter().map(|p| Some(if p.unwrap_or(0.0) as usize % 3 == 1 { "fail" } else { "pass" })).collect();
+        let known: Vec<Option<&str>> =
+            part.iter().map(|p| Some(if p.unwrap_or(0.0) as usize % 3 == 1 { "fail" } else { "pass" })).collect();
         let reference: Vec<Option<f64>> = part.iter().map(|p| p.map(|p| p * 2.0)).collect();
         let read: Vec<Option<f64>> = reference.iter().map(|r| r.map(|r| round(r + 0.02 * r + 0.1 * normal(&mut random), 3))).collect();
         let one = sample(&mut random, [50, 30, 20][case % 3], 25.0, 0.01, [0, 2, 3][case % 3]);
@@ -337,7 +384,18 @@ fn measurement(referee: &mut Referee) -> Result<()> {
     hold(referee, measurement_sets(), MEASUREMENT_FINDINGS)
 }
 
-const REGRESSIONS_FINDINGS: &[&str] = &["good:rows", "caution:fewRows", "good:straight", "caution:bend", "good:curved", "good:noFarRow", "caution:farRow", "good:level", "good:separate", "stop:inseparable"];
+const REGRESSIONS_FINDINGS: &[&str] = &[
+    "good:rows",
+    "caution:fewRows",
+    "good:straight",
+    "caution:bend",
+    "good:curved",
+    "good:noFarRow",
+    "caution:farRow",
+    "good:level",
+    "good:separate",
+    "stop:inseparable",
+];
 
 pub fn regressions_sets() -> Vec<Set> {
     let mut random = create_random(141421);
@@ -361,7 +419,8 @@ pub fn regressions_sets() -> Vec<Set> {
         if case % 6 == 5 {
             y[n / 2] = y[n / 2].map(|y| y + 15.0);
         }
-        let event: Vec<Option<f64>> = x.iter().map(|x| Some(f64::from(u8::from(random.next() < 1.0 / (1.0 + (2.0 - 0.5 * x).exp()))))).collect();
+        let event: Vec<Option<f64>> =
+            x.iter().map(|x| Some(f64::from(u8::from(random.next() < 1.0 / (1.0 + (2.0 - 0.5 * x).exp()))))).collect();
         let count: Vec<Option<f64>> = x.iter().map(|x| Some((random.next() * (0.2 * x).exp() * 3.0).floor())).collect();
         let mut xs: Vec<Option<f64>> = x.into_iter().map(Some).collect();
         let mut zs: Vec<Option<f64>> = z.into_iter().map(Some).collect();
@@ -373,12 +432,22 @@ pub fn regressions_sets() -> Vec<Set> {
         }
         let mut groups = groups;
         groups.resize(xs.len(), Some("north"));
-        let ws = sheet(vec![numeric("Y", y), numeric("X", xs), numeric("Z", zs), texts("Site", &groups), numeric("Event", event), numeric("Count", count)]);
+        let ws = sheet(vec![
+            numeric("Y", y),
+            numeric("X", xs),
+            numeric("Z", zs),
+            texts("Site", &groups),
+            numeric("Event", event),
+            numeric("Count", count),
+        ]);
         let model = ["linear", "interactions", "quadratic"][(case / 4) % 3];
         let fit = json!({ "response": "Y", "continuous": ["X", "Z"], "categorical": if case % 2 == 0 { json!(["Site"]) } else { json!([]) },
             "model": model, "predict": predict, "selection": if case % 7 == 3 { "stepwise" } else { "none" } });
         let (command, settings) = match case % 4 {
-            0 if case % 8 == 0 => ("stat.regression.fitted-line", json!({ "response": "Y", "predictor": "X", "model": (["linear", "quadratic"][(case / 8) % 2]), "predict": if predict { json!([5, 30]) } else { json!([]) } })),
+            0 if case % 8 == 0 => (
+                "stat.regression.fitted-line",
+                json!({ "response": "Y", "predictor": "X", "model": (["linear", "quadratic"][(case / 8) % 2]), "predict": if predict { json!([5, 30]) } else { json!([]) } }),
+            ),
             0..=2 => ("stat.regression.fit", fit),
             _ if case % 8 == 3 => ("stat.regression.binary-logistic", json!({ "response": "Event", "continuous": ["X"] })),
             _ => ("stat.regression.poisson", json!({ "response": "Count", "continuous": ["X", "Z"] })),
@@ -393,7 +462,21 @@ fn regressions(referee: &mut Referee) -> Result<()> {
     hold(referee, regressions_sets(), REGRESSIONS_FINDINGS)
 }
 
-const EXPERIMENTS_FINDINGS: &[&str] = &["good:repeats", "caution:noRepeats", "good:effectPower", "none:noDifference", "good:balancedRuns", "caution:unbalancedRuns", "good:asPlanned", "caution:missed", "good:apart", "caution:sharedMain", "good:middleStraight", "caution:middleBend", "good:modelFits"];
+const EXPERIMENTS_FINDINGS: &[&str] = &[
+    "good:repeats",
+    "caution:noRepeats",
+    "good:effectPower",
+    "none:noDifference",
+    "good:balancedRuns",
+    "caution:unbalancedRuns",
+    "good:asPlanned",
+    "caution:missed",
+    "good:apart",
+    "caution:sharedMain",
+    "good:middleStraight",
+    "caution:middleBend",
+    "good:modelFits",
+];
 
 pub fn experiments_sets() -> Vec<Set> {
     let mut random = create_random(173205);
@@ -463,7 +546,8 @@ fn experiments(referee: &mut Referee) -> Result<()> {
     hold(referee, experiments_sets(), EXPERIMENTS_FINDINGS)
 }
 
-const GRAPHS_FINDINGS: &[&str] = &["good:enoughToDraw", "caution:fewToDraw", "stop:tooFewToDraw", "good:noGaps", "caution:manyGaps", "good:clear", "caution:stacked"];
+const GRAPHS_FINDINGS: &[&str] =
+    &["good:enoughToDraw", "caution:fewToDraw", "stop:tooFewToDraw", "good:noGaps", "caution:manyGaps", "good:clear", "caution:stacked"];
 
 pub fn graphs_sets() -> Vec<Set> {
     let mut random = create_random(223606);
@@ -501,14 +585,42 @@ pub fn edges_sets() -> Vec<Set> {
     let far = sheet(vec![column("A", &huge), column("B", &tiny)]);
     let two = sheet(vec![column("A", &[1.0, 2.0]), column("B", &[1.5, 2.5])]);
     let cases: Vec<(&str, &Worksheet, Value)> = vec![
-        ("every value the same", &flat, step("stat.basic.one-t", json!({ "columns": ["A"], "hypothesized": 5 }), json!({ "difference": 1 }))),
-        ("one sample without spread", &flat, step("stat.basic.two-t", json!({ "first": "A", "second": "B" }), json!({ "difference": 1, "inOrder": true }))),
+        (
+            "every value the same",
+            &flat,
+            step("stat.basic.one-t", json!({ "columns": ["A"], "hypothesized": 5 }), json!({ "difference": 1 })),
+        ),
+        (
+            "one sample without spread",
+            &flat,
+            step("stat.basic.two-t", json!({ "first": "A", "second": "B" }), json!({ "difference": 1, "inOrder": true })),
+        ),
         ("an individuals chart of one value", &flat, step("stat.control-charts.individuals.i-mr", json!({ "columns": ["B"] }), json!({}))),
-        ("values a billion off", &far, step("stat.basic.one-t", json!({ "columns": ["A"], "hypothesized": 1e9 }), json!({ "difference": 2, "inOrder": true }))),
-        ("values near 1e-9", &far, step("stat.basic.one-t", json!({ "columns": ["B"], "hypothesized": 1e-9 }), json!({ "difference": 2e-9, "inOrder": true }))),
-        ("a tiny difference", &far, step("stat.basic.one-t", json!({ "columns": ["A"], "hypothesized": 1e9 }), json!({ "difference": 0.001 }))),
+        (
+            "values a billion off",
+            &far,
+            step("stat.basic.one-t", json!({ "columns": ["A"], "hypothesized": 1e9 }), json!({ "difference": 2, "inOrder": true })),
+        ),
+        (
+            "values near 1e-9",
+            &far,
+            step("stat.basic.one-t", json!({ "columns": ["B"], "hypothesized": 1e-9 }), json!({ "difference": 2e-9, "inOrder": true })),
+        ),
+        (
+            "a tiny difference",
+            &far,
+            step("stat.basic.one-t", json!({ "columns": ["A"], "hypothesized": 1e9 }), json!({ "difference": 0.001 })),
+        ),
         ("two values", &two, step("stat.basic.two-t", json!({ "first": "A", "second": "B" }), json!({ "inOrder": true }))),
-        ("a capability study of a billion", &far, step("stat.quality.capability.normal", json!({ "columns": ["A"], "subgroup": { "kind": "number", "value": 1 }, "lsl": 999_999_990, "usl": 1_000_000_020 }), json!({}))),
+        (
+            "a capability study of a billion",
+            &far,
+            step(
+                "stat.quality.capability.normal",
+                json!({ "columns": ["A"], "subgroup": { "kind": "number", "value": 1 }, "lsl": 999_999_990, "usl": 1_000_000_020 }),
+                json!({}),
+            ),
+        ),
     ];
     cases.into_iter().map(|(label, ws, step)| (label.to_owned(), ws.clone(), step)).collect()
 }

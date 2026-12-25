@@ -85,8 +85,7 @@ fn key_of(id: &str, case: &str, end: &str) -> Option<&'static str> {
         let mut chars = text.chars();
         chars.next().map(|first| first.to_uppercase().collect::<String>() + chars.as_str()).unwrap_or_default()
     };
-    let wanted =
-        if case == "tooFew" { format!("plainCardTooFew{end}") } else { format!("plainCard{}{}{end}", capital(id), capital(case)) };
+    let wanted = if case == "tooFew" { format!("plainCardTooFew{end}") } else { format!("plainCard{}{}{end}", capital(id), capital(case)) };
     WORDS.iter().map(|(key, _)| *key).find(|key| *key == wanted)
 }
 
@@ -243,11 +242,7 @@ pub fn read_card(area: &str, meta: &Js, value: Option<&Js>) -> Option<Js> {
         rows,
     )];
     if !behind.is_empty() {
-        tables.push(table(
-            p("cardNumbers"),
-            &[(p("cardCheck"), "text"), (p("cardNumber"), "text"), (p("cardValue"), "sig6")],
-            behind,
-        ));
+        tables.push(table(p("cardNumbers"), &[(p("cardCheck"), "text"), (p("cardNumber"), "text"), (p("cardValue"), "sig6")], behind));
     }
     let result = json!({
         "kind": "test",

@@ -158,9 +158,20 @@ One jar did fall outside the ordinary limits. With 60 jars, luck alone does that
 
 ## How often good data are cautioned
 
-A check that never cautions is useless, and one that cautions everything is worse. StatLab's own tests simulate data with nothing wrong, thousands of sets of each kind, and count the cards with any Caution or Stop:
+A check that never cautions is useless, and one that cautions everything is worse. StatLab's own tests simulate data with nothing wrong, a thousand sets of each kind, and count the cards with any Caution or Stop:
 
-RATE_TABLE
+| Study with nothing wrong | Cards with a Caution or a Stop |
+| --- | --- |
+| Two samples of 25 values, 2-sample t | 2.9% |
+| Three groups of 25 values, one-way ANOVA | 3.7% |
+| 125 values in subgroups of 5, normal capability | 2.3% |
+| 40 single values, I-MR chart | 7.0% |
+| 125 values in subgroups of 5, Xbar-R chart | 2.3% |
+| 10 parts by 3 people by 2 readings, gage R&R | 4.3% |
+| 40 rows, regression on two predictors | 4.0% |
+| 16 runs and 3 center points, three factors | 2.3% |
+
+The chart of single values is the highest because its limits come from the same 40 points, so two of them fall outside a little more often than the plain rule for 3-sigma limits suggests.
 
 So a single Caution on its own is a reason to look, not a verdict. Two or more on the same card, or a Stop, are seldom luck.
 

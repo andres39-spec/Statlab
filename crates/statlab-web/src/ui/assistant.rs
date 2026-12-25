@@ -365,20 +365,14 @@ fn entry(state: Interview, each: &'static Field) -> AnyView {
                     .map(|(value, text)| view! { <option value=*value prop:selected=move || get() == *value>{tool.t(*text)}</option> })
                     .collect_view()
             };
-            field(
-                tool,
-                said(each.label),
-                Some(Box::new(said(each.hint))),
-                "",
-                move |id, described_by| {
-                    view! {
-                        <select id=id aria-describedby=described_by on:change=move |event| set(json!(event_target_value(&event)))>
-                            {options}
-                        </select>
-                    }
-                    .into_any()
-                },
-            )
+            field(tool, said(each.label), Some(Box::new(said(each.hint))), "", move |id, described_by| {
+                view! {
+                    <select id=id aria-describedby=described_by on:change=move |event| set(json!(event_target_value(&event)))>
+                        {options}
+                    </select>
+                }
+                .into_any()
+            })
         }
         Kind::Tick(_) => {
             let hint_id = format!("{}-hint", tool.field_id());

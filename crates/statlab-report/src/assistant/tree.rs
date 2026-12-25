@@ -35,20 +35,23 @@ pub const troubleFew: Localized = say(
     "{column} has only {count} filled cell. An analysis needs at least 2, and more to mean anything.",
     "{column} tiene solo {count} celda con dato. Un análisis pide al menos 2, y más para decir algo.",
 );
-pub const troubleTwice: Localized =
-    say("{column} is already chosen in another place. Choose a different column.", "{column} ya está elegida en otro lugar. Elige una columna distinta.");
+pub const troubleTwice: Localized = say(
+    "{column} is already chosen in another place. Choose a different column.",
+    "{column} ya está elegida en otro lugar. Elige una columna distinta.",
+);
 pub const troubleOneGroup: Localized = say(
     "Every filled cell of {column} says the same, so there is nothing to compare. Choose another column.",
     "Todas las celdas con dato de {column} dicen lo mismo, así que no hay nada que comparar. Elige otra columna.",
 );
 pub const troubleNumber: Localized = say("Type a number.", "Escribe un número.");
-pub const troubleSize: Localized =
-    say("Type how many, a whole number of 1 or more, or choose the column that says it.", "Escribe cuántos, un número entero de 1 o más, o elige la columna que lo dice.");
+pub const troubleSize: Localized = say(
+    "Type how many, a whole number of 1 or more, or choose the column that says it.",
+    "Escribe cuántos, un número entero de 1 o más, o elige la columna que lo dice.",
+);
 pub const troubleLimits: Localized =
     say("The lower limit must be below the upper one.", "El límite inferior debe quedar por debajo del superior.");
 pub const troubleNoLimit: Localized = say("Type at least one of the two limits.", "Escribe al menos uno de los dos límites.");
-pub const troubleDifference: Localized =
-    say("Type a number above 0, or leave it empty.", "Escribe un número mayor que 0, o déjalo vacío.");
+pub const troubleDifference: Localized = say("Type a number above 0, or leave it empty.", "Escribe un número mayor que 0, o déjalo vacío.");
 
 // ---- Fields several analyses share ------------------------------------------------------------
 
@@ -157,7 +160,10 @@ const STACKED_VALUES: Field = field(
 const FACTOR: Field = field(
     "factor",
     say("The column that names the group", "La columna que nombra el grupo"),
-    say("Beside each value, the group it came from: a line, a supplier, a shift.", "Junto a cada valor, el grupo del que salió: una línea, un proveedor, un turno."),
+    say(
+        "Beside each value, the group it came from: a line, a supplier, a shift.",
+        "Junto a cada valor, el grupo del que salió: una línea, un proveedor, un turno.",
+    ),
     Kind::Column(Groups),
 );
 const LOWER_LIMIT: Field = field(
@@ -220,7 +226,10 @@ const FLAWS: Field = field(
 const ITEMS_CHECKED: Field = field(
     "subgroup",
     say("How many items were checked each time", "Cuántos artículos se revisaron cada vez"),
-    say("The column that says it, or one number if it was always the same.", "La columna que lo dice, o un número si siempre fueron los mismos."),
+    say(
+        "The column that says it, or one number if it was always the same.",
+        "La columna que lo dice, o un número si siempre fueron los mismos.",
+    ),
     Kind::Size("100"),
 );
 const UNITS_CHECKED: Field = field(
@@ -285,12 +294,18 @@ const MSA_QUESTIONS: &[Question] = &[
         answers: &[
             answer(
                 say("A number", "Un número"),
-                say("A gauge, a scale or a test machine: 25.013 mm, 4.2 kg.", "Un calibrador, una báscula o una máquina de ensayo: 25.013 mm, 4.2 kg."),
+                say(
+                    "A gauge, a scale or a test machine: 25.013 mm, 4.2 kg.",
+                    "Un calibrador, una báscula o una máquina de ensayo: 25.013 mm, 4.2 kg.",
+                ),
                 Ask("about"),
             ),
             answer(
                 say("A judgment", "Un juicio"),
-                say("People look and decide: pass or fail, or a grade such as A, B or C.", "Las personas miran y deciden: pasa o no pasa, o un grado como A, B o C."),
+                say(
+                    "People look and decide: pass or fail, or a grade such as A, B or C.",
+                    "Las personas miran y deciden: pasa o no pasa, o un grado como A, B o C.",
+                ),
                 Do("agreement"),
             ),
         ],
@@ -458,7 +473,10 @@ const MSA_LEAVES: &[Leaf] = &[
             field(
                 "reference",
                 say("The column of true sizes", "La columna de los tamaños verdaderos"),
-                say("Beside each reading, the certified size of the part it was taken on.", "Junto a cada lectura, el tamaño certificado de la pieza en que se tomó."),
+                say(
+                    "Beside each reading, the certified size of the part it was taken on.",
+                    "Junto a cada lectura, el tamaño certificado de la pieza en que se tomó.",
+                ),
                 Kind::Column(Numbers),
             ),
             READING,
@@ -514,7 +532,10 @@ const CAPABILITY_QUESTIONS: &[Question] = &[
         answers: &[
             answer(
                 say("A measurement of each part", "Una medida de cada pieza"),
-                say("Such as 25.013 mm. It says the most, so use it when you can.", "Como 25.013 mm. Es lo que más dice, así que úsala cuando puedas."),
+                say(
+                    "Such as 25.013 mm. It says the most, so use it when you can.",
+                    "Como 25.013 mm. Es lo que más dice, así que úsala cuando puedas.",
+                ),
                 Ask("taken"),
             ),
             answer(
@@ -584,8 +605,10 @@ const SHAPE_HINT: Localized = say(
     "Gráfica › Histograma dibuja los valores como barras, más altas donde hay más.",
 );
 const MIDDLE: Localized = say("In the middle", "En el centro");
-const MIDDLE_MEANS: Localized =
-    say("Most are near the average, and fewer and fewer to both sides. Most sizes and weights do this.", "La mayoría cerca del promedio, y cada vez menos hacia los dos lados. Así son casi todos los tamaños y pesos.");
+const MIDDLE_MEANS: Localized = say(
+    "Most are near the average, and fewer and fewer to both sides. Most sizes and weights do this.",
+    "La mayoría cerca del promedio, y cada vez menos hacia los dos lados. Así son casi todos los tamaños y pesos.",
+);
 const ONE_END: Localized = say("At one end, with a long tail", "En un extremo, con una cola larga");
 const ONE_END_MEANS: Localized = say(
     "Many small ones and a few large ones, as with times, flatness or runout, which cannot go below 0.",
@@ -637,7 +660,10 @@ const CAPABILITY_LEAVES: &[Leaf] = &[
                     "Si no sabes, deja la primera. La boleta dice si se ajusta, y las otras están para probar.",
                 ),
                 Kind::Choice(&[
-                    ("lognormal", say("Lognormal: times, sizes that grow by a share", "Lognormal: tiempos, tamaños que crecen en proporción")),
+                    (
+                        "lognormal",
+                        say("Lognormal: times, sizes that grow by a share", "Lognormal: tiempos, tamaños que crecen en proporción"),
+                    ),
                     ("weibull", say("Weibull: lives, strengths, runout", "Weibull: vidas, resistencias, cabeceo")),
                     ("gamma", say("Gamma: waiting times", "Gamma: tiempos de espera")),
                 ]),
@@ -653,11 +679,7 @@ const CAPABILITY_LEAVES: &[Leaf] = &[
             "Calcula la proporción de artículos malos que hace tu proceso, qué tan segura es y si se mantuvo estable de muestra en muestra.",
         ),
         preset: "{}",
-        fields: &[
-            BAD_ITEMS,
-            Field { key: "size", ..ITEMS_CHECKED },
-            MADE_IN_ORDER,
-        ],
+        fields: &[BAD_ITEMS, Field { key: "size", ..ITEMS_CHECKED }, MADE_IN_ORDER],
     },
     Leaf {
         id: "flaws",
@@ -674,7 +696,10 @@ const CAPABILITY_LEAVES: &[Leaf] = &[
 const TARGET: Field = field(
     "target",
     say("The value you aim for", "El valor al que apuntas"),
-    say("Often the middle of the two limits. Leave it empty if there is none.", "Muchas veces el centro de los dos límites. Déjalo vacío si no hay."),
+    say(
+        "Often the middle of the two limits. Leave it empty if there is none.",
+        "Muchas veces el centro de los dos límites. Déjalo vacío si no hay.",
+    ),
     Kind::MaybeNumber,
 );
 
@@ -691,7 +716,10 @@ const GRAPH_QUESTIONS: &[Question] = &[
         answers: &[
             answer(
                 say("Where the values fall", "Dónde caen los valores"),
-                say("Around what value, how spread out, and whether any stands apart.", "Alrededor de qué valor, qué tan dispersos y si alguno se aparta."),
+                say(
+                    "Around what value, how spread out, and whether any stands apart.",
+                    "Alrededor de qué valor, qué tan dispersos y si alguno se aparta.",
+                ),
                 Do("histogram"),
             ),
             answer(
@@ -701,7 +729,10 @@ const GRAPH_QUESTIONS: &[Question] = &[
             ),
             answer(
                 say("What happened over time", "Qué pasó con el tiempo"),
-                say("Values in the order they came: trends, jumps, cycles.", "Valores en el orden en que llegaron: tendencias, saltos, ciclos."),
+                say(
+                    "Values in the order they came: trends, jumps, cycles.",
+                    "Valores en el orden en que llegaron: tendencias, saltos, ciclos.",
+                ),
                 Do("time-series"),
             ),
             answer(
@@ -716,7 +747,10 @@ const GRAPH_QUESTIONS: &[Question] = &[
             ),
             answer(
                 say("Which problem is the most common", "Qué problema es el más común"),
-                say("Kinds of defect counted and put in order, the largest first.", "Tipos de defecto contados y puestos en orden, el mayor primero."),
+                say(
+                    "Kinds of defect counted and put in order, the largest first.",
+                    "Tipos de defecto contados y puestos en orden, el mayor primero.",
+                ),
                 Do("pareto"),
             ),
         ],
@@ -728,7 +762,10 @@ const GRAPH_QUESTIONS: &[Question] = &[
         answers: &[
             answer(
                 say("A handful, up to about 15", "Unos cuantos, hasta unos 15"),
-                say("Draw every value as a dot: a summary of so few would hide more than it shows.", "Dibuja cada valor como un punto: un resumen de tan pocos escondería más de lo que muestra."),
+                say(
+                    "Draw every value as a dot: a summary of so few would hide more than it shows.",
+                    "Dibuja cada valor como un punto: un resumen de tan pocos escondería más de lo que muestra.",
+                ),
                 Do("individual-value"),
             ),
             answer(
@@ -741,7 +778,10 @@ const GRAPH_QUESTIONS: &[Question] = &[
             ),
             answer(
                 NOT_SURE,
-                say("Draw every value; it is never wrong, only crowded when there are many.", "Dibuja cada valor; nunca está mal, solo se amontona cuando son muchos."),
+                say(
+                    "Draw every value; it is never wrong, only crowded when there are many.",
+                    "Dibuja cada valor; nunca está mal, solo se amontona cuando son muchos.",
+                ),
                 Do("individual-value"),
             ),
         ],
@@ -852,7 +892,10 @@ const GRAPH_LEAVES: &[Leaf] = &[
             field(
                 "defects",
                 say("The column of kinds", "La columna de los tipos"),
-                say("What went wrong each time: scratch, dent, short shot.", "Lo que salió mal cada vez: rayón, abolladura, pieza incompleta."),
+                say(
+                    "What went wrong each time: scratch, dent, short shot.",
+                    "Lo que salió mal cada vez: rayón, abolladura, pieza incompleta.",
+                ),
                 Kind::Column(Groups),
             ),
             field(
@@ -881,12 +924,18 @@ const TEST_QUESTIONS: &[Question] = &[
         answers: &[
             answer(
                 say("An average", "Un promedio"),
-                say("Whether something runs higher or lower: fill weight, strength, time.", "Si algo anda más alto o más bajo: peso de llenado, resistencia, tiempo."),
+                say(
+                    "Whether something runs higher or lower: fill weight, strength, time.",
+                    "Si algo anda más alto o más bajo: peso de llenado, resistencia, tiempo.",
+                ),
                 Ask("averages"),
             ),
             answer(
                 say("How much it varies", "Cuánto varía"),
-                say("Whether something is more even: one machine steadier than another.", "Si algo es más parejo: una máquina más constante que otra."),
+                say(
+                    "Whether something is more even: one machine steadier than another.",
+                    "Si algo es más parejo: una máquina más constante que otra.",
+                ),
                 Ask("spreads"),
             ),
             answer(
@@ -896,7 +945,10 @@ const TEST_QUESTIONS: &[Question] = &[
             ),
             answer(
                 say("A count of flaws", "Un conteo de fallas"),
-                say("One item can have several: scratches on a panel, stops in a shift.", "Un artículo puede tener varias: rayones en un panel, paros en un turno."),
+                say(
+                    "One item can have several: scratches on a panel, stops in a shift.",
+                    "Un artículo puede tener varias: rayones en un panel, paros en un turno.",
+                ),
                 Ask("counts"),
             ),
         ],
@@ -955,13 +1007,19 @@ const TEST_QUESTIONS: &[Question] = &[
         id: "two-laid-out",
         text: LAID_OUT,
         hint: None,
-        answers: &[answer(SIDE_BY_SIDE, SIDE_BY_SIDE_MEANS, Do("two-averages")), answer(STACKED, STACKED_MEANS, Do("two-averages-stacked"))],
+        answers: &[
+            answer(SIDE_BY_SIDE, SIDE_BY_SIDE_MEANS, Do("two-averages")),
+            answer(STACKED, STACKED_MEANS, Do("two-averages-stacked")),
+        ],
     },
     Question {
         id: "averages-laid-out",
         text: LAID_OUT,
         hint: None,
-        answers: &[answer(SIDE_BY_SIDE, SIDE_BY_SIDE_MEANS, Do("several-averages")), answer(STACKED, STACKED_MEANS, Do("several-averages-stacked"))],
+        answers: &[
+            answer(SIDE_BY_SIDE, SIDE_BY_SIDE_MEANS, Do("several-averages")),
+            answer(STACKED, STACKED_MEANS, Do("several-averages-stacked")),
+        ],
     },
     Question {
         id: "spreads",
@@ -970,10 +1028,17 @@ const TEST_QUESTIONS: &[Question] = &[
         answers: &[
             answer(
                 say("A known value", "Un valor conocido"),
-                say("Whether it varies more or less than it used to, or than was promised.", "Si varía más o menos que antes, o que lo prometido."),
+                say(
+                    "Whether it varies more or less than it used to, or than was promised.",
+                    "Si varía más o menos que antes, o que lo prometido.",
+                ),
                 Do("one-spread"),
             ),
-            answer(say("Another group", "Otro grupo"), say("Whether one of two is steadier.", "Si uno de los dos es más constante."), Do("two-spreads")),
+            answer(
+                say("Another group", "Otro grupo"),
+                say("Whether one of two is steadier.", "Si uno de los dos es más constante."),
+                Do("two-spreads"),
+            ),
             answer(
                 say("Two or more other groups", "Otros dos grupos o más"),
                 say("Three or more at once.", "Tres o más a la vez."),
@@ -985,7 +1050,10 @@ const TEST_QUESTIONS: &[Question] = &[
         id: "spreads-laid-out",
         text: LAID_OUT,
         hint: None,
-        answers: &[answer(SIDE_BY_SIDE, SIDE_BY_SIDE_MEANS, Do("several-spreads")), answer(STACKED, STACKED_MEANS, Do("several-spreads-stacked"))],
+        answers: &[
+            answer(SIDE_BY_SIDE, SIDE_BY_SIDE_MEANS, Do("several-spreads")),
+            answer(STACKED, STACKED_MEANS, Do("several-spreads-stacked")),
+        ],
     },
     Question {
         id: "shares",
@@ -999,12 +1067,18 @@ const TEST_QUESTIONS: &[Question] = &[
             ),
             answer(
                 say("Another group", "Otro grupo"),
-                say("Bad items on two lines, or before and after a change.", "Artículos malos en dos líneas, o antes y después de un cambio."),
+                say(
+                    "Bad items on two lines, or before and after a change.",
+                    "Artículos malos en dos líneas, o antes y después de un cambio.",
+                ),
                 Do("two-shares"),
             ),
             answer(
                 say("Several groups or kinds", "Varios grupos o tipos"),
-                say("Whether the kind of defect goes with the shift, the machine or the supplier.", "Si el tipo de defecto va con el turno, la máquina o el proveedor."),
+                say(
+                    "Whether the kind of defect goes with the shift, the machine or the supplier.",
+                    "Si el tipo de defecto va con el turno, la máquina o el proveedor.",
+                ),
                 Do("table"),
             ),
         ],
@@ -1026,8 +1100,10 @@ const TEST_QUESTIONS: &[Question] = &[
 
 const LAID_OUT: Localized = say("How are the values laid out in the worksheet?", "¿Cómo están acomodados los valores en la hoja?");
 const SIDE_BY_SIDE: Localized = say("One column for each group", "Una columna por grupo");
-const SIDE_BY_SIDE_MEANS: Localized = say("Such as a column Line 1 beside a column Line 2.", "Como una columna Línea 1 junto a una columna Línea 2.");
-const STACKED: Localized = say("All in one column, with another that names the group", "Todos en una columna, con otra que nombra el grupo");
+const SIDE_BY_SIDE_MEANS: Localized =
+    say("Such as a column Line 1 beside a column Line 2.", "Como una columna Línea 1 junto a una columna Línea 2.");
+const STACKED: Localized =
+    say("All in one column, with another that names the group", "Todos en una columna, con otra que nombra el grupo");
 const STACKED_MEANS: Localized = say("Such as a column Weight beside a column Line.", "Como una columna Peso junto a una columna Línea.");
 
 const TEST_LEAVES: &[Leaf] = &[
@@ -1061,8 +1137,16 @@ const TEST_LEAVES: &[Leaf] = &[
         ),
         preset: "{}",
         fields: &[
-            Field { label: say("The first value's column", "La columna del primer valor"), hint: say("Such as before the change.", "Como antes del cambio."), ..FIRST },
-            Field { label: say("The second value's column", "La columna del segundo valor"), hint: say("Such as after it, in the same rows.", "Como después de él, en las mismas filas."), ..SECOND },
+            Field {
+                label: say("The first value's column", "La columna del primer valor"),
+                hint: say("Such as before the change.", "Como antes del cambio."),
+                ..FIRST
+            },
+            Field {
+                label: say("The second value's column", "La columna del segundo valor"),
+                hint: say("Such as after it, in the same rows.", "Como después de él, en las mismas filas."),
+                ..SECOND
+            },
             WHICH_WAY_TWO,
             DIFFERENCE,
             IN_ORDER,
@@ -1090,7 +1174,10 @@ const TEST_LEAVES: &[Leaf] = &[
             Field { key: "samples", kind: Kind::Column(Numbers), ..STACKED_VALUES },
             Field {
                 key: "groups",
-                hint: say("It must name exactly two groups; the first in order counts as the first.", "Debe nombrar exactamente dos grupos; el primero en orden cuenta como el primero."),
+                hint: say(
+                    "It must name exactly two groups; the first in order counts as the first.",
+                    "Debe nombrar exactamente dos grupos; el primero en orden cuenta como el primero.",
+                ),
                 ..FACTOR
             },
             WHICH_WAY_TWO,
@@ -1145,7 +1232,13 @@ const TEST_LEAVES: &[Leaf] = &[
         preset: "{}",
         fields: &[FIRST, SECOND, WHICH_WAY_TWO, IN_ORDER],
     },
-    Leaf { id: "several-spreads", command: "stat.anova.equal-variances", why: SEVERAL_SPREADS, preset: "{}", fields: &[GROUP_COLUMNS, IN_ORDER] },
+    Leaf {
+        id: "several-spreads",
+        command: "stat.anova.equal-variances",
+        why: SEVERAL_SPREADS,
+        preset: "{}",
+        fields: &[GROUP_COLUMNS, IN_ORDER],
+    },
     Leaf {
         id: "several-spreads-stacked",
         command: "stat.anova.equal-variances",
@@ -1206,7 +1299,10 @@ const TEST_LEAVES: &[Leaf] = &[
             field(
                 "columnVariable",
                 say("Where it happened", "Dónde pasó"),
-                say("The column that names the group: shift, machine, supplier.", "La columna que nombra el grupo: turno, máquina, proveedor."),
+                say(
+                    "The column that names the group: shift, machine, supplier.",
+                    "La columna que nombra el grupo: turno, máquina, proveedor.",
+                ),
                 Kind::Column(Groups),
             ),
         ],
@@ -1220,7 +1316,11 @@ const TEST_LEAVES: &[Leaf] = &[
         ),
         preset: "{}",
         fields: &[
-            Field { label: say("The column of counts", "La columna de los conteos"), hint: say("How many flaws in each item or shift, one a row.", "Cuántas fallas en cada artículo o turno, uno por fila."), ..VALUES },
+            Field {
+                label: say("The column of counts", "La columna de los conteos"),
+                hint: say("How many flaws in each item or shift, one a row.", "Cuántas fallas en cada artículo o turno, uno por fila."),
+                ..VALUES
+            },
             field(
                 "hypothesized",
                 say("The target rate", "La tasa objetivo"),
@@ -1276,7 +1376,10 @@ const REGRESSION_QUESTIONS: &[Question] = &[
             ),
             answer(
                 say("Whether something happens", "Si algo ocurre"),
-                say("Yes or no for each row: a part leaks, a customer returns.", "Sí o no en cada fila: una pieza fuga, un cliente regresa."),
+                say(
+                    "Yes or no for each row: a part leaks, a customer returns.",
+                    "Sí o no en cada fila: una pieza fuga, un cliente regresa.",
+                ),
                 Do("chance"),
             ),
             answer(
@@ -1294,11 +1397,7 @@ const REGRESSION_QUESTIONS: &[Question] = &[
             "Cuenta las columnas que crees que importan, no todas las que tienes. Cada una que agregues pide unas diez filas más.",
         )),
         answers: &[
-            answer(
-                say("One, a number", "Una, un número"),
-                say("Such as temperature alone.", "Como solo la temperatura."),
-                Ask("shape"),
-            ),
+            answer(say("One, a number", "Una, un número"), say("Such as temperature alone.", "Como solo la temperatura."), Ask("shape")),
             answer(
                 say("Several, and I know which", "Varias, y sé cuáles"),
                 say("Numbers, groups or both.", "Números, grupos o ambos."),
@@ -1324,7 +1423,10 @@ const REGRESSION_QUESTIONS: &[Question] = &[
         answers: &[
             answer(
                 say("A straight line, more or less", "Una línea recta, más o menos"),
-                say("Each step across moves the result by about the same.", "Cada paso a lo ancho mueve el resultado más o menos lo mismo."),
+                say(
+                    "Each step across moves the result by about the same.",
+                    "Cada paso a lo ancho mueve el resultado más o menos lo mismo.",
+                ),
                 Do("line"),
             ),
             answer(
@@ -1334,7 +1436,10 @@ const REGRESSION_QUESTIONS: &[Question] = &[
             ),
             answer(
                 NOT_SURE,
-                say("Start with a line: the report card checks for a bend and says so.", "Empieza con una línea: la boleta revisa si hay una curva y te lo dice."),
+                say(
+                    "Start with a line: the report card checks for a bend and says so.",
+                    "Empieza con una línea: la boleta revisa si hay una curva y te lo dice.",
+                ),
                 Do("line"),
             ),
         ],
@@ -1409,7 +1514,10 @@ const REGRESSION_LEAVES: &[Leaf] = &[
         fields: &[
             Field {
                 label: say("Whether it happened", "Si ocurrió"),
-                hint: say("1 and 0, or two words; the last in order is the event.", "1 y 0, o dos palabras; la última en orden es el evento."),
+                hint: say(
+                    "1 and 0, or two words; the last in order is the event.",
+                    "1 y 0, o dos palabras; la última en orden es el evento.",
+                ),
                 kind: Kind::Column(Groups),
                 ..RESPONSE
             },
@@ -1427,7 +1535,11 @@ const REGRESSION_LEAVES: &[Leaf] = &[
         ),
         preset: "{}",
         fields: &[
-            Field { label: say("The column of counts", "La columna de los conteos"), hint: say("How many in each row.", "Cuántas en cada fila."), ..RESPONSE },
+            Field {
+                label: say("The column of counts", "La columna de los conteos"),
+                hint: say("How many in each row.", "Cuántas en cada fila."),
+                ..RESPONSE
+            },
             CAUSES,
             CAUSE_GROUPS,
             IN_ORDER,
@@ -1448,7 +1560,10 @@ const DOE_QUESTIONS: &[Question] = &[
         answers: &[
             answer(
                 say("Not yet, I am planning it", "Todavía no, lo estoy planeando"),
-                say("StatLab writes the list of runs to make, in a shuffled order.", "StatLab escribe la lista de corridas por hacer, en un orden revuelto."),
+                say(
+                    "StatLab writes the list of runs to make, in a shuffled order.",
+                    "StatLab escribe la lista de corridas por hacer, en un orden revuelto.",
+                ),
                 Ask("goal"),
             ),
             answer(
@@ -1474,18 +1589,30 @@ const DOE_QUESTIONS: &[Question] = &[
                 Do("factorial"),
             ),
             answer(
-                say("To find the best values of two or three known settings", "Encontrar los mejores valores de dos o tres ajustes conocidos"),
-                say("You already know which ones matter and want the top of the hill.", "Ya sabes cuáles importan y quieres la cima de la colina."),
+                say(
+                    "To find the best values of two or three known settings",
+                    "Encontrar los mejores valores de dos o tres ajustes conocidos",
+                ),
+                say(
+                    "You already know which ones matter and want the top of the hill.",
+                    "Ya sabes cuáles importan y quieres la cima de la colina.",
+                ),
                 Do("surface"),
             ),
             answer(
                 say("To know how many runs I need", "Saber cuántas corridas necesito"),
-                say("From the smallest change worth finding and how much results vary.", "A partir del cambio más chico que vale la pena encontrar y de cuánto varían los resultados."),
+                say(
+                    "From the smallest change worth finding and how much results vary.",
+                    "A partir del cambio más chico que vale la pena encontrar y de cuánto varían los resultados.",
+                ),
                 Do("runs"),
             ),
             answer(
                 NOT_SURE,
-                say("Start with a few settings, each low and high: it teaches the most for the runs it takes.", "Empieza con unos cuantos ajustes, cada uno bajo y alto: es lo que más enseña por las corridas que pide."),
+                say(
+                    "Start with a few settings, each low and high: it teaches the most for the runs it takes.",
+                    "Empieza con unos cuantos ajustes, cada uno bajo y alto: es lo que más enseña por las corridas que pide.",
+                ),
                 Do("factorial"),
             ),
         ],
@@ -1505,7 +1632,10 @@ const DOE_QUESTIONS: &[Question] = &[
             ),
             answer(
                 say("Three or more", "Tres o más"),
-                say("A plan made to find a peak, with values in between or further out.", "Un plan hecho para encontrar una cima, con valores intermedios o más afuera."),
+                say(
+                    "A plan made to find a peak, with values in between or further out.",
+                    "Un plan hecho para encontrar una cima, con valores intermedios o más afuera.",
+                ),
                 Do("surface-results"),
             ),
         ],
@@ -1563,8 +1693,21 @@ const DOE_LEAVES: &[Leaf] = &[
         preset: "{}",
         fields: &[
             DOE_RESPONSE,
-            Field { hint: say("One column for each setting, as it was run: numbers or words.", "Una columna por ajuste, como se corrió: números o palabras."), kind: Kind::Columns(Groups, 2), ..DOE_FACTORS },
-            Field { label: say("The smallest change in the result that would matter to you", "El cambio más chico en el resultado que te importaría"), ..DIFFERENCE },
+            Field {
+                hint: say(
+                    "One column for each setting, as it was run: numbers or words.",
+                    "Una columna por ajuste, como se corrió: números o palabras.",
+                ),
+                kind: Kind::Columns(Groups, 2),
+                ..DOE_FACTORS
+            },
+            Field {
+                label: say(
+                    "The smallest change in the result that would matter to you",
+                    "El cambio más chico en el resultado que te importaría",
+                ),
+                ..DIFFERENCE
+            },
         ],
     },
     Leaf {
@@ -1631,12 +1774,18 @@ const CHART_QUESTIONS: &[Question] = &[
             ),
             answer(
                 say("9 or more together", "9 o más juntas"),
-                say("With so many, all of them are used to judge the spread, not only the largest and the smallest.", "Con tantas, se usan todas para juzgar la dispersión, no solo la mayor y la menor."),
+                say(
+                    "With so many, all of them are used to judge the spread, not only the largest and the smallest.",
+                    "Con tantas, se usan todas para juzgar la dispersión, no solo la mayor y la menor.",
+                ),
                 Do("large-groups"),
             ),
             answer(
                 NOT_SURE,
-                say("Take them as one each time; it works for any list of values in time order.", "Tómalas como una cada vez; sirve para cualquier lista de valores en orden de tiempo."),
+                say(
+                    "Take them as one each time; it works for any list of values in time order.",
+                    "Tómalas como una cada vez; sirve para cualquier lista de valores en orden de tiempo.",
+                ),
                 Do("single"),
             ),
         ],
@@ -1647,7 +1796,11 @@ const CHART_QUESTIONS: &[Question] = &[
         hint: None,
         answers: &[
             answer(say("Always the same number", "Siempre los mismos"), say("Such as 100 a shift.", "Como 100 por turno."), Do("bad-same")),
-            answer(say("It changes", "Cambia"), say("Such as the whole day's production.", "Como toda la producción del día."), Do("bad-varies")),
+            answer(
+                say("It changes", "Cambia"),
+                say("Such as the whole day's production.", "Como toda la producción del día."),
+                Do("bad-varies"),
+            ),
             answer(
                 say("Thousands each time", "Miles cada vez"),
                 say(
@@ -1663,8 +1816,16 @@ const CHART_QUESTIONS: &[Question] = &[
         text: say("How much do you inspect each time?", "¿Cuánto inspeccionas cada vez?"),
         hint: None,
         answers: &[
-            answer(say("Always the same amount", "Siempre lo mismo"), say("One car door, 10 metres of cloth.", "Una puerta de auto, 10 metros de tela."), Do("flaws-same")),
-            answer(say("It changes", "Cambia"), say("Rolls of different lengths, days of different sizes.", "Rollos de distinto largo, días de distinto tamaño."), Do("flaws-varies")),
+            answer(
+                say("Always the same amount", "Siempre lo mismo"),
+                say("One car door, 10 metres of cloth.", "Una puerta de auto, 10 metros de tela."),
+                Do("flaws-same"),
+            ),
+            answer(
+                say("It changes", "Cambia"),
+                say("Rolls of different lengths, days of different sizes.", "Rollos de distinto largo, días de distinto tamaño."),
+                Do("flaws-varies"),
+            ),
             answer(
                 say("Thousands of units each time", "Miles de unidades cada vez"),
                 say(
@@ -1677,10 +1838,7 @@ const CHART_QUESTIONS: &[Question] = &[
     },
 ];
 
-const IN_TIME: Field = Field {
-    hint: say("One value a row, the oldest first.", "Un valor por fila, el más antiguo primero."),
-    ..VALUES
-};
+const IN_TIME: Field = Field { hint: say("One value a row, the oldest first.", "Un valor por fila, el más antiguo primero."), ..VALUES };
 
 const CHART_LEAVES: &[Leaf] = &[
     Leaf {
@@ -1783,7 +1941,10 @@ const CHART_LEAVES: &[Leaf] = &[
         preset: "{}",
         fields: &[Field {
             label: say("The column of good items between events", "La columna de artículos buenos entre eventos"),
-            hint: say("One row for each event: how many went by since the one before.", "Una fila por evento: cuántos pasaron desde el anterior."),
+            hint: say(
+                "One row for each event: how many went by since the one before.",
+                "Una fila por evento: cuántos pasaron desde el anterior.",
+            ),
             ..VALUES
         }],
     },

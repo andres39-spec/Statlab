@@ -136,14 +136,18 @@ fn fill(leaf: &Leaf, ws: &Worksheet) -> Filled {
         filled.insert("columns".into(), json!(at(ws, "Weight")));
     }
     match leaf.id {
-        "linearity" | "type-1" => drop(filled.insert("reference".into(), if leaf.id == "type-1" { json!(500) } else { json!(at(ws, "Item")) })),
-        "two-shares" => drop((filled.insert("first".into(), json!(at(ws, "Verdict"))), filled.insert("second".into(), json!(at(ws, "Second verdict"))))),
+        "linearity" | "type-1" => {
+            drop(filled.insert("reference".into(), if leaf.id == "type-1" { json!(500) } else { json!(at(ws, "Item")) }))
+        }
+        "two-shares" => {
+            drop((filled.insert("first".into(), json!(at(ws, "Verdict"))), filled.insert("second".into(), json!(at(ws, "Second verdict")))))
+        }
         "one-share" => drop((filled.insert("columns".into(), json!(at(ws, "Verdict"))), filled.insert("hypothesized".into(), json!(0.2)))),
         "chance" => drop(filled.insert("response".into(), json!(at(ws, "Verdict")))),
         "count" => drop(filled.insert("response".into(), json!(at(ws, "Bad")))),
         "two-counts" => drop((filled.insert("first".into(), json!(at(ws, "Bad"))), filled.insert("second".into(), json!(at(ws, "Item"))))),
-        "one-count" | "bad-items" | "bad-same" | "bad-varies" | "bad-thousands" | "flaws" | "flaws-same" | "flaws-varies" | "flaws-thousands"
-        | "rare" => drop(filled.insert("columns".into(), json!(at(ws, "Bad")))),
+        "one-count" | "bad-items" | "bad-same" | "bad-varies" | "bad-thousands" | "flaws" | "flaws-same" | "flaws-varies"
+        | "flaws-thousands" | "rare" => drop(filled.insert("columns".into(), json!(at(ws, "Bad")))),
         _ => {}
     }
     filled
@@ -155,8 +159,14 @@ fn every_analysis_runs_with_what_it_presets_and_its_report_card_beside_it() {
     for area in areas() {
         for leaf in area.leaves {
             if leaf.opens() {
-                assert!(statlab_report::scripts::analyses::ANALYSES.iter().any(|(id, _)| *id == leaf.command) || leaf.command.ends_with("create")
-                    || leaf.command.ends_with("worksheet") || leaf.command.ends_with("plackett-burman"), "{}", leaf.command);
+                assert!(
+                    statlab_report::scripts::analyses::ANALYSES.iter().any(|(id, _)| *id == leaf.command)
+                        || leaf.command.ends_with("create")
+                        || leaf.command.ends_with("worksheet")
+                        || leaf.command.ends_with("plackett-burman"),
+                    "{}",
+                    leaf.command
+                );
                 continue;
             }
             let filled = fill(leaf, &ws);

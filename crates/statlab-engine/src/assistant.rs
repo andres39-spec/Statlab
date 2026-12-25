@@ -285,8 +285,7 @@ impl Card<'_> {
                 } else {
                     vec![&out["first"], &out["second"]]
                 };
-                let counts: Vec<(f64, f64)> =
-                    rows.iter().filter_map(|row| Some((number(&row["events"])?, number(&row["N"])?))).collect();
+                let counts: Vec<(f64, f64)> = rows.iter().filter_map(|row| Some((number(&row["events"])?, number(&row["N"])?))).collect();
                 let p = if rows.len() == 1 { number(&rows[0]["p"]) } else { number(&out["fisher"]).or_else(|| number(&out["p"])) };
                 checks.push(self.power_of_proportions(&counts, p));
                 checks.push(self.few_events(&counts));
@@ -365,8 +364,7 @@ impl Card<'_> {
         };
         let power = number(&run(json!([size]), json!([signed(difference)]), json!([]))["power"]);
         let enough = power.is_some_and(|power| power >= POWER);
-        let needed =
-            if enough { None } else { number(&run(json!([]), json!([signed(difference)]), json!([POWER]))["size"]) };
+        let needed = if enough { None } else { number(&run(json!([]), json!([signed(difference)]), json!([POWER]))["size"]) };
         let numbers = json!({ "n": size, "difference": difference, "power": power, "needed": needed });
         let found = p.zip(self.number("alpha")).is_some_and(|(p, alpha)| p < alpha);
         match power {
@@ -399,9 +397,7 @@ impl Card<'_> {
         };
         let up = base + difference;
         let other = if less || up >= 1.0 { base - difference } else { up };
-        let numbers = |power: Option<f64>, needed: Option<f64>| {
-            json!({ "n": n, "difference": difference, "base": base, "other": other, "power": power, "needed": needed })
-        };
+        let numbers = |power: Option<f64>, needed: Option<f64>| json!({ "n": n, "difference": difference, "base": base, "other": other, "power": power, "needed": needed });
         if other <= 0.0 || other >= 1.0 {
             return check("amount", "none", "noPower", numbers(None, None));
         }
@@ -723,7 +719,12 @@ impl Card<'_> {
             }
             "stat.control-charts.rare-events.g" => {
                 let points = number(&out["points"]).unwrap_or(0.0);
-                let past = out["tests"].as_array().into_iter().flatten().find(|test| test["test"] == 1).map_or(0.0, |test| length(&test["points"]));
+                let past = out["tests"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .find(|test| test["test"] == 1)
+                    .map_or(0.0, |test| length(&test["points"]));
                 checks.push(amount_of_points(points, "points"));
                 checks.push(limits_check("limits", past, points));
             }
@@ -1048,12 +1049,8 @@ impl Card<'_> {
         if !line {
             checks.push(self.together(&out));
         }
-        let beyond: Vec<bool> = out["predictions"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .map(|row| row["beyond"] == true || row["extrapolated"] == true)
-            .collect();
+        let beyond: Vec<bool> =
+            out["predictions"].as_array().into_iter().flatten().map(|row| row["beyond"] == true || row["extrapolated"] == true).collect();
         if !beyond.is_empty() {
             let far = beyond.iter().filter(|far| **far).count() as f64;
             let (verdict, case) = if far > 0.0 { ("caution", "beyond") } else { ("good", "within") };
@@ -1161,7 +1158,8 @@ impl Card<'_> {
         let out = self.call("analysis", &[])?;
         let factorial = self.input.command == "stat.doe.factorial.analyze";
         let mut checks = Vec::new();
-        let row = |kind: &str| out["anova"].as_array().into_iter().flatten().find(|row| row["kind"] == kind).cloned().unwrap_or(Value::Null);
+        let row =
+            |kind: &str| out["anova"].as_array().into_iter().flatten().find(|row| row["kind"] == kind).cloned().unwrap_or(Value::Null);
         let n = number(&out["n"]).unwrap_or(0.0);
         let spare = number(&row("error")["df"]).unwrap_or(0.0);
         let pure = number(&row("pureError")["df"]).unwrap_or(0.0);
@@ -1197,9 +1195,8 @@ impl Card<'_> {
         let main = |term: &Value| term.as_u64().is_some_and(|term| length(&terms[term as usize]) == 1.0);
         let pair = |alias: &Value| length(&alias["factors"]) == 2.0;
         let chains = out["aliases"].as_array().into_iter().flatten();
-        let shared = chains
-            .filter(|chain| main(&chain["term"]) && chain["aliases"].as_array().into_iter().flatten().any(pair))
-            .count() as f64;
+        let shared =
+            chains.filter(|chain| main(&chain["term"]) && chain["aliases"].as_array().into_iter().flatten().any(pair)).count() as f64;
         let (verdict, case) = if shared > 0.0 {
             ("caution", "sharedMain")
         } else if left > 0.0 {
@@ -1239,11 +1236,7 @@ impl Card<'_> {
             ("/sigma", json!(sigma)),
             ("/effects", json!([difference])),
         ];
-        let power = if corners - 1.0 - spare >= 1.0 {
-            number(&self.attempt("power", &binds)["rows"][0]["power"])
-        } else {
-            None
-        };
+        let power = if corners - 1.0 - spare >= 1.0 { number(&self.attempt("power", &binds)["rows"][0]["power"]) } else { None };
         let numbers = json!({ "runs": corners, "difference": difference, "power": power });
         match power {
             None => check("amount", "none", "noPower", numbers),

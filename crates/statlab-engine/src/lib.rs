@@ -503,9 +503,7 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         // P9: Winters' method.
         "stat.time-series.winters" => run_with(input, |input| winters::winters(&input)),
         // P10: the Assistant's report cards.
-        area if area.starts_with("assistant.") && COMMANDS.contains(&area) => {
-            run_with(input, |input| assistant::report_card(area, &input))
-        }
+        area if area.starts_with("assistant.") && COMMANDS.contains(&area) => run_with(input, |input| assistant::report_card(area, &input)),
         _ => Err(EngineError::new(format!("The Rust engine has no command named {command}."))),
     }
 }

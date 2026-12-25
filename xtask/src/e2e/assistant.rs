@@ -45,10 +45,14 @@ fn progress(page: &mut Page, dialog: El) -> Result<String> {
     page.text(line)
 }
 
-/// Choose an option of a list by its words.
+/// Choose a column of a list by its name.
 fn choose(page: &mut Page, dialog: El, list: &str, text: &str) -> Result<()> {
     let list = page.find(Some(dialog), "combobox", Name::Is(list))?;
-    let value = page.call(list, "function (text) { return [...this.options].find((option) => option.text === text)?.value }", &[json!(text)])?;
+    let value = page.call(
+        list,
+        "function (text) { return [...this.options].find((option) => option.text.endsWith(` ${text}`))?.value }",
+        &[json!(text)],
+    )?;
     page.select(list, value.as_str().ok_or_else(|| format!("no option {text}"))?)
 }
 
@@ -106,7 +110,7 @@ fn by_keyboard(site: &Site) -> Result<()> {
     // The dialog gives focus to the first answer; Space marks it, arrows move, Enter goes on.
     let first = page.find(Some(dialog), "radio", Name::Starts("An average"))?;
     page.wait_eq(true, |page| page.focused(first))?;
-    page.press("Space")?;
+    page.press(" ")?;
     page.wait_eq(json!(true), |page| page.prop(first, "checked"))?;
     page.press("Enter")?;
     let target = page.find(Some(dialog), "radio", Name::Starts("A target or a known value"))?;
@@ -161,7 +165,10 @@ fn capability_on_a_phone(site: &Site) -> Result<()> {
     let values: Vec<f64> = (0..60).map(|i| 25.0 + f64::from((i * 37) % 23 - 11) / 1000.0).collect();
     let mut setup = Setup::default().locale("es-MX").store("statlab.lang", "es");
     (setup.width, setup.height) = (360, 740);
-    let mut page = open(site, setup.worksheet(json!([{ "name": "Diámetro", "type": "numeric", "values": values }])), "24.989")?;
+    let mut page = site.open(setup.worksheet(json!([{ "name": "Diámetro", "type": "numeric", "values": values }])))?;
+    page.wait_for("the stored worksheet", |page| {
+        Ok(page.eval("document.querySelector('[data-row=\"0\"][data-col=\"0\"]')?.textContent")? == json!("24.989"))
+    })?;
     page.menu(&["Asistente", "Comprobar si un proceso cumple"])?;
     let dialog = page.find(None, "dialog", Name::Any)?;
     for label in ["Una medida", "Una a la vez", "En el centro"] {

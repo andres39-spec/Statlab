@@ -66,7 +66,7 @@ words! {
     plainCardCautionLead: "Caution, {name}:", "Cuidado, {name}:";
     plainCardGoodLead: "What came out good: {names}.", "Lo que salió bien: {names}.";
     plainCardNoneLead: "What could not be checked: {names}. The table says why for each.", "Lo que no se pudo revisar: {names}. La tabla dice por qué en cada caso.";
-    plainCardLuck: "A check can also raise a flag by luck: on good data, a card has at least one caution about once in 10 or 20 times. Take a caution as a reason to look, not as proof that something is wrong.", "Una revisión también puede levantar la mano por azar: con datos buenos, una boleta trae al menos un cuidado más o menos una vez de cada 10 o 20. Toma un cuidado como razón para mirar, no como prueba de que algo está mal.";
+    plainCardLuck: "A check can also raise a flag by luck: on good data, a card has at least one caution between 2 and 7 times in 100. Take a caution as a reason to look, not as proof that something is wrong.", "Una revisión también puede levantar la mano por azar: con datos buenos, una boleta trae al menos un cuidado entre 2 y 7 veces de cada 100. Toma un cuidado como razón para mirar, no como prueba de que algo está mal.";
     plainCardNext: "Next: fix the stops first, then look into the cautions, and run the analysis again; the card is worked out again with it.", "Siguiente paso: arregla primero los altos, luego mira los cuidados y vuelve a correr el análisis; la boleta se calcula otra vez con él.";
     plainCardNextGood: "Next: read the result itself. A good card says the data can bear the analysis, not that the answer is the one you hoped for.", "Siguiente paso: lee el resultado. Una boleta buena dice que los datos aguantan el análisis, no que la respuesta sea la que esperabas.";
 

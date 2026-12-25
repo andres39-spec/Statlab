@@ -158,9 +158,20 @@ Un frasco sí cayó fuera de los límites ordinarios. Con 60 frascos, el puro az
 
 ## Qué tan seguido se advierte sobre datos buenos
 
-Una revisión que nunca advierte no sirve, y una que advierte sobre todo es peor. Las propias pruebas de StatLab simulan datos sin nada malo, miles de conjuntos de cada tipo, y cuentan las boletas con algún Cuidado o Alto:
+Una revisión que nunca advierte no sirve, y una que advierte sobre todo es peor. Las propias pruebas de StatLab simulan datos sin nada malo, mil conjuntos de cada tipo, y cuentan las boletas con algún Cuidado o Alto:
 
-RATE_TABLE
+| Estudio sin nada malo | Boletas con un Cuidado o un Alto |
+| --- | --- |
+| Dos muestras de 25 valores, t de 2 muestras | 2.9% |
+| Tres grupos de 25 valores, ANOVA de un factor | 3.7% |
+| 125 valores en subgrupos de 5, capacidad normal | 2.3% |
+| 40 valores individuales, gráfica I-MR | 7.0% |
+| 125 valores en subgrupos de 5, gráfica Xbarra-R | 2.3% |
+| 10 piezas por 3 personas por 2 lecturas, estudio R&R | 4.3% |
+| 40 filas, regresión con dos predictores | 4.0% |
+| 16 corridas y 3 puntos centrales, tres factores | 2.3% |
+
+La gráfica de valores individuales es la más alta porque sus límites salen de los mismos 40 puntos, así que dos de ellos caen fuera un poco más seguido de lo que sugiere la regla simple de los límites de 3 sigma.
 
 Así que un solo Cuidado es una razón para mirar, no un veredicto. Dos o más en la misma boleta, o un Alto, rara vez son azar.
 
