@@ -3026,6 +3026,11 @@ select {
   font-weight: 600;
 }
 
+/* Room for the field's focus ring under its label. */
+.floor__value label {
+  margin-bottom: 6px;
+}
+
 .floor__value input {
   width: 100%;
   height: 72px;
@@ -3131,23 +3136,34 @@ select {
   color: var(--surface);
 }
 
+/* Words on the left and the answer's button on the right, so that the keypad stays in sight. */
+.floor__alarm--on:not(.floor__alarm--open) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 24px;
+}
+
+.floor__signals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 6px 28px;
+  margin-top: 4px;
+}
+
 .floor__alarm-title {
-  font-size: 22px;
+  font-size: 18px;
   font-weight: 800;
   letter-spacing: 0.06em;
 }
 
-.floor__signal {
-  margin-top: 6px;
-}
-
 .floor__what {
-  font-size: clamp(20px, 3vw, 30px);
+  font-size: clamp(19px, 2.2vw, 28px);
   line-height: 1.2;
 }
 
 .floor__why {
-  font-size: 18px;
+  font-size: 16px;
 }
 
 .floor__kind {
@@ -3160,7 +3176,6 @@ select {
 }
 
 .floor .floor__answer-button {
-  margin-top: 10px;
   background: var(--surface);
   color: var(--text);
   font-weight: 650;
@@ -3218,8 +3233,21 @@ select {
   font-weight: 600;
 }
 
+/* Fields with a hint under them line up by their tops, and a long list never outgrows a phone. */
+.floor-setup__row {
+  align-items: flex-start;
+}
+
+.floor-setup__row > .field {
+  min-width: 0;
+}
+
+.floor-setup__row select {
+  width: 100%;
+}
+
 /* Upright tablets and phones: the chart over the keypad. */
-@media (max-width: 800px) {
+@media (max-width: 640px), (max-width: 800px) and (min-height: 561px) {
   .floor__main {
     grid-template-columns: minmax(0, 1fr);
     padding: 8px;
@@ -3227,11 +3255,59 @@ select {
 
   .floor__chart {
     flex: none;
-    height: max(200px, 34dvh);
+    height: max(170px, 34dvh);
+  }
+}
+
+/* Small screens: the whole screen scrolls, its buttons last, and an alarm stays at the top, in as
+   few words as say it until it is being answered (a screen reader is told them all). */
+@media (max-width: 640px), (max-height: 560px) {
+  .dialog--floor {
+    overflow: auto;
   }
 
-  .floor__now {
+  .dialog--floor .dialog__header {
+    padding: 0 8px;
+  }
+
+  .dialog--floor .dialog__body {
+    flex: none;
+    overflow: visible;
+  }
+
+  .dialog--floor .dialog__footer {
+    padding: 8px;
+  }
+
+  .dialog--floor .dialog__footer .button {
+    flex: 1 1 auto;
+  }
+
+  .floor {
+    min-height: 0;
+  }
+
+  .floor__main {
+    gap: 8px 12px;
+    padding: 4px 8px 8px;
+  }
+
+  .floor__view,
+  .floor__entry {
+    gap: 6px;
+  }
+
+  .floor__chart {
+    height: max(170px, 26dvh);
+  }
+
+  .floor__now,
+  .floor__next {
     font-size: 17px;
+  }
+
+  .floor__said {
+    font-size: 16px;
   }
 
   .floor__value input {
@@ -3243,8 +3319,23 @@ select {
     min-height: 52px;
   }
 
-  .dialog--floor .button {
-    padding: 4px 10px;
-    font-size: 15px;
+  .floor__alarm--on {
+    padding: 8px;
+  }
+
+  .floor__alarm--on:not(.floor__alarm--open) {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .floor__alarm--on:not(.floor__alarm--open) .floor__why {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }

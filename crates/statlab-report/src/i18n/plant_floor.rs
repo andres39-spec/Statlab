@@ -330,7 +330,7 @@ pub const badInspectedNow: Localized =
 
 pub const doubtTitle: Localized = w("Is {value} right?", "¿Es correcto {value}?");
 pub const doubtWhy: Localized = w("It is far from anything this station expects.", "Está muy lejos de lo que esta estación espera.");
-pub const doubtHeld: Localized = w("Answer first; {n} more wait behind it.", "Responde primero; hay {n} más en espera.");
+pub const doubtHeld: Localized = w("Answer first. Waiting behind it: {n}.", "Responde primero. En espera: {n}.");
 pub const doubtYes: Localized = w("Yes, write {value}", "Sí, registrar {value}");
 pub const doubtInstead: Localized = w("It was {value}", "Era {value}");
 pub const doubtNo: Localized = w("No, leave it out", "No, no registrarla");

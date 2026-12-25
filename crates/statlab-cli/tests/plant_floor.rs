@@ -437,7 +437,7 @@ fn the_chart_draws_the_last_points_at_the_screens_size() {
 #[test]
 fn an_undo_brings_the_limits_back_in_step() {
     let mut floor = Floor::new(station("i-mr"));
-    let mut random = Random(5);
+    let mut random = Seeded(5);
     for i in 0..20 {
         let value = if i == 19 { 25.9 } else { 25.0 + 0.01 * random.normal() };
         floor.enter(value, None);
@@ -493,21 +493,26 @@ fn the_learn_articles_shift() {
         alarm.signals.iter().map(|signal| signal_words(signal, alarm, &floor.station, &floor.readings(), US, Lang::En)).collect()
     };
     for value in first {
-        assert_eq!(words(&floor, &floor.enter(value, None).unwrap()), []);
+        // Nothing to ask the engine about until the second reading.
+        let live = floor.enter(value, None);
+        assert!(live.is_none_or(|live| words(&floor, &live).is_empty()));
     }
     let limits = floor.station.limits.unwrap();
     assert_eq!((format!("{:.4}", limits.mean), format!("{:.5}", limits.sigma.unwrap())), ("8.0007".into(), "0.00625".into()));
     let live = floor.look().unwrap();
     let Points::Control { panels, .. } = &live.points else { panic!() };
-    assert_eq!((format!("{:.3}", panels[0].ucl[0].unwrap()), format!("{:.3}", panels[0].lcl[0].unwrap())), ("8.019".into(), "7.982".into()));
-    assert_eq!(live.odd, [], "the first readings are steady");
+    assert_eq!(
+        (format!("{:.3}", panels[0].ucl[0].unwrap()), format!("{:.3}", panels[0].lcl[0].unwrap())),
+        ("8.019".into(), "7.982".into())
+    );
+    assert!(live.odd.is_empty(), "the first readings are steady");
 
     floor.enter(8.003, None);
     floor.enter(7.999, None);
     let live = floor.enter(8.024, None).unwrap();
     let said = words(&floor, &live);
     assert_eq!(said[0].0, "Reading 23 is unusually high");
-    assert!(said[0].1.starts_with("It comes to 8.024, above the top line of the chart, 8.0194."), "{}", said[0].1);
+    assert!(said[0].1.starts_with("It comes to 8.024, above the top line of the chart, 8.0195."), "{}", said[0].1);
     assert_eq!(said[1].0, "Readings 22 and 23 are unusually far apart");
     floor.answer(22);
     // The decimal mark slips.

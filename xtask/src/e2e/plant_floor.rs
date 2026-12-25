@@ -3,7 +3,9 @@
 
 use serde_json::{Value, json};
 
-use super::{El, Name, Page, Setup, Site, Test, es, finished_entry, mx, open_dialog, output, press_button, stored_session, type_into, wait_column};
+use super::{
+    El, Name, Page, Setup, Site, Test, es, finished_entry, mx, open_dialog, output, press_button, stored_session, type_into, wait_column,
+};
 use crate::Result;
 
 pub const TESTS: &[Test] = &[
@@ -87,7 +89,10 @@ fn individuals(site: &Site) -> Result<()> {
     let reading = page.find(Some(floor), "textbox", Name::Is("Reading"))?;
     page.wait_for("the focus in the reading's field", |page| page.focused(reading))?;
     let operator = page.find(Some(floor), "combobox", Name::Is("Operator"))?;
-    page.select(operator, "Ana")?;
+    // Chosen from its list, which gives the focus back to the reading.
+    page.eval("(() => { const list = document.querySelector('#floor-field-0'); list.focus(); list.value = 'Ana'; list.dispatchEvent(new Event('change', { bubbles: true })); })()")?;
+    assert_eq!(page.prop(operator, "value")?, "Ana");
+    assert!(page.focused(reading)?);
     // Typed, then tapped on the keypad, which leaves the focus where it was.
     enter(&mut page, "25.003")?;
     said(&mut page, "Written: 25.003 mm.")?;
@@ -121,7 +126,7 @@ fn individuals(site: &Site) -> Result<()> {
     assert!(alarm(&mut page)?.contains("Reading 4 is unusually high"));
     // In the operator's own words, from the keyboard.
     press_button(&mut page, Some(floor), "Write what was found and done")?;
-    let own = page.find(Some(floor), "textbox", Name::Is("In your own words"))?;
+    let own = page.css_one(Some(floor), "#floor-found")?.ok_or("no field for what was found")?;
     page.fill(own, "Chips under the part")?;
     page.press("Enter")?;
     said(&mut page, "No alarm. Go on.")?;
@@ -144,6 +149,14 @@ fn individuals(site: &Site) -> Result<()> {
     said(&mut page, "Reading 6")?;
     said(&mut page, "No alarm. Go on.")?;
     enter(&mut page, "24.996")?;
+    said(&mut page, "Reading 7")?;
+
+    // The setup opens over it, and Cancel comes back.
+    press_button(&mut page, Some(floor), "Setup…")?;
+    let setup = page.find(None, "dialog", Name::Is(SETUP))?;
+    press_button(&mut page, Some(setup), "Cancel")?;
+    closed(&mut page, SETUP)?;
+    let floor = page.find(None, "dialog", Name::Is("Diameter (mm)"))?;
     said(&mut page, "Reading 7")?;
 
     // The chart as an ordinary result, and the readings in the worksheet.
@@ -276,7 +289,9 @@ fn zones(site: &Site) -> Result<()> {
     page.wait_for("autosave", |page| Ok(super::stored(page, "worksheet")?.contains("2.58")))?;
     press_button(&mut page, Some(floor), "Salir")?;
     closed(&mut page, "Espesor (mm)")?;
-    wait_column(&mut page, 1, &["2,5", "2,51", "2,49", "2,5", "2,52", "2,57", "2,58"])?;
+    // The grid's name is in Spanish too.
+    let cells = "[...document.querySelectorAll('[data-row][data-col=\"1\"]')].map((cell) => cell.innerText.trim()).filter((text) => /^\\d,/.test(text)).join(' ')";
+    page.wait_eq(json!("2,5 2,51 2,49 2,5 2,52 2,57 2,58"), |page| page.eval(cells))?;
     page.no_errors()
 }
 
@@ -299,7 +314,7 @@ fn baseline(site: &Site) -> Result<()> {
     enter(&mut page, "250,1")?;
     said(&mut page, "Is 250,1 right?")?;
     enter(&mut page, "25,00")?;
-    said(&mut page, "Answer first; 1 more wait behind it.")?;
+    said(&mut page, "Answer first. Waiting behind it: 1.")?;
     press_button(&mut page, Some(floor), "It was 25,01")?;
     said(&mut page, "2 readings written.")?;
     said(&mut page, "Reading 11")?;
@@ -323,9 +338,9 @@ fn baseline(site: &Site) -> Result<()> {
 fn fits(page: &mut Page) -> Result<()> {
     let wide = page.eval(
         "(() => { const dialog = document.querySelector('dialog[open]'); const body = dialog.querySelector('.dialog__body'); \
-         return [document.documentElement.scrollWidth, dialog.scrollWidth, body.scrollWidth - body.clientWidth, dialog.getBoundingClientRect().width]; })()",
+         return [document.documentElement.scrollWidth <= 360, dialog.scrollWidth - dialog.clientWidth, body.scrollWidth - body.clientWidth, dialog.getBoundingClientRect().width]; })()",
     )?;
-    assert_eq!(wide, json!([360, 360, 0, 360]));
+    assert_eq!(wide, json!([true, 0, 0, 360]));
     let small = page.eval(
         "[...document.querySelectorAll('dialog[open] :is(button, input, select)')].filter((control) => { const box = control.getBoundingClientRect(); \
          return box.width && (box.height < 44 || box.width < 44); }).map((control) => control.outerHTML.slice(0, 120))",
@@ -337,7 +352,9 @@ fn fits(page: &mut Page) -> Result<()> {
 fn phone(site: &Site) -> Result<()> {
     let mut page = open(site, Setup { width: 360, height: 640, ..mx() })?;
     let setup = known(&mut page)?;
-    let over = page.eval("(() => { const body = document.querySelector('dialog[open] .dialog__body'); return body.scrollWidth - body.clientWidth; })()")?;
+    let over = page.eval(
+        "(() => { const body = document.querySelector('dialog[open] .dialog__body'); return body.scrollWidth - body.clientWidth; })()",
+    )?;
     assert_eq!(over, 0);
     press_button(&mut page, Some(setup), "Open the station")?;
     let floor = page.find(None, "dialog", Name::Is("Diameter (mm)"))?;
@@ -388,7 +405,11 @@ fn projects(site: &Site) -> Result<()> {
     newer.menu(&["File", "Open project"])?;
     newer.choose_files(&[file])?;
     newer.wait_for("the notice of the station left out", |page| {
-        Ok(page.eval("document.body.innerText")?.as_str().unwrap_or_default().contains("The plant-floor station in “newer.statlab” could not be read"))
+        Ok(page
+            .eval("document.body.innerText")?
+            .as_str()
+            .unwrap_or_default()
+            .contains("The plant-floor station in “newer.statlab” could not be read"))
     })?;
     page.no_errors()?;
     newer.no_errors()

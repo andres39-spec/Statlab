@@ -308,6 +308,8 @@ fn finish(tool: Tool, fields: Fields, before: StoredValue<Option<Station>>, mut 
     app.replace_worksheet(sheet);
     app.set_plant_floor(write_station(&now), true);
     tool.close();
+    // The entry screen beneath, if this was opened from it, gives way to the new one.
+    app.close(super::plant_floor::KIND);
     super::plant_floor::open(app);
 }
 
@@ -391,7 +393,7 @@ fn body(tool: Tool, fields: Fields, numeric: Vec<usize>, can_keep: Memo<bool>, c
         (!counts.get()).then(|| {
             let hint = if zones.get() { pf::setupZonesHint } else { pf::setupSpecHint };
             view! {
-                <div class="tool__row">
+                <div class="tool__row floor-setup__row">
                     {typed(Field::Lsl, pf::setupLsl, Some(hint), fields.lsl, decimal)}
                     {typed(Field::Usl, pf::setupUsl, None, fields.usl, decimal)}
                     {move || zones.get().then(|| typed(Field::Target, pf::setupTarget, None, fields.target, decimal))}
@@ -484,11 +486,11 @@ fn body(tool: Tool, fields: Fields, numeric: Vec<usize>, can_keep: Memo<bool>, c
     view! {
         <p class="tool__note">{tool.t(pf::setupLead)}</p>
         {lost.map(|names| view! { <p class="tool__note">{move || tool.say(pf::setupLost, &[("names", &names)])}</p> })}
-        <div class="tool__row">
+        <div class="tool__row floor-setup__row">
             {typed(Field::Measure, pf::setupMeasure, Some(pf::setupMeasureHint), fields.measure, None)}
             {text_box(tool, move || tool.t(pf::setupUnit)().to_owned(), fields.unit, || None, Signal::stored(false), String::new, None)}
         </div>
-        <div class="tool__row">
+        <div class="tool__row floor-setup__row">
             {choice(tool, pf::setupChart, || CHARTS.to_vec(), chart.into(), move |value| chart.set(value), || None)}
             {size_field}
         </div>

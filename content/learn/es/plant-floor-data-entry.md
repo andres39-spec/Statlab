@@ -77,7 +77,7 @@ En la vigésima, la estación calcula una media de 8.0007 mm y una desviación e
 | 31, 32 | 8.001, 7.997 | Sin alarmas | |
 
 ```chart
-{"type": "control", "title": "Diámetro del perno durante el turno", "y": [8.002, 7.996, 8.005, 7.999, 8.008, 7.994, 8.001, 8.004, 7.997, 8.0, 8.006, 7.993, 8.003, 7.998, 8.007, 8.001, 7.995, 8.002, 7.999, 8.004, 8.003, 7.999, 8.024, 8.002, 7.998, 8.005, 8.008, 8.01, 8.012, 8.011, 8.001, 7.997], "center": 8.0007, "ucl": 8.0194, "lcl": 7.9819, "xLabel": "Lectura", "yLabel": "Diámetro (mm)"}
+{"type": "control", "title": "Diámetro del perno durante el turno", "y": [8.002, 7.996, 8.005, 7.999, 8.008, 7.994, 8.001, 8.004, 7.997, 8.0, 8.006, 7.993, 8.003, 7.998, 8.007, 8.001, 7.995, 8.002, 7.999, 8.004, 8.003, 7.999, 8.024, 8.002, 7.998, 8.005, 8.008, 8.01, 8.012, 8.011, 8.001, 7.997], "center": 8.0007, "ucl": 8.0195, "lcl": 7.9819, "xLabel": "Lectura", "yLabel": "Diámetro (mm)"}
 ```
 
 ## Cómo interpretar los resultados
@@ -88,7 +88,7 @@ Las dos alarmas llegaron cuando todos los pernos seguían siendo buenos: el mayo
 
 ### Los detalles
 
-- **La lectura 23 falla la prueba 1 en las dos gráficas.** 8.024 está por encima del límite superior de 8.0194, y su rango móvil de 0.025 pasa el límite del rango, 0.0230. La pantalla da ambas como una sola alarma, porque una misma causa las explica.
+- **La lectura 23 falla la prueba 1 en las dos gráficas.** 8.024 está por encima del límite superior de 8.0195, y su rango móvil de 0.025 pasa el límite del rango, 0.0230. La pantalla da ambas como una sola alarma, porque una misma causa las explica.
 - **La lectura 30 falla la prueba 6.** Las lecturas 27 a 30 están a más de 1 σ por encima del centro (8.0007 + 0.00625 = 8.0070 mm), cuatro de las últimas cinco. La prueba 1 sola no habría dicho nada.
 - **Los límites no se movieron.** Recalculados con las lecturas altas incluidas, se habrían ensanchado y el siguiente aumento sería más difícil de ver.
 - **Las respuestas son datos.** Las columnas Encontrado y Hecho están junto a las lecturas. Un [diagrama de Pareto](learn:pareto-chart) de Encontrado al final del mes dice qué corregir de fondo.

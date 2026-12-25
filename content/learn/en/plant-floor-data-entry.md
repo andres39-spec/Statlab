@@ -77,7 +77,7 @@ At the twentieth, the station works out a mean of 8.0007 mm and a standard devia
 | 31, 32 | 8.001, 7.997 | No alarm | |
 
 ```chart
-{"type": "control", "title": "Pin diameter through the shift", "y": [8.002, 7.996, 8.005, 7.999, 8.008, 7.994, 8.001, 8.004, 7.997, 8.0, 8.006, 7.993, 8.003, 7.998, 8.007, 8.001, 7.995, 8.002, 7.999, 8.004, 8.003, 7.999, 8.024, 8.002, 7.998, 8.005, 8.008, 8.01, 8.012, 8.011, 8.001, 7.997], "center": 8.0007, "ucl": 8.0194, "lcl": 7.9819, "xLabel": "Reading", "yLabel": "Diameter (mm)"}
+{"type": "control", "title": "Pin diameter through the shift", "y": [8.002, 7.996, 8.005, 7.999, 8.008, 7.994, 8.001, 8.004, 7.997, 8.0, 8.006, 7.993, 8.003, 7.998, 8.007, 8.001, 7.995, 8.002, 7.999, 8.004, 8.003, 7.999, 8.024, 8.002, 7.998, 8.005, 8.008, 8.01, 8.012, 8.011, 8.001, 7.997], "center": 8.0007, "ucl": 8.0195, "lcl": 7.9819, "xLabel": "Reading", "yLabel": "Diameter (mm)"}
 ```
 
 ## How to read the results
@@ -88,7 +88,7 @@ Both alarms came while every pin was still good: the largest, 8.024 mm, is well 
 
 ### The details
 
-- **Reading 23 fails test 1 on both charts.** 8.024 is above the upper limit of 8.0194, and its moving range of 0.025 is above the range's limit of 0.0230. The screen gives both as one alarm, since one cause explains them.
+- **Reading 23 fails test 1 on both charts.** 8.024 is above the upper limit of 8.0195, and its moving range of 0.025 is above the range's limit of 0.0230. The screen gives both as one alarm, since one cause explains them.
 - **Reading 30 fails test 6.** Readings 27 to 30 are more than 1 σ above the center (8.0007 + 0.00625 = 8.0070 mm), four of the last five. Test 1 alone would have said nothing.
 - **The limits did not move.** Worked out again with the high readings among them, they would have widened and made the next creep harder to see.
 - **The answers are data.** The columns Found and Done stand beside the readings. A [Pareto chart](learn:pareto-chart) of Found at the end of the month says what to fix for good.

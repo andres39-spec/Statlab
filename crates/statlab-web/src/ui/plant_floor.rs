@@ -39,7 +39,7 @@ use super::get;
 use super::tools::shows;
 
 /// The entry screen's kind among the app's dialogs.
-const KIND: &str = "floor";
+pub(crate) const KIND: &str = "floor";
 
 pub(crate) use super::plant_floor_setup::set_up;
 
@@ -539,14 +539,8 @@ fn footer(floor: Floor) -> impl IntoView {
         <button type="button" class="button" disabled=empty on:click=move |_| floor.send()>
             {floor.t(pf::sendChart)}
         </button>
-        <button
-            type="button"
-            class="button"
-            on:click=move |_| {
-                exit(app);
-                set_up(app);
-            }
-        >
+        // Over this screen, so that Cancel comes back to it; a new setup opens it again.
+        <button type="button" class="button" on:click=move |_| set_up(app)>
             {floor.t(pf::changeSetup)}
         </button>
         <button type="button" class="button" on:click=move |_| exit(app)>
@@ -586,16 +580,27 @@ fn alarm_banner(floor: Floor, (causes, actions): (Vec<String>, Vec<String>)) -> 
         action.set(String::new());
         open.set(false);
     });
-    let words = move || {
+    // Kept while they stay the same, so that a screen reader is not told them again at each reading.
+    let texts = Memo::new(move |_| {
         let (alarm, count) = waiting.get()?;
         let station = floor.station.get()?;
         let (lang, regional) = (app.lang.get(), app.regional.get());
-        let readings = floor.readings.get();
-        let signals = alarm.signals.iter().map(|signal| {
-            // What a customer would refuse is said apart from what the process does.
-            let spec = matches!(signal, Reason::OutOfSpec { .. });
-            let kind = if spec { pf::alarmSpec } else { pf::alarmChart }.get(lang);
-            let (title, why) = signal_words(signal, &alarm, &station, &readings, regional, lang);
+        let signals = floor.readings.with(|readings| {
+            let words = alarm.signals.iter().map(|signal| {
+                // What a customer would refuse is said apart from what the process does.
+                let spec = matches!(signal, Reason::OutOfSpec { .. });
+                let kind = if spec { pf::alarmSpec } else { pf::alarmChart }.get(lang);
+                let (title, why) = signal_words(signal, &alarm, &station, readings, regional, lang);
+                (kind, title, why)
+            });
+            words.collect::<Vec<_>>()
+        });
+        let place = (count > 1).then(|| format!(" {}", floor.say(pf::alarmOf, &[("k", "1"), ("n", &count.to_string())])));
+        Some((format!("{}{}", pf::alarmTitle.get(lang), place.unwrap_or_default()), signals))
+    });
+    let words = move || {
+        let (title, signals) = texts.get()?;
+        let signals = signals.into_iter().map(|(kind, title, why)| {
             view! {
                 <div class="floor__signal">
                     <p class="floor__what">
@@ -607,14 +612,12 @@ fn alarm_banner(floor: Floor, (causes, actions): (Vec<String>, Vec<String>)) -> 
                 </div>
             }
         });
-        let place = (count > 1).then(|| format!(" {}", floor.say(pf::alarmOf, &[("k", "1"), ("n", &count.to_string())])));
         Some(view! {
             <p class="floor__alarm-title">
                 <span aria-hidden="true">"⚠ "</span>
-                {pf::alarmTitle.get(lang)}
-                {place}
+                {title}
             </p>
-            {signals.collect_view()}
+            <div class="floor__signals">{signals.collect_view()}</div>
         })
     };
     let causes = StoredValue::new(causes);
@@ -688,7 +691,7 @@ fn alarm_banner(floor: Floor, (causes, actions): (Vec<String>, Vec<String>)) -> 
         )
     };
     view! {
-        <section class="floor__alarm" class:floor__alarm--on=move || row.get().is_some() aria-label=floor.t(pf::alarmTitle)>
+        <section class="floor__alarm" class:floor__alarm--on=move || row.get().is_some() class:floor__alarm--open=move || open.get() aria-label=floor.t(pf::alarmTitle)>
             <div role="alert">{words}</div>
             {answer}
         </section>
@@ -735,7 +738,12 @@ fn chart_view(floor: Floor) -> impl IntoView {
         if let Some(why) = floor.failed.get() {
             return floor.say(pf::engineFailed, &[("why", &engine_error(&why, app.lang.get()))]);
         }
-        floor.live.with(|live| live.as_ref().map(|live| state_words(live, app.lang.get())).unwrap_or_default())
+        let empty = || {
+            // Pre-Control starts with parts to qualify, before there is anything to ask the engine.
+            let zones = floor.station.with(|station| station.as_ref().is_some_and(|station| station.chart == "pre-control"));
+            if zones { floor.say(pf::pcQualify, &[("k", "0")]) } else { String::new() }
+        };
+        floor.live.with(|live| live.as_ref().map(|live| state_words(live, app.lang.get()))).unwrap_or_else(empty)
     };
     let drawn = Memo::new(move |_| {
         let (width, height) = room.get();
