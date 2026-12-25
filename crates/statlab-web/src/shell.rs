@@ -184,7 +184,7 @@ mod tests {
     #[test]
     fn walks_the_tree_by_index_paths() {
         let menus = top();
-        assert_eq!(entries_at(&menus, &[]).len(), 7, "File, Data, Calc, Stat, Graph, Project and Help");
+        assert_eq!(entries_at(&menus, &[]).len(), 8, "File, Data, Calc, Stat, Graph, Assistant, Project and Help");
         assert_eq!(node_at(&menus, &[0]).unwrap().id(), "file");
         assert_eq!(node_at(&menus, &[0, 0]).unwrap().id(), "new");
         assert!(node_at(&menus, &[0, 1]).is_none(), "a separator is no node");

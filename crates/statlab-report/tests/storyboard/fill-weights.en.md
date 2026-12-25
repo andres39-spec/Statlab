@@ -328,6 +328,16 @@ To promise customers a range that holds 95% of jars, with 95% confidence, a tole
 
 With the 30 jars a head already weighed, a tolerance interval (Stat › Quality Tools › Tolerance intervals) gives the range itself: with 95% confidence, at least 95% of Head 1's jars weigh between 499.572 and 506.021 g, and of Head 2's between 498.236 and 505.277 g. Each is the mean plus or minus 2.55489 standard deviations, wider than the jars' own scatter because 30 jars only estimate it. Without the normal assumption, the lightest to the heaviest of Head 1's jars, 498.8 to 504.8 g, cover 95% with far less confidence, as the sample size study warned.
 
+## Compare with a target, two groups or more
+
+*by StatLab · Jan 14, 2027, 5:00 AM*
+
+## Note
+
+*by StatLab · Jan 14, 2027, 5:00 AM*
+
+Before adjusting a head because of that 2-sample t test, is there anything in the data to doubt it? The Assistant (Assistant › Compare with a target, two groups or more) runs the test and puts a report card beside it, told that 1 g is the smallest difference that would matter and that the jars are in the order they were filled. All six checks are Good: 30 jars a head would notice a true gap of 1 g about 82.2% of the time; the jar furthest out, 498.8 g, is no stranger than luck allows once both heads are looked at (p = 0.0288843, against the card’s cutoff of 0.01); the two heads vary alike, the wider spread 1.09 times the narrower; and in the order of filling nothing drifts, with 1 jar in 60 outside the ordinary limits. The result can be leaned on.
+
 ## Note
 
 *by StatLab · Jan 14, 2027, 5:00 AM*
