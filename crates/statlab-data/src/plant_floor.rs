@@ -290,9 +290,20 @@ pub fn read_station(value: &Js) -> Option<Station> {
     let whole =
         !matches!(station.chart.as_str(), "xbar-r" | "xbar-s") || (size.fract() == 0.0 && (2.0..=MOST_SUBGROUP as f64).contains(&size));
     let spread = station.counts() || station.limits.is_none_or(|limits| limits.sigma.is_some());
-    let zones = !station.pre_control() || station.lsl.is_some() || station.usl.is_some();
+    let zones = !station.pre_control() || zones_set(station.lsl, station.usl, station.target);
     let columns = station.columns.fields.len() == station.fields.len() && station.columns.size.is_some() == station.sized();
     (ordered && whole && spread && zones && columns && station.fields.len() <= MOST_FIELDS).then_some(station)
+}
+
+/// Whether Pre-Control's zones can be set, as its command takes them: both limits in order and no
+/// target, an upper limit above the target (0 if none), or a lower limit below a target.
+pub fn zones_set(lsl: Option<f64>, usl: Option<f64>, target: Option<f64>) -> bool {
+    match (lsl, usl) {
+        (Some(lsl), Some(usl)) => lsl < usl && target.is_none(),
+        (None, Some(usl)) => target.unwrap_or(0.0) < usl,
+        (Some(lsl), None) => target.is_some_and(|target| target > lsl),
+        (None, None) => false,
+    }
 }
 
 /// The station a project or autosave holds, checked: `null` for none, and whether there was one

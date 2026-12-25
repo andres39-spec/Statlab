@@ -58,10 +58,26 @@ pub struct PreControlInput<'a> {
     pub tip: ZoneTip<'a>,
 }
 
-const WIDTH: f64 = 640.0;
-const HEIGHT: f64 = 380.0;
+/// How large the chart is drawn, and the number of its first reading (1 when it starts at the first).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct PreControlLook {
+    pub width: f64,
+    pub height: f64,
+    pub font: f64,
+    pub first: usize,
+}
 
 pub fn pre_control_drawing(input: &PreControlInput) -> Drawing {
+    pre_control_drawing_sized(input, PreControlLook { width: 640.0, height: 380.0, font: 12.0, first: 1 })
+}
+
+/// The same chart at another size and from another reading, such as the plant floor's last 30.
+pub fn pre_control_drawing_sized(input: &PreControlInput, look: PreControlLook) -> Drawing {
+    let PreControlLook { width, height, font, first } = look;
+    // Sizes drawn for a text of 12, at this one's; the lesser text is 11 of those 12.
+    let scale = font / 12.0;
+    let small = font * 11.0 / 12.0;
+    let place = |i: usize| (first + i) as f64;
     let levels: Vec<f64> =
         [&input.lsl, &input.usl, &input.lower_line, &input.upper_line].iter().filter_map(|l| l.as_ref().map(|l| l.0)).collect();
     let mut lo = f64::INFINITY;
@@ -79,13 +95,13 @@ pub fn pre_control_drawing(input: &PreControlInput) -> Drawing {
     let count = input.values.len().max(1);
     let label_room = [&input.lsl, &input.usl, &input.lower_line, &input.upper_line]
         .iter()
-        .filter_map(|l| l.as_ref().map(|l| text_width(&l.1, 11.0)))
+        .filter_map(|l| l.as_ref().map(|l| text_width(&l.1, small)))
         .fold(0.0, f64::max);
     let mut options = FrameOptions::new(
-        WIDTH,
-        HEIGHT,
-        12.0,
-        AxisSpec::Linear { lo: 1.0, hi: count as f64, pad: Some(0.03), zero: false, integer: true },
+        width,
+        height,
+        font,
+        AxisSpec::Linear { lo: place(0), hi: place(count - 1), pad: Some(0.03), zero: false, integer: true },
         AxisSpec::linear(lo, hi, 0.08),
         input.decimal,
     );
@@ -100,11 +116,11 @@ pub fn pre_control_drawing(input: &PreControlInput) -> Drawing {
     // The zones' names, each at the left of its band.
     let band = |a: f64, b: f64, name: &str, kind: ZoneKind, shapes: &mut Vec<Shape>| {
         let (top, bottom) = (f.y(a.max(b)).max(f.top), f.y(a.min(b)).min(f.bottom));
-        if bottom - top >= 14.0 {
+        if bottom - top >= 14.0 * scale {
             shapes.push(
-                Shape::text(f.left + 6.0, (top + bottom) / 2.0 + 4.0, name.to_owned(), kind.color())
+                Shape::text(f.left + 6.0, (top + bottom) / 2.0 + 4.0 * scale, name.to_owned(), kind.color())
                     .anchor(Anchor::Start)
-                    .size(11.0)
+                    .size(small)
                     .part("zone"),
             );
         }
@@ -132,7 +148,9 @@ pub fn pre_control_drawing(input: &PreControlInput) -> Drawing {
         if let Some((at, label)) = line {
             let y = f.y(*at);
             shapes.push(Shape::line(f.left, y, f.right, y, color, 1.5).dash(dashed).part(part));
-            shapes.push(Shape::text(f.right + 4.0, y + 4.0, label.clone(), color).anchor(Anchor::Start).size(11.0).part("line-label"));
+            shapes.push(
+                Shape::text(f.right + 4.0, y + 4.0 * scale, label.clone(), color).anchor(Anchor::Start).size(small).part("line-label"),
+            );
         }
     };
     level(&input.usl, ColorRole::Limit, false, "limit", &mut shapes);
@@ -142,7 +160,7 @@ pub fn pre_control_drawing(input: &PreControlInput) -> Drawing {
 
     // Where production started.
     for &i in &input.qualified {
-        let x = f.x(i as f64 + 1.5);
+        let x = f.x(place(i) + 0.5);
         shapes.push(Shape::line(x, f.top, x, f.bottom, ColorRole::Muted, 1.0).dash(true).part("qualified"));
     }
 
@@ -150,7 +168,7 @@ pub fn pre_control_drawing(input: &PreControlInput) -> Drawing {
     let mut run: Vec<Point> = Vec::new();
     for (i, v) in input.values.iter().enumerate() {
         match v {
-            Some(v) => run.push([f.x(i as f64 + 1.0), f.y(*v)]),
+            Some(v) => run.push([f.x(place(i)), f.y(*v)]),
             None => {
                 if run.len() > 1 {
                     shapes.push(Shape::path(std::mem::take(&mut run), ColorRole::Muted, 1.0).part("line"));
@@ -162,14 +180,14 @@ pub fn pre_control_drawing(input: &PreControlInput) -> Drawing {
     if run.len() > 1 {
         shapes.push(Shape::path(run, ColorRole::Muted, 1.0).part("line"));
     }
-    let radius = if count > 200 { 2.0 } else { 3.5 };
+    let radius = if count > 200 { 2.0 } else { 3.5 * scale };
     for (i, v) in input.values.iter().enumerate() {
         let (Some(v), Some(zone)) = (v, input.zones.get(i).copied().flatten()) else { continue };
-        let (x, y) = (f.x(i as f64 + 1.0), f.y(*v));
+        let (x, y) = (f.x(place(i)), f.y(*v));
         if input.signals.contains(&i) {
             shapes.push(Shape::circle(x, y, radius + 3.0, None, ColorRole::Text, 1.5).part("signal"));
         }
         shapes.push(Shape::circle(x, y, radius, Some(zone.color()), ColorRole::Paper, 1.0).part("point").tip((input.tip)(i)));
     }
-    Drawing { width: WIDTH, height: HEIGHT, label: input.label.clone(), font_size: 12.0, shapes }
+    Drawing { width, height, label: input.label.clone(), font_size: font, shapes }
 }
