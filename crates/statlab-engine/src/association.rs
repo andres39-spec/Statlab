@@ -140,7 +140,8 @@ fn check_level(level: f64) -> Result<(), EngineError> {
     if level > 0.0 && level < 1.0 { Ok(()) } else { Err(EngineError::new("The confidence level must be between 0 and 1.")) }
 }
 
-fn correlation_pair(x: &[f64], y: &[f64], method: CorrelationMethod, level: f64) -> (usize, f64, f64, f64, f64) {
+/// N, r, its interval and p-value for one pair of columns.
+pub(crate) fn correlation_pair(x: &[f64], y: &[f64], method: CorrelationMethod, level: f64) -> (usize, f64, f64, f64, f64) {
     let n = x.len();
     let nan = f64::NAN;
     if n < 2 {
