@@ -86,6 +86,7 @@ pub mod decomposition;
 pub mod trend_analysis;
 pub mod vda5;
 // P9: Winters' method.
+pub mod wafer;
 pub mod winters;
 
 /// Why a command gave no result: its input was not of its shape, or the command does not exist.
@@ -129,6 +130,7 @@ pub const COMMANDS: &[&str] = &[
     // P10: advanced graphs.
     "graph.advanced.parallel",
     "graph.advanced.binned-scatterplot",
+    "graph.advanced.wafer",
     "stat.basic.descriptive",
     "stat.basic.graphical-summary",
     "stat.basic.normality",
@@ -310,6 +312,7 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         // P10: advanced graphs.
         "graph.advanced.parallel" => run_with(input, |input| parallel_plot::parallel_plot(&input)),
         "graph.advanced.binned-scatterplot" => run_with(input, |input| binned_scatter::binned_scatterplot(&input)),
+        "graph.advanced.wafer" => run_with(input, |input| wafer::wafer_plot(&input)),
         "stat.basic.descriptive" => run_with(input, |input| Ok(descriptive::descriptive_statistics(&input))),
         "stat.basic.graphical-summary" => run_with(input, |input| graphical_summary::graphical_summary(&input)),
         "stat.basic.normality" => run_with(input, |input: normality::NormalityInput| {
