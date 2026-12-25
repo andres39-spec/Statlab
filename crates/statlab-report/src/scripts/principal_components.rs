@@ -91,7 +91,7 @@ for j in range(p):
     if not sd > 4 * 2.0 ** -52 * largest:
         raise ValueError(f"Every column needs some spread: column {j + 1} has the same value in every row used.")
     sds.append(sd)
-if covariance and any(not 2.0 ** -1022 <= cov[j][j] < 2.0 ** 1024 for j in range(p)):
+if covariance and any(not 2.0 ** -1022 <= cov[j][j] < 2 ** 1024 for j in range(p)):
     raise ValueError("The values are too large or too small for their variances to be worked out: record them in "
                      "other units, or use the correlation matrix.")
 

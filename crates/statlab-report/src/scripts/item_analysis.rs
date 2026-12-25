@@ -78,8 +78,8 @@ for j in range(k):
     if not sd > 4 * 2.0 ** -52 * largest:
         raise ValueError(f"Every item needs some spread: item {j + 1} has the same value in every row used.")
     sds.append(sd)
-if not standardize and (any(not 2.0 ** -1022 <= cov[j][j] < 2.0 ** 1024 for j in range(k))
-                        or sum(map(sum, cov)) >= 2.0 ** 1024):
+if not standardize and (any(not 2.0 ** -1022 <= cov[j][j] < 2 ** 1024 for j in range(k))
+                        or sum(map(sum, cov)) >= 2 ** 1024):
     raise ValueError("The values are too large or too small for their variances to be worked out: record them in "
                      "other units, or standardize them.")
 

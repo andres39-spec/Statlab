@@ -101,6 +101,23 @@ fn item_allowed(path: &str, python: &Value, size: f64) -> f64 {
     }
 }
 
+/// The differences left once the written tolerances are allowed, for Help › Examples' steps too.
+pub(super) fn slack(command: &str, python: &Value, found: Vec<super::Difference>) -> Vec<super::Difference> {
+    if command != PCA && command != ITEM {
+        return found;
+    }
+    found
+        .into_iter()
+        .filter(|d| {
+            let (Some(a), Some(b)) = (d.python.as_f64(), d.rust.as_f64()) else { return true };
+            let size = a.abs().max(b.abs()).max(1e-300);
+            let path = d.path.trim_start_matches("result");
+            let allowed = if command == PCA { pca_allowed(path, python, size) } else { item_allowed(path, python, size) };
+            !super::within(a, b, allowed)
+        })
+        .collect()
+}
+
 /// Whether both engines gave a result; an error if they disagree beyond the written tolerances.
 fn check(referee: &mut Referee, command: &str, columns: Vec<Column>, settings: &Value, label: &str) -> Result<bool> {
     let worksheet = sheet(columns);
@@ -112,16 +129,7 @@ fn check(referee: &mut Referee, command: &str, columns: Vec<Column>, settings: &
         (Ok(_), Err(error)) => return Err(format!("{label}: only the Rust refused it: {error}")),
         (Ok(python), Ok(rust)) => (python, rust),
     };
-    let found: Vec<_> = super::differences(&python, &rust, 12)
-        .into_iter()
-        .filter(|d| {
-            let (Some(a), Some(b)) = (d.python.as_f64(), d.rust.as_f64()) else { return true };
-            let size = a.abs().max(b.abs()).max(1e-300);
-            let path = d.path.trim_start_matches("result");
-            let allowed = if command == PCA { pca_allowed(path, &python, size) } else { item_allowed(path, &python, size) };
-            !super::within(a, b, allowed)
-        })
-        .collect();
+    let found = slack(command, &python, super::differences(&python, &rust, 12));
     none(&found, label).map(|()| true)
 }
 
