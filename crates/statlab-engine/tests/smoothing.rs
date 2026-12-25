@@ -185,9 +185,9 @@ fn refuses_what_it_cannot_do() {
     refuse(json!({ "method": "double", "values": [1.0, 2.0, 4.0], "alpha": 0.2, "gamma": 0.2 }), "at least 4 values");
     refuse(json!({ "method": "moving-average", "values": [1.0, 2.0, 4.0], "length": 3 }), "more values than its length");
     refuse(json!({ "method": "moving-average", "values": [1.0, 2.0, 4.0], "length": 0 }), "1 or more");
-    refuse(json!({ "method": "single", "values": [1.0, 2.0, 4.0], "alpha": 0.0 }), "above 0 and at most 1");
-    refuse(json!({ "method": "single", "values": [1.0, 2.0, 4.0], "alpha": 1.5 }), "above 0 and at most 1");
-    refuse(json!({ "method": "double", "values": [1.0, 2.0, 4.0, 3.0], "alpha": 0.5 }), "above 0 and at most 1");
+    refuse(json!({ "method": "single", "values": [1.0, 2.0, 4.0], "alpha": -0.1 }), "between 0 and 1");
+    refuse(json!({ "method": "single", "values": [1.0, 2.0, 4.0], "alpha": 1.5 }), "between 0 and 1");
+    refuse(json!({ "method": "double", "values": [1.0, 2.0, 4.0, 3.0], "alpha": 0.5 }), "between 0 and 1");
     refuse(json!({ "method": "single", "values": [5.0, 5.0, 5.0, 5.0], "optimal": true }), "give a weight");
     refuse(json!({ "method": "double", "values": [1.0, 3.0, 5.0, 7.0, 9.0], "optimal": true }), "straight line");
     refuse(json!({ "method": "single", "values": [1.0, 2.0, 4.0], "alpha": 0.5, "forecasts": 1001 }), "at most 1000");
@@ -208,4 +208,27 @@ fn takes_a_constant_series_with_given_weights() {
     assert_eq!((out.forecasts[0].lower, out.forecasts[0].upper), (5.0, 5.0));
     let out = smoothing(&input(json!({ "method": "moving-average", "values": [0.0, 0.0, 0.0], "length": 2 }))).unwrap();
     assert_eq!(out.mape, None, "MAPE needs a value other than 0");
+}
+
+/// A given weight of 0 is the part that never moves: the single smoothing stays at its start, and
+/// Holt's level and trend follow the starting line, whatever γ, when α is 0, or keep the starting
+/// slope when γ is 0; the optimal weights, which can come out as 0, can be given back.
+#[test]
+fn takes_weights_of_zero() {
+    let values = [3.0, 4.5, 4.0, 6.0, 5.5, 7.0, 6.5, 8.0, 9.5, 9.0, 10.5, 12.0];
+    let single = smoothing(&input(json!({ "method": "single", "values": values, "alpha": 0.0, "forecasts": 2 }))).unwrap();
+    let start = single.initial.unwrap();
+    assert!(single.smoothed.as_ref().unwrap().iter().all(|&s| s == start));
+    assert_eq!(single.forecasts[1].forecast, start);
+    for gamma in [0.0, 0.6] {
+        let double =
+            smoothing(&input(json!({ "method": "double", "values": values, "alpha": 0.0, "gamma": gamma, "forecasts": 2 }))).unwrap();
+        let (l0, t0) = (double.initial.unwrap(), double.initial_trend.unwrap());
+        for (t, &level) in double.smoothed.as_ref().unwrap().iter().enumerate() {
+            assert!((level - (l0 + t0 * (t + 1) as f64)).abs() < 1e-12, "γ = {gamma}");
+            assert!((double.trend.as_ref().unwrap()[t] - t0).abs() < 1e-15);
+        }
+    }
+    let double = smoothing(&input(json!({ "method": "double", "values": values, "alpha": 0.4, "gamma": 0.0 }))).unwrap();
+    assert!(double.trend.unwrap().iter().all(|&t| t == double.initial_trend.unwrap()));
 }

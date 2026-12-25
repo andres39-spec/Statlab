@@ -726,3 +726,14 @@ fn knows_a_recipe_with_or_without_its_format_and_an_answer_with_one_inside() {
     assert!(!looks_like_recipe_text("Diameter\n25.01\n24.99\n"));
     assert!(!looks_like_recipe_text(""));
 }
+
+/// Given smoothing weights may be 0, the part that never moves, as the optimal ones can come out
+/// (the settings' shape keeps them from 0 to 1).
+#[test]
+fn takes_smoothing_weights_of_zero() {
+    let ok = |id: &str, settings: &str| statlab_data::settings::valid(id, &js(settings));
+    let single = r#"{"column": 0, "optimal": false, "alpha": 0, "forecasts": 2, "origin": null}"#;
+    assert!(ok("stat.time-series.single-exponential", single));
+    let double = r#"{"column": 0, "optimal": false, "alpha": 0, "gamma": 0, "forecasts": 2, "origin": null}"#;
+    assert!(ok("stat.time-series.double-exponential", double));
+}

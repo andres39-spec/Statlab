@@ -458,8 +458,8 @@ pub fn smoothing(input: &SmoothingInput) -> Result<SmoothingOutput, EngineError>
                 optimal_single(&d, s0)
             } else {
                 match input.alpha {
-                    Some(a) if a > 0.0 && a <= 1.0 => a,
-                    _ => return Err(err("The weight must be above 0 and at most 1.")),
+                    Some(a) if (0.0..=1.0).contains(&a) => a,
+                    _ => return Err(err("The weight must lie between 0 and 1.")),
                 }
             };
             let (s, _) = smooth_single(&d, a, s0);
@@ -485,8 +485,8 @@ pub fn smoothing(input: &SmoothingInput) -> Result<SmoothingOutput, EngineError>
                 optimal_double(&d, l0, t0)
             } else {
                 match (input.alpha, input.gamma) {
-                    (Some(a), Some(g)) if a > 0.0 && a <= 1.0 && g > 0.0 && g <= 1.0 => (a, g),
-                    _ => return Err(err("The weights must be above 0 and at most 1.")),
+                    (Some(a), Some(g)) if (0.0..=1.0).contains(&a) && (0.0..=1.0).contains(&g) => (a, g),
+                    _ => return Err(err("The weights must lie between 0 and 1.")),
                 }
             };
             let (levels, trends, _) = smooth_double(&d, a, g, l0, t0);

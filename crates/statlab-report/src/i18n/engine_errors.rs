@@ -1461,12 +1461,12 @@ pub const ENGINE_ERRORS: &[(&str, &str)] = &[
         "Every value is the same, so every weight fits them exactly: give a weight.",
         "Todos los valores son iguales, así que cualquier ponderación los ajusta exactamente: indica una ponderación.",
     ),
-    ("The weight must be above 0 and at most 1.", "La ponderación debe ser mayor que 0 y como máximo 1."),
+    ("The weight must lie between 0 and 1.", "La ponderación debe estar entre 0 y 1."),
     (
         "The values lie on a straight line, so every pair of weights fits them exactly: give the weights.",
         "Los valores están sobre una línea recta, así que cualquier par de ponderaciones los ajusta exactamente: indica las ponderaciones.",
     ),
-    ("The weights must be above 0 and at most 1.", "Las ponderaciones deben ser mayores que 0 y como máximo 1."),
+    ("The weights must lie between 0 and 1.", "Las ponderaciones deben estar entre 0 y 1."),
     (
         "The forecasts' origin must be a period from the moving average's length to the last.",
         "El origen de los pronósticos debe ser un periodo desde la longitud del promedio móvil hasta el último.",

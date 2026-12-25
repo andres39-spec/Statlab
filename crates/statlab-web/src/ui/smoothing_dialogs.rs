@@ -25,7 +25,7 @@ fn origin_ok(value: f64) -> Option<Localized> {
 }
 
 fn weight_ok(value: f64) -> Option<Localized> {
-    (!(value > 0.0 && value <= 1.0)).then_some(dl::smdWeightRange)
+    (!(0.0..=1.0).contains(&value)).then_some(dl::smdWeightRange)
 }
 
 /// Moving average.
