@@ -92,7 +92,7 @@ words! {
     plainCardAmountBlind: "Values a sample: {n}. If the true gap were {difference}, a study like this would miss it more often than not: it notices it about {power} of the time.", "Valores por muestra: {n}. Si la diferencia verdadera fuera {difference}, un estudio así la pasaría por alto más veces de las que la vería: la nota alrededor de {power} de las veces.";
     plainCardAmountBlindDo: "Finding nothing here says next to nothing. Before you decide, take {needed}, which would notice it 80% of the time.", "No encontrar nada aquí no dice casi nada. Antes de decidir, toma {needed}, con lo que la notarías el 80 % de las veces.";
     plainCardAmountNoPower: "The chance of noticing the gap you said matters can't be worked out from these data.", "Con estos datos no se puede calcular la probabilidad de notar la diferencia que dijiste que importa.";
-    plainCardAmountNoPowerDo: "Stat › Power and Sample Size works it out from numbers you type.", "Estadísticas › Potencia y tamaño de muestra la calcula con números que escribas.";
+    plainCardAmountNoPowerDo: "StatLab's commands for planning how much to measure work it out from numbers you type.", "Los comandos de StatLab para planear cuánto medir la calculan con números que escribas.";
     // For shares and rates.
     plainCardAmountItems: "Items a sample: {n}.", "Artículos por muestra: {n}.";
     plainCardAmountItemsDo: "Enough for a rough share. Say what gap matters to you and the card works out the chance of noticing it.", "Alcanza para una proporción aproximada. Di qué diferencia te importa y la boleta calcula la probabilidad de notarla.";
@@ -414,7 +414,7 @@ words! {
     plainCardCurvatureBend: "The result bends with {predictor}, and the model draws a straight line.", "El resultado se curva con {predictor}, y el modelo traza una recta.";
     plainCardCurvatureBendDo: "Its predictions are off in the middle and at the ends. Choose the quadratic model and run it again.", "Sus predicciones fallan en medio y en los extremos. Elige el modelo cuadrático y vuelve a correrlo.";
     plainCardFanLevel: "The points scatter about the model equally all along it.", "Los puntos se dispersan alrededor del modelo por igual en todo su largo.";
-    plainCardFanLevelDo: "One range of error is fair for every prediction.", "Un solo margen de error es justo para todas las predicciones.";
+    plainCardFanLevelDo: "One range of error is fair for every prediction.", "Un solo margen es justo para todas las predicciones.";
     plainCardFanWidens: "The points scatter more where the model expects bigger values.", "Los puntos se dispersan más donde el modelo espera valores más grandes.";
     plainCardFanWidensDo: "Its ranges are too narrow for big values and too wide for small ones. Try the logarithm of the result (Calc › Calculator), or weights.", "Sus rangos salen muy angostos para valores grandes y muy anchos para chicos. Prueba el logaritmo del resultado (Calc › Calculadora), o pesos.";
     plainCardFanNarrows: "The points scatter less where the model expects bigger values.", "Los puntos se dispersan menos donde el modelo espera valores más grandes.";

@@ -844,9 +844,9 @@ mod tests {
 
     // v1's src/app/menus.test.ts.
     #[test]
-    fn has_file_data_calc_stat_graph_project_and_help_in_the_menu_bar() {
+    fn has_file_data_calc_stat_graph_assistant_project_and_help_in_the_menu_bar() {
         let ids: Vec<&str> = MENUS.iter().map(|menu| if let MenuEntry::Submenu(menu) = menu { menu.id } else { "" }).collect();
-        assert_eq!(ids, ["file", "data", "calc", "stat", "graph", "project", "help"]);
+        assert_eq!(ids, ["file", "data", "calc", "stat", "graph", "assistant", "project", "help"]);
     }
 
     #[test]

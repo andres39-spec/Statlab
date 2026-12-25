@@ -34,7 +34,7 @@ If you already know the command you need, run it from the Stat or Graph menu; no
 
 **Running.** The analysis runs exactly as it does from its own dialog, so its result, its Show code, its report and its reruns when the data change are the usual ones. The card is a result of its own and runs again with the data too.
 
-**The checks.** A card works nothing out in a new way. Each check runs one of StatLab's own analyses (a normality test, a control chart, a power calculation) on the same data and compares what it gives with a threshold. The thresholds are StatLab's own choices. Two ideas run through them:
+**The checks.** A card works nothing out in a new way. Each check runs one of StatLab's own analyses (a normality test, a control chart, a power calculation) on the same data and compares what it gives with a threshold. The thresholds are StatLab's own choices, taken from the usual rules of thumb where there is one. Two ideas run through them:
 
 - A check that is a hypothesis test cautions at p < 0.01, not 0.05, and shares that among the tests it makes (Bonferroni). A card makes about half a dozen checks at once, and one that cautions good data every other time would soon be ignored.
 - Points past control limits are allowed for: one, and one more for each 50 points. A stable process puts about 1 point in 370 outside 3-sigma limits, and somewhat more when the limits come from the same few points.
@@ -46,48 +46,49 @@ If you already know the command you need, run it from the Stat or Graph menu; no
 | Enough data, when you give the difference that matters | Power of 80% or more, or a difference was found | Power from 50% to 80% | Power below 50% | 80% is the usual aim; below even odds, finding nothing says next to nothing |
 | Enough data, when you give no difference | 10 values a group | 3 to 9 | 2 | Ten values know a spread within about a quarter to a half |
 | Enough data, for a standard deviation | 30 values | 10 to 29 | Below 10 | The 95% margin is about 1.96/√(2(n − 1)): 26% at 30, 46% at 10 |
+| Enough data, for a share of items, when you give no difference | 30 items a sample | Fewer | | A share is then known within about 18 points either way at worst |
 | Enough data, for a rate | 10 events | 3 to 9 | Below 3 | With 10 events the 95% interval runs from about half to nearly twice the rate |
 | Unusual values | Grubbs' p of 0.01 or more | Below 0.01 | | Shared among the samples |
 | Shape of the data | 30 values or more, or Anderson-Darling p of 0.01 or more | p below 0.01 with fewer than 30 values | | Means of 30 values are close to normal unless the data are very skewed; for F, chi-square and Bartlett's tests the shape counts at any size |
 | Equal spreads | Always, with Welch's method | Levene's p below 0.01 with the pooled method | | Welch's method does not need equal spreads |
 | Steady over time, if the rows are in order | Points outside as allowed and runs p of 0.01 or more | Otherwise | | Drift makes the comparison one of times, not groups |
 | One side or both | Two-sided, or one-sided and clear | The data lie on the other side, or only the one-sided test is significant | | The side must be chosen before seeing the data |
-| Enough of each outcome | 5 events and 5 non-events a sample, or an exact test | Fewer | | Where the normal approximation starts to hold |
-| Expected counts in a table | At most a fifth of the cells below 5 and none below 1 | Otherwise | | Cochran's (1954) rule; a 2 × 2 table has Fisher's exact test |
+| Enough of each outcome | 5 events and 5 non-events a sample, or an exact test | Fewer | | Below that the normal approximation is poor |
+| Expected counts in a table | At most a fifth of the cells below 5 and none below 1, or a 2 × 2 table | Otherwise | | Cochran's (1954) rule; a 2 × 2 table has Fisher's exact test |
 
 ### Capability
 
 | Check | Good | Caution | Stop | Why there |
 | --- | --- | --- | --- | --- |
 | Enough data | 100 values in 20 subgroups | 25 to 99, or fewer subgroups | Below 25 | The index is known within about 15% from 100 values and about 30% from 25 |
-| Stable process | Points outside as allowed | More | 3 or more, and over a tenth of the points | An index describes a process only if there is one process |
-| Shape of the data | Anderson-Darling p of 0.01 or more | Below 0.01 | | The parts per million depend on the tail |
-| Recorded finely enough | Adequate by the [chunky-data check](learn:chunky-data) | Borderline or chunky | Severe | Rounded values hide the spread |
+| Stable process | Points outside as allowed (for other shapes than the normal, runs p of 0.01 or more) | More, or p below 0.01 | 3 or more, and over a tenth of the points | An index describes a process only if there is one process |
+| Shape of the data, against the distribution used | Anderson-Darling p of 0.01 or more | Below 0.01 | | The parts per million depend on the tail |
+| Recorded finely enough | Adequate by the [chunky-data check](learn:chunky-data-check) | Borderline or chunky | Severe | Rounded values hide the spread |
 | Aim and limits | Average within a quarter of the way to the nearer limit, or Ppk of 1.33 or more | Further off | | A quarter of the way costs a quarter of the capability |
 
 ### Control charts
 
 | Check | Good | Caution | Stop | Why there |
 | --- | --- | --- | --- | --- |
-| Enough data | 20 points | 10 to 19 | Below 10 | Below 10 the limits move a great deal from one set of data to the next |
+| Enough data | 20 points | 10 to 19 | Below 10 | The usual advice is 20 to 25; below 10 the limits move a great deal from one set of data to the next |
 | Points outside the limits | As allowed | More | 3 or more, and over a tenth | Limits worked out from a disturbed process are too wide |
 | Shape of the data (single values) | Anderson-Darling p of 0.01 or more | Below 0.01 | | Skewed data put more points past one limit |
-| Each point on its own | r₁ of 2.58/√n or less | Above it | | Points that follow the one before draw the limits too tight |
-| How the groups were taken | Spread between subgroups as the spread within explains | 1.5 times it or more, or 0.6 times it or less, and past chance | | Either the process moves between subgroups, or each subgroup mixes several streams |
+| Each point on its own | First autocorrelation r₁ of 2.58/√n or less | Above it | | Points that follow the one before draw the limits too tight |
+| How the groups were taken | About the spread between subgroups that the spread within explains | Over 1.5 times it, or under 0.6 times it, and past chance | | Either the process moves between subgroups, or each subgroup mixes several streams |
 | Enough of each outcome (P, NP, C and U) | 5 events a sample on average | Fewer | | The lower limit falls to 0 |
-| Scatter beyond chance (P and U) | σ_z up to 1.5 and past chance | More | | Then a Laney chart fits better |
+| Scatter beyond chance (P and U) | Laney's σ_z up to 1.5, or within chance | More | | Then a Laney chart fits better |
 
 ### Measurement systems
 
 | Check | Good | Caution | Stop | Why there |
 | --- | --- | --- | --- | --- |
 | Enough parts | 10 | 5 to 9 | Below 5 | The usual study is 10 parts by 3 operators by 2 or 3 readings |
-| Enough people | 3 | 1 or 2 | | One or two people say little about the rest |
+| Enough people | 3 (2 in an agreement study) | Fewer | | One or two people say little about the rest |
 | Repeats, the same for all | Every person reads every part the same number of times, twice or more | | Otherwise | Without repeats there is no repeatability |
 | Parts that cover the range | Part averages spread over a fifth of the tolerance | Less | | Parts picked alike make any gauge look poor |
 | Even repeat readings | Ranges above the limit as allowed | More | | One careless reading inflates the gauge's error |
 | Recorded finely enough | A step of at most a tenth of the tolerance and of the readings' spread (a twentieth of the tolerance in a type 1 study) | Up to twice that | More | The rule of ten |
-| Type 1 study: readings | 50 | 25 to 49 | Below 25 | |
+| Type 1 study: readings | 50 | 25 to 49 | Below 25 | The usual number is 50 |
 | Linearity: masters, and readings of each | 5 masters, 10 readings | 3 or 4, 3 to 9 | 2, below 3 | The usual layout is 5 masters by 12 readings |
 | Attribute agreement: items | 20, with the rarest answer in a tenth of them | 10 to 19, or rarer | Below 10 | With 20 items all agreed on, the 95% interval still starts at 86% |
 
@@ -97,7 +98,8 @@ If you already know the command you need, run it from the Stat or Graph menu; no
 | --- | --- | --- | --- | --- |
 | Enough data | 10 rows for each slope and 10 to spare | Fewer | Fewer than 3 to spare | The usual rule of thumb; for a chance or a count, 10 events for each slope |
 | A bend left out | The squares' p of 0.01 or more | Below 0.01 | | A straight line through a curve misleads at both ends and the middle |
-| Unusual values | No row far off or pulling the line | Studentized residual's p below 0.01, or Cook's distance above 1 | | Leaving that row out would change the answer |
+| Unusual values | No row far off or pulling the line | Studentized residual's p below 0.01, or Cook's distance above 1 | | Leaving that row out could change the answer |
+| The model fits (a chance or a count) | Deviance or Hosmer-Lemeshow p of 0.01 or more | Below 0.01 | | Extra scatter makes the p-values look surer than they are |
 | Even scatter | Residual sizes unrelated to the fit | Spearman's p below 0.01 | | The intervals are then too wide in one place and too narrow in another |
 | Steady over time, if the rows are in order | Residuals' r₁ within ±2.58/√n | Past it | | Something that changed with time is missing from the model |
 | Predictors that move together | VIF below 5 | 5 to 10 | 10 or more | At 5, a coefficient's standard error is 2.2 times what separate predictors would give |
@@ -112,31 +114,47 @@ If you already know the command you need, run it from the Stat or Graph menu; no
 | Repeats, the same for all | As many runs low as high for each factor | Not | | Effects then mix |
 | Runs at their settings | All as planned | Any missed | | The analysis uses each run as it was run |
 | Effects told apart | No main effect shares its column with a pair | Any does | | What one seems to do may be the other's |
-| A bend left out | Center points' p of 0.01 or more | Below 0.01 | | Two levels cannot show where the bend is |
+| A bend left out | p of 0.01 or more for the center points, or for a response surface's lack of fit | Below 0.01 | | Two levels cannot show where the bend is |
 
 ### Graphs
 
 | Check | Good | Caution | Stop | Why there |
 | --- | --- | --- | --- | --- |
-| Enough data | 30 values for a histogram, 10 for a boxplot or a time series plot, 20 points for a scatterplot | Fewer | Below 10, 5, 3 and 5 | A histogram's shape is noise with few values |
+| Enough data | 30 values for a histogram, 10 for a boxplot or a time series plot, 20 points for a scatterplot, 2 for an individual value plot | Fewer | Below 10, 5, 3, 5 and 1 | A histogram's shape is noise with few values |
 | Missing values | Fewer than a tenth | A tenth or more | | What is missing is seldom missing by luck |
 | Points on top of each other | At most half repeated, and at most 5,000 points | More | | Hidden points make a cloud look thinner than it is |
 
 ## Example
 
-A bottling line fills jars from two heads. The [fill weights project](learn:two-sample-t-test) of Help › Examples weighed 30 jars from each in the order they were filled, and a difference of 1 g would be worth an adjustment. From Assistant › Compare with a target, two groups or more, the answers are: an average, another group, different items, one column for each group. StatLab suggests the 2-sample t, and the person types 1 as the smallest difference that would matter and ticks that the rows are in order.
+A bottling line fills jars from two heads. The fill weights project of Help › Examples weighed 30 jars from each, in the order they were filled, and a difference of 1 g would be worth an adjustment. From Assistant › Compare with a target, two groups or more, the answers are: an average, another group, different items, one column for each group. StatLab suggests the [2-sample t](learn:two-sample-t-test), and the person types 1 as the smallest difference that would matter and ticks that the rows are in order.
 
-EXAMPLE_TABLE
+The test puts Head 1 at 1.04 g above Head 2, with a 95% interval from 0.357 to 1.723 g and p = 0.003. The card beside it reads:
+
+| Check | Verdict | What was found |
+| --- | --- | --- |
+| Enough data | Good | 30 values a sample; a true gap of 1 g would be noticed about 82.2% of the time |
+| Unusual values | Good | The value furthest out is 498.8 g, p = 0.029 |
+| Shape of the data | Good | At least 30 values in each sample |
+| Equal spreads | Good | The widest spread is 1.09 times the narrowest, p = 0.422 |
+| Steady over time | Good | 1 of 60 points outside, runs p = 0.690 |
+| One side or both | Good | The test looks for a gap either way |
 
 ## How to read the results
 
 ### In plain words
 
-EXAMPLE_PLAIN
+Head 1 fills about 1 g more than Head 2, and the card found no reason to doubt it. There were enough jars to notice a gap of the size that matters, no single jar is behind the result, and nothing moved while the jars were being filled. So the adjustment can go ahead.
+
+One jar did fall outside the ordinary limits. With 60 jars, luck alone does that now and then, which is why the card let it pass and still mentions it. Had there been three or four such jars, the card would have asked for care, and the next step would have been to ask what happened on the line at those moments, before touching a head.
 
 ### The details
 
-EXAMPLE_DETAILS
+- **Enough data.** The power of the 2-sample t test for 30 values a group, a difference of 1 and the standard deviation of the data is 0.822, above the 0.80 the card asks. Power worked out after the study describes a study of this size; it is not evidence for or against the null hypothesis, and with p = 0.003 the check would have passed anyway.
+- **Unusual values.** Grubbs' test on each head, its p-value doubled for two tests, gives 0.029 for the 498.8 g jar: not below the card's 0.01, so it stays.
+- **Shape of the data.** With 30 values a sample the central limit theorem is trusted, and no normality test is run.
+- **Equal spreads.** Levene's p is 0.422, and Welch's method would not need equal spreads anyway.
+- **Steady over time.** Each head's individuals chart and its runs about the mean: 1 of 60 points past 3 sigma, where up to 2 are allowed, and the smaller runs p-value, doubled, is 0.690.
+- **One side or both.** The alternative is two-sided, so nothing hangs on a side chosen late.
 
 ## How often good data are cautioned
 

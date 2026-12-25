@@ -243,7 +243,7 @@ fn sample(id: &str) -> Json {
                 "assistant.doe" => "stat.doe.factorial.analyze",
                 _ => "stat.control-charts.individuals.i-mr",
             };
-            let mut card = json!({ "analysis": { "command": command, "settings": settings(command) } });
+            let mut card = json!({ "analysis": { "command": command, "settings": sample(command) } });
             if matches!(id, "assistant.tests" | "assistant.doe") {
                 card["difference"] = json!(0.5);
             }

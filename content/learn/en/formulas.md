@@ -1298,6 +1298,22 @@ R-sq = 1 − SSE / Σ(y − ȳ)² = r²
 - **Pie chart**: each slice's angle is 360° × its value / the pie's total.
 - **Histogram**: about √N bars of equal width, from 5 to 25, centred on round numbers and never narrower than the data's resolution.
 
+## The Assistant's report cards
+
+Each check runs the command it names on the data; these are the numbers a card adds. A check of k hypothesis tests cautions when k·(smallest p) < 0.01. Of N points, up to 1 + ⌊N/50⌋ outside the limits are allowed; 3 or more that make over a tenth of them say Stop.
+
+```formula
+margin of a standard deviation (95%)     1.96/√(2(n − 1))
+farthest residual                        tᵢ = rᵢ√((ν − 1)/(ν − rᵢ²)),   p = 2·m·P(t(ν − 1) > |tᵢ|)
+Cook's distance                          Dᵢ = rᵢ²/p · hᵢ/(1 − hᵢ)
+points that follow one another           r₁ > 2.576/√n
+between subgroups                        σ̂(means)/(σ̂(within)/√n̄) above max(1.5, 1 + 2.6·0.91/√k)
+                                         or below min(0.6, 1 − 2.6·0.91/√k)
+two samples as one size                  n = ⌊2/(1/n₁ + 1/n₂)⌋
+```
+
+rᵢ is the standardized residual of m rows, ν the error's degrees of freedom, p the number of coefficients, hᵢ the leverage, n̄ the mean size of k subgroups. The other thresholds are in [the Assistant and its report cards](learn:assistant-report-cards).
+
 ## Frequently asked questions
 
 ### Why can StatLab's limits differ from a hand calculation in the last digit?
