@@ -1,0 +1,35 @@
+{
+  "order": 5,
+  "slug": {"en": "measurement-systems", "es": "sistemas-de-medicion"},
+  "title": {"en": "Measurement systems", "es": "Sistemas de medición"},
+  "description": {"en": "A path through gauge studies: resolution, bias, linearity, gage R&R, destructive tests, pass or fail gauges and inspectors who judge by eye.", "es": "Una ruta por los estudios de calibradores: resolución, sesgo, linealidad, gage R&R, ensayos destructivos, calibradores pasa o no pasa e inspección visual."},
+  "who": {"en": "For metrologists, quality engineers and lab staff who must show that their measurements can be trusted.", "es": "Para metrólogos, ingenieros de calidad y personal de laboratorio que deben mostrar que sus mediciones son confiables."},
+  "modules": [
+    {"title": {"en": "What can go wrong", "es": "Qué puede salir mal"},
+     "why": {"en": "A map of the errors a measurement can have, and the quickest check of all: are the digits fine enough?", "es": "Un mapa de los errores que puede tener una medición, y la revisión más rápida de todas: ¿las cifras son lo bastante finas?"},
+     "steps": [{"article": "measurement-system-analysis-explained"}, {"article": "chunky-data-check"}]},
+    {"title": {"en": "One gauge, one reference", "es": "Un calibrador, una referencia"},
+     "why": {"en": "Before bringing in people and parts, see whether the gauge alone reads true and repeats.", "es": "Antes de meter personas y piezas, ve si el calibrador solo lee bien y repite."},
+     "steps": [{"article": "type-1-gage-study"}, {"article": "gage-linearity-and-bias"}]},
+    {"title": {"en": "People and parts", "es": "Personas y piezas"},
+     "why": {"en": "Now the whole system: draw the readings first, then put numbers on repeatability and reproducibility.", "es": "Ahora el sistema completo: dibuja primero las lecturas y luego ponle números a la repetibilidad y la reproducibilidad."},
+     "steps": [{"article": "gage-run-chart"}, {"article": "gage-rr-crossed"}, {"exercise": "gage-rr-caliper"}, {"article": "gage-rr-nested"}]},
+    {"title": {"en": "Other ways to judge a gauge", "es": "Otras formas de juzgar un calibrador"},
+     "why": {"en": "Different customers ask for different verdicts from the same readings. Learn what each one says.", "es": "Distintos clientes piden distintos dictámenes con las mismas lecturas. Aprende qué dice cada uno."},
+     "steps": [{"article": "emp-crossed"}, {"article": "measurement-agreement-plot"}, {"article": "vda-5-study"}]},
+    {"title": {"en": "When the answer is yes or no", "es": "Cuando la respuesta es sí o no"},
+     "why": {"en": "Snap gauges and human eyes need studies of their own.", "es": "Los calibradores pasa o no pasa y los ojos humanos necesitan sus propios estudios."},
+     "steps": [{"article": "attribute-gage-study"}, {"article": "attribute-agreement-analysis"}, {"exercise": "attribute-agreement-weld-inspection"}, {"example": "shaft-diameters"}]}
+  ],
+  "final": [
+    {"quiz": "measurement-system-analysis-explained", "question": 1},
+    {"quiz": "type-1-gage-study", "question": 1},
+    {"quiz": "gage-linearity-and-bias", "question": 1},
+    {"quiz": "gage-run-chart", "question": 1},
+    {"quiz": "gage-rr-crossed", "question": 2},
+    {"quiz": "gage-rr-nested", "question": 1},
+    {"quiz": "emp-crossed", "question": 1},
+    {"quiz": "attribute-gage-study", "question": 1},
+    {"quiz": "attribute-agreement-analysis", "question": 1}
+  ]
+}

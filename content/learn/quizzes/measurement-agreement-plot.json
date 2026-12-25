@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "You measure 20 parts twice and plot one reading against the other. What does a good gauge look like?", "es": "Mides 20 piezas dos veces y graficas una lectura contra la otra. ¿Cómo se ve un buen calibrador?"},
+      "options": [
+        {"right": true, "text": {"en": "A long, thin band along the diagonal", "es": "Una banda larga y delgada sobre la diagonal"},
+         "why": {"en": "Long because the parts differ, thin because the two readings agree.", "es": "Larga porque las piezas difieren, delgada porque las dos lecturas coinciden."}},
+        {"text": {"en": "A round cloud in the middle of the plot", "es": "Una nube redonda al centro de la gráfica"},
+         "why": {"en": "Then the readings differ as much as the parts do, and the gauge can't tell parts apart.", "es": "Entonces las lecturas difieren tanto como las piezas, y el calibrador no las distingue."}},
+        {"text": {"en": "A flat line, with all the points at one height", "es": "Una línea plana, con todos los puntos a una altura"},
+         "why": {"en": "The second reading would be the same for every part, whatever the first said.", "es": "La segunda lectura sería igual en todas las piezas, sin importar la primera."}}
+      ]
+    },
+    {
+      "text": {"en": "The band is thin and lies a little above the 45° line. What happened?", "es": "La banda es delgada y queda un poco arriba de la línea de 45°. ¿Qué pasó?"},
+      "options": [
+        {"right": true, "text": {"en": "The second readings run higher than the first", "es": "Las segundas lecturas salen más altas que las primeras"},
+         "why": {"en": "A bias between the two rounds: the gauge warmed up, was reset, or a different person measured.", "es": "Un sesgo entre las dos rondas: el calibrador se calentó, se reajustó o midió otra persona."}},
+        {"text": {"en": "The parts are larger than their nominal size", "es": "Las piezas son más grandes que su nominal"},
+         "why": {"en": "That moves the points along the line, not off it.", "es": "Eso mueve los puntos a lo largo de la línea, no fuera de ella."}},
+        {"text": {"en": "The gauge scatters too much to be used", "es": "El calibrador se dispersa demasiado para usarse"},
+         "why": {"en": "A thin band says the contrary.", "es": "Una banda delgada dice lo contrario."}}
+      ]
+    },
+    {
+      "text": {"en": "The team measured 20 very similar parts, and the ratio came out at 2. Is the gauge bad?", "es": "El equipo midió 20 piezas muy parecidas y la razón salió en 2. ¿El calibrador es malo?"},
+      "options": [
+        {"right": true, "text": {"en": "Not known yet: the parts must cover the usual range", "es": "Aún no se sabe: las piezas deben cubrir el rango normal"},
+         "why": {"en": "The ratio compares the gauge with the parts chosen. Alike parts make any gauge look poor.", "es": "La razón compara al calibrador con las piezas elegidas. Con piezas iguales cualquier calibrador se ve mal."}},
+        {"text": {"en": "No: twenty parts are too few to see anything", "es": "No: veinte piezas son muy pocas para ver algo"},
+         "why": {"en": "Twenty is a good number. Which twenty is what matters.", "es": "Veinte es un buen número. Lo que importa es cuáles veinte."}},
+        {"text": {"en": "Yes: a ratio under 6 always means a poor gauge", "es": "Sí: una razón menor que 6 siempre indica un mal calibrador"},
+         "why": {"en": "Only when the parts vary as much as production does.", "es": "Solo cuando las piezas varían tanto como la producción."}}
+      ]
+    }
+  ]
+}

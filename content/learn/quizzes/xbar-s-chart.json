@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "Why use the standard deviation instead of the range when samples have 12 parts?", "es": "¿Por qué usar la desviación estándar en lugar del rango cuando las muestras tienen 12 piezas?"},
+      "options": [
+        {"text": {"en": "The range can't be worked out for more than 10 parts", "es": "El rango no se puede calcular con más de 10 piezas"},
+         "why": {"en": "It can. It just wastes most of the information.", "es": "Sí se puede. Solo desperdicia casi toda la información."}},
+        {"right": true, "text": {"en": "The range looks at only 2 of the 12", "es": "El rango solo mira 2 de las 12"},
+         "why": {"en": "It uses the largest and the smallest and ignores the other ten. The standard deviation uses them all.", "es": "Usa la mayor y la menor e ignora las otras diez. La desviación estándar las usa todas."}},
+        {"text": {"en": "The standard deviation doesn't change from sample to sample", "es": "La desviación estándar no cambia de muestra a muestra"},
+         "why": {"en": "It does, and that is what the S chart plots.", "es": "Sí cambia, y eso es lo que dibuja la gráfica S."}}
+      ]
+    },
+    {
+      "text": {"en": "Samples used to have 10 parts, and some now have 7. Can you still use the Xbar-S chart?", "es": "Las muestras tenían 10 piezas y ahora algunas tienen 7. ¿Aún puedes usar la gráfica Xbarra-S?"},
+      "options": [
+        {"right": true, "text": {"en": "Yes: the limits follow each sample's size", "es": "Sí: los límites siguen el tamaño de cada muestra"},
+         "why": {"en": "Smaller samples get wider limits, since their averages scatter more.", "es": "Las muestras más chicas llevan límites más anchos, porque sus promedios se dispersan más."}},
+        {"text": {"en": "Yes, after dropping parts until all have 7", "es": "Sí, quitando piezas hasta que todas tengan 7"},
+         "why": {"en": "That throws away good data to keep a formula simple.", "es": "Eso tira datos buenos por mantener simple una fórmula."}},
+        {"text": {"en": "No: all the samples need the same size", "es": "No: todas las muestras necesitan el mismo tamaño"},
+         "why": {"en": "Equal sizes are convenient, not required.", "es": "Los tamaños iguales son cómodos, no obligatorios."}}
+      ]
+    },
+    {
+      "text": {"en": "The S chart signals and the Xbar chart doesn't. Which cause fits?", "es": "La gráfica S da una señal y la Xbarra no. ¿Qué causa encaja?"},
+      "options": [
+        {"text": {"en": "A tool offset typed wrong by 0.1 mm", "es": "Una compensación mal escrita por 0.1 mm"},
+         "why": {"en": "That moves all the parts alike: the Xbar chart would see it.", "es": "Eso mueve igual a todas las piezas: lo vería la gráfica Xbarra."}},
+        {"right": true, "text": {"en": "A clamp that has worked loose", "es": "Una mordaza que se aflojó"},
+         "why": {"en": "Parts now differ more from one another while their average stays.", "es": "Las piezas difieren más entre sí y su promedio se queda igual."}},
+        {"text": {"en": "A lot of slightly harder material", "es": "Un lote de material un poco más duro"},
+         "why": {"en": "That mostly moves the average as well.", "es": "Eso también mueve sobre todo el promedio."}}
+      ]
+    }
+  ]
+}

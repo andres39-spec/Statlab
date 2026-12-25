@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "95% of the samples are good, and an inspector accepts everything. He agrees with the standard 95% of the time. What does kappa show?", "es": "95% de las muestras son buenas y un inspector acepta todo. Coincide con el estándar 95% de las veces. ¿Qué muestra kappa?"},
+      "options": [
+        {"right": true, "text": {"en": "About 0: he does no better than chance", "es": "Cerca de 0: no acierta más que el azar"},
+         "why": {"en": "Kappa takes away the agreement you'd get without looking. He never looked.", "es": "Kappa quita la coincidencia que se tendría sin mirar. Él nunca miró."}},
+        {"text": {"en": "About 0.95, the same as his agreement", "es": "Cerca de 0.95, igual que su coincidencia"},
+         "why": {"en": "That is the plain percentage, which flatters him.", "es": "Ese es el simple porcentaje, que lo favorece."}},
+        {"text": {"en": "Below 0, since he found no bad sample", "es": "Menor que 0, porque no encontró ninguna mala"},
+         "why": {"en": "Below 0 would mean disagreeing more often than chance.", "es": "Menor que 0 sería discrepar más que el azar."}}
+      ]
+    },
+    {
+      "text": {"en": "How should the samples for the study be chosen?", "es": "¿Cómo se deben elegir las muestras del estudio?"},
+      "options": [
+        {"text": {"en": "Only clear cases, so that the standard can't be argued", "es": "Solo casos claros, para que el estándar no se discuta"},
+         "why": {"en": "Then everyone scores 100% and nothing is learned.", "es": "Entonces todos sacan 100% y no se aprende nada."}},
+        {"text": {"en": "At random from one day of production, whatever comes", "es": "Al azar de un día de producción, lo que salga"},
+         "why": {"en": "With 2% bad, 30 samples may hold none, and the study would say nothing about finding them.", "es": "Con 2% de malas, 30 muestras tal vez no traen ninguna, y el estudio no diría nada de encontrarlas."}},
+        {"right": true, "text": {"en": "Good, bad and doubtful ones, about in equal shares", "es": "Buenas, malas y dudosas, más o menos parejas"},
+         "why": {"en": "People agree on easy samples. The doubtful ones show where the criteria are unclear.", "es": "En las fáciles todos coinciden. Las dudosas muestran dónde el criterio no es claro."}}
+      ]
+    },
+    {
+      "text": {"en": "All three inspectors agree with themselves and with one another, and not with the lab. What do you fix?", "es": "Los tres inspectores coinciden consigo mismos y entre sí, pero no con el laboratorio. ¿Qué arreglas?"},
+      "options": [
+        {"text": {"en": "Nothing: three against one is a majority", "es": "Nada: tres contra uno es mayoría"},
+         "why": {"en": "The standard isn't a vote. If the lab may be wrong, settle that first.", "es": "El estándar no es una votación. Si el laboratorio puede estar mal, resuelve eso primero."}},
+        {"right": true, "text": {"en": "The criterion they were all taught", "es": "El criterio que se les enseñó a todos"},
+         "why": {"en": "They apply the same rule well, and it is the wrong rule.", "es": "Aplican bien la misma regla, y es la regla equivocada."}},
+        {"text": {"en": "The attention they pay to the job", "es": "La atención que ponen al trabajo"},
+         "why": {"en": "Careless people don't agree with one another.", "es": "La gente descuidada no coincide entre sí."}}
+      ]
+    }
+  ]
+}
