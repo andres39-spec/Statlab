@@ -120,6 +120,8 @@ words! {
         "Si nadie hubiera tocado el torno, habría habido {alone}: tus paros y movimientos salvaron {saved}.";
     linePlainWorse: "Had nobody touched the lathe, there would have been {alone}: what you did cost {saved} more.",
         "Si nadie hubiera tocado el torno, habría habido {alone}: lo que hiciste costó {saved} más.";
+    linePlainWorseNone: "Had nobody touched the lathe, there would have been no bad shafts: what you did cost {saved}.",
+        "Si nadie hubiera tocado el torno, no habría habido ningún eje malo: lo que hiciste costó {saved}.";
     linePlainSame: "Had nobody touched the lathe, there would have been just as many.",
         "Si nadie hubiera tocado el torno, habría habido los mismos.";
     linePlainQuiet: "Nothing special happened in this run. The lathe only had its ordinary scatter, so any odd point you saw was luck, and the best move was to leave it alone.",
@@ -161,6 +163,10 @@ words! {
         "La próxima vez, toma los límites de las primeras dos horas y para en cuanto un punto cruce uno de ellos. Las muestras más grandes notan antes los cambios pequeños.";
     linePlainNextGood: "Now try a harder level, or smaller samples, and see how much longer the same kind of change takes to show.",
         "Ahora prueba un nivel más difícil, o muestras más pequeñas, y mira cuánto más tarda en notarse el mismo tipo de cambio.";
+    linePlainNextHard: "Now try another process number, or smaller samples, and see how much longer the same kind of change takes to show.",
+        "Ahora prueba otro número de proceso, o muestras más pequeñas, y mira cuánto más tarda en notarse el mismo tipo de cambio.";
+    linePlainNextLeave: "Run the same number again and touch nothing, then compare the two spreads.",
+        "Corre otra vez el mismo número sin tocar nada y compara las dos dispersiones.";
     lineDetailsModel: "Model: x(i) = 20 + offset + Σ causes + σ·z(i), rounded to a micrometer, with σ = {sigma} mm for this process number. Left alone and centered, Cp = 0.050/(6σ) = {cp}.",
         "Modelo: x(i) = 20 + ajuste + Σ causas + σ·z(i), redondeado a un micrómetro, con σ = {sigma} mm para este número de proceso. Solo y centrado, Cp = 0.050/(6σ) = {cp}.";
     lineDetailsSpread: "Standard deviation of every shaft turned: {spread} mm, against {alone} mm for the same shafts without your stops and moves.",

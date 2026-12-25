@@ -13,7 +13,7 @@
      "steps": [{"article": "control-charts-explained"}, {"article": "choosing-a-control-chart"}, {"article": "special-cause-tests"}]},
     {"title": {"en": "Charts for measurements", "es": "Gráficas para mediciones"},
      "why": {"en": "Values one at a time, small samples and larger samples each have their own pair of charts.", "es": "Los valores de uno en uno, las muestras chicas y las grandes tienen cada uno su par de gráficas."},
-     "steps": [{"article": "i-mr-chart"}, {"exercise": "i-mr-bath-ph"}, {"article": "xbar-r-chart"}, {"exercise": "xbar-r-pin-length"}, {"article": "xbar-s-chart"}]},
+     "steps": [{"article": "i-mr-chart"}, {"exercise": "i-mr-bath-ph"}, {"article": "xbar-r-chart"}, {"exercise": "xbar-r-pin-length"}, {"article": "xbar-s-chart"}, {"article": "simulator-machining-line"}]},
     {"title": {"en": "Charts for counts", "es": "Gráficas para conteos"},
      "why": {"en": "When you count defective pieces or defects, the limits come from the counts themselves.", "es": "Cuando cuentas piezas defectuosas o defectos, los límites salen de los propios conteos."},
      "steps": [{"article": "p-chart"}, {"exercise": "p-chart-connectors"}, {"article": "np-chart"}, {"article": "c-chart"}, {"article": "u-chart"}, {"article": "laney-p-chart"}]},

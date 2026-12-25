@@ -117,6 +117,7 @@ Un buen proyecto suele ir de una imagen a un veredicto: primero una mirada a los
 - Resultados que siguen a sus datos: cuando corrige o agrega valores en StatLab, los análisis se vuelven a ejecutar solos.
 - Un artículo breve para cada herramienta en https://statlab.cc/es/aprende/ (en inglés, https://statlab.cc/learn/): cuándo usarla, cómo leerla y los errores que hay que evitar. Remite a la persona al que corresponda cuando quiera entender una gráfica; cada comando de “Comandos” enlaza al suyo.
 - Ayuda › Ejemplos: proyectos de ejemplo terminados para ver antes de empezar el suyo.
+- Ayuda › Simuladores: un torno, un instrumento de medición y una catapulta virtuales que escriben lecturas en la hoja de trabajo, para practicar gráficas de control, estudios del sistema de medición y experimentos diseñados antes de tocar el proceso real. La persona los usa a mano; las recetas no.
 - Mostrar código bajo cada resultado: Python que lo reproduce, para quien quiera comprobar los números.
 
 ### Desperdicio, retrabajo y defectos

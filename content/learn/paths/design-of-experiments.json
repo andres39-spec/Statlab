@@ -16,7 +16,7 @@
      "steps": [{"article": "screening-design"}]},
     {"title": {"en": "Find the best point", "es": "Encontrar el mejor punto"},
      "why": {"en": "Once you know which settings matter, add levels to see the curve and settle on the best compromise.", "es": "Cuando ya sabes qué ajustes importan, agrega niveles para ver la curva y elige el mejor equilibrio."},
-     "steps": [{"article": "response-surface-design"}, {"article": "contour-plot"}, {"article": "response-optimizer"}]},
+     "steps": [{"article": "response-surface-design"}, {"article": "contour-plot"}, {"article": "response-optimizer"}, {"article": "simulator-catapult"}]},
     {"title": {"en": "Special cases", "es": "Casos especiales"},
      "why": {"en": "Recipes whose parts add up to a whole, and products that must work in conditions you can’t control.", "es": "Recetas cuyas partes suman un todo, y productos que deben funcionar en condiciones que no controlas."},
      "steps": [{"article": "mixture-design"}, {"article": "taguchi-design"}]}

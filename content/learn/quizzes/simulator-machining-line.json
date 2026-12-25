@@ -1,0 +1,33 @@
+{
+  "questions": [
+    {
+      "text": {"en": "Twelve samples have stayed between the control limits. The thirteenth is a little above the center line, but inside. What do you do?", "es": "Doce muestras han quedado entre los límites de control. La trece cae un poco arriba de la línea central, pero adentro. ¿Qué haces?"},
+      "options": [
+        {"right": true, "text": {"en": "Leave the lathe alone and take the next sample", "es": "Dejar el torno en paz y tomar la siguiente muestra"},
+         "why": {"en": "Inside the limits, the difference is the size that luck makes. There is nothing to answer.", "es": "Dentro de los límites, la diferencia es del tamaño que hace el azar. No hay nada que responder."}},
+        {"text": {"en": "Move the setting back by the distance to the target", "es": "Regresar el ajuste por la distancia al objetivo"},
+         "why": {"en": "That adds this sample's luck to every shaft that follows, and the scatter grows.", "es": "Eso le suma el azar de esta muestra a todos los ejes que siguen, y la dispersión crece."}},
+        {"text": {"en": "Stop the line and look for a cause before it gets worse", "es": "Parar la línea y buscar una causa antes de que empeore"},
+         "why": {"en": "You would lose 15 minutes looking for something the chart gives no sign of.", "es": "Perderías 15 minutos buscando algo de lo que la gráfica no da ninguna señal."}}
+      ]
+    },
+    {
+      "text": {"en": "A colleague corrects the setting after every single shaft, by exactly how much it was off. Nothing else changes in the machine. What happens to the scatter?", "es": "Un colega corrige el ajuste después de cada eje, por exactamente lo que se desvió. Nada más cambia en la máquina. ¿Qué pasa con la dispersión?"},
+      "options": [
+        {"text": {"en": "It shrinks, because every error is corrected", "es": "Baja, porque cada error se corrige"},
+         "why": {"en": "The error is already in the shaft. The correction lands on the next one, which had an error of its own.", "es": "El error ya está en el eje. La corrección cae en el siguiente, que ya traía su propio error."}},
+        {"right": true, "text": {"en": "It grows to about 1.4 times as much", "es": "Crece a más o menos 1.4 veces"},
+         "why": {"en": "Each shaft now carries its own luck and that of the one before: two equal shares add up to the square root of 2, or 1.41.", "es": "Cada eje lleva ahora su propio azar y el del anterior: dos partes iguales suman la raíz de 2, o sea 1.41."}},
+        {"text": {"en": "It stays the same, since the corrections cancel out", "es": "Queda igual, porque las correcciones se cancelan"},
+         "why": {"en": "The average stays on target. The scatter around it does not.", "es": "El promedio se queda en el objetivo. La dispersión alrededor, no."}}
+      ]
+    },
+    {
+      "text": {"en": "The insert chips at shaft 541 and you stop at shaft 560. How many shafts were turned with the chipped insert?", "es": "El inserto se despostilla en el eje 541 y paras en el eje 560. ¿Cuántos ejes se hicieron con el inserto despostillado?"},
+      "answer": 20, "tolerance": 0, "unit": {"en": "shafts", "es": "ejes"},
+      "why": {"en": "Shafts 541 to 560, counting both ends: 560 − 541 + 1 = 20.", "es": "Del 541 al 560, contando los dos extremos: 560 − 541 + 1 = 20."},
+      "hint": {"en": "Count the shaft at each end.", "es": "Cuenta el eje de cada extremo."},
+      "traps": [{"value": 19, "why": {"en": "That leaves out one end: shaft 541 was already chipped.", "es": "Así falta un extremo: el eje 541 ya salió despostillado."}}]
+    }
+  ]
+}

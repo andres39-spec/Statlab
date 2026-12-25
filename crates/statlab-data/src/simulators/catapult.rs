@@ -236,69 +236,85 @@ fn landing(path: &Path) -> f64 {
     100.0 * path.last().map_or(0.0, |point| point[0])
 }
 
+/// What a shot was for.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Kind {
+    Free,
+    /// Aimed at the target.
+    Aimed,
+    /// A run of a design, whose distance goes beside its row.
+    Design,
+}
+
 /// A session: the shots taken and the distances read.
 #[derive(Clone, Debug)]
 pub struct Session {
     pub seed: u32,
     pub catapult: Catapult,
     pub shots: Vec<(Settings, f64)>,
-    /// How many of the last shots, taken at the same settings, were aimed at the target.
-    pub aimed: Vec<bool>,
+    pub kinds: Vec<Kind>,
 }
 
 impl Session {
     pub fn new(seed: u32) -> Session {
-        Session { seed, catapult: Catapult::new(seed), shots: Vec::new(), aimed: Vec::new() }
+        Session { seed, catapult: Catapult::new(seed), shots: Vec::new(), kinds: Vec::new() }
     }
 
-    pub fn replay(seed: u32, shots: &[(Settings, bool)]) -> Session {
+    pub fn replay(seed: u32, shots: &[(Settings, Kind)]) -> Session {
         let mut session = Session::new(seed);
-        for (settings, aimed) in shots {
-            session.shoot(settings, *aimed);
+        for (settings, kind) in shots {
+            session.shoot(settings, *kind);
         }
         session
     }
 
     /// One shot and its distance; none when a setting is out of its range or the session is full.
-    pub fn shoot(&mut self, settings: &Settings, aimed: bool) -> Option<f64> {
+    pub fn shoot(&mut self, settings: &Settings, kind: Kind) -> Option<f64> {
         if settings.problem().is_some() || self.shots.len() >= MOST_SHOTS {
             return None;
         }
         let distance = self.catapult.shoot(settings, self.shots.len()).1;
         self.shots.push((*settings, distance));
-        self.aimed.push(aimed);
+        self.kinds.push(kind);
         Some(distance)
     }
 
     /// The distances of the shots aimed at the target since the settings last changed.
     pub fn at_target(&self) -> Option<(Settings, Vec<f64>)> {
-        let last = self.aimed.iter().rposition(|&aimed| aimed)?;
+        let last = self.kinds.iter().rposition(|&kind| kind == Kind::Aimed)?;
         let settings = self.shots[last].0;
-        let shots = self.shots[..=last].iter().zip(&self.aimed[..=last]).rev();
-        Some((settings, shots.take_while(|((at, _), aimed)| **aimed && *at == settings).map(|((_, distance), _)| *distance).collect()))
+        let shots = self.shots[..=last].iter().zip(&self.kinds[..=last]).rev();
+        Some((
+            settings,
+            shots.take_while(|((at, _), kind)| **kind == Kind::Aimed && *at == settings).map(|((_, distance), _)| *distance).collect(),
+        ))
     }
 }
 
-/// The columns of free shots: the shot's number, its settings and its distance.
-pub fn shot_columns(shots: &[(Settings, f64)], names: &[String; 8], balls: [&str; 2]) -> Vec<Column> {
-    let number = |name: &str, values: Vec<f64>| Column {
+/// The columns of the shots that are not runs of a design: each shot's number in the session, its
+/// settings and its distance.
+pub fn shot_columns(session: &Session, names: &[String; 8], balls: [&str; 2]) -> Vec<Column> {
+    let shots: Vec<(usize, &(Settings, f64))> =
+        session.shots.iter().enumerate().filter(|(i, _)| session.kinds[*i] != Kind::Design).map(|(i, shot)| (i + 1, shot)).collect();
+    let number = |name: &str, value: &dyn Fn(usize, &(Settings, f64)) -> f64| Column {
         name: name.to_owned(),
         kind: ColumnType::Numeric,
-        values: values.into_iter().map(|x| Some(Value::Number(x))).collect(),
+        values: shots.iter().map(|(i, shot)| Some(Value::Number(value(*i, shot)))).collect(),
     };
-    let mut columns = vec![number(&names[0], (1..=shots.len()).map(|i| i as f64).collect())];
+    let mut columns = vec![number(&names[0], &|i, _| i as f64)];
     for (factor, name) in FACTORS.into_iter().zip(&names[1..]) {
         columns.push(if factor == Factor::Ball {
             Column {
                 name: name.clone(),
                 kind: ColumnType::Text,
-                values: shots.iter().map(|(s, _)| Some(Value::Text(balls[usize::from(s.ball == Ball::Rubber)].to_owned()))).collect(),
+                values: shots.iter().map(|(_, (s, _))| Some(Value::Text(balls[usize::from(s.ball == Ball::Rubber)].to_owned()))).collect(),
             }
         } else {
-            number(name, shots.iter().map(|(s, _)| s.get(factor)).collect())
+            number(name, &|_, shot| shot.0.get(factor))
         });
     }
-    columns.push(number(&names[7], shots.iter().map(|(_, distance)| *distance).collect()));
+    columns.push(number(&names[7], &|_, shot| shot.1));
     columns
 }
 
@@ -309,8 +325,6 @@ pub enum DesignProblem {
     Empty,
     /// A row lacks a setting, holds a word that is not a ball, or a number out of the range.
     Cell { row: usize, factor: Factor },
-    /// More runs than the session has shots left for.
-    Long { runs: usize },
 }
 
 /// The settings of each run of a design in the worksheet: each factor from its column, or as in `held`

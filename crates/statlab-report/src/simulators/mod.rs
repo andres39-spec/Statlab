@@ -7,7 +7,7 @@ pub mod words;
 use statlab_data::js;
 use statlab_data::simulators::catapult::{self, Ball, FACTORS, Factor, MIDDLE, Session, Settings};
 use statlab_data::simulators::gage::{self, Gauge, Reading, Study};
-use statlab_data::simulators::line::{self, Cause, CauseKind, Run};
+use statlab_data::simulators::line::{self, Cause, CauseKind, Level, Run};
 use statlab_data::simulators::mean;
 
 use crate::charts::axes::{AxisSpec, Decimal, FrameOptions, format_tick, frame, max_of, min_of};
@@ -289,6 +289,7 @@ pub fn line_debrief(run: &Run, page: Page) -> Told {
     let alone = page.count(d.bad_alone, [lineShaftsNone, lineShaftsOne, lineShaftsMany]);
     opening.push(match d.bad.cmp(&d.bad_alone) {
         std::cmp::Ordering::Less => page.t(linePlainBetter, &[("alone", &alone), ("saved", &count(d.bad_alone - d.bad))]),
+        std::cmp::Ordering::Greater if d.bad_alone == 0 => page.t(linePlainWorseNone, &[("saved", &count(d.bad))]),
         std::cmp::Ordering::Greater => page.t(linePlainWorse, &[("alone", &alone), ("saved", &count(d.bad - d.bad_alone))]),
         std::cmp::Ordering::Equal => page.t(linePlainSame, &[]),
     });
@@ -311,16 +312,27 @@ pub fn line_debrief(run: &Run, page: Page) -> Told {
         n => plain.push(page.t(linePlainFalse, &[("n", &count(n))])),
     }
     let missed = d.causes.iter().any(|caught| caught.begun && caught.found.is_none());
+    let mut chased = false;
     if d.moves > 0 {
         let times = d.spread / d.spread_alone;
         if times > 1.03 {
+            chased = true;
             plain.push(page.t(linePlainChased, &[("n", &count(d.moves)), ("times", &page.number(times, 2))]));
         } else if missed && times < 0.97 {
             plain.push(page.t(linePlainHelped, &[("n", &count(d.moves))]));
         }
     }
     let late = d.causes.iter().any(|caught| caught.bad >= 5);
-    plain.push(page.t(if missed || late { linePlainNextMissed } else { linePlainNextGood }, &[]));
+    let next = if missed || late {
+        linePlainNextMissed
+    } else if chased {
+        linePlainNextLeave
+    } else if run.plan.level == Level::Hard {
+        linePlainNextHard
+    } else {
+        linePlainNextGood
+    };
+    plain.push(page.t(next, &[]));
 
     let sigma = run.process.sigma;
     let mut details = vec![

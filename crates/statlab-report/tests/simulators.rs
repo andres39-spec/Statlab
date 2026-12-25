@@ -2,11 +2,11 @@
 //! languages, In plain words keep their rules, no placeholder is left unfilled, and every picture
 //! stays inside its frame.
 
-use statlab_data::simulators::catapult::{FACTORS, Factor, MIDDLE, Session};
+use statlab_data::simulators::catapult::{FACTORS, Factor, Kind, MIDDLE, Session};
 use statlab_data::simulators::gage::{Gauge, Instrument, Plan, Study};
 use statlab_data::simulators::line::{self, Act, Level, Run};
 use statlab_report::charts::axes::Decimal;
-use statlab_report::charts::shapes::{APP_PALETTE, Drawing, Kind, drawing_to_svg};
+use statlab_report::charts::shapes::{APP_PALETTE, Drawing, Kind as ShapeKind, drawing_to_svg};
 use statlab_report::i18n::Lang;
 use statlab_report::simulators::words::WORDS;
 use statlab_report::simulators::{
@@ -34,10 +34,10 @@ fn is_inside(drawing: &Drawing, what: &str) {
         .shapes
         .iter()
         .flat_map(|shape| match &shape.kind {
-            Kind::Line { x1, y1, x2, y2, .. } => vec![[*x1, *y1], [*x2, *y2]],
-            Kind::Circle { cx, cy, .. } => vec![[*cx, *cy]],
-            Kind::Path { points, .. } => points.clone(),
-            Kind::Text { x, y, .. } => vec![[*x, *y]],
+            ShapeKind::Line { x1, y1, x2, y2, .. } => vec![[*x1, *y1], [*x2, *y2]],
+            ShapeKind::Circle { cx, cy, .. } => vec![[*cx, *cy]],
+            ShapeKind::Path { points, .. } => points.clone(),
+            ShapeKind::Text { x, y, .. } => vec![[*x, *y]],
             _ => Vec::new(),
         })
         .collect();
@@ -156,7 +156,7 @@ fn every_session_of_the_catapult_is_told_in_plain_words() {
         }
         for (i, factor) in FACTORS.iter().cycle().take(14).enumerate() {
             let (low, high) = factor.range().unwrap_or((0.0, 1.0));
-            session.shoot(&MIDDLE.with(*factor, if i < 6 { low } else { high }), false);
+            session.shoot(&MIDDLE.with(*factor, if i < 6 { low } else { high }), Kind::Free);
             is_inside(&catapult_picture(&session, &MIDDLE, EN), "a shot");
         }
         // Aim by moving the pull angle until the long run is on the target, and once without doing so.
@@ -166,7 +166,7 @@ fn every_session_of_the_catapult_is_told_in_plain_words() {
         });
         for (pull, shots) in [(150.0, 5), (aim.unwrap(), 5), (180.0, 1)] {
             for _ in 0..shots {
-                session.shoot(&MIDDLE.with(Factor::Pull, pull), true);
+                session.shoot(&MIDDLE.with(Factor::Pull, pull), Kind::Aimed);
             }
             for page in [EN, ES] {
                 is_well_told(&catapult_debrief(&session, page), page, &format!("catapult {seed}"));

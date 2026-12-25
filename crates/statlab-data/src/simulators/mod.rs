@@ -13,6 +13,7 @@
 pub mod catapult;
 pub mod gage;
 pub mod line;
+pub mod saved;
 
 use statlab_core::pymath::normal_inv_cdf;
 use statlab_core::random::{Random, SeededRandom, create_random};
@@ -80,6 +81,8 @@ pub fn write_run(worksheet: &Worksheet, columns: &[Column], names: &[String], fr
             .all(|(&at, column)| worksheet.columns[at].kind == column.kind || worksheet.columns[at].values.is_empty());
     if !names.is_empty() && same_kinds {
         let mut next = worksheet.clone();
+        // Rows taken back with Undo come back with the next ones.
+        let from = places.iter().map(|&at| worksheet.columns[at].values.len()).min().unwrap_or(0).min(from);
         for (&at, column) in places.iter().zip(columns) {
             let there = &mut next.columns[at];
             there.kind = column.kind;

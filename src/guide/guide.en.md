@@ -52,6 +52,18 @@ Each one tells a factory story. Notes between the results explain each analysis 
 
 The examples download from statlab.cc, so they need an internet connection; nothing of yours is sent. As new tools arrive, the examples grow to show them.
 
+## Simulators {#simulators}
+
+**Help › Simulators** opens a panel beside your worksheet with three processes to practice on. Each hides something, writes real readings into the worksheet as you take them, and tells you the truth when you ask. You analyze the readings with the same commands you use for your own data.
+
+- **Machining line.** A lathe turns a shaft a minute for two shifts, and something may change along the way: an insert chips, a tool wears, a new lot of material scatters more. Choose a level, how many shafts each sample takes and how often. **Next sample** and **Next 5 samples** take them, **Stop and look for a cause** costs 15 minutes, and you can move the setting yourself or have it corrected after every sample, to see what that does. Chart the samples with an Xbar-R chart: it follows each new sample.
+- **Gauge.** Pins, people and an instrument that may be good, average or poor. Choose a gage R&R study, with how many pins, people and trials, or master pins of known size, and press **Measure**. Run the study, decide what you would do, and compare your answer with the truth.
+- **Catapult.** Six settings, a ball and a target. **Shoot once** takes a free shot. Under **Shoot a design**, choose the columns that hold the settings of a design made with Stat › DOE (columns named like the settings are chosen for you) and shoot its runs one at a time or all at once: the distances go into a new column beside them. Analyze it, find the settings that reach the target, and **Shoot 5 at the target**.
+
+**The process number** decides everything hidden, so the same number gives everyone the same process: share it with a class, or run it twice and act differently. **End and show the truth** closes the run and tells it twice, in plain words and in detail, with your own numbers. **New run** starts another.
+
+Each press that writes readings is one step to undo. Your browser keeps each simulator where you left it, on this computer only; your project keeps the readings, not the simulator. Each one has a guided exercise in Learn: the [machining line](https://statlab.cc/learn/simulator-machining-line/), the [gauge](https://statlab.cc/learn/simulator-gage/) and the [catapult](https://statlab.cc/learn/simulator-catapult/).
+
 ## The screen {#screen}
 
 From top to bottom:

@@ -1,7 +1,7 @@
 //! Help › Simulators' models (P10): the same seed gives the same process, large samples have the mean
 //! and spread the model says, and each special cause, habit and setting does what it is described to do.
 
-use statlab_data::simulators::catapult::{self, Ball, Catapult, DesignProblem, FACTORS, Factor, MIDDLE, Session};
+use statlab_data::simulators::catapult::{self, Ball, Catapult, DesignProblem, FACTORS, Factor, Kind, MIDDLE, Session};
 use statlab_data::simulators::gage::{self, Gauge, Instrument, Study};
 use statlab_data::simulators::line::{self, Act, CauseKind, Level, Process, Run};
 use statlab_data::simulators::{deviation, mean, write_run};
@@ -371,16 +371,23 @@ fn shots_scatter_about_the_expected_distance_and_the_band_tires() {
 fn a_session_replays_and_counts_the_shots_at_the_target() {
     let mut session = Session::new(9);
     let aim = MIDDLE.with(Factor::Pull, 170.0);
-    session.shoot(&MIDDLE, false);
-    session.shoot(&MIDDLE, true);
+    session.shoot(&MIDDLE, Kind::Free);
+    session.shoot(&MIDDLE, Kind::Aimed);
     for _ in 0..5 {
-        session.shoot(&aim, true);
+        session.shoot(&aim, Kind::Aimed);
     }
     let (settings, distances) = session.at_target().unwrap();
     assert_eq!((settings, distances.len()), (aim, 5));
-    let acts: Vec<_> = session.shots.iter().zip(&session.aimed).map(|((s, _), aimed)| (*s, *aimed)).collect();
+    let acts: Vec<_> = session.shots.iter().zip(&session.kinds).map(|((s, _), kind)| (*s, *kind)).collect();
     assert_eq!(Session::replay(9, &acts).shots, session.shots);
-    assert_eq!(session.shoot(&MIDDLE.with(Factor::Cup, 31.0), false), None);
+    assert_eq!(session.shoot(&MIDDLE.with(Factor::Cup, 31.0), Kind::Free), None);
+    session.shoot(&MIDDLE, Kind::Design);
+    session.shoot(&MIDDLE, Kind::Free);
+    let names = ["Shot", "Pull", "Stop", "Hook", "Tension", "Cup", "Ball", "Distance"].map(str::to_owned);
+    let columns = catapult::shot_columns(&session, &names, ["Foam", "Rubber"]);
+    assert_eq!(columns[0].values.len(), 8);
+    assert_eq!(columns[0].values[7], Some(Value::Number(9.0)));
+    assert_eq!(columns[6].values[0], Some(Value::Text("Rubber".to_owned())));
 }
 
 #[test]
@@ -428,10 +435,38 @@ fn a_run_writes_new_columns_once_and_then_its_new_rows() {
     assert_eq!(again, written);
     assert_eq!(sheet.columns[3].values.len(), 10);
     assert_eq!(sheet.columns[3].values[0], Some(Value::Number(1.0)));
+    // A sample taken back with Undo comes back with the next one.
+    let mut undone = sheet.clone();
+    undone.columns[1..].iter_mut().for_each(|column| column.values.truncate(5));
+    let mut more = run.clone();
+    more.act(Act::Sample);
+    let (whole, _) = write_run(&undone, &more.columns(names), &written, 10);
+    assert_eq!(whole.columns[2].values[5..], more.columns(names)[1].values[5..]);
     // A renamed column: the whole run goes into new ones.
     let mut renamed = sheet;
     renamed.columns[3].name = "Mine".to_owned();
     let (sheet, new) = write_run(&renamed, &run.columns(names), &written, 5);
     assert_eq!(new, ["Sample_2", "Part_3", "Diameter"]);
     assert_eq!(sheet.columns[6].values.len(), 10);
+}
+
+#[test]
+fn what_the_browser_keeps_plays_back() {
+    use statlab_data::simulators::saved::{CatapultSaved, LineSaved, Saved, Which};
+    let mut run = Run::new(plan(21, Level::Medium));
+    for act in [Act::Sample, Act::Adjust(-0.003), Act::Correct(true), Act::Sample, Act::Stop] {
+        run.act(act);
+    }
+    let saved = Saved {
+        which: Which::Catapult,
+        line: Some(LineSaved { plan: run.plan, acts: run.acts.clone(), names: vec!["Sample".to_owned()], over: true }),
+        gage: None,
+        catapult: Some(CatapultSaved { seed: 4, shots: vec![(MIDDLE, Kind::Aimed)], names: Vec::new(), over: false }),
+    };
+    let back = Saved::read(&saved.text().unwrap()).unwrap();
+    assert_eq!(back.which, Which::Catapult);
+    let line = back.line.unwrap();
+    assert_eq!(Run::replay(line.plan, &line.acts).parts, run.parts);
+    assert_eq!(back.catapult.unwrap().shots, vec![(MIDDLE, Kind::Aimed)]);
+    assert!(Saved::read("{\"line\": 3}").is_none() && Saved::read("").is_none());
 }

@@ -52,6 +52,22 @@ pub(crate) struct Tool {
 }
 
 impl Tool {
+    /// The fields' tool for a panel beside the worksheet rather than a dialog (Help › Simulators), made
+    /// under the panel's own owner.
+    pub fn beside(app: App, id: &'static str, base: &str) -> Tool {
+        Tool {
+            app,
+            lang: app.lang,
+            regional: app.regional.get_untracked(),
+            left: 0,
+            right: 0,
+            sheet: StoredValue::new_local(Rc::new(Sheet { worksheet: app.worksheet() })),
+            id: StoredValue::new(id),
+            serial: StoredValue::new((base.to_owned(), 0)),
+            refusal: RwSignal::new(None),
+        }
+    }
+
     pub fn worksheet(self) -> Rc<Sheet> {
         self.sheet.get_value()
     }

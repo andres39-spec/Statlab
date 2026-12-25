@@ -1,0 +1,33 @@
+{
+  "questions": [
+    {
+      "text": {"en": "The band loses a little strength with every shot. Why shoot the design's runs in random order?", "es": "La banda pierde un poco de fuerza con cada tiro. ¿Por qué disparar las corridas del diseño en orden aleatorio?"},
+      "options": [
+        {"text": {"en": "It keeps the band from tiring", "es": "Evita que la banda se canse"},
+         "why": {"en": "The band tires the same in any order. What changes is where that shows.", "es": "La banda se cansa igual en cualquier orden. Lo que cambia es dónde se nota."}},
+        {"right": true, "text": {"en": "It keeps the tiring from passing for a setting's effect", "es": "Evita que el cansancio parezca el efecto de un ajuste"},
+         "why": {"en": "In order, all the runs at one level of the slowest setting come first, with a fresh band.", "es": "En orden, todas las corridas de un nivel del ajuste más lento salen primero, con la banda nueva."}},
+        {"text": {"en": "It makes the effects larger and easier to see", "es": "Hace los efectos más grandes y fáciles de ver"},
+         "why": {"en": "Their size doesn't depend on the order. How far you can trust them does.", "es": "Su tamaño no depende del orden. Lo que depende es cuánto puedes confiar en ellos."}}
+      ]
+    },
+    {
+      "text": {"en": "At the low levels the ball lands at 122 cm. Raising only the pull adds 61 cm, and raising only the tension adds 52. If the settings did not work together, where would the ball land with both raised?", "es": "En los niveles bajos la pelota cae a 122 cm. Subir solo el tiro suma 61 cm, y subir solo la tensión suma 52. Si los ajustes no trabajaran juntos, ¿dónde caería la pelota al subir los dos?"},
+      "answer": 235, "tolerance": 0.5, "unit": {"en": "cm", "es": "cm"},
+      "why": {"en": "122 + 61 + 52 = 235. The design's own shot there landed at 243, which hints that they help each other.", "es": "122 + 61 + 52 = 235. El tiro del diseño en ese punto cayó a 243, lo que sugiere que se ayudan entre sí."},
+      "hint": {"en": "Add both gains to the starting distance.", "es": "Suma las dos ganancias a la distancia inicial."},
+      "traps": [{"value": 113, "why": {"en": "That is the two gains alone. The ball already flies 122 cm.", "es": "Esas son las dos ganancias solas. La pelota ya vuela 122 cm."}}]
+    },
+    {
+      "text": {"en": "The optimizer says these settings land the ball at exactly 240 cm. What comes next?", "es": "El optimizador dice que estos ajustes hacen caer la pelota justo a 240 cm. ¿Qué sigue?"},
+      "options": [
+        {"text": {"en": "Write them down as the standard and move on", "es": "Anotarlos como el estándar y seguir"},
+         "why": {"en": "The prediction comes from a model fitted to a few shots. It hasn't been tested yet.", "es": "La predicción sale de un modelo ajustado a unos pocos tiros. Todavía no se ha probado."}},
+        {"right": true, "text": {"en": "Shoot a few times there and compare", "es": "Disparar unas veces ahí y comparar"},
+         "why": {"en": "New shots are the only test of a prediction, and they cost far less than a wrong standard.", "es": "Los tiros nuevos son la única prueba de una predicción, y cuestan mucho menos que un estándar equivocado."}},
+        {"text": {"en": "Run the whole design again from the start", "es": "Repetir todo el diseño desde el principio"},
+         "why": {"en": "That would sharpen the model, but a few shots at the chosen point answer the question at hand.", "es": "Eso afinaría el modelo, pero unos tiros en el punto elegido responden la pregunta que tienes."}}
+      ]
+    }
+  ]
+}
