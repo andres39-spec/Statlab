@@ -62,11 +62,11 @@ use super::cluster::{ClusterSettings, cluster_script};
 // P10: the heatmap, the correlogram and tabulated statistics.
 use super::correlation_map::{CorrelationMapSettings, correlation_map_script};
 use super::heatmap::{HeatmapSettings, heatmap_script};
-use super::tabulated::{TabulatedSettings, tabulated_script};
 use super::optimizer::{OptimizerGoal, OptimizerSettings, optimizer_script};
 use super::pareto::{ParetoSettings, pareto_script};
 use super::power::{PowerSettings, power_script};
 use super::pre_control::{PreControlSettings, pre_control_script};
+use super::tabulated::{TabulatedSettings, tabulated_script};
 // P9: the correlograms.
 use super::correlogram::{CorrelogramSettings, CrossCorrelationSettings, correlogram_script, cross_correlation_script};
 // P9: principal components and item analysis.

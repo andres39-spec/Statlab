@@ -1315,10 +1315,7 @@ pub fn notes(id: &str) -> Notes {
             ),
         ],
         "stat.tables.tabulated" => vec![
-            (
-                "rowVariable",
-                n("The column whose levels are the tables' rows.", "La columna cuyos niveles son las filas de las tablas."),
-            ),
+            ("rowVariable", n("The column whose levels are the tables' rows.", "La columna cuyos niveles son las filas de las tablas.")),
             (
                 "columnVariable",
                 n(
@@ -1856,7 +1853,10 @@ pub fn notes(id: &str) -> Notes {
             ),
             (
                 "center",
-                n("The diverging scale's middle; null with a sequential one.", "El medio de la escala divergente; null con una secuencial."),
+                n(
+                    "The diverging scale's middle; null with a sequential one.",
+                    "El medio de la escala divergente; null con una secuencial.",
+                ),
             ),
             (
                 "low",

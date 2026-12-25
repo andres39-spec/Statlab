@@ -36,6 +36,14 @@ fn reproduce_the_learn_articles_painting_line() {
         // Significant exactly when |r| passes the critical value.
         assert_eq!(pair["p"].as_f64().unwrap() < 0.05, pair["r"].as_f64().unwrap().abs() > pair["critical"].as_f64().unwrap());
     }
+    // Viscosity and adhesion, shop temperature and thickness, thickness and adhesion: p and Holm's p.
+    for (at, p, holm) in [(11, "0.003", "0.032"), (6, "0.012", "0.135"), (13, "0.037", "0.370")] {
+        let pair = &result["pairs"][at];
+        assert_eq!(
+            (format!("{:.3}", pair["p"].as_f64().unwrap()), format!("{:.3}", pair["holm"].as_f64().unwrap())),
+            (p.into(), holm.into())
+        );
+    }
     assert_eq!(result["expected"], json!(0.75));
     assert_eq!((result["significant"].as_u64(), result["holmSignificant"].as_u64()), (Some(6), Some(4)));
 }

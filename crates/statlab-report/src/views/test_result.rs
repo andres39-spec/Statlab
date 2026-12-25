@@ -29,8 +29,8 @@ use serde_json::{Map, Value};
 
 use super::descriptive::statistic as stat_text;
 use super::results::{
-    CategoryMap, CorrelogramChart, CurveName, CurvePlot, DendrogramPlot, EffectsPlot, HeatmapPlot, MeansPlot, SurfacePlot, TestBars, TestChart,
-    TestHistogram, TestMessage, TestResult, TestTable, ZonesChart,
+    CategoryMap, CorrelogramChart, CurveName, CurvePlot, DendrogramPlot, EffectsPlot, HeatmapPlot, MeansPlot, SurfacePlot, TestBars,
+    TestChart, TestHistogram, TestMessage, TestResult, TestTable, ZonesChart,
 };
 use super::results::{VariationLine, VariationPanel, VariationPlot};
 use super::{
@@ -38,7 +38,9 @@ use super::{
     text_column, tick,
 };
 use crate::charts::bar_chart::{BarChartInput, BarSeries as BarSeriesInput, bar_chart_drawing};
+use crate::charts::category_map::{CategoryMapInput, MapCell, category_map_drawing};
 use crate::charts::control_chart::{ControlChartInput, ControlPanel, LineLabels, control_chart_panels};
+use crate::charts::correlation_map::{CorrelationMapInput, correlation_map_drawing};
 use crate::charts::correlogram::{CorrelogramInput, correlogram_drawing};
 use crate::charts::effects_plot::{EffectsInput, EffectsKind, effects_drawing};
 use crate::charts::histogram::{Bins, HistogramInput, histogram_panel};
@@ -48,8 +50,6 @@ use crate::charts::pre_control::{PreControlInput, ZoneKind, pre_control_drawing}
 use crate::charts::shapes::CATEGORY_FILLS;
 use crate::charts::shapes::stack_drawings;
 use crate::charts::shapes::{ColorRole, Drawing, Shape};
-use crate::charts::category_map::{CategoryMapInput, MapCell, category_map_drawing};
-use crate::charts::correlation_map::{CorrelationMapInput, correlation_map_drawing};
 use crate::charts::surface_plot::{SurfaceChartInput, SurfaceKind, surface_drawing};
 use crate::charts::variation_plot::{
     LevelRowInput, SpanInput, VariationLineInput, VariationPanelInput, VariationPlotInput, variation_plot_panels,
@@ -1666,10 +1666,11 @@ fn map_view(writer: &Writer, map: &CategoryMap) -> Option<ViewGraph> {
         (writer.message(&map.row_title), writer.message(&map.column_title), writer.message(&map.key_title));
     let written = |value: f64| writer.number(&map.format, Some(value)).replace('-', "\u{2212}");
     let edge = |value: f64| writer.number("sig6", Some(value)).replace('-', "\u{2212}");
+    let say_range = |from: String, to: String| writer.say.v(crate::views::plain::heatmap::hmBand, &[("from", &from), ("to", &to)]);
     // Each band by its range: below the first break, from each to the next, and from the last up.
     let bands: Vec<String> = match (map.breaks.first(), map.breaks.last()) {
         (Some(first), Some(last)) => std::iter::once(format!("< {}", edge(*first)))
-            .chain(map.breaks.windows(2).map(|w| format!("{} – {}", edge(w[0]), edge(w[1]))))
+            .chain(map.breaks.windows(2).map(|w| say_range(edge(w[0]), edge(w[1]))))
             .chain(std::iter::once(format!("≥ {}", edge(*last))))
             .collect(),
         _ => map.values.iter().flatten().flatten().next().map_or_else(|| vec![String::new()], |value| vec![written(*value)]),

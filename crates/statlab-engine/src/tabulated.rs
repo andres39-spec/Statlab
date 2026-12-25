@@ -132,7 +132,9 @@ pub fn tabulated(input: &TabulatedInput) -> Result<TabulatedOutput, EngineError>
     // With columns each statistic of each layer is a table of its own.
     let tables = input.variables.len() * depth * if factors.len() > 1 { input.statistics.len() } else { 1 };
     if tables > MOST_TABLES {
-        return Err(EngineError::new(format!("These choices make {tables} tables, and a result holds at most {MOST_TABLES}; choose fewer.")));
+        return Err(EngineError::new(format!(
+            "These choices make {tables} tables, and a result holds at most {MOST_TABLES}; choose fewer."
+        )));
     }
     let mut cells = Vec::new();
     for variable in &input.variables {

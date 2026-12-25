@@ -64,10 +64,12 @@ words! {
     plainCmNext: "Moving together does not say that one causes the other: a third thing may drive both. Next: draw a scatterplot of each strong pair, since a curve or a few odd points can make or hide a link, and then change one on purpose to see whether the other follows.",
         "Moverse juntas no dice que una cause la otra: una tercera cosa puede mover a ambas. Siguiente paso: haz una gráfica de dispersión de cada par fuerte, pues una curva o unos pocos puntos raros pueden crear o esconder un vínculo, y luego cambia una a propósito para ver si la otra la sigue.";
     // The details.
-    detailsCmPearson: "Pearson's r for each pair, r = Σ(x − x̄)(y − ȳ)/√(Σ(x − x̄)²·Σ(y − ȳ)²), on the rows where both columns have a value ({fewest} to {most} rows).",
-        "r de Pearson de cada par, r = Σ(x − x̄)(y − ȳ)/√(Σ(x − x̄)²·Σ(y − ȳ)²), en las filas donde ambas columnas tienen valor (de {fewest} a {most} filas).";
-    detailsCmSpearman: "Spearman's ρ for each pair: Pearson's r of the ranks, ties taking their mean rank, on the rows where both columns have a value ({fewest} to {most} rows).",
-        "ρ de Spearman de cada par: la r de Pearson de los rangos, los empates tomando su rango medio, en las filas donde ambas columnas tienen valor (de {fewest} a {most} filas).";
+    detailsCmPearson: "Pearson's r for each pair, r = Σ(x − x̄)(y − ȳ)/√(Σ(x − x̄)²·Σ(y − ȳ)²), on the rows where both columns have a value ({rows}).",
+        "r de Pearson de cada par, r = Σ(x − x̄)(y − ȳ)/√(Σ(x − x̄)²·Σ(y − ȳ)²), en las filas donde ambas columnas tienen valor ({rows}).";
+    detailsCmSpearman: "Spearman's ρ for each pair: Pearson's r of the ranks, ties taking their mean rank, on the rows where both columns have a value ({rows}).",
+        "ρ de Spearman de cada par: la r de Pearson de los rangos, los empates tomando su rango medio, en las filas donde ambas columnas tienen valor ({rows}).";
+    cmRowsAll: "{n} for every pair", "{n} en todos los pares";
+    cmRowsRange: "from {fewest} to {most}", "de {fewest} a {most}";
     detailsCmTest: "Each p-value is two-sided, from t = r√((n − 2)/(1 − r²)) on n − 2 degrees of freedom, and each interval from Fisher's z, as Correlation gives them. It assumes the rows are independent of each other and, for Pearson's r, roughly normal pairs.",
         "Cada valor p es bilateral, de t = r√((n − 2)/(1 − r²)) con n − 2 grados de libertad, y cada intervalo de la z de Fisher, como los da Correlación. Supone que las filas son independientes entre sí y, para la r de Pearson, pares aproximadamente normales.";
     detailsCmCritical: "The critical |r| solves that test at α = {alpha}: r* = t/√(t² + n − 2) with t = t(1 − α/2; n − 2), which gives {r} for n = {n}.",
@@ -109,7 +111,7 @@ pub fn correlation_map_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Va
         let r = number(&pairs[i]["r"]);
         m(
             if r < 0.0 { "plainCmDown" } else { "plainCmUp" },
-            &[("first", name(&pairs[i]["first"])), ("second", name(&pairs[i]["second"])), ("r", num("fixed2", r))],
+            &[("first", name(&pairs[i]["first"])), ("second", name(&pairs[i]["second"])), ("r", num("fixed4", r))],
         )
     };
     let ranked = crate::scripts::correlation_map::strongest(pairs);
@@ -169,14 +171,17 @@ pub fn correlation_map_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Va
     if fewest == most
         && let Some(r) = critical
     {
-        plain.push(m(if most < 15 { "plainCmSmall" } else { "plainCmReach" }, &[("n", counts(most)), ("r", num("fixed2", r))]));
+        plain.push(m(if most < 15 { "plainCmSmall" } else { "plainCmReach" }, &[("n", counts(most)), ("r", num("fixed4", r))]));
     }
     plain.push(p("plainCmNext"));
 
-    let mut details = vec![join(vec![
-        m(if spearman { "detailsCmSpearman" } else { "detailsCmPearson" }, &[("fewest", counts(fewest)), ("most", counts(most))]),
-        p("detailsCmTest"),
-    ])];
+    let rows = if fewest == most {
+        m("cmRowsAll", &[("n", counts(most))])
+    } else {
+        m("cmRowsRange", &[("fewest", counts(fewest)), ("most", counts(most))])
+    };
+    let mut details =
+        vec![join(vec![m(if spearman { "detailsCmSpearman" } else { "detailsCmPearson" }, &[("rows", rows)]), p("detailsCmTest")])];
     if fewest == most
         && let Some(r) = critical
     {

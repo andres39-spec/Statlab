@@ -318,6 +318,10 @@ pub fn resin_strength() -> Example {
             N::generalizedVariance,
             step("stat.control-charts.multivariate.mewma", |c, _| object([("columns", names(c, ["strength", "elongation"]))])),
             N::mewma,
+            step("graph.advanced.correlogram", |c, _| {
+                object([("columns", names(c, ["strength", "elongation", "temperature", "moisture", "area"])), ("order", text("cluster"))])
+            }),
+            N::correlogram,
             N::conclusion,
         ],
     }

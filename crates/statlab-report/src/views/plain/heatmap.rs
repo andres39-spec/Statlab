@@ -16,6 +16,7 @@ words! {
         "Cada celda toma el tono de la banda en que cae su valor: pálido cerca de {center}, azul por debajo y naranja por encima, más intenso cuanto más lejos; una celda sin datos queda vacía.";
     hmKeyDivergingFew: "Each cell takes the shade of the band its value falls in: pale near {center}, blue below it and orange above, stronger the farther away; a dot marks a cell that rests on fewer than 5 values, and a cell with no data is left empty.",
         "Cada celda toma el tono de la banda en que cae su valor: pálido cerca de {center}, azul por debajo y naranja por encima, más intenso cuanto más lejos; un punto marca una celda que descansa en menos de 5 valores, y una celda sin datos queda vacía.";
+    hmBand: "{from} to {to}", "{from} a {to}";
     hmEmptyCell: "no data", "sin datos";
     // What the cells hold.
     hmMean: "Mean", "Media";
@@ -86,8 +87,9 @@ words! {
     plainHmNext: "A map shows where to look, not whether a pattern is more than luck. Next: look at the values behind the strongest cell, and see whether it comes back in new data. To weigh the pattern against luck, run a test on the same columns.",
         "Un mapa muestra dónde mirar, no si un patrón es más que azar. Siguiente paso: mira los valores detrás de la celda más fuerte y ve si se repite en datos nuevos. Para comparar el patrón con el azar, haz una prueba con las mismas columnas.";
     // The details.
-    detailsHmCells: "Each of the {rows} × {columns} cells takes one statistic of its rows: {what}. {n} rows with a row category, a column category and a value were used; {empty} cells have none and stay empty, which is not a 0.",
-        "Cada una de las {rows} × {columns} celdas toma un estadístico de sus filas: {what}. Se usaron {n} filas con categoría de fila, categoría de columna y valor; {empty} celdas no tienen ninguna y quedan vacías, que no es un 0.";
+    detailsHmCells: "Each of the {rows} × {columns} cells takes one statistic of its rows: {what}. {n} rows with a row category, a column category and a value were used.",
+        "Cada una de las {rows} × {columns} celdas toma un estadístico de sus filas: {what}. Se usaron {n} filas con categoría de fila, categoría de columna y valor.";
+    detailsHmEmpty: "Cells with no value: {empty}; they stay empty, which is not a 0.", "Celdas sin valor: {empty}; quedan vacías, que no es un 0.";
     detailsHmCount: "Each of the {rows} × {columns} cells counts its rows. {n} rows with both categories were used; a pairing with none counts 0.",
         "Cada una de las {rows} × {columns} celdas cuenta sus filas. Se usaron {n} filas con las dos categorías; una combinación sin ninguna cuenta 0.";
     detailsHmMeans: "The means of a row, a column and the whole map are means of the cells, every cell with data weighing alike however many rows it holds; they part from the mean of the rows themselves when the cells hold different numbers. Tabulated statistics gives the latter.",
@@ -236,10 +238,12 @@ pub fn heatmap_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
                 ("columns", counts(nc)),
                 ("what", crate::scripts::heatmap::values_name(meta)),
                 ("n", counts(count("N"))),
-                ("empty", counts(count("empty"))),
             ],
         )
     }];
+    if !counted && count("empty") > 0 {
+        cells.push(m("detailsHmEmpty", &[("empty", counts(count("empty")))]));
+    }
     if !counted && statistic == "median" {
         cells.push(p("detailsHmQuartile"));
     } else if !counted && statistic == "stdev" {

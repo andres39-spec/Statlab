@@ -277,7 +277,9 @@ fn settings(id: &str) -> Value {
             "rowVariable": 1, "columnVariable": 3, "value": 0, "statistic": "median", "rowOrder": "data", "columnOrder": "natural",
             "scale": "sequential", "center": null, "low": null, "high": null, "show": false,
         }),
-        "graph.advanced.correlogram" => json!({ "columns": [0, 2, 3], "method": "pearson", "level": 0.95, "order": "given", "shape": "triangle" }),
+        "graph.advanced.correlogram" => {
+            json!({ "columns": [0, 2, 3], "method": "pearson", "level": 0.95, "order": "given", "shape": "triangle" })
+        }
         "stat.nonparametrics.sign" | "stat.nonparametrics.wilcoxon" => {
             json!({ "columns": [0, 2], "hypothesized": 1, "alternative": "greater", "level": 0.9 })
         }
@@ -398,7 +400,7 @@ fn settings(id: &str) -> Value {
 
 #[test]
 fn every_command_builds_its_python_and_engine_input() {
-    assert_eq!(ANALYSES.len(), 156);
+    assert_eq!(ANALYSES.len(), 159);
     for (id, file_name) in ANALYSES {
         let output = call(
             "build.run",

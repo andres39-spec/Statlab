@@ -7,6 +7,7 @@
 //! `src/app/App.tsx` (the header, footer, shortcuts and title), `src/i18n/I18nProvider.tsx` and
 //! `src/i18n/i18n.ts`; the menu bar is `menubar.rs`.
 
+mod advanced_graph_dialogs;
 mod analyses;
 mod anom_dialogs;
 mod anova_dialogs;

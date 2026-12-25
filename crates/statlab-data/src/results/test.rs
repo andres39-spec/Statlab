@@ -6,7 +6,7 @@
 //! (`is_bars`), Pre-Control charts (`is_zones`) and correlograms (`is_correlogram`). A decision chart may name its own key and its three lines (a control chart's). Whether a message's key names a text is the view's to check, since the texts
 //! are statlab-report's.
 
-use crate::json::{is_bool, Js, array, every, get, is_count, is_null, is_number, is_object, is_stat, is_text, number, text};
+use crate::json::{Js, array, every, get, is_bool, is_count, is_null, is_number, is_object, is_stat, is_text, number, text};
 
 /// The formats a column or a message's value may have (`views/test_result.rs` says what each does).
 fn is_format(format: &str) -> bool {
@@ -348,7 +348,9 @@ fn is_category_map(plot: Option<&Js>) -> bool {
     let grid = |key: &str, cell: &dyn Fn(Option<&Js>) -> bool| {
         array(get(plot, key)).is_some_and(|lines| {
             lines.len() == rows
-                && lines.iter().all(|line| array(Some(line)).is_some_and(|line| line.len() == columns && line.iter().all(|v| cell(Some(v)))))
+                && lines
+                    .iter()
+                    .all(|line| array(Some(line)).is_some_and(|line| line.len() == columns && line.iter().all(|v| cell(Some(v)))))
         })
     };
     let maybe = |key: &str, cell: &dyn Fn(Option<&Js>) -> bool| get(plot, key).is_none_or(|v| is_null(Some(v))) || grid(key, cell);

@@ -92,7 +92,8 @@ pub fn correlation_map_script(worksheet: &Worksheet, settings: &CorrelationMapSe
         "level": settings.level,
         "order": settings.order,
     });
-    let meta = json!({ "names": names, "method": settings.method, "level": settings.level, "order": settings.order, "shape": settings.shape });
+    let meta =
+        json!({ "names": names, "method": settings.method, "level": settings.level, "order": settings.order, "shape": settings.shape });
     Ok(Built { script: PythonScript { code, packages: vec!["scipy"] }, meta, input })
 }
 
@@ -140,7 +141,8 @@ pub fn read_correlation_map(meta: &statlab_data::json::Js, value: Option<&statla
     let listed = ranked.len().min(MOST_LISTED);
     let (tested, significant, holds) = (value["tested"].as_u64()?, value["significant"].as_u64()?, value["holmSignificant"].as_u64()?);
     let (fewest, most) = (value["fewest"].as_u64()?, value["most"].as_u64()?);
-    let critical = if fewest == most { pairs.iter().find(|pair| pair["critical"].is_number()).map(|pair| pair["critical"].clone()) } else { None };
+    let critical =
+        if fewest == most { pairs.iter().find(|pair| pair["critical"].is_number()).map(|pair| pair["critical"].clone()) } else { None };
     let mut heads = vec![(p("cmPairs"), "count"), (m("cmBelow", &[("alpha", num("number", &json!(alpha)))]), "count")];
     let mut line = vec![json!(tested), json!(significant)];
     heads.push((p("cmExpected"), "sig4"));
@@ -214,7 +216,10 @@ pub fn read_correlation_map(meta: &statlab_data::json::Js, value: Option<&statla
         });
     }
     if let Some(critical) = &critical {
-        readings.push(m("cmReadCritical", &[("n", json!(most.to_string())), ("r", num("fixed4", critical)), ("alpha", num("number", &json!(alpha)))]));
+        readings.push(m(
+            "cmReadCritical",
+            &[("n", json!(most.to_string())), ("r", num("fixed4", critical)), ("alpha", num("number", &json!(alpha)))],
+        ));
     }
     if fewest < most {
         readings.push(m("cmReadRows", &[("fewest", json!(fewest.to_string())), ("most", json!(most.to_string()))]));

@@ -39,7 +39,10 @@ pub struct ClusterSettings {
 pub(super) fn ordering_code() -> String {
     let from = CODE.find("def lance_williams").unwrap_or(0);
     let to = CODE.find("def similarity_of").unwrap_or(CODE.len());
-    format!("TIE = 1e-12  # distances within this share of the largest of the smallest count as tied\nlinkage = \"average\"\n\n\n{}\n", CODE[from..to].trim_end())
+    format!(
+        "TIE = 1e-12  # distances within this share of the largest of the smallest count as tied\nlinkage = \"average\"\n\n\n{}\n",
+        CODE[from..to].trim_end()
+    )
 }
 
 const CODE: &str = r#"

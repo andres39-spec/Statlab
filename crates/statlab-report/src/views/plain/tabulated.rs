@@ -27,8 +27,8 @@ words! {
     // In plain words.
     plainTbAsk: "This sorts the {n} rows of data into groups by {factors}, and works out the same numbers for each group. The lines and columns called All take every group together.",
         "Esto reparte las {n} filas de datos en grupos por {factors}, y calcula los mismos números para cada grupo. Las líneas y columnas llamadas Todos toman todos los grupos juntos.";
-    plainTbMeans: "The average {name} is {overall} over all of them. Group by group it is highest for {high}, at {highest}, and lowest for {low}, at {lowest}, {gap} apart.",
-        "El promedio de {name} es {overall} en total. Grupo por grupo es más alto en {high}, con {highest}, y más bajo en {low}, con {lowest}, a {gap} de distancia.";
+    plainTbMeans: "The average {name} is {overall} over all of them. Group by group it is highest for {high}, at {highest}, and lowest for {low}, at {lowest}.",
+        "El promedio de {name} es {overall} en total. Grupo por grupo es más alto en {high}, con {highest}, y más bajo en {low}, con {lowest}.";
     plainTbSame: "The average {name} is {overall}, the same in every group.", "El promedio de {name} es {overall}, igual en todos los grupos.";
     plainTbMore: "The tables give the other columns the same way.", "Las tablas dan las otras columnas de la misma forma.";
     plainTbCounts: "The largest group of {name} is {high}, with {highest} values, and the smallest is {low}, with {lowest}.",
@@ -124,7 +124,6 @@ pub fn tabulated_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) 
                         ("highest", num(&format, high.2)),
                         ("low", group(low.0, low.1)),
                         ("lowest", num(&format, low.2)),
-                        ("gap", num(&format, high.2 - low.2)),
                     ],
                 ),
                 None => m("plainTbSame", &[("name", name.clone()), ("overall", num(&format, overall))]),

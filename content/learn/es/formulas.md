@@ -145,7 +145,14 @@ S₁ = Q(w),   S₂ = Q(w)(2Q(v) − Q(w)),   w = u + (v − u)/(1 − r),   Q =
 Eⱼ = N · P(categoría j),   χ² = Σ (Oⱼ − Eⱼ)² / Eⱼ
 ```
 
-Consulta la [correlación](learn:correlation), la [covarianza](learn:covariance), la [prueba de valores atípicos](learn:outlier-test) y la [prueba de bondad de ajuste para Poisson](learn:poisson-goodness-of-fit-test).
+- **Correlograma**: todos los pares de k columnas, m = k(k − 1)/2 pruebas. El |r| crítico es el menor que n filas distinguen de 0 para un solo par; sin ninguna correlación, m·α pares pasan por azar. Los valores p de Holm, tomados con los valores p ordenados, mantienen en α la probabilidad de siquiera un hallazgo falso entre los m, sea cual sea la dependencia entre los pares. El orden agrupado es el del dendrograma, por enlace promedio sobre 1 − r.
+
+```formula
+r* = t / √(t² + n − 2),   t = t(1 − α/2; n − 2),   esperados por azar: m · α
+p̃₍ᵢ₎ = máx sobre j ≤ i de mín( (m − j + 1) · p₍ⱼ₎, 1 )
+```
+
+Consulta la [correlación](learn:correlation), el [correlograma](learn:correlogram), la [covarianza](learn:covariance), la [prueba de valores atípicos](learn:outlier-test) y la [prueba de bondad de ajuste para Poisson](learn:poisson-goodness-of-fit-test).
 
 ## ANOVA de un factor
 
@@ -258,7 +265,9 @@ Bondad de ajuste:        Eᵢ = N · wᵢ / Σw,   χ² = Σ (Oᵢ − Eᵢ)² /
 - **Las proporciones de prueba wᵢ** son 1 para proporciones iguales, las proporciones dadas (que deben sumar 1) o los conteos históricos, cada una dividida entre su total.
 - **La lectura avisa** cuando la aproximación de chi-cuadrada puede ser burda: en una tabulación cruzada cuando algún conteo esperado es menor que 5, y de nuevo cuando uno es menor que 1; en la prueba de bondad de ajuste cuando más del 20% de ellos son menores que 5.
 
-Consulta [recuento](learn:tally), [tabulación cruzada y chi-cuadrada](learn:cross-tabulation-chi-square) y [prueba de bondad de ajuste de chi-cuadrada](learn:chi-square-goodness-of-fit-test).
+- **Estadísticas tabuladas** da a cada combinación de uno a tres factores los estadísticos de sus propios valores, como Estadísticas descriptivas (n − 1 en la desviación estándar, cuartiles en el rango (n + 1)p). Un margen toma todas sus filas juntas, así que su media pesa cada celda por su cantidad, Σnᵢx̄ᵢ/Σnᵢ, y no es la media de las medias de las celdas. Los porcentajes son de los valores presentes: la N de una celda entre la de su fila, su columna o su tabla.
+
+Consulta [recuento](learn:tally), [estadísticas tabuladas](learn:tabulated-statistics), [tabulación cruzada y chi-cuadrada](learn:cross-tabulation-chi-square) y [prueba de bondad de ajuste de chi-cuadrada](learn:chi-square-goodness-of-fit-test).
 
 ## Pruebas no paramétricas
 
@@ -1296,6 +1305,7 @@ R-cuad. = 1 − SCE / Σ(y − ȳ)² = r²
 
 - **Gráfica de barras**: un porcentaje de todas las barras es el valor de la barra entre el total de todas; un porcentaje dentro de cada categoría divide entre el total de esa categoría, así que sus barras suman 100%.
 - **Gráfica circular**: el ángulo de cada rebanada es 360° × su valor / el total del pastel.
+- **Mapa de calor**: cada celda es el estadístico elegido de sus filas; la media de una fila, de una columna o del mapa es la media de sus celdas, todas por igual. Las bandas de color se separan en múltiplos del menor paso redondo (1, 2, 2.5 o 5 × una potencia de 10) que pone a lo más 6 cortes estrictamente entre la celda más baja y la más alta o, con un centro, en pasos parejos a cada lado. Las líneas agrupadas siguen el enlace promedio sobre las distancias entre sus celdas.
 - **Histograma**: unas √N barras del mismo ancho, de 5 a 25, centradas en números redondos y nunca más angostas que la resolución de los datos.
 
 ## Preguntas frecuentes

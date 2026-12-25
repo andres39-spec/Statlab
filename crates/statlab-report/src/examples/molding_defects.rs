@@ -523,6 +523,23 @@ pub fn molding_defects() -> Example {
             N::weightCharts,
             step("graph.dotplot", |c, _| object([("columns", names(c, ["weight"])), ("group", text(c("cavity")))])),
             N::dotplot,
+            step("graph.advanced.heatmap", |c, _| {
+                object([
+                    ("rowVariable", text(c("type"))),
+                    ("columnVariable", text(c("shift"))),
+                    ("value", text(c("defects"))),
+                    ("statistic", text("sum")),
+                ])
+            }),
+            N::heatmap,
+            step("stat.tables.tabulated", |c, _| {
+                object([
+                    ("rowVariable", text(c("cavity"))),
+                    ("columns", names(c, ["weight"])),
+                    ("statistics", list(["count", "mean", "stdev", "minimum", "maximum"].map(text))),
+                ])
+            }),
+            N::tabulated,
             N::conclusion,
         ],
     }

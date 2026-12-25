@@ -326,7 +326,9 @@ fn sample(id: &str) -> Json {
             "rowVariable": 5, "columnVariable": 2, "value": 0, "statistic": "mean", "rowOrder": "cluster", "columnOrder": "mean",
             "scale": "diverging", "center": 10.5, "low": null, "high": 11, "show": true,
         }),
-        "graph.advanced.correlogram" => json!({ "columns": [0, 1, 6], "method": "spearman", "level": 0.9, "order": "cluster", "shape": "square" }),
+        "graph.advanced.correlogram" => {
+            json!({ "columns": [0, 1, 6], "method": "spearman", "level": 0.9, "order": "cluster", "shape": "square" })
+        }
         "stat.nonparametrics.sign" => json!({ "columns": [0, 1], "hypothesized": 10, "alternative": "greater", "level": 0.9 }),
         "stat.nonparametrics.wilcoxon" => json!({ "columns": [0], "hypothesized": null, "alternative": "not-equal", "level": 0.95 }),
         "stat.nonparametrics.mann-whitney" => {

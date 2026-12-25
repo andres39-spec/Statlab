@@ -100,7 +100,12 @@ fn references(referee: &mut Referee) -> Result<()> {
             case["factors"].as_array().unwrap_or(&empty).iter().enumerate().map(|(f, factor)| levels(&format!("F{f}"), factor)).collect();
         let factors = columns.len();
         columns.extend(
-            case["variables"].as_array().unwrap_or(&empty).iter().enumerate().map(|(v, values)| numeric(&format!("V{v}"), values_of(values))),
+            case["variables"]
+                .as_array()
+                .unwrap_or(&empty)
+                .iter()
+                .enumerate()
+                .map(|(v, values)| numeric(&format!("V{v}"), values_of(values))),
         );
         if !same(referee, TABULATED, &columns, &tabulated_settings(factors, columns.len(), &EVERY), name)? {
             return Err(format!("{name}: both engines refused it"));
@@ -196,7 +201,8 @@ fn random_correlograms(referee: &mut Referee) -> Result<()> {
             "level": level, "order": pick(&mut random, &["given", "cluster"]),
             "shape": pick(&mut random, &["triangle", "square"]),
         });
-        compared += usize::from(same(referee, CORRELOGRAM, &columns, &settings, &format!("correlogram {k}: {count} columns, {rows} rows"))?);
+        compared +=
+            usize::from(same(referee, CORRELOGRAM, &columns, &settings, &format!("correlogram {k}: {count} columns, {rows} rows"))?);
     }
     if compared < 36 { Err(format!("only {compared} of 40 correlograms gave results")) } else { Ok(()) }
 }
@@ -236,7 +242,9 @@ fn edges(referee: &mut Referee) -> Result<()> {
             numeric("Value", base.iter().map(|v| Some(v * scale + shift)).collect()),
         ]
     };
-    for (label, scale, shift) in [("near 1e150", 1e150, 0.0), ("near 1e-150", 1e-150, 0.0), ("a billion off", 1e-3, 1e9), ("all alike", 0.0, 7.0)] {
+    for (label, scale, shift) in
+        [("near 1e150", 1e150, 0.0), ("near 1e-150", 1e-150, 0.0), ("a billion off", 1e-3, 1e9), ("all alike", 0.0, 7.0)]
+    {
         for center in [Value::Null, json!(shift)] {
             let input = json!({ "statistic": "mean", "rowOrder": "cluster", "columnOrder": "cluster", "center": center });
             if !same(referee, HEATMAP, &grid(scale, shift), &heatmap_settings(&input, 2), &format!("a heatmap {label}"))? {

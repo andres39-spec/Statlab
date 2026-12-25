@@ -354,7 +354,9 @@ pub(crate) fn formats(meta: &Value, value: &Value) -> (String, String) {
 /// What the values are, in words: "mean of Rejects", or "count of rows".
 pub(crate) fn values_name(meta: &Value) -> Value {
     match meta["valueName"].as_str() {
-        Some(name) => m("hmStatisticOf", &[("statistic", statistic_name(meta["statistic"].as_str().unwrap_or("mean"))), ("name", json!(name))]),
+        Some(name) => {
+            m("hmStatisticOf", &[("statistic", statistic_name(meta["statistic"].as_str().unwrap_or("mean"))), ("name", json!(name))])
+        }
         None => p("hmCountOfRows"),
     }
 }
@@ -416,8 +418,12 @@ pub fn read_heatmap(meta: &statlab_data::json::Js, value: Option<&statlab_data::
     let (highest, lowest) = (&value["highest"], &value["lowest"]);
     let mut extremes = Vec::new();
     for (name, point) in [("svHighest", highest), ("svLowest", lowest)] {
-        let mut line =
-            vec![p(name), text(&level("rowLevels", &point["row"])?), text(&level("columnLevels", &point["column"])?), point["value"].clone()];
+        let mut line = vec![
+            p(name),
+            text(&level("rowLevels", &point["row"])?),
+            text(&level("columnLevels", &point["column"])?),
+            point["value"].clone(),
+        ];
         if !counted {
             line.push(point["count"].clone());
         }

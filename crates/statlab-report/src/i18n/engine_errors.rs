@@ -1192,10 +1192,7 @@ pub const ENGINE_ERRORS: &[(&str, &str)] = &[
     ),
     ("The scale's center and ends must be finite numbers.", "El centro y los extremos de la escala deben ser números finitos."),
     ("The low end of the scale must be below the high end.", "El extremo bajo de la escala debe ser menor que el alto."),
-    (
-        "No row has a row category, a column category and a value.",
-        "Ninguna fila tiene categoría de fila, categoría de columna y valor.",
-    ),
+    ("No row has a row category, a column category and a value.", "Ninguna fila tiene categoría de fila, categoría de columna y valor."),
     (
         "A standard deviation needs at least two values in a cell, and no cell has two.",
         "Una desviación estándar necesita al menos dos valores en una celda, y ninguna tiene dos.",

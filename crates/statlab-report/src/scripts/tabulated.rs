@@ -122,7 +122,12 @@ for name, tables in zip(variable_names, result["cells"]):
 "#;
 
 /// Tabulated statistics: the Python, the meta and the engine's input.
-pub fn tabulated_script(worksheet: &Worksheet, settings: &TabulatedSettings, regional: Regional, natural: Natural) -> Result<Built, String> {
+pub fn tabulated_script(
+    worksheet: &Worksheet,
+    settings: &TabulatedSettings,
+    regional: Regional,
+    natural: Natural,
+) -> Result<Built, String> {
     if settings.columns.is_empty() || settings.statistics.is_empty() || settings.factors.is_empty() {
         return Err("Choose at least one variable and one statistic.".to_owned());
     }
@@ -329,9 +334,12 @@ pub fn read_tabulated(meta: &statlab_data::json::Js, value: Option<&statlab_data
     statlab_data::results::test::is_test_result(Some(&result)).then_some(result)
 }
 
+/// A cell's row, column and mean.
+type Extreme = (usize, usize, f64);
+
 /// The cells with the highest and lowest value of a statistic, the margins aside; none when fewer
 /// than two cells have one or they are all the same.
-pub(crate) fn extremes(layer: &[Value], rows: usize, columns: usize, at: usize) -> Option<((usize, usize, f64), (usize, usize, f64))> {
+pub(crate) fn extremes(layer: &[Value], rows: usize, columns: usize, at: usize) -> Option<(Extreme, Extreme)> {
     let mut cells = Vec::new();
     for (i, line) in layer.iter().enumerate().take(rows) {
         for (j, cell) in line.as_array()?.iter().enumerate().take(columns) {
