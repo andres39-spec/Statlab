@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "R² goes up every time a predictor is added. What do you look at to choose a model?", "es": "R² sube cada vez que se agrega un predictor. ¿Qué miras para elegir un modelo?"},
+      "options": [
+        {"text": {"en": "The R² itself, taking the largest one", "es": "El propio R², tomando el mayor"},
+         "why": {"en": "The largest is always the model with everything in it.", "es": "El mayor siempre es el modelo con todo."}},
+        {"text": {"en": "The number of terms, taking the fewest", "es": "El número de términos, tomando el menor"},
+         "why": {"en": "A single predictor may leave half of the story out.", "es": "Un solo predictor puede dejar fuera media historia."}},
+        {"right": true, "text": {"en": "Adjusted or predicted R², which can fall", "es": "El R² ajustado o el predicho, que pueden bajar"},
+         "why": {"en": "They charge for each term. When they stop rising, the extra predictor isn't paying.", "es": "Cobran por cada término. Cuando dejan de subir, el predictor extra no se paga."}}
+      ]
+    },
+    {
+      "text": {"en": "Two models are equally good; one uses the supplier's lab test and the other a gauge on the line. Which do you choose?", "es": "Dos modelos son igual de buenos; uno usa el ensayo del proveedor y otro un calibrador en la línea. ¿Cuál eliges?"},
+      "options": [
+        {"text": {"en": "The one listed first in the table", "es": "El que aparece primero en la tabla"},
+         "why": {"en": "With near ties the order is an accident of the sample.", "es": "Con casi empates el orden es un accidente de la muestra."}},
+        {"right": true, "text": {"en": "The one that is easier to measure and control", "es": "El que es más fácil de medir y controlar"},
+         "why": {"en": "The numbers don't decide between them, so the plant can.", "es": "Los números no deciden entre ellos, así que puede decidir la planta."}},
+        {"text": {"en": "A model with both, to be on the safe side", "es": "Un modelo con los dos, para estar seguros"},
+         "why": {"en": "If they say the same thing, both together blur the coefficients.", "es": "Si dicen lo mismo, los dos juntos emborronan los coeficientes."}}
+      ]
+    },
+    {
+      "text": {"en": "The best model was picked from 1,023 candidates on 20 rows. How should you see its R²?", "es": "El mejor modelo se eligió entre 1,023 candidatos con 20 filas. ¿Cómo debes ver su R²?"},
+      "options": [
+        {"text": {"en": "As exact, since every subset was fitted", "es": "Como exacto, porque se ajustaron todos"},
+         "why": {"en": "The search was complete. The data are still only 20 rows.", "es": "La búsqueda fue completa. Los datos siguen siendo 20 filas."}},
+        {"right": true, "text": {"en": "As too good: try it on new data", "es": "Como demasiado bueno: pruébalo con datos nuevos"},
+         "why": {"en": "Among a thousand tries, one fits the noise of those 20 rows very well.", "es": "Entre mil intentos, alguno se ajusta muy bien al ruido de esas 20 filas."}},
+        {"text": {"en": "As more reliable, after so many comparisons", "es": "Como más confiable, tras tantas comparaciones"},
+         "why": {"en": "Each comparison gave luck one more chance.", "es": "Cada comparación le dio a la suerte otra oportunidad."}}
+      ]
+    }
+  ]
+}

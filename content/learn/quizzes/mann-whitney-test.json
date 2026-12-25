@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "Repair times in two workshops, a few of them extremely long. Why use Mann-Whitney?", "es": "Tiempos de reparación en dos talleres, unos pocos larguísimos. ¿Por qué usar Mann-Whitney?"},
+      "options": [
+        {"right": true, "text": {"en": "It uses the order, so extremes don't rule it", "es": "Usa el orden, así que los extremos no la dominan"},
+         "why": {"en": "A repair of 900 minutes counts simply as \"the longest\".", "es": "Una reparación de 900 minutos cuenta solo como \"la más larga\"."}},
+        {"text": {"en": "It compares the averages more exactly than a t-test", "es": "Compara los promedios con más exactitud que una prueba t"},
+         "why": {"en": "It doesn't compare averages at all.", "es": "No compara promedios."}},
+        {"text": {"en": "It removes the extreme values before it compares", "es": "Quita los valores extremos antes de comparar"},
+         "why": {"en": "All values stay; only their distances are forgotten.", "es": "Todos los valores se quedan; solo se olvidan sus distancias."}}
+      ]
+    },
+    {
+      "text": {"en": "What does it give up, compared with a t-test on well-behaved data?", "es": "¿Qué pierde, frente a una prueba t con datos que se portan bien?"},
+      "options": [
+        {"text": {"en": "It can't be used on such data", "es": "No se puede usar con esos datos"},
+         "why": {"en": "It can, whatever the shape.", "es": "Sí se puede, con cualquier forma."}},
+        {"right": true, "text": {"en": "Very little: it needs about 5% more data", "es": "Muy poco: necesita cerca de 5% más datos"},
+         "why": {"en": "A small price for a test that doesn't mind the shape.", "es": "Un precio pequeño por una prueba a la que no le importa la forma."}},
+        {"text": {"en": "About half of its power", "es": "Como la mitad de su potencia"},
+         "why": {"en": "That is an old and persistent rumor.", "es": "Ese es un rumor viejo y persistente."}}
+      ]
+    },
+    {
+      "text": {"en": "One group is much more spread out than the other, around the same median. What can happen?", "es": "Un grupo está mucho más disperso que el otro, con la misma mediana. ¿Qué puede pasar?"},
+      "options": [
+        {"text": {"en": "Nothing, since the test asks for no conditions", "es": "Nada, porque la prueba no pide condiciones"},
+         "why": {"en": "It asks for no bell curve. It isn't free of conditions.", "es": "No pide una campana. No está libre de condiciones."}},
+        {"text": {"en": "The test can't be worked out with unequal spreads", "es": "La prueba no se puede calcular con variaciones distintas"},
+         "why": {"en": "It gives a number all the same. That is the danger.", "es": "Da un número de todos modos. Ese es el peligro."}},
+        {"right": true, "text": {"en": "The p-value no longer speaks of medians alone", "es": "El valor p ya no habla solo de medianas"},
+         "why": {"en": "The test compares medians only when both groups have the same shape. Plot them first.", "es": "La prueba compara medianas solo si los dos grupos tienen la misma forma. Grafícalos primero."}}
+      ]
+    }
+  ]
+}

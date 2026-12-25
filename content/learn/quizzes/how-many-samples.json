@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "Someone asks \"how many parts should I measure?\" What do you ask back first?", "es": "Alguien pregunta \"¿cuántas piezas debo medir?\". ¿Qué le preguntas primero?"},
+      "options": [
+        {"right": true, "text": {"en": "What decision will you take, and what difference matters?", "es": "¿Qué decisión vas a tomar y qué diferencia importa?"},
+         "why": {"en": "Seeing a difference of 1 mm takes a few parts. Seeing one of 0.1 mm takes about a hundred times as many.", "es": "Ver una diferencia de 1 mm toma pocas piezas. Ver una de 0.1 mm toma unas cien veces más."}},
+        {"text": {"en": "How many parts are there in the whole lot?", "es": "¿Cuántas piezas hay en todo el lote?"},
+         "why": {"en": "It hardly matters unless the sample takes a good share of the lot.", "es": "Casi no importa, salvo que la muestra sea buena parte del lote."}},
+        {"text": {"en": "Do you have at least 30, the usual minimum?", "es": "¿Tienes al menos 30, el mínimo de siempre?"},
+         "why": {"en": "30 can be far too many or far too few. It depends on the question.", "es": "30 puede ser demasiado o demasiado poco. Depende de la pregunta."}}
+      ]
+    },
+    {
+      "text": {"en": "The spread of the process is twice what you assumed. What happens to the sample needed?", "es": "La variación del proceso es el doble de lo que supusiste. ¿Qué pasa con la muestra necesaria?"},
+      "options": [
+        {"right": true, "text": {"en": "It becomes about four times as large", "es": "Se vuelve unas cuatro veces más grande"},
+         "why": {"en": "The size grows with the square of the standard deviation. That is why a pilot pays.", "es": "El tamaño crece con el cuadrado de la desviación estándar. Por eso conviene un piloto."}},
+        {"text": {"en": "It stays the same, since the parts are the same", "es": "Se queda igual, porque las piezas son las mismas"},
+         "why": {"en": "More noise needs more parts to be seen through.", "es": "Con más ruido hacen falta más piezas para ver a través de él."}},
+        {"text": {"en": "It becomes about twice as large as before", "es": "Se vuelve como el doble de grande"},
+         "why": {"en": "Twice would do for a spread 1.4 times larger.", "es": "El doble alcanzaría para una variación 1.4 veces mayor."}}
+      ]
+    },
+    {
+      "text": {"en": "Which 60 parts tell you more about a month of production?", "es": "¿Qué 60 piezas dicen más de un mes de producción?"},
+      "options": [
+        {"right": true, "text": {"en": "Two a day, over the 30 days", "es": "Dos al día, durante los 30 días"},
+         "why": {"en": "They meet the lots, the shifts and the weather of the month.", "es": "Conocen los lotes, los turnos y el clima del mes."}},
+        {"text": {"en": "Sixty in a row, on the first morning", "es": "Sesenta seguidas, la primera mañana"},
+         "why": {"en": "They tell a lot about that morning.", "es": "Dicen mucho de esa mañana."}},
+        {"text": {"en": "The sixty that the customer sent back", "es": "Las sesenta que devolvió el cliente"},
+         "why": {"en": "Useful to find a cause, not to describe the month.", "es": "Útiles para buscar una causa, no para describir el mes."}}
+      ]
+    }
+  ]
+}
