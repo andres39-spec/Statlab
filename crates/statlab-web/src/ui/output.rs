@@ -1086,7 +1086,7 @@ fn result_body(pane: Pane, result: Value, analysis: String) -> impl IntoView {
         };
         let ResultView { tables, graphs, .. } = &*view;
         view! {
-            {tables.iter().map(|table| stats_table(pane, table.clone())).collect_view()}
+            {tables.iter().map(|table| stats_table(pane.lang, table.clone())).collect_view()}
             {graphs.iter().map(|graph| graph_view(graph.clone())).collect_view()}
             {explanation(pane, view.clone(), analysis.clone())}
         }
@@ -1095,9 +1095,9 @@ fn result_body(pane: Pane, result: Value, analysis: String) -> impl IntoView {
 }
 
 /// A results table: the first column names the rows; headings with a meaning explain it on hover.
-fn stats_table(pane: Pane, view: ViewTable) -> impl IntoView {
+pub(super) fn stats_table(lang: RwSignal<Lang>, view: ViewTable) -> impl IntoView {
     let ViewTable { table, titles, caption } = view;
-    let label = caption.clone().unwrap_or_else(|| results::analysisTable.get(pane.lang.get_untracked()).to_owned());
+    let label = caption.clone().unwrap_or_else(|| results::analysisTable.get(lang.get_untracked()).to_owned());
     let numeric = table.numeric.clone();
     view! {
         <div class="stats" role="region" aria-label=label tabindex="0">
@@ -1151,7 +1151,7 @@ fn stats_table(pane: Pane, view: ViewTable) -> impl IntoView {
 }
 
 /// A graph in the app's colors, in pieces when it has them so each scales on its own; with how to read it.
-fn graph_view(graph: ViewGraph) -> impl IntoView {
+pub(super) fn graph_view(graph: ViewGraph) -> impl IntoView {
     let pieces = if graph.parts.is_empty() { vec![graph.drawing] } else { graph.parts };
     view! {
         <figure class="chart">

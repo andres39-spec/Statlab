@@ -1740,6 +1740,18 @@ When the rows cover every pairing of the values of X and Y, as a factorial or a 
 
 The Learn articles on the [heatmap](https://statlab.cc/learn/heatmap/) and the [correlogram](https://statlab.cc/learn/correlogram/) work an example of each, and [Help › Examples](#examples) draws the defects by type and shift in the molding defects and the correlations of the bars' measurements in the resin.
 
+### Graph builder {#graph-builder}
+
+**Graph › Graph builder…** is for looking at data before you know which graph you want. Put columns in roles and the picture draws itself as you go, with a table of each group's count, mean, median and standard deviation beneath.
+
+- **Roles.** **Y** takes the numbers to draw, up to 12 columns, each in panels of its own; **X** goes across, as groups or, for a scatterplot, numbers; **Color** gives each of its values a color; **Panel** gives each of its values a small picture, up to 24 in all, and says which ones did not fit; **Size**, for a scatterplot, makes larger numbers larger points. A column has one role at a time.
+- **To put a column in a role,** drag it there (on a touch screen, by the dots at its left), or press it and choose from its menu, or choose it from the role's own list; the **×** beside the list empties the role. With the keyboard, <kbd>Tab</kbd> to a column, <kbd>Enter</kbd> opens its menu, the arrows move in it and <kbd>Enter</kbd> chooses. <kbd>Ctrl</kbd>+<kbd>Z</kbd> and <kbd>Ctrl</kbd>+<kbd>Y</kbd>, or the buttons, undo and redo each step.
+- **Kind of picture.** Histogram, dotplot, boxplot, individual values, interval (means with their 95% confidence intervals), bars, line of means, scatterplot, time series and heat map (X across and Color down). Until you choose one, StatLab draws the plainest that fits. A kind that does not fit is dimmed; press it to read what it needs. Bars, the line of means and the heat map count rows when Y is empty.
+- **Options** follow the picture: which statistic to show of each group, several Y columns on the same axes, a line joining the groups or the points, marks for the means, a fitted line for each group, the same scales in every panel (on to start, so that heights compare), and a title. **Filter the rows by** a column to keep only chosen values or a range.
+- **Keep it** puts the picture in the output, where it works like any other result: it draws again when the data change, saves with the project, and goes into reports, recipes and Show code. **Open in** turns it into the result of the command made for that graph, when one draws the same picture, with more options.
+
+The explanations of a kept picture say that groups differ, or that two columns rise together, only where a check supports it, and allow for how many comparisons the picture makes; everything else the picture suggests is a lead to confirm with new data. The [Learn article](https://statlab.cc/learn/graph-builder/) follows an engineer through coating thickness by line, shift and oven temperature.
+
 ### Time series plot {#time-series-plot}
 
 **Graph › Time series plot…** draws each column's values in worksheet order, joined by lines, with a gap where a value is missing. Choose the columns under **Series**. The time axis numbers the points 1, 2, 3…, or shows the values of a **Time stamp** column, such as dates (the dialog starts with the first date column). With several series, tick **All series on one graph** to overlay them in different colors with a key; otherwise each gets its own graph. Points are marked up to 150 per series; longer series are drawn as lines. The table gives each series' N, N\*, mean, standard deviation, minimum and maximum.
@@ -1775,7 +1787,7 @@ Use the menus with the mouse or the keyboard. With the mouse (or a finger), clic
 3. Use <kbd>↑</kbd> and <kbd>↓</kbd> to choose an item, <kbd>→</kbd> to open a submenu, and <kbd>Enter</kbd> to run it. Typing a letter jumps to the next item that starts with it.
 4. <kbd>Esc</kbd> closes a menu.
 
-Menu items that work show their keyboard shortcut. Items with a phase badge (such as **P10**) are planned: choosing one tells you in the output which phase brings it, with a link to its Learn article.
+Menu items that work show their keyboard shortcut. Items with a phase badge (such as **P11**) are planned: choosing one tells you in the output which phase brings it, with a link to its Learn article.
 
 ## Keyboard shortcuts {#shortcuts}
 

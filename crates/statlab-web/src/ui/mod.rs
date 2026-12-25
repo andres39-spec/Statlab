@@ -36,6 +36,7 @@ mod factor_plots_dialogs;
 mod file_access;
 mod file_dialogs;
 mod gage_dialogs;
+mod graph_builder;
 mod graph_dialogs;
 mod grid;
 mod guide;

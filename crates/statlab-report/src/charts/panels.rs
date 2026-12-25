@@ -78,6 +78,8 @@ pub struct PanelsInput<'a> {
     pub color_title: String,
     pub labels: &'a [String],
     pub colors: &'a [String],
+    /// What a histogram's bars count.
+    pub count_title: String,
     pub shared: bool,
     /// The groups' means (or values) joined across X, or a scatterplot's points.
     pub connect: bool,
@@ -293,7 +295,7 @@ pub fn panels_drawing(input: &PanelsInput) -> Option<(Drawing, f64)> {
             _ => None,
         };
         if input.kind == "histogram" {
-            options.y_title = None;
+            options.y_title = (place(i).1 == 0).then(|| input.count_title.clone());
         }
         options.grid = !map && !(input.kind == "dotplot" && !banded);
         options.left_room = left;
@@ -504,7 +506,7 @@ fn marks(input: &PanelsInput, at: usize, f: &Frame, bands: &[String], banded: bo
             }
             if input.means {
                 for group in panel.groups {
-                    let Some(mean) = group.mean else { continue };
+                    let Some(mean) = group.mean.filter(|_| group.n > 1.0) else { continue };
                     let row = (f.bottom - f.top) / input.colors.len().max(1) as f64;
                     let (cx, cy) =
                         if banded { (center(group), f.y(mean)) } else { (f.x(mean), f.top + row * (group.color.unwrap_or(0) + 1) as f64) };
@@ -518,7 +520,8 @@ fn marks(input: &PanelsInput, at: usize, f: &Frame, bands: &[String], banded: bo
             }
             for group in panel.groups {
                 let cx = center(group);
-                let mean = group.mean.filter(|_| input.means);
+                // A single value is its own mean.
+                let mean = group.mean.filter(|_| input.means && group.n > 1.0);
                 match input.kind {
                     "boxplot" => {
                         let (Some(q1), Some(q3), Some(median), Some(low), Some(high)) =

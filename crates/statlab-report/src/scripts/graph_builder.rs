@@ -837,6 +837,7 @@ pub fn read_graph_builder(meta: &statlab_data::json::Js, value: Option<&statlab_
         match (kind, &x_name) {
             ("scatter", Some(x)) => m("gbTitleAgainst", &[("y", whole_y), ("x", x.clone())]),
             ("series", _) => m("gbTitleOrder", &[("y", whole_y)]),
+            ("map", Some(x)) => m("hmTitle", &[("what", whole_y), ("rows", meta["color"]["name"].clone()), ("columns", x.clone())]),
             (_, Some(x)) => m("gbTitleBy", &[("y", whole_y), ("x", x.clone())]),
             _ => m("gbTitleOf", &[("y", whole_y)]),
         }

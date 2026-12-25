@@ -77,6 +77,7 @@ mod agreement_tolerance;
 mod multi_vari;
 // P9: cluster observations and cluster variables.
 mod cluster;
+mod graph_builder;
 // P9: moving average, single and double exponential smoothing.
 mod smoothing;
 // P9: Winters' method.
@@ -513,6 +514,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(relation_graphs::TESTS);
     tests.extend_from_slice(surface_grid::TESTS);
     tests.extend_from_slice(advanced_graphs::TESTS);
+    tests.extend_from_slice(graph_builder::TESTS);
     tests.extend_from_slice(category_graphs::TESTS);
     tests.extend_from_slice(pareto::TESTS);
     tests.extend_from_slice(quality_tools::TESTS);

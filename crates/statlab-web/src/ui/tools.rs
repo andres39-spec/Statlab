@@ -795,6 +795,7 @@ const TOOLS: &[(&str, Build)] = &[
     ("graph.3d.contour", super::surface_dialogs::contour_plot),
     ("graph.3d.surface", super::surface_dialogs::surface_3d_plot),
     ("graph.3d.wireframe", super::surface_dialogs::wireframe_plot),
+    ("graph.builder", super::graph_builder::graph_builder),
     ("graph.advanced.heatmap", super::advanced_graph_dialogs::heatmap),
     ("graph.advanced.correlogram", super::advanced_graph_dialogs::correlogram),
     ("stat.control-charts.subgroups.xbar-r", super::control_dialogs::xbar_r),

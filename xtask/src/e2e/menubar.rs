@@ -33,7 +33,7 @@ fn item(page: &mut Page, name: Name) -> Result<El> {
 }
 
 /// A command not built yet, whose name ends with the phase that brings it, which only screen readers
-/// hear; Chromium reads a space before the comma that joins them ("Graph builder , coming in phase P10").
+/// hear; Chromium reads a space before the comma that joins them ("Orthogonal regression , coming in phase P11").
 fn phase_item(page: &mut Page, label: &str, phase: &str) -> Result<El> {
     page.find(None, "menuitem", Name::Starts(label))?;
     let found = page.all_named(None, "menuitem", Name::Starts(label))?;
@@ -318,11 +318,11 @@ fn shortcuts(site: &Site) -> Result<()> {
 
 fn phases(site: &Site) -> Result<()> {
     let mut page = site.open(Setup::default())?;
-    page.menu(&["Graph"])?;
-    let builder = phase_item(&mut page, "Graph builder", "coming in phase P10")?;
-    page.click(builder)?;
+    page.menu(&["Stat", "Regression"])?;
+    let orthogonal = phase_item(&mut page, "Orthogonal regression", "coming in phase P11")?;
+    page.click(orthogonal)?;
     let log = page.find(None, "log", Name::Is("Output"))?;
-    page.wait_for("the planned command in the log", |page| Ok(page.text(log)?.contains("It is planned for phase P10.")))?;
+    page.wait_for("the planned command in the log", |page| Ok(page.text(log)?.contains("It is planned for phase P11.")))?;
     // The Stat menu is long and Predictive Analytics near its end: open it again if the submenu
     // closed before its items appeared (seen on CI's slower runners).
     let mut tries = 0;
@@ -347,8 +347,11 @@ fn spanish(site: &Site) -> Result<()> {
     let language = page.find(None, "combobox", Name::Is("Language"))?;
     page.select(language, "es")?;
     page.find(None, "menubar", Name::Is("Menú principal"))?;
+    page.menu(&["Estadísticas", "Regresión"])?;
+    phase_item(&mut page, "Regresión ortogonal", "llega en la fase P11")?;
+    page.press("Escape")?;
+    page.press("Escape")?;
     page.menu(&["Gráfica"])?;
-    phase_item(&mut page, "Generador de gráficas", "llega en la fase P10")?;
     let stat = item(&mut page, Name::Is("Estadísticas"))?;
     page.hover(stat)?;
     page.find(None, "menu", Name::Is("Estadísticas"))?;

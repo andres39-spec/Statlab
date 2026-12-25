@@ -1880,6 +1880,7 @@ fn builder_view(writer: &Writer, plot: &BuilderPlot) -> Option<ViewGraph> {
         color_title,
         labels: &plot.labels,
         colors: &plot.colors,
+        count_title: writer.say.t(words::gbValues),
         shared: plot.shared,
         connect: plot.connect,
         means: plot.means,

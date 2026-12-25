@@ -1305,6 +1305,7 @@ R-cuad. = 1 − SCE / Σ(y − ȳ)² = r²
 
 - **Gráfica de barras**: un porcentaje de todas las barras es el valor de la barra entre el total de todas; un porcentaje dentro de cada categoría divide entre el total de esa categoría, así que sus barras suman 100%.
 - **Gráfica circular**: el ángulo de cada rebanada es 360° × su valor / el total del pastel.
+- **Generador de gráficas**: sus gráficas usan las fórmulas de las de arriba. Para distinguir del azar lo que sobresale, prueba las medias de un factor a la vez con la prueba de Welch (ver [ANOVA de un factor](learn:one-way-anova)), los conteos con la chi-cuadrada de Pearson donde cada conteo esperado es de al menos 5, y una X numérica con una sola pendiente para todos los grupos, b = Σ(x − x̄ᵢ)(y − ȳᵢ) / Σ(x − x̄ᵢ)² con x̄ᵢ y ȳᵢ las medias de cada grupo, con la t de Student con N − g − 1 grados de libertad para g grupos. Con m pruebas en una gráfica, cada una se lee contra 0.05/m.
 - **Mapa de calor**: cada celda es el estadístico elegido de sus filas; la media de una fila, de una columna o del mapa es la media de sus celdas, todas por igual. Las bandas de color se separan en múltiplos del menor paso redondo (1, 2, 2.5 o 5 × una potencia de 10) que pone a lo más 6 cortes estrictamente entre la celda más baja y la más alta o, con un centro, en pasos parejos a cada lado. Las líneas agrupadas siguen el enlace promedio sobre las distancias entre sus celdas.
 - **Histograma**: unas √N barras del mismo ancho, de 5 a 25, centradas en números redondos y nunca más angostas que la resolución de los datos.
 

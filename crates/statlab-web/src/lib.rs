@@ -39,6 +39,9 @@ mod routes;
 mod sw;
 
 #[cfg(any(feature = "ui", test))]
+mod builder;
+
+#[cfg(any(feature = "ui", test))]
 mod calc_pad;
 
 #[cfg(any(feature = "ui", test))]
