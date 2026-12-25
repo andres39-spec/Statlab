@@ -22,6 +22,7 @@ pub mod json;
 pub mod menu_leaves;
 pub mod operations;
 pub mod parse;
+pub mod plant_floor;
 pub mod recipe;
 pub mod recipe_data;
 pub mod recipe_json;

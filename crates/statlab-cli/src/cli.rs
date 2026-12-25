@@ -545,7 +545,10 @@ impl<'a> Session<'a> {
             Js::Object(vec![("title".to_owned(), s(&title)), ("description".to_owned(), s(or(&info_description, &recipe.description)))]);
         // The project's workspace (P4) stays with it, and its report is the storyboard.
         let workspace = project.map_or(Js::Null, |project| project.content.workspace.clone());
-        let content = ProjectContent { worksheet: data.worksheet, info, output: Js::Array(output), report: report_settings, workspace };
+        // Its plant-floor station (P10) stays with it too.
+        let plant_floor = project.map_or(Js::Null, |project| project.content.plant_floor.clone());
+        let content =
+            ProjectContent { worksheet: data.worksheet, info, output: Js::Array(output), report: report_settings, workspace, plant_floor };
 
         let file_name = match (project, &args.data) {
             (Some(_), Some(file)) => Some(self.io.basename(file)),

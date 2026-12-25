@@ -96,6 +96,7 @@ fn opens_a_project_keeping_its_results() {
         output: json::parse(r#"[{"id":"e-1","createdAt":"2026-12-03T12:00:00.000Z","kind":"note","text":"Started."}]"#).unwrap(),
         report: json::parse(r#"{"toggled":[],"paper":"auto"}"#).unwrap(),
         workspace: Js::Null,
+        plant_floor: Js::Null,
     };
     let text = project_to_json(&content, 0.0, "", "test").unwrap();
     let data = read("line3.statlab", text.as_bytes(), &options(None, None, None));

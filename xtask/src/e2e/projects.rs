@@ -50,6 +50,7 @@ pub(super) fn project_file(columns: Value, output: Value, saved_by: &str, title:
         output: parse(output)?,
         report: parse(json!({ "toggled": [], "paper": "auto" }))?,
         workspace: json::Js::Null,
+        plant_floor: json::Js::Null,
     };
     project_to_json(&content, parse_iso_date("2026-12-01T15:30:00.000Z"), saved_by, "test")
 }
