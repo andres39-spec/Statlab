@@ -1185,6 +1185,45 @@ pub const ENGINE_ERRORS: &[(&str, &str)] = &[
     ),
     ("σ_z must be above 0.", "σ_z debe ser mayor que 0."),
     ("σ_z needs two subgroups in a row with counts.", "σ_z necesita dos subgrupos seguidos con conteos."),
+    // heatmap.rs
+    (
+        "A heatmap takes at most {} categories on each axis; these data have {}.",
+        "Un mapa de calor toma como máximo {} categorías en cada eje; estos datos tienen {}.",
+    ),
+    ("The scale's center and ends must be finite numbers.", "El centro y los extremos de la escala deben ser números finitos."),
+    ("The low end of the scale must be below the high end.", "El extremo bajo de la escala debe ser menor que el alto."),
+    (
+        "No row has a row category, a column category and a value.",
+        "Ninguna fila tiene categoría de fila, categoría de columna y valor.",
+    ),
+    (
+        "A standard deviation needs at least two values in a cell, and no cell has two.",
+        "Una desviación estándar necesita al menos dos valores en una celda, y ninguna tiene dos.",
+    ),
+    ("The values are too large to work out.", "Los valores son demasiado grandes para calcularlos."),
+    // correlation_map.rs
+    ("A correlogram takes 2 to {} columns.", "Un correlograma toma de 2 a {} columnas."),
+    (
+        "No pair of columns has two rows with different values in both.",
+        "Ningún par de columnas tiene dos filas con valores distintos en ambas.",
+    ),
+    // tabulated.rs
+    ("Tabulated statistics take one to three factors.", "Las estadísticas tabuladas toman de uno a tres factores."),
+    ("Choose at least one variable and one statistic.", "Elige al menos una variable y un estadístico."),
+    ("No row has a level of every factor.", "Ninguna fila tiene un nivel de cada factor."),
+    (
+        "Tabulated statistics take at most {} rows, {} columns and {} layers.",
+        "Las estadísticas tabuladas toman como máximo {} filas, {} columnas y {} capas.",
+    ),
+    (
+        "The tables would have more than {} cells; choose fewer factors or variables.",
+        "Las tablas tendrían más de {} celdas; elige menos factores o variables.",
+    ),
+    (
+        "These choices make {} tables, and a result holds at most {}; choose fewer.",
+        "Estas opciones hacen {} tablas, y un resultado lleva {} como máximo; elige menos.",
+    ),
+    ("The values are too large to add up.", "Los valores son demasiado grandes para sumarlos."),
     // surface_grid.rs
     ("Give at least 3 rows with X, Y and Z.", "Indica al menos 3 filas con X, Y y Z."),
     ("Give at most {} contour levels.", "Indica como máximo {} niveles de contorno."),

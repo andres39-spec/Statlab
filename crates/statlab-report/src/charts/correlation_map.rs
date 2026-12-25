@@ -24,6 +24,8 @@ pub struct CorrelationMapInput<'a> {
     /// How r is written.
     pub text: &'a dyn Fn(f64) -> String,
     pub bold: &'a dyn Fn(usize, usize) -> bool,
+    /// Whether a pair takes a dot in its corner.
+    pub dotted: &'a dyn Fn(usize, usize) -> bool,
     pub tip: &'a dyn Fn(usize, usize) -> String,
 }
 
@@ -51,6 +53,7 @@ pub fn correlation_map_drawing(input: &CorrelationMapInput) -> Option<Drawing> {
                         value: r,
                         text: r.map(input.text).unwrap_or_default(),
                         bold: (input.bold)(i, j),
+                        dotted: (input.dotted)(i, j),
                         tip: Some((input.tip)(i, j)),
                         ..MapCell::default()
                     }

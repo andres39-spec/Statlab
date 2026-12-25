@@ -32,6 +32,7 @@ pub mod binary_factorial;
 pub mod capability_more;
 pub mod cluster;
 pub mod control;
+pub mod correlation_map;
 pub mod correlogram;
 pub mod design_power;
 pub mod dominant_cause;
@@ -46,6 +47,7 @@ pub mod gage_run;
 pub mod general_linear_model;
 pub mod glm;
 pub mod graphs;
+pub mod heatmap;
 pub mod item_analysis;
 pub mod means;
 pub mod mixture;
@@ -69,6 +71,7 @@ pub mod special_charts;
 pub mod summaries;
 pub mod surface_plots;
 pub mod tables;
+pub mod tabulated;
 pub mod taguchi;
 pub mod time_weighted;
 pub mod tolerance_sampling;
@@ -146,6 +149,10 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         .chain(smoothing::WORDS)
         // P9: Winters' method.
         .chain(winters::WORDS)
+        // P10: the heatmap, the correlogram and tabulated statistics.
+        .chain(heatmap::WORDS)
+        .chain(correlation_map::WORDS)
+        .chain(tabulated::WORDS)
 }
 
 /// In plain words and The details of a result whose view writes them from its own numbers (the

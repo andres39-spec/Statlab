@@ -6,7 +6,7 @@
 //! (`is_bars`), Pre-Control charts (`is_zones`) and correlograms (`is_correlogram`). A decision chart may name its own key and its three lines (a control chart's). Whether a message's key names a text is the view's to check, since the texts
 //! are statlab-report's.
 
-use crate::json::{Js, array, every, get, is_count, is_null, is_number, is_object, is_stat, is_text, number, text};
+use crate::json::{is_bool, Js, array, every, get, is_count, is_null, is_number, is_object, is_stat, is_text, number, text};
 
 /// The formats a column or a message's value may have (`views/test_result.rs` says what each does).
 fn is_format(format: &str) -> bool {
@@ -334,6 +334,42 @@ fn is_heatmap(plot: Option<&Js>) -> bool {
         })
 }
 
+/// A map of categories (P10's heatmap and correlogram): a value, or none, for each row and column
+/// (at most 200 each), with how many rows of data each rests on, its p-value and its marks if given,
+/// and the breaks between the bands of color, rising. The correlogram's kinds, "square" and
+/// "triangle", take the same names both ways.
+fn is_category_map(plot: Option<&Js>) -> bool {
+    let kind = text(get(plot, "kind"));
+    let size = |key| {
+        let names = array(get(plot, key)).unwrap_or_default();
+        names.iter().all(|name| is_text(Some(name))).then_some(names.len()).filter(|n| (1..=200).contains(n))
+    };
+    let (Some(rows), Some(columns)) = (size("rows"), size("columns")) else { return false };
+    let grid = |key: &str, cell: &dyn Fn(Option<&Js>) -> bool| {
+        array(get(plot, key)).is_some_and(|lines| {
+            lines.len() == rows
+                && lines.iter().all(|line| array(Some(line)).is_some_and(|line| line.len() == columns && line.iter().all(|v| cell(Some(v)))))
+        })
+    };
+    let maybe = |key: &str, cell: &dyn Fn(Option<&Js>) -> bool| get(plot, key).is_none_or(|v| is_null(Some(v))) || grid(key, cell);
+    let finite = |v: Option<&Js>| is_null(v) || number(v).is_some_and(f64::is_finite);
+    let breaks: Option<Vec<f64>> =
+        array(get(plot, "breaks")).and_then(|items| items.iter().map(|v| number(Some(v)).filter(|b| b.is_finite())).collect());
+    is_object(plot)
+        && matches!(kind, Some("table" | "square" | "triangle"))
+        && (kind == Some("table") || (rows == columns && rows >= 2))
+        && ["title", "rowTitle", "columnTitle", "keyTitle", "key"].iter().all(|key| is_message(get(plot, key), 0))
+        && grid("values", &finite)
+        && maybe("counts", &is_count)
+        && maybe("p", &finite)
+        && maybe("bold", &is_bool)
+        && maybe("dots", &is_bool)
+        && text(get(plot, "format")).is_some_and(|format| is_format(format) && format != "text" && !format.starts_with("interval:"))
+        && is_bool(get(plot, "show"))
+        && is_bool(get(plot, "diverging"))
+        && breaks.is_some_and(|breaks| breaks.len() <= 8 && breaks.windows(2).all(|w| w[0] < w[1]))
+}
+
 /// A dendrogram (P9's cluster analyses): 2 to 2,000 items' names, one join fewer, each of two
 /// nodes made before it (the items, then the joins in order) at a finite height, each node joined
 /// once; each item's final cluster if given, and the cut's height.
@@ -436,6 +472,7 @@ pub fn is_test_result(value: Option<&Js>) -> bool {
         && (v("effects").is_none() || every(v("effects"), is_effects))
         && (v("surfaces").is_none() || every(v("surfaces"), is_surface))
         && (v("heatmaps").is_none() || every(v("heatmaps"), is_heatmap))
+        && (v("maps").is_none() || every(v("maps"), is_category_map))
         && (v("zones").is_none() || every(v("zones"), is_zones))
         && (v("variation").is_none() || every(v("variation"), is_variation))
         && (v("dendrograms").is_none() || every(v("dendrograms"), is_dendrogram))

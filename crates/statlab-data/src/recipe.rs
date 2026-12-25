@@ -517,6 +517,11 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
         "stat.tables.chi-square-fit" => {
             vec![("summarized", Js::Bool(true)), ("names", Js::Null), ("test", s("equal")), ("proportions", Js::Null)]
         }
+        "stat.tables.tabulated" => vec![
+            ("columnVariable", Js::Null),
+            ("layerVariable", Js::Null),
+            ("statistics", Js::Array(vec![s("count"), s("mean"), s("stdev")])),
+        ],
         "stat.nonparametrics.sign" | "stat.nonparametrics.wilcoxon" => {
             vec![("hypothesized", Js::Null), ("alternative", s("not-equal")), ("level", Js::Number(95.0))]
         }
@@ -633,6 +638,20 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
         "graph.matrix" => vec![("group", Js::Null), ("layout", s("full")), ("line", Js::Bool(false))],
         "graph.bubble" => vec![("group", Js::Null), ("label", Js::Null)],
         "graph.3d.contour" | "graph.3d.surface" | "graph.3d.wireframe" => vec![("mesh", Js::Number(25.0)), ("levels", Js::Number(0.0))],
+        "graph.advanced.heatmap" => vec![
+            ("value", Js::Null),
+            ("statistic", s("mean")),
+            ("rowOrder", s("data")),
+            ("columnOrder", s("data")),
+            ("scale", s("sequential")),
+            ("center", Js::Null),
+            ("low", Js::Null),
+            ("high", Js::Null),
+            ("show", Js::Bool(true)),
+        ],
+        "graph.advanced.correlogram" => {
+            vec![("method", s("pearson")), ("level", Js::Number(95.0)), ("order", s("given")), ("shape", s("triangle"))]
+        }
         "graph.bar" => vec![
             ("ys", Js::Array(Vec::new())),
             ("stat", s("mean")),

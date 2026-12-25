@@ -25,6 +25,8 @@ pub const MOST_ROWS: usize = 1000;
 pub const MOST_COLUMNS: usize = 50;
 /// The most cells in all, margins and every variable counted.
 pub const MOST_CELLS: usize = 20_000;
+/// The most tables a result shows.
+pub const MOST_TABLES: usize = 200;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -126,6 +128,11 @@ pub fn tabulated(input: &TabulatedInput) -> Result<TabulatedOutput, EngineError>
     let (height, width, depth) = (rows + 1, columns + 1, layers + 1);
     if height * width * depth * input.variables.len() > MOST_CELLS {
         return Err(EngineError::new(format!("The tables would have more than {MOST_CELLS} cells; choose fewer factors or variables.")));
+    }
+    // With columns each statistic of each layer is a table of its own.
+    let tables = input.variables.len() * depth * if factors.len() > 1 { input.statistics.len() } else { 1 };
+    if tables > MOST_TABLES {
+        return Err(EngineError::new(format!("These choices make {tables} tables, and a result holds at most {MOST_TABLES}; choose fewer.")));
     }
     let mut cells = Vec::new();
     for variable in &input.variables {

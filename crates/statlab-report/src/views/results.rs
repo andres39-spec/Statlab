@@ -490,6 +490,38 @@ pub struct HeatmapPlot {
     pub key: TestMessage,
 }
 
+/// A map of categories (P10): the heatmap ("table") or the correlogram ("square" or "triangle"),
+/// values[i][j] for row i from the top and column j from the left, in the order drawn.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CategoryMap {
+    pub kind: String,
+    pub title: TestMessage,
+    pub row_title: TestMessage,
+    pub column_title: TestMessage,
+    pub key_title: TestMessage,
+    pub rows: Vec<String>,
+    pub columns: Vec<String>,
+    pub values: Vec<Vec<Option<f64>>>,
+    pub format: String,
+    /// Whether the values are written in the cells when they fit.
+    pub show: bool,
+    /// How many rows of data each cell rests on.
+    #[serde(default)]
+    pub counts: Option<Vec<Vec<f64>>>,
+    #[serde(default)]
+    pub p: Option<Vec<Vec<Option<f64>>>>,
+    #[serde(default)]
+    pub bold: Option<Vec<Vec<bool>>>,
+    /// The cells marked with a dot in the corner.
+    #[serde(default)]
+    pub dots: Option<Vec<Vec<bool>>>,
+    /// The breaks between the bands of color.
+    pub breaks: Vec<f64>,
+    pub diverging: bool,
+    pub key: TestMessage,
+}
+
 /// A dendrogram (P9's cluster analyses): the items' names in the order drawn, each join's two
 /// nodes (the items by place, then the joins in order) and height, each item's final cluster and
 /// the height of the cut into them.
@@ -597,6 +629,9 @@ pub struct TestResult {
     pub variation: Vec<VariationPlot>,
     #[serde(default)]
     pub heatmaps: Vec<HeatmapPlot>,
+    /// Maps of categories: the heatmap and the correlogram (P10).
+    #[serde(default)]
+    pub maps: Vec<CategoryMap>,
     /// Dendrograms of hierarchical clusterings (P9).
     #[serde(default)]
     pub dendrograms: Vec<DendrogramPlot>,

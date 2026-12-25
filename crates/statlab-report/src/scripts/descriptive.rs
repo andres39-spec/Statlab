@@ -120,6 +120,13 @@ for name, stats in result.items():
     print(name[:15].ljust(16) + "".join(f"{stats[s]:12.6g}" for s in statistics))
 "#;
 
+/// The Python function `describe`, for the commands that take Descriptive statistics' own numbers.
+pub(super) fn describe_code() -> &'static str {
+    let from = CODE.find("def describe").unwrap_or(0);
+    let to = CODE.find("\n\nresult = ").unwrap_or(CODE.len());
+    CODE[from..to].trim_end()
+}
+
 /// `descriptiveScript`: the Python that computes descriptive statistics of numeric columns, with
 /// their data written in, and the same data for the Rust engine. The meta is v1's `variables`.
 pub fn descriptive_script(worksheet: &Worksheet, columns: &[usize]) -> Built {

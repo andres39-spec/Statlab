@@ -215,6 +215,7 @@ fn a_correlogram_draws_one_triangle_or_the_square() {
             bands: vec![String::new(); BREAKS.len() + 1],
             text: &|r| format!("{r:.2}"),
             bold: &|i, j| i + j == 4,
+            dotted: &|_, _| false,
             tip: &|i, j| format!("{i}, {j}"),
         })
         .unwrap()

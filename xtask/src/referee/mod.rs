@@ -72,6 +72,7 @@ mod time_weighted;
 mod tolerance_sampling;
 mod vda5_acceptance;
 // P5: the multi-vari and variability charts, the measurement agreement plot and the tolerance parallelogram.
+mod advanced_graphs;
 mod agreement_tolerance;
 mod multi_vari;
 // P9: cluster observations and cluster variables.
@@ -511,6 +512,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(spread_graphs::TESTS);
     tests.extend_from_slice(relation_graphs::TESTS);
     tests.extend_from_slice(surface_grid::TESTS);
+    tests.extend_from_slice(advanced_graphs::TESTS);
     tests.extend_from_slice(category_graphs::TESTS);
     tests.extend_from_slice(pareto::TESTS);
     tests.extend_from_slice(quality_tools::TESTS);
