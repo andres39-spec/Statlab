@@ -1774,7 +1774,7 @@ Menu items that work show their keyboard shortcut. Items with a phase badge (suc
 - **Who is responsible.** StatLab and statlab.cc are run by Jose Andres Ledezma Sanchez, who is responsible for this notice. For questions about privacy, open an issue at [github.com/andres39-spec/Statlab/issues](https://github.com/andres39-spec/Statlab/issues); please do not include confidential data.
 - **Nothing is uploaded.** Your data is processed inside your browser. Files you open, import, save and export go between StatLab and your own computer only.
 - **No account, no tracking.** StatLab has no accounts, adds no analytics or advertising of its own, and sets no cookies. StatLab is served by Cloudflare, which processes your IP address, your browser type and the files requested in order to deliver and protect the site, as any web host does. It never receives your data.
-- **What your browser keeps.** To save your work automatically, remember your language, your name and the calculator's history, and work offline, StatLab stores data in this browser (IndexedDB, localStorage and the service worker's cache). Nobody else can see it. Clearing this site's data in your browser deletes it.
+- **What your browser keeps.** To save your work automatically, remember your language, your name, the calculator's history and your progress on the learning paths, and work offline, StatLab stores data in this browser (IndexedDB, localStorage and the service worker's cache). Nobody else can see it. Clearing this site's data in your browser deletes it.
 - **Offline.** After your first visit, StatLab opens and works with no internet connection: your browser keeps a copy of the app, its analysis engine included. The [examples](#examples) under **Help › Examples** download when you ask for one, and the Learn articles behind every **Learn more** link are web pages, so both need a connection.
 
 ### Updates {#updates}
@@ -1899,6 +1899,16 @@ Three reference pages sit with the articles:
 - **Formulas**: the formulas behind StatLab's results, from descriptive statistics to control limits, capability indices, run chart tests, the chunky-data check and probability plots.
 - **Control chart constants**: A₂, A₃, c₄, B₃, B₄, d₂, d₃, D₃, D₄ and E₂ for subgroups of 2 to 25, to four decimals, from the exact values StatLab uses, and how each is calculated.
 - **Glossary**: the terms the results use, in alphabetical order, each with its name in the other language (English and Spanish) and a link to the article that explains it.
+
+### Learning paths, quizzes and exercises {#learning-paths}
+
+**Help › Learning paths** opens [statlab.cc/learn/paths](https://statlab.cc/learn/paths/) in a new tab: the articles put in an order that builds, with something to do along the way.
+
+- **Paths.** Seven of them: the topics of typical Yellow, Green and Black Belt courses, statistical process control, measurement systems, design of experiments and dominant-cause search. Each lists its modules, why each one matters and about how many hours it takes, and ends with a final check. A belt path covers a typical course's topics; it is not a certification.
+- **Quizzes.** Every article on a path ends with a few questions. Choose an answer and press **Check answer**: the page says why it is right or wrong, and you can try again as often as you like.
+- **Practice exercises.** Short situations from a plant, each with its data, at [statlab.cc/learn/practice](https://statlab.cc/learn/practice/). **Open the data in StatLab** opens them in the worksheet, in a new tab; if there is unsaved work, StatLab asks before replacing it. Run the analysis, type what you found (with a decimal point or a decimal comma) and the page checks it. The worked solution is there when you want it.
+
+The paths remember what you have read, answered and practiced, and show the next step. That progress stays in this browser, on this computer: it is sent nowhere, it does not follow you to another computer, and you can start a path over or erase all of it from the paths' pages.
 
 ### Help and feedback {#feedback}
 

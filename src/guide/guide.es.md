@@ -1776,7 +1776,7 @@ Las opciones que ya funcionan muestran su atajo de teclado. Las que tienen una e
 - **Responsable.** StatLab y statlab.cc los opera Jose Andres Ledezma Sanchez, responsable de este aviso. Para preguntas sobre privacidad, abre un issue en [github.com/andres39-spec/Statlab/issues](https://github.com/andres39-spec/Statlab/issues); por favor no incluyas datos confidenciales.
 - **No se sube nada.** Tus datos se procesan dentro de tu navegador. Los archivos que abres, importas, guardas y exportas van solo entre StatLab y tu propia computadora.
 - **Sin cuenta ni rastreo.** StatLab no tiene cuentas, no agrega analítica ni publicidad propias y no usa cookies. StatLab se sirve desde Cloudflare, que trata tu dirección IP, tu tipo de navegador y los archivos que se solicitan para entregar y proteger el sitio, como cualquier servicio de alojamiento. Nunca recibe tus datos.
-- **Lo que guarda tu navegador.** Para guardar tu trabajo automáticamente, recordar tu idioma, tu nombre y el historial de la calculadora, y funcionar sin conexión, StatLab guarda datos en este navegador (IndexedDB, localStorage y la caché del service worker). Nadie más puede verlos. Si borras los datos de este sitio en tu navegador, se eliminan.
+- **Lo que guarda tu navegador.** Para guardar tu trabajo automáticamente, recordar tu idioma, tu nombre, el historial de la calculadora y tu avance en las rutas de aprendizaje, y funcionar sin conexión, StatLab guarda datos en este navegador (IndexedDB, localStorage y la caché del service worker). Nadie más puede verlos. Si borras los datos de este sitio en tu navegador, se eliminan.
 - **Sin conexión.** Después de tu primera visita, StatLab abre y funciona sin conexión a internet: tu navegador guarda una copia de la aplicación, con su motor de análisis. Los [ejemplos](#examples) de **Ayuda › Ejemplos** se descargan cuando pides uno, y los artículos de Aprende detrás de cada enlace **Aprende más** son páginas web, así que ambos necesitan conexión.
 
 ### Actualizaciones {#updates}
@@ -1901,6 +1901,16 @@ Junto a los artículos hay tres páginas de referencia:
 - **Fórmulas**: las fórmulas detrás de los resultados de StatLab, desde las estadísticas descriptivas hasta los límites de control, los índices de capacidad, las pruebas de la gráfica de corridas, la revisión de resolución de los datos y las gráficas de probabilidad.
 - **Constantes de las gráficas de control**: A₂, A₃, c₄, B₃, B₄, d₂, d₃, D₃, D₄ y E₂ para subgrupos de 2 a 25, con cuatro decimales, a partir de los valores exactos que usa StatLab, y cómo se calcula cada una.
 - **Glosario**: los términos que usan los resultados, en orden alfabético, cada uno con su nombre en el otro idioma (español e inglés) y un enlace al artículo que lo explica.
+
+### Rutas de aprendizaje, cuestionarios y ejercicios {#learning-paths}
+
+**Ayuda › Rutas de aprendizaje** abre [statlab.cc/es/aprende/rutas](https://statlab.cc/es/aprende/rutas/) en una pestaña nueva: los artículos en un orden que construye, con algo que hacer en el camino.
+
+- **Rutas.** Son siete: los temas de los cursos típicos de Yellow, Green y Black Belt, control estadístico de procesos, sistemas de medición, diseño de experimentos y búsqueda de la causa dominante. Cada una muestra sus módulos, por qué importa cada uno y más o menos cuántas horas toma, y termina con una revisión final. Una ruta de Belt cubre los temas de un curso típico; no es una certificación.
+- **Cuestionarios.** Cada artículo de una ruta termina con unas preguntas. Elige una respuesta y presiona **Revisar respuesta**: la página dice por qué es correcta o incorrecta, y puedes volver a intentarlo cuantas veces quieras.
+- **Ejercicios de práctica.** Situaciones cortas de una planta, cada una con sus datos, en [statlab.cc/es/aprende/ejercicios](https://statlab.cc/es/aprende/ejercicios/). **Abrir los datos en StatLab** los abre en la hoja, en una pestaña nueva; si hay trabajo sin guardar, StatLab pregunta antes de reemplazarlo. Corre el análisis, escribe lo que encontraste (con punto o con coma decimal) y la página lo revisa. La solución resuelta está ahí cuando la quieras.
+
+Las rutas recuerdan lo que leíste, contestaste y practicaste, y muestran el paso siguiente. Ese avance se queda en este navegador, en esta computadora: no se envía a ningún lado, no te sigue a otra computadora, y puedes empezar una ruta de nuevo o borrarlo todo desde las páginas de las rutas.
 
 ### Ayuda y comentarios {#feedback}
 

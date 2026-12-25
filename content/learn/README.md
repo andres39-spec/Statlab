@@ -151,6 +151,74 @@ The build fails, naming the demo by its number on the page, when a demo has an u
 a setting its type does not take, or a value its slider cannot start at (`demo 2: "shift" must
 be a number from -3 to 3 in steps of 0.1`).
 
+## Quizzes, exercises and paths
+
+Learning by doing lives beside the articles, in JSON files with both languages side by side:
+every text is `{ "en": "...", "es": "..." }`. The build stops and names the file when a field is
+missing or unknown, a question has no right answer, a number does not parse, something points to an
+article, exercise or example that does not exist, or a trademark slips in. The pages read without
+JavaScript (the answers sit in a closed list); the `learn` WebAssembly then marks the answers and
+keeps the progress in the reader's browser.
+
+### Quizzes: `quizzes/<article id>.json`
+
+Three to five questions at the end of that article. Every article on a path has one.
+
+```json
+{ "questions": [
+  { "text": { "en": "One point is above the upper limit. What do you do first?", "es": "..." },
+    "options": [
+      { "right": true, "text": { "en": "Look for what changed at that hour", "es": "..." }, "why": { "en": "...", "es": "..." } },
+      { "text": { "en": "Widen the limits", "es": "..." }, "why": { "en": "...", "es": "..." } }
+    ] },
+  { "text": { "en": "How many parts per hour is that?", "es": "..." },
+    "answer": 96, "tolerance": 0.5, "unit": { "en": "parts", "es": "piezas" },
+    "why": { "en": "...", "es": "..." }, "hint": { "en": "...", "es": "..." },
+    "traps": [{ "value": 160, "why": { "en": "...", "es": "..." } }] }
+] }
+```
+
+- A question has options, one or several of them `right`, or a number with its `tolerance`.
+- Every option says why it is right or wrong; that is where the teaching happens. A number says why
+  it is right, gives a `hint` for any other number and names the `traps`: wrong numbers people really
+  reach, and what they come from.
+- Ask about a small situation and what to do in it. No trick questions, no "all of the above", no
+  definitions to recite, and don't let the right answer be the longest one.
+
+### Exercises: `exercises/<id>.json`
+
+A plant situation with its data, at `/learn/practice/<slug>/`. The build writes the data as a
+`.statlab` file, which the page's button opens in StatLab, and as CSV.
+
+| Field | What it is |
+| --- | --- |
+| `slug`, `title`, `description` | As in an article's front matter, in both languages |
+| `article` | The id of the article that teaches its tool |
+| `story`, `task` | The situation and the question, in Markdown |
+| `columns` | `[{ "key": "new", "name": { ... }, "values": [47.6, 42.3] }]`; for text, `"text": true` and the values, or `{ "en": [...], "es": [...] }` |
+| `run` | What to do in StatLab, a step an item, in Markdown; `{menu:stat.basic.two-t}` becomes the command's menu path |
+| `steps` | The same as [recipe](https://statlab.cc/learn/recipes/) steps, `[{ "command": "...", "settings": { "first": "$new" } }]`, a column named by its key as `$key` |
+| `questions` | As in a quiz, at least one number and one decision. Each number also has `from`, the place in the engine's result that holds it: `1:/estimates/0/p` is step 1's result, then a JSON pointer; `100*1:/...` multiplies it, `1+1:/...` adds 1, and `en place \| es place` when the languages order their groups differently |
+| `givens` | Numbers the solution takes from the story or works out from others, as written |
+| `plain`, `details` | The worked solution read both ways, by the rules of In plain words and The details |
+
+`xtask/src/practice.rs` runs the steps in the engine and fails when an answer is not the engine's, when
+the solution quotes a number no result shows (and `givens` does not list), or when its plain words are
+not plain. Run `cargo test -p xtask practice`.
+
+### Paths: `paths/<id>.json`
+
+`order` (its place in the list), `slug`, `title`, `description`, `who` it is for, `belt` when it covers
+the topics of a belt's course (the page then says it is not a certification), `modules` and `final`:
+
+```json
+"modules": [{ "title": { ... }, "why": { ... },
+  "steps": [{ "article": "what-is-spc" }, { "exercise": "i-mr-bath-ph" }, { "example": "shaft-diameters" }] }],
+"final": [{ "quiz": "what-is-spc", "question": 1 }]
+```
+
+The final check takes questions from the quizzes of the path's own articles, numbered from 1.
+
 ## Writing
 
 - Original words and data. Do not copy text, tables or datasets from books, manuals or other

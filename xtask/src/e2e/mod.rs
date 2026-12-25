@@ -29,6 +29,7 @@ mod files;
 mod gage;
 mod graphs;
 mod grid;
+mod learning;
 mod live;
 mod means;
 mod menubar;
@@ -292,6 +293,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(tools::TESTS);
     tests.extend_from_slice(autosave::TESTS);
     tests.extend_from_slice(demos::TESTS);
+    tests.extend_from_slice(learning::TESTS);
     tests.extend_from_slice(engine::TESTS);
     tests.extend_from_slice(shell::TESTS);
     tests.extend_from_slice(updates::TESTS);
