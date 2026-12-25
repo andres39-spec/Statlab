@@ -74,29 +74,44 @@ def at(n, i, j):
 
 def amalgamate(n, d):
     """Every join of n items as (a, b, distance, size), a < b, from their condensed distances. The
-    closest pair joins; a tie goes to the lowest pair; the new cluster keeps the smaller number."""
+    closest pair joins; a tie goes to the lowest pair; the new cluster keeps the smaller number.
+    Each item keeps a lower bound of its nearest distance to the items after it, with the item that
+    gave it, searched again only when it is needed and no longer exact."""
     dmax = max(d, default=0.0)
     tol = TIE * dmax
     active = [True] * n
     size = [1] * n
 
-    def row_min(i):
+    def forward(i):
         best, at_j = math.inf, -1
-        for j in range(n):
-            if j != i and active[j]:
+        for j in range(i + 1, n):
+            if active[j]:
                 v = d[at(n, i, j)]
                 if v < best:
                     best, at_j = v, j
         return best, at_j
 
-    nearest = [row_min(i) for i in range(n)]
+    def exact(i):
+        j = nearest[i][1]
+        return j < 0 or (active[j] and d[at(n, i, j)] == nearest[i][0])
+
+    nearest = [forward(i) for i in range(n)]
     joins = []
     for _ in range(1, n):
-        cut = min(nearest[i][0] for i in range(n) if active[i]) + tol
+        while True:
+            i = min((i for i in range(n) if active[i]), key=lambda i: nearest[i][0])
+            if exact(i):
+                break
+            nearest[i] = forward(i)
+        cut = nearest[i][0] + tol
         pair = None
         for i in range(n):
             if not active[i] or nearest[i][0] > cut:
                 continue
+            if not exact(i):
+                nearest[i] = forward(i)
+                if nearest[i][0] > cut:
+                    continue
             for j in range(i + 1, n):
                 if active[j] and d[at(n, i, j)] <= cut:
                     pair = (i, j)
@@ -112,13 +127,9 @@ def amalgamate(n, d):
         active[b] = False
         size[a] += size[b]
         joins.append((a, b, dab, size[a]))
-        nearest[a] = row_min(a)
-        for i in range(n):
-            if not active[i] or i == a:
-                continue
-            if nearest[i][1] in (a, b):
-                nearest[i] = row_min(i)
-            elif d[at(n, i, a)] < nearest[i][0]:
+        nearest[a] = forward(a)
+        for i in range(a):
+            if active[i] and d[at(n, i, a)] < nearest[i][0]:
                 nearest[i] = (d[at(n, i, a)], a)
     return joins
 

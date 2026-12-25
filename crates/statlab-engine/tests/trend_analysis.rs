@@ -169,3 +169,51 @@ fn reproduces_the_learn_article_to_the_digits_it_prints() {
     assert_eq!(measures(&s), ("3.27".into(), "17.52".into(), "655.0".into()));
     assert_eq!(fixed(&s["forecasts"], 1), ["789.8", "811.1", "833.1", "855.7", "879.0", "903.1"]);
 }
+
+/// Values that scatter about a level with no trend, |5 + z| for seeded normal z.
+fn levelless(n: usize, seed: u64) -> Vec<f64> {
+    let mut state = seed;
+    let mut uniform = || {
+        state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        ((state >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+    };
+    (0..n)
+        .map(|_| {
+            let (u, v) = (uniform(), uniform());
+            (5.0 + (-2.0 * u.ln()).sqrt() * (std::f64::consts::TAU * v).cos()).abs()
+        })
+        .collect()
+}
+
+/// The P9 gate review: an S-curve on values with no level ran Gauss-Newton's 500 steps of 60
+/// halvings from each of 11 ceilings, 10 s for 1,000 values and minutes for 100,000. Now each
+/// fit stops once its sum of squares stops falling, so any series returns at once (here generously
+/// bounded, since the tests run unoptimized), fitted or refused.
+#[test]
+fn an_s_curve_on_values_with_no_level_returns_at_once() {
+    for (n, seed) in [(200, 1), (1000, 2), (3000, 3), (20_000, 4), (100_000, 5)] {
+        for model in ["scurve", "exponential"] {
+            let started = std::time::Instant::now();
+            let _ = attempt(json!({ "values": levelless(n, seed), "model": model }));
+            let took = started.elapsed().as_secs_f64();
+            eprintln!("{model} {n}: {took:.2} s");
+            assert!(took < 20.0, "{model} {n}: {took} s");
+        }
+    }
+}
+/// A long S-curve still fits, quickly: 1,000 and 100,000 values of 1000/(1 + 50·rᵗ) with noise.
+#[test]
+fn a_long_s_curve_still_fits() {
+    for (n, rate) in [(1000usize, 0.995f64), (100_000, 0.99995)] {
+        let noise = levelless(n, 9);
+        let values: Vec<f64> = (1..=n).map(|t| 1000.0 / (1.0 + 50.0 * rate.powi(t as i32)) + 3.0 * (noise[t - 1] - 5.0)).collect();
+        let started = std::time::Instant::now();
+        let got = attempt(json!({ "values": values, "model": "scurve" })).unwrap();
+        let took = started.elapsed().as_secs_f64();
+        eprintln!("S-curve of {n} values: {took:.2} s");
+        assert!(took < 60.0);
+        let b: Vec<f64> = got["coefficients"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect();
+        // 10³/(b₀ + b₁·b₂ᵗ) = 1000/(1 + 50·rᵗ): b₀ near 1, b₁ near 50, b₂ near r.
+        assert!((b[0] - 1.0).abs() < 0.01 && (b[1] / 50.0 - 1.0).abs() < 0.02 && (b[2] - rate).abs() < 1e-4, "{b:?}");
+    }
+}

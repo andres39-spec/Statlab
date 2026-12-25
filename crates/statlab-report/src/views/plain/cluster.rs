@@ -99,6 +99,10 @@ words! {
     plainClVarClose: "The most alike pair is {a} and {b}: they move together so closely that one tells you most of what the other does.", "El par más parecido es {a} y {b}: se mueven juntas tan de cerca que una dice casi todo lo que dice la otra.";
     plainClVarOpposite: "The most alike pair is {a} and {b}: they move together so closely, one up when the other goes down, that one tells you most of what the other does.", "El par más parecido es {a} y {b}: se mueven juntas tan de cerca, una sube cuando la otra baja, que una dice casi todo lo que dice la otra.";
     plainClVarLoose: "Even the most alike pair, {a} and {b}, only partly move together, so each measurement adds information of its own.", "Incluso el par más parecido, {a} y {b}, solo en parte se mueven juntas, así que cada medición aporta información propia.";
+    plainClVarStray: "{name} barely moves with the rest of its group: on a scale where 1 means two measurements rise and fall together exactly and 0 means not at all, it sits at {r} with the others on average, so it is there only because the cut has to put every measurement somewhere.", "{name} casi no se mueve con el resto de su grupo: en una escala donde 1 significa que dos mediciones suben y bajan juntas exactamente y 0 que no lo hacen en absoluto, queda en {r} con las demás en promedio, así que está ahí solo porque el corte tiene que poner cada medición en algún lugar.";
+    plainClVarStrays: "{names} barely move with the rest of their groups: on a scale where 1 means two measurements rise and fall together exactly and 0 means not at all, each sits below 0.3 with the others on average, so they are there only because the cut has to put every measurement somewhere.", "{names} casi no se mueven con el resto de sus grupos: en una escala donde 1 significa que dos mediciones suben y bajan juntas exactamente y 0 que no lo hacen en absoluto, cada una queda por debajo de 0.3 con las demás en promedio, así que están ahí solo porque el corte tiene que poner cada medición en algún lugar.";
+    plainClNextVarNone: "Next: keep every measurement for now, since none moves closely enough with another to stand in for it.", "Siguiente paso: conserva todas las mediciones por ahora, ya que ninguna se mueve lo bastante de cerca con otra como para sustituirla.";
+    plainClNextVarStrays: "Next: within a group whose measurements move together, one may be enough to keep; measuring all of them adds little, and putting them all into another analysis gives that information extra weight. Keep the measurements that go with no group.", "Siguiente paso: dentro de un grupo cuyas mediciones se mueven juntas, puede bastar con conservar una; medirlas todas agrega poco, y meterlas todas en otro análisis le da peso extra a esa información. Conserva las mediciones que no van con ningún grupo.";
     plainClNextVar: "Next: within a group of measurements that move together, one may be enough to keep; measuring all of them adds little, and putting them all into another analysis gives that information extra weight.", "Siguiente paso: dentro de un grupo de mediciones que se mueven juntas, puede bastar con conservar una; medirlas todas agrega poco, y meterlas todas en otro análisis le da peso extra a esa información.";
 
     // The details.
@@ -119,6 +123,9 @@ words! {
     detailsClClosest: "The closest pair, joined first: {a} and {b}, r = {r}.", "El par más cercano, unido primero: {a} y {b}, r = {r}.";
     detailsClReference: "Johnson and Wichern, Applied Multivariate Statistical Analysis (6th ed., 2007), section 12.3; Lance and Williams, \"A General Theory of Classificatory Sorting Strategies\", The Computer Journal 9 (1967); Ward, \"Hierarchical Grouping to Optimize an Objective Function\", JASA 58 (1963).", "Johnson y Wichern, Applied Multivariate Statistical Analysis (6.ª ed., 2007), sección 12.3; Lance y Williams, \"A General Theory of Classificatory Sorting Strategies\", The Computer Journal 9 (1967); Ward, \"Hierarchical Grouping to Optimize an Objective Function\", JASA 58 (1963).";
 }
+
+/// How far a member must move with the rest of its group, on average, to belong there.
+const STRAY: f64 = 0.3;
 
 /// The members of a group as words: their names, the first ten and how many more.
 fn members(meta: &Value, ids: &[usize]) -> Value {
@@ -190,11 +197,46 @@ pub fn cluster_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
                 details.push(m("detailsClClosest", &[("a", an), ("b", bn), ("r", num("sig6", r))]));
             }
         }
+        // Each member of a group with how far it moves with the others there, on average: below
+        // 0.3 it is in the group only because the cut put it somewhere.
+        let r = |a: usize, b: usize| {
+            let v = value["correlations"][a - 1][b - 1].as_f64().unwrap_or(0.0);
+            if distance == "absolute" { v.abs() } else { v }
+        };
+        let mut strays: Vec<(usize, f64)> = Vec::new();
+        let mut together = false;
+        for g in groups.iter().filter(|g| g.len() >= 2) {
+            let mut core = 0;
+            for &a in g {
+                let mean = g.iter().filter(|&&b| b != a).map(|&b| r(a, b)).sum::<f64>() / (g.len() - 1) as f64;
+                if mean < STRAY {
+                    strays.push((a, mean));
+                } else {
+                    core += 1;
+                }
+            }
+            together |= core >= 2;
+        }
+        strays.sort_unstable_by_key(|s| s.0);
+        match strays[..] {
+            [] => {}
+            [(a, mean)] => said.push(m("plainClVarStray", &[("name", json!(item_name(meta, a))), ("r", num("fixed2", mean))])),
+            _ => said.push(m("plainClVarStrays", &[("names", list(strays.iter().map(|s| json!(item_name(meta, s.0))).collect()))])),
+        }
         if left > 0 {
             said.push(m("plainClLeftOut", &[("count", num("count", left as f64))]));
         }
+        if k > 1 {
+            said.push(p("plainClCaution"));
+        }
         plain.push(join(said));
-        plain.push(p("plainClNextVar"));
+        plain.push(p(if !together {
+            "plainClNextVarNone"
+        } else if strays.is_empty() {
+            "plainClNextVar"
+        } else {
+            "plainClNextVarStrays"
+        }));
     } else {
         // The question, and how the measurements were weighed.
         let mut first =

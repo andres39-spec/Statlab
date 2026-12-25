@@ -105,6 +105,7 @@ The eight signals fall into three groups: the three temperatures; the drive sign
 - **Pick representatives with a reason.** Choose the variable that is easiest to measure, closest to the customer requirement or most reliable.
 - **Check the sign within each group.** A cluster built on 1 − |r| can contain variables with opposite signs, as the filter cluster does.
 - **Confirm with process knowledge.** A cluster that makes no physical sense often reflects a shared data problem, such as two sensors logged by the same faulty channel.
+- **Watch for a variable forced into a group.** The cut puts every variable in some cluster, so one that moves with no other still lands in one, and clustering finds groups even in data that have none. StatLab names any variable whose average correlation with the rest of its cluster (absolute, with 1 − |r|) is below 0.3, and does not offer to drop one when no cluster moves together.
 
 ## Common mistakes
 

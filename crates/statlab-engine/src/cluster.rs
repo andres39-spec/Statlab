@@ -23,14 +23,16 @@
 //! Each column is shifted by its first value and the shifted values, for the distances, scaled by
 //! one power of two (exact), so values a billion off or near 1e±150 keep their digits; the
 //! recursion is homogeneous in the distances, so it runs on the scaled ones and its levels are
-//! scaled back.
+//! scaled back. Between variables, the cross-products are summed in double-double.
 
 use serde::Deserialize;
 use serde_json::{Value, json};
+use statlab_core::double_double::Dd;
 use statlab_core::pymath::ldexp;
 use statlab_core::sum::fsum;
 
 use crate::EngineError;
+use crate::principal_components::cross_products;
 
 /// The most observations Cluster observations takes (its distances fill n(n − 1)/2 doubles).
 pub const MOST_OBSERVATIONS: usize = 2000;
@@ -118,18 +120,25 @@ fn at(n: usize, i: usize, j: usize) -> usize {
 }
 
 /// Every join of n items from their distances (condensed, the pairs i < j row by row), numbered
-/// 0 to n − 1. Each active item keeps its nearest neighbour, so a step costs about n.
+/// 0 to n − 1.
+///
+/// Each active item i keeps a lower bound of its nearest distance to the items after it, with the
+/// item that gave it; the bound is exact when that item is active and still at that distance. A
+/// join only removes items and changes distances to the cluster kept, so a bound stays a bound,
+/// and a row is searched again only when its bound is needed and no longer exact. Many equal rows
+/// then cost about n a step, where searching again every row whose nearest item joined cost n².
 pub fn amalgamate(n: usize, mut d: Vec<f64>, linkage: &str) -> Vec<Join> {
     let dmax = d.iter().copied().fold(0.0f64, f64::max);
     let tol = TIE * dmax;
     let mut active = vec![true; n];
     let mut size = vec![1usize; n];
-    let mut nearest = vec![f64::INFINITY; n];
+    let mut bound = vec![f64::INFINITY; n];
     let mut neighbour = vec![usize::MAX; n];
-    let row_min = |d: &[f64], active: &[bool], i: usize| -> (f64, usize) {
+    // The nearest active item after i, the first of those equally near.
+    let forward = |d: &[f64], active: &[bool], i: usize| -> (f64, usize) {
         let mut best = (f64::INFINITY, usize::MAX);
-        for j in 0..n {
-            if j != i && active[j] {
+        for j in i + 1..n {
+            if active[j] {
                 let v = d[at(n, i, j)];
                 if v < best.0 {
                     best = (v, j);
@@ -138,24 +147,45 @@ pub fn amalgamate(n: usize, mut d: Vec<f64>, linkage: &str) -> Vec<Join> {
         }
         best
     };
+    let exact = |d: &[f64], active: &[bool], bound: &[f64], neighbour: &[usize], i: usize| -> bool {
+        neighbour[i] == usize::MAX || (active[neighbour[i]] && d[at(n, i, neighbour[i])] == bound[i])
+    };
     for i in 0..n {
-        (nearest[i], neighbour[i]) = row_min(&d, &active, i);
+        (bound[i], neighbour[i]) = forward(&d, &active, i);
     }
     let mut joins = Vec::with_capacity(n.saturating_sub(1));
     for _ in 1..n {
-        let smallest = (0..n).filter(|&i| active[i]).fold(f64::INFINITY, |m, i| m.min(nearest[i]));
+        // The smallest distance: the least bound, once it is exact.
+        let smallest = loop {
+            let mut least = (f64::INFINITY, usize::MAX);
+            for i in 0..n {
+                if active[i] && bound[i] < least.0 {
+                    least = (bound[i], i);
+                }
+            }
+            let (value, i) = least;
+            if i == usize::MAX || exact(&d, &active, &bound, &neighbour, i) {
+                break value;
+            }
+            (bound[i], neighbour[i]) = forward(&d, &active, i);
+        };
         let cut = smallest + tol;
-        // The lowest pair within the tie of the smallest distance.
+        // The lowest pair within the tie of the smallest distance: the first row whose nearest
+        // item after it lies within the cut, and the first such item.
         let mut pair = None;
-        'rows: for i in 0..n {
-            if !active[i] || nearest[i] > cut {
+        for i in 0..n {
+            if !active[i] || bound[i] > cut {
                 continue;
             }
-            for j in i + 1..n {
-                if active[j] && d[at(n, i, j)] <= cut {
-                    pair = Some((i, j));
-                    break 'rows;
+            if !exact(&d, &active, &bound, &neighbour, i) {
+                (bound[i], neighbour[i]) = forward(&d, &active, i);
+                if bound[i] > cut {
+                    continue;
                 }
+            }
+            if let Some(j) = (i + 1..n).find(|&j| active[j] && d[at(n, i, j)] <= cut) {
+                pair = Some((i, j));
+                break;
             }
         }
         let Some((a, b)) = pair else { break };
@@ -170,19 +200,12 @@ pub fn amalgamate(n: usize, mut d: Vec<f64>, linkage: &str) -> Vec<Join> {
         active[b] = false;
         size[a] += size[b];
         joins.push(Join { a, b, distance: dab, size: size[a] });
-        (nearest[a], neighbour[a]) = row_min(&d, &active, a);
-        for i in 0..n {
-            if !active[i] || i == a {
-                continue;
-            }
-            if neighbour[i] == a || neighbour[i] == b {
-                (nearest[i], neighbour[i]) = row_min(&d, &active, i);
-            } else {
-                let v = d[at(n, i, a)];
-                if v < nearest[i] {
-                    nearest[i] = v;
-                    neighbour[i] = a;
-                }
+        (bound[a], neighbour[a]) = forward(&d, &active, a);
+        // A row before a whose distance to it fell below its bound: that distance is its nearest.
+        for i in 0..a {
+            if active[i] && d[at(n, i, a)] < bound[i] {
+                bound[i] = d[at(n, i, a)];
+                neighbour[i] = a;
             }
         }
     }
@@ -496,12 +519,13 @@ pub fn cluster_variables(input: &VariablesInput) -> Result<Value, EngineError> {
             j + 1
         )));
     }
-    let squares: Vec<f64> = cols.iter().map(|c| fsum(c.scaled.iter().map(|d| d * d))).collect();
+    // The cross-products in double-double, four columns side by side, and r from them.
+    let scaled: Vec<Vec<Dd>> = cols.iter().map(|c| c.scaled.iter().map(|&v| Dd::new(v)).collect()).collect();
+    let products = cross_products(&scaled, Dd::ONE);
     let mut r = vec![vec![1.0; p]; p];
     for i in 0..p {
         for j in i + 1..p {
-            let sxy = fsum(cols[i].scaled.iter().zip(&cols[j].scaled).map(|(a, b)| a * b));
-            let v = (sxy / (squares[i] * squares[j]).sqrt()).clamp(-1.0, 1.0);
+            let v = (products[i][j] / (products[i][i] * products[j][j]).sqrt()).to_f64().clamp(-1.0, 1.0);
             r[i][j] = v;
             r[j][i] = v;
         }

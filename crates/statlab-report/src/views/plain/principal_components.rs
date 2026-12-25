@@ -52,6 +52,7 @@ words! {
     plainPcaShare: "The first component carries {first}% of the spread, and the first two together {two}%.", "El primer componente lleva el {first}% de la dispersión, y los dos primeros juntos el {two}%.";
     plainPcaShareOne: "The first component carries {first}% of the spread.", "El primer componente lleva el {first}% de la dispersión.";
     plainPcaKeep: "{count} of the {p} components carry more than an average column's share, a common rule of thumb for how many are worth keeping; the first {count} together carry {share}%.", "{count} de los {p} componentes llevan más que la parte de una columna promedio, una regla práctica común para decidir cuántos vale la pena conservar; los primeros {count} juntos llevan el {share}%.";
+    plainPcaKeepTwo: "2 of the {p} components carry more than an average column's share, a common rule of thumb for how many are worth keeping, so those two are the ones to keep.", "2 de los {p} componentes llevan más que la parte de una columna promedio, una regla práctica común para decidir cuántos vale la pena conservar, así que esos dos son los que conviene conservar.";
     plainPcaKeepOne: "Only the first component carries more than an average column's share, a common rule of thumb for how many are worth keeping.", "Solo el primer componente lleva más que la parte de una columna promedio, una regla práctica común para decidir cuántos vale la pena conservar.";
     plainPcaKeepNone: "No component carries more than an average column's share: the columns barely move as a group, so a few mixes cannot stand in for them.", "Ningún componente lleva más que la parte de una columna promedio: las columnas casi no varían en grupo, así que unas pocas mezclas no pueden sustituirlas.";
     plainPcaFirstBoth: "The first component rises with {plus} and falls with {minus}: rows high on it are high in the first and low in the second.", "El primer componente sube con {plus} y baja con {minus}: las filas altas en él son altas en lo primero y bajas en lo segundo.";
@@ -66,6 +67,7 @@ words! {
     plainPcaFar: "Row {row} lies far from the rest on the score plot of the first two components: check that it was measured and written down right.", "La fila {row} queda lejos del resto en la gráfica de puntuaciones de los dos primeros componentes: revisa que se haya medido y anotado bien.";
     plainPcaFew: "With only {n} rows for {p} columns, the mixes found here could change a lot with other rows.", "Con solo {n} filas para {p} columnas, las mezclas encontradas aquí podrían cambiar mucho con otras filas.";
     plainPcaNext: "Next: give the first {count} components names from the columns that weigh most in them, and look at the score plot for groups of rows or rows that stand apart.", "Siguiente: ponle nombre a los primeros {count} componentes según las columnas que más pesan en ellos, y busca en la gráfica de puntuaciones grupos de filas o filas que se aparten.";
+    plainPcaNextOne: "Next: give the first component a name from the columns that weigh most in it, and look at the score plot for groups of rows or rows that stand apart.", "Siguiente: ponle nombre al primer componente según las columnas que más pesan en él, y busca en la gráfica de puntuaciones grupos de filas o filas que se aparten.";
     plainPcaNextNone: "Next: look at the columns one by one, or with other tools, since no small set of mixes sums them up.", "Siguiente: mira las columnas una por una, o con otras herramientas, ya que ningún conjunto pequeño de mezclas las resume.";
 
     // The details.
@@ -192,6 +194,8 @@ pub fn pca_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     answer.push(match above {
         0 => p("plainPcaKeepNone"),
         1 => p("plainPcaKeepOne"),
+        // The first two's share is already given just before.
+        2 => m("plainPcaKeepTwo", &[("p", num("count", p_count as f64))]),
         count => m(
             "plainPcaKeep",
             &[("count", num("count", count as f64)), ("p", num("count", p_count as f64)), ("share", pct(cumulative[count - 1]))],
@@ -243,10 +247,10 @@ pub fn pca_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     if !warnings.is_empty() {
         plain.push(join(warnings));
     }
-    plain.push(if above == 0 {
-        p("plainPcaNextNone")
-    } else {
-        m("plainPcaNext", &[("count", num("count", above.max(if p_count >= 2 { 2 } else { 1 }) as f64))])
+    plain.push(match above {
+        0 => p("plainPcaNextNone"),
+        1 => p("plainPcaNextOne"),
+        count => m("plainPcaNext", &[("count", num("count", count as f64))]),
     });
 
     // The details.

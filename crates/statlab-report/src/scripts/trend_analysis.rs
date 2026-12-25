@@ -61,12 +61,21 @@ def exponent(x):
     return 0 if x == 0 else math.frexp(abs(x))[1] - 1
 
 
-def fit_curve(y, theta, scales, curve):
+# A fit still creeping after this many Gauss-Newton steps slides toward parameters that run off to
+# infinity; the work a fit may do is counted in points (each curve and each step n, each Newton
+# step 4n), so a long series takes fewer steps.
+MOST_STEPS, MOST_WORK = 100, 4000000
+
+
+def fit_curve(y, theta, scales, curve, found=()):
     """Nonlinear least squares: Gauss-Newton steps, each halved while the sum of squares does not
     fall, until a step is a millionth of the parameters' size; then Newton's method on the
     gradient's equations until a step is rounding or stops shrinking. Gives the parameters and
-    whether they settled, or None where the data do not identify them."""
-    p = len(theta)
+    True when they settled, False when they did not (after MOST_STEPS steps or MOST_WORK), or
+    "known" when Gauss-Newton ends within a millionth of one of `found`; None where the data do
+    not identify them."""
+    p, n = len(theta), len(y)
+    work = 0
 
     def sse(fits):
         return math.fsum((a - b) ** 2 for a, b in zip(y, fits))
@@ -75,14 +84,16 @@ def fit_curve(y, theta, scales, curve):
         return max(abs(d) / max(abs(t), s) for d, t, s in zip(step, theta, scales))
 
     got = curve(theta)
+    work += n
     if got is None:
         return None
     fits, jac, _ = got
     current = sse(fits)
     close = False
-    for _ in range(500):
+    for _ in range(MOST_STEPS):
         r = np.array([a - b for a, b in zip(y, fits)])
         J = np.array(jac).T
+        work += n
         step, _, rank, _ = np.linalg.lstsq(J, r, rcond=None)
         if rank < p or not np.all(np.isfinite(step)):
             return None
@@ -91,8 +102,11 @@ def fit_curve(y, theta, scales, curve):
             break
         factor, taken = 1.0, False
         for _ in range(60):
+            if work > MOST_WORK:
+                return theta, False
             trial = [t + factor * d for t, d in zip(theta, step)]
             got = curve(trial)
+            work += n
             if got is not None:
                 s = sse(got[0])
                 if math.isfinite(s) and s < current:
@@ -104,15 +118,23 @@ def fit_curve(y, theta, scales, curve):
             break
     if not close:
         return theta, False
+    if any(size([k - t for k, t in zip(known, theta)], theta) <= 1e-6 for known in found):
+        return theta, "known"  # an earlier start's minimum, which Newton's method would only find again
     last = math.inf
     for _ in range(100):
+        if work > MOST_WORK:
+            return theta, False
         got = curve(theta)
+        work += 4 * n
         if got is None:
             return None
         fits, jac, hess = got
         r = [a - b for a, b in zip(y, fits)]
         g = [math.fsum(ri * ji for ri, ji in zip(r, jac[i])) for i in range(p)]
-        H = [[math.fsum(jac[i][n] * jac[k][n] - r[n] * hess[n][i * p + k] for n in range(len(y))) for k in range(p)] for i in range(p)]
+        H = [[0.0] * p for _ in range(p)]
+        for i in range(p):
+            for k in range(i, p):  # symmetric: each entry below the diagonal is the one above it
+                H[i][k] = H[k][i] = math.fsum(jac[i][m] * jac[k][m] - r[m] * hess[m][i * p + k] for m in range(n))
         try:
             step = np.linalg.solve(np.array(H), np.array(g))
         except np.linalg.LinAlgError:
@@ -121,6 +143,7 @@ def fit_curve(y, theta, scales, curve):
             return None
         now = size(step, theta)
         nxt = [t + d for t, d in zip(theta, step)]
+        work += n
         if curve(nxt) is None:
             return None
         theta = nxt
@@ -191,7 +214,7 @@ else:
 
         i0, s0 = line(tc, [math.log(v) for v in u])
         got = fit_curve(u, [math.exp(i0), s0], [1e-300, 1 / max(span, 1)], curve)
-        if got is None or not got[1]:
+        if got is None or got[1] is not True:
             raise ValueError("The exponential growth has no best fit to these data.")
         a, c = got[0]
         b1, b0 = math.exp(c), math.ldexp(a * math.exp(-c * tmean), shift)
@@ -231,15 +254,16 @@ else:
                 dc.append(-f2 * q * t * g)
             return fits, [dp, dq, dc], hess
 
-        best = None
+        best, seen = None, []  # seen: every minimum found, so a later start reaching one is not refined twice
         for k in CEILINGS:
             ceiling = k * peak
             if any(ceiling / v - 1 <= 0 for v in u):
                 continue
             i0, s0 = line(tc, [math.log(ceiling / v - 1) for v in u])
-            got = fit_curve(u, [1 / ceiling, math.exp(i0) / ceiling, s0], [1e-300, 1e-300, 1 / max(span, 1)], curve)
-            if got is None or not got[1]:
+            got = fit_curve(u, [1 / ceiling, math.exp(i0) / ceiling, s0], [1e-300, 1e-300, 1 / max(span, 1)], curve, seen)
+            if got is None or got[1] is not True:
                 continue
+            seen.append(got[0])
             s = math.fsum((a - b) ** 2 for a, b in zip(u, curve(got[0])[0]))
             if best is None or s < best[1]:
                 best = (got[0], s)
@@ -467,7 +491,9 @@ pub fn read_trend(meta: &statlab_data::json::Js, value: Option<&statlab_data::js
         let rows = model_table["rows"].as_array_mut()?;
         rows.push(vec![p("trPower"), value["power"].clone()].into());
         rows.push(vec![p("trIntercept"), value["intercept"].clone()].into());
-        rows.push(vec![p("trAsymptote"), value["asymptote"].clone()].into());
+        // With b₂ > 1, 10ᵃ/b₀ is the level the curve leaves as t runs back, not one it nears.
+        let starting = value["rate"].as_f64().is_some_and(|rate| rate > 1.0);
+        rows.push(vec![p(if starting { "trStartLevel" } else { "trAsymptote" }), value["asymptote"].clone()].into());
     }
     let mut tables = vec![model_table, accuracy_table(&value)];
     tables.extend(forecast_table(&value));
@@ -496,7 +522,8 @@ pub fn read_trend(meta: &statlab_data::json::Js, value: Option<&statlab_data::js
         &[("mape", num("sig4", &value["mape"])), ("mad", num("sig4", &value["mad"])), ("msd", num("sig4", &value["msd"]))],
     ));
     if model == "scurve" && value["ceiling"].as_bool() == Some(false) {
-        readings.push(p("trReadNoCeiling"));
+        let falling = value["rate"].as_f64().is_some_and(|rate| rate > 1.0);
+        readings.push(p(if falling { "trReadNoStart" } else { "trReadNoCeiling" }));
     }
     if value["missing"].as_u64().is_some_and(|n| n > 0) {
         readings.push(m("trReadMissing", &[("count", num("count", &value["missing"]))]));

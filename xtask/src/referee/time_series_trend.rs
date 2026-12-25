@@ -215,6 +215,11 @@ fn edges(referee: &mut Referee) -> Result<()> {
     let falling: Vec<f64> = (1..=20).map(|t| 2.0 + 80.0 / (1.0 + (0.4 * (t as f64 - 10.0)).exp())).collect();
     check(referee, TREND, some(&falling), &trend_settings("scurve", 5, None), "a falling S-curve")?;
     check(referee, TREND, some(&orders), &trend_settings("linear", 1000, Some(5)), "a thousand forecasts from an origin")?;
+    // Values that scatter about a level with no rise or fall, where the S-curve's steps creep:
+    // both engines stop at the same step and work limits and agree.
+    let mut random = create_random(90210);
+    let levelless: Vec<f64> = (0..100).map(|_| 5.0 + random.next()).collect();
+    check(referee, TREND, some(&levelless), &trend_settings("scurve", 2, None), "values with no level, S-curve")?;
 
     let pumps = [833.0, 978.0, 1101.0, 1399.0, 945.0, 1076.0, 1191.0, 1640.0, 1027.0, 1180.0, 1331.0, 1797.0];
     for model in ["multiplicative", "additive"] {

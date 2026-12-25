@@ -129,13 +129,15 @@ if not total_var > 0 or total_var <= 1e-24 * add(c[a][a] for a in every):
 alpha = alpha_of(every)
 total_mean = sum(exact_means) if not standardize else 0
 
-# The squared multiple correlations: each item's R² on the others by least squares, on the
-# departures scaled by one power of two.
-scale = max(e for _, e in departures)
-lifted = [[Fraction(x << (scale - e), n) for x in d] for d, e in departures]
-top = max(abs(x) for d in lifted for x in d)
-shift = Fraction(2) ** (top.numerator.bit_length() - top.denominator.bit_length())
-work = [np.array([float(x / shift) for x in d]) for d in lifted]
+# The squared multiple correlations: each item's R² on the others by least squares, on each
+# item's departures scaled by its own power of two (which changes no R²), so items of very
+# different sizes keep their digits.
+work = []
+for d, e in departures:
+    exact = [Fraction(x, n << e) for x in d]
+    top = max(abs(x) for x in exact)
+    shift = Fraction(2) ** (top.numerator.bit_length() - top.denominator.bit_length()) if top else Fraction(1)
+    work.append(np.array([float(x / shift) for x in exact]))
 omitted, raises = [], []
 for i in every:
     rest = [j for j in every if j != i]

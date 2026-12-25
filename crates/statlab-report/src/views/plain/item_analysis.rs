@@ -39,6 +39,7 @@ words! {
     itemReadAlpha: "Cronbach's alpha = {alpha}; standardized alpha = {standardized}.", "Alfa de Cronbach = {alpha}; alfa estandarizado = {standardized}.";
     itemReadRaise: "Leaving out {items} raises alpha.", "Omitir {items} sube el alfa.";
     itemReadNegative: "{items}: negative item-adjusted total correlation (reverse-scored?).", "{items}: correlación ítem-total ajustado negativa (¿puntuado al revés?).";
+    itemReadUnrelated: "{items}: item-adjusted total correlation below 0 but within chance of 0 (the item does not follow the others).", "{items}: correlación ítem-total ajustado menor que 0 pero dentro del azar alrededor de 0 (el ítem no sigue a los demás).";
 
     // In plain words.
     plainItemIntro: "Item analysis asks whether the {k} items, answered in {n} rows, measure the same thing well enough to be added up into one score. Its main number is a consistency score: it is high when a row that is high on one item tends to be high on the others too. It runs up to 1, and 0.7 or more is the usual bar for adding the items up.", "El análisis de ítems pregunta si los {k} ítems, respondidos en {n} filas, miden lo mismo lo bastante bien como para sumarlos en una sola puntuación. Su número principal es una puntuación de consistencia: es alta cuando una fila alta en un ítem tiende a ser alta también en los demás. Llega hasta 1, y 0.7 o más es el umbral habitual para sumar los ítems.";
@@ -53,6 +54,9 @@ words! {
     plainItemTooLow: "too low to add these items into one score", "demasiado bajo para sumar estos ítems en una sola puntuación";
     plainItemRaise: "Leaving out {item} would raise the score to {to}: its answers follow the total of the other items only weakly ({corr} on a scale where 1 means they rise and fall together exactly).", "Omitir {item} subiría la puntuación a {to}: sus respuestas siguen al total de los demás ítems solo débilmente ({corr} en una escala donde 1 significa que suben y bajan juntos exactamente).";
     plainItemAgainst: "{item} runs against the other items: rows high on it tend to be low on the rest. It is probably worded or scored the other way round; reverse its scale before adding it in.", "{item} va en contra de los demás ítems: las filas altas en él tienden a ser bajas en el resto. Probablemente está redactado o puntuado al revés; invierte su escala antes de sumarlo.";
+    plainItemUnrelated: "{item} does not follow the other items: on a scale where 1 means they rise and fall together exactly, it sits at {corr}, a little below 0 but no further than chance alone puts an item that has nothing to do with the rest. Turning its scale round would not help; it seems to measure something else.", "{item} no sigue a los demás ítems: en una escala donde 1 significa que suben y bajan juntos exactamente, queda en {corr}, algo menor que 0 pero no más lejos de lo que el azar pone a un ítem que nada tiene que ver con el resto. Darle la vuelta a su escala no ayudaría; parece medir otra cosa.";
+    plainItemScoreApart: "The consistency score is {alpha}, below 0: the items do not hang together at all, so as they stand they cannot be added up.", "La puntuación de consistencia es {alpha}, menor que 0: los ítems no tienen nada en común, así que tal como están no se pueden sumar.";
+    plainItemNextApart: "Next: check that these items are meant to measure one thing. As they stand they do not, and turning an item's scale round will not change that.", "Siguiente: comprueba que estos ítems deban medir una sola cosa. Tal como están no lo hacen, y darle la vuelta a la escala de un ítem no lo cambiará.";
     plainItemNoRaise: "Leaving out any one item would not raise the score, so every item pulls its weight.", "Omitir cualquier ítem no subiría la puntuación, así que cada ítem aporta lo suyo.";
     plainItemLeftOut: "{count} rows had a missing answer and were left out.", "{count} filas tenían una respuesta faltante y se dejaron fuera.";
     plainItemLeftOutOne: "One row had a missing answer and was left out.", "Una fila tenía una respuesta faltante y se dejó fuera.";
@@ -78,9 +82,34 @@ fn name(meta: &Value, j: usize) -> Value {
     meta["names"].get(j).cloned().unwrap_or_else(|| json!(format!("C{}", j + 1)))
 }
 
-/// The items whose item-adjusted total correlation is below 0.
+/// Whether an item-adjusted total correlation r from n rows is clearly below 0: at most −0.2 and
+/// at least two of its standard errors under no relation, 1/√n, below it (r·√n ≤ −2), which
+/// items unrelated to the others pass only about once in 40. Only these are read as scored the
+/// other way round.
+fn clearly_against(r: f64, n: f64) -> bool {
+    r <= -0.2 && r * n.sqrt() <= -2.0
+}
+
+/// The items whose item-adjusted total correlation is clearly below 0.
 fn against(value: &Value) -> Vec<usize> {
-    value["omitted"].as_array().map(|o| (0..o.len()).filter(|&i| f(&o[i]["correlation"]) < 0.0).collect()).unwrap_or_default()
+    let n = f(&value["n"]);
+    value["omitted"].as_array().map(|o| (0..o.len()).filter(|&i| clearly_against(f(&o[i]["correlation"]), n)).collect()).unwrap_or_default()
+}
+
+/// The items whose item-adjusted total correlation is below 0 but not clearly.
+fn unrelated(value: &Value) -> Vec<usize> {
+    let n = f(&value["n"]);
+    value["omitted"]
+        .as_array()
+        .map(|o| {
+            (0..o.len())
+                .filter(|&i| {
+                    let r = f(&o[i]["correlation"]);
+                    r < 0.0 && !clearly_against(r, n)
+                })
+                .collect()
+        })
+        .unwrap_or_default()
 }
 
 fn raises(value: &Value) -> Vec<usize> {
@@ -101,6 +130,10 @@ pub fn item_readings(meta: &Value, value: &Value) -> Vec<Value> {
     if !negative.is_empty() {
         out.push(m("itemReadNegative", &[("items", list(negative.iter().map(|&i| name(meta, i)).collect()))]));
     }
+    let weak = unrelated(value);
+    if !weak.is_empty() {
+        out.push(m("itemReadUnrelated", &[("items", list(weak.iter().map(|&i| name(meta, i)).collect()))]));
+    }
     out
 }
 
@@ -116,7 +149,12 @@ pub fn item_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     }
     let mut plain = vec![join(intro)];
 
-    plain.push(if alpha < 0.0 {
+    let negative = against(value);
+    let weak = unrelated(value);
+    let apart = alpha < 0.0 && negative.is_empty();
+    plain.push(if apart {
+        m("plainItemScoreApart", &[("alpha", num("fixed4", alpha))])
+    } else if alpha < 0.0 {
         m("plainItemScoreNegative", &[("alpha", num("fixed4", alpha))])
     } else {
         let verdict = match alpha {
@@ -133,10 +171,9 @@ pub fn item_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     // The items that pull the score down.
     let omitted = value["omitted"].as_array().cloned().unwrap_or_default();
     let raise = raises(value);
-    let negative = against(value);
     let mut items = Vec::new();
     for &i in &raise {
-        if negative.contains(&i) {
+        if negative.contains(&i) || weak.contains(&i) {
             continue;
         }
         items.push(m(
@@ -150,6 +187,9 @@ pub fn item_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     }
     for &i in &negative {
         items.push(m("plainItemAgainst", &[("item", name(meta, i))]));
+    }
+    for &i in &weak {
+        items.push(m("plainItemUnrelated", &[("item", name(meta, i)), ("corr", num("fixed4", f(&omitted[i]["correlation"])))]));
     }
     if items.is_empty() {
         items.push(p("plainItemNoRaise"));
@@ -165,13 +205,15 @@ pub fn item_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     plain.push(join(items));
 
     let mut flagged: Vec<usize> = raise.clone();
-    for i in negative {
+    for i in negative.into_iter().chain(weak) {
         if !flagged.contains(&i) {
             flagged.push(i);
         }
     }
     flagged.sort_unstable();
-    plain.push(if !flagged.is_empty() {
+    plain.push(if apart {
+        p("plainItemNextApart")
+    } else if !flagged.is_empty() {
         m("plainItemNextFix", &[("items", list(flagged.iter().map(|&i| name(meta, i)).collect()))])
     } else if alpha >= 0.7 {
         p("plainItemNextUse")
