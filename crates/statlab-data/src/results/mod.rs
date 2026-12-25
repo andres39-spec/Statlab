@@ -179,6 +179,10 @@ pub const ANALYSIS_IDS: &[&str] = &[
     "stat.time-series.autocorrelation",
     "stat.time-series.partial-autocorrelation",
     "stat.time-series.cross-correlation",
+    // P9: moving average, single and double exponential smoothing.
+    "stat.time-series.moving-average",
+    "stat.time-series.single-exponential",
+    "stat.time-series.double-exponential",
 ];
 
 /// `isAnalysisId`.

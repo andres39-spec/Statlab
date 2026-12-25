@@ -224,6 +224,7 @@ A good project usually goes from a picture to a verdict: first a look at the dat
 - **Parts fail in the field, or they test parts to failure.** Ask: the time, cycles or load at failure of each part. Use `graph.probability` with a Weibull fit; say that full reliability analysis, with parts that haven’t failed yet, is planned.
 - **A monthly quality report for management.** Ask: what they report (reject rate, complaints, downtime) per week or month. Use `graph.time-series` for the trends, `stat.control-charts.attributes.p` for the reject rate, `stat.quality.pareto` for the top problems, and `graph.pie` or `graph.bar` for shares.
 - **They want to forecast demand, sales or workload that grows and swings with the seasons.** Ask: one value per month, week or quarter in time order, with no gaps, and how many periods make one season (12 months, 4 quarters, 7 days). Use `stat.time-series.decomposition` with `"length"` the season and `"forecasts"` the periods ahead (`"model": "multiplicative"` when the swings grow with the level, `"model": "additive"` when they stay the same size), and `stat.time-series.trend` when there is no season to speak of, with the model that fits the shape: `"model": "linear"` for a steady rise, `"model": "exponential"` for growth by the same share each period, `"model": "scurve"` for growth that levels off, `"model": "quadratic"` for a bend. Explain in a note that the forecasts carry the past pattern forward and come with no range, and compare models by their MAD and MAPE on the same data.
+- **They need to forecast the next weeks or months of demand, use or a reading.** Ask: the values in time order, one per period, with none missing, how many periods ahead they need, and whether the series climbs or falls. Use `stat.time-series.single-exponential` for a series that wanders about a level, `stat.time-series.double-exponential` for one that climbs or falls, and `stat.time-series.moving-average` (a length of 12 for monthly data) to see the yearly level under a seasonal pattern; explain the typical miss one period ahead (MAD) and that the 95% limits assume the series keeps behaving as it has. A series that peaks in the same months every year needs a method that follows seasons.
 
 ### Downtime, delivery and the office
 
@@ -466,6 +467,16 @@ Ask: the categories, and whether they have one row per item or a total per categ
 Ask: the distribution and its parameters (such as a mean and standard deviation the person already knows), and the limits.
 
 - `graph.distribution` draws up to four distributions, or one with an area shaded beyond limits, with its probability.
+
+### Forecast the next values of a series (moving average and exponential smoothing)
+
+Ask: the values in time order, one per period with none missing, how many forecasts they need and from which period.
+
+- `stat.time-series.moving-average` averages the last `"length"` values (`"centered": true` shows each average at the middle of its periods); the forecasts are the last average, the same every period ahead.
+- `stat.time-series.single-exponential` smooths the level with a weight chosen to make the one-step misses smallest (`"optimal": true`, the default) or given in `"alpha"`; its forecasts are flat.
+- `stat.time-series.double-exponential` (Holt’s method) smooths a level and a trend, with weights chosen or given in `"alpha"` and `"gamma"`; its forecasts follow a straight line.
+
+Each gives the fits one period ahead with MAPE, MAD and MSD to compare methods on the same series, and `"forecasts"` forecasts from `"origin"` (the last period if null) with 95% prediction limits.
 
 <!-- if chat -->
 ## Delivering the project

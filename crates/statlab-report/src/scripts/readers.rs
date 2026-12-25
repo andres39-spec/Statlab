@@ -1508,6 +1508,9 @@ pub fn read(id: &str, meta: &Js, value: Option<&Js>) -> Option<Js> {
         // P9: principal components and item analysis.
         "stat.multivariate.principal-components" => super::principal_components::read_principal_components(meta, value),
         "stat.multivariate.item" => super::item_analysis::read_item_analysis(meta, value),
+        "stat.time-series.moving-average" | "stat.time-series.single-exponential" | "stat.time-series.double-exponential" => {
+            super::smoothing::read_smoothing(meta, value)
+        }
         id if id.starts_with("stat.control-charts.") => read_control_chart(value, meta),
         _ => None,
     }

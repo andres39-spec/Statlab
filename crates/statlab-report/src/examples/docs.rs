@@ -3442,6 +3442,51 @@ pub fn notes(id: &str) -> Notes {
                 ),
             ),
         ],
+        "stat.time-series.moving-average" | "stat.time-series.single-exponential" | "stat.time-series.double-exponential" => {
+            let mut notes = vec![(
+                "column",
+                n(
+                    "The numeric column of the series, one value a period in time order, with no missing value before the last.",
+                    "La columna numérica de la serie, un valor por periodo en orden de tiempo, sin valores faltantes antes del último.",
+                ),
+            )];
+            match id {
+                "stat.time-series.moving-average" => notes.extend([
+                    ("length", n("How many values each average takes, from 1; 3 by default.", "Cuántos valores toma cada promedio, desde 1; 3 por omisión.")),
+                    (
+                        "centered",
+                        n(
+                            "Whether the averages shown sit at the middle of their periods (an even length averaging two neighbours); the fits and forecasts stay uncentered. False by default.",
+                            "Si los promedios mostrados se ubican en medio de sus periodos (una longitud par promedia dos vecinos); los ajustes y pronósticos siguen sin centrar. False por omisión.",
+                        ),
+                    ),
+                ]),
+                _ => {
+                    notes.push((
+                        "optimal",
+                        n(
+                            "True (the default) to choose the weights that make the squared one-step errors smallest; false to use \"alpha\" (and \"gamma\").",
+                            "True (por omisión) para elegir las ponderaciones que hacen mínimos los errores al cuadrado un paso adelante; false para usar \"alpha\" (y \"gamma\").",
+                        ),
+                    ));
+                    notes.push(("alpha", n("The level's weight, above 0 and at most 1; 0.2 by default.", "La ponderación del nivel, mayor que 0 y como máximo 1; 0.2 por omisión.")));
+                    if id == "stat.time-series.double-exponential" {
+                        notes.push(("gamma", n("The trend's weight, above 0 and at most 1; 0.2 by default.", "La ponderación de la tendencia, mayor que 0 y como máximo 1; 0.2 por omisión.")));
+                    }
+                }
+            }
+            notes.extend([
+                ("forecasts", n("How many forecasts, from 0 (the default) to 1000.", "Cuántos pronósticos, de 0 (por omisión) a 1000.")),
+                (
+                    "origin",
+                    n(
+                        "The period the forecasts start from, or null for the last.",
+                        "El periodo desde el que parten los pronósticos, o null para el último.",
+                    ),
+                ),
+            ]);
+            notes
+        }
         "stat.dominant-cause.pre-control" => vec![
             (
                 "column",
@@ -4400,6 +4445,14 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.time-series.cross-correlation" => n(
             "Two different columns of the same length once the empty cells at their ends are left out, each with at least 3 values after the differences, not all the same, and no gap inside.",
             "Dos columnas distintas del mismo largo una vez quitadas las celdas vacías de sus extremos, cada una con al menos 3 valores después de las diferencias, no todos iguales, y sin huecos intermedios.",
+        ),
+        "stat.time-series.moving-average" => n(
+            "A value in every period up to the last, more of them than the length; an origin from the length to the last period.",
+            "Un valor en cada periodo hasta el último, más que la longitud; un origen desde la longitud hasta el último periodo.",
+        ),
+        "stat.time-series.single-exponential" | "stat.time-series.double-exponential" => n(
+            "A value in every period up to the last, at least 3 (4 for double smoothing); given weights above 0; optimal weights need values that are not all equal (not on one straight line for double smoothing).",
+            "Un valor en cada periodo hasta el último, al menos 3 (4 para la suavización doble); ponderaciones dadas mayores que 0; las ponderaciones óptimas necesitan valores no todos iguales (que no estén sobre una recta para la suavización doble).",
         ),
         "stat.dominant-cause.pre-control" => n(
             "Give \"lsl\", \"usl\" or both, the lower one smaller and no target with both; an upper limit alone above the target (0 if null); a lower limit alone with a target above it. At least one reading.",

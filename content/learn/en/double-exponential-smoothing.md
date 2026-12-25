@@ -36,8 +36,14 @@ F(t+h) = Lₜ + h·Tₜ
 The level mixes the new observation with where the previous level and trend said it would be. The trend mixes the latest change in level with the previous trend. The forecast h periods ahead extends the current level by h steps of the current trend.
 
 - **α** controls how fast the level reacts; **γ** controls how fast the slope reacts. A small γ keeps the slope stable; a large γ lets it swing with every bump.
-- **Starting values.** This article starts from a least-squares line through the first six periods: L₀ is its intercept at period 0 and T₀ its slope. Other starts, such as the first difference or a line through all the data, are also common.
-- **Choosing the weights.** This article picks the pair that minimizes the sum of squared one-step-ahead errors, searching both in steps of 0.01.
+- **Starting values.** L₀ and T₀ are the intercept at period 0 and the slope of a least-squares line. With weights you give, StatLab fits the line through all the data, as common quality software does. When it chooses the weights it fits the line through the first six periods instead: a start from all the data already knows where the series ends, so the search would favor weights near 0, a fixed straight line, over a forecast that adapts.
+- **Choosing the weights.** StatLab picks the pair between 0 and 1 that minimizes the sum of squared one-step-ahead errors, solved exactly rather than on a grid. Common quality software instead estimates them from an ARIMA(0,2,2) model; the two can differ, and StatLab says which it used.
+
+The forecast h periods ahead has 95% prediction limits of F ± 1.96·dₕ·MAD, where dₕ = 1.25·cₕ/c₁ and cₕ² = 1 + β/(1 + δ)³·[(1 + 4δ + 5δ²) + 2β(1 + 3δ)h + 2β²h²], with β the larger of α and γ and δ = 1 − β. They widen with h, since an error in the slope grows with every step.
+
+## How to do it in StatLab
+
+Put the observations in one column in time order, one per period, with no gaps. Choose **Stat › Time Series › Double exponential smoothing** and pick the column. Leave **Weights** at **Optimal** to let StatLab choose α and γ, or choose **Given** and type both. Give the number of forecasts, and a period to forecast from if you want to see how the method would have done from an earlier point (leave it empty for the last period). StatLab shows α and γ, the starting level and trend, MAPE, MAD and MSD, each period's level, trend, fit and residual (the error), the forecasts with their 95% prediction limits, and a chart of the data, the fits and the forecasts. On the fittings below it chooses α = 0.406 and γ = 0.144 and forecasts 403.9 orders for month 25, with limits from 386.4 to 421.4.
 
 ## Example
 
@@ -50,31 +56,31 @@ A distributor tracks monthly orders for a hydraulic fitting over two years:
 | 13–18 | 351, 361, 353, 361, 370, 383 |
 | 19–24 | 371, 372, 380, 394, 391, 405 |
 
-The line through the first six months gives L₀ = 304.47 and T₀ = 1.486. The best weights are α = 0.41 and γ = 0.14 (sum of squared errors 1790.6). The first step:
+The line through the first six months gives L₀ = 304.47 and T₀ = 1.486. The best weights are α = 0.406 and γ = 0.144 (sum of squared errors 1790.5). The first step:
 
 - Forecast for month 1: 304.47 + 1.486 = 305.95. Actual: 298.
-- L₁ = 0.41 × 298 + 0.59 × 305.95 = 302.69.
-- T₁ = 0.14 × (302.69 − 304.47) + 0.86 × 1.486 = 1.03.
-- Forecast for month 2: 302.69 + 1.03 = 303.72.
+- L₁ = 0.406 × 298 + 0.594 × 305.95 = 302.73.
+- T₁ = 0.144 × (302.73 − 304.47) + 0.856 × 1.486 = 1.02.
+- Forecast for month 2: 302.73 + 1.02 = 303.75.
 
 ```chart
-{"type": "lines", "title": "Monthly fitting orders and one-step-ahead Holt forecasts", "x": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24"], "series": [{"name": "Orders", "y": [298, 312, 323, 302, 308, 315, 332, 333, 343, 344, 346, 350, 351, 361, 353, 361, 370, 383, 371, 372, 380, 394, 391, 405]}, {"name": "Forecast, α = 0.41, γ = 0.14", "y": [306.0, 303.7, 308.6, 316.8, 312.2, 311.7, 314.5, 324.1, 330.7, 339.4, 345.2, 349.5, 353.7, 356.4, 362.4, 362.1, 365.1, 370.9, 380.3, 380.4, 380.4, 383.7, 391.9, 395.5]}], "xLabel": "Month", "yLabel": "Orders"}
+{"type": "lines", "title": "Monthly fitting orders and one-step-ahead Holt forecasts", "x": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24"], "series": [{"name": "Orders", "y": [298, 312, 323, 302, 308, 315, 332, 333, 343, 344, 346, 350, 351, 361, 353, 361, 370, 383, 371, 372, 380, 394, 391, 405]}, {"name": "Forecast, α = 0.406, γ = 0.144", "y": [306.0, 303.7, 308.6, 316.8, 312.3, 311.8, 314.5, 324.0, 330.6, 339.3, 345.2, 349.5, 353.8, 356.5, 362.5, 362.2, 365.2, 371.0, 380.3, 380.5, 380.5, 383.7, 391.9, 395.5]}], "xLabel": "Month", "yLabel": "Orders"}
 ```
 
-The slope starts low, because the first six months happen to be noisy, and climbs to about 4 orders a month by month 10 as the data show steady growth. By month 24 the level is 399.40 and the trend is 4.51 orders per month. Accuracy and forecasts:
+The slope starts low, because the first six months happen to be noisy, and climbs to about 4 orders a month by month 10 as the data show steady growth. By month 24 the level is 399.36 and the trend is 4.52 orders per month. Accuracy and forecasts:
 
 | Weights | MAPE | MAD | MSD | Months 25–30 |
 | --- | --- | --- | --- | --- |
-| α = 0.41, γ = 0.14 | 2.08 | 7.14 | 74.61 | 403.9, 408.4, 412.9, 417.4, 421.9, 426.4 |
-| α = 0.30, γ = 0.10 | 2.19 | 7.53 | 79.90 | 401.9, 406.1, 410.2, 414.3, 418.5, 422.6 |
+| α = 0.406, γ = 0.144 (optimal) | 2.08 | 7.14 | 74.61 | 403.9, 408.4, 412.9, 417.5, 422.0, 426.5 |
+| α = 0.30, γ = 0.10 (given) | 1.90 | 6.50 | 60.27 | 402.8, 407.1, 411.4, 415.6, 419.9, 424.2 |
 
-For month 25: 399.40 + 4.51 = 403.9. The two weight pairs differ by less than 4 orders after six months, so the forecast is not sensitive to the exact weights. The distributor plans purchases of the fitting at about 404 to 426 a month over the next half year.
+For month 25: 399.36 + 4.52 = 403.9, with 95% prediction limits from 386.4 to 421.4; by month 30 they widen to 400.0 to 453.0. The given weights start from the line through all 24 months (L₀ = 297.78, T₀ = 4.171), which already knows where the series ends, so their smaller errors are not a fair contest with the optimal pair; compare given weights with each other. The two pairs' forecasts differ by less than 3 orders after six months, so the forecast is not sensitive to the exact weights. The distributor plans purchases of the fitting at about 404 to 427 a month over the next half year.
 
 ## How to read the results
 
 ### In plain words
 
-At the end of the two years the orders stand at about 399 a month and are growing by about 4.5 orders a month. Continuing that climb gives forecasts of about 404 orders next month rising to about 426 in six months. One-step-ahead forecasts on the past data missed by about 2% on average. Trying other weights moved the six-month forecasts by fewer than 4 orders, so the result does not hinge on fine-tuning. Plan purchases at about 404 to 426 a month, and expect forecasts further ahead to miss by more.
+At the end of the two years the orders stand at about 399 a month and are growing by about 4.5 orders a month. Continuing that climb gives forecasts of about 404 orders next month rising to about 427 in six months. One-step-ahead forecasts on the past data missed by about 2% on average. Trying other weights moved the six-month forecasts by fewer than 3 orders, so the result does not hinge on fine-tuning. Plan purchases at about 404 to 427 a month, and expect forecasts further ahead to miss by more.
 
 ### The details
 
@@ -94,7 +100,7 @@ At the end of the two years the orders stand at about 399 a month and are growin
 
 ### What is the difference between double exponential smoothing and trend analysis?
 
-Trend analysis fits one line to all the data, with equal weight on every period. Double exponential smoothing lets the level and slope change, giving recent data more weight. Here a line through all 24 months has a slope of 4.17 orders a month, while the current smoothed trend is 4.51.
+Trend analysis fits one line to all the data, with equal weight on every period. Double exponential smoothing lets the level and slope change, giving recent data more weight. Here a line through all 24 months has a slope of 4.17 orders a month, while the current smoothed trend is 4.52.
 
 ### Should I damp the trend?
 
@@ -102,7 +108,7 @@ A damped trend shrinks the slope gradually in long-range forecasts, so the forec
 
 ### How is it related to ARIMA?
 
-Holt's method gives the same forecasts as an [ARIMA](learn:arima)(0,2,2) model with matching coefficients. Fitting that ARIMA model gives prediction intervals.
+Holt's method gives the same forecasts as an [ARIMA](learn:arima)(0,2,2) model with matching coefficients. Fitting that ARIMA model gives prediction intervals; common quality software chooses the weights that way, where StatLab minimizes the squared one-step errors directly.
 
 ### Why is it called "double"?
 

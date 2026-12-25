@@ -76,6 +76,8 @@ mod agreement_tolerance;
 mod multi_vari;
 // P9: cluster observations and cluster variables.
 mod cluster;
+// P9: moving average, single and double exponential smoothing.
+mod smoothing;
 
 use std::io::{BufRead, BufReader, Write};
 use std::panic::AssertUnwindSafe;
@@ -531,6 +533,8 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(dominant_cause::TESTS);
     // P9: trend analysis and decomposition.
     tests.extend_from_slice(time_series_trend::TESTS);
+    // P9: moving average, single and double exponential smoothing.
+    tests.extend_from_slice(smoothing::TESTS);
     tests
 }
 

@@ -2741,6 +2741,34 @@ pub const itemStandardize: Localized = Localized {
     en: "Standardize each item first (for items on different scales)",
     es: "Estandarizar cada ítem primero (para ítems en escalas distintas)",
 };
+// Moving average, single and double exponential smoothing (P9).
+pub const smdSeries: Localized = Localized { en: "Series", es: "Serie" };
+pub const smdSeriesHint: Localized = Localized {
+    en: "One value a period, in time order, with none missing.",
+    es: "Un valor por periodo, en orden de tiempo, sin faltantes.",
+};
+pub const smdLength: Localized = Localized { en: "Length", es: "Longitud" };
+pub const smdLengthHint: Localized = Localized { en: "How many values each average takes.", es: "Cuántos valores toma cada promedio." };
+pub const smdCentered: Localized = Localized { en: "Center the moving averages", es: "Centrar los promedios móviles" };
+pub const smdWeights: Localized = Localized { en: "Weights", es: "Ponderaciones" };
+pub const smdOptimal: Localized = Localized {
+    en: "Optimal: the smallest squared errors one period ahead",
+    es: "Óptimas: los menores errores al cuadrado un periodo adelante",
+};
+pub const smdGiven: Localized = Localized { en: "Given", es: "Dadas" };
+pub const smdAlpha: Localized = Localized { en: "Level (alpha)", es: "Nivel (alfa)" };
+pub const smdGamma: Localized = Localized { en: "Trend (gamma)", es: "Tendencia (gamma)" };
+pub const smdForecasts: Localized = Localized { en: "Number of forecasts", es: "Número de pronósticos" };
+pub const smdForecastsHint: Localized = Localized { en: "Leave empty for none.", es: "Déjalo vacío para ninguno." };
+pub const smdOrigin: Localized = Localized { en: "Forecasts from period", es: "Pronósticos desde el periodo" };
+pub const smdOriginHint: Localized =
+    Localized { en: "Leave empty to start from the last period.", es: "Déjalo vacío para empezar desde el último periodo." };
+pub const smdWhole: Localized = Localized { en: "Enter a whole number of 1 or more.", es: "Escribe un número entero de 1 o más." };
+pub const smdForecastsRange: Localized =
+    Localized { en: "Enter a whole number from 0 to 1000.", es: "Escribe un número entero de 0 a 1000." };
+pub const smdWeightRange: Localized =
+    Localized { en: "Enter a number above 0 and at most 1.", es: "Escribe un número mayor que 0 y como máximo 1." };
+
 pub const DIALOGS: &[(&str, Localized)] = &[
     ("analysisVariables", analysisVariables),
     ("analysisNoNumeric", analysisNoNumeric),
@@ -4130,4 +4158,22 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("itemColumnsHint", itemColumnsHint),
     ("itemTwoColumns", itemTwoColumns),
     ("itemStandardize", itemStandardize),
+    // Moving average, single and double exponential smoothing (P9).
+    ("smdSeries", smdSeries),
+    ("smdSeriesHint", smdSeriesHint),
+    ("smdLength", smdLength),
+    ("smdLengthHint", smdLengthHint),
+    ("smdCentered", smdCentered),
+    ("smdWeights", smdWeights),
+    ("smdOptimal", smdOptimal),
+    ("smdGiven", smdGiven),
+    ("smdAlpha", smdAlpha),
+    ("smdGamma", smdGamma),
+    ("smdForecasts", smdForecasts),
+    ("smdForecastsHint", smdForecastsHint),
+    ("smdOrigin", smdOrigin),
+    ("smdOriginHint", smdOriginHint),
+    ("smdWhole", smdWhole),
+    ("smdForecastsRange", smdForecastsRange),
+    ("smdWeightRange", smdWeightRange),
 ];

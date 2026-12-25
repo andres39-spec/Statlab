@@ -227,6 +227,11 @@ fn sample(id: &str) -> Json {
             json!({ "columns": [0, 1, 6], "matrix": "correlation", "components": null, "scores": false })
         }
         "stat.multivariate.item" => json!({ "columns": [0, 1, 6], "standardize": false }),
+        "stat.time-series.moving-average" => json!({ "column": 0, "length": 3, "centered": false, "forecasts": 2, "origin": null }),
+        "stat.time-series.single-exponential" => json!({ "column": 0, "optimal": true, "alpha": 0.2, "forecasts": 2, "origin": null }),
+        "stat.time-series.double-exponential" => {
+            json!({ "column": 0, "optimal": false, "alpha": 0.3, "gamma": 0.1, "forecasts": 3, "origin": 8 })
+        }
         "stat.quality.oee" => json!({
             "entry": "columns", "labels": 2, "planned": 1, "downtime": 6, "breakdowns": -1, "setups": -1, "smallStops": -1,
             "cycle": 3, "cycleValue": null, "total": 1, "good": 0, "startupRejects": -1,
@@ -450,7 +455,7 @@ fn changed(id: &str, change: Json) -> Outcome {
 
 #[test]
 fn keep_their_settings_by_column_name_and_run_them_again_wherever_the_columns_moved() {
-    assert_eq!(ANALYSES.len(), 152);
+    assert_eq!(ANALYSES.len(), 155);
     let (sheet, moved) = (sheet(), moved());
     for (id, _) in ANALYSES {
         let first = first_run(id, &sheet);

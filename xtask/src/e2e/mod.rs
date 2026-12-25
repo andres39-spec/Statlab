@@ -39,6 +39,7 @@ mod pre_control_oee;
 // P9: trend analysis and decomposition.
 // P9: cluster observations and cluster variables.
 mod cluster;
+// P9: moving average, single and double exponential smoothing.
 mod projects;
 mod quality;
 mod rare_multivariate;
@@ -46,6 +47,7 @@ mod recipes;
 mod regression;
 mod resampling;
 mod shell;
+mod smoothing;
 mod special_charts;
 mod tables;
 mod time_series_trend;
@@ -261,6 +263,8 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(cluster::TESTS);
     // P9: principal components and item analysis.
     tests.extend_from_slice(multivariate_pca_item::TESTS);
+    // P9: moving average, single and double exponential smoothing.
+    tests.extend_from_slice(smoothing::TESTS);
     tests.extend_from_slice(end_count::TESTS);
     tests.extend_from_slice(time_weighted::TESTS);
     tests.extend_from_slice(correlogram::TESTS);

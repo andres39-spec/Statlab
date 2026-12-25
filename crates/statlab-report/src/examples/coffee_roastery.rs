@@ -176,6 +176,15 @@ pub fn coffee_roastery() -> Example {
             PRINCIPAL_COMPONENTS,
             step("stat.multivariate.item", |c, _| object([("columns", names(c, ["q1", "q2", "q3", "q4", "q5", "q6"]))])),
             ITEM_ANALYSIS,
+            // P9: moving average, single and double exponential smoothing.
+            step("stat.time-series.single-exponential", |c, _| object([("column", text(c("exhaust"))), ("forecasts", number(5.0))])),
+            SINGLE_EXPONENTIAL,
+            step("stat.time-series.moving-average", |c, _| {
+                object([("column", text(c("sales"))), ("length", number(12.0)), ("forecasts", number(12.0))])
+            }),
+            MOVING_AVERAGE,
+            step("stat.time-series.double-exponential", |c, _| object([("column", text(c("sales"))), ("forecasts", number(12.0))])),
+            DOUBLE_EXPONENTIAL,
         ],
     }
 }
@@ -234,4 +243,19 @@ const PRINCIPAL_COMPONENTS: ExampleItem = note(
 const ITEM_ANALYSIS: ExampleItem = note(
     "Item analysis (Stat › Multivariate › Item analysis) asks whether the six survey statements can be added up into one satisfaction score. Cronbach’s alpha is 0.7097, just past the usual 0.7, but Packaging drags it down: its answers barely follow the other five (an item-adjusted total correlation of 0.0929), and leaving it out raises alpha to 0.7835. Packaging measures something else; the roastery should report it on its own and add up the other five.",
     "El análisis de ítems (Estadísticas › Multivariado › Análisis de ítems) pregunta si las seis afirmaciones de la encuesta se pueden sumar en una sola puntuación de satisfacción. El alfa de Cronbach es 0.7097, apenas por encima del 0.7 habitual, pero Empaque lo arrastra hacia abajo: sus respuestas casi no siguen a las otras cinco (una correlación ítem-total ajustado de 0.0929), y omitirla sube el alfa a 0.7835. Empaque mide otra cosa; la tostaduría debería reportarlo por separado y sumar las otras cinco.",
+);
+// P9: moving average, single and double exponential smoothing.
+const SINGLE_EXPONENTIAL: ExampleItem = note(
+    "Single exponential smoothing (Stat › Time Series › Single exponential smoothing) follows the exhaust temperature minute by minute. The weight that forecasts the past best is 0.775: each reading moves the smoothed level about three quarters of the way to itself, since the temperature wanders through the batch rather than scattering about one level. One minute ahead the forecasts miss by 1.15 °C on average, and the next five minutes are forecast at 213.31 °C, between 210.50 and 216.12 °C about 95 times in 100.",
+    "La suavización exponencial simple (Estadísticas › Series de tiempo › Suavización exponencial simple) sigue la temperatura de salida minuto a minuto. La ponderación que mejor pronostica el pasado es 0.775: cada lectura mueve el nivel suavizado cerca de tres cuartas partes del camino hacia sí misma, porque la temperatura se desplaza a lo largo de la tanda en vez de dispersarse alrededor de un nivel. Un minuto adelante los pronósticos fallan por 1.15 °C en promedio, y los siguientes cinco minutos se pronostican en 213.31 °C, entre 210.50 y 216.12 °C cerca de 95 veces de cada 100.",
+);
+
+const MOVING_AVERAGE: ExampleItem = note(
+    "A moving average of length 12 (Stat › Time Series › Moving average) averages each month with the 11 before it, so the holiday peak and the summer dip cancel out and the yearly level is left: 1,348 bags a month by the end of the first year, then 1,541, 1,720, 2,023 and 2,224, a climb of roughly two hundred bags a year. As a forecast it is poor: it misses by 218 bags a month on average, 9.84% of the sales, and it forecasts the same 2,224 bags for every month of the coming year, below a series that is still climbing and blind to its peak.",
+    "Un promedio móvil de longitud 12 (Estadísticas › Series de tiempo › Promedio móvil) promedia cada mes con los 11 anteriores, así que el pico de fin de año y la baja de verano se cancelan y queda el nivel anual: 1,348 bolsas al mes al final del primer año, luego 1,541, 1,720, 2,023 y 2,224, una subida de unas doscientas bolsas por año. Como pronóstico es pobre: falla por 218 bolsas al mes en promedio, el 9.84% de las ventas, y pronostica las mismas 2,224 bolsas para cada mes del año que viene, por debajo de una serie que sigue subiendo y sin ver su pico.",
+);
+
+const DOUBLE_EXPONENTIAL: ExampleItem = note(
+    "Double exponential smoothing (Stat › Time Series › Double exponential smoothing) adds a slope. Its best weights, 0.71 for the level and 0.0124 for the trend, let the level follow each month, so it ends on the December peak with a slope of 18.7 bags a month: it forecasts 3,279 bags for next January, climbing to 3,484 by December, when no January has sold more than 1,881. Its misses, 220 bags on average and 11.7% of the sales, are no smaller than the moving average's, since neither method knows that sales peak every November and December; Winters' method, which carries that seasonal pattern along with the level and the slope, is the one to forecast this series with.",
+    "La suavización exponencial doble (Estadísticas › Series de tiempo › Suavización exponencial doble) agrega una pendiente. Sus mejores ponderaciones, 0.71 para el nivel y 0.0124 para la tendencia, dejan que el nivel siga cada mes, así que termina en el pico de diciembre con una pendiente de 18.7 bolsas al mes: pronostica 3,279 bolsas para el próximo enero, subiendo a 3,484 para diciembre, cuando ningún enero ha vendido más de 1,881. Sus errores, 220 bolsas en promedio y el 11.7% de las ventas, no son menores que los del promedio móvil, porque ningún método sabe que las ventas tienen su pico cada noviembre y diciembre; el método de Winters, que lleva ese patrón estacional junto con el nivel y la pendiente, es el indicado para pronosticar esta serie.",
 );

@@ -109,9 +109,9 @@ use std::process::{Command, ExitCode};
 /// and Poisson regression and P6f's predictions, raised to 1400 KB for the general linear model and
 /// the response optimizer; 1600 KB for P7's designs of experiments, and 1700 KB at 1498.9 KB with
 /// P7h's Taguchi designs, for the rest of P7; 2000 KB at 1550.9 KB with P8a's time-weighted
-/// charts, for P8's advanced control charts and capability; 2300 KB at 2020.7 KB with P9's trend
-/// analysis and decomposition, for the rest of P9.
-const ENGINE_BUDGET: u64 = 2300 * 1024;
+/// charts, for P8's advanced control charts and capability; 2400 KB for P9's time series and
+/// multivariate methods.
+const ENGINE_BUDGET: u64 = 2400 * 1024;
 /// The command line for the npx package (R7): the recipes' checks, the engine, the outputs and the
 /// MCP server in one file, which Node loads from the package, so its size costs only the download:
 /// 2320.7 KB, 59 KB of it the native programs' locale tables, which the WebAssembly does not use (it
@@ -210,8 +210,9 @@ const CLI_BUDGET: u64 = 9000 * 1024;
 /// 8,900 KB at 7,518.2 KB with P8a's time-weighted charts, for P8's advanced control charts and
 /// capability; 10,000 KB at 9,045.9 KB with P4's project workspace (its pane, tool editor, 41
 /// tools' forms and drawings, tollgate review and storyboard report in both languages), for the rest
-/// of P4.
-const INTERFACE_BUDGET: u64 = 10_000 * 1024;
+/// of P4; 11,000 KB at 9,891.2 KB with P9's moving average and exponential smoothing, for the rest
+/// of P9.
+const INTERFACE_BUDGET: u64 = 11_000 * 1024;
 /// The interactive demos of the Learn pages (R11), which a page loads only when it has one: the six
 /// demos with their charts, numbers and words in both languages, measured at 250.8 KB.
 const LEARN_BUDGET: u64 = 260 * 1024;

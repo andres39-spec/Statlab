@@ -76,6 +76,8 @@ const SCRIPTS: &[(&str, &str)] = &[
     // P9: trend analysis and decomposition.
     ("trendAnalysis.py", "src/analyses/references/trend-analysis.json"),
     ("decomposition.py", "src/analyses/references/decomposition.json"),
+    // P9: moving average, single and double exponential smoothing.
+    ("smoothing.py", "src/analyses/references/smoothing.json"),
 ];
 
 fn script(name: &str) -> Result<()> {
@@ -177,5 +179,6 @@ scripts!(
     "agreementTolerance.py",
     // P9: trend analysis and decomposition.
     "trendAnalysis.py",
-    "decomposition.py"
+    "decomposition.py",
+    "smoothing.py"
 );

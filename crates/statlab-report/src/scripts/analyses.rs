@@ -77,6 +77,7 @@ use super::resampling::{ResamplingSettings, resampling_script};
 use super::response_surface::{SurfaceModel, SurfaceSettings, response_surface_script};
 use super::run_chart::{RunChartSettings, run_chart_script};
 use super::sample_size::{EstimationSettings, ToleranceSettings, estimation_script, tolerance_script};
+use super::smoothing::{SmoothingSettings, smoothing_script};
 use super::special_charts::{SpecialChartSettings, special_chart_script};
 use super::spread_graphs::{IntervalSettings, dotplot_script, interval_script};
 use super::surface_grid::{SurfacePlotKind, SurfacePlotSettings, surface_plot_script};
@@ -248,6 +249,10 @@ pub const ANALYSES: &[(&str, &str)] = &[
     // P9: trend analysis and decomposition.
     ("stat.time-series.trend", "trend_analysis.py"),
     ("stat.time-series.decomposition", "decomposition.py"),
+    // P9's moving average, single and double exponential smoothing.
+    ("stat.time-series.moving-average", "moving_average.py"),
+    ("stat.time-series.single-exponential", "single_exponential_smoothing.py"),
+    ("stat.time-series.double-exponential", "double_exponential_smoothing.py"),
 ];
 
 // ---- Settings as the builders take them ----
@@ -1572,6 +1577,37 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 origin: nullable(s, "origin")?,
             },
         )?,
+        "stat.time-series.moving-average" | "stat.time-series.single-exponential" | "stat.time-series.double-exponential" => {
+            let method = match id {
+                "stat.time-series.moving-average" => "moving-average",
+                "stat.time-series.double-exponential" => "double",
+                _ => "single",
+            };
+            let whole = |key: &str| -> Result<usize, String> {
+                match number(s, key)? {
+                    x if x >= 0.0 && x.fract() == 0.0 && x < 1e15 => Ok(x as usize),
+                    _ => Err(format!("The settings' {key} is not a whole number.")),
+                }
+            };
+            let moving = method == "moving-average";
+            smoothing_script(
+                ws,
+                &SmoothingSettings {
+                    method: method.to_owned(),
+                    column: column(s, "column")?,
+                    length: if moving { whole("length")? } else { 0 },
+                    centered: moving && flag(s, "centered")?,
+                    optimal: !moving && flag(s, "optimal")?,
+                    alpha: if moving { 0.0 } else { number(s, "alpha")? },
+                    gamma: if method == "double" { number(s, "gamma")? } else { 0.0 },
+                    forecasts: whole("forecasts")?,
+                    origin: match field(s, "origin")? {
+                        Value::Null => None,
+                        _ => Some(whole("origin")?),
+                    },
+                },
+            )?
+        }
         "stat.dominant-cause.tolerance-parallelogram" => parallelogram_script(
             ws,
             &ParallelogramSettings {

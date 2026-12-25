@@ -54,6 +54,8 @@ pub fn module_of(command: &str) -> Option<&'static str> {
         // P9: principal components and item analysis.
         "stat.multivariate.principal-components" => "principal_components",
         "stat.multivariate.item" => "item_analysis",
+        // P9: moving average, single and double exponential smoothing.
+        "stat.time-series.moving-average" | "stat.time-series.single-exponential" | "stat.time-series.double-exponential" => "smoothing",
         "stat.dominant-cause.end-count"
         | "stat.dominant-cause.b-vs-c"
         | "stat.dominant-cause.paired-comparisons"

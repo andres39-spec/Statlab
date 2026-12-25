@@ -64,6 +64,7 @@ pub mod regression;
 pub mod resampling;
 pub mod response_surface;
 pub mod sample_size;
+pub mod smoothing;
 pub mod special_charts;
 pub mod summaries;
 pub mod surface_plots;
@@ -140,6 +141,7 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         .chain(trend_analysis::WORDS)
         .chain(decomposition::WORDS)
         .chain(correlogram::WORDS)
+        .chain(smoothing::WORDS)
 }
 
 /// In plain words and The details of a result whose view writes them from its own numbers (the

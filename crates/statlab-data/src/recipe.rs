@@ -962,6 +962,19 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             vec![("matrix", s("correlation")), ("components", Js::Null), ("scores", Js::Bool(false))]
         }
         "stat.multivariate.item" => vec![("standardize", Js::Bool(false))],
+        "stat.time-series.moving-average" => {
+            vec![("length", Js::Number(3.0)), ("centered", Js::Bool(false)), ("forecasts", Js::Number(0.0)), ("origin", Js::Null)]
+        }
+        "stat.time-series.single-exponential" => {
+            vec![("optimal", Js::Bool(true)), ("alpha", Js::Number(0.2)), ("forecasts", Js::Number(0.0)), ("origin", Js::Null)]
+        }
+        "stat.time-series.double-exponential" => vec![
+            ("optimal", Js::Bool(true)),
+            ("alpha", Js::Number(0.2)),
+            ("gamma", Js::Number(0.2)),
+            ("forecasts", Js::Number(0.0)),
+            ("origin", Js::Null),
+        ],
         "stat.quality.oee" => vec![
             ("entry", s("columns")),
             ("labels", Js::Null),
