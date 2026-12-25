@@ -21,6 +21,7 @@ pub mod attribute_agreement;
 pub mod attribute_gage;
 pub mod basic_tests;
 pub mod binary_factorial;
+pub mod binned_scatter;
 pub mod calc;
 pub mod capability;
 pub mod capability_more;
@@ -127,6 +128,7 @@ pub const COMMANDS: &[&str] = &[
     "graph.3d.wireframe",
     // P10: advanced graphs.
     "graph.advanced.parallel",
+    "graph.advanced.binned-scatterplot",
     "stat.basic.descriptive",
     "stat.basic.graphical-summary",
     "stat.basic.normality",
@@ -307,6 +309,7 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "graph.3d.contour" | "graph.3d.surface" | "graph.3d.wireframe" => run_with(input, |input| surface_grid::surface_grid(&input)),
         // P10: advanced graphs.
         "graph.advanced.parallel" => run_with(input, |input| parallel_plot::parallel_plot(&input)),
+        "graph.advanced.binned-scatterplot" => run_with(input, |input| binned_scatter::binned_scatterplot(&input)),
         "stat.basic.descriptive" => run_with(input, |input| Ok(descriptive::descriptive_statistics(&input))),
         "stat.basic.graphical-summary" => run_with(input, |input| graphical_summary::graphical_summary(&input)),
         "stat.basic.normality" => run_with(input, |input: normality::NormalityInput| {

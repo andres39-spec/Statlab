@@ -109,7 +109,7 @@ fn distinct(values: &[f64]) -> Vec<f64> {
 }
 
 /// A round number k·c·10ᵉ, as the double nearest its decimal digits; `c10` is 10c.
-fn round_number(k: i128, c10: i128, e: i32) -> f64 {
+pub(crate) fn round_number(k: i128, c10: i128, e: i32) -> f64 {
     format!("{}e{}", k * c10, e - 1).parse().unwrap_or(f64::NAN)
 }
 
