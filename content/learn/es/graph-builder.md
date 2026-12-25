@@ -38,7 +38,7 @@ Los papeles siguen la forma habitual de explorar la variación en calidad: empez
 
 Una planta de recubrimientos tiene dos líneas, A y B, en tres turnos. Un ingeniero toma 4 paneles por línea y turno (24 en total) y registra el espesor del recubrimiento curado (µm) y la temperatura del horno (°C) en ese momento. En total, el espesor promedia 52.40 µm con una desviación estándar de 1.90 µm y va de 49.8 a 57.1 µm. El objetivo es 52 ± 3 µm, y tres paneles pasan de 55 µm.
 
-**Paso 1: Y = espesor, X = línea, dibujado como gráfica de caja.** La línea B es más gruesa y más variable: media de 53.73 µm y desviación estándar de 1.78 µm, contra 51.08 µm y 0.77 µm de la línea A.
+**Paso 1: Y = espesor, X = línea, dibujado como gráfica de caja.** La línea B es más gruesa y más variable: media de 53.73 µm y desviación estándar de 1.77 µm, contra 51.08 µm y 0.77 µm de la línea A.
 
 ```chart
 {"type": "boxplot", "title": "Espesor del recubrimiento por línea", "groups": [{"name": "Línea A", "values": [51.7, 49.8, 50.2, 52.1, 52.2, 51.0, 51.9, 50.7, 50.4, 51.2, 50.8, 50.9]}, {"name": "Línea B", "values": [52.0, 53.1, 54.5, 51.2, 53.6, 53.3, 53.2, 51.3, 55.4, 55.5, 57.1, 54.5]}], "yLabel": "Espesor (µm)"}

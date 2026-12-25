@@ -81,14 +81,33 @@ fn scaled(deviations: Vec<f64>) -> Vec<f64> {
     deviations.into_iter().map(|v| v * half * rest).collect()
 }
 
+/// A column's deviations from its mean, scaled by a power of two, and their sum of squares.
+struct Centered {
+    d: Vec<f64>,
+    squares: f64,
+}
+
+impl Centered {
+    fn new(x: &[f64]) -> Centered {
+        let mean = mean_of(x);
+        let d = scaled(x.iter().map(|v| v - mean).collect());
+        let squares = fsum(d.iter().map(|d| d * d));
+        Centered { d, squares }
+    }
+
+    /// As the method takes a column: its values, or their ranks.
+    fn of(x: &[f64], method: CorrelationMethod) -> Centered {
+        match method {
+            CorrelationMethod::Pearson => Centered::new(x),
+            CorrelationMethod::Spearman => Centered::new(&ranks(x)),
+        }
+    }
+}
+
 /// Pearson's r and 1 − r², or None when a column has no spread.
-fn pearson(x: &[f64], y: &[f64]) -> Option<(f64, f64)> {
-    let (mx, my) = (mean_of(x), mean_of(y));
-    let dx = scaled(x.iter().map(|v| v - mx).collect());
-    let dy = scaled(y.iter().map(|v| v - my).collect());
-    let sxx = fsum(dx.iter().map(|d| d * d));
-    let syy = fsum(dy.iter().map(|d| d * d));
-    let sxy = fsum(dx.iter().zip(&dy).map(|(a, b)| a * b));
+fn pearson(x: &Centered, y: &Centered) -> Option<(f64, f64)> {
+    let (dx, dy, sxx, syy) = (&x.d, &y.d, x.squares, y.squares);
+    let sxy = fsum(dx.iter().zip(dy).map(|(a, b)| a * b));
     if !(sxx > 0.0 && syy > 0.0 && sxx.is_finite() && syy.is_finite()) {
         return None;
     }
@@ -98,7 +117,7 @@ fn pearson(x: &[f64], y: &[f64]) -> Option<(f64, f64)> {
     } else {
         // The residuals of y on x: their sum of squares over syy is 1 − r², without cancelling.
         let slope = sxy / sxx;
-        (fsum(dx.iter().zip(&dy).map(|(a, b)| (b - slope * a) * (b - slope * a))) / syy).clamp(0.0, 1.0)
+        (fsum(dx.iter().zip(dy).map(|(a, b)| (b - slope * a) * (b - slope * a))) / syy).clamp(0.0, 1.0)
     };
     Some(if rest == 0.0 { (r.signum(), 0.0) } else { (r, rest) })
 }
@@ -140,17 +159,13 @@ fn check_level(level: f64) -> Result<(), EngineError> {
     if level > 0.0 && level < 1.0 { Ok(()) } else { Err(EngineError::new("The confidence level must be between 0 and 1.")) }
 }
 
-fn correlation_pair(x: &[f64], y: &[f64], method: CorrelationMethod, level: f64) -> (usize, f64, f64, f64, f64) {
-    let n = x.len();
+fn correlation_pair(x: &Centered, y: &Centered, method: CorrelationMethod, level: f64) -> (usize, f64, f64, f64, f64) {
+    let n = x.d.len();
     let nan = f64::NAN;
     if n < 2 {
         return (n, nan, nan, nan, nan);
     }
-    let found = match method {
-        CorrelationMethod::Pearson => pearson(x, y),
-        CorrelationMethod::Spearman => pearson(&ranks(x), &ranks(y)),
-    };
-    let Some((r, rest)) = found else { return (n, nan, nan, nan, nan) };
+    let Some((r, rest)) = pearson(x, y) else { return (n, nan, nan, nan, nan) };
     let nf = n as f64;
     if rest == 0.0 {
         let p = if n >= 3 { 0.0 } else { nan };
@@ -178,11 +193,25 @@ pub fn correlation(input: &CorrelationInput) -> Result<CorrelationOutput, Engine
     if input.columns.len() < 2 {
         return Err(EngineError::new("Correlation takes at least two columns."));
     }
+    // A column with a value in every row is centered (and ranked) once for all its pairs.
+    let whole: Vec<Option<Centered>> = input
+        .columns
+        .iter()
+        .map(|column| {
+            let values: Vec<f64> = column.iter().map_while(|v| v.filter(|v| !v.is_nan())).collect();
+            (values.len() == column.len()).then(|| Centered::of(&values, input.method))
+        })
+        .collect();
     let mut pairs = Vec::new();
     for i in 0..input.columns.len() {
         for j in i + 1..input.columns.len() {
-            let (x, y) = both(&input.columns[i], &input.columns[j]);
-            let (n, r, lower, upper, p) = correlation_pair(&x, &y, input.method, input.level);
+            let (n, r, lower, upper, p) = match (&whole[i], &whole[j]) {
+                (Some(x), Some(y)) if x.d.len() == y.d.len() => correlation_pair(x, y, input.method, input.level),
+                _ => {
+                    let (x, y) = both(&input.columns[i], &input.columns[j]);
+                    correlation_pair(&Centered::of(&x, input.method), &Centered::of(&y, input.method), input.method, input.level)
+                }
+            };
             pairs.push(CorrelationPair { first: i, second: j, n, r, lower, upper, p });
         }
     }
