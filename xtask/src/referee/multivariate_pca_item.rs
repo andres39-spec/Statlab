@@ -307,5 +307,14 @@ fn edges(referee: &mut Referee) -> Result<()> {
     check(referee, ITEM, huge, &item_settings(2, false), "item analysis near 1e150")?;
     let flat = cols(&[&[1.0, 2.0, 3.0], &[4.0, 4.0, 4.0]]);
     check(referee, ITEM, flat, &item_settings(2, false), "item analysis of an item with no spread")?;
+    // An item near 1e-150 beside items near 1e150: each scaled by its own power of two.
+    let apart =
+        cols(&[&[1e-150, 3e-150, 2e-150, 5e-150, 4e-150], &[2e150, 3e150, 1e150, 5e150, 4.5e150], &[3e150, 2e150, 2.5e150, 6e150, 4e150]]);
+    for standardize in [false, true] {
+        let label = format!("item analysis of sizes far apart, {standardize}");
+        if !check(referee, ITEM, apart.clone(), &item_settings(3, standardize), &label)? {
+            return Err(format!("{label}: both refused it"));
+        }
+    }
     Ok(())
 }

@@ -76,3 +76,47 @@ fn a_falling_s_curve_labels_its_starting_level() {
     assert!(text.contains("as t grows it falls toward 0") && text.contains("it falls toward 0 over these data"), "{text}");
     assert!(!text.contains("rises without a ceiling"), "{text}");
 }
+
+fn reference(file: &str, case: &str) -> Value {
+    let path = format!("{}/../../src/analyses/references/{file}", env!("CARGO_MANIFEST_DIR"));
+    let refs: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+    refs["cases"].as_array().unwrap().iter().find(|c| c["name"] == case).unwrap().clone()
+}
+
+fn item(case: &str, change: impl Fn(&mut Value)) -> Value {
+    let mut value = reference("item-analysis.json", case)["output"].clone();
+    change(&mut value);
+    let k = value["k"].as_u64().unwrap() as usize;
+    let meta = json!({ "names": (1..=k).map(|i| format!("q{i}")).collect::<Vec<_>>() });
+    to_serde(&statlab_report::scripts::item_analysis::read_item_analysis(&from_serde(&meta), Some(&from_serde(&value))).unwrap())
+}
+
+/// Items that have nothing to do with each other give correlations a little below 0 by chance:
+/// they do not hang together, but nothing says to reverse them; only a clearly negative item is
+/// read as scored the other way round.
+#[test]
+fn item_analysis_reverses_only_a_clearly_negative_item() {
+    // Four unrelated items in 40 rows, as the gate review found them: alpha −0.386, three items
+    // a little below 0.
+    let unrelated = item("Seeded random, 4 items, 17 answers", |v| {
+        v["n"] = json!(40);
+        v["alpha"] = json!(-0.386);
+        v["standardize"] = json!(false);
+        for (i, r) in [0.05, -0.12, -0.21, -0.09].into_iter().enumerate() {
+            v["omitted"][i]["correlation"] = json!(r);
+        }
+        v["raise"] = json!([1, 2, 3]);
+    });
+    let text = all_texts(&unrelated);
+    assert!(!text.contains("reverse its scale") && !text.contains("reverse-scored"), "{text}");
+    assert!(text.contains("the items do not hang together at all"), "{text}");
+    assert!(text.contains("q3 does not follow the other items") && text.contains("it sits at -0.2100"), "{text}");
+    assert!(text.contains("turning an item's scale round will not change that"), "{text}");
+    assert!(text.contains("q2, q3 and q4: item-adjusted total correlation below 0 but within chance"), "{text}");
+
+    // The Learn article as entered: Q5 at −0.821 in 8 rows is clearly scored the other way round.
+    let entered = item("The Learn article, as entered", |_| {});
+    let text = all_texts(&entered);
+    assert!(text.contains("q5 runs against the other items") && text.contains("reverse its scale"), "{text}");
+    assert!(!text.contains("does not follow the other items"), "{text}");
+}

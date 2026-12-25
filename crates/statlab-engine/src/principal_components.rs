@@ -114,6 +114,41 @@ pub(crate) fn cross(a: &[Dd], b: &[Dd]) -> Dd {
     sum(a.iter().zip(b).map(|(x, y)| *x * *y))
 }
 
+/// Σ a·bₘ for each of several columns bₘ, each summed in order exactly as [`cross`] sums it, four
+/// at a time side by side, which the processor adds at once.
+pub(crate) fn crosses(a: &[Dd], bs: &[&[Dd]]) -> Vec<Dd> {
+    let mut out = Vec::with_capacity(bs.len());
+    for group in bs.chunks(4) {
+        if group.len() < 4 {
+            out.extend(group.iter().map(|b| cross(a, b)));
+            continue;
+        }
+        let mut sums = [Dd::ZERO; 4];
+        for (i, x) in a.iter().enumerate() {
+            for (sum, b) in sums.iter_mut().zip(group) {
+                *sum = *sum + *x * b[i];
+            }
+        }
+        out.extend(sums);
+    }
+    out
+}
+
+/// The symmetric matrix of Σ a·b/divisor over every pair of columns, each pair's sum as [`cross`]
+/// gives it, worked once for each pair.
+pub(crate) fn cross_products(columns: &[Vec<Dd>], divisor: Dd) -> Vec<Vec<Dd>> {
+    let k = columns.len();
+    let mut matrix = vec![vec![Dd::ZERO; k]; k];
+    for a in 0..k {
+        let later: Vec<&[Dd]> = columns[a..].iter().map(Vec::as_slice).collect();
+        for (offset, value) in crosses(&columns[a], &later).into_iter().enumerate() {
+            matrix[a][a + offset] = value / divisor;
+            matrix[a + offset][a] = value / divisor;
+        }
+    }
+    matrix
+}
+
 /// The eigenvalues and eigenvectors (as columns of the second) of a symmetric matrix, by Jacobi's
 /// cyclic rotations in double-double, in no particular order.
 #[allow(clippy::needless_range_loop, reason = "each rotation reads and writes two rows and two columns of the matrix at once")]
@@ -220,7 +255,7 @@ pub fn principal_components(input: &PrincipalComponentsInput) -> Result<Value, E
     // Each column's departures and covariances in its own scale first, for its spread.
     let own_scaled: Vec<Vec<Dd>> = (0..p).map(|j| centred.departures[j].iter().map(|d| d.scale(own[j])).collect()).collect();
     let divisor = Dd::new((n - 1) as f64);
-    let own_cov: Vec<Vec<Dd>> = (0..p).map(|a| (0..p).map(|b| cross(&own_scaled[a], &own_scaled[b]) / divisor).collect()).collect();
+    let own_cov = cross_products(&own_scaled, divisor);
     let mut sds = Vec::with_capacity(p);
     for j in 0..p {
         let sd = ldexp(own_cov[j][j].sqrt().to_f64(), -own[j]);
@@ -314,6 +349,10 @@ pub fn principal_components(input: &PrincipalComponentsInput) -> Result<Value, E
     };
     let scores: Vec<Vec<Option<f64>>> = (0..n)
         .map(|i| {
+            // The row's values side by side, and its dot product with each eigenvector.
+            let row: Vec<Dd> = standard.iter().map(|column| column[i]).collect();
+            let vectors: Vec<&[Dd]> = exact[..shown].iter().map(Vec::as_slice).collect();
+            let dots = crosses(&row, &vectors);
             (0..shown)
                 .map(|c| {
                     if tied[c] {
@@ -322,7 +361,7 @@ pub fn principal_components(input: &PrincipalComponentsInput) -> Result<Value, E
                     if kept[c] == Dd::ZERO {
                         return Some(0.0);
                     }
-                    let s = sum((0..p).map(|j| exact[c][j] * standard[j][i]));
+                    let s = dots[c];
                     Some(if covariance { ldexp(s.to_f64(), -common) } else { s.to_f64() })
                 })
                 .collect()

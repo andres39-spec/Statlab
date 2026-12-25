@@ -100,7 +100,7 @@ Al principio las preguntas no jalaban juntas, con una congruencia de apenas 0.34
 
 - **Reglas prácticas comunes:** un alfa de 0.7 o más suele aceptarse para comparar grupos, y de 0.8 o más para decisiones sobre personas. Tómalas como convenciones, no como leyes.
 - **Un alfa muy alto (más de unos 0.95)** suele indicar ítems casi duplicados: podrías hacer menos preguntas.
-- **Lee primero una correlación ítem-total negativa como un problema de calificación.** Los ítems redactados al revés son la causa usual.
+- **Lee primero una correlación ítem-total negativa como un problema de calificación.** Los ítems redactados al revés son la causa usual. Una correlación apenas menor que 0 es otra cosa: los ítems que nada tienen que ver con el resto caen ahí por azar, así que StatLab lee un ítem como calificado al revés solo cuando su correlación es −0.2 o menor y está al menos 2/√n por debajo de 0, y si no, dice que no sigue a los demás.
 - **El alfa no prueba que haya una sola dimensión.** Una escala larga puede alcanzar un alfa alto midiendo dos cosas relacionadas; revísalo con análisis factorial.
 
 ## Errores comunes

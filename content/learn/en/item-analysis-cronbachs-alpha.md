@@ -100,7 +100,7 @@ At first the questions did not pull together, with a consistency of only 0.34. T
 
 - **Common rules of thumb:** alpha of 0.7 or more is usually acceptable for comparing groups, 0.8 or more for decisions about individuals. Treat them as conventions, not laws.
 - **Very high alpha (above about 0.95)** often means the items are near duplicates: you could ask fewer questions.
-- **Read negative item-total correlations as a scoring problem first.** Reverse-worded items are the usual cause.
+- **Read negative item-total correlations as a scoring problem first.** Reverse-worded items are the usual cause. A correlation only a little below 0 is another matter: items that have nothing to do with the rest land there by chance, so StatLab reads an item as scored the other way round only when its correlation is −0.2 or lower and at least 2/√n below 0, and otherwise says it does not follow the others.
 - **Alpha is not evidence of one dimension.** A long scale can reach a high alpha while measuring two related things; check with factor analysis.
 
 ## Common mistakes

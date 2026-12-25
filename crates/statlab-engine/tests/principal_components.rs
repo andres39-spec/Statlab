@@ -144,3 +144,19 @@ fn takes_fifty_columns() {
     assert!((total - 50.0).abs() < 1e-12, "{total}");
     assert_eq!(got["vectors"].as_array().unwrap().len(), 3);
 }
+
+/// The most the analysis takes, 50 columns of 100,000 rows with every component's scores: 6.4 s
+/// natively at the P9 gate review, now a fraction of that (here generously bounded, since the
+/// tests run unoptimized).
+#[test]
+fn the_most_rows_and_columns_with_every_score() {
+    use statlab_core::random::Random;
+    let mut random = statlab_core::random::create_random(11);
+    let columns: Vec<Vec<f64>> = (0..50).map(|_| (0..100_000).map(|_| random.next()).collect()).collect();
+    let started = std::time::Instant::now();
+    let got = run(&json!({ "columns": columns, "scores": true })).unwrap();
+    let took = started.elapsed().as_secs_f64();
+    eprintln!("50 columns × 100,000 rows with scores: {took:.2} s");
+    assert!(took < 120.0, "{took} s");
+    assert_eq!(got["scores"].as_array().unwrap().len(), 100_000);
+}
