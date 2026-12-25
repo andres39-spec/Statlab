@@ -111,6 +111,10 @@ pub const advScaleRange: Localized =
 pub const advScaleZ: Localized =
     Localized { en: "Each in standard deviations from its mean", es: "Cada uno en desviaciones estándar desde su media" };
 pub const advScaleCommon: Localized = Localized { en: "All on one scale (same units)", es: "Todos en una misma escala (mismas unidades)" };
+pub const advGroupsHint: Localized = Localized {
+    en: "Colors the lines by the groups of this column, 7 at most.",
+    es: "Colorea las líneas según los grupos de esta columna, a lo más 7.",
+};
 pub const advTop: Localized = Localized { en: "Group on top", es: "Grupo encima" };
 pub const advTopHint: Localized = Localized {
     en: "Drawn last, over the others, and compared with the rest: choose the group you are looking for.",
@@ -2981,6 +2985,7 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("advScaleRange", advScaleRange),
     ("advScaleZ", advScaleZ),
     ("advScaleCommon", advScaleCommon),
+    ("advGroupsHint", advGroupsHint),
     ("advTop", advTop),
     ("advTopHint", advTopHint),
     ("advShape", advShape),

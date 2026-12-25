@@ -173,11 +173,12 @@ fn film() -> Vec<Value> {
     let y = [0, 45, 0, -45, 0, 90, 64, 0, -64, -90, -64, 0, 64];
     let film = [101.1, 100.6, 101.3, 100.7, 100.0, 98.9, 99.5, 99.8, 99.4, 99.0, 98.3, 98.2, 98.3];
     let second = film.map(|v: f64| ((v + 1.0) * 10.0).round() / 10.0);
+    let (x, y, film, wafers) = ([x, x].concat(), [y, y].concat(), [film, second].concat(), [["W1"; 13], ["W2"; 13]].concat());
     vec![
-        json!({ "name": "X", "type": "numeric", "values": [x, x].concat() }),
-        json!({ "name": "Y", "type": "numeric", "values": [y, y].concat() }),
-        json!({ "name": "Film", "type": "numeric", "values": [film, second].concat() }),
-        json!({ "name": "Wafer", "type": "text", "values": [["W1"; 13], ["W2"; 13]].concat() }),
+        json!({ "name": "X", "type": "numeric", "values": x }),
+        json!({ "name": "Y", "type": "numeric", "values": y }),
+        json!({ "name": "Film", "type": "numeric", "values": film }),
+        json!({ "name": "Wafer", "type": "text", "values": wafers }),
     ]
 }
 
@@ -206,10 +207,12 @@ fn wafer_values(site: &Site) -> Result<()> {
 fn wafer_codes(site: &Site) -> Result<()> {
     // A 5 × 5 square of dies, those in the left column failing.
     let spot = |k: usize| [(k % 5) as i64 * 20 - 40, (k / 5) as i64 * 20 - 40];
+    let along = |axis: usize| (0..25).map(|k| spot(k)[axis]).collect::<Vec<_>>();
+    let tests: Vec<&str> = (0..25).map(|k| if k % 5 == 0 { "Open" } else { "Good" }).collect();
     let columns = vec![
-        json!({ "name": "X", "type": "numeric", "values": (0..25).map(|k| spot(k)[0]).collect::<Vec<_>>() }),
-        json!({ "name": "Y", "type": "numeric", "values": (0..25).map(|k| spot(k)[1]).collect::<Vec<_>>() }),
-        json!({ "name": "Test", "type": "text", "values": (0..25).map(|k| if k % 5 == 0 { "Open" } else { "Good" }).collect::<Vec<_>>() }),
+        json!({ "name": "X", "type": "numeric", "values": along(0) }),
+        json!({ "name": "Y", "type": "numeric", "values": along(1) }),
+        json!({ "name": "Test", "type": "text", "values": tests }),
     ];
     let (mut page, dialog) = open(site, "Wafer plot", "Wafer plot", columns)?;
     let code = page.all_named(Some(dialog), "radio", Name::Has("code"))?;

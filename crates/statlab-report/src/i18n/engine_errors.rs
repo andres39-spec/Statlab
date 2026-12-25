@@ -1724,11 +1724,11 @@ pub const ENGINE_ERRORS: &[(&str, &str)] = &[
     ("Give at least 3 rows with a position and a value.", "Da al menos 3 filas con posición y valor."),
     ("The diameter must be a number above 0, in mm.", "El diámetro debe ser un número mayor que 0, en mm."),
     (
-        "A site lies outside the wafer: give a larger diameter, with positions in mm from the wafer's centre.",
+        "A site lies outside the wafer: give a larger diameter, with positions in mm from the wafer's center.",
         "Un sitio queda fuera de la oblea: da un diámetro mayor, con las posiciones en mm desde el centro de la oblea.",
     ),
     (
-        "A site lies past the edge of a 300 mm wafer: give the diameter, with positions in mm from the wafer's centre.",
+        "A site lies past the edge of a 300 mm wafer: give the diameter, with positions in mm from the wafer's center.",
         "Un sitio queda más allá del borde de una oblea de 300 mm: da el diámetro, con las posiciones en mm desde el centro de la oblea.",
     ),
     (

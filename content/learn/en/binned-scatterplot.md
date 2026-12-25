@@ -80,7 +80,7 @@ Choose **Graph › Advanced plots › Binned scatterplot** and give the X and Y 
 bin width = 3.5 × s / n^(1/4)
 ```
 
-A value exactly on an edge belongs to the bin above it. The color scale is linear or logarithmic, and empty bins stay blank. The means of Y in each strip of X can be drawn on top with their standard errors, and so can the least-squares line. The result names the fullest bins and how many hold half of the points, and gives the correlation and the line worked out from the points themselves. A million rows take a moment, not minutes.
+A value exactly on an edge belongs to the bin above it. The color scale is linear or logarithmic, and empty bins stay blank. The means of Y in each strip of X can be drawn on top with their standard errors, and so can the least-squares line. The result names the fullest bins and how many hold half of the points, and gives the correlation and the line worked out from the points themselves. A million rows take a few seconds.
 
 ## Common mistakes
 

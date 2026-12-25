@@ -154,7 +154,7 @@ pub fn binned_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     plain.push(join(said));
     let mut said = Vec::new();
     if pv < 0.05 {
-        said.push(with(if slope < 0.0 { "plainBspDown" } else { "plainBspUp" }, &[("slope", num("sig3", slope.abs()))]));
+        said.push(with(if slope < 0.0 { "plainBspDown" } else { "plainBspUp" }, &[("slope", num("sig4", slope.abs()))]));
         said.push(with(
             match r.abs() {
                 size if size >= 0.7 => "plainBspClose",

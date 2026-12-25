@@ -93,7 +93,7 @@ def loss_test(loss, terms, sse, sst, df):
 
 
 def pattern(used):
-    """v = b0 + b1 (x/R) + b2 (y/R) + b3 (r/R)^2: the side-to-side tilt and the centre-to-edge change."""
+    """v = b0 + b1 (x/R) + b2 (y/R) + b3 (r/R)^2: the side-to-side tilt and the center-to-edge change."""
     v = [Fraction(u["value"]) for u in used]
     if len(set(v)) == 1:
         return None, None
@@ -119,7 +119,7 @@ def pattern(used):
 
 
 def quadrant(px, py):
-    """Upper right 0, upper left 1, lower left 2, lower right 3; none for the centre."""
+    """Upper right 0, upper left 1, lower left 2, lower right 3; none for the center."""
     if px > 0 and py >= 0:
         return 0
     if px <= 0 and py > 0:
@@ -146,7 +146,7 @@ def yields(dies, count):
 def shade(used, mesh):
     """Shepard's inverse distance (power 2) at the nodes of a square mesh around the wafer."""
     values_ = [u["value"] for u in used]
-    centre = mean_of(values_)
+    center = mean_of(values_)
     node = lambda k: ((2 * k) / (mesh - 1) - 1) * radius
     rows_ = []
     for b in range(mesh):
@@ -158,7 +158,7 @@ def shade(used, mesh):
                 line.append(mean_of(on))
                 continue
             weights = [min(d2) / d for d in d2]
-            line.append(centre + math.fsum(w * (v - centre) for w, v in zip(weights, values_)) / math.fsum(weights))
+            line.append(center + math.fsum(w * (v - center) for w, v in zip(weights, values_)) / math.fsum(weights))
         rows_.append(line)
     return rows_
 
@@ -179,6 +179,8 @@ if len(rows) < 3:
 farthest = max(math.hypot(r[0], r[1]) for r in rows)
 if diameter is None:  # the smallest usual wafer that holds every site
     diameter = next(d for d in (100.0, 125.0, 150.0, 200.0, 300.0) if 2 * farthest <= d * (1 + NEAR))
+if 2 * farthest > diameter * (1 + NEAR):
+    raise ValueError("A site lies outside the wafer: give a larger diameter, with positions in mm from the wafer's center.")
 radius = diameter / 2
 keep = radius - exclusion + radius * NEAR
 
@@ -220,7 +222,7 @@ for wafer in sorted({r[3] for r in rows}) if each else [None]:
                    "rings": profile, "tilt": tilt, "bowl": bowl}
         print(f"{'' if wafer is None else wafer_names[wafer] + ': '}{len(v)} sites, mean {mean:.6g}, SD {sd:.6g}, {low:.6g} to {high:.6g}")
         if bowl:
-            print(f"  centre to edge {bowl['size']:.6g}, P-value {bowl['p']:.6g}")
+            print(f"  center to edge {bowl['size']:.6g}, P-value {bowl['p']:.6g}")
         if tilt:
             print(f"  edge to edge {tilt['size']:.6g} toward {tilt['direction']:.6g} degrees, P-value {tilt['p']:.6g}")
     else:
@@ -314,7 +316,7 @@ pub fn wafer_script(worksheet: &Worksheet, settings: &WaferSettings, regional: R
     ));
     for ((variable, name), column) in ["x", "y"].iter().zip(&names).zip(&columns) {
         code.push_str(&format!(
-            "\n# {}, mm from the wafer's centre (nan marks a missing value).\n{variable} = [\n{}\n]\n",
+            "\n# {}, mm from the wafer's center (nan marks a missing value).\n{variable} = [\n{}\n]\n",
             json_texts(std::slice::from_ref(name)),
             python_values(column)
         ));

@@ -86,7 +86,7 @@ def automatic(low, high, sd, n):
 
 
 def axis(data, bins, width, start):
-    """An axis's first edge (for hexagons, its first centre), its bins' width and their number."""
+    """An axis's first edge (for hexagons, its first center), its bins' width and their number."""
     low, high = min(data), max(data)
     if rule == "auto":
         return automatic(low, high, spread(data)[1], len(data))
@@ -119,8 +119,8 @@ y_start, y_width, y_bins = axis(ys, *y_axis)
 
 
 def nearest(u, v):
-    """The hexagon of a point u widths and v heights from the first centre: the nearest centre by
-    du^2 + 3/4 dv^2, every second row of centres half a width along; a tie goes up."""
+    """The hexagon of a point u widths and v heights from the first center: the nearest center by
+    du^2 + 3/4 dv^2, every second row of centers half a width along; a tie goes up."""
     best = None
     for j in (math.floor(v), math.floor(v) + 1):
         if rule == "count":
@@ -216,7 +216,7 @@ pub fn binned_scatter_script(worksheet: &Worksheet, settings: &BinnedSettings) -
         "# Binned scatterplot, as computed by StatLab (https://statlab.cc).\n# Runs as is with Python 3 and SciPy.\nimport math\nfrom collections import Counter\n\nfrom scipy import special\n\nnan = float(\"nan\")\n",
     );
     code.push_str(&format!(
-        "\nhexagons = {}  # hexagonal bins rather than rectangles\nrule = \"{}\"  # the bins: automatic, by their number or by their width\n# Each axis's number of bins, their width and an edge (for hexagons, a centre), as the rule needs.\nx_axis = ({}, {}, {})\ny_axis = ({}, {}, {})\nmeans = {}  # the mean of Y in each strip of X\n",
+        "\nhexagons = {}  # hexagonal bins rather than rectangles\nrule = \"{}\"  # the bins: automatic, by their number or by their width\n# Each axis's number of bins, their width and an edge (for hexagons, a center), as the rule needs.\nx_axis = ({}, {}, {})\ny_axis = ({}, {}, {})\nmeans = {}  # the mean of Y in each strip of X\n",
         if settings.shape == "hexagons" { "True" } else { "False" },
         settings.rule,
         whole(x_bins),

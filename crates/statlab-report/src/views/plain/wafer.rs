@@ -260,12 +260,12 @@ pub fn wafer_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     if by_code {
         let of = |map: &Value, key: &str| map["yields"][key].as_u64().unwrap_or(0) as usize;
         let (n, good) = maps.iter().fold((0, 0), |sum, map| (sum.0 + of(map, "N"), sum.1 + of(map, "passes")));
-        let percent = |good: usize, n: usize| num("fixed1", 100.0 * good as f64 / n.max(1) as f64);
+        let percent = |good: usize, n: usize| num("fixed2", 100.0 * good as f64 / n.max(1) as f64);
         let mut said = vec![m("plainWfYield", &[("n", count(n)), ("passes", count(good)), ("percent", percent(good, n))])];
         if several && let Some((low, high)) = ends(&|map| f(&map["yields"]["yield"])) {
             said.push(m(
                 "plainWfYields",
-                &[("low", num("fixed1", low.1)), ("lowest", named(low.0)), ("high", num("fixed1", high.1)), ("highest", named(high.0))],
+                &[("low", num("fixed2", low.1)), ("lowest", named(low.0)), ("high", num("fixed2", high.1)), ("highest", named(high.0))],
             ));
         }
         let total = |c: usize| maps.iter().map(|map| map["yields"]["codes"][c].as_u64().unwrap_or(0) as usize).sum::<usize>();
@@ -288,11 +288,11 @@ pub fn wafer_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
             if let Some(k) = y["lowestRing"].as_u64().filter(|_| below(&y["ringP"])) {
                 let [a, b] = ring_ends(value, rings, k as usize);
                 let share = f(&y["rings"][k as usize]["yield"]).unwrap_or(f64::NAN);
-                said.push(m("plainWfRing", &[("from", num("sig3", a)), ("to", num("sig3", b)), ("percent", num("fixed1", share))]));
+                said.push(m("plainWfRing", &[("from", num("sig4", a)), ("to", num("sig4", b)), ("percent", num("fixed2", share))]));
             }
             if let Some(k) = y["lowestQuadrant"].as_u64().filter(|_| below(&y["quadrantP"])) {
                 let share = f(&y["quadrants"][k as usize]["yield"]).unwrap_or(f64::NAN);
-                said.push(m("plainWfQuadrant", &[("side", p(QUADRANTS[(k as usize).min(3)])), ("percent", num("fixed1", share))]));
+                said.push(m("plainWfQuadrant", &[("side", p(QUADRANTS[(k as usize).min(3)])), ("percent", num("fixed2", share))]));
             }
             if said.is_empty() {
                 said.push(p("plainWfNoPart"));

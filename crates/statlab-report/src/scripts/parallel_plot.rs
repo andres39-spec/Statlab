@@ -96,16 +96,16 @@ have = [[v for v in column if v is not None] for column in values]
 if not all(have):
     raise ValueError("Each column needs at least one number.")
 
-centres = []
+centers = []
 for data in have:
     mean = math.fsum(data) / len(data)
     correction = math.fsum(v - mean for v in data) / len(data)
     ss = math.fsum(((v - mean) - correction) ** 2 for v in data)
-    centres.append((mean, correction, math.sqrt(ss / (len(data) - 1)) if len(data) > 1 else nan))
+    centers.append((mean, correction, math.sqrt(ss / (len(data) - 1)) if len(data) > 1 else nan))
 
 
 def z(k, v):
-    mean, correction, sd = centres[k]
+    mean, correction, sd = centers[k]
     return ((v - mean) - correction) / sd if sd > 0 else 0.0
 
 
@@ -130,7 +130,7 @@ def place(k, v):
 axes = []
 for k, data in enumerate(have):
     bottom, top_end = ends[k]
-    mean, correction, sd = centres[k]
+    mean, correction, sd = centers[k]
     if scale == "z":
         spread = sd if sd > 0 else 0.0
         bottom, top_end = mean + bottom * spread, mean + top_end * spread

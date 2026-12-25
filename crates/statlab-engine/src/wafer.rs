@@ -7,8 +7,8 @@
 //!   share of its dies that pass.
 //! - Values: the mean, s and the non-uniformity by the range, (max − min)/(2·|mean|), and by σ,
 //!   s/|mean| (none when the values change sign, since then the mean says nothing about their
-//!   size); the rings, of equal width; and the pattern by least squares, v = b₀ + b₁(x/R) + b₂(y/R)
-//!   + b₃(r/R)²: the plane's side-to-side tilt, 2√(b₁² + b₂²) from edge to edge, and the
+//!   size); the rings, of equal width; and the pattern by least squares, v = b₀ + b₁(x/R) +
+//!   b₂(y/R) + b₃(r/R)²: the plane's side-to-side tilt, 2√(b₁² + b₂²) from edge to edge, and the
 //!   centre-to-edge change b₃, each by the F test of what the fit loses without it. Fitted
 //!   together, neither inflates the other's error. The centre-to-edge change needs sites at
 //!   different distances: (r/R)² must span at least a tenth.
@@ -377,7 +377,8 @@ pub fn wafer_plot(input: &WaferInput) -> Result<WaferOutput, EngineError> {
     let cell = |column: &[Option<f64>], i: usize| column.get(i).copied().flatten().filter(|v| v.is_finite()).map(|v| v + 0.0);
     let whole = |column: &[Option<usize>], i: usize| column.get(i).copied().flatten();
     // Each row's place, its value or code, and its wafer.
-    let (mut rows, mut missing): (Vec<(f64, f64, f64, usize, usize)>, usize) = (Vec::new(), 0);
+    let mut rows: Vec<(f64, f64, f64, usize, usize)> = Vec::new();
+    let mut missing = 0;
     let length = length.max(input.values.as_ref().map_or(0, Vec::len)).max(input.codes.as_ref().map_or(0, Vec::len));
     for i in 0..length {
         let (x, y) = (cell(&input.x, i), cell(&input.y, i));
@@ -402,13 +403,13 @@ pub fn wafer_plot(input: &WaferInput) -> Result<WaferOutput, EngineError> {
         Some(d) if !(d > 0.0 && d <= 1e6) => return Err(EngineError::new("The diameter must be a number above 0, in mm.")),
         Some(d) if !holds(d) => {
             return Err(EngineError::new(
-                "A site lies outside the wafer: give a larger diameter, with positions in mm from the wafer's centre.",
+                "A site lies outside the wafer: give a larger diameter, with positions in mm from the wafer's center.",
             ));
         }
         Some(d) => d,
         None => DIAMETERS.into_iter().find(|&d| holds(d)).ok_or_else(|| {
             EngineError::new(
-                "A site lies past the edge of a 300 mm wafer: give the diameter, with positions in mm from the wafer's centre.",
+                "A site lies past the edge of a 300 mm wafer: give the diameter, with positions in mm from the wafer's center.",
             )
         })?,
     };

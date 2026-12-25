@@ -80,7 +80,7 @@ Elige **Gráfica › Gráficas avanzadas › Gráfica de dispersión agrupada** 
 ancho de celda = 3.5 × s / n^(1/4)
 ```
 
-Un valor justo en un borde pertenece a la celda de arriba. La escala de color es lineal o logarítmica, y las celdas vacías quedan en blanco. Encima se pueden dibujar las medias de Y en cada franja de X con sus errores estándar, y también la recta de mínimos cuadrados. El resultado nombra las celdas más llenas y cuántas reúnen la mitad de los puntos, y da la correlación y la recta calculadas con los puntos mismos. Un millón de filas tarda un momento, no minutos.
+Un valor justo en un borde pertenece a la celda de arriba. La escala de color es lineal o logarítmica, y las celdas vacías quedan en blanco. Encima se pueden dibujar las medias de Y en cada franja de X con sus errores estándar, y también la recta de mínimos cuadrados. El resultado nombra las celdas más llenas y cuántas reúnen la mitad de los puntos, y da la correlación y la recta calculadas con los puntos mismos. Un millón de filas tarda unos segundos.
 
 ## Errores comunes
 

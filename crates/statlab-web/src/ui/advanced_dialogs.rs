@@ -5,7 +5,7 @@ use std::rc::Rc;
 use leptos::prelude::*;
 use serde_json::json;
 use statlab_report::i18n::{Localized, dialogs as dl};
-use statlab_report::scripts::group_index;
+use statlab_report::scripts::graphs::group_index;
 
 use super::analyses::{
     as_i64, group_count, group_select, hint, initial_columns, labelled_group_select, numeric_columns, other_columns, words,
@@ -148,6 +148,8 @@ pub(crate) fn parallel(tool: Tool) -> Form {
             axes.extend(picked.iter().copied().filter(|index| !axes.contains(index)).collect::<Vec<_>>());
         });
     });
+    // A memo, so that moving an axis redraws the rows and not the list, whose buttons keep the focus.
+    let several = Memo::new(move |_| chosen.with(Vec::len) >= 2);
     let flipped = RwSignal::new(Vec::<usize>::new());
     let scale = RwSignal::new("range");
     let group = RwSignal::new(-1);
@@ -185,7 +187,7 @@ pub(crate) fn parallel(tool: Tool) -> Form {
                 Some(Box::new(move || tool.t(if wrong.get() { dl::advTwoAxes } else { dl::advColumnsHint })().to_owned()));
             view! {
                 {column_list(tool, words(tool, dl::advColumns), numeric.clone(), picked, list_hint, wrong)}
-                {move || (chosen.with(Vec::len) >= 2).then(|| axis_order(tool, chosen, flipped))}
+                {move || several.get().then(|| axis_order(tool, chosen, flipped))}
                 {radios(
                     tool,
                     "parallel-scale",
@@ -193,7 +195,7 @@ pub(crate) fn parallel(tool: Tool) -> Form {
                     &[("range", dl::advScaleRange), ("z", dl::advScaleZ), ("common", dl::advScaleCommon)],
                     scale,
                 )}
-                {group_select(tool, move || as_i64(&chosen.get()), group, MOST_GROUPS, words(tool, dl::graphColorGroupsHint))}
+                {group_select(tool, move || as_i64(&chosen.get()), group, MOST_GROUPS, words(tool, dl::advGroupsHint))}
                 {move || {
                     (2..=MOST_GROUPS).contains(&labels.with(Vec::len)).then(|| {
                         pick(
