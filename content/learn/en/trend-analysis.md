@@ -105,7 +105,7 @@ Orders are growing faster over time: the straight line misses low in the middle 
 - **Compare the accuracy measures across models,** but do not chase small differences. A gap like 651 against 655 is noise.
 - **Look at the residuals over time.** A run of same-signed residuals means the model shape is wrong, as with the linear fit here.
 - **Read the coefficients in business terms.** The linear slope is the added amount per period (14.9 orders a month); the exponential b₁ is the growth factor (1.02619, 2.6% a month).
-- **Check the S-curve's b₀.** Below 0, as here (−0.159846), the data show no ceiling and the S-curve is only another rising curve; StatLab says so and gives no asymptote.
+- **Check the S-curve's b₀.** Below 0, as here (−0.159846), the data show no ceiling and the S-curve is only another rising curve; StatLab says so and gives no asymptote. Above 1, b₂ makes the curve fall, and 10ᵃ/b₀ is then the level it starts from, which StatLab labels so.
 - **Treat forecast differences as model risk.** When reasonable models disagree by 57 orders after six months, that spread is part of the answer.
 
 ## Common mistakes

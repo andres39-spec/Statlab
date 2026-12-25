@@ -20,6 +20,7 @@ words! {
     trPower: "a (10ᵃ)", "a (10ᵃ)";
     trIntercept: "Intercept, ŷ at t = 0", "Intersección, ŷ en t = 0";
     trAsymptote: "Asymptote, 10ᵃ/b₀", "Asíntota, 10ᵃ/b₀";
+    trStartLevel: "Starting level, 10ᵃ/b₀ (as t runs back)", "Nivel inicial, 10ᵃ/b₀ (al retroceder t)";
     trAccuracy: "Accuracy measures", "Medidas de exactitud";
     trMape: "MAPE", "MAPE";
     trMad: "MAD", "MAD";
@@ -44,6 +45,7 @@ words! {
     trReadEquation: "{model}: {equation}.", "{model}: {equation}.";
     trReadAccuracy: "MAPE = {mape}, MAD = {mad}, MSD = {msd}.", "MAPE = {mape}, MAD = {mad}, MSD = {msd}.";
     trReadNoCeiling: "The best S-curve has b₀ ≤ 0: it rises without a ceiling over these data.", "La mejor curva S tiene b₀ ≤ 0: sube sin techo sobre estos datos.";
+    trReadNoStart: "The best S-curve has b₀ ≤ 0 and b₂ > 1: it falls toward 0 over these data, from no starting level.", "La mejor curva S tiene b₀ ≤ 0 y b₂ > 1: baja hacia 0 sobre estos datos, sin nivel inicial.";
     trReadMissing: "{count} missing values were left out; each value keeps its place in time.", "Se dejaron fuera {count} valores faltantes; cada valor conserva su lugar en el tiempo.";
     // Glossary.
     trMapeTerm: "MAPE", "MAPE";
@@ -63,6 +65,7 @@ words! {
     plainTrGrowth: "Here the line grows by the same share each period: {name} grows by about {rate} percent a period, so it would double in about {double} periods if that went on.", "Aquí la línea crece en la misma proporción cada periodo: {name} crece cerca de {rate} por ciento por periodo, así que se duplicaría en unos {double} periodos si eso siguiera.";
     plainTrShrink: "Here the line shrinks by the same share each period: {name} falls by about {rate} percent a period, so it would halve in about {double} periods if that went on.", "Aquí la línea se reduce en la misma proporción cada periodo: {name} baja cerca de {rate} por ciento por periodo, así que se reduciría a la mitad en unos {double} periodos si eso siguiera.";
     plainTrScurveRise: "Here the line is an S-shaped curve: {name} rises and levels off toward a ceiling of about {ceiling}.", "Aquí la línea es una curva en forma de S: {name} sube y se va nivelando hacia un techo de cerca de {ceiling}.";
+    plainTrScurveFallTo: "Here the line is an S-shaped curve: {name} falls and levels off toward a floor of about {floor}.", "Aquí la línea es una curva en forma de S: {name} baja y se va nivelando hacia un piso de cerca de {floor}.";
     plainTrScurveFall: "Here the line is an S-shaped curve: {name} falls and levels off toward a floor near 0.", "Aquí la línea es una curva en forma de S: {name} baja y se va nivelando hacia un piso cerca de 0.";
     plainTrScurveNoCeiling: "Here the S-shaped curve that fits best has no ceiling: over these data {name} keeps rising faster and faster, and shows no sign yet of levelling off, so another shape, such as steady growth, may describe it as well.", "Aquí la curva en forma de S que mejor ajusta no tiene techo: sobre estos datos {name} sigue subiendo cada vez más rápido y aún no muestra señal de nivelarse, así que otra forma, como un crecimiento constante, puede describirlo igual de bien.";
     plainTrMiss: "On average the line misses the values by {mad}, which is {mape} percent of a typical value; that average miss is the yardstick to compare one kind of line with another on the same data: the smaller, the closer the line follows them.", "En promedio la línea falla por {mad}, que es el {mape} por ciento de un valor típico; esa falla promedio es la vara para comparar un tipo de línea con otro sobre los mismos datos: cuanto menor, más de cerca los sigue la línea.";
@@ -83,6 +86,9 @@ words! {
     detailsTrScurve: "S-curve trend, Pearl and Reed's logistic (Proceedings of the National Academy of Sciences 6, 1920, 275–288), {equation}, with 10ᵃ the smallest power of ten at or above the largest value (a = {power}, a scale that changes no fit), fitted to the {n} values at t = 1, …, {end} by nonlinear least squares on the data's own scale, from eleven starts (the straight line through ln(K/yₜ − 1) for ceilings K from 1.0001 to 10 times the largest value), keeping the fit with the least Σ(yₜ − ŷₜ)². Intercept 10ᵃ/(b₀ + b₁) = {intercept}; asymptotic rate b₂ = {rate}.", "Tendencia de curva S, la logística de Pearl y Reed (Proceedings of the National Academy of Sciences 6, 1920, 275–288), {equation}, con 10ᵃ la menor potencia de diez igual o mayor que el valor más grande (a = {power}, una escala que no cambia el ajuste), ajustada a los {n} valores en t = 1, …, {end} por mínimos cuadrados no lineales en la escala de los datos, desde once inicios (la recta por ln(K/yₜ − 1) para techos K de 1.0001 a 10 veces el valor más grande), conservando el ajuste con la menor Σ(yₜ − ŷₜ)². Intersección 10ᵃ/(b₀ + b₁) = {intercept}; tasa asintótica b₂ = {rate}.";
     detailsTrAsymptote: "Asymptote 10ᵃ/b₀ = {asymptote}.", "Asíntota 10ᵃ/b₀ = {asymptote}.";
     detailsTrNoAsymptote: "Here b₀ ≤ 0, so the curve has no asymptote: it rises without bound and reaches infinity where b₀ + b₁·b₂ᵗ = 0.", "Aquí b₀ ≤ 0, así que la curva no tiene asíntota: sube sin límite y llega al infinito donde b₀ + b₁·b₂ᵗ = 0.";
+    detailsTrStartFall: "Since b₂ > 1, 10ᵃ/b₀ = {level} is the curve's starting level, which it approaches as t runs back before the data, not an asymptote ahead: as t grows the curve falls toward 0.", "Como b₂ > 1, 10ᵃ/b₀ = {level} es el nivel inicial de la curva, al que se acerca al retroceder t antes de los datos, no una asíntota por delante: al crecer t la curva baja hacia 0.";
+    detailsTrStartRise: "Since b₂ > 1, 10ᵃ/b₀ = {level} is the curve's starting level, which it approaches as t runs back before the data, not an asymptote ahead: as t grows the curve rises without bound and reaches infinity where b₀ + b₁·b₂ᵗ = 0.", "Como b₂ > 1, 10ᵃ/b₀ = {level} es el nivel inicial de la curva, al que se acerca al retroceder t antes de los datos, no una asíntota por delante: al crecer t la curva sube sin límite y llega al infinito donde b₀ + b₁·b₂ᵗ = 0.";
+    detailsTrNoStart: "Here b₀ ≤ 0 and b₂ > 1, so the curve has no asymptote: as t grows it falls toward 0, and as t runs back it reaches infinity where b₀ + b₁·b₂ᵗ = 0.", "Aquí b₀ ≤ 0 y b₂ > 1, así que la curva no tiene asíntota: al crecer t baja hacia 0, y al retroceder t llega al infinito donde b₀ + b₁·b₂ᵗ = 0.";
     detailsTrScurveHelp: "Common quality software's help does not say how it fits the S-curve or how it chooses a; the fits and forecasts do not depend on a.", "La ayuda del software de calidad habitual no dice cómo ajusta la curva S ni cómo elige a; los ajustes y pronósticos no dependen de a.";
     detailsTrAccuracy: "Accuracy, as common quality software defines it, with eₜ = yₜ − ŷₜ: MAPE = 100·Σ|eₜ/yₜ|/n = {mape} (over the values that are not 0), MAD = Σ|eₜ|/n = {mad}, MSD = Σeₜ²/n = {msd}.", "Exactitud, como la define el software de calidad habitual, con eₜ = yₜ − ŷₜ: MAPE = 100·Σ|eₜ/yₜ|/n = {mape} (sobre los valores distintos de 0), MAD = Σ|eₜ|/n = {mad}, MSD = Σeₜ²/n = {msd}.";
     detailsTrForecasts: "The forecasts are the fitted trend at t = {from}, …, {to}, from the origin t = {end}; they come without prediction intervals, since the trend's errors are seldom independent.", "Los pronósticos son la tendencia ajustada en t = {from}, …, {to}, desde el origen t = {end}; no traen intervalos de predicción, pues los errores de la tendencia rara vez son independientes.";
@@ -153,12 +159,22 @@ pub fn trend_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
             )
         }
         "scurve" => {
-            if value["ceiling"].as_bool() == Some(false) {
+            // 10ᵃ/(b₀ + b₁·b₂ᵗ): with b₂ < 1 it nears 10ᵃ/b₀ as t grows (from below when b₁ > 0,
+            // from above when b₁ < 0), or runs off to infinity when b₀ ≤ 0; with b₂ > 1 it falls
+            // toward 0 when b₁ > 0, and runs off to infinity when b₁ < 0.
+            let level = value["ceiling"].as_bool() != Some(false);
+            if b(2) > 1.0 {
+                if b(1) > 0.0 {
+                    m("plainTrScurveFall", &[("name", name.clone())])
+                } else {
+                    m("plainTrScurveNoCeiling", &[("name", name.clone())])
+                }
+            } else if !level {
                 m("plainTrScurveNoCeiling", &[("name", name.clone())])
-            } else if b(1) * (b(2) - 1.0) < 0.0 {
+            } else if b(1) > 0.0 {
                 m("plainTrScurveRise", &[("name", name.clone()), ("ceiling", sig(&value["asymptote"]))])
             } else {
-                m("plainTrScurveFall", &[("name", name.clone())])
+                m("plainTrScurveFallTo", &[("name", name.clone()), ("floor", sig(&value["asymptote"]))])
             }
         }
         _ => {
@@ -218,10 +234,14 @@ pub fn trend_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
             ]);
             join(vec![
                 m("detailsTrScurve", &values),
-                if value["ceiling"].as_bool() == Some(false) {
-                    p("detailsTrNoAsymptote")
-                } else {
-                    m("detailsTrAsymptote", &[("asymptote", num("sig6", f(&value["asymptote"])))])
+                match (value["ceiling"].as_bool() != Some(false), f(&value["rate"]) > 1.0) {
+                    (false, false) => p("detailsTrNoAsymptote"),
+                    (false, true) => p("detailsTrNoStart"),
+                    (true, false) => m("detailsTrAsymptote", &[("asymptote", num("sig6", f(&value["asymptote"])))]),
+                    (true, true) => m(
+                        if b(1) > 0.0 { "detailsTrStartFall" } else { "detailsTrStartRise" },
+                        &[("level", num("sig6", f(&value["asymptote"])))],
+                    ),
                 },
                 p("detailsTrScurveHelp"),
             ])

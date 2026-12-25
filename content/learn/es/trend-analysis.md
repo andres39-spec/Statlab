@@ -105,7 +105,7 @@ Los pedidos crecen cada vez más rápido: la línea recta se queda abajo en los 
 - **Compara las medidas de exactitud entre modelos,** pero no persigas diferencias pequeñas. Una brecha como 651 contra 655 es ruido.
 - **Revisa los residuos en el tiempo.** Una racha de residuos del mismo signo indica que la forma del modelo está mal, como con el ajuste lineal aquí.
 - **Lee los coeficientes en términos del negocio.** La pendiente lineal es la cantidad que se suma por periodo (14.9 pedidos al mes); el b₁ exponencial es el factor de crecimiento (1.02619, 2.6% al mes).
-- **Revisa el b₀ de la curva S.** Menor que 0, como aquí (−0.159846), los datos no muestran techo y la curva S es solo otra curva que sube; StatLab lo dice y no da asíntota.
+- **Revisa el b₀ de la curva S.** Menor que 0, como aquí (−0.159846), los datos no muestran techo y la curva S es solo otra curva que sube; StatLab lo dice y no da asíntota. Por encima de 1, b₂ hace que la curva baje, y 10ᵃ/b₀ es entonces el nivel del que parte, que StatLab rotula así.
 - **Trata las diferencias entre pronósticos como riesgo del modelo.** Cuando modelos razonables difieren en 57 pedidos a seis meses, esa dispersión es parte de la respuesta.
 
 ## Errores comunes
