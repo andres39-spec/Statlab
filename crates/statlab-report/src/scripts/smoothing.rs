@@ -265,8 +265,8 @@ elif method == "single":
             raise ValueError("Every value is the same, so every weight fits them exactly: give a weight.")
         a = optimal_single(s0)
     else:
-        if alpha_given is None or not 0 < alpha_given <= 1:
-            raise ValueError("The weight must be above 0 and at most 1.")
+        if alpha_given is None or not 0 <= alpha_given <= 1:
+            raise ValueError("The weight must lie between 0 and 1.")
         a = alpha_given
     s, sm = s0, []
     for y in d:
@@ -290,8 +290,8 @@ else:
             raise ValueError("The values lie on a straight line, so every pair of weights fits them exactly: give the weights.")
         a, g = optimal_double(l0, t0)
     else:
-        if alpha_given is None or gamma_given is None or not (0 < alpha_given <= 1 and 0 < gamma_given <= 1):
-            raise ValueError("The weights must be above 0 and at most 1.")
+        if alpha_given is None or gamma_given is None or not (0 <= alpha_given <= 1 and 0 <= gamma_given <= 1):
+            raise ValueError("The weights must lie between 0 and 1.")
         a, g = alpha_given, gamma_given
     level, slope_, levels, trends = l0, t0, [], []
     for y in d:

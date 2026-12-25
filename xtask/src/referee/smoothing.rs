@@ -212,6 +212,11 @@ fn edges(referee: &mut Referee) -> Result<()> {
     check(referee, "double", line, &settings("double", 3, false, None, 3, None), "double: a straight line, optimal")?;
     check(referee, "single", some(&wander), &settings("single", 3, false, Some((1.0, 1.0)), 3, None), "single: weight 1")?;
     check(referee, "double", some(&wander), &settings("double", 3, false, Some((1.0, 1.0)), 3, None), "double: weights 1")?;
+    // Weights of 0: the level, or the trend, never moves from its start.
+    check(referee, "single", some(&wander), &settings("single", 3, false, Some((0.0, 0.0)), 3, None), "single: weight 0")?;
+    check(referee, "double", some(&wander), &settings("double", 3, false, Some((0.0, 0.0)), 3, None), "double: weights 0")?;
+    check(referee, "double", some(&wander), &settings("double", 3, false, Some((0.0, 0.6)), 3, None), "double: level weight 0")?;
+    check(referee, "double", some(&wander), &settings("double", 3, false, Some((0.4, 0.0)), 3, None), "double: trend weight 0")?;
     check(referee, "moving-average", some(&wander), &settings("moving-average", 12, false, None, 2, None), "moving average: length n")?;
     check(
         referee,

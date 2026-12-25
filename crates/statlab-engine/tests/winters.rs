@@ -210,3 +210,147 @@ fn reproduces_the_learn_article() {
     let additive = run(&json!({ "values": shipments, "length": 4, "model": "additive" }));
     assert_eq!(at(&additive["accuracy"]["mape"], 2), 8.08);
 }
+
+/// The sum of squared one-step errors, worked out here on its own in the data's units: the
+/// engine's starting values (from its output) and the recursions as Winters gives them.
+fn independent_sse(ys: &[f64], p: usize, multiplicative: bool, initial: &Value, w: [f64; 3]) -> f64 {
+    let (mut l, mut t) = (initial["level"].as_f64().unwrap(), initial["trend"].as_f64().unwrap());
+    let mut s: Vec<f64> = initial["seasonal"].as_array().unwrap().iter().map(|x| x.as_f64().unwrap()).collect();
+    let mut total = 0.0;
+    for (i, &y) in ys.iter().enumerate() {
+        let si = s[i % p];
+        let (fit, nl, ns);
+        if multiplicative {
+            fit = (l + t) * si;
+            nl = w[0] * y / si + (1.0 - w[0]) * (l + t);
+            ns = w[2] * y / nl + (1.0 - w[2]) * si;
+        } else {
+            fit = l + t + si;
+            nl = w[0] * (y - si) + (1.0 - w[0]) * (l + t);
+            ns = w[2] * (y - nl) + (1.0 - w[2]) * si;
+        }
+        t = w[1] * (nl - l) + (1.0 - w[1]) * t;
+        l = nl;
+        s[i % p] = ns;
+        total += (y - fit) * (y - fit);
+    }
+    if total.is_finite() { total } else { f64::INFINITY }
+}
+
+/// Nelder and Mead's simplex on θ ∈ ℝ³ with each weight sin²θ, so every point of [0, 1]³ is
+/// reachable with no bound to hold, from 24 seeded starts: a search that shares nothing with the
+/// engine's.
+fn independent_least(f: &dyn Fn([f64; 3]) -> f64, seed: u64) -> f64 {
+    let map = |x: [f64; 3]| x.map(|t: f64| t.sin() * t.sin());
+    let g = |x: [f64; 3]| f(map(x));
+    let mut state = seed;
+    let mut next = || {
+        state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        (state >> 11) as f64 / (1u64 << 53) as f64
+    };
+    let mut best = f64::INFINITY;
+    for _ in 0..24 {
+        let x0 = [0, 1, 2].map(|_| next() * std::f64::consts::FRAC_PI_2);
+        let mut simplex = vec![x0];
+        for i in 0..3 {
+            let mut x = x0;
+            x[i] += 0.3;
+            simplex.push(x);
+        }
+        let mut values: Vec<f64> = simplex.iter().map(|x| g(*x)).collect();
+        for _ in 0..3000 {
+            let mut order: Vec<usize> = (0..4).collect();
+            order.sort_by(|&i, &j| values[i].total_cmp(&values[j]));
+            simplex = order.iter().map(|&i| simplex[i]).collect();
+            values = order.iter().map(|&i| values[i]).collect();
+            let c = [0, 1, 2].map(|j| (simplex[0][j] + simplex[1][j] + simplex[2][j]) / 3.0);
+            let at = |k: f64, x: [f64; 3]| [0, 1, 2].map(|j| c[j] + k * (x[j] - c[j]));
+            let r = at(-1.0, simplex[3]);
+            let fr = g(r);
+            if fr < values[0] {
+                let e = at(-2.0, simplex[3]);
+                let fe = g(e);
+                (simplex[3], values[3]) = if fe < fr { (e, fe) } else { (r, fr) };
+            } else if fr < values[2] {
+                (simplex[3], values[3]) = (r, fr);
+            } else {
+                let x = at(0.5, simplex[3]);
+                let fx = g(x);
+                if fx < values[3] {
+                    (simplex[3], values[3]) = (x, fx);
+                } else {
+                    for i in 1..4 {
+                        simplex[i] = [0, 1, 2].map(|j| simplex[0][j] + 0.5 * (simplex[i][j] - simplex[0][j]));
+                        values[i] = g(simplex[i]);
+                    }
+                }
+            }
+        }
+        best = best.min(values.iter().copied().fold(f64::INFINITY, f64::min));
+    }
+    best
+}
+
+/// The gate review's two series, where a simplex held inside the cube stopped on a face: the level's
+/// weight at 0, where the trend's has no effect, and the trend's at 0 short of 1.
+#[test]
+fn finds_weights_a_held_simplex_missed() {
+    let a = [
+        113.9557, 109.0137, 112.5486, 114.3191, 114.2105, 109.8336, 115.5515, 115.0068, 118.3974, 110.7894, 122.5862, 115.1422, 117.7502,
+        116.6165, 117.8906, 118.1997, 120.666, 110.7506, 120.5538, 119.228, 122.1132, 119.7242,
+    ];
+    let b = [
+        87.7183, 134.264, 100.265, 123.1474, 75.6069, 91.6064, 88.7902, 119.6164, 98.2693, 124.3819, 91.2557, 138.105, 105.2808, 125.2414,
+        80.9182, 95.2225, 89.1557, 126.1303, 103.7386, 126.4041, 98.3581, 145.0027, 114.4093, 138.618, 82.0809, 100.2339, 94.5129,
+        133.3396, 106.8967, 136.3819, 101.3529, 148.0208, 115.8412, 141.6344, 87.1301,
+    ];
+    for (values, p, model, want, msd) in
+        [(&a[..], 4, "additive", [0.00856, 1.0, 0.0], 3.7128), (&b[..], 10, "multiplicative", [0.00541, 1.0, 0.0], 91.2239 / 35.0)]
+    {
+        let out = run(&json!({ "values": values, "length": p, "model": model, "optimize": true }));
+        let w = &out["weights"];
+        let got = [w["level"].as_f64().unwrap(), w["trend"].as_f64().unwrap(), w["seasonal"].as_f64().unwrap()];
+        for i in 0..3 {
+            assert!((got[i] - want[i]).abs() < 5e-5, "{model}: {got:?} against {want:?}");
+        }
+        let have = out["accuracy"]["msd"].as_f64().unwrap();
+        assert!(have < msd * (1.0 + 1e-4), "{model}: MSD {have} against {msd}");
+    }
+}
+
+/// On seeded random series of both models and several seasonal lengths, no search of its own finds
+/// a sum of squared errors below the engine's by more than rounding.
+#[test]
+fn no_search_beats_the_optimal_weights() {
+    let mut state: u64 = 20261225;
+    let mut uniform = || {
+        state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        (state >> 11) as f64 / (1u64 << 53) as f64
+    };
+    for k in 0..40 {
+        let p = [2, 3, 4, 5, 7, 10, 12, 4][k % 8];
+        let multiplicative = k % 2 == 0;
+        let n = p * (2 + (uniform() * 4.0) as usize) + (uniform() * p as f64) as usize;
+        let pattern: Vec<f64> = (0..p).map(|_| 0.7 + 0.6 * uniform()).collect();
+        let (base, slope, noise) = (50.0 + 100.0 * uniform(), 2.0 * uniform() - 0.6, 0.02 + 0.1 * uniform());
+        let ys: Vec<f64> = (0..n)
+            .map(|t| {
+                let level = base + slope * t as f64;
+                let e = noise * level * (uniform() + uniform() + uniform() - 1.5);
+                let y = if multiplicative { level * pattern[t % p] + e } else { level + 20.0 * (pattern[t % p] - 1.0) + e };
+                (y.abs().max(1.0) * 1e4).round() / 1e4
+            })
+            .collect();
+        let model = if multiplicative { "multiplicative" } else { "additive" };
+        let out = run(&json!({ "values": ys, "length": p, "model": model, "optimize": true }));
+        let w = &out["weights"];
+        let weights = [w["level"].as_f64().unwrap(), w["trend"].as_f64().unwrap(), w["seasonal"].as_f64().unwrap()];
+        let f = |w: [f64; 3]| independent_sse(&ys, p, multiplicative, &out["initial"], w);
+        let engine = f(weights);
+        let other = independent_least(&f, k as u64 + 1);
+        assert!(
+            engine <= other * (1.0 + 1e-9) + 1e-12,
+            "series {k} ({model}, p = {p}, n = {n}): {weights:?} gives {engine}, a search finds {other}"
+        );
+    }
+}

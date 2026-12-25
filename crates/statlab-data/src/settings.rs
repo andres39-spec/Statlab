@@ -679,16 +679,6 @@ fn smoothing_shape(id: &str) -> Shape {
     obj(fields)
 }
 
-/// Given weights above 0; a moving average's origin from its length on.
-fn smoothing_ok(id: &str, s: &Js) -> bool {
-    let origin = maybe(field(s, "origin"));
-    match id {
-        "stat.time-series.moving-average" => origin.is_none_or(|o| o >= n(s, "length")),
-        "stat.time-series.double-exponential" => field(s, "optimal") == &Js::Bool(true) || (n(s, "alpha") > 0.0 && n(s, "gamma") > 0.0),
-        _ => field(s, "optimal") == &Js::Bool(true) || n(s, "alpha") > 0.0,
-    }
-}
-
 /// The capability analyses beyond the normal (P8d), by their menu id.
 fn capability_more_kind(id: &str) -> Option<&str> {
     match id {
@@ -2079,9 +2069,9 @@ pub fn valid(id: &str, s: &Js) -> bool {
         "stat.time-series.cross-correlation" => n(s, "x") != n(s, "y"),
         // P9: no more components than columns.
         "stat.multivariate.principal-components" => maybe(field(s, "components")).is_none_or(|k| k <= items(s, "columns").len() as f64),
-        "stat.time-series.moving-average" | "stat.time-series.single-exponential" | "stat.time-series.double-exponential" => {
-            smoothing_ok(id, s)
-        }
+        // P9: a moving average's origin from its length on; given smoothing weights may be 0, a
+        // part that never moves, as the shape's range allows.
+        "stat.time-series.moving-average" => maybe(field(s, "origin")).is_none_or(|o| o >= n(s, "length")),
         "stat.dominant-cause.end-count" => {
             // A column not given is null or −1.
             let given = |key: &str| n(s, key) >= 0.0;

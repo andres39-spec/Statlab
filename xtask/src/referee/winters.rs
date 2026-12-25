@@ -149,7 +149,7 @@ fn random(referee: &mut Referee) -> Result<()> {
         }
         let weights =
             [(random.next() * 100.0).round() / 100.0, (random.next() * 100.0).round() / 100.0, (random.next() * 100.0).round() / 100.0];
-        let optimize = n % 10 == 4;
+        let optimize = n % 5 == 4;
         let forecasts = (random.next() * 2.5 * length as f64).floor() as usize;
         let origin = if n % 4 == 1 { Some(2 * length + (random.next() * (count - 2 * length) as f64).floor() as usize) } else { None };
         let confidence = [0.95, 0.9, 0.99, 0.8, 0.999][n % 5];

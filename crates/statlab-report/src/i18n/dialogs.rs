@@ -1339,8 +1339,7 @@ pub const frSelectionHint: Localized = Localized {
 };
 pub const frAlphaEnter: Localized = Localized { en: "Alpha to enter", es: "Alfa para entrar" };
 pub const frAlphaRemove: Localized = Localized { en: "Alpha to remove", es: "Alfa para salir" };
-pub const frAlphaInvalid: Localized =
-    Localized { en: "Enter a number above 0 and at most 1.", es: "Escribe un número mayor que 0 y como máximo 1." };
+pub const frAlphaInvalid: Localized = Localized { en: "Enter a number from 0 to 1.", es: "Escribe un número de 0 a 1." };
 pub const frAlphaOrder: Localized = Localized {
     en: "The alpha to enter must be at most the alpha to remove.",
     es: "El alfa para entrar debe ser como máximo el alfa para salir.",
@@ -2767,8 +2766,7 @@ pub const smdOriginHint: Localized =
 pub const smdWhole: Localized = Localized { en: "Enter a whole number of 1 or more.", es: "Escribe un número entero de 1 o más." };
 pub const smdForecastsRange: Localized =
     Localized { en: "Enter a whole number from 0 to 1000.", es: "Escribe un número entero de 0 a 1000." };
-pub const smdWeightRange: Localized =
-    Localized { en: "Enter a number above 0 and at most 1.", es: "Escribe un número mayor que 0 y como máximo 1." };
+pub const smdWeightRange: Localized = Localized { en: "Enter a number from 0 to 1.", es: "Escribe un número de 0 a 1." };
 
 // P9: Winters' method.
 pub const windColumn: Localized = Localized { en: "Series in time order", es: "Serie en orden temporal" };

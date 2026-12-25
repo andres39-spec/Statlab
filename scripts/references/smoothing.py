@@ -293,6 +293,8 @@ ses('Values a billion off, optimal', [1e9 + v for v in INSERTS], forecasts=2)
 ses('Values near 1e-150, α = 0.35', [v * 1e-148 for v in WANDER], 0.35, forecasts=1)
 ses('The fewest values', [10, 12, 11], 0.5, forecasts=1)
 ses('The fewest values, optimal', [10, 12, 11.5], forecasts=1)
+# A given weight of 0: the smoothed value never leaves its start.
+ses('The inserts, α = 0', INSERTS, 0.0, forecasts=3)
 
 des('The Learn article’s fittings, optimal', FITTINGS, forecasts=6)
 des('The fittings, α = 0.3, γ = 0.1', FITTINGS, 0.3, 0.1, forecasts=6)
@@ -303,6 +305,10 @@ des('A wandering series, optimal', WANDER, forecasts=3)
 des('Values a billion off, optimal', [1e9 + v for v in FITTINGS], forecasts=2)
 des('Values near 1e140, α = 0.5, γ = 0.2', [v * 1e138 for v in GROWTH], 0.5, 0.2, forecasts=2)
 des('The fewest values', [3, 5, 4, 8], 0.4, 0.3, forecasts=2)
+# Given weights of 0: with α = 0 the level and trend follow the starting line whatever γ; with
+# γ = 0 the trend keeps the starting slope.
+des('The fittings, α = 0, γ = 0.4', FITTINGS, 0.0, 0.4, forecasts=4)
+des('The fittings, α = 0.3, γ = 0', FITTINGS, 0.3, 0.0, forecasts=4)
 
 # The e-Handbook's optimal single weight with its own start (0.977) and the double smoothing's
 # optimum along γ = 1, checked here; the engine's tests hold its recursions to them.
