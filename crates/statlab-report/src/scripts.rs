@@ -86,6 +86,10 @@ pub mod trend_analysis;
 pub mod vda5;
 // P9: Winters' method.
 pub mod winters;
+// P10: the Assistant's report cards.
+pub mod assistant;
+pub mod assistant_card;
+pub mod assistant_python;
 
 use serde::Serialize;
 use serde_json::Value;

@@ -78,6 +78,8 @@ pub mod decomposition;
 pub mod trend_analysis;
 // P9: Winters' method.
 pub mod winters;
+// P10: the Assistant's report cards.
+pub mod assistant;
 pub mod words;
 
 use serde_json::{Value, json};
@@ -146,6 +148,8 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         .chain(smoothing::WORDS)
         // P9: Winters' method.
         .chain(winters::WORDS)
+        // P10: the Assistant's report cards.
+        .chain(assistant::WORDS)
 }
 
 /// In plain words and The details of a result whose view writes them from its own numbers (the

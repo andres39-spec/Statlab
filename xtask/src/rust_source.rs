@@ -58,6 +58,8 @@ pub fn module_of(command: &str) -> Option<&'static str> {
         "stat.time-series.moving-average" | "stat.time-series.single-exponential" | "stat.time-series.double-exponential" => "smoothing",
         // P9: Winters' method.
         "stat.time-series.winters" => "winters",
+        // P10: the report cards.
+        area if area.starts_with("assistant.") => "assistant",
         "stat.dominant-cause.end-count"
         | "stat.dominant-cause.b-vs-c"
         | "stat.dominant-cause.paired-comparisons"

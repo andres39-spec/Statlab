@@ -16,6 +16,7 @@ use serde::de::DeserializeOwned;
 pub mod acceptance_chart;
 pub mod anom;
 pub mod anova;
+pub mod assistant;
 pub mod association;
 pub mod attribute_agreement;
 pub mod attribute_gage;
@@ -273,6 +274,14 @@ pub const COMMANDS: &[&str] = &[
     "stat.dominant-cause.product-process-search",
     // P9: Winters' method.
     "stat.time-series.winters",
+    // P10: the Assistant's report cards.
+    "assistant.msa",
+    "assistant.capability",
+    "assistant.graphs",
+    "assistant.tests",
+    "assistant.regression",
+    "assistant.doe",
+    "assistant.control-charts",
 ];
 
 /// The P8 charts that are not one of R3's control charts, though their ids share its families.
@@ -493,6 +502,10 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.dominant-cause.concentration" => run_with(input, |input| concentration::concentration(&input)),
         // P9: Winters' method.
         "stat.time-series.winters" => run_with(input, |input| winters::winters(&input)),
+        // P10: the Assistant's report cards.
+        area if area.starts_with("assistant.") && COMMANDS.contains(&area) => {
+            run_with(input, |input| assistant::report_card(area, &input))
+        }
         _ => Err(EngineError::new(format!("The Rust engine has no command named {command}."))),
     }
 }

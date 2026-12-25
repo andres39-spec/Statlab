@@ -783,6 +783,12 @@ pub struct Title {
 /// without its "…". Titles for commands whose menu label only makes sense inside its submenu come
 /// from `TITLES`.
 pub fn command_title(id: &str) -> Title {
+    let (en, es) = command_label(id).map_or((id, id), |label| (label.en, label.es));
+    Title { en: en.to_owned(), es: es.to_owned() }
+}
+
+/// The same as a text of both languages, or none for a command the menus do not have.
+pub fn command_label(id: &str) -> Option<Localized> {
     let titled = match id {
         "stat.quality.capability.normal" => Some(ui::capNormalTitle),
         "stat.quality.capability.nonnormal" => Some(ui::capNonnormalTitle),
@@ -793,9 +799,9 @@ pub fn command_title(id: &str) -> Title {
         "stat.quality.capability.poisson" => Some(ui::capPoissonTitle),
         _ => None,
     };
-    let label = titled.or_else(|| all_leaves().into_iter().find(|(known, _)| known == id).map(|(_, leaf)| leaf.label));
-    let (en, es) = label.map_or((id, id), |label| (label.en, label.es));
-    Title { en: without_ellipsis(en), es: without_ellipsis(es) }
+    let label = titled.or_else(|| all_leaves().into_iter().find(|(known, _)| known == id).map(|(_, leaf)| leaf.label))?;
+    let bare = |text: &'static str| text.strip_suffix('…').unwrap_or(text);
+    Some(Localized { en: bare(label.en), es: bare(label.es) })
 }
 
 #[cfg(test)]

@@ -1418,6 +1418,8 @@ pub fn read(id: &str, meta: &Js, value: Option<&Js>) -> Option<Js> {
         "stat.dominant-cause.product-process-search" => super::end_count::read_search(meta, value, true),
         // P9: Winters' method.
         "stat.time-series.winters" => super::winters::read_winters(meta, value),
+        // P10: the Assistant's report cards.
+        area if area.starts_with("assistant.") => super::assistant_card::read_card(area, meta, value),
         "stat.quality.attribute-agreement" => super::attribute_agreement::read_attribute_agreement(meta, value),
         "stat.quality.multi-vari" | "stat.quality.variability" => super::multi_vari::read_variation(meta, value),
         "stat.dominant-cause.measurement-agreement" => super::measurement_agreement::read_agreement(meta, value),
