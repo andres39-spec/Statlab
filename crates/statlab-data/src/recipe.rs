@@ -1001,6 +1001,7 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             ("cycleUnit", s("seconds")),
         ],
         // P9: Winters' method.
+        id if id.starts_with("assistant.") => crate::assistant::defaults(id),
         "stat.time-series.winters" => vec![
             ("model", s("multiplicative")),
             ("level", Js::Number(0.2)),

@@ -612,6 +612,23 @@ const GRAPH: MenuEntry = submenu(
     ],
 );
 
+const ASSISTANT: MenuEntry = submenu(
+    "assistant",
+    "Assistant",
+    "Asistente",
+    &[
+        command("msa", "Check a measurement system…", "Comprobar un sistema de medición…"),
+        command("capability", "Check whether a process meets its limits…", "Comprobar si un proceso cumple sus límites…"),
+        SEP,
+        command("graphs", "Choose a graph…", "Elegir una gráfica…"),
+        command("tests", "Compare with a target, two groups or more…", "Comparar con un objetivo, dos grupos o más…"),
+        command("regression", "Relate one thing to another…", "Relacionar una cosa con otra…"),
+        command("doe", "Plan and analyze an experiment…", "Planear y analizar un experimento…"),
+        SEP,
+        command("control-charts", "Choose a control chart…", "Elegir una gráfica de control…"),
+    ],
+);
+
 const PROJECT: MenuEntry = submenu(
     "project",
     "Project",
@@ -728,7 +745,7 @@ const HELP: MenuEntry = submenu(
     ],
 );
 /// The menu bar, left to right, in the conventional order for statistics software.
-pub const MENUS: &[MenuEntry] = &[FILE, DATA, CALC, STAT, GRAPH, PROJECT, HELP];
+pub const MENUS: &[MenuEntry] = &[FILE, DATA, CALC, STAT, GRAPH, ASSISTANT, PROJECT, HELP];
 
 /// `allLeaves`: every leaf with its dotted id (file.save, stat.basic.descriptive...).
 pub fn all_leaves() -> Vec<(String, MenuLeaf)> {

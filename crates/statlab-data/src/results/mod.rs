@@ -185,6 +185,14 @@ pub const ANALYSIS_IDS: &[&str] = &[
     "stat.time-series.double-exponential",
     // P9: Winters' method.
     "stat.time-series.winters",
+    // P10: the Assistant's report cards.
+    "assistant.msa",
+    "assistant.capability",
+    "assistant.graphs",
+    "assistant.tests",
+    "assistant.regression",
+    "assistant.doe",
+    "assistant.control-charts",
 ];
 
 /// `isAnalysisId`.

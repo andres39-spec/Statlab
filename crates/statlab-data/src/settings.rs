@@ -1595,6 +1595,8 @@ pub fn shape_of(id: &str) -> Option<Shape> {
         }
         // P9: Winters' method.
         "stat.time-series.winters" => winters_shape(),
+        // P10: the Assistant's report cards.
+        id if id.starts_with("assistant.") => return crate::assistant::shape(id),
         "stat.basic.descriptive" => obj(vec![("columns", columns(1, MANY))]),
         "stat.basic.graphical-summary" => obj(vec![("columns", columns(1, MANY)), ("confidence", Shape::Percent { min: 1.0, max: 99.99 })]),
         "stat.basic.normality" => obj(vec![("column", Shape::Column), ("test", choice(NORMALITY_TESTS))]),
@@ -2049,6 +2051,7 @@ pub fn valid(id: &str, s: &Js) -> bool {
         return capability_more_ok(analysis, s);
     }
     match id {
+        id if id.starts_with("assistant.") => crate::assistant::ok(s),
         "stat.quality.tolerance-intervals" => tolerance_interval_ok(s),
         "stat.quality.acceptance-sampling" => acceptance_ok(s),
         "stat.quality.gage.vda-5" => vda5_ok(s),
