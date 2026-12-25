@@ -141,7 +141,7 @@ fn rows(value: &Value) -> Vec<Value> {
 
 /// A correlation as plain words give it, and as The details give it.
 fn plain_r(value: &Value) -> Value {
-    num("fixed3", f(value))
+    num("fixed4", f(value))
 }
 
 fn detail_r(value: &Value) -> Value {
@@ -253,13 +253,13 @@ pub fn acf_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
         AcfShape::None => m("plainCgAcfNone", &[("p", p_value(p_last))]),
         AcfShape::Together => p("plainCgAcfTogether"),
         AcfShape::Fade { last, m: steps } => {
-            m("plainCgAcfFade", &[("r1", plain_r(&first["r"])), ("last", num("fixed3", last)), ("m", num("count", steps as f64))])
+            m("plainCgAcfFade", &[("r1", plain_r(&first["r"])), ("last", num("fixed4", last)), ("m", num("count", steps as f64))])
         }
         AcfShape::Neighbours => m("plainCgAcfNeighbours", &[("r1", plain_r(&first["r"]))]),
         AcfShape::Alternate => m("plainCgAcfAlternate", &[("r1", plain_r(&first["r"]))]),
         AcfShape::Late { s, rs } => m(
             if rs > 0.0 { "plainCgAcfLate" } else { "plainCgAcfLateOpposite" },
-            &[("s", num("count", s as f64)), ("rs", num("fixed3", rs))],
+            &[("s", num("count", s as f64)), ("rs", num("fixed4", rs))],
         ),
     }];
     if !beyond.is_empty() {
@@ -336,7 +336,7 @@ pub fn pacf_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     let phi1 = all.first().map_or(f64::NAN, |row| f(&row["phi"]));
     let mut finding = Vec::new();
     if cut == 1 {
-        finding.push(m("plainCgPacfCutOne", &[("phi1", num("fixed3", phi1))]));
+        finding.push(m("plainCgPacfCutOne", &[("phi1", num("fixed4", phi1))]));
     } else if cut > 1 {
         let values: Vec<Value> = all.iter().take(cut as usize).map(|row| plain_r(&row["phi"])).collect();
         finding.push(m("plainCgPacfCut", &[("p", num("count", cut as f64)), ("values", list(values))]));
@@ -348,7 +348,7 @@ pub fn pacf_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     if cut > 0 && !strays.is_empty() {
         finding.push(m("plainCgPacfStray", &[("list", lag_list(&strays)), ("lags", num("count", lags))]));
     }
-    finding.push(m("plainCgPacfLines", &[("limit", num("fixed3", f(&value["limit"])))]));
+    finding.push(m("plainCgPacfLines", &[("limit", num("fixed4", f(&value["limit"])))]));
     plain.push(join(finding));
     let mut next = vec![if cut > 0 {
         m("plainCgPacfNextCut", &[("p", num("count", cut as f64))])
@@ -417,20 +417,20 @@ pub fn ccf_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     let mut plain = vec![join(opening)];
     let mut finding = Vec::new();
     if r.abs() > limit {
-        let values = [("x", x.clone()), ("y", y.clone()), ("when", steps(k.abs())), ("r", num("fixed3", r))];
+        let values = [("x", x.clone()), ("y", y.clone()), ("when", steps(k.abs())), ("r", num("fixed4", r))];
         finding.push(match k {
             k if k < 0 => m("plainCgCcfFirstLeads", &values),
             k if k > 0 => m("plainCgCcfSecondLeads", &values),
-            _ => m("plainCgCcfSameTime", &[("r", num("fixed3", r))]),
+            _ => m("plainCgCcfSameTime", &[("r", num("fixed4", r))]),
         });
         finding.push(p(if r > 0.0 { "plainCgCcfSameWay" } else { "plainCgCcfOpposite" }));
-        finding.push(m("plainCgCcfLines", &[("limit", num("fixed3", limit))]));
+        finding.push(m("plainCgCcfLines", &[("limit", num("fixed4", limit))]));
         let others: Vec<i64> = beyond.iter().copied().filter(|lag| *lag != k).collect();
         if !others.is_empty() {
             finding.push(m("plainCgCcfOthers", &[("list", lag_list(&others))]));
         }
     } else {
-        finding.push(m("plainCgCcfNone", &[("limit", num("fixed3", limit)), ("r", num("fixed3", r)), ("k", num("number", k as f64))]));
+        finding.push(m("plainCgCcfNone", &[("limit", num("fixed4", limit)), ("r", num("fixed4", r)), ("k", num("number", k as f64))]));
     }
     plain.push(join(finding));
     let mut next = Vec::new();
