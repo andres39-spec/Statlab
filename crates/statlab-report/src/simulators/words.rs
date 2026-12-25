@@ -114,14 +114,14 @@ words! {
     lineGuide4: "At the end, see the truth. Then run the same number again, correcting the setting after every sample, and compare the bad shafts.",
         "Al final, mira la verdad. Luego repite el mismo número corrigiendo el ajuste después de cada muestra y compara los ejes malos.";
 
-    linePlainMade: "You turned {made} shafts, and {bad} of them were outside the drawing's limits.",
-        "Hiciste {made} ejes, y {bad} de ellos quedaron fuera de los límites del plano.";
-    linePlainBetter: "Had nobody touched the lathe, {alone} of the same shafts would have been bad: your stops and moves saved {saved}.",
-        "Si nadie hubiera tocado el torno, {alone} de los mismos ejes habrían salido malos: tus paros y movimientos salvaron {saved}.";
-    linePlainWorse: "Had nobody touched the lathe, only {alone} of the same shafts would have been bad: what you did cost {saved} more.",
-        "Si nadie hubiera tocado el torno, solo {alone} de los mismos ejes habrían salido malos: lo que hiciste costó {saved} más.";
-    linePlainSame: "Had nobody touched the lathe, just as many of the same shafts would have been bad.",
-        "Si nadie hubiera tocado el torno, habrían salido malos los mismos.";
+    linePlainMade: "You turned {made} shafts, {bad}. A bad shaft is one outside the drawing's limits.",
+        "Hiciste {made} ejes, {bad}. Un eje malo es uno fuera de los límites del plano.";
+    linePlainBetter: "Had nobody touched the lathe, there would have been {alone}: your stops and moves saved {saved}.",
+        "Si nadie hubiera tocado el torno, habría habido {alone}: tus paros y movimientos salvaron {saved}.";
+    linePlainWorse: "Had nobody touched the lathe, there would have been {alone}: what you did cost {saved} more.",
+        "Si nadie hubiera tocado el torno, habría habido {alone}: lo que hiciste costó {saved} más.";
+    linePlainSame: "Had nobody touched the lathe, there would have been just as many.",
+        "Si nadie hubiera tocado el torno, habría habido los mismos.";
     linePlainQuiet: "Nothing special happened in this run. The lathe only had its ordinary scatter, so any odd point you saw was luck, and the best move was to leave it alone.",
         "En esta corrida no pasó nada especial. El torno solo tuvo su dispersión de siempre, así que cualquier punto raro fue azar, y lo mejor era dejarlo en paz.";
     linePlainSetup: "The lathe was set wrong from the first shaft: every shaft came out {size} mm too {way}. A chart that takes its middle from these shafts moves with them and hides it, so give it the target as its known mean.",
@@ -138,9 +138,16 @@ words! {
     lineSmall: "small", "pequeños";
     lineLarger: "larger", "grandes";
     lineSmaller: "smaller", "pequeños";
-    linePlainFound: "You stopped after {parts} of those shafts, {bad} of them bad.", "Paraste después de {parts} de esos ejes, {bad} de ellos malos.";
-    linePlainMissed: "You never stopped for it, so {parts} shafts were turned that way, {bad} of them bad.",
-        "Nunca paraste por eso, así que se hicieron {parts} ejes así, {bad} de ellos malos.";
+    linePlainFound: "You stopped after {parts} of those shafts, {bad}.",
+        "Paraste después de {parts} de esos ejes, {bad}.";
+    linePlainMissed: "You never stopped for it, so {parts} shafts were turned that way, {bad}.",
+        "Nunca paraste por eso, así que se hicieron {parts} ejes así, {bad}.";
+    lineBadNone: "none of them bad", "ninguno malo";
+    lineBadOne: "1 of them bad", "1 de ellos malo";
+    lineBadMany: "{n} of them bad", "{n} de ellos malos";
+    lineShaftsNone: "no bad shafts", "ningún eje malo";
+    lineShaftsOne: "1 bad shaft", "1 eje malo";
+    lineShaftsMany: "{n} bad shafts", "{n} ejes malos";
     linePlainAhead: "You ended the run before that.", "Terminaste la corrida antes de eso.";
     linePlainFalseOne: "Once you stopped and there was nothing to find: 15 minutes without shafts. Even a steady process gives an odd point now and then.",
         "Una vez paraste y no había nada que encontrar: 15 minutos sin ejes. Hasta un proceso estable da un punto raro de vez en cuando.";
@@ -154,8 +161,8 @@ words! {
         "La próxima vez, toma los límites de las primeras dos horas y para en cuanto un punto cruce uno de ellos. Las muestras más grandes notan antes los cambios pequeños.";
     linePlainNextGood: "Now try a harder level, or smaller samples, and see how much longer the same kind of change takes to show.",
         "Ahora prueba un nivel más difícil, o muestras más pequeñas, y mira cuánto más tarda en notarse el mismo tipo de cambio.";
-    lineDetailsModel: "Model: x(i) = 20 + offset + Σ causes + σ·z(i), rounded to 0.001 mm, with σ = {sigma} mm for this process number. Left alone and centered, Cp = 0.050/(6σ) = {cp}.",
-        "Modelo: x(i) = 20 + ajuste + Σ causas + σ·z(i), redondeado a 0.001 mm, con σ = {sigma} mm para este número de proceso. Solo y centrado, Cp = 0.050/(6σ) = {cp}.";
+    lineDetailsModel: "Model: x(i) = 20 + offset + Σ causes + σ·z(i), rounded to a micrometer, with σ = {sigma} mm for this process number. Left alone and centered, Cp = 0.050/(6σ) = {cp}.",
+        "Modelo: x(i) = 20 + ajuste + Σ causas + σ·z(i), redondeado a un micrómetro, con σ = {sigma} mm para este número de proceso. Solo y centrado, Cp = 0.050/(6σ) = {cp}.";
     lineDetailsSpread: "Standard deviation of every shaft turned: {spread} mm, against {alone} mm for the same shafts without your stops and moves.",
         "Desviación estándar de todos los ejes hechos: {spread} mm, contra {alone} mm de los mismos ejes sin tus paros y movimientos.";
     lineDetailsShift: "{cause}: {delta}σ. An Xbar chart of n = {n} with 3-sigma limits signals it on any one sample with probability Φ(−3 + δ√n) + Φ(−3 − δ√n) = {power}, so after {arl} samples on average.",
@@ -254,6 +261,12 @@ words! {
     catBall: "Ball", "Pelota";
     catFoam: "Foam", "Espuma";
     catRubber: "Rubber", "Goma";
+    catThePull: "the pull angle", "el ángulo de tiro";
+    catTheStop: "the stop angle", "el ángulo de tope";
+    catTheHook: "the hook height", "la altura del gancho";
+    catTheTension: "the band tension", "la tensión de la banda";
+    catTheCup: "the cup position", "la posición de la copa";
+    catTheBall: "the ball", "la pelota";
     catUnitDegrees: "degrees", "grados";
     catUnitCentimeters: "cm", "cm";
     catUnitNewtons: "newtons", "newtons";
@@ -296,10 +309,13 @@ words! {
 
     catPlainNone: "You have not aimed at the target yet, {target} cm away. Here is how this catapult works, so you can.",
         "Todavía no le has tirado al blanco, que está a {target} cm. Así funciona esta catapulta, para que puedas.";
-    catPlainAimed: "Your last {n} shots at the target landed at {mean} cm on average, and the target was at {target} cm: {hits} of them hit it, within 10 cm.",
-        "Tus últimos {n} tiros al blanco cayeron a {mean} cm en promedio, y el blanco estaba a {target} cm: {hits} de ellos acertaron, a no más de 10 cm.";
+    catPlainAimed: "Your last {n} shots at the target landed at {mean} cm on average, and the target was at {target} cm: {hits}. A hit lands within 10 cm.",
+        "Tus últimos {n} tiros al blanco cayeron a {mean} cm en promedio, y el blanco estaba a {target} cm: {hits}. Un acierto cae a no más de 10 cm.";
     catPlainAimedOne: "Your last shot at the target landed at {mean} cm, and the target was at {target} cm.",
         "Tu último tiro al blanco cayó a {mean} cm, y el blanco estaba a {target} cm.";
+    catHitsNone: "none of them hit it", "ninguno acertó";
+    catHitsOne: "1 of them hit it", "1 acertó";
+    catHitsMany: "{n} of them hit it", "{n} acertaron";
     catPlainOn: "Those settings are right: in the long run they land at {truth} cm. What is left is the shots' own scatter.",
         "Esos ajustes son correctos: a la larga caen a {truth} cm. Lo que queda es la dispersión propia de los tiros.";
     catPlainOff: "In the long run those settings land at {truth} cm, {off} cm {way}, so the misses are more than luck: move a setting, don't blame the shot.",
@@ -314,8 +330,8 @@ words! {
     catPlainEach: "{name} ({size} cm {way})", "{name} ({size} cm más {way})";
     catPlainBend: "The stop angle is not a straight line: the ball flies farthest near {best} degrees and falls shorter on both sides. Two levels alone would miss that, which is why a design has center points.",
         "El ángulo de tope no es una línea recta: la pelota llega más lejos cerca de {best} grados y cae antes a ambos lados. Con solo dos niveles no se vería; por eso un diseño lleva puntos centrales.";
-    catPlainTogether: "Settings work together: going from the lowest to the highest {a} adds {low} cm when {b} is at its lowest, and {high} cm when it is at its highest.",
-        "Los ajustes trabajan juntos: ir del extremo más bajo al más alto de {a} suma {low} cm cuando {b} está en su punto más bajo, y {high} cm cuando está en el más alto.";
+    catPlainTogether: "Settings work together: taking {a} from one end to the other adds {low} cm when {b} is at its lowest, and {high} cm when it is at its highest.",
+        "Los ajustes trabajan juntos: llevar {a} de un extremo al otro suma {low} cm cuando {b} está en su punto más bajo, y {high} cm cuando está en el más alto.";
     catPlainTires: "The band tires as you shoot: after your {n} shots the same settings land {lost} cm nearer. Shooting the runs in random order keeps that from passing for the effect of a setting.",
         "La banda se cansa al disparar: después de tus {n} tiros, los mismos ajustes caen {lost} cm más cerca. Disparar las corridas en orden aleatorio evita que eso parezca el efecto de un ajuste.";
     catDetailsModel: "Mechanics: the band pulls with T + k(L − 0.15 m) newtons, k = {k} N/m here, and gives the arm E = ∫ from the stop to the pull angle, of which {share} reaches the arm and the ball; the ball leaves at the stop angle less 90° and flies with drag c·v² (fourth-order Runge-Kutta, 2 ms steps).",

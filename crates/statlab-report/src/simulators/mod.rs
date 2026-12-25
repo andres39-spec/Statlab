@@ -37,6 +37,16 @@ impl Page {
         value.to_string()
     }
 
+    /// A count in words: none, one or many.
+    fn count(self, n: usize, [none, one, many]: [Localized; 3]) -> String {
+        let text = match n {
+            0 => none,
+            1 => one,
+            _ => many,
+        };
+        self.t(text, &[("n", &n.to_string())])
+    }
+
     /// `a, b and c`.
     fn list(self, items: &[String]) -> String {
         match items {
@@ -105,7 +115,8 @@ pub fn clock(minute: usize) -> String {
 /// The lathe with the shaft it turns, and the last sample between the drawing's limits, much enlarged.
 pub fn line_picture(run: &Run, page: Page) -> Drawing {
     let (width, height) = (480.0, 170.0);
-    let mut shapes = vec![Shape::text(width / 2.0, 14.0, page.t(linePictureTitle, &[]), ColorRole::Text).anchor(Anchor::Middle).bold(true).size(12.0)];
+    let mut shapes =
+        vec![Shape::text(width / 2.0, 14.0, page.t(linePictureTitle, &[]), ColorRole::Text).anchor(Anchor::Middle).bold(true).size(12.0)];
     // The headstock with its chuck, the shaft, the tailstock and the bed.
     let gray = |x: f64, y: f64, w: f64, h: f64| Shape::rect(x, y, w, h, Some(ColorRole::Grid), ColorRole::Axis, 1.0);
     shapes.extend([
@@ -119,14 +130,21 @@ pub fn line_picture(run: &Run, page: Page) -> Drawing {
         // The insert and its holder, cutting along the shaft as the run goes on.
         {
             let at = 90.0 + 118.0 * (run.now as f64 / line::PARTS as f64).min(1.0);
-            Shape::polygon(vec![[at, 101.0], [at + 10.0, 113.0], [at + 10.0, 130.0], [at - 10.0, 130.0], [at - 10.0, 113.0]], ColorRole::Series2, ColorRole::Axis, 1.0)
-                .part("insert")
+            Shape::polygon(
+                vec![[at, 101.0], [at + 10.0, 113.0], [at + 10.0, 130.0], [at - 10.0, 130.0], [at - 10.0, 113.0]],
+                ColorRole::Series2,
+                ColorRole::Axis,
+                1.0,
+            )
+            .part("insert")
         },
     ]);
     // The scale: the drawing's limits, the target and the last sample's shafts.
     let y = |size: f64| 88.0 - (size - line::TARGET) / (line::UPPER - line::TARGET) * 38.0;
     let (left, right) = (300.0, 420.0);
-    for (size, color, dash) in [(line::UPPER, ColorRole::Limit, false), (line::TARGET, ColorRole::Center, true), (line::LOWER, ColorRole::Limit, false)] {
+    for (size, color, dash) in
+        [(line::UPPER, ColorRole::Limit, false), (line::TARGET, ColorRole::Center, true), (line::LOWER, ColorRole::Limit, false)]
+    {
         shapes.push(Shape::line(left, y(size), right, y(size), color, 1.5).dash(dash));
         shapes.push(Shape::text(right + 5.0, y(size) + 4.0, page.number(size, 3), ColorRole::Muted).size(11.0));
     }
@@ -137,15 +155,19 @@ pub fn line_picture(run: &Run, page: Page) -> Drawing {
             for (i, (&size, part)) in sample.sizes.iter().zip(&sample.parts).enumerate() {
                 let color = if line::is_bad(size) { ColorRole::Limit } else { ColorRole::Point };
                 let at = y(size).clamp(26.0, height - 8.0);
-                shapes.push(
-                    Shape::circle(left + step * (i + 1) as f64, at, 4.0, Some(color), color, 1.0)
-                        .part("dot")
-                        .tip(format!("{} {part}: {} mm", page.t(linePart, &[]), page.number(size, 3))),
-                );
+                shapes.push(Shape::circle(left + step * (i + 1) as f64, at, 4.0, Some(color), color, 1.0).part("dot").tip(format!(
+                    "{} {part}: {} mm",
+                    page.t(linePart, &[]),
+                    page.number(size, 3)
+                )));
             }
             page.t(
                 linePictureLabel,
-                &[("mean", &page.number(sample.mean(), 4)), ("lower", &page.number(line::LOWER, 3)), ("upper", &page.number(line::UPPER, 3))],
+                &[
+                    ("mean", &page.number(sample.mean(), 4)),
+                    ("lower", &page.number(line::LOWER, 3)),
+                    ("upper", &page.number(line::UPPER, 3)),
+                ],
             )
         }
     };
@@ -168,7 +190,13 @@ pub fn line_chart(run: &Run, truth: bool, page: Page) -> Drawing {
         640.0,
         300.0,
         12.0,
-        AxisSpec::Linear { lo: 0.0, hi: if truth { run.now.max(1) } else { line::PARTS } as f64, pad: Some(0.02), zero: false, integer: true },
+        AxisSpec::Linear {
+            lo: 0.0,
+            hi: if truth { run.now.max(1) } else { line::PARTS } as f64,
+            pad: Some(0.02),
+            zero: false,
+            integer: true,
+        },
         AxisSpec::linear(low, high, 0.08),
         page.decimal,
     );
@@ -178,19 +206,26 @@ pub fn line_chart(run: &Run, truth: bool, page: Page) -> Drawing {
     options.top_room = truth.then_some(28.0);
     let f = frame(&options);
     let mut shapes = f.shapes.clone();
-    for (size, color, dash) in [(line::UPPER, ColorRole::Limit, false), (line::TARGET, ColorRole::Center, true), (line::LOWER, ColorRole::Limit, false)] {
+    for (size, color, dash) in
+        [(line::UPPER, ColorRole::Limit, false), (line::TARGET, ColorRole::Center, true), (line::LOWER, ColorRole::Limit, false)]
+    {
         shapes.push(Shape::line(f.left, f.y(size), f.right, f.y(size), color, 1.2).dash(dash).part("spec"));
     }
     for (part, size) in &points {
         let color = if line::is_bad(*size) { ColorRole::Limit } else { ColorRole::Point };
-        shapes.push(
-            Shape::circle(f.x(*part as f64), f.y(*size), 2.4, Some(color), color, 1.0)
-                .part("dot")
-                .tip(format!("{} {part}: {} mm", page.t(linePart, &[]), page.number(*size, 3))),
-        );
+        shapes.push(Shape::circle(f.x(*part as f64), f.y(*size), 2.4, Some(color), color, 1.0).part("dot").tip(format!(
+            "{} {part}: {} mm",
+            page.t(linePart, &[]),
+            page.number(*size, 3)
+        )));
     }
     if truth {
-        let marks = run.process.causes.iter().filter(|cause| cause.start <= run.now).map(|cause| (cause.start, mark_words(cause.kind), ColorRole::Series2));
+        let marks = run
+            .process
+            .causes
+            .iter()
+            .filter(|cause| cause.start <= run.now)
+            .map(|cause| (cause.start, mark_words(cause.kind), ColorRole::Series2));
         let stops = run.stops.iter().map(|stop| (stop.after, lineMarkStop, ColorRole::Muted));
         // The names on two rows, so neighbors do not cover each other.
         for (i, (at, name, color)) in marks.chain(stops).enumerate() {
@@ -203,8 +238,10 @@ pub fn line_chart(run: &Run, truth: bool, page: Page) -> Drawing {
                     .size(11.0),
             );
         }
-        let path: Vec<Point> =
-            (1..=run.now).filter(|&part| run.parts[part - 1].is_some()).map(|part| [f.x(part as f64), f.y(center(part)).clamp(f.top, f.bottom)]).collect();
+        let path: Vec<Point> = (1..=run.now)
+            .filter(|&part| run.parts[part - 1].is_some())
+            .map(|part| [f.x(part as f64), f.y(center(part)).clamp(f.top, f.bottom)])
+            .collect();
         if path.len() > 1 {
             shapes.push(Shape::path(path, ColorRole::Series2, 2.0).part("truth"));
         }
@@ -247,8 +284,9 @@ fn cause_words(cause: &Cause, page: Page) -> String {
 pub fn line_debrief(run: &Run, page: Page) -> Told {
     let d = run.debrief();
     let count = |n: usize| page.whole(n);
-    let mut opening = vec![page.t(linePlainMade, &[("made", &count(d.made)), ("bad", &count(d.bad))])];
-    let alone = count(d.bad_alone);
+    let bad = |n: usize| page.count(n, [lineBadNone, lineBadOne, lineBadMany]);
+    let mut opening = vec![page.t(linePlainMade, &[("made", &count(d.made)), ("bad", &bad(d.bad))])];
+    let alone = page.count(d.bad_alone, [lineShaftsNone, lineShaftsOne, lineShaftsMany]);
     opening.push(match d.bad.cmp(&d.bad_alone) {
         std::cmp::Ordering::Less => page.t(linePlainBetter, &[("alone", &alone), ("saved", &count(d.bad_alone - d.bad))]),
         std::cmp::Ordering::Greater => page.t(linePlainWorse, &[("alone", &alone), ("saved", &count(d.bad - d.bad_alone))]),
@@ -259,7 +297,7 @@ pub fn line_debrief(run: &Run, page: Page) -> Told {
         plain.push(page.t(linePlainQuiet, &[]));
     }
     for caught in &d.causes {
-        let numbers = [("parts", &*count(caught.parts)), ("bad", &*count(caught.bad))];
+        let numbers = [("parts", &*count(caught.parts)), ("bad", &*bad(caught.bad))];
         let end = match (caught.begun, caught.found) {
             (false, _) => page.t(linePlainAhead, &[]),
             (true, Some(_)) => page.t(linePlainFound, &numbers),
@@ -281,7 +319,7 @@ pub fn line_debrief(run: &Run, page: Page) -> Told {
             plain.push(page.t(linePlainHelped, &[("n", &count(d.moves))]));
         }
     }
-    let late = d.causes.iter().any(|caught| caught.begun && caught.parts > 120);
+    let late = d.causes.iter().any(|caught| caught.bad >= 5);
     plain.push(page.t(if missed || late { linePlainNextMissed } else { linePlainNextGood }, &[]));
 
     let sigma = run.process.sigma;
@@ -352,7 +390,10 @@ impl StudyResult {
     /// The numbers of the engine's answer to those commands.
     pub fn read(plan: &gage::Plan, output: &serde_json::Value) -> Option<StudyResult> {
         if plan.study == Study::Masters {
-            return Some(StudyResult::Masters { slope: output.pointer("/fit/slope")?.as_f64()?, bias: output.pointer("/average/bias")?.as_f64()? });
+            return Some(StudyResult::Masters {
+                slope: output.pointer("/fit/slope")?.as_f64()?,
+                bias: output.pointer("/average/bias")?.as_f64()?,
+            });
         }
         let row = |source: &str| output["components"].as_array()?.iter().find(|row| row["source"] == source);
         let sd = |source: &str| row(source)?["stdev"].as_f64();
@@ -380,7 +421,11 @@ pub fn gauge_picture(value: Option<f64>, steps: f64, page: Page) -> Drawing {
         gray(86.0, 40.0, 40.0, 14.0),
         gray(126.0, 26.0, 164.0, 48.0),
         Shape::rect(140.0, 33.0, 104.0, 34.0, Some(ColorRole::Paper), ColorRole::Axis, 1.0),
-        Shape::text(238.0, 57.0, shown.clone().unwrap_or_else(|| "--".to_owned()), ColorRole::Text).anchor(Anchor::End).bold(true).size(20.0).part("reading"),
+        Shape::text(238.0, 57.0, shown.clone().unwrap_or_else(|| "--".to_owned()), ColorRole::Text)
+            .anchor(Anchor::End)
+            .bold(true)
+            .size(20.0)
+            .part("reading"),
         Shape::text(252.0, 57.0, "mm", ColorRole::Muted).size(12.0),
         Shape::text(290.0, 92.0, format!("{} mm", page.number(1.0 / steps, 3)), ColorRole::Muted).anchor(Anchor::End).size(11.0),
     ];
@@ -420,11 +465,12 @@ pub fn gauge_chart(gauge: &Gauge, errors: &[(usize, f64, f64)], page: Page) -> D
     }
     for (person, size, error) in errors {
         let color = colors[*person];
-        shapes.push(
-            Shape::circle(f.x(*size), f.y(*error), 3.0, None, color, 1.3)
-                .part("dot")
-                .tip(format!("{}, {} mm: {} mm", gage::OPERATORS[*person], page.number(*size, 4), page.number(*error, 4))),
-        );
+        shapes.push(Shape::circle(f.x(*size), f.y(*error), 3.0, None, color, 1.3).part("dot").tip(format!(
+            "{}, {} mm: {} mm",
+            gage::OPERATORS[*person],
+            page.number(*size, 4),
+            page.number(*error, 4)
+        )));
     }
     let label = page.t(
         gageChartLabel,
@@ -470,7 +516,9 @@ fn crossed_debrief(gauge: &Gauge, plan: &gage::Plan, study: Option<StudyResult>,
     let truth = gauge.truth(plan);
     let share = page.number(truth.share, 1);
     let mine = match study {
-        Some(StudyResult::Crossed { repeatability, reproducibility, gauge, part, share }) => Some([repeatability, reproducibility, gauge, part, share]),
+        Some(StudyResult::Crossed { repeatability, reproducibility, gauge, part, share }) => {
+            Some([repeatability, reproducibility, gauge, part, share])
+        }
         _ => None,
     };
     let first = match mine {
@@ -555,7 +603,8 @@ fn masters_debrief(gauge: &Gauge, study: Option<StudyResult>, page: Page) -> Tol
         _ => None,
     };
     if let Some((_, bias)) = mine {
-        first = format!("{first} {}", page.t(gagePlainMastersStudy, &[("study", &page.number(bias, 4)), ("truth", &page.number(truth, 4))]));
+        first =
+            format!("{first} {}", page.t(gagePlainMastersStudy, &[("study", &page.number(bias, 4)), ("truth", &page.number(truth, 4))]));
     }
     // Over the range the slope moves the error by less than half a step: no one could see it.
     let sloped = (at(4) - at(0)).abs() > 0.002;
@@ -626,7 +675,11 @@ pub fn catapult_picture(session: &Session, settings: &Settings, page: Page) -> D
     // The target: 10 cm each way counts as a hit.
     let (from, to) = (f.x(target - catapult::HIT), f.x(target + catapult::HIT));
     shapes.push(Shape::rect(from, f.bottom - 7.0, to - from, 7.0, Some(ColorRole::Center), ColorRole::Center, 1.0).part("target"));
-    shapes.push(Shape::text((from + to) / 2.0, f.bottom - 12.0, format!("{} cm", page.number(target, 0)), ColorRole::Center).anchor(Anchor::Middle).size(11.0));
+    shapes.push(
+        Shape::text((from + to) / 2.0, f.bottom - 12.0, format!("{} cm", page.number(target, 0)), ColorRole::Center)
+            .anchor(Anchor::Middle)
+            .size(11.0),
+    );
     // The base, the post with its hook, the arm at the stop and, dashed, where it was pulled to.
     let arm = |degrees: f64| {
         let turn = degrees * std::f64::consts::PI / 180.0;
@@ -636,11 +689,14 @@ pub fn catapult_picture(session: &Session, settings: &Settings, page: Page) -> D
     let segment = |a: Point, b: Point, color: ColorRole, w: f64| Shape::line(a[0], a[1], b[0], b[1], color, w);
     shapes.push(segment(at(-14.0, 0.0), pivot, ColorRole::Axis, 2.0));
     shapes.push(segment(at(6.0, 0.0), pivot, ColorRole::Axis, 2.0));
-    shapes.push(segment(at(10.0, 0.0), at(10.0, 22.0), ColorRole::Axis, 3.0));
+    shapes.push(segment(at(10.0, 0.0), at(10.0, 10.0 + settings.hook), ColorRole::Axis, 3.0));
     shapes.push(segment(pivot, pulled, ColorRole::Muted, 1.5).dash(true));
     shapes.push(segment(pivot, stop, ColorRole::Text, 3.0).part("arm"));
     let band = settings.stop * std::f64::consts::PI / 180.0;
-    shapes.push(segment(at(10.0, 10.0 + settings.hook), at(12.0 * libm::cos(band), 10.0 + 12.0 * libm::sin(band)), ColorRole::Series2, 1.5).part("band"));
+    shapes.push(
+        segment(at(10.0, 10.0 + settings.hook), at(12.0 * libm::cos(band), 10.0 + 12.0 * libm::sin(band)), ColorRole::Series2, 1.5)
+            .part("band"),
+    );
     let ball = if settings.ball == Ball::Foam { ColorRole::Series3 } else { ColorRole::Point };
     shapes.push(Shape::circle(stop[0], stop[1], 4.0, Some(ball), ball, 1.0));
     let earlier = session.shots.len().saturating_sub(40);
@@ -655,7 +711,10 @@ pub fn catapult_picture(session: &Session, settings: &Settings, page: Page) -> D
     let label = match last {
         None => page.t(catPictureLabel, &[("stop", &page.number(settings.stop, 1)), ("target", &to_target[0].1)]),
         Some((path, (_, distance))) => {
-            shapes.push(Shape::path(path.iter().step_by(4).chain(path.last()).map(|p| at(100.0 * p[0], 100.0 * p[1])).collect(), ball, 1.8).part("flight"));
+            shapes.push(
+                Shape::path(path.iter().step_by(4).chain(path.last()).map(|p| at(100.0 * p[0], 100.0 * p[1])).collect(), ball, 1.8)
+                    .part("flight"),
+            );
             page.t(catPictureShot, &[("distance", &page.number(distance, 0)), ("target", &to_target[0].1)])
         }
     };
@@ -673,7 +732,12 @@ pub fn catapult_debrief(session: &Session, page: Page) -> Told {
         None => plain.push(page.t(catPlainNone, &[("target", &target)])),
         Some((settings, distances)) => {
             let hits = distances.iter().filter(|&&x| (x - catapult.target).abs() <= catapult::HIT).count();
-            let told = [("n", page.whole(distances.len())), ("mean", cm(mean(&distances))), ("target", target.clone()), ("hits", page.whole(hits))];
+            let told = [
+                ("n", page.whole(distances.len())),
+                ("mean", cm(mean(&distances))),
+                ("target", target.clone()),
+                ("hits", page.count(hits, [catHitsNone, catHitsOne, catHitsMany])),
+            ];
             let told: Vec<(&str, &str)> = told.iter().map(|(key, value)| (*key, value.as_str())).collect();
             let expected = catapult.expected(&settings, shots);
             let off = expected - catapult.target;
@@ -689,7 +753,8 @@ pub fn catapult_debrief(session: &Session, page: Page) -> Told {
     let effects = catapult.effects(&MIDDLE);
     let mut order: Vec<usize> = (0..FACTORS.len()).collect();
     order.sort_by(|&a, &b| effects[b].abs().total_cmp(&effects[a].abs()));
-    let name = |i: usize| factor_words(FACTORS[i]).get(page.lang).to_lowercase();
+    let the = [catThePull, catTheStop, catTheHook, catTheTension, catTheCup, catTheBall];
+    let name = |i: usize| the[i].get(page.lang).to_owned();
     let each = |i: usize, text: Localized| {
         let way = if effects[i] > 0.0 { catFarther } else { catNearer };
         page.t(text, &[("name", &name(i)), ("size", &cm(effects[i].abs())), ("way", way.get(page.lang))])
@@ -708,7 +773,9 @@ pub fn catapult_debrief(session: &Session, page: Page) -> Told {
     if lost >= 1.0 {
         plain.push(page.t(catPlainTires, &[("n", &page.whole(shots)), ("lost", &cm(lost))]));
     }
-    let list: Vec<String> = (0..FACTORS.len()).map(|i| format!("{} {}", name(i), page.number(effects[i], 1))).collect();
+    let list: Vec<String> = (0..FACTORS.len())
+        .map(|i| format!("{} {}", factor_words(FACTORS[i]).get(page.lang).to_lowercase(), page.number(effects[i], 1)))
+        .collect();
     let percent = |value: f64, decimals: usize| format!("{}%", page.number(100.0 * value, decimals));
     Told {
         plain,

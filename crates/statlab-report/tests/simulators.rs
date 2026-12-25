@@ -179,7 +179,8 @@ fn every_session_of_the_catapult_is_told_in_plain_words() {
 #[test]
 fn every_word_is_in_both_languages_with_the_same_places() {
     let places = |text: &str| {
-        let mut found: Vec<String> = text.split('{').skip(1).filter_map(|rest| rest.split_once('}')).map(|(name, _)| name.to_owned()).collect();
+        let mut found: Vec<String> =
+            text.split('{').skip(1).filter_map(|rest| rest.split_once('}')).map(|(name, _)| name.to_owned()).collect();
         found.sort();
         found.dedup();
         found
