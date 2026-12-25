@@ -65,6 +65,9 @@ use super::power::{PowerSettings, power_script};
 use super::pre_control::{PreControlSettings, pre_control_script};
 // P9: the correlograms.
 use super::correlogram::{CorrelogramSettings, CrossCorrelationSettings, correlogram_script, cross_correlation_script};
+// P9: principal components and item analysis.
+use super::item_analysis::{ItemAnalysisSettings, item_analysis_script};
+use super::principal_components::{PrincipalComponentsSettings, principal_components_script};
 use super::probability_plot::probability_plot_script;
 use super::rare_events::{RareEventSettings, rare_event_script};
 use super::readers::{finished_status, read};
@@ -235,6 +238,9 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.time-series.autocorrelation", "autocorrelation.py"),
     ("stat.time-series.partial-autocorrelation", "partial_autocorrelation.py"),
     ("stat.time-series.cross-correlation", "cross_correlation.py"),
+    // P9: principal components and item analysis.
+    ("stat.multivariate.principal-components", "principal_components.py"),
+    ("stat.multivariate.item", "item_analysis.py"),
     ("stat.dominant-cause.end-count", "end_count_test.py"),
     ("stat.dominant-cause.b-vs-c", "b_vs_c_test.py"),
     ("stat.dominant-cause.paired-comparisons", "paired_comparisons.py"),
@@ -1419,6 +1425,19 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 target: nullable(s, "target")?,
             },
         )?,
+        // P9: principal components and item analysis.
+        "stat.multivariate.principal-components" => principal_components_script(
+            ws,
+            &PrincipalComponentsSettings {
+                columns: columns(s, "columns")?,
+                matrix: text(s, "matrix")?,
+                components: nullable(s, "components")?.map(|k| k.max(0.0) as usize),
+                scores: flag(s, "scores")?,
+            },
+        )?,
+        "stat.multivariate.item" => {
+            item_analysis_script(ws, &ItemAnalysisSettings { columns: columns(s, "columns")?, standardize: flag(s, "standardize")? })?
+        }
         "stat.quality.oee" => {
             let typed = field(s, "numbers")?;
             oee_script(

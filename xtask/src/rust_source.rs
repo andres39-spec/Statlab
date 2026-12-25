@@ -51,6 +51,9 @@ pub fn module_of(command: &str) -> Option<&'static str> {
         "stat.time-series.autocorrelation" | "stat.time-series.partial-autocorrelation" | "stat.time-series.cross-correlation" => {
             "correlogram"
         }
+        // P9: principal components and item analysis.
+        "stat.multivariate.principal-components" => "principal_components",
+        "stat.multivariate.item" => "item_analysis",
         "stat.dominant-cause.end-count"
         | "stat.dominant-cause.b-vs-c"
         | "stat.dominant-cause.paired-comparisons"

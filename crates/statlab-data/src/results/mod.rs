@@ -165,6 +165,9 @@ pub const ANALYSIS_IDS: &[&str] = &[
     // P9: cluster observations and cluster variables.
     "stat.multivariate.cluster-observations",
     "stat.multivariate.cluster-variables",
+    // P9: principal components and item analysis.
+    "stat.multivariate.principal-components",
+    "stat.multivariate.item",
     "stat.dominant-cause.end-count",
     "stat.dominant-cause.b-vs-c",
     "stat.dominant-cause.paired-comparisons",

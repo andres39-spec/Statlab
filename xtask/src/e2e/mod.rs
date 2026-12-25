@@ -32,6 +32,8 @@ mod grid;
 mod live;
 mod means;
 mod menubar;
+// P9: principal components and item analysis.
+mod multivariate_pca_item;
 mod nonparametrics;
 mod pre_control_oee;
 // P9: trend analysis and decomposition.
@@ -257,6 +259,8 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(time_series_trend::TESTS);
     // P9: cluster observations and cluster variables.
     tests.extend_from_slice(cluster::TESTS);
+    // P9: principal components and item analysis.
+    tests.extend_from_slice(multivariate_pca_item::TESTS);
     tests.extend_from_slice(end_count::TESTS);
     tests.extend_from_slice(time_weighted::TESTS);
     tests.extend_from_slice(correlogram::TESTS);

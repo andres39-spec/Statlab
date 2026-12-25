@@ -46,6 +46,7 @@ pub mod gage_run;
 pub mod general_linear_model;
 pub mod glm;
 pub mod graphs;
+pub mod item_analysis;
 pub mod means;
 pub mod mixture;
 pub mod multi_vari;
@@ -56,6 +57,7 @@ pub mod optimizer;
 pub mod plots;
 pub mod power;
 pub mod pre_control;
+pub mod principal_components;
 pub mod quality;
 pub mod rare_events;
 pub mod regression;
@@ -122,6 +124,9 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         .chain(pre_control::WORDS)
         .chain(oee::WORDS)
         .chain(cluster::WORDS)
+        // P9: principal components and item analysis.
+        .chain(principal_components::WORDS)
+        .chain(item_analysis::WORDS)
         .chain(multivariate::WORDS)
         .chain(response_surface::WORDS)
         .chain(mixture::WORDS)

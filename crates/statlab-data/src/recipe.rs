@@ -957,6 +957,11 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
         "stat.time-series.autocorrelation" | "stat.time-series.partial-autocorrelation" | "stat.time-series.cross-correlation" => {
             vec![("lags", Js::Null), ("difference", Js::Number(0.0))]
         }
+        // P9: principal components and item analysis.
+        "stat.multivariate.principal-components" => {
+            vec![("matrix", s("correlation")), ("components", Js::Null), ("scores", Js::Bool(false))]
+        }
+        "stat.multivariate.item" => vec![("standardize", Js::Bool(false))],
         "stat.quality.oee" => vec![
             ("entry", s("columns")),
             ("labels", Js::Null),

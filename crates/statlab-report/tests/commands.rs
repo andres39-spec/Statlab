@@ -222,6 +222,11 @@ fn sample(id: &str) -> Json {
             json!({ "column": 0, "lags": null, "difference": 0 })
         }
         "stat.time-series.cross-correlation" => json!({ "x": 0, "y": 1, "lags": 3, "difference": 0 }),
+        // P9: principal components and item analysis.
+        "stat.multivariate.principal-components" => {
+            json!({ "columns": [0, 1, 6], "matrix": "correlation", "components": null, "scores": false })
+        }
+        "stat.multivariate.item" => json!({ "columns": [0, 1, 6], "standardize": false }),
         "stat.quality.oee" => json!({
             "entry": "columns", "labels": 2, "planned": 1, "downtime": 6, "breakdowns": -1, "setups": -1, "smallStops": -1,
             "cycle": 3, "cycleValue": null, "total": 1, "good": 0, "startupRejects": -1,
@@ -445,7 +450,7 @@ fn changed(id: &str, change: Json) -> Outcome {
 
 #[test]
 fn keep_their_settings_by_column_name_and_run_them_again_wherever_the_columns_moved() {
-    assert_eq!(ANALYSES.len(), 150);
+    assert_eq!(ANALYSES.len(), 152);
     let (sheet, moved) = (sheet(), moved());
     for (id, _) in ANALYSES {
         let first = first_run(id, &sheet);

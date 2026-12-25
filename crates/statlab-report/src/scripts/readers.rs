@@ -1505,6 +1505,9 @@ pub fn read(id: &str, meta: &Js, value: Option<&Js>) -> Option<Js> {
         "stat.time-series.autocorrelation" => super::correlogram::read_autocorrelation(meta, value),
         "stat.time-series.partial-autocorrelation" => super::correlogram::read_partial_autocorrelation(meta, value),
         "stat.time-series.cross-correlation" => super::correlogram::read_cross_correlation(meta, value),
+        // P9: principal components and item analysis.
+        "stat.multivariate.principal-components" => super::principal_components::read_principal_components(meta, value),
+        "stat.multivariate.item" => super::item_analysis::read_item_analysis(meta, value),
         id if id.starts_with("stat.control-charts.") => read_control_chart(value, meta),
         _ => None,
     }

@@ -1520,6 +1520,14 @@ pub fn shape_of(id: &str) -> Option<Shape> {
             ("lags", nullable(whole(1.0, 100_000.0))),
             ("difference", whole(0.0, 100_000.0)),
         ]),
+        // P9: principal components and item analysis.
+        "stat.multivariate.principal-components" => obj(vec![
+            ("columns", columns(2, 50)),
+            ("matrix", choice(&["correlation", "covariance"])),
+            ("components", nullable(whole(1.0, 50.0))),
+            ("scores", Shape::Bool),
+        ]),
+        "stat.multivariate.item" => obj(vec![("columns", columns(2, 50)), ("standardize", Shape::Bool)]),
         "stat.dominant-cause.end-count" => obj(vec![
             ("first", Shape::OptionalColumn),
             ("second", Shape::OptionalColumn),
@@ -2005,6 +2013,8 @@ pub fn valid(id: &str, s: &Js) -> bool {
         "stat.multivariate.cluster-observations" | "stat.multivariate.cluster-variables" => cluster_ok(s),
         // P9: two different series.
         "stat.time-series.cross-correlation" => n(s, "x") != n(s, "y"),
+        // P9: no more components than columns.
+        "stat.multivariate.principal-components" => maybe(field(s, "components")).is_none_or(|k| k <= items(s, "columns").len() as f64),
         "stat.dominant-cause.end-count" => {
             // A column not given is null or −1.
             let given = |key: &str| n(s, key) >= 0.0;

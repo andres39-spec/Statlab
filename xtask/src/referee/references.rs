@@ -65,6 +65,9 @@ const SCRIPTS: &[(&str, &str)] = &[
     ("preControl.py", "src/analyses/references/pre-control.json"),
     ("oee.py", "src/analyses/references/oee.json"),
     ("correlogram.py", "src/analyses/references/correlogram.json"),
+    // P9: principal components and item analysis.
+    ("principalComponents.py", "src/analyses/references/principal-components.json"),
+    ("itemAnalysis.py", "src/analyses/references/item-analysis.json"),
     ("endCount.py", "src/analyses/references/end-count.json"),
     // P9: cluster observations and cluster variables.
     ("cluster.py", "src/analyses/references/cluster.json"),
@@ -165,6 +168,9 @@ scripts!(
     "preControl.py",
     "oee.py",
     "correlogram.py",
+    // P9: principal components and item analysis.
+    "principalComponents.py",
+    "itemAnalysis.py",
     "endCount.py",
     "cluster.py",
     "multiVari.py",

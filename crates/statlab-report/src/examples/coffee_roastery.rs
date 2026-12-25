@@ -169,6 +169,13 @@ pub fn coffee_roastery() -> Example {
                 object([("x", text(c("promotion"))), ("y", text(c("sales"))), ("lags", number(6.0)), ("difference", number(12.0))])
             }),
             CROSS_CORRELATION,
+            // P9: principal components of the tasting panel and item analysis of the survey.
+            step("stat.multivariate.principal-components", |c, _| {
+                object([("columns", names(c, ["acidity", "aroma", "sweetness", "body", "bitterness", "aftertaste"]))])
+            }),
+            PRINCIPAL_COMPONENTS,
+            step("stat.multivariate.item", |c, _| object([("columns", names(c, ["q1", "q2", "q3", "q4", "q5", "q6"]))])),
+            ITEM_ANALYSIS,
         ],
     }
 }
@@ -217,4 +224,14 @@ const PARTIAL_AUTOCORRELATION: ExampleItem = note(
 const CROSS_CORRELATION: ExampleItem = note(
     "Does promotion move sales, and how soon (Stat › Time Series › Cross correlation)? On the raw months the answer hides: the largest cross correlation, 0.2493 at lag −1, stays inside the limits of ±0.2582, because the yearly climb and the holiday peak swamp everything else. Taking each month against the same month a year before (Differences at lag 12) leaves 48 changes, and the second run shows the link plainly: 0.8205 at lag −1, far past ±0.2887. A negative lag means the first series, Promotion, leads: what is spent one month shows up in the next month’s bags.",
     "¿La promoción mueve las ventas, y qué tan pronto (Estadísticas › Series de tiempo › Correlación cruzada)? En los meses tal cual la respuesta se esconde: la mayor correlación cruzada, 0.2493 en el rezago −1, queda dentro de los límites de ±0.2582, porque la subida anual y el pico de fin de año tapan todo lo demás. Tomar cada mes contra el mismo mes del año anterior (Diferencias en el rezago 12) deja 48 cambios, y la segunda corrida muestra el vínculo con claridad: 0.8205 en el rezago −1, muy por fuera de ±0.2887. Un rezago negativo indica que la primera serie, Promoción, se adelanta: lo que se gasta un mes se nota en las bolsas del mes siguiente.",
+);
+// P9: principal components and item analysis.
+const PRINCIPAL_COMPONENTS: ExampleItem = note(
+    "Principal components (Stat › Multivariate › Principal components) sum the panel’s six scores up in two: the first two components carry 0.954 of the spread between the 18 coffees, and only their eigenvalues, 3.52727 and 2.19866, pass Kaiser’s line at 1. The first is brightness: it rises with acidity (0.506), sweetness (0.495) and aroma (0.378) and falls with body (-0.428) and bitterness (-0.412), so the bright coffees K01 to K06 score above 0 on it and K07 to K18 below. The second rises with every attribute, most with aftertaste (0.651): the richness of the cup, high for K07 and K10 and low for K14 and K17. The roaster can place a new coffee on these two scales instead of six.",
+    "Los componentes principales (Estadísticas › Multivariado › Componentes principales) resumen en dos las seis calificaciones del panel: los dos primeros componentes llevan 0.954 de la dispersión entre los 18 cafés, y solo sus valores propios, 3.52727 y 2.19866, pasan la línea de Kaiser en 1. El primero es el brillo: sube con la acidez (0.506), el dulzor (0.495) y el aroma (0.378) y baja con el cuerpo (-0.428) y el amargor (-0.412), así que los cafés brillantes K01 a K06 puntúan por encima de 0 en él y K07 a K18 por debajo. El segundo sube con todos los atributos, sobre todo con el retrogusto (0.651): la riqueza de la taza, alta en K07 y K10 y baja en K14 y K17. El tostador puede ubicar un café nuevo en estas dos escalas en lugar de seis.",
+);
+
+const ITEM_ANALYSIS: ExampleItem = note(
+    "Item analysis (Stat › Multivariate › Item analysis) asks whether the six survey statements can be added up into one satisfaction score. Cronbach’s alpha is 0.7097, just past the usual 0.7, but Packaging drags it down: its answers barely follow the other five (an item-adjusted total correlation of 0.0929), and leaving it out raises alpha to 0.7835. Packaging measures something else; the roastery should report it on its own and add up the other five.",
+    "El análisis de ítems (Estadísticas › Multivariado › Análisis de ítems) pregunta si las seis afirmaciones de la encuesta se pueden sumar en una sola puntuación de satisfacción. El alfa de Cronbach es 0.7097, apenas por encima del 0.7 habitual, pero Empaque lo arrastra hacia abajo: sus respuestas casi no siguen a las otras cinco (una correlación ítem-total ajustado de 0.0929), y omitirla sube el alfa a 0.7835. Empaque mide otra cosa; la tostaduría debería reportarlo por separado y sumar las otras cinco.",
 );

@@ -450,13 +450,13 @@ const STAT: MenuEntry = submenu(
             "Multivariate",
             "Multivariado",
             &[
-                leaf("principal-components", "Principal components", "Componentes principales", "P9"),
+                command("principal-components", "Principal components…", "Componentes principales…"),
                 leaf("factor", "Factor analysis", "Análisis factorial", "P11"),
                 leaf("discriminant", "Discriminant analysis", "Análisis discriminante", "P11"),
                 command("cluster-observations", "Cluster observations", "Conglomerado de observaciones"),
                 command("cluster-variables", "Cluster variables", "Conglomerado de variables"),
                 leaf("correspondence", "Correspondence analysis", "Análisis de correspondencia", "P11"),
-                leaf("item", "Item analysis", "Análisis de ítems", "P9"),
+                command("item", "Item analysis…", "Análisis de ítems…"),
             ],
         ),
         submenu(

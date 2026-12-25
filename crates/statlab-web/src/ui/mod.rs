@@ -66,6 +66,8 @@ mod surface_dialogs;
 mod tables_dialogs;
 mod taguchi_dialogs;
 mod time_series_trend_dialogs;
+// P9: principal components and item analysis.
+mod principal_components_item_dialogs;
 mod time_weighted_dialogs;
 mod tolerance_sampling_dialogs;
 mod tools;

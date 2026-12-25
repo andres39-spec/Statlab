@@ -3645,6 +3645,53 @@ pub fn notes(id: &str) -> Notes {
                 ),
             ),
         ],
+        // P9: principal components and item analysis.
+        "stat.multivariate.principal-components" => vec![
+            (
+                "columns",
+                numeric_columns(
+                    "2 to 50; rows with a missing value in any of them are left out",
+                    "de 2 a 50; las filas con un valor faltante en cualquiera se dejan fuera",
+                ),
+            ),
+            (
+                "matrix",
+                n(
+                    "\"correlation\" (the default) puts every column on the same footing; \"covariance\" keeps their units, for columns measured alike.",
+                    "\"correlation\" (por omisión) pone todas las columnas en pie de igualdad; \"covariance\" conserva sus unidades, para columnas medidas igual.",
+                ),
+            ),
+            (
+                "components",
+                n(
+                    "How many components to give eigenvectors for, from 1 to the number of columns, or null for all.",
+                    "Cuántos componentes dar con sus vectores propios, de 1 al número de columnas, o null para todos.",
+                ),
+            ),
+            (
+                "scores",
+                n(
+                    "true to list every row's scores on those components; the score plot shows the first two either way.",
+                    "true para listar las puntuaciones de cada fila en esos componentes; la gráfica de puntuaciones muestra las dos primeras de todos modos.",
+                ),
+            ),
+        ],
+        "stat.multivariate.item" => vec![
+            (
+                "columns",
+                numeric_columns(
+                    "2 to 50 items, one row per person or part; rows with a missing answer are left out",
+                    "de 2 a 50 ítems, una fila por persona o pieza; las filas con una respuesta faltante se dejan fuera",
+                ),
+            ),
+            (
+                "standardize",
+                n(
+                    "true to standardize each item first, for items on different scales (alpha is then the standardized alpha).",
+                    "true para estandarizar cada ítem primero, para ítems en escalas distintas (el alfa es entonces el alfa estandarizado).",
+                ),
+            ),
+        ],
         "stat.quality.oee" => vec![
             (
                 "entry",
@@ -4371,6 +4418,15 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.multivariate.cluster-observations" | "stat.multivariate.cluster-variables" => n(
             "2 to 50 different columns (the labels not among them) and at least 2 rows with a value in each; standardizing or Pearson distance needs every column to vary, and so do variables; a similarity level when the partition is by one, and no more clusters than items.",
             "De 2 a 50 columnas distintas (las etiquetas no entre ellas) y al menos 2 filas con un valor en cada una; estandarizar o la distancia de Pearson necesitan que cada columna varíe, igual que las variables; un nivel de similitud si la partición es por uno, y no más conglomerados que elementos.",
+        ),
+        // P9: principal components and item analysis.
+        "stat.multivariate.principal-components" => n(
+            "2 to 50 different columns, each with some spread, and at least two rows with a value in all of them; \"components\" no more than the columns.",
+            "De 2 a 50 columnas distintas, cada una con algo de dispersión, y al menos dos filas con un valor en todas; \"components\" no más que las columnas.",
+        ),
+        "stat.multivariate.item" => n(
+            "2 to 50 different item columns, each with some spread, and at least two rows with a value in all of them; items that cancel each other out are refused.",
+            "De 2 a 50 columnas de ítems distintas, cada una con algo de dispersión, y al menos dos filas con un valor en todas; se rechazan los ítems que se anulan entre sí.",
         ),
         "stat.quality.oee" => n(
             "With \"columns\", the planned time, total and good counts as columns and the ideal cycle time as a column or \"cycleValue\"; with \"numbers\", those numbers and \"cycleValue\". Downtime or its breakdowns and setups, not both. Each row: planned time above 0, downtime below it, a cycle time and total above 0, good from 0 to the total.",

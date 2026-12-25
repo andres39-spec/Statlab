@@ -175,6 +175,9 @@ fn settings(id: &str) -> Value {
             json!({ "column": 0, "lags": null, "difference": 0 })
         }
         "stat.time-series.cross-correlation" => json!({ "x": 0, "y": 2, "lags": 2, "difference": 0 }),
+        // P9: principal components and item analysis.
+        "stat.multivariate.principal-components" => json!({ "columns": [0, 2], "matrix": "covariance", "components": 2, "scores": true }),
+        "stat.multivariate.item" => json!({ "columns": [0, 2], "standardize": true }),
         "stat.quality.oee" => json!({
             "entry": "columns", "labels": 1, "planned": 3, "downtime": 2, "breakdowns": -1, "setups": -1, "smallStops": -1,
             "cycle": 0, "cycleValue": null, "total": 3, "good": 2, "startupRejects": -1,
@@ -377,7 +380,7 @@ fn settings(id: &str) -> Value {
 
 #[test]
 fn every_command_builds_its_python_and_engine_input() {
-    assert_eq!(ANALYSES.len(), 150);
+    assert_eq!(ANALYSES.len(), 152);
     for (id, file_name) in ANALYSES {
         let output = call(
             "build.run",
