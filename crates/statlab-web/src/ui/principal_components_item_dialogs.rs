@@ -24,8 +24,7 @@ pub(crate) fn principal_components(tool: Tool) -> Form {
     let wrong_count = Signal::derive(move || chosen.with(|chosen| !chosen.is_empty() && !(2..=MOST).contains(&chosen.len())));
     let can_submit = Signal::derive(move || {
         let count = chosen.with(Vec::len);
-        (2..=MOST).contains(&count)
-            && components.with(|(value, problem)| problem.is_none() && value.is_none_or(|k| k <= count as f64))
+        (2..=MOST).contains(&count) && components.with(|(value, problem)| problem.is_none() && value.is_none_or(|k| k <= count as f64))
     });
     Form {
         wide: false,

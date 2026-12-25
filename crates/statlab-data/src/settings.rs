@@ -1948,9 +1948,7 @@ pub fn valid(id: &str, s: &Js) -> bool {
         "stat.dominant-cause.pre-control" => pre_control_ok(s),
         "stat.quality.oee" => oee_ok(s),
         // P9: no more components than columns.
-        "stat.multivariate.principal-components" => {
-            maybe(field(s, "components")).is_none_or(|k| k <= items(s, "columns").len() as f64)
-        }
+        "stat.multivariate.principal-components" => maybe(field(s, "components")).is_none_or(|k| k <= items(s, "columns").len() as f64),
         "stat.dominant-cause.end-count" => {
             // A column not given is null or −1.
             let given = |key: &str| n(s, key) >= 0.0;

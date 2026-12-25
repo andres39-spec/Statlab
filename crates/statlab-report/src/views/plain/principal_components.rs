@@ -202,7 +202,8 @@ pub fn pca_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     // What the first two components mean.
     let vectors = value["vectors"].as_array().cloned().unwrap_or_default();
     let mut meaning = Vec::new();
-    for (c, (both, one)) in [("plainPcaFirstBoth", "plainPcaFirstOne"), ("plainPcaSecondBoth", "plainPcaSecondOne")].into_iter().enumerate() {
+    for (c, (both, one)) in [("plainPcaFirstBoth", "plainPcaFirstOne"), ("plainPcaSecondBoth", "plainPcaSecondOne")].into_iter().enumerate()
+    {
         let Some(vector) = vectors.get(c).and_then(Value::as_array) else { break };
         let (mut plus, mut minus) = heavy(meta, vector);
         if plus.is_empty() {

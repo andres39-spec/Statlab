@@ -205,7 +205,9 @@ fn sample(id: &str) -> Json {
         }),
         "stat.dominant-cause.pre-control" => json!({ "column": 0, "lsl": 9.5, "usl": 11.5, "target": null }),
         // P9: principal components and item analysis.
-        "stat.multivariate.principal-components" => json!({ "columns": [0, 1, 6], "matrix": "correlation", "components": null, "scores": false }),
+        "stat.multivariate.principal-components" => {
+            json!({ "columns": [0, 1, 6], "matrix": "correlation", "components": null, "scores": false })
+        }
         "stat.multivariate.item" => json!({ "columns": [0, 1, 6], "standardize": false }),
         "stat.quality.oee" => json!({
             "entry": "columns", "labels": 2, "planned": 1, "downtime": 6, "breakdowns": -1, "setups": -1, "smallStops": -1,

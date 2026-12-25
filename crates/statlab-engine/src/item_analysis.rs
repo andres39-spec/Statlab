@@ -90,7 +90,9 @@ pub fn item_analysis(input: &ItemAnalysisInput) -> Result<Value, EngineError> {
     }
     let unscale = |x: Dd| ldexp(x.to_f64(), -2 * shift);
     if !standardize_ok(&cov, &unscale, input.standardize) {
-        return Err(err("The values are too large or too small for their variances to be worked out: record them in other units, or standardize them."));
+        return Err(err(
+            "The values are too large or too small for their variances to be worked out: record them in other units, or standardize them.",
+        ));
     }
     let corr: Vec<Vec<Dd>> =
         (0..k).map(|a| (0..k).map(|b| if a == b { Dd::ONE } else { cov[a][b] / (cov[a][a] * cov[b][b]).sqrt() }).collect()).collect();

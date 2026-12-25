@@ -50,13 +50,8 @@ fn principal_components_runs(site: &Site) -> Result<()> {
 }
 
 fn item_runs(site: &Site) -> Result<()> {
-    let answers = [
-        [4, 3, 5, 2, 4, 5, 2, 3],
-        [3, 3, 4, 3, 5, 4, 2, 4],
-        [5, 2, 4, 3, 4, 5, 3, 4],
-        [4, 2, 5, 2, 3, 4, 3, 5],
-        [3, 3, 4, 2, 3, 5, 2, 4],
-    ];
+    let answers =
+        [[4, 3, 5, 2, 4, 5, 2, 3], [3, 3, 4, 3, 5, 4, 2, 4], [5, 2, 4, 3, 4, 5, 3, 4], [4, 2, 5, 2, 3, 4, 3, 5], [3, 3, 4, 2, 3, 5, 2, 4]];
     let columns: Vec<_> = answers
         .iter()
         .enumerate()

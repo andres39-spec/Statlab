@@ -274,8 +274,20 @@ fn edges(referee: &mut Referee) -> Result<()> {
     let flat = cols(&[&[1.0, 2.0, 3.0], &[4.0, 4.0, 4.0]]);
     check(referee, PCA, flat, &pca_settings(2, "correlation", Value::Null, false), "principal components of a column with no spread")?;
     let huge = cols(&[&[1e200, 2e200, 3e200, 2.5e200], &[4.0, 5.0, 7.0, 4.5]]);
-    check(referee, PCA, huge.clone(), &pca_settings(2, "covariance", Value::Null, false), "principal components' covariance past the doubles")?;
-    check(referee, PCA, huge, &pca_settings(2, "correlation", Value::Null, true), "principal components' correlation of values near 1e200")?;
+    check(
+        referee,
+        PCA,
+        huge.clone(),
+        &pca_settings(2, "covariance", Value::Null, false),
+        "principal components' covariance past the doubles",
+    )?;
+    check(
+        referee,
+        PCA,
+        huge,
+        &pca_settings(2, "correlation", Value::Null, true),
+        "principal components' correlation of values near 1e200",
+    )?;
     let tiny = cols(&[&[1e-150, 3e-150, 2e-150, 5e-150], &[2e-150, 2.5e-150, 4e-150, 4.5e-150]]);
     check(referee, PCA, tiny.clone(), &pca_settings(2, "covariance", Value::Null, true), "principal components' covariance near 1e-150")?;
     let billion = cols(&[&[1e9 + 1.0, 1e9 + 3.0, 1e9 + 2.0, 1e9 + 5.0], &[1e9 + 2.0, 1e9 + 2.5, 1e9 + 4.0, 1e9 + 4.5]]);

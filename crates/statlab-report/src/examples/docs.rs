@@ -3414,7 +3414,13 @@ pub fn notes(id: &str) -> Notes {
         ],
         // P9: principal components and item analysis.
         "stat.multivariate.principal-components" => vec![
-            ("columns", numeric_columns("2 to 50; rows with a missing value in any of them are left out", "de 2 a 50; las filas con un valor faltante en cualquiera se dejan fuera")),
+            (
+                "columns",
+                numeric_columns(
+                    "2 to 50; rows with a missing value in any of them are left out",
+                    "de 2 a 50; las filas con un valor faltante en cualquiera se dejan fuera",
+                ),
+            ),
             (
                 "matrix",
                 n(
@@ -3438,7 +3444,13 @@ pub fn notes(id: &str) -> Notes {
             ),
         ],
         "stat.multivariate.item" => vec![
-            ("columns", numeric_columns("2 to 50 items, one row per person or part; rows with a missing answer are left out", "de 2 a 50 ítems, una fila por persona o pieza; las filas con una respuesta faltante se dejan fuera")),
+            (
+                "columns",
+                numeric_columns(
+                    "2 to 50 items, one row per person or part; rows with a missing answer are left out",
+                    "de 2 a 50 ítems, una fila por persona o pieza; las filas con una respuesta faltante se dejan fuera",
+                ),
+            ),
             (
                 "standardize",
                 n(

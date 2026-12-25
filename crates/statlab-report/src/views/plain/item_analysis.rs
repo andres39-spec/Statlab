@@ -89,8 +89,10 @@ fn raises(value: &Value) -> Vec<usize> {
 
 /// The readings of item analysis.
 pub fn item_readings(meta: &Value, value: &Value) -> Vec<Value> {
-    let mut out =
-        vec![m("itemReadAlpha", &[("alpha", num("fixed4", f(&value["alpha"]))), ("standardized", num("fixed4", f(&value["standardizedAlpha"])))])];
+    let mut out = vec![m(
+        "itemReadAlpha",
+        &[("alpha", num("fixed4", f(&value["alpha"]))), ("standardized", num("fixed4", f(&value["standardizedAlpha"])))],
+    )];
     let raise = raises(value);
     if !raise.is_empty() {
         out.push(m("itemReadRaise", &[("items", list(raise.iter().map(|&i| name(meta, i)).collect()))]));

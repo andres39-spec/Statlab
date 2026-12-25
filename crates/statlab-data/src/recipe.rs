@@ -928,7 +928,9 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
         ],
         "stat.dominant-cause.pre-control" => vec![("lsl", Js::Null), ("usl", Js::Null), ("target", Js::Null)],
         // P9: principal components and item analysis.
-        "stat.multivariate.principal-components" => vec![("matrix", s("correlation")), ("components", Js::Null), ("scores", Js::Bool(false))],
+        "stat.multivariate.principal-components" => {
+            vec![("matrix", s("correlation")), ("components", Js::Null), ("scores", Js::Bool(false))]
+        }
         "stat.multivariate.item" => vec![("standardize", Js::Bool(false))],
         "stat.quality.oee" => vec![
             ("entry", s("columns")),
