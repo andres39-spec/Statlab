@@ -47,7 +47,21 @@ pub struct TableData {
     pub sheet: Worksheet,
 }
 
+/// A cell of more characters than this is a sentence rather than a value or a name: it runs onto
+/// more lines instead of stretching its table (the report cards' findings, P10).
+const LONG_CELL: usize = 60;
+
+/// Whether a cell's text runs onto more lines.
+pub fn is_long(cell: &str) -> bool {
+    cell.chars().count() > LONG_CELL
+}
+
 impl TableData {
+    /// Whether any cell runs onto more lines.
+    pub fn has_long(&self) -> bool {
+        self.rows.iter().flatten().any(|cell| is_long(cell))
+    }
+
     /// `table.numeric[i]`, false past its end as JavaScript's undefined.
     pub fn is_numeric(&self, column: usize) -> bool {
         self.numeric.get(column) == Some(&true)

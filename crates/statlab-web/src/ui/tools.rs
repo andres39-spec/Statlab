@@ -120,6 +120,11 @@ impl Tool {
         }
     }
 
+    /// Say in the dialog, which stays open, why the analysis could not start.
+    pub fn refuse(self, why: &str) {
+        self.refusal.set(Some(engine_error(why, self.lang.get_untracked())));
+    }
+
     pub fn close(self) {
         self.app.close("tool");
     }
@@ -870,6 +875,9 @@ impl Drop for Open {
 
 /// Opens tool `id`'s dialog on the worksheet as it is; false if `id` has none.
 pub(crate) fn open(app: App, id: &str) -> bool {
+    if super::assistant::open(app, id) {
+        return true;
+    }
     let Some(&(id, build)) = TOOLS.iter().find(|(each, _)| *each == id) else { return false };
     open_form(app, id, Box::new(build));
     true

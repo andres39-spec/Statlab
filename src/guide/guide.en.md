@@ -23,6 +23,7 @@ With StatLab you can:
 - group items or measurements that are alike with **Stat › Multivariate**: cluster observations and cluster variables;
 - forecast a series with a trend and a seasonal pattern with **Stat › Time Series › Winters' method**;
 - draw histograms, boxplots and the other graphs of the **Graph** menu, 3D plots among them;
+- let the **[Assistant](#assistant)** menu ask you a few everyday questions, choose the analysis, and check the data behind it with a report card;
 - read every result twice, **In plain words** and **The details**, and see the Python and Rust code behind it with **Show code**;
 - run an improvement project with the **Project** menu: a [workspace](#workspace) that follows a roadmap such as DMAIC, with its phases, tollgate reviews, tools such as the project charter and SIPOC, and the analyses attached to each phase;
 - put your results together in a report (PDF, web page or Markdown) with **File › Report**, and save the analyses you ran as a [recipe](#recipes) to run again on new data, or have an AI assistant write one for you.
@@ -1736,6 +1737,23 @@ The intervals use the normal approximation for each estimate: for the Weibull, t
 - The table gives each distribution's mean and standard deviation (\* where they do not exist, as for the t with 2 or fewer degrees of freedom) and the shaded area's probability.
 
 For example, the normal with both tails at a probability of 0.05 marks ±1.96, and the t with 10 degrees of freedom and a right tail of 0.025 marks 2.228, the value a t-table gives.
+
+## The Assistant menu {#assistant}
+
+**Assistant** is for when you know what you want to find out, but not which analysis answers it. Choose what you want to do: **Check a measurement system…**, **Check whether a process meets its limits…**, **Choose a graph…**, **Compare with a target, two groups or more…**, **Relate one thing to another…**, **Plan and analyze an experiment…** or **Choose a control chart…**. A dialog asks a few questions in everyday words, one at a time; each answer says what it means, and where you may not know there is **I'm not sure**, with a safe way to go on. **Next** goes on, **Back** returns to the question before with your answer still marked, and the line at the top says which question you are on.
+
+The last step names the analysis StatLab suggests and why it fits, keeps **Your answers** to look back on, and offers the columns that fit it. What is wrong with a choice (text where numbers belong, the same column twice, too few values) is listed under **Put these right first** before you can run it. For a few answers, such as planning an experiment, the button is **Open it** and opens that command's own dialog.
+
+It all works from the keyboard: the arrows choose an answer, <kbd>Enter</kbd> goes on, and each new step takes the focus.
+
+### Report cards {#report-cards}
+
+**Run with a report card** adds two results to the Output: the analysis, the same as from its own menu, and a **report card** on the data behind it. The card lists its checks, such as enough data, unusual values, the shape of the data or whether the process held steady, each with a verdict in a word and a symbol: **• Good**, **! Caution** (use the result, but read the note first), **× Stop** (don't act on the result until you have dealt with the note) or **– Not checked** (these data cannot answer it, or you did not say what the check needs). Beside each verdict stand what was found, what it means and what to do, and below them **The numbers behind the checks**.
+
+- **The smallest difference that would matter to you** lets the card say whether you had enough data to notice it, and how many values would do. Leave it empty if you can't say.
+- **The rows are in the order the values were taken** lets it check that nothing drifted on the way.
+
+A Caution is a reason to look, not a verdict: even perfect data get one now and then. The thresholds are StatLab's own; the [Learn article](https://statlab.cc/learn/assistant-report-cards/) lists each one with its reason, and how often good data are cautioned. A card runs again when its data change, goes into reports, has its **Show code**, and works in [recipes](#recipes) as a step whose command is `assistant.tests` (or another area) and whose settings hold the analysis it checks. [Help › Examples](#examples) has one in the shaft diameters and one in the fill weights.
 
 ## Menus and keyboard {#menus}
 

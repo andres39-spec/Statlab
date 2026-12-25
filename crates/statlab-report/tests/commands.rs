@@ -232,6 +232,26 @@ fn sample(id: &str) -> Json {
         "stat.time-series.double-exponential" => {
             json!({ "column": 0, "optimal": false, "alpha": 0.3, "gamma": 0.1, "forecasts": 3, "origin": 8 })
         }
+        // P10: a report card holds the analysis it checks.
+        id if id.starts_with("assistant.") => {
+            let command = match id {
+                "assistant.msa" => "stat.quality.gage.type-1",
+                "assistant.capability" => "stat.quality.capability.normal",
+                "assistant.graphs" => "graph.histogram",
+                "assistant.tests" => "stat.basic.one-t",
+                "assistant.regression" => "stat.regression.fitted-line",
+                "assistant.doe" => "stat.doe.factorial.analyze",
+                _ => "stat.control-charts.individuals.i-mr",
+            };
+            let mut card = json!({ "analysis": { "command": command, "settings": settings(command) } });
+            if matches!(id, "assistant.tests" | "assistant.doe") {
+                card["difference"] = json!(0.5);
+            }
+            if matches!(id, "assistant.tests" | "assistant.regression" | "assistant.capability") {
+                card["inOrder"] = json!(true);
+            }
+            card
+        }
         "stat.time-series.winters" => json!({
             "column": 0, "length": 2, "model": "multiplicative", "level": 0.2, "trend": 0.2, "seasonal": 0.2, "optimize": false,
             "forecasts": 4, "origin": null, "confidence": 0.95,
@@ -459,7 +479,7 @@ fn changed(id: &str, change: Json) -> Outcome {
 
 #[test]
 fn keep_their_settings_by_column_name_and_run_them_again_wherever_the_columns_moved() {
-    assert_eq!(ANALYSES.len(), 156);
+    assert_eq!(ANALYSES.len(), 163);
     let (sheet, moved) = (sheet(), moved());
     for (id, _) in ANALYSES {
         let first = first_run(id, &sheet);

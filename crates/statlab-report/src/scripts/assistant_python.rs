@@ -561,7 +561,7 @@ share = None if tolerance is None else spread / tolerance
 if share is None:
     verdict, case = "none", "noTolerance"
 else:
-    verdict, case = ("caution", "alike") if share < 0.25 else ("good", "covers")
+    verdict, case = ("caution", "alike") if share < 0.2 else ("good", "covers")
 checks.append(check("cover", verdict, case, spread=spread, share=share))
 ranges = [v for part in out["ranges"] for v in numbers(part) if v is not None]
 limit = number(out["rUpper"])

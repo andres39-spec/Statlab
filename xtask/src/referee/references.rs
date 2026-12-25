@@ -80,6 +80,8 @@ const SCRIPTS: &[(&str, &str)] = &[
     ("smoothing.py", "src/analyses/references/smoothing.json"),
     // P9: Winters' method.
     ("winters.py", "src/analyses/references/winters.json"),
+    // P10: the Assistant's report cards.
+    ("assistant.py", "src/analyses/references/assistant.json"),
 ];
 
 fn script(name: &str) -> Result<()> {
@@ -184,5 +186,7 @@ scripts!(
     "decomposition.py",
     "smoothing.py",
     // P9: Winters' method.
-    "winters.py"
+    "winters.py",
+    // P10: the Assistant's report cards.
+    "assistant.py"
 );

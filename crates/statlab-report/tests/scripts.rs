@@ -183,6 +183,26 @@ fn settings(id: &str) -> Value {
         "stat.time-series.double-exponential" => {
             json!({ "column": 0, "optimal": false, "alpha": 0.3, "gamma": 0.1, "forecasts": 3, "origin": 8 })
         }
+        // P10: a report card holds the analysis it checks.
+        id if id.starts_with("assistant.") => {
+            let command = match id {
+                "assistant.msa" => "stat.quality.gage.type-1",
+                "assistant.capability" => "stat.quality.capability.normal",
+                "assistant.graphs" => "graph.histogram",
+                "assistant.tests" => "stat.basic.one-t",
+                "assistant.regression" => "stat.regression.fitted-line",
+                "assistant.doe" => "stat.doe.factorial.analyze",
+                _ => "stat.control-charts.individuals.i-mr",
+            };
+            let mut card = json!({ "analysis": { "command": command, "settings": settings(command) } });
+            if matches!(id, "assistant.tests" | "assistant.doe") {
+                card["difference"] = json!(0.5);
+            }
+            if matches!(id, "assistant.tests" | "assistant.regression" | "assistant.capability") {
+                card["inOrder"] = json!(true);
+            }
+            card
+        }
         "stat.time-series.winters" => json!({
             "column": 3, "length": 4, "model": "additive", "level": 0.3, "trend": 0.1, "seasonal": 0.2, "optimize": false,
             "forecasts": 6, "origin": 16, "confidence": 0.9,
@@ -389,7 +409,7 @@ fn settings(id: &str) -> Value {
 
 #[test]
 fn every_command_builds_its_python_and_engine_input() {
-    assert_eq!(ANALYSES.len(), 156);
+    assert_eq!(ANALYSES.len(), 163);
     for (id, file_name) in ANALYSES {
         let output = call(
             "build.run",

@@ -6,7 +6,7 @@ use super::document::{Block, ReportDoc, code};
 use crate::charts::shapes::{FONT_FAMILY, PRINT_PALETTE, drawing_to_svg, escape};
 use crate::i18n::strings as ui;
 use crate::i18n::translate;
-use crate::views::TableData;
+use crate::views::{TableData, is_long};
 
 /// A string for CSS `content`, quoted and escaped. `<` is written `\3c ` so a title holding
 /// `</style>` cannot end the style sheet and run script (M4 review).
@@ -56,7 +56,14 @@ pub fn page_counter(template: &str) -> String {
 
 fn table_html(table: &TableData, note: Option<&str>) -> String {
     let cell = |tag: &str, text: &str, i: usize| {
-        format!("<{tag}{}>{}</{tag}>", if table.is_numeric(i) { " class=\"num\"" } else { "" }, escape(text))
+        let class = if table.is_numeric(i) {
+            " class=\"num\""
+        } else if is_long(text) {
+            " class=\"long\""
+        } else {
+            ""
+        };
+        format!("<{tag}{class}>{}</{tag}>", escape(text))
     };
     let head: String = table.head.iter().enumerate().map(|(i, text)| cell("th", text, i)).collect();
     let rows: String = table
@@ -132,6 +139,7 @@ table {{ border-collapse: collapse; font-size: 9pt; font-variant-numeric: tabula
 th, td {{ padding: 3px 8px; border-bottom: 1px solid #d9dde2; text-align: left; white-space: nowrap; vertical-align: top; }}
 th {{ background: #f0f2f4; font-weight: 600; border-bottom-color: #b8bec7; }}
 .num {{ text-align: right; }}
+.long {{ min-width: 14em; white-space: normal; }}
 thead {{ display: table-header-group; }}
 tr {{ break-inside: avoid; }}
 .graph {{ margin: 0.6em 0 0.9em; break-inside: avoid; }}

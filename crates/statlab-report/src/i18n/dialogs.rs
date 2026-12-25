@@ -2819,6 +2819,72 @@ pub const windOriginInvalid: Localized =
     Localized { en: "Enter a whole number of 1 or more.", es: "Escribe un número entero de 1 o más." };
 pub const windLevelInvalid: Localized =
     Localized { en: "Enter a percentage between 50 and 99.99.", es: "Escribe un porcentaje entre 50 y 99.99." };
+// P10: the Assistant.
+pub const asstProgress: Localized = Localized {
+    en: "Question {n} of up to {total}",
+    es: "Pregunta {n} de hasta {total}",
+};
+pub const asstLast: Localized = Localized {
+    en: "Your data",
+    es: "Tus datos",
+};
+pub const asstReady: Localized = Localized {
+    en: "Ready to open",
+    es: "Listo para abrir",
+};
+pub const asstNext: Localized = Localized {
+    en: "Next",
+    es: "Siguiente",
+};
+pub const asstBack: Localized = Localized {
+    en: "Back",
+    es: "Atrás",
+};
+pub const asstRun: Localized = Localized {
+    en: "Run",
+    es: "Ejecutar",
+};
+pub const asstRunCard: Localized = Localized {
+    en: "Run with a report card",
+    es: "Ejecutar con boleta de revisión",
+};
+pub const asstOpen: Localized = Localized {
+    en: "Open it",
+    es: "Abrirlo",
+};
+pub const asstAnswers: Localized = Localized {
+    en: "Your answers",
+    es: "Tus respuestas",
+};
+pub const asstSuggests: Localized = Localized {
+    en: "StatLab suggests: {command}",
+    es: "StatLab sugiere: {command}",
+};
+pub const asstCard: Localized = Localized {
+    en: "A report card goes with the result: it checks whether your data can bear it, says what it found, why it matters and what to do.",
+    es: "Con el resultado va una boleta de revisión: revisa si tus datos lo sostienen, dice qué encontró, por qué importa y qué hacer.",
+};
+pub const asstFix: Localized = Localized {
+    en: "Put these right first:",
+    es: "Corrige esto primero:",
+};
+pub const asstFixOne: Localized = Localized {
+    en: "{field}: {problem}",
+    es: "{field}: {problem}",
+};
+pub const asstNoData: Localized = Localized {
+    en: "The worksheet is empty. Type, paste or import your data first, then come back; or open Help › Examples to try one.",
+    es: "La hoja está vacía. Primero escribe, pega o importa tus datos y luego regresa; o abre Ayuda › Ejemplos para probar uno.",
+};
+pub const asstSame: Localized = Localized {
+    en: "The same number every time",
+    es: "El mismo número cada vez",
+};
+pub const asstHowMany: Localized = Localized {
+    en: "How many",
+    es: "Cuántos",
+};
+
 pub const DIALOGS: &[(&str, Localized)] = &[
     ("analysisVariables", analysisVariables),
     ("analysisNoNumeric", analysisNoNumeric),
@@ -4250,4 +4316,21 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("windOriginHint", windOriginHint),
     ("windOriginInvalid", windOriginInvalid),
     ("windLevelInvalid", windLevelInvalid),
+    // P10: the Assistant.
+    ("asstProgress", asstProgress),
+    ("asstLast", asstLast),
+    ("asstReady", asstReady),
+    ("asstNext", asstNext),
+    ("asstBack", asstBack),
+    ("asstRun", asstRun),
+    ("asstRunCard", asstRunCard),
+    ("asstOpen", asstOpen),
+    ("asstAnswers", asstAnswers),
+    ("asstSuggests", asstSuggests),
+    ("asstCard", asstCard),
+    ("asstFix", asstFix),
+    ("asstFixOne", asstFixOne),
+    ("asstNoData", asstNoData),
+    ("asstSame", asstSame),
+    ("asstHowMany", asstHowMany),
 ];

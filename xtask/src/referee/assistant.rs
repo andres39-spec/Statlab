@@ -7,7 +7,7 @@ use std::collections::BTreeSet;
 
 use serde_json::{Value, json};
 use statlab_core::random::{Random, create_random};
-use statlab_data::assistant::{AREAS, area_of};
+use statlab_data::assistant::{AREAS, WITH_DIFFERENCE, area_of};
 use statlab_data::collate::natural_compare;
 use statlab_data::json;
 use statlab_data::json::{from_serde, to_serde};
@@ -101,31 +101,40 @@ fn sample(random: &mut impl Random, n: usize, mean: f64, sd: f64, fault: usize) 
         .collect()
 }
 
-/// Which findings the seeded sets reached; each of `wanted` must be among them.
-struct Seen(BTreeSet<String>);
+/// A card to weigh: what the set is, its worksheet and the card's step in a recipe.
+pub type Set = (String, Worksheet, Value);
 
-impl Seen {
-    fn add(&mut self, cases: Option<Vec<String>>) {
-        self.0.extend(cases.into_iter().flatten());
+/// Hold each set's card to the engine, and check the seeded sets reach these findings.
+fn hold(referee: &mut Referee, sets: Vec<Set>, wanted: &[&str]) -> Result<()> {
+    let mut seen = BTreeSet::new();
+    for (label, worksheet, step) in &sets {
+        seen.extend(card(referee, worksheet, step, label)?.into_iter().flatten());
     }
-
-    fn all(&self, wanted: &[&str]) -> Result<()> {
-        let missing: Vec<&&str> = wanted.iter().filter(|case| !self.0.contains(**case)).collect();
-        if missing.is_empty() { Ok(()) } else { Err(format!("no seeded set found {missing:?}; found {:?}", self.0)) }
-    }
+    let missing: Vec<&&str> = wanted.iter().filter(|case| !seen.contains(**case)).collect();
+    if missing.is_empty() { Ok(()) } else { Err(format!("no seeded set found {missing:?}; found {seen:?}")) }
 }
 
 fn step(command: &str, settings: Value, more: Value) -> Value {
     let mut out = json!({ "analysis": { "command": command, "settings": settings } });
     for (key, value) in more.as_object().into_iter().flatten() {
+        if key == "difference" && !WITH_DIFFERENCE.contains(&command) {
+            continue;
+        }
         out[key.as_str()] = value.clone();
     }
     json!({ "command": area_of(command), "settings": out })
 }
 
-fn comparisons(referee: &mut Referee) -> Result<()> {
+const COMPARISONS_FINDINGS: &[&str] = &[
+        "good:power", "caution:weak", "stop:blind", "good:sees", "caution:few", "caution:unusual", "good:nothingUnusual", "good:large",
+        "good:ordinary", "caution:skewed", "good:alike", "caution:unequalPooled", "good:unequal", "good:steady", "good:oneWay",
+        "caution:otherWay", "good:bothWays", "stop:spreadUnknown", "caution:spreadRough", "good:spreadKnown", "good:cells",
+        "caution:rareEvents", "good:exact", "good:rate", "caution:manyGaps",
+    ];
+
+pub fn comparisons_sets() -> Vec<Set> {
     let mut random = create_random(20261225);
-    let mut seen = Seen(BTreeSet::new());
+    let mut sets = Vec::new();
     for case in 0..56 {
         let label = format!("comparison {case}");
         let n = [6, 12, 25, 40, 8, 3, 60, 18][case % 8];
@@ -152,11 +161,12 @@ fn comparisons(referee: &mut Referee) -> Result<()> {
             0 => ("stat.basic.one-t", with(json!({ "columns": ["A"], "hypothesized": 20 }))),
             1 | 2 => ("stat.basic.two-t", with(json!({ "first": "A", "second": "B", "pooled": case % 2 == 1 }))),
             3 => ("stat.basic.paired-t", with(json!({ "first": "A", "second": "B" }))),
-            4 => ("stat.anova.one-way", json!({ "columns": ["A", "B", "C"], "level": level, "equalVariances": case % 2 == 0 })),
+            4 => ("stat.anova.one-way", json!({ "columns": ["A", "B", "C"], "level": level, "equalVariances": case % 2 == 0, "comparisons": ([["tukey"], ["games-howell"]][case % 2]) })),
             5 => ("stat.basic.two-variances", with(json!({ "first": "A", "second": "B", "normal": case % 2 == 1 }))),
-            _ => ("stat.basic.one-variance", with(json!({ "columns": ["A"], "hypothesized": sd, "normal": case % 2 == 1 }))),
+            _ => ("stat.basic.one-variance", with(json!({ "columns": ["A"], "hypothesized": sd }))),
         };
-        seen.add(card(referee, &ws, &step(command, settings, more), &label)?);
+        let step = step(command, settings, more);
+        sets.push((label, ws, step));
     }
     for case in 0..24 {
         let label = format!("counts {case}");
@@ -180,19 +190,21 @@ fn comparisons(referee: &mut Referee) -> Result<()> {
             3 => ("stat.basic.one-poisson", json!({ "columns": ["Counts"], "hypothesized": 0.5, "alternative": alternative })),
             _ => ("stat.basic.two-poisson", json!({ "first": "Counts", "second": "A", "alternative": alternative })),
         };
-        seen.add(card(referee, &ws, &step(command, settings, more), &label)?);
+        let step = step(command, settings, more);
+        sets.push((label, ws, step));
     }
-    seen.all(&[
-        "good:power", "caution:weak", "stop:blind", "good:sees", "caution:few", "caution:unusual", "good:nothingUnusual", "good:large",
-        "good:ordinary", "caution:skewed", "good:alike", "caution:unequalPooled", "good:unequal", "good:steady", "good:oneWay",
-        "caution:otherWay", "good:bothWays", "stop:spreadUnknown", "caution:spreadRough", "good:spreadKnown", "good:cells",
-        "caution:rareEvents", "good:exact", "good:rate", "caution:manyGaps",
-    ])
+    sets
 }
 
-fn capability(referee: &mut Referee) -> Result<()> {
+fn comparisons(referee: &mut Referee) -> Result<()> {
+    hold(referee, comparisons_sets(), COMPARISONS_FINDINGS)
+}
+
+const CAPABILITY_FINDINGS: &[&str] = &["good:values", "caution:valuesFew", "stop:valuesHardlyAny", "good:steady", "good:bell", "caution:notBell", "good:fine", "good:oneLimit"];
+
+pub fn capability_sets() -> Vec<Set> {
     let mut random = create_random(31415);
-    let mut seen = Seen(BTreeSet::new());
+    let mut sets = Vec::new();
     for case in 0..28 {
         let label = format!("capability {case}");
         let n = [125, 60, 20, 100, 200][case % 5];
@@ -213,14 +225,24 @@ fn capability(referee: &mut Referee) -> Result<()> {
             5 => ("stat.quality.capability.binomial", json!({ "columns": ["Counts"], "size": { "kind": "number", "value": 100 } })),
             _ => ("stat.quality.capability.poisson", json!({ "columns": ["Counts"], "size": { "kind": "number", "value": 10 } })),
         };
-        seen.add(card(referee, &ws, &step(command, settings, json!({ "inOrder": case % 9 != 8 })), &label)?);
+        let step = step(command, settings, json!({ "inOrder": case % 9 != 8 }));
+        sets.push((label, ws, step));
     }
-    seen.all(&["good:values", "caution:valuesFew", "stop:valuesHardlyAny", "good:steady", "good:bell", "caution:notBell", "good:fine", "good:oneLimit"])
+    sets
 }
 
-fn control_charts(referee: &mut Referee) -> Result<()> {
+fn capability(referee: &mut Referee) -> Result<()> {
+    hold(referee, capability_sets(), CAPABILITY_FINDINGS)
+}
+
+const CONTROL_CHARTS_FINDINGS: &[&str] = &[
+        "good:points", "caution:pointsFew", "stop:pointsHardlyAny", "good:subgroups", "good:rational", "caution:between", "good:forgets",
+        "good:counts", "caution:smallCounts", "good:chanceScatter", "good:steady",
+    ];
+
+pub fn control_charts_sets() -> Vec<Set> {
     let mut random = create_random(271828);
-    let mut seen = Seen(BTreeSet::new());
+    let mut sets = Vec::new();
     let commands = AREAS.iter().find(|(area, _)| *area == "assistant.control-charts").map(|(_, commands)| *commands).unwrap_or_default();
     for case in 0..40 {
         let label = format!("control chart {case}");
@@ -247,17 +269,21 @@ fn control_charts(referee: &mut Referee) -> Result<()> {
             "c" | "g" => json!({ "columns": ["Count"] }),
             _ => json!({ "columns": ["Count"], "subgroup": { "kind": "column", "column": "Size" } }),
         };
-        seen.add(card(referee, &ws, &step(command, settings, json!({})), &label)?);
+        let step = step(command, settings, json!({}));
+        sets.push((label, ws, step));
     }
-    seen.all(&[
-        "good:points", "caution:pointsFew", "stop:pointsHardlyAny", "good:subgroups", "good:rational", "caution:between", "good:forgets",
-        "good:counts", "caution:smallCounts", "good:chanceScatter", "good:steady",
-    ])
+    sets
 }
 
-fn measurement(referee: &mut Referee) -> Result<()> {
+fn control_charts(referee: &mut Referee) -> Result<()> {
+    hold(referee, control_charts_sets(), CONTROL_CHARTS_FINDINGS)
+}
+
+const MEASUREMENT_FINDINGS: &[&str] = &["good:parts", "caution:fewParts", "good:operators", "good:balanced", "good:masters", "good:repeated"];
+
+pub fn measurement_sets() -> Vec<Set> {
     let mut random = create_random(161803);
-    let mut seen = Seen(BTreeSet::new());
+    let mut sets = Vec::new();
     for case in 0..25 {
         let label = format!("measurement {case}");
         let (parts, operators, trials) = [(10, 3, 2), (6, 2, 3), (4, 3, 2), (10, 3, 3), (10, 2, 1)][case % 5];
@@ -301,14 +327,21 @@ fn measurement(referee: &mut Referee) -> Result<()> {
             3 => ("stat.quality.gage.linearity-bias", json!({ "reference": "Reference", "column": "Read" })),
             _ => ("stat.quality.gage.type-1", json!({ "column": "Ring", "reference": 25, "tolerance": 0.3 })),
         };
-        seen.add(card(referee, &ws, &step(command, settings, json!({})), &label)?);
+        let step = step(command, settings, json!({}));
+        sets.push((label, ws, step));
     }
-    seen.all(&["good:parts", "caution:fewParts", "good:operators", "good:balanced", "good:masters", "good:repeated"])
+    sets
 }
 
-fn regressions(referee: &mut Referee) -> Result<()> {
+fn measurement(referee: &mut Referee) -> Result<()> {
+    hold(referee, measurement_sets(), MEASUREMENT_FINDINGS)
+}
+
+const REGRESSIONS_FINDINGS: &[&str] = &["good:rows", "caution:fewRows", "good:straight", "caution:bend", "good:curved", "good:noFarRow", "caution:farRow", "good:level", "good:separate", "stop:inseparable"];
+
+pub fn regressions_sets() -> Vec<Set> {
     let mut random = create_random(141421);
-    let mut seen = Seen(BTreeSet::new());
+    let mut sets = Vec::new();
     for case in 0..32 {
         let label = format!("regression {case}");
         let n = [40, 25, 8, 120][case % 4];
@@ -350,14 +383,21 @@ fn regressions(referee: &mut Referee) -> Result<()> {
             _ if case % 8 == 3 => ("stat.regression.binary-logistic", json!({ "response": "Event", "continuous": ["X"] })),
             _ => ("stat.regression.poisson", json!({ "response": "Count", "continuous": ["X", "Z"] })),
         };
-        seen.add(card(referee, &ws, &step(command, settings, json!({ "inOrder": case % 2 == 0 })), &label)?);
+        let step = step(command, settings, json!({ "inOrder": case % 2 == 0 }));
+        sets.push((label, ws, step));
     }
-    seen.all(&["good:rows", "caution:fewRows", "good:straight", "caution:bend", "good:curved", "good:noFarRow", "caution:farRow", "good:level", "good:separate", "stop:inseparable"])
+    sets
 }
 
-fn experiments(referee: &mut Referee) -> Result<()> {
+fn regressions(referee: &mut Referee) -> Result<()> {
+    hold(referee, regressions_sets(), REGRESSIONS_FINDINGS)
+}
+
+const EXPERIMENTS_FINDINGS: &[&str] = &["good:repeats", "caution:noRepeats", "good:effectPower", "none:noDifference", "good:balancedRuns", "caution:unbalancedRuns", "good:asPlanned", "caution:missed", "good:apart", "caution:sharedMain", "good:middleStraight", "caution:middleBend", "good:modelFits"];
+
+pub fn experiments_sets() -> Vec<Set> {
     let mut random = create_random(173205);
-    let mut seen = Seen(BTreeSet::new());
+    let mut sets = Vec::new();
     for case in 0..20 {
         let label = format!("experiment {case}");
         let factors = [3, 4, 3, 2][case % 4];
@@ -395,7 +435,8 @@ fn experiments(referee: &mut Referee) -> Result<()> {
         let more = json!({ "difference": if case % 5 == 4 { Value::Null } else { json!([1, 3, 6][case % 3]) } });
         let planned = if case % 7 == 4 { json!(vec![json!([90, 110]); factors]) } else { Value::Null };
         let settings = json!({ "response": "Y", "factors": names[..factors], "order": ([2, 1][case / 10]), "levels": planned });
-        seen.add(card(referee, &ws, &step("stat.doe.factorial.analyze", settings, more), &label)?);
+        let step = step("stat.doe.factorial.analyze", settings, more);
+        sets.push((label, ws, step));
     }
     for case in 0..6 {
         let label = format!("response surface {case}");
@@ -412,14 +453,21 @@ fn experiments(referee: &mut Referee) -> Result<()> {
             numeric("B", rows.iter().map(|(_, b)| Some(50.0 + 5.0 * b)).collect()),
         ]);
         let settings = json!({ "response": "Y", "factors": ["A", "B"], "model": (["full", "linear"][case / 5]) });
-        seen.add(card(referee, &ws, &step("stat.doe.response-surface.analyze", settings, json!({})), &label)?);
+        let step = step("stat.doe.response-surface.analyze", settings, json!({}));
+        sets.push((label, ws, step));
     }
-    seen.all(&["good:repeats", "caution:noRepeats", "good:effectPower", "none:noDifference", "good:balancedRuns", "caution:unbalancedRuns", "good:asPlanned", "caution:missed", "good:apart", "caution:sharedMain", "good:middleStraight", "caution:middleBend", "good:modelFits"])
+    sets
 }
 
-fn graphs(referee: &mut Referee) -> Result<()> {
+fn experiments(referee: &mut Referee) -> Result<()> {
+    hold(referee, experiments_sets(), EXPERIMENTS_FINDINGS)
+}
+
+const GRAPHS_FINDINGS: &[&str] = &["good:enoughToDraw", "caution:fewToDraw", "stop:tooFewToDraw", "good:noGaps", "caution:manyGaps", "good:clear", "caution:stacked"];
+
+pub fn graphs_sets() -> Vec<Set> {
     let mut random = create_random(223606);
-    let mut seen = Seen(BTreeSet::new());
+    let mut sets = Vec::new();
     let commands = AREAS.iter().find(|(area, _)| *area == "assistant.graphs").map(|(_, commands)| *commands).unwrap_or_default();
     for case in 0..18 {
         let label = format!("graph {case}");
@@ -435,12 +483,17 @@ fn graphs(referee: &mut Referee) -> Result<()> {
             "graph.boxplot" | "graph.individual-value" => json!({ "columns": ["A"], "group": "Shift" }),
             _ => json!({ "columns": ["A", "B"] }),
         };
-        seen.add(card(referee, &ws, &step(command, settings, json!({})), &label)?);
+        let step = step(command, settings, json!({}));
+        sets.push((label, ws, step));
     }
-    seen.all(&["good:enoughToDraw", "caution:fewToDraw", "stop:tooFewToDraw", "good:noGaps", "caution:manyGaps", "good:clear", "caution:stacked"])
+    sets
 }
 
-fn edges(referee: &mut Referee) -> Result<()> {
+fn graphs(referee: &mut Referee) -> Result<()> {
+    hold(referee, graphs_sets(), GRAPHS_FINDINGS)
+}
+
+pub fn edges_sets() -> Vec<Set> {
     let column = |name: &str, values: &[f64]| -> Column { numeric(name, values.iter().map(|x| Some(*x)).collect()) };
     let flat = sheet(vec![column("A", &[5.0; 12]), column("B", &[5.0, 5.1, 4.9, 5.0, 5.2, 5.1, 4.8, 5.0, 5.1, 5.3, 4.9, 5.0])]);
     let huge: Vec<f64> = (0..20).map(|i| 1e9 + f64::from((i * 7) % 11)).collect();
@@ -457,8 +510,9 @@ fn edges(referee: &mut Referee) -> Result<()> {
         ("two values", &two, step("stat.basic.two-t", json!({ "first": "A", "second": "B" }), json!({ "inOrder": true }))),
         ("a capability study of a billion", &far, step("stat.quality.capability.normal", json!({ "columns": ["A"], "subgroup": { "kind": "number", "value": 1 }, "lsl": 999_999_990, "usl": 1_000_000_020 }), json!({}))),
     ];
-    for (label, ws, step) in cases {
-        card(referee, ws, &step, label)?;
-    }
-    Ok(())
+    cases.into_iter().map(|(label, ws, step)| (label.to_owned(), ws.clone(), step)).collect()
+}
+
+fn edges(referee: &mut Referee) -> Result<()> {
+    hold(referee, edges_sets(), &[])
 }

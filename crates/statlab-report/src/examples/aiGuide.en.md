@@ -484,6 +484,20 @@ Ask: the values in time order with none missing, at least two full cycles, the p
 
 - `stat.time-series.winters` (Winters' method): `"column"`, `"length"` (the seasonal length), `"model"` (`"multiplicative"` or `"additive"`), the weights `"level"`, `"trend"` and `"seasonal"` (0.2 each) or `"optimize": true` to search for those with the least squared one-step errors, `"forecasts"`, `"origin"` (null for the last value; an earlier row lets the later values check the forecasts) and `"confidence"`. It gives the starting values, the smoothed level, trend and seasonal components, the one-step fits and errors, MAPE, MAD and MSD, and each forecast with its prediction limits.
 
+### Say whether the data can bear the result (the Assistant's report cards)
+
+After an analysis that a decision hangs on, add its report card: a step that checks the data behind it (enough values, unusual ones, their shape, whether anything drifted) and marks each check Good, Caution or Stop with what to do. Put it right after the analysis, with the same settings inside it:
+
+```json
+{ "command": "assistant.tests", "settings": { "analysis": { "command": "stat.basic.two-t", "settings": { "first": "Line 1", "second": "Line 2" } }, "difference": 0.5, "inOrder": true } }
+```
+
+Ask: the smallest difference that would change what they do (`"difference"`, in the data's units; leave it out if they can't say, never make it up), and whether the rows are in the order the values were taken (`"inOrder"`).
+
+- `assistant.tests` checks the tests of means, spreads, proportions and rates, one-way ANOVA and cross tabulations; `assistant.capability` normal, nonnormal, binomial and Poisson capability; `assistant.control-charts` the usual control charts; `assistant.msa` gage R&R, type 1, linearity and attribute agreement studies; `assistant.regression` the fitted line, regression, binary logistic and Poisson models; `assistant.doe` factorial and response surface results; `assistant.graphs` the common graphs.
+
+A Caution is a reason to look at the data, not proof that something is wrong; a Stop means not to act on the result yet. One or two cards for the results that matter are enough. In StatLab, the **Assistant** menu asks the person a few questions and runs both.
+
 <!-- if chat -->
 ## Delivering the project
 

@@ -4166,6 +4166,41 @@ pub fn notes(id: &str) -> Notes {
                 ),
             ),
         ],
+        // P10: the Assistant's report cards.
+        id if id.starts_with("assistant.") => {
+            let commands = statlab_data::assistant::commands_of(id).unwrap_or_default().iter().map(|command| format!("\"{command}\""));
+            let commands = commands.collect::<Vec<_>>().join(", ");
+            let mut notes = vec![(
+                "analysis",
+                Text {
+                    en: format!(
+                        "The analysis whose data the card checks, as a step of its own: {{ \"command\", \"settings\" }}, with the same settings as the step before it. The command is one of {commands}."
+                    ),
+                    es: format!(
+                        "El análisis cuyos datos revisa la boleta, como un paso propio: {{ \"command\", \"settings\" }}, con los mismos ajustes que el paso anterior. El comando es uno de {commands}."
+                    ),
+                },
+            )];
+            if matches!(id, "assistant.tests" | "assistant.doe") {
+                notes.push((
+                    "difference",
+                    n(
+                        "The smallest difference that would matter to the person, in the data's units (a share, such as 0.05, for proportions), so the card says how likely these data were to notice it; null (the default) leaves that out. Ask for it; never make it up.",
+                        "La diferencia más chica que le importaría a la persona, en las unidades de los datos (una proporción, como 0.05, para proporciones), para que la boleta diga qué tan probable era que estos datos la notaran; null (por omisión) la omite. Pregúntala; nunca la inventes.",
+                    ),
+                ));
+            }
+            if matches!(id, "assistant.tests" | "assistant.regression" | "assistant.capability") {
+                notes.push((
+                    "inOrder",
+                    n(
+                        "true if the rows are in the order the values were taken, so the card checks that nothing drifted; true by default for capability, false for the others.",
+                        "true si las filas están en el orden en que se tomaron los valores, para que la boleta revise que nada se movió; true por omisión para la capacidad, false para los demás.",
+                    ),
+                ));
+            }
+            notes
+        }
         // P9: Winters' method.
         "stat.time-series.winters" => vec![
             (
@@ -4563,6 +4598,11 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.dominant-cause.b-vs-c" => n(
             "Two different columns, each with at least one value; at most 100 units in all.",
             "Dos columnas distintas, cada una con al menos un valor; a lo sumo 100 unidades en total.",
+        ),
+        // P10: the Assistant's report cards.
+        id if id.starts_with("assistant.") => n(
+            "An analysis that could run on these data; \"difference\" above 0, and only for the means, the proportions and the 2-level factorial. Put the card right after the step it checks.",
+            "Un análisis que se pueda correr con estos datos; \"difference\" mayor que 0, y solo para las medias, las proporciones y el factorial de 2 niveles. Pon la boleta justo después del paso que revisa.",
         ),
         // P9: Winters' method.
         "stat.time-series.winters" => n(

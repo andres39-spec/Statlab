@@ -484,6 +484,20 @@ Pregunta: los valores en orden de tiempo sin faltantes, al menos dos ciclos comp
 
 - `stat.time-series.winters` (método de Winters): `"column"`, `"length"` (la longitud estacional), `"model"` (`"multiplicative"` o `"additive"`), las ponderaciones `"level"`, `"trend"` y `"seasonal"` (0.2 cada una) o `"optimize": true` para buscar las de menores errores cuadrados a un paso, `"forecasts"`, `"origin"` (null para el último valor; una fila anterior deja que los valores posteriores pongan a prueba los pronósticos) y `"confidence"`. Da los valores iniciales, los componentes suavizados de nivel, tendencia y estacional, los ajustes y errores a un paso, MAPE, MAD y MSD, y cada pronóstico con sus límites de predicción.
 
+### Decir si los datos sostienen el resultado (las boletas de revisión del Asistente)
+
+Después de un análisis del que depende una decisión, agrega su boleta de revisión: un paso que revisa los datos que hay detrás (si son suficientes, si hay valores raros, su forma, si algo se movió) y marca cada revisión con Bien, Cuidado o Alto y qué hacer. Ponla justo después del análisis, con los mismos ajustes dentro:
+
+```json
+{ "command": "assistant.tests", "settings": { "analysis": { "command": "stat.basic.two-t", "settings": { "first": "Línea 1", "second": "Línea 2" } }, "difference": 0.5, "inOrder": true } }
+```
+
+Pregunta: la diferencia más chica que cambiaría lo que hacen (`"difference"`, en las unidades de los datos; omítela si no saben, nunca la inventes), y si las filas están en el orden en que se tomaron los valores (`"inOrder"`).
+
+- `assistant.tests` revisa las pruebas de medias, dispersiones, proporciones y tasas, el ANOVA de un factor y las tabulaciones cruzadas; `assistant.capability` la capacidad normal, no normal, binomial y Poisson; `assistant.control-charts` las gráficas de control usuales; `assistant.msa` los estudios R&R, tipo 1, de linealidad y de concordancia de atributos; `assistant.regression` la recta ajustada, la regresión y los modelos logístico binario y de Poisson; `assistant.doe` los resultados factoriales y de superficie de respuesta; `assistant.graphs` las gráficas comunes.
+
+Un Cuidado es una razón para mirar los datos, no una prueba de que algo está mal; un Alto quiere decir que todavía no actúen con el resultado. Con una o dos boletas para los resultados que importan basta. En StatLab, el menú **Asistente** le hace a la persona unas cuantas preguntas y ejecuta los dos.
+
 <!-- if chat -->
 ## Cómo entregar el proyecto
 

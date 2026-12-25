@@ -11,6 +11,7 @@ mod analyses;
 mod anom;
 mod anova;
 mod app;
+mod assistant;
 mod association;
 mod autosave;
 mod basic;
@@ -272,6 +273,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(correlogram::TESTS);
     // P9: Winters' method.
     tests.extend_from_slice(winters::TESTS);
+    tests.extend_from_slice(assistant::TESTS);
     tests.extend_from_slice(anom::TESTS);
     tests.extend_from_slice(equal_variances::TESTS);
     tests.extend_from_slice(gage::TESTS);

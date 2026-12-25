@@ -467,3 +467,14 @@ fn the_file_for_ai_assistants_keeps_trademarks_out() {
         }
     }
 }
+
+// ---- The Assistant's questions (P10) ---------------------------------------------------------
+
+#[test]
+fn the_assistants_questions_and_report_cards_are_free_of_trademarks() {
+    let tree = include_str!("../src/assistant/tree.rs");
+    let words = include_str!("../src/views/plain/assistant.rs");
+    for text in [tree, words].into_iter().flat_map(|source| source.split('"').skip(1).step_by(2)) {
+        assert_eq!(trademark(text), None, "{text}");
+    }
+}

@@ -3,6 +3,7 @@
 //! analyses' builders with the Show-code Python, the reports and notebooks, the examples and the
 //! file for AI assistants.
 
+pub mod assistant;
 pub mod charts;
 pub mod commands;
 pub mod examples;

@@ -397,6 +397,13 @@ const ANALYSES: &[(&str, &[&str])] = &[
     ("stat.quality.chunky-data", &["columns"]),
     ("stat.quality.capability.normal", &["columns", "subgroup"]),
     ("stat.quality.capability.summary", &["columns", "subgroup"]),
+    ("assistant.msa", &["analysis"]),
+    ("assistant.capability", &["analysis"]),
+    ("assistant.graphs", &["analysis"]),
+    ("assistant.tests", &["analysis"]),
+    ("assistant.regression", &["analysis"]),
+    ("assistant.doe", &["analysis"]),
+    ("assistant.control-charts", &["analysis"]),
 ];
 
 #[test]

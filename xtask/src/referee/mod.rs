@@ -81,7 +81,7 @@ mod smoothing;
 // P9: Winters' method.
 mod winters;
 // P10: the Assistant's report cards.
-mod assistant;
+pub mod assistant;
 
 use std::io::{BufRead, BufReader, Write};
 use std::panic::AssertUnwindSafe;

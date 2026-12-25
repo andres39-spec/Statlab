@@ -12,7 +12,7 @@
 //! * A share of points past control limits is judged by [`allowed`], since a chart in perfect order
 //!   still flags one point in a few hundred.
 //!
-//! Each threshold is justified where it is defined, and `crates/statlab-engine/tests/assistant.rs`
+//! Each threshold is justified where it is defined, and `xtask/src/assistant_cards.rs`
 //! measures how often good data are cautioned.
 
 use std::collections::BTreeMap;
@@ -83,7 +83,7 @@ fn check(id: &str, verdict: &str, case: &str, numbers: Value) -> Value {
 /// How many of `points` past the 3-sigma limits count as a chart's own false alarms: one, and one
 /// more for every 50 points. A steady process puts about 1 point in 300 past them, a few more when
 /// the limits come from the same few points; two or more in the first 50 is rare enough to mean
-/// something (`tests/assistant.rs` measures it).
+/// something (`xtask/src/assistant_cards.rs` measures it).
 fn allowed(points: f64) -> f64 {
     1.0 + (points / 50.0).floor()
 }
@@ -830,11 +830,11 @@ impl Card<'_> {
                 let tolerance = self.number("tolerance");
                 let spread = extremes(means.into_iter()).map(|(low, high)| high - low);
                 // Ten parts of a process that just fills three quarters of its tolerance spread over
-                // about 40% of it, so less than a quarter means parts picked too much alike.
+                // about 40% of it, so less than a fifth means parts picked too much alike (luck does it to 2 sets in 100).
                 let share = spread.zip(tolerance).map(|(spread, tolerance)| spread / tolerance);
                 let (verdict, case) = match share {
                     None => ("none", "noTolerance"),
-                    Some(share) if share < 0.25 => ("caution", "alike"),
+                    Some(share) if share < 0.2 => ("caution", "alike"),
                     Some(_) => ("good", "covers"),
                 };
                 checks.push(check("cover", verdict, case, json!({ "spread": spread, "share": share })));

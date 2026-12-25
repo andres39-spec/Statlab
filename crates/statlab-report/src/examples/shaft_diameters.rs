@@ -462,6 +462,12 @@ pub fn shaft_diameters() -> Example {
                 object([("x", text(c("spindle"))), ("y", text(c("spindleDiameter"))), ("lsl", number(24.95)), ("usl", number(25.05))])
             }),
             N::parallelogram,
+            step("assistant.capability", |c, _| {
+                let [lsl, usl, target] = LIMITS.map(|(key, value)| (key, number(value)));
+                let settings = object([("columns", names(c, ["diameter"])), ("subgroup", subgroups()), lsl, usl, target]);
+                object([("analysis", object([("command", text("stat.quality.capability.normal")), ("settings", settings)]))])
+            }),
+            N::reportCard,
             N::conclusion,
         ],
     }

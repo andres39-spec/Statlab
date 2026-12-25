@@ -630,7 +630,7 @@ pub(crate) fn entry_blocks(
                     if let Some(caption) = table.caption.as_ref().filter(|caption| !caption.is_empty()) {
                         blocks.push(Block::Heading { text: caption.clone(), level: level + 1 });
                     }
-                    blocks.push(Block::Table { table: table.table.clone(), note: None, wrap: false });
+                    blocks.push(Block::Table { table: table.table.clone(), note: None, wrap: table.table.has_long() });
                 }
             }
             if on(&format!("{}#graph", analysis.id)) {

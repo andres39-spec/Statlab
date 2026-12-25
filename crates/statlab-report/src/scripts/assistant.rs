@@ -87,14 +87,14 @@ fn assignment(code: &str, name: &str) -> Option<(usize, usize)> {
 /// A command's Show code as a function: its data and settings the variables it starts with, those in
 /// `parameters` taken from the caller instead, each as an expression of the function's arguments,
 /// and nothing printed or drawn.
-fn function(name: &str, code: &str, parameters: &[(&str, &str)], arguments: &str) -> String {
+fn function(name: &str, code: &str, parameters: &[(&str, &str)], arguments: &str) -> Result<String, String> {
     let mut code = code.to_owned();
     if let Some(end) = code.find("\ntry:\n    import matplotlib") {
         code.truncate(end + 1);
     }
     let mut given = String::new();
     for (variable, expression) in parameters {
-        let (start, end) = assignment(&code, variable).unwrap_or_else(|| panic!("{name}'s Python has no {variable}"));
+        let (start, end) = assignment(&code, variable).ok_or_else(|| format!("The Python of {name} has no {variable}."))?;
         code.replace_range(start..end, "");
         if variable != expression {
             given.push_str(&format!("{variable} = {expression}\n"));
@@ -112,7 +112,7 @@ fn function(name: &str, code: &str, parameters: &[(&str, &str)], arguments: &str
             out.push_str(&format!("    {line}\n"));
         }
     }
-    out
+    Ok(out)
 }
 
 /// A list of numbers in Python, wrapped to lines.
@@ -168,8 +168,7 @@ impl<'a> Builder<'a> {
         arguments: &str,
     ) -> Result<(), String> {
         let (built, command) = build(command, worksheet, settings, self.regional, self.natural)?;
-        self.place(key, command, built.input, &built.script, parameters, arguments);
-        Ok(())
+        self.place(key, command, built.input, &built.script, parameters, arguments)
     }
 
     fn place(
@@ -180,11 +179,12 @@ impl<'a> Builder<'a> {
         script: &PythonScript,
         parameters: &[(&str, &str)],
         arguments: &str,
-    ) {
+    ) -> Result<(), String> {
         // Whole numbers are written whole, as the app sends every command's input.
         let input = to_serde(&statlab_data::json::parse(&stringify(&from_serde(&input))).unwrap_or(Js::Null));
-        let function = function(key, &script.code, parameters, arguments);
+        let function = function(key, &script.code, parameters, arguments)?;
         self.sections.push(Section { key, command, input, function, packages: script.packages.clone() });
+        Ok(())
     }
 
     /// What the checks need to know: for the engine under `key`, for the Python under `name`.
@@ -372,7 +372,7 @@ impl<'a> Builder<'a> {
                 let base = if single { "hypothesized" } else { "baseline" };
                 let mut settings = json!({ "sizes": [2], "proportions": [0.5], "powers": [], "alternative": alternative, "alpha": alpha });
                 settings[base] = json!(0.25);
-                let parameters = [("sizes", "sizes"), ("effects", "effects"), ("powers", "powers"), ("hypothesized", "hypothesized")];
+                let parameters = [("sizes", "sizes"), ("effects", "effects"), ("powers", "powers"), (base, "hypothesized")];
                 let empty = Worksheet { columns: Vec::new() };
                 let arguments = "hypothesized, sizes, effects, powers";
                 self.section("power", &format!("stat.power.{test}"), &empty, settings, &parameters, arguments)?;
@@ -623,7 +623,7 @@ impl<'a> Builder<'a> {
                 terms.extend(squares.iter().map(|k| json!([k, k])));
                 let written = python_value(&json!(terms));
                 input["terms"] = json!(terms);
-                self.place("curvature", id, input, &built.script, &[("terms", &written)], "");
+                self.place("curvature", id, input, &built.script, &[("terms", &written)], "")?;
             }
         } else if !line {
             self.option("firstSquare", "first_square", json!(0));
