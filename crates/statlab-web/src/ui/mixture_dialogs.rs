@@ -30,7 +30,7 @@ use super::tools::{Form, Tool, check, column_choice, column_picks, empty, marked
 const LANGS: [Lang; 2] = [Lang::En, Lang::Es];
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum Design {
+pub(super) enum Design {
     Lattice,
     Centroid,
     Extreme,
@@ -45,19 +45,26 @@ type Limits = (Vec<String>, Vec<f64>, Vec<f64>);
 pub(crate) fn mixture(tool: Tool) -> Form {
     let regional = tool.regional;
     let most = *MIXTURE_COMPONENTS.end();
-    let kind = RwSignal::new(Design::Lattice);
-    let components_text = RwSignal::new("3".to_owned());
-    let degree_text = RwSignal::new("2".to_owned());
-    let total_text = RwSignal::new("1".to_owned());
-    let replicates_text = RwSignal::new("1".to_owned());
-    let center = RwSignal::new(true);
-    let axial = RwSignal::new(true);
-    let blocked = RwSignal::new(false);
-    let randomize = RwSignal::new(true);
+    let kind = tool.start("kind", Design::Lattice);
+    let components_text = tool.start("components", "3".to_owned());
+    let degree_text = tool.start("degree", "2".to_owned());
+    let total_text = tool.start("total", "1".to_owned());
+    let replicates_text = tool.start("replicates", "1".to_owned());
+    let center = tool.start("center", true);
+    let axial = tool.start("axial", true);
+    let blocked = tool.start("blocked", false);
+    let randomize = tool.start("randomize", true);
     let seed_text = RwSignal::new(new_seed().to_string());
     let rows: Vec<Row> = factor_letters(most)
         .into_iter()
-        .map(|letter| (RwSignal::new(letter), RwSignal::new("0".to_owned()), RwSignal::new("1".to_owned())))
+        .enumerate()
+        .map(|(j, letter)| {
+            (
+                tool.start(format!("name.{j}"), letter),
+                tool.start(format!("lower.{j}"), "0".to_owned()),
+                tool.start(format!("upper.{j}"), "1".to_owned()),
+            )
+        })
         .collect();
     let number =
         move |text: RwSignal<String>| text.with(|text| parse_number(trim(text), regional.decimal)).filter(|value| value.is_finite());
@@ -330,15 +337,15 @@ pub(crate) fn analyze(tool: Tool) -> Form {
         worksheet.columns.iter().enumerate().filter(|(_, column)| !column.values.is_empty()).map(|(index, _)| index).collect()
     };
     let initial = initial_columns(&usable, tool);
-    let response = RwSignal::new(initial.first().map_or(-1, |&index| index as i64));
-    let components = RwSignal::new(Vec::<usize>::new());
-    let blocks = RwSignal::new(-1_i64);
-    let model = RwSignal::new("quadratic");
-    let pseudo = RwSignal::new(false);
-    let alpha_text = RwSignal::new("0.05".to_owned());
+    let response = tool.start("response", initial.first().map_or(-1, |&index| index as i64));
+    let components = tool.start("components", Vec::<usize>::new());
+    let blocks = tool.start("blocks", -1_i64);
+    let model = tool.start("model", "quadratic");
+    let pseudo = tool.start("pseudo", false);
+    let alpha_text = tool.start("alpha", "0.05".to_owned());
     let alpha = number_reader(tool, alpha_text, |value| (!(0.000_001..=0.5).contains(&value)).then_some(dl::gageAlphaInvalid));
-    let trace = RwSignal::new(true);
-    let residuals = RwSignal::new(true);
+    let trace = tool.start("trace", true);
+    let residuals = tool.start("residuals", true);
     let too_few = Signal::derive(move || components.with(Vec::len) < FEWEST_COMPONENTS);
     let too_many = Signal::derive(move || components.with(Vec::len) > MOST_COMPONENTS);
     let special_short = Signal::derive(move || model.get() == "specialCubic" && components.with(Vec::len) < 3);

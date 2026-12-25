@@ -16,12 +16,12 @@ use super::tools::{Form, Tool, column_choice, empty, marked, radios, text_box};
 pub(crate) fn analysis_of_means(tool: Tool) -> Form {
     let usable = numeric_columns(&tool.worksheet().worksheet);
     let first = usable.iter().copied().find(|&index| super::analyses::selected(tool, index)).or_else(|| usable.first().copied());
-    let column = RwSignal::new(first.map_or(-1, |index| index as i64));
-    let distribution = RwSignal::new("normal");
-    let factor = RwSignal::new(-1i64);
-    let factor2 = RwSignal::new(-1i64);
-    let size_text = RwSignal::new(String::new());
-    let alpha_text = RwSignal::new("0.05".to_owned());
+    let column = tool.start("column", first.map_or(-1, |index| index as i64));
+    let distribution = tool.start("distribution", "normal");
+    let factor = tool.start("factor", -1i64);
+    let factor2 = tool.start("factor2", -1i64);
+    let size_text = tool.start("size", String::new());
+    let alpha_text = tool.start("alpha", "0.05".to_owned());
     let normal = Signal::derive(move || distribution.get() == "normal");
     let binomial = Signal::derive(move || distribution.get() == "binomial");
     let size = Memo::new(move |_| size_text.with(|text| whole_number(text, 1.0).filter(|&value| value <= 1e15)));

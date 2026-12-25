@@ -11,7 +11,8 @@ use statlab_data::settings::{INDIVIDUAL_METHODS, SUBGROUP_METHODS};
 use statlab_report::i18n::{Localized, dialogs as dl};
 
 use super::analyses::{as_i64, hint, initial_columns, number, numeric_columns, other_columns, whole_number, words};
-use super::control_dialogs::{DEFAULT_TESTS, sigma_words, test_boxes};
+use super::control_dialogs::{sigma_words, test_boxes};
+use super::remember::given;
 use super::tools::{Form, Tool, boxed, choice, column_choice, column_list, empty, marked, radio, text_box};
 
 /// `INDIVIDUAL_TEXT`.
@@ -29,25 +30,25 @@ type Read = (Option<f64>, Option<String>);
 /// The analysis: "normal" or "summary".
 fn capability(tool: Tool, analysis: &'static str) -> Form {
     let numeric = numeric_columns(&tool.worksheet().worksheet);
-    let layout = RwSignal::new("column");
-    let chosen = RwSignal::new(initial_columns(&numeric, tool).into_iter().take(1).collect::<Vec<usize>>());
-    let size_mode = RwSignal::new("number");
-    let size_text = RwSignal::new(String::new());
-    let size_column = RwSignal::new(-1);
-    let lsl_text = RwSignal::new(String::new());
-    let usl_text = RwSignal::new(String::new());
-    let target_text = RwSignal::new(String::new());
-    let subgroup_method = RwSignal::new("pooled");
-    let individual_method = RwSignal::new("average-mr");
-    let unbiased = RwSignal::new(true);
-    let mean_text = RwSignal::new(String::new());
-    let sigma_text = RwSignal::new(String::new());
-    let tolerance_text = RwSignal::new("6".to_owned());
-    let intervals = RwSignal::new(false);
-    let level_text = RwSignal::new("95".to_owned());
-    let sides = RwSignal::new("two");
-    let z_values = RwSignal::new(false);
-    let tests = RwSignal::new(DEFAULT_TESTS.to_vec());
+    let layout = tool.start("layout", "column");
+    let chosen = tool.start("columns", initial_columns(&numeric, tool).into_iter().take(1).collect::<Vec<usize>>());
+    let size_mode = tool.start("subgroup.kind", "number");
+    let size_text = tool.start("subgroup.value", String::new());
+    let size_column = tool.start("subgroup.column", -1);
+    let lsl_text = tool.start("lsl", String::new());
+    let usl_text = tool.start("usl", String::new());
+    let target_text = tool.start("target", String::new());
+    let subgroup_method = tool.start("subgroupMethod", "pooled");
+    let individual_method = tool.start("individualMethod", "average-mr");
+    let unbiased = tool.start("unbiased", true);
+    let mean_text = tool.start("historical.mean", String::new());
+    let sigma_text = tool.start("historical.sigma", String::new());
+    let tolerance_text = tool.start("tolerance", "6".to_owned());
+    let intervals = tool.start_from(false, |saved| Some(given(saved, "confidence")));
+    let level_text = tool.start_level("confidence.level");
+    let sides = tool.start("confidence.sides", "two");
+    let z_values = tool.start("zValues", false);
+    let tests = tool.start("tests", tool.usual_tests(&[1, 2, 3, 4, 5, 6, 7, 8]));
 
     // A number field: empty is none; anything else must read as a number that passes `check`.
     let read = move |text: RwSignal<String>, check: fn(f64) -> Option<Localized>| {

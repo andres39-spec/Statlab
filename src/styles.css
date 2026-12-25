@@ -3339,3 +3339,13 @@ select {
     white-space: nowrap;
   }
 }
+
+/* ---- Dialogs that remember, Preferences and Command history (P10) ------------------------- */
+
+.tool__notice {
+  margin: 0;
+  padding: 8px 12px;
+  background: var(--accent-soft);
+  border-left: 3px solid var(--accent);
+  line-height: 1.45;
+}

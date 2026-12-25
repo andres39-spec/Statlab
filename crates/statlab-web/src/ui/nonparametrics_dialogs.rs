@@ -15,7 +15,7 @@ use super::tools::{Form, Tool, choice, column_choice, column_list, empty};
 /// The confidence level of the sign, Wilcoxon and Mann-Whitney intervals: from 50 to 99.99, as the
 /// engine takes it (M4 review: a level below 50 passed the dialog and failed in the engine).
 fn interval_level(tool: Tool) -> (RwSignal<String>, Memo<super::association_dialogs::Read>) {
-    let text = RwSignal::new("95".to_owned());
+    let text = tool.start_level("level");
     (text, read(tool, text, |value| (50.0..=99.99).contains(&value), dl::rsLevelInvalid))
 }
 
@@ -32,10 +32,10 @@ fn any(value: f64) -> bool {
 /// against a hypothesized median when one is given.
 fn one_sample(tool: Tool) -> Form {
     let usable = numeric_columns(&tool.worksheet().worksheet);
-    let chosen = RwSignal::new(initial_columns(&usable, tool));
-    let hypothesized_text = RwSignal::new(String::new());
+    let chosen = tool.start("columns", initial_columns(&usable, tool));
+    let hypothesized_text = tool.start("hypothesized", String::new());
     let hypothesized = read(tool, hypothesized_text, any, dl::capNumberInvalid);
-    let alternative = RwSignal::new("not-equal");
+    let alternative = tool.start("alternative", "not-equal");
     let (level_text, level) = interval_level(tool);
     let can_submit = Signal::derive(move || {
         chosen.with(|chosen| !chosen.is_empty())
@@ -81,17 +81,18 @@ pub(crate) fn wilcoxon(tool: Tool) -> Form {
 pub(crate) fn mann_whitney(tool: Tool) -> Form {
     let usable = numeric_columns(&tool.worksheet().worksheet);
     let initial = initial_columns(&usable, tool);
-    let first = RwSignal::new(initial.first().or(usable.first()).map_or(-1, |&index| index as i64));
-    let second = RwSignal::new(
+    let first = tool.start("first", initial.first().or(usable.first()).map_or(-1, |&index| index as i64));
+    let second = tool.start(
+        "second",
         initial
             .get(1)
             .copied()
             .or_else(|| usable.iter().copied().find(|&index| index as i64 != first.get_untracked()))
             .map_or(-1, |index| index as i64),
     );
-    let hypothesized_text = RwSignal::new("0".to_owned());
+    let hypothesized_text = tool.start("hypothesized", "0".to_owned());
     let hypothesized = read(tool, hypothesized_text, any, dl::capNumberInvalid);
-    let alternative = RwSignal::new("not-equal");
+    let alternative = tool.start("alternative", "not-equal");
     let (level_text, level) = interval_level(tool);
     let same = Signal::derive(move || first.get() >= 0 && first.get() == second.get());
     let can_submit = Signal::derive(move || {
@@ -143,8 +144,8 @@ fn by_factor(tool: Tool) -> Form {
     let usable = numeric_columns(&tool.worksheet().worksheet);
     let used = tool.used_columns();
     let initial = initial_columns(&usable, tool);
-    let response = RwSignal::new(initial.first().or(usable.first()).map_or(-1, |&index| index as i64));
-    let factor = RwSignal::new(other(&used, &[response.get_untracked()]));
+    let response = tool.start("column", initial.first().or(usable.first()).map_or(-1, |&index| index as i64));
+    let factor = tool.start("factor", other(&used, &[response.get_untracked()]));
     let same = Signal::derive(move || response.get() >= 0 && response.get() == factor.get());
     let can_submit = Signal::derive(move || response.get() >= 0 && factor.get() >= 0 && !same.get());
     Form {
@@ -182,9 +183,9 @@ pub(crate) fn friedman(tool: Tool) -> Form {
     let usable = numeric_columns(&tool.worksheet().worksheet);
     let used = tool.used_columns();
     let initial = initial_columns(&usable, tool);
-    let response = RwSignal::new(initial.first().or(usable.first()).map_or(-1, |&index| index as i64));
-    let treatment = RwSignal::new(other(&used, &[response.get_untracked()]));
-    let block = RwSignal::new(other(&used, &[response.get_untracked(), treatment.get_untracked()]));
+    let response = tool.start("column", initial.first().or(usable.first()).map_or(-1, |&index| index as i64));
+    let treatment = tool.start("treatment", other(&used, &[response.get_untracked()]));
+    let block = tool.start("block", other(&used, &[response.get_untracked(), treatment.get_untracked()]));
     let same = Signal::derive(move || {
         let (response, treatment, block) = (response.get(), treatment.get(), block.get());
         response == treatment || response == block || treatment == block
@@ -222,8 +223,8 @@ pub(crate) fn friedman(tool: Tool) -> Form {
 /// runs as chance would arrange them.
 pub(crate) fn runs(tool: Tool) -> Form {
     let usable = numeric_columns(&tool.worksheet().worksheet);
-    let chosen = RwSignal::new(initial_columns(&usable, tool));
-    let above_text = RwSignal::new(String::new());
+    let chosen = tool.start("columns", initial_columns(&usable, tool));
+    let above_text = tool.start("above", String::new());
     let above = read(tool, above_text, any, dl::capNumberInvalid);
     let can_submit = Signal::derive(move || chosen.with(|chosen| !chosen.is_empty()) && above.with(|(_, error)| error.is_none()));
     Form {

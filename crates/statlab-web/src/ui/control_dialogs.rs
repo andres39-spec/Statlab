@@ -31,9 +31,6 @@ pub(crate) fn sigma_words(method: &str) -> Localized {
     }
 }
 
-/// Tests chosen when a dialog opens (`DEFAULT_TESTS`).
-pub(crate) const DEFAULT_TESTS: [u8; 1] = [1];
-
 /// The tests for special causes as check boxes, `Test 1: 1 point more than 3 standard deviations
 /// from the center line`.
 pub(crate) fn test_boxes(tool: Tool, available: Vec<u8>, tests: RwSignal<Vec<u8>>) -> impl IntoView {
@@ -86,19 +83,19 @@ fn control_chart(tool: Tool, kind: &'static str) -> Form {
     let family = family_of(kind);
     let subgroups = family == "subgroups";
     let numeric = numeric_columns(&tool.worksheet().worksheet);
-    let layout = RwSignal::new("column");
-    let chosen = RwSignal::new(initial_columns(&numeric, tool));
-    let size_mode = RwSignal::new("number");
-    let size_text = RwSignal::new(String::new());
-    let size_column = RwSignal::new(-1);
-    let stage = RwSignal::new(-1);
-    let sigma = RwSignal::new(default_sigma(kind));
-    let mean_text = RwSignal::new(String::new());
-    let sigma_text = RwSignal::new(String::new());
+    let layout = tool.start("layout", "column");
+    let chosen = tool.start("columns", initial_columns(&numeric, tool));
+    let size_mode = tool.start("subgroup.kind", "number");
+    let size_text = tool.start("subgroup.value", String::new());
+    let size_column = tool.start("subgroup.column", -1);
+    let stage = tool.start("stage", -1);
+    let sigma = tool.start("sigma", default_sigma(kind));
+    let mean_text = tool.start("historical.mean", String::new());
+    let sigma_text = tool.start("historical.sigma", String::new());
     let mut available: Vec<u8> = panels(kind).iter().flat_map(|panel| tests_for(panel).iter().copied()).collect();
     available.sort_unstable();
     available.dedup();
-    let tests = RwSignal::new(DEFAULT_TESTS.iter().copied().filter(|test| available.contains(test)).collect::<Vec<u8>>());
+    let tests = tool.start("tests", tool.usual_tests(&available));
 
     let panel_list = panels(kind);
     let takes_mean = panel_list.iter().any(|panel| !matches!(*panel, "r" | "s" | "mr"));

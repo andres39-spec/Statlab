@@ -50,10 +50,10 @@ pub(crate) fn scatterplot(tool: Tool) -> Form {
         let y = another(&numeric, &[first_x], &start);
         if y >= 0 { vec![y as usize] } else { Vec::new() }
     };
-    let x = RwSignal::new(first_x);
-    let ys = RwSignal::new(first_ys);
-    let group = RwSignal::new(-1);
-    let line = RwSignal::new("none");
+    let x = tool.start("x", first_x);
+    let ys = tool.start("ys", first_ys);
+    let group = tool.start("group", -1);
+    let line = tool.start("line", "none");
     let chosen_ys = Memo::new(move |_| {
         let x = x.get();
         ys.with(|ys| ys.iter().copied().filter(|&index| index as i64 != x).collect::<Vec<usize>>())
@@ -108,16 +108,19 @@ pub(crate) fn scatterplot(tool: Tool) -> Form {
 pub(crate) fn matrix_plot(tool: Tool) -> Form {
     let numeric = numeric_columns(&tool.worksheet().worksheet);
     let start = initial_columns(&numeric, tool);
-    let chosen = RwSignal::new(if start.len() >= 2 {
-        start
-    } else if numeric.len() <= MAX_MATRIX {
-        numeric.clone()
-    } else {
-        Vec::new()
-    });
-    let group = RwSignal::new(-1);
-    let layout = RwSignal::new("full");
-    let lines = RwSignal::new(false);
+    let chosen = tool.start(
+        "columns",
+        if start.len() >= 2 {
+            start
+        } else if numeric.len() <= MAX_MATRIX {
+            numeric.clone()
+        } else {
+            Vec::new()
+        },
+    );
+    let group = tool.start("group", -1);
+    let layout = tool.start("layout", "full");
+    let lines = tool.start("line", false);
     let too_many = Signal::derive(move || chosen.with(Vec::len) > MAX_MATRIX);
     let max = MAX_MATRIX.to_string();
     Form {
@@ -168,9 +171,9 @@ pub(crate) fn bubble_plot(tool: Tool) -> Form {
     let first_x = another(&numeric, &[], &start);
     let first_y = another(&numeric, &[first_x], &start);
     let first_size = another(&numeric, &[first_x, first_y], &start);
-    let (x, y, size) = (RwSignal::new(first_x), RwSignal::new(first_y), RwSignal::new(first_size));
-    let group = RwSignal::new(-1);
-    let label = RwSignal::new(-1);
+    let (x, y, size) = (tool.start("x", first_x), tool.start("y", first_y), tool.start("size", first_size));
+    let group = tool.start("group", -1);
+    let label = tool.start("label", -1);
     let ready = Signal::derive(move || {
         let (x, y, size) = (x.get(), y.get(), size.get());
         x >= 0 && y >= 0 && size >= 0 && x != y && x != size && y != size

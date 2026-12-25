@@ -10,6 +10,7 @@ use statlab_data::js::trim;
 use statlab_report::i18n::{Localized, dialogs as dl};
 
 use super::analyses::{hint, initial_columns, number, numeric_columns, words};
+use super::remember::{either, given};
 use super::tools::{Form, Tool, boxed, choice, column_choice, column_list, empty, marked, radio, text_box};
 
 /// A number field's value: none when empty; or the reason it cannot be used.
@@ -65,8 +66,8 @@ struct Summary {
 }
 
 impl Summary {
-    fn new(tool: Tool, test: &str) -> Self {
-        let texts = [RwSignal::new(String::new()), RwSignal::new(String::new())];
+    /// `path` is where the settings keep it.
+    fn new(tool: Tool, test: &str, path: &str) -> Self {
         let (keys, labels, checks, fits, problem): Kind = if test.contains("proportion") {
             (
                 ["events", "trials"],
@@ -86,6 +87,7 @@ impl Summary {
                 dl::basicPositiveInvalid,
             )
         };
+        let texts = keys.map(|key| tool.start(format!("{path}.{key}"), String::new()));
         let problems = if test.contains("variance") { [dl::basicSizeInvalid, dl::basicPositiveInvalid] } else { [problem, problem] };
         Summary {
             texts,
@@ -142,20 +144,24 @@ fn basic(tool: Tool, test: &'static str) -> Form {
         let worksheet = &tool.worksheet().worksheet;
         if proportion { (0..worksheet.columns.len()).collect::<Vec<_>>() } else { numeric_columns(worksheet) }
     };
-    let source = RwSignal::new(if usable.is_empty() { "summary" } else { "columns" });
+    let source = tool
+        .start_from(if usable.is_empty() { "summary" } else { "columns" }, |saved| either(given(saved, "summary"), "summary", "columns"));
     let initial = initial_columns(&usable, tool);
-    let chosen = RwSignal::new(initial.clone());
-    let first = RwSignal::new(initial.first().map_or(-1, |&index| index as i64));
-    let second = RwSignal::new(initial.get(1).map_or(-1, |&index| index as i64));
-    let samples = [Summary::new(tool, test), Summary::new(tool, test)];
-    let event = RwSignal::new(String::new());
-    let length_text = RwSignal::new("1".to_owned());
+    let chosen = tool.start("columns", initial.clone());
+    let first = tool.start("first", initial.first().map_or(-1, |&index| index as i64));
+    let second = tool.start("second", initial.get(1).map_or(-1, |&index| index as i64));
+    let samples = [Summary::new(tool, test, if one { "summary" } else { "summary.first" }), Summary::new(tool, test, "summary.second")];
+    let event = tool.start("event", String::new());
+    let length_text = tool.start("length", "1".to_owned());
     let length = read(tool, length_text, |v| v > 0.0 && v.is_finite(), dl::basicPositiveInvalid);
-    let hypothesized_text = RwSignal::new(match test {
-        "two-variances" => "1".to_owned(),
-        _ if one => String::new(),
-        _ => "0".to_owned(),
-    });
+    let hypothesized_text = tool.start(
+        "hypothesized",
+        match test {
+            "two-variances" => "1".to_owned(),
+            _ if one => String::new(),
+            _ => "0".to_owned(),
+        },
+    );
     let (check, problem): (fn(f64) -> bool, Localized) = match test {
         "one-proportion" => (|v| v > 0.0 && v < 1.0, dl::basicHypProportionInvalid),
         "two-proportions" => (|v| v > -1.0 && v < 1.0, dl::basicDifferenceInvalid),
@@ -163,12 +169,12 @@ fn basic(tool: Tool, test: &'static str) -> Form {
         _ => (|v| v > 0.0 && v.is_finite(), dl::basicPositiveInvalid),
     };
     let hypothesized = read(tool, hypothesized_text, check, problem);
-    let alternative = RwSignal::new("not-equal");
-    let level_text = RwSignal::new("95".to_owned());
+    let alternative = tool.start("alternative", "not-equal");
+    let level_text = tool.start_level("level");
     let level = read(tool, level_text, |value| (1.0..=99.99).contains(&value), dl::meansLevelInvalid);
-    let method = RwSignal::new("exact");
-    let pooled = RwSignal::new(false);
-    let normal = RwSignal::new(false);
+    let method = tool.start("method", "exact");
+    let pooled = tool.start("pooled", false);
+    let normal = tool.start("normal", false);
 
     let same_columns = Signal::derive(move || !one && first.get() >= 0 && first.get() == second.get());
     let data_ok = Signal::derive(move || {

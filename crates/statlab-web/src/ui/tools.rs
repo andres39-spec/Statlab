@@ -15,13 +15,14 @@ use statlab_data::regional::Regional;
 use statlab_data::worksheet::{ColumnType, Worksheet, used_column_count};
 use statlab_report::examples::menus::command_title;
 use statlab_report::i18n::engine_errors::engine_error;
-use statlab_report::i18n::{Lang, Localized, strings as ui, translate};
+use statlab_report::i18n::{Lang, Localized, preferences as pf, strings as ui, translate};
 use statlab_report::scripts::analyses::analysis_run;
-use wasm_bindgen::JsValue;
+use wasm_bindgen::{JsCast, JsValue};
 
 use super::app::App;
 use super::code;
 use super::dialog::{Content, show};
+use super::remember::{Choices, Start};
 
 /// A line for the Output pane, kept in both languages (v1's `LogText`): a text with its
 /// placeholders' values, or one already filled in each language.
@@ -49,6 +50,14 @@ pub(crate) struct Tool {
     serial: StoredValue<(String, u32)>,
     /// Why the analysis could not start with these settings, shown in the dialog, which stays open.
     refusal: RwSignal<Option<String>>,
+    /// The settings the dialog's choices start from, by position, if any (`remember.rs`).
+    pub(super) start: StoredValue<Option<Rc<serde_json::Value>>, LocalStorage>,
+    /// The dialog's signals by where its settings keep them.
+    pub(super) choices: StoredValue<Choices, LocalStorage>,
+    /// The result whose settings the dialog edits.
+    edits: StoredValue<Option<String>>,
+    /// Whether what it runs goes in a new result rather than the one it edits.
+    as_new: RwSignal<bool>,
 }
 
 impl Tool {
@@ -94,12 +103,14 @@ impl Tool {
 
     /// Apply the change to the worksheet as it is now, as one undo step, log it and close.
     pub fn apply(self, change: impl Fn(&Worksheet) -> Worksheet + 'static, log: LogText) {
+        self.remember_choices(self.id.get_value());
         self.app.apply_change(self.id.get_value(), change, &log);
         self.close();
     }
 
     /// Log a result that leaves the worksheet as it is, and close.
     pub fn report(self, log: LogText) {
+        self.remember_choices(self.id.get_value());
         self.app.log_text(self.id.get_value(), &log);
         self.close();
     }
@@ -111,7 +122,11 @@ impl Tool {
         let natural = super::sheet::natural_order();
         match analysis_run(id, &self.app.worksheet(), &settings, self.regional, &natural) {
             Ok(run) => {
-                self.app.run_analysis(id, run);
+                super::remember::remember_run(self.app, id, &run.source);
+                match self.edits.get_value().filter(|_| !self.as_new.get_untracked()) {
+                    Some(entry) => super::live::edit_entry(self.app, &entry, run),
+                    None => self.app.run_analysis(id, run),
+                }
                 self.close();
             }
             // Refused before it could start (a factor of 3 settings with no planned levels): say why
@@ -127,6 +142,14 @@ impl Tool {
 
     pub fn close(self) {
         self.app.close("tool");
+    }
+
+    /// Open the dialog again with its defaults, for the same result when it edits one.
+    fn reset(self) {
+        let id = self.id.get_value();
+        self.app.remembered.update_value(|all| _ = all.remove(id));
+        let edits = self.edits.get_value();
+        open_from(self.app, id, Start { edits, ..Start::default() });
     }
 
     /// The tool's Learn article (`learnLink`): its address and title.
@@ -303,6 +326,18 @@ fn column_choice_of(
     allow_none: bool,
     hint: Hint,
 ) -> AnyView {
+    // A saved column that no longer suits (it holds text now) gives way to the choice the list shows.
+    if tool.restored() {
+        let listed = columns.get_untracked();
+        let saved = value.get_untracked();
+        if !usize::try_from(saved).is_ok_and(|saved| listed.contains(&saved)) && !(saved < 0 && allow_none) {
+            let usual = if allow_none { None } else { listed.first() };
+            let usual = usual.map_or(-1, |&index| index as i64);
+            if usual != saved {
+                set(usual);
+            }
+        }
+    }
     field_of(
         tool,
         label,
@@ -366,6 +401,13 @@ fn column_picks_of(
     hint: Hint,
     invalid: Signal<bool>,
 ) -> AnyView {
+    if tool.restored() {
+        let (listed, saved) = (columns.get_untracked(), value.get_untracked());
+        let fit: Vec<usize> = saved.iter().copied().filter(|index| listed.contains(index)).collect();
+        if fit.len() < saved.len() {
+            set(fit);
+        }
+    }
     let hint = hint.unwrap_or_else(|| Box::new(move || tool.t(ui::severalHint)().to_owned()));
     let id = tool.field_id();
     let hint_id = format!("{id}-hint");
@@ -669,6 +711,14 @@ fn help_links(tool: Tool) -> impl IntoView {
     }
 }
 
+/// Submit the form with this id, as its submit button does.
+fn submit_form(id: &str) {
+    let form = document().get_element_by_id(id).and_then(|form| form.dyn_into::<web_sys::HtmlFormElement>().ok());
+    if let Some(form) = form {
+        _ = form.request_submit();
+    }
+}
+
 /// Builds a dialog's form.
 type Build = fn(Tool) -> Form;
 
@@ -873,11 +923,22 @@ impl Drop for Open {
     }
 }
 
-/// Opens tool `id`'s dialog on the worksheet as it is; false if `id` has none.
+/// Opens tool `id`'s dialog on the worksheet as it is, with its last settings of this session while
+/// they still fit; false if `id` has none.
 pub(crate) fn open(app: App, id: &str) -> bool {
+    open_from(app, id, super::remember::last(app, id))
+}
+
+/// Opens tool `id`'s dialog with its choices as `start` says; false if `id` has none.
+pub(crate) fn open_from(app: App, id: &str, start: Start) -> bool {
     let Some(&(id, build)) = TOOLS.iter().find(|(each, _)| *each == id) else { return false };
-    open_form(app, id, Box::new(build));
+    open_with(app, id, start, Box::new(move |tool| (build(tool), None)));
     true
+}
+
+/// Whether a command opens a dialog of `TOOLS`.
+pub(crate) fn has_dialog(id: &str) -> bool {
+    TOOLS.iter().any(|(each, _)| *each == id)
 }
 
 /// Opens a dialog built by `build` as tool `id`'s (its title and Learn links).
@@ -890,6 +951,12 @@ pub(crate) type BuildLabelled = Box<dyn FnOnce(Tool) -> (Form, Option<Signal<Str
 
 /// `open_form` for a dialog whose submit button's words follow its choices, when `build` gives them.
 pub(crate) fn open_labelled(app: App, id: &'static str, build: BuildLabelled) {
+    open_with(app, id, Start::default(), build);
+}
+
+fn open_with(app: App, id: &'static str, start: Start, build: BuildLabelled) {
+    let Start { settings, edits, missing, unread } = start;
+    let (filled, editing) = (settings.is_some(), edits.is_some());
     let base = app.with_shell(|shell| {
         shell.next_id += 1;
         format!("tool{}", shell.next_id)
@@ -906,6 +973,10 @@ pub(crate) fn open_labelled(app: App, id: &'static str, build: BuildLabelled) {
         id: StoredValue::new(id),
         serial: StoredValue::new((base.clone(), 0)),
         refusal: RwSignal::new(None),
+        start: StoredValue::new_local(settings.map(Rc::new)),
+        choices: StoredValue::new_local(Choices::default()),
+        edits: StoredValue::new(edits),
+        as_new: RwSignal::new(false),
     });
     let (form, words) = owner.with(|| build(tool));
     let form_id = format!("{base}-form");
@@ -914,13 +985,50 @@ pub(crate) fn open_labelled(app: App, id: &'static str, build: BuildLabelled) {
     let footer = {
         let form_id = form_id.clone();
         Box::new(move || {
+            let new_form = form_id.clone();
             view! {
                 {help_links(tool)}
+                // Back to the defaults, when the dialog opened with other settings.
+                {filled
+                    .then(|| {
+                        view! {
+                            <button type="button" class="button" title=tool.t(pf::resetTitle) on:click=move |_| tool.reset()>
+                                {tool.t(pf::reset)}
+                            </button>
+                        }
+                    })}
                 <button type="button" class="button" on:click=move |_| tool.close()>
                     {tool.t(ui::cancel)}
                 </button>
-                <button type="submit" form=form_id class="button button--primary" disabled=move || !can_submit.get()>
-                    {move || match words { Some(words) => words.get(), None => tool.t(label.unwrap_or(ui::ok))().to_owned() }}
+                {editing
+                    .then(|| {
+                        view! {
+                            // Not a submit button: Enter presses a form's first one, and it updates.
+                            <button
+                                type="button"
+                                class="button"
+                                disabled=move || !can_submit.get()
+                                on:click=move |_| {
+                                    tool.as_new.set(true);
+                                    submit_form(&new_form);
+                                }
+                            >
+                                {tool.t(pf::addNew)}
+                            </button>
+                        }
+                    })}
+                <button
+                    type="submit"
+                    form=form_id
+                    class="button button--primary"
+                    disabled=move || !can_submit.get()
+                    on:click=move |_| tool.as_new.set(false)
+                >
+                    {move || match words {
+                        Some(words) => words.get(),
+                        None if editing => tool.t(pf::update)().to_owned(),
+                        None => tool.t(label.unwrap_or(ui::ok))().to_owned(),
+                    }}
                 </button>
             }
             .into_any()
@@ -928,6 +1036,21 @@ pub(crate) fn open_labelled(app: App, id: &'static str, build: BuildLabelled) {
     };
     let body = form.body;
     let body = Box::new(move || {
+        // An edited result that reads columns the worksheet no longer has starts from the defaults.
+        let notice = unread.then(|| {
+            view! {
+                <p class="tool__notice">
+                    {move || {
+                        if missing.is_empty() {
+                            tool.t(pf::unreadSettings)().to_owned()
+                        } else {
+                            let names = missing.iter().map(|name| format!("“{name}”")).collect::<Vec<_>>().join(", ");
+                            tool.say(pf::missingColumns, &[("columns", &names)])
+                        }
+                    }}
+                </p>
+            }
+        });
         view! {
             <form
                 id=form_id
@@ -940,6 +1063,7 @@ pub(crate) fn open_labelled(app: App, id: &'static str, build: BuildLabelled) {
                     }
                 }
             >
+                {notice}
                 {body()}
                 {move || tool.refusal.get().map(|why| view! { <p class="tool__refusal" role="alert">{why}</p> })}
             </form>

@@ -18,7 +18,7 @@ use statlab_data::json::{self, Js};
 use statlab_data::regional::Regional;
 use statlab_report::charts::shapes::{APP_PALETTE, drawing_to_svg};
 use statlab_report::i18n::engine_errors::engine_error;
-use statlab_report::i18n::{Lang, Localized, strings as ui, translate};
+use statlab_report::i18n::{Lang, Localized, preferences as pf, strings as ui, translate};
 use statlab_report::scripts::rust_program::rust_program;
 use statlab_report::views::result_strings as results;
 use statlab_report::views::results::AnalysisResult;
@@ -214,6 +214,8 @@ struct Pane {
     freshness: RwSignal<HashMap<String, Freshness>>,
     /// How many entries the last removal took out, while Undo can put them back.
     removed: Memo<usize>,
+    /// Whether Edit settings last changed a result, while Undo can put it back.
+    edited: Memo<bool>,
     follow: RwSignal<bool>,
     from_top: RwSignal<u32>,
     mac: bool,
@@ -285,6 +287,7 @@ pub(crate) fn mount(app: App, parent: web_sys::HtmlElement) -> Box<dyn Any> {
             entries,
             freshness: app.freshness,
             removed: Memo::new(move |_| app.output.with(|output| output.removed.len())),
+            edited: Memo::new(move |_| app.output.with(|output| output.edited.is_some())),
             follow: app.follow,
             from_top: app.from_top,
             mac: app.mac,
@@ -394,6 +397,26 @@ fn view(pane: Pane) -> impl IntoView {
                                     class="link-button"
                                     on:click=move |_| pane.app.undo_remove()
                                 >
+                                    {t(ui::undoRemove, lang)}
+                                </button>
+                                <button
+                                    type="button"
+                                    class="output__dismiss"
+                                    aria-label=t(ui::dismiss, lang)
+                                    on:click=move |_| pane.app.dismiss_removed()
+                                >
+                                    "×"
+                                </button>
+                            }
+                        })
+                }}
+                {move || {
+                    pane.edited
+                        .get()
+                        .then(|| {
+                            view! {
+                                <span>{t(pf::edited, lang)}</span>
+                                <button type="button" class="link-button" on:click=move |_| pane.app.undo_edit()>
                                     {t(ui::undoRemove, lang)}
                                 </button>
                                 <button
@@ -958,9 +981,34 @@ fn ShowCode(pane: Pane, parts: Memo<Option<AnalysisParts>>, entry: String) -> im
         download(&notebook(&[result], lang, None, offset), "application/x-ipynb+json", &notebook_name(&parts.file_name));
     };
     let controls = id.clone();
+    // Edit settings opens the command's dialog with the result's own; once it has a result to change.
+    let editable = Memo::new(move |_| {
+        parts
+            .with(|parts| parts.as_ref().is_some_and(|parts| parts.status != Status::Running && super::remember::editable(&parts.analysis)))
+    });
+    let edit_label = move || {
+        let title = parts.with(|parts| parts.as_ref().map(|parts| parts.title.say(lang.get(), &[])).unwrap_or_default());
+        translate(&pf::editSettingsOf, lang.get(), &[("title", &title)])
+    };
     view! {
         <div class="code">
             <div class="code__actions">
+                {move || {
+                    editable
+                        .get()
+                        .then(|| {
+                            view! {
+                                <button
+                                    type="button"
+                                    class="link-button code__edit"
+                                    title=edit_label
+                                    on:click=move |_| entry.with_value(|entry| super::remember::edit(pane.app, entry))
+                                >
+                                    {t(pf::editSettings, lang)}
+                                </button>
+                            }
+                        })
+                }}
                 <button
                     type="button"
                     class="link-button"

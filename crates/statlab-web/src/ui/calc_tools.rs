@@ -54,9 +54,9 @@ pub(crate) fn calculator(tool: Tool) -> Form {
     let sheet = tool.worksheet();
     let columns = tool.used_columns();
     let next_column = used_column_count(&sheet.worksheet);
-    let formula = RwSignal::new(String::new());
-    let store = RwSignal::new(NEW);
-    let name = RwSignal::new(String::new());
+    let formula = tool.start("formula", String::new());
+    let store = tool.start_column("store", NEW);
+    let name = tool.start("name", String::new());
     let pick_column = RwSignal::new(columns.first().copied().unwrap_or(0) as i64);
     let pick_function = RwSignal::new("MEAN".to_owned());
     let editor = NodeRef::<html::Textarea>::new();
@@ -306,6 +306,20 @@ impl DistributionState {
         DistributionState { id: RwSignal::new(id), texts: RwSignal::new(start_texts(id, regional)) }
     }
 
+    /// The dialog's one distribution: the normal, or the one it was last run with.
+    pub fn start(tool: Tool) -> DistributionState {
+        let id = tool.start("distribution", DistributionId::Normal);
+        DistributionState { id, texts: tool.start("parameters", start_texts(id.get_untracked(), tool.regional)) }
+    }
+
+    /// A distribution as settings hold it: its id and its parameters.
+    pub fn of(id: &str, values: &serde_json::Value, regional: Regional) -> Option<DistributionState> {
+        let id = DISTRIBUTION_IDS.into_iter().find(|each| each.as_str() == id)?;
+        let texts: Option<Vec<String>> =
+            values.as_array()?.iter().map(|value| Some(super::remember::number_words(value.as_f64()?, regional.decimal))).collect();
+        Some(DistributionState { id: RwSignal::new(id), texts: RwSignal::new(texts?) })
+    }
+
     /// The parameters as numbers, or the first problem with them and the place of the parameter to
     /// mark as wrong, −1 for a pair (`readParameters`).
     pub fn read(self, regional: Regional, lang: Lang) -> Result<Vec<f64>, (String, i64)> {
@@ -468,11 +482,11 @@ fn random_columns(id: DistributionId, values: &[f64], seed: u32, rows: usize, co
 
 pub(crate) fn random_data(tool: Tool) -> Form {
     let regional = tool.regional;
-    let state = DistributionState::new(DistributionId::Normal, regional);
+    let state = DistributionState::start(tool);
     let rows_count = row_count(&tool.worksheet().worksheet);
-    let rows_text = RwSignal::new(if rows_count == 0 { "100".to_owned() } else { rows_count.to_string() });
-    let columns_text = RwSignal::new("1".to_owned());
-    let name = RwSignal::new(String::new());
+    let rows_text = tool.start("rows", if rows_count == 0 { "100".to_owned() } else { rows_count.to_string() });
+    let columns_text = tool.start("columns", "1".to_owned());
+    let name = tool.start("name", String::new());
     let seed_text = RwSignal::new(new_seed().to_string());
     let whole = move |text: &str| parse_number(text, regional.decimal).filter(|value| value.fract() == 0.0 && *value >= 1.0);
     let parameters = Memo::new(move |_| state.read(regional, tool.lang.get()));
@@ -622,7 +636,7 @@ pub(crate) fn random_data(tool: Tool) -> Form {
 // ---- Calc › Probability distributions ----------------------------------------------------
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum Mode {
+pub(super) enum Mode {
     Pdf,
     Cdf,
     Inv,
@@ -669,12 +683,13 @@ pub(crate) fn probability(tool: Tool) -> Form {
     let regional = tool.regional;
     let sheet = tool.worksheet();
     let numeric: Vec<usize> = tool.used_columns().into_iter().filter(|i| sheet.worksheet.columns[*i].kind == ColumnType::Numeric).collect();
-    let state = DistributionState::new(DistributionId::Normal, regional);
-    let mode = RwSignal::new(Mode::Cdf);
-    let from_column = RwSignal::new(false);
-    let typed = RwSignal::new(String::new());
-    let column = RwSignal::new(if numeric.contains(&tool.left) { tool.left as i64 } else { numeric.first().map_or(-1, |i| *i as i64) });
-    let name = RwSignal::new(String::new());
+    let state = DistributionState::start(tool);
+    let mode = tool.start("mode", Mode::Cdf);
+    let from_column = tool.start("fromColumn", false);
+    let typed = tool.start("typed", String::new());
+    let column = tool
+        .start_column("column", if numeric.contains(&tool.left) { tool.left as i64 } else { numeric.first().map_or(-1, |i| *i as i64) });
+    let name = tool.start("name", String::new());
     let discrete = move || state.id.get().spec().discrete;
     let kind = move || match mode.get() {
         Mode::Pdf if discrete() => Kind::Pmf,

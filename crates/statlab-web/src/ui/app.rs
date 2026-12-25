@@ -32,8 +32,10 @@ use wasm_bindgen::prelude::*;
 
 use super::engine::Engine;
 use super::live::Freshness;
+use super::remember::Remembered;
 use super::tools::LogText;
 use super::{Shell, code, get, object};
+use crate::preferences::{self, Preferences};
 
 const SAVE_DELAY_MS: u64 = 300;
 pub(crate) const AUTHOR_STORAGE_KEY: &str = "statlab.author";
@@ -100,6 +102,7 @@ impl Default for Output {
             plant_floor: Arc::new(Js::Null),
             revision: 0,
             removed: Vec::new(),
+            edited: None,
         }
     }
 }
@@ -163,6 +166,8 @@ pub(crate) struct Output {
     pub revision: u64,
     /// The entries last removed and where they were, for Undo.
     pub removed: Vec<(Arc<Js>, usize)>,
+    /// The result last changed by Edit settings, as it was, for Undo.
+    pub edited: Option<Arc<Js>>,
 }
 
 /// The project's title and description, as `ProjectInfo`.
@@ -305,6 +310,10 @@ pub(crate) struct App {
     pub from_top: RwSignal<u32>,
     /// What the worksheet's header says about the last edit (a conversion, a duplicate name).
     pub notice: RwSignal<String>,
+    /// The user's preferences (P10), kept in this browser.
+    pub preferences: RwSignal<Preferences>,
+    /// The last settings of each command in this project's session, for the dialogs that remember.
+    pub remembered: StoredValue<HashMap<&'static str, Remembered>>,
     pub env: StoredValue<Env, LocalStorage>,
 }
 
@@ -479,6 +488,7 @@ impl App {
         self.set_output(saved, |output| {
             output.entries.retain(|entry| !test(entry));
             output.removed = removed;
+            output.edited = None;
         });
     }
 
@@ -503,7 +513,30 @@ impl App {
     }
 
     pub fn dismiss_removed(self) {
-        self.set_output(false, |output| output.removed.clear());
+        self.set_output(false, |output| {
+            output.removed.clear();
+            output.edited = None;
+        });
+    }
+
+    /// Keep a result as it is before Edit settings changes it, for Undo.
+    pub fn keep_for_undo(self, id: &str) {
+        self.set_output(false, |output| {
+            output.edited = output.entries.iter().find(|entry| json::text(entry.get("id")) == Some(id)).cloned();
+            output.removed.clear();
+        });
+    }
+
+    /// Put back the result Edit settings last changed, as it was.
+    pub fn undo_edit(self) {
+        let Some(before) = self.output.with_untracked(|output| output.edited.clone()) else { return };
+        self.set_output(true, |output| {
+            output.edited = None;
+            let id = json::text(before.get("id"));
+            if let Some(entry) = output.entries.iter_mut().find(|entry| json::text(entry.get("id")) == id) {
+                *entry = before.clone();
+            }
+        });
     }
 
     pub fn set_info(self, title: String, description: String) {
@@ -549,7 +582,10 @@ impl App {
             output.workspace = Arc::new(workspace);
             output.plant_floor = Arc::new(plant_floor);
             output.removed.clear();
+            output.edited = None;
         });
+        // A new project's dialogs start afresh.
+        self.remembered.update_value(HashMap::clear);
         self.show_workspace();
         self.output.with_untracked(|output| output.revision)
     }
@@ -1013,6 +1049,10 @@ pub(crate) fn start(shell: Shell, parent: web_sys::HtmlElement, options: Options
     let follow = options
         .follow
         .unwrap_or_else(|| storage().and_then(|storage| storage.get_item(FOLLOW_STORAGE_KEY).ok().flatten()).as_deref() != Some("off"));
+    let preferences = storage()
+        .and_then(|storage| storage.get_item(preferences::STORAGE_KEY).ok().flatten())
+        .map(|text| Preferences::read(&text))
+        .unwrap_or_default();
     let env = Env {
         shell: Rc::new(RefCell::new(shell)),
         engine: Engine::new(options.make_worker),
@@ -1032,7 +1072,7 @@ pub(crate) fn start(shell: Shell, parent: web_sys::HtmlElement, options: Options
     let app = owner.with(|| App {
         lang,
         mac,
-        regional: RwSignal::new(options.regional.unwrap_or_else(browser_regional)),
+        regional: RwSignal::new(options.regional.unwrap_or_else(|| preferences.regional(browser_regional()))),
         sheet: RwSignal::new(Arc::new(empty)),
         history: StoredValue::new(History::new(Snapshot(Vec::new()))),
         sheet_touched: StoredValue::new(false),
@@ -1054,6 +1094,8 @@ pub(crate) fn start(shell: Shell, parent: web_sys::HtmlElement, options: Options
         ws_attach: StoredValue::new(None),
         from_top: RwSignal::new(0),
         notice: RwSignal::new(String::new()),
+        preferences: RwSignal::new(preferences),
+        remembered: StoredValue::new(HashMap::new()),
         env: StoredValue::new_local(env),
     });
     // Restore the last worksheet and output, unless the user has already started.

@@ -36,13 +36,19 @@ fn default_levels(count: usize) -> String {
 pub(crate) fn create(tool: Tool) -> Form {
     let regional = tool.regional;
     let most = TaguchiArray::ALL.iter().map(|array| array.columns()).max().unwrap_or(1);
-    let array_key = RwSignal::new(TaguchiArray::L8.key());
+    let array_key = tool.start("array", TaguchiArray::L8.key());
     let array = Memo::new(move |_| TaguchiArray::parse(array_key.get()).unwrap_or(TaguchiArray::L8));
-    let factors_text = RwSignal::new("3".to_owned());
+    let factors_text = tool.start("factors", "3".to_owned());
     let rows: Vec<Row> = factor_letters(most)
         .into_iter()
         .enumerate()
-        .map(|(j, letter)| (RwSignal::new(letter), RwSignal::new("1; 2".to_owned()), RwSignal::new((j + 1).to_string())))
+        .map(|(j, letter)| {
+            (
+                tool.start(format!("name.{j}"), letter),
+                tool.start(format!("levels.{j}"), "1; 2".to_owned()),
+                tool.start(format!("column.{j}"), (j + 1).to_string()),
+            )
+        })
         .collect();
     // A new array resets each factor's column and levels to the array's own.
     {
@@ -221,10 +227,10 @@ pub(crate) fn analyze(tool: Tool) -> Form {
         worksheet.columns.iter().enumerate().filter(|(_, column)| !column.values.is_empty()).map(|(index, _)| index).collect()
     };
     let initial = initial_columns(&usable, tool);
-    let responses = RwSignal::new(initial.iter().take(1).copied().collect::<Vec<usize>>());
-    let factors = RwSignal::new(Vec::<usize>::new());
-    let signal = RwSignal::new("larger");
-    let alpha_text = RwSignal::new("0.05".to_owned());
+    let responses = tool.start("responses", initial.iter().take(1).copied().collect::<Vec<usize>>());
+    let factors = tool.start("factors", Vec::<usize>::new());
+    let signal = tool.start("signal", "larger");
+    let alpha_text = tool.start("alpha", "0.05".to_owned());
     let alpha = number_reader(tool, alpha_text, |value| (!(0.000_001..=0.5).contains(&value)).then_some(dl::gageAlphaInvalid));
     let no_response = Signal::derive(move || responses.with(Vec::is_empty));
     let too_many_responses = Signal::derive(move || responses.with(Vec::len) > MOST_RESPONSES);

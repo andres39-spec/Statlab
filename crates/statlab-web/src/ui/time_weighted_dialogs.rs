@@ -50,18 +50,18 @@ fn any(_: f64) -> Option<Localized> {
 
 fn time_weighted(tool: Tool, chart: &'static str) -> Form {
     let numeric = numeric_columns(&tool.worksheet().worksheet);
-    let layout = RwSignal::new("column");
-    let chosen = RwSignal::new(initial_columns(&numeric, tool).into_iter().take(1).collect::<Vec<usize>>());
-    let size_mode = RwSignal::new("number");
-    let size_text = RwSignal::new("1".to_owned());
-    let size_column = RwSignal::new(-1);
-    let method = RwSignal::new("pooled");
-    let target_text = RwSignal::new(String::new());
-    let sigma_text = RwSignal::new(String::new());
+    let layout = tool.start("layout", "column");
+    let chosen = tool.start("columns", initial_columns(&numeric, tool).into_iter().take(1).collect::<Vec<usize>>());
+    let size_mode = tool.start("subgroup.kind", "number");
+    let size_text = tool.start("subgroup.value", "1".to_owned());
+    let size_column = tool.start("subgroup.column", -1);
+    let method = tool.start("sigmaMethod", "pooled");
+    let target_text = tool.start("target", String::new());
+    let sigma_text = tool.start("sigma", String::new());
     let (first_text, second_text) = match chart {
-        "moving-average" => (RwSignal::new("3".to_owned()), RwSignal::new("3".to_owned())),
-        "ewma" => (RwSignal::new("0.2".to_owned()), RwSignal::new("3".to_owned())),
-        _ => (RwSignal::new("0.5".to_owned()), RwSignal::new("4".to_owned())),
+        "moving-average" => (tool.start("span", "3".to_owned()), tool.start("width", "3".to_owned())),
+        "ewma" => (tool.start("lambda", "0.2".to_owned()), tool.start("width", "3".to_owned())),
+        _ => (tool.start("k", "0.5".to_owned()), tool.start("h", "4".to_owned())),
     };
     let target = number_reader(tool, target_text, any);
     let sigma = number_reader(tool, sigma_text, positive);

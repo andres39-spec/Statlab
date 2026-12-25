@@ -13,7 +13,7 @@ use statlab_data::worksheet::ColumnType;
 use statlab_report::i18n::{Localized, dialogs as dl};
 
 use super::analyses::{as_i64, initial_columns, number, numeric_columns, other_columns, whole_number, words};
-use super::control_dialogs::{DEFAULT_TESTS, sigma_words, test_boxes};
+use super::control_dialogs::{sigma_words, test_boxes};
 use super::gage_dialogs::{number_box, number_reader};
 use super::tools::{Form, Tool, check, choice, column_choice, column_list, empty, radio, text_box};
 
@@ -47,13 +47,13 @@ fn tests_field(tool: Tool, available: Vec<u8>, tests: RwSignal<Vec<u8>>, hint: O
 fn laney(tool: Tool, chart: &'static str) -> Form {
     let numeric = numeric_columns(&tool.worksheet().worksheet);
     let laney_p = chart == "laney-p";
-    let chosen = RwSignal::new(initial_columns(&numeric, tool).into_iter().take(1).collect::<Vec<usize>>());
-    let size_mode = RwSignal::new("number");
-    let size_text = RwSignal::new(String::new());
-    let size_column = RwSignal::new(-1);
-    let rate_text = RwSignal::new(String::new());
-    let sigma_text = RwSignal::new(String::new());
-    let tests = RwSignal::new(DEFAULT_TESTS.to_vec());
+    let chosen = tool.start("columns", initial_columns(&numeric, tool).into_iter().take(1).collect::<Vec<usize>>());
+    let size_mode = tool.start("subgroup.kind", "number");
+    let size_text = tool.start("subgroup.value", String::new());
+    let size_column = tool.start("subgroup.column", -1);
+    let rate_text = tool.start("mean", String::new());
+    let sigma_text = tool.start("sigma", String::new());
+    let tests = tool.start("tests", tool.usual_tests(&[1, 2, 3, 4, 5, 6, 7, 8]));
     let rate = number_reader(tool, rate_text, if laney_p { proportion } else { positive });
     let sigma = number_reader(tool, sigma_text, positive);
     let others = Signal::derive(move || {
@@ -154,12 +154,12 @@ pub(crate) fn laney_u(tool: Tool) -> Form {
 /// The Z-MR chart: values by part, short runs of each.
 pub(crate) fn z_mr(tool: Tool) -> Form {
     let numeric = numeric_columns(&tool.worksheet().worksheet);
-    let chosen = RwSignal::new(initial_columns(&numeric, tool).into_iter().take(1).collect::<Vec<usize>>());
-    let part = RwSignal::new(-1);
-    let means = RwSignal::new(-1);
-    let sigmas = RwSignal::new(-1);
-    let by = RwSignal::new("constant");
-    let tests = RwSignal::new(DEFAULT_TESTS.to_vec());
+    let chosen = tool.start("columns", initial_columns(&numeric, tool).into_iter().take(1).collect::<Vec<usize>>());
+    let part = tool.start("part", -1);
+    let means = tool.start("means", -1);
+    let sigmas = tool.start("sigmas", -1);
+    let by = tool.start("sigmaBy", "constant");
+    let tests = tool.start("tests", tool.usual_tests(&[1, 2, 3, 4, 5, 6, 7, 8]));
     let others = Signal::derive(move || other_columns(tool, &as_i64(&chosen.get())));
     let numeric_others = Signal::derive(move || {
         let sheet = tool.worksheet();
@@ -216,18 +216,18 @@ pub(crate) fn z_mr(tool: Tool) -> Form {
 fn subgroups(tool: Tool, chart: &'static str) -> Form {
     let zone = chart == "zone";
     let numeric = numeric_columns(&tool.worksheet().worksheet);
-    let layout = RwSignal::new("column");
-    let chosen = RwSignal::new(initial_columns(&numeric, tool).into_iter().take(1).collect::<Vec<usize>>());
-    let size_mode = RwSignal::new("number");
-    let size_text = RwSignal::new(if zone { "1".to_owned() } else { String::new() });
-    let size_column = RwSignal::new(-1);
-    let method = RwSignal::new(if zone { "pooled" } else { "rbar" });
-    let within = RwSignal::new("r");
-    let mean_text = RwSignal::new(String::new());
-    let sigma_text = RwSignal::new(String::new());
-    let weights_text = RwSignal::new("0; 2; 4; 8".to_owned());
-    let reset = RwSignal::new(true);
-    let tests = RwSignal::new(DEFAULT_TESTS.to_vec());
+    let layout = tool.start("layout", "column");
+    let chosen = tool.start("columns", initial_columns(&numeric, tool).into_iter().take(1).collect::<Vec<usize>>());
+    let size_mode = tool.start("subgroup.kind", "number");
+    let size_text = tool.start("subgroup.value", if zone { "1".to_owned() } else { String::new() });
+    let size_column = tool.start("subgroup.column", -1);
+    let method = tool.start("sigmaMethod", if zone { "pooled" } else { "rbar" });
+    let within = tool.start("within", "r");
+    let mean_text = tool.start("mean", String::new());
+    let sigma_text = tool.start("sigma", String::new());
+    let weights_text = tool.start("weights", "0; 2; 4; 8".to_owned());
+    let reset = tool.start("reset", true);
+    let tests = tool.start("tests", tool.usual_tests(&[1, 2, 3, 4, 5, 6, 7, 8]));
     let mean = number_reader(tool, mean_text, any);
     let sigma = number_reader(tool, sigma_text, positive);
     let weights = Memo::new(move |_| {

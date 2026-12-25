@@ -27,9 +27,9 @@ fn surface_plot(tool: Tool, kind: SurfacePlotKind) -> Form {
     let first_x = another(&numeric, &[], &start);
     let first_y = another(&numeric, &[first_x], &start);
     let first_z = another(&numeric, &[first_x, first_y], &start);
-    let (x, y, z) = (RwSignal::new(first_x), RwSignal::new(first_y), RwSignal::new(first_z));
-    let mesh_text = RwSignal::new(DEFAULT_MESH.to_string());
-    let levels_text = RwSignal::new("0".to_owned());
+    let (x, y, z) = (tool.start("x", first_x), tool.start("y", first_y), tool.start("z", first_z));
+    let mesh_text = tool.start("mesh", DEFAULT_MESH.to_string());
+    let levels_text = tool.start("levels", "0".to_owned());
     let has_levels = kind != SurfacePlotKind::Wireframe;
     let mesh = Memo::new(move |_| mesh_text.with(|text| whole_number(text, FEWEST_MESH as f64).filter(|&value| value <= MOST_MESH as f64)));
     let levels = Memo::new(move |_| levels_text.with(|text| whole_number(text, 0.0).filter(|&value| value <= MOST_LEVELS as f64)));

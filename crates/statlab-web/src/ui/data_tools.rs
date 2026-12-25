@@ -65,11 +65,11 @@ fn radio(tool: Tool, value: RwSignal<bool>, when: bool, label: Localized) -> imp
 
 pub(crate) fn sort(tool: Tool) -> Form {
     let columns = tool.used_columns();
-    let chosen = RwSignal::new(columns.clone());
+    let chosen = tool.start_columns("columns", columns.clone());
     let keys = [
-        (RwSignal::new(inside(tool.left, &columns) as i64), RwSignal::new(false)),
-        (RwSignal::new(-1), RwSignal::new(false)),
-        (RwSignal::new(-1), RwSignal::new(false)),
+        (tool.start_column("first", inside(tool.left, &columns) as i64), tool.start("firstDescending", false)),
+        (tool.start_column("second", -1), tool.start("secondDescending", false)),
+        (tool.start_column("third", -1), tool.start("thirdDescending", false)),
     ];
     let active = move || {
         keys.iter()
@@ -144,10 +144,10 @@ enum Match {
 }
 
 pub(crate) fn subset(tool: Tool) -> Form {
-    let keep = RwSignal::new(true);
-    let by_condition = RwSignal::new(true);
-    let condition = RwSignal::new(String::new());
-    let rows = RwSignal::new(String::new());
+    let keep = tool.start("keep", true);
+    let by_condition = tool.start("byCondition", true);
+    let condition = tool.start("condition", String::new());
+    let rows = tool.start("rows", String::new());
     let total = row_count(&tool.worksheet().worksheet);
     let matched = Memo::new(move |_| {
         if by_condition.get() {
@@ -262,11 +262,11 @@ pub(crate) fn subset(tool: Tool) -> Form {
 pub(crate) fn stack(tool: Tool) -> Form {
     let columns = tool.used_columns();
     let selected: Vec<usize> = columns.iter().copied().filter(|i| *i >= tool.left && *i <= tool.right).collect();
-    let chosen = RwSignal::new(if selected.len() > 1 { selected } else { columns.clone() });
+    let chosen = tool.start_columns("columns", if selected.len() > 1 { selected } else { columns.clone() });
     let lang = tool.lang.get_untracked();
-    let name = RwSignal::new(ui::stackedDefault.get(lang).to_owned());
-    let keep_sources = RwSignal::new(true);
-    let sources_name = RwSignal::new(ui::sourcesDefault.get(lang).to_owned());
+    let name = tool.start("name", ui::stackedDefault.get(lang).to_owned());
+    let keep_sources = tool.start("keepSources", true);
+    let sources_name = tool.start("sourcesName", ui::sourcesDefault.get(lang).to_owned());
     let target = used_column_count(&tool.worksheet().worksheet);
     let regional = tool.regional;
     Form {
@@ -314,8 +314,8 @@ pub(crate) fn unstack(tool: Tool) -> Form {
     let text = |i: &&usize| sheet.worksheet.columns.get(**i).is_some_and(|column| column.kind == ColumnType::Text);
     let first_by =
         columns.iter().filter(|i| **i != start).find(text).or_else(|| columns.iter().find(|i| **i != start)).copied().unwrap_or(0);
-    let values = RwSignal::new(start as i64);
-    let by = RwSignal::new(first_by as i64);
+    let values = tool.start_column("values", start as i64);
+    let by = tool.start_column("by", first_by as i64);
     let at = used_column_count(&sheet.worksheet);
     let enough = columns.len() > 1;
     let regional = tool.regional;
@@ -349,9 +349,9 @@ pub(crate) fn unstack(tool: Tool) -> Form {
 
 pub(crate) fn recode(tool: Tool) -> Form {
     let columns = tool.used_columns();
-    let column = RwSignal::new(inside(tool.left, &columns) as i64);
-    let rules = RwSignal::new(vec![(String::new(), String::new()); 3]);
-    let replace = RwSignal::new(false);
+    let column = tool.start_column("column", inside(tool.left, &columns) as i64);
+    let rules = tool.start("rules", vec![(String::new(), String::new()); 3]);
+    let replace = tool.start("replace", false);
     let active = move || {
         rules.with(|rules| {
             rules
@@ -449,13 +449,13 @@ pub(crate) fn recode(tool: Tool) -> Form {
 
 pub(crate) fn change_type(tool: Tool) -> Form {
     let columns = tool.used_columns();
-    let column = RwSignal::new(inside(tool.left, &columns) as i64);
+    let column = tool.start_column("column", inside(tool.left, &columns) as i64);
     let kind_of = move |index: i64| {
         let sheet = tool.worksheet();
         usize::try_from(index).ok().and_then(|index| sheet.worksheet.columns.get(index)).map_or(ColumnType::Numeric, |column| column.kind)
     };
     let current = Memo::new(move |_| kind_of(column.get()));
-    let to = RwSignal::new(if current.get_untracked() == ColumnType::Text { ColumnType::Numeric } else { ColumnType::Text });
+    let to = tool.start("to", if current.get_untracked() == ColumnType::Text { ColumnType::Numeric } else { ColumnType::Text });
     let has_columns = !columns.is_empty();
     let regional = tool.regional;
     Form {
@@ -540,8 +540,8 @@ const PART_LABELS: [(DatePart, &str, Localized); 10] = [
 pub(crate) fn extract_date(tool: Tool) -> Form {
     let sheet = tool.worksheet();
     let columns: Vec<usize> = tool.used_columns().into_iter().filter(|i| sheet.worksheet.columns[*i].kind == ColumnType::Date).collect();
-    let column = RwSignal::new(inside(tool.left, &columns) as i64);
-    let part = RwSignal::new(0usize);
+    let column = tool.start_column("column", inside(tool.left, &columns) as i64);
+    let part = tool.start("part", 0usize);
     let has_columns = !columns.is_empty();
     Form {
         wide: false,
@@ -614,8 +614,9 @@ pub(crate) fn extract_date(tool: Tool) -> Form {
 // ---- Make patterned data ----------------------------------------------------------------------
 
 pub(crate) fn pattern(tool: Tool) -> Form {
-    let fields = ["1", "10", "1", "1", "1"].map(|text| RwSignal::new(text.to_owned()));
-    let name = RwSignal::new(String::new());
+    let fields =
+        [("first", "1"), ("last", "10"), ("step", "1"), ("each", "1"), ("list", "1")].map(|(path, text)| tool.start(path, text.to_owned()));
+    let name = tool.start("name", String::new());
     let regional = tool.regional;
     let values = Memo::new(move |_| {
         let [first, last, step, each, list] = fields.map(|text| text.with(|text| parse_number(text, regional.decimal)));

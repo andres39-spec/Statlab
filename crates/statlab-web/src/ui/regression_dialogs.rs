@@ -25,6 +25,7 @@ use statlab_report::scripts::fit_regression::MOST_LEVELS;
 use super::analyses::{group_count, hint, initial_columns, number, numeric_columns, words};
 use super::association_dialogs::{Read, field_of, level_of, read};
 use super::power_dialogs::{field, read_list};
+use super::remember::Kept;
 use super::tools::{Form, Tool, check, choice, column_choice, column_picks, column_select, empty, marked, radios, text_box};
 
 pub(crate) fn fitted_line(tool: Tool) -> Form {
@@ -32,15 +33,16 @@ pub(crate) fn fitted_line(tool: Tool) -> Form {
     let initial = initial_columns(&usable, tool);
     // The first column chosen is the response and the second the predictor, as a scatterplot's Y
     // and X; with one chosen, the predictor is the next numeric column.
-    let response = RwSignal::new(initial.first().map_or(-1, |&index| index as i64));
-    let predictor = RwSignal::new(
+    let response = tool.start("response", initial.first().map_or(-1, |&index| index as i64));
+    let predictor = tool.start(
+        "predictor",
         initial.get(1).or_else(|| usable.iter().find(|&&index| Some(&index) != initial.first())).map_or(-1, |&index| index as i64),
     );
-    let model = RwSignal::new("linear");
+    let model = tool.start("model", "linear");
     let (level_text, level) = level_of(tool);
-    let predict_text = RwSignal::new(String::new());
+    let predict_text = tool.start("predict", String::new());
     let predict = read_list(tool, predict_text, f64::is_finite, dl::pwListInvalid);
-    let (show_ci, show_pi, residuals) = (RwSignal::new(true), RwSignal::new(true), RwSignal::new(true));
+    let (show_ci, show_pi, residuals) = (tool.start("showCi", true), tool.start("showPi", true), tool.start("residuals", true));
     let same = Signal::derive(move || response.get() >= 0 && response.get() == predictor.get());
     let can_submit = Signal::derive(move || {
         response.get() >= 0
@@ -96,17 +98,17 @@ pub(crate) fn fit_regression(tool: Tool) -> Form {
     };
     let initial = initial_columns(&usable, tool);
     // The first column chosen is the response and the rest the continuous predictors.
-    let response = RwSignal::new(initial.first().map_or(-1, |&index| index as i64));
-    let continuous = RwSignal::new(initial.iter().skip(1).copied().collect::<Vec<_>>());
-    let categorical = RwSignal::new(Vec::<usize>::new());
-    let model = RwSignal::new("linear");
-    let weights = RwSignal::new(-1_i64);
-    let residuals = RwSignal::new(true);
+    let response = tool.start("response", initial.first().map_or(-1, |&index| index as i64));
+    let continuous = tool.start("continuous", initial.iter().skip(1).copied().collect::<Vec<_>>());
+    let categorical = tool.start("categorical", Vec::<usize>::new());
+    let model = tool.start("model", "linear");
+    let weights = tool.start("weights", -1_i64);
+    let residuals = tool.start("residuals", true);
     // How the terms are chosen, with each method's alphas filled in when it is picked.
-    let selection = RwSignal::new("none");
-    let (enter_text, remove_text) = (RwSignal::new(String::new()), RwSignal::new(String::new()));
-    let hierarchical = RwSignal::new(true);
-    let predict = RwSignal::new(false);
+    let selection = tool.start("selection", "none");
+    let (enter_text, remove_text) = (tool.start("alphaEnter", String::new()), tool.start("alphaRemove", String::new()));
+    let hierarchical = tool.start("hierarchical", true);
+    let predict = tool.start("predict", false);
     let (level_text, level) = level_of(tool);
     let enter = read(tool, enter_text, |value| value > 0.0 && value <= 1.0, dl::frAlphaInvalid);
     let remove_read = read(tool, remove_text, |value| value > 0.0 && value <= 1.0, dl::frAlphaInvalid);
@@ -264,10 +266,10 @@ pub(crate) fn best_subsets(tool: Tool) -> Form {
     let usable = numeric_columns(&tool.worksheet().worksheet);
     let initial = initial_columns(&usable, tool);
     // The first column chosen is the response and the rest the free predictors.
-    let response = RwSignal::new(initial.first().map_or(-1, |&index| index as i64));
-    let free = RwSignal::new(initial.iter().skip(1).copied().collect::<Vec<_>>());
-    let always = RwSignal::new(Vec::<usize>::new());
-    let best_text = RwSignal::new("2".to_owned());
+    let response = tool.start("response", initial.first().map_or(-1, |&index| index as i64));
+    let free = tool.start("free", initial.iter().skip(1).copied().collect::<Vec<_>>());
+    let always = tool.start("always", Vec::<usize>::new());
+    let best_text = tool.start("best", "2".to_owned());
     let best = read(tool, best_text, |value| value.fract() == 0.0 && (1.0..=10.0).contains(&value), dl::bsBestInvalid);
     let none = Signal::derive(move || free.with(Vec::is_empty));
     let too_many = Signal::derive(move || free.with(|free| free.len() > MOST_FREE_PREDICTORS));
@@ -351,17 +353,17 @@ fn glm(tool: Tool, binary: bool) -> Form {
     };
     let initial = initial_columns(&usable, tool);
     // The first column chosen is the response and the rest the continuous predictors.
-    let response = RwSignal::new(initial.first().map_or(-1, |&index| index as i64));
-    let continuous = RwSignal::new(initial.iter().skip(1).copied().collect::<Vec<_>>());
-    let categorical = RwSignal::new(Vec::<usize>::new());
-    let model = RwSignal::new("linear");
+    let response = tool.start("response", initial.first().map_or(-1, |&index| index as i64));
+    let continuous = tool.start("continuous", initial.iter().skip(1).copied().collect::<Vec<_>>());
+    let categorical = tool.start("categorical", Vec::<usize>::new());
+    let model = tool.start("model", "linear");
     // The trials (events) or the exposure (counts).
-    let extra = RwSignal::new(-1_i64);
-    let event = RwSignal::new(String::new());
-    let link = RwSignal::new("logit");
+    let extra = tool.start(if binary { "trials" } else { "exposure" }, -1_i64);
+    let event = tool.start("event", String::new());
+    let link = tool.start("link", "logit");
     let (level_text, level) = level_of(tool);
-    let residuals = RwSignal::new(true);
-    let predict = RwSignal::new(false);
+    let residuals = tool.start("residuals", true);
+    let predict = tool.start("predict", false);
     let too_many = Memo::new(move |_| {
         let worksheet = &tool.worksheet().worksheet;
         categorical.with(|factors| {
@@ -517,15 +519,15 @@ pub(crate) fn general_linear_model(tool: Tool) -> Form {
     };
     let initial = initial_columns(&usable, tool);
     // The first column chosen is the response.
-    let response = RwSignal::new(initial.first().map_or(-1, |&index| index as i64));
-    let factors = RwSignal::new(Vec::<usize>::new());
-    let covariates = RwSignal::new(Vec::<usize>::new());
-    let model = RwSignal::new("full");
-    let means = RwSignal::new(true);
-    let comparisons = RwSignal::new(true);
+    let response = tool.start("response", initial.first().map_or(-1, |&index| index as i64));
+    let factors = tool.start("factors", Vec::<usize>::new());
+    let covariates = tool.start("covariates", Vec::<usize>::new());
+    let model = tool.start("model", "full");
+    let means = tool.start("means", true);
+    let comparisons = tool.start("comparisons", true);
     let (level_text, level) = level_of(tool);
-    let residuals = RwSignal::new(true);
-    let predict = RwSignal::new(false);
+    let residuals = tool.start("residuals", true);
+    let predict = tool.start("predict", false);
     let too_many = Memo::new(move |_| {
         let worksheet = &tool.worksheet().worksheet;
         factors.with(|factors| {
@@ -617,6 +619,18 @@ pub(crate) fn general_linear_model(tool: Tool) -> Form {
 type Goal =
     (RwSignal<i64>, RwSignal<&'static str>, RwSignal<String>, RwSignal<String>, RwSignal<String>, RwSignal<String>, RwSignal<String>);
 
+/// A goal as the settings hold it.
+fn saved_goal(tool: Tool, saved: &serde_json::Value) -> Option<Goal> {
+    let goal = new_goal(saved.get("response")?.as_i64()?);
+    goal.1.set(Kept::read(saved.get("goal")?, tool.regional.decimal)?);
+    for (text, key) in [(goal.2, "lower"), (goal.3, "target"), (goal.4, "upper"), (goal.5, "weight"), (goal.6, "importance")] {
+        if let Some(value) = saved.get(key).and_then(serde_json::Value::as_f64) {
+            text.set(tool.number_words(value));
+        }
+    }
+    Some(goal)
+}
+
 fn new_goal(column: i64) -> Goal {
     (
         RwSignal::new(column),
@@ -676,10 +690,12 @@ pub(crate) fn response_optimizer(tool: Tool) -> Form {
     };
     let initial = initial_columns(&usable, tool);
     // The first column chosen is the first response and the rest the continuous predictors.
-    let goals = RwSignal::new(vec![new_goal(initial.first().map_or(-1, |&index| index as i64))]);
-    let continuous = RwSignal::new(initial.iter().skip(1).copied().take(MOST_OPTIMIZER_CONTINUOUS).collect::<Vec<_>>());
-    let categorical = RwSignal::new(Vec::<usize>::new());
-    let model = RwSignal::new("quadratic");
+    let goals = tool.start_from(vec![new_goal(initial.first().map_or(-1, |&index| index as i64))], |saved| {
+        saved.get("responses")?.as_array()?.iter().map(|goal| saved_goal(tool, goal)).collect()
+    });
+    let continuous = tool.start("continuous", initial.iter().skip(1).copied().take(MOST_OPTIMIZER_CONTINUOUS).collect::<Vec<_>>());
+    let categorical = tool.start("categorical", Vec::<usize>::new());
+    let model = tool.start("model", "quadratic");
     let (level_text, level) = level_of(tool);
     // A response added later belongs to the dialog, not to the add button.
     let owner = StoredValue::new(Owner::current());

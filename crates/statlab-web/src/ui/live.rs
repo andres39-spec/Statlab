@@ -11,7 +11,7 @@ use std::time::Duration;
 use leptos::prelude::*;
 use statlab_data::json::{self, Js};
 use statlab_data::source::data_fingerprint;
-use statlab_report::scripts::analyses::{Rerun, rerun};
+use statlab_report::scripts::analyses::{AnalysisRun, Rerun, rerun};
 
 use super::app::{App, failed, fields, now_iso, text, with_field};
 
@@ -108,6 +108,20 @@ pub(crate) fn rerun_entry(app: App, id: &str) {
             return mark(app, id, Some(Freshness::Changed));
         }
     };
+    run_in_place(app, id, *run, false);
+}
+
+/// Run a result again with the settings its Edit settings dialog gave, in its place, keeping it on
+/// show until the new one arrives; Undo puts the old one back.
+pub(crate) fn edit_entry(app: App, id: &str, run: AnalysisRun) {
+    UPDATING.with_borrow_mut(|updating| updating.insert(id.to_owned()));
+    INVALID.with_borrow_mut(|invalid| invalid.remove(id));
+    mark(app, id, Some(Freshness::Updating));
+    run_in_place(app, id, run, true);
+}
+
+/// Run an analysis and put what it gives in the entry's place; `edited` keeps what was there for Undo.
+fn run_in_place(app: App, id: &str, run: AnalysisRun, edited: bool) {
     let engine = app.env.with_value(|env| env.engine.clone());
     let id = id.to_owned();
     engine.run_rust(&run.command.clone(), &run.input.clone(), move |outcome| {
@@ -118,6 +132,9 @@ pub(crate) fn rerun_entry(app: App, id: &str) {
             },
             Err(error) => failed(&error),
         };
+        if edited {
+            app.keep_for_undo(&id);
+        }
         app.update(&id, |item| {
             if json::text(item.get("kind")) != Some("analysis") {
                 return item.clone();
