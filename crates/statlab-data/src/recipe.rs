@@ -633,6 +633,35 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
         "graph.matrix" => vec![("group", Js::Null), ("layout", s("full")), ("line", Js::Bool(false))],
         "graph.bubble" => vec![("group", Js::Null), ("label", Js::Null)],
         "graph.3d.contour" | "graph.3d.surface" | "graph.3d.wireframe" => vec![("mesh", Js::Number(25.0)), ("levels", Js::Number(0.0))],
+        // P10: the parallel coordinates, binned scatter and wafer plots.
+        "graph.advanced.parallel" => {
+            vec![("scale", s("range")), ("flipped", Js::Array(Vec::new())), ("group", Js::Null), ("top", Js::Null)]
+        }
+        "graph.advanced.binned-scatterplot" => vec![
+            ("shape", s("rectangles")),
+            ("rule", s("auto")),
+            ("xBins", Js::Null),
+            ("yBins", Js::Null),
+            ("xWidth", Js::Null),
+            ("yWidth", Js::Null),
+            ("xStart", Js::Null),
+            ("yStart", Js::Null),
+            ("means", Js::Bool(false)),
+            ("scale", s("linear")),
+        ],
+        "graph.advanced.wafer" => vec![
+            ("measure", s("value")),
+            ("pass", Js::Null),
+            ("wafer", Js::Null),
+            ("layout", s("each")),
+            ("diameter", Js::Null),
+            ("notch", s("bottom")),
+            ("exclusion", Js::Number(0.0)),
+            ("rings", Js::Number(3.0)),
+            ("scale", s("sequential")),
+            ("target", Js::Null),
+            ("smooth", Js::Bool(false)),
+        ],
         "graph.bar" => vec![
             ("ys", Js::Array(Vec::new())),
             ("stat", s("mean")),

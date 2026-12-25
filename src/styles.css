@@ -41,6 +41,14 @@
   --chart-ramp-5: #2370cd;
   --chart-ramp-6: #1757ac;
   --chart-ramp-7: #0e3d7e;
+  /* A diverging ramp about a neutral middle: below and above a target. */
+  --chart-diverge-1: #1757ac;
+  --chart-diverge-2: #6aabf1;
+  --chart-diverge-3: #cce3fd;
+  --chart-diverge-4: #eceef1;
+  --chart-diverge-5: #fbd9c0;
+  --chart-diverge-6: #ee9a5c;
+  --chart-diverge-7: #b4500b;
   --shadow-menu: 0 10px 28px rgb(16 24 40 / 0.16), 0 2px 6px rgb(16 24 40 / 0.08);
   --radius: 6px;
 
@@ -86,6 +94,13 @@
     --chart-ramp-5: #6aabf1;
     --chart-ramp-6: #9dc8f7;
     --chart-ramp-7: #cce3fd;
+    --chart-diverge-1: #9dc8f7;
+    --chart-diverge-2: #2f6fbb;
+    --chart-diverge-3: #22426b;
+    --chart-diverge-4: #3a4048;
+    --chart-diverge-5: #5f3a1c;
+    --chart-diverge-6: #a85a1f;
+    --chart-diverge-7: #f7be93;
     --shadow-menu: 0 10px 28px rgb(0 0 0 / 0.55), 0 2px 6px rgb(0 0 0 / 0.4);
   }
 }
@@ -2890,5 +2905,65 @@ select {
 
   .tooled__fields {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The order of a parallel coordinates plot's axes: each axis's name, its check box and the buttons
+   that move it. */
+.axis-order {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.axis-order__axis {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 4px 8px;
+}
+
+.axis-order__axis + .axis-order__axis {
+  border-top: 1px solid var(--border);
+}
+
+.axis-order__name {
+  flex: 1 1 8em;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.axis-order__flip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.axis-order__move {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+}
+
+.axis-order__move:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+
+.axis-order__move:disabled {
+  opacity: 0.35;
+}
+
+@media (pointer: coarse) {
+  .axis-order__flip,
+  .axis-order__move {
+    min-width: 44px;
+    min-height: 44px;
   }
 }

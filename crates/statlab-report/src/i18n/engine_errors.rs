@@ -1708,4 +1708,40 @@ pub const ENGINE_ERRORS: &[(&str, &str)] = &[
         "The smoothing ran past the numbers a computer can hold; check the data or use the additive model.",
         "El suavizado se salió de los números que una computadora puede guardar; revisa los datos o usa el modelo aditivo.",
     ),
+    // P10: the parallel coordinates, binned scatter and wafer plots.
+    ("Choose from {} to {} columns.", "Elige de {} a {} columnas."),
+    ("The group column must have at most {} different values.", "La columna de grupos debe tener como máximo {} valores distintos."),
+    ("Each column needs at least one number.", "Cada columna necesita al menos un número."),
+    ("Give at least 2 rows with both X and Y.", "Da al menos 2 filas con X y Y."),
+    ("Give from 1 to {} bins along each axis.", "Indica de 1 a {} celdas en cada eje."),
+    ("Each bin width must be a number above 0.", "Cada ancho de celda debe ser un número mayor que 0."),
+    (
+        "These widths make more than {} bins along an axis: give wider ones.",
+        "Estos anchos dan más de {} celdas en un eje: da unos más grandes.",
+    ),
+    ("Give a column of values or a column of codes.", "Da una columna de valores o una columna de códigos."),
+    ("Give from 1 to {} rings.", "Indica de 1 a {} anillos."),
+    ("Give at least 3 rows with a position and a value.", "Da al menos 3 filas con posición y valor."),
+    ("The diameter must be a number above 0, in mm.", "El diámetro debe ser un número mayor que 0, en mm."),
+    (
+        "A site lies outside the wafer: give a larger diameter, with positions in mm from the wafer's centre.",
+        "Un sitio queda fuera de la oblea: da un diámetro mayor, con las posiciones en mm desde el centro de la oblea.",
+    ),
+    (
+        "A site lies past the edge of a 300 mm wafer: give the diameter, with positions in mm from the wafer's centre.",
+        "Un sitio queda más allá del borde de una oblea de 300 mm: da el diámetro, con las posiciones en mm desde el centro de la oblea.",
+    ),
+    (
+        "The edge exclusion must be from 0 to less than the wafer's radius.",
+        "La exclusión del borde debe ir de 0 a menos que el radio de la oblea.",
+    ),
+    (
+        "Draw at most {} wafers one by one, or stack them on one map.",
+        "Dibuja como máximo {} obleas una por una, o apílalas en un solo mapa.",
+    ),
+    (
+        "Too many different sites to draw: at most {} on a wafer and {} on all of them.",
+        "Demasiados sitios distintos para dibujar: como máximo {} en una oblea y {} entre todas.",
+    ),
+    ("The edge exclusion leaves no site on a wafer.", "La exclusión del borde no deja ningún sitio en una oblea."),
 ];

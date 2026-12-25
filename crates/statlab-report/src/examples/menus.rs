@@ -601,10 +601,10 @@ const GRAPH: MenuEntry = submenu(
             "Gráficas avanzadas",
             &[
                 leaf("heatmap", "Heatmap", "Mapa de calor", "P10"),
-                leaf("parallel", "Parallel coordinates plot", "Gráfica de coordenadas paralelas", "P10"),
+                command("parallel", "Parallel coordinates plot…", "Gráfica de coordenadas paralelas…"),
                 leaf("correlogram", "Correlogram", "Correlograma", "P10"),
-                leaf("binned-scatterplot", "Binned scatterplot", "Gráfica de dispersión agrupada", "P10"),
-                leaf("wafer", "Wafer plot", "Gráfica de oblea", "P10"),
+                command("binned-scatterplot", "Binned scatterplot…", "Gráfica de dispersión agrupada…"),
+                command("wafer", "Wafer plot…", "Gráfica de oblea…"),
             ],
         ),
         SEP,

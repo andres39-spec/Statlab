@@ -137,6 +137,10 @@ pub const ANALYSIS_IDS: &[&str] = &[
     "graph.3d.contour",
     "graph.3d.surface",
     "graph.3d.wireframe",
+    // P10: the parallel coordinates, binned scatter and wafer plots.
+    "graph.advanced.parallel",
+    "graph.advanced.binned-scatterplot",
+    "graph.advanced.wafer",
     "stat.quality.capability.normal",
     "stat.quality.capability.summary",
     "stat.quality.capability.nonnormal",

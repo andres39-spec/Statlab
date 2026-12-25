@@ -43,10 +43,19 @@ pub enum ColorRole {
     Ramp5,
     Ramp6,
     Ramp7,
+    /// A diverging ramp of two hues about a neutral middle (Diverge4), for values below and above a
+    /// target, the ends the strongest: Diverge1 far below, Diverge7 far above.
+    Diverge1,
+    Diverge2,
+    Diverge3,
+    Diverge4,
+    Diverge5,
+    Diverge6,
+    Diverge7,
 }
 
 /// A color for each role, in the order of `ColorRole`.
-pub struct ChartPalette([&'static str; 25]);
+pub struct ChartPalette([&'static str; 32]);
 
 impl ChartPalette {
     pub fn color(&self, role: ColorRole) -> &'static str {
@@ -96,16 +105,34 @@ pub const APP_PALETTE: ChartPalette = ChartPalette([
     "var(--chart-ramp-5)",
     "var(--chart-ramp-6)",
     "var(--chart-ramp-7)",
+    "var(--chart-diverge-1)",
+    "var(--chart-diverge-2)",
+    "var(--chart-diverge-3)",
+    "var(--chart-diverge-4)",
+    "var(--chart-diverge-5)",
+    "var(--chart-diverge-6)",
+    "var(--chart-diverge-7)",
 ]);
 
 /// The sequential ramp, lowest first.
 pub const RAMP: [ColorRole; 7] =
     [ColorRole::Ramp1, ColorRole::Ramp2, ColorRole::Ramp3, ColorRole::Ramp4, ColorRole::Ramp5, ColorRole::Ramp6, ColorRole::Ramp7];
 
+/// The diverging ramp, from far below to far above.
+pub const DIVERGE: [ColorRole; 7] = [
+    ColorRole::Diverge1,
+    ColorRole::Diverge2,
+    ColorRole::Diverge3,
+    ColorRole::Diverge4,
+    ColorRole::Diverge5,
+    ColorRole::Diverge6,
+    ColorRole::Diverge7,
+];
+
 pub const PRINT_PALETTE: ChartPalette = ChartPalette([
     "#1f4fbf", "#e3eafa", "#b42318", "#1b1f24", "#57606b", "#b8bec7", "#ffffff", "#e8eaed", "#b42318", "#1f4fbf", "#c2410c", "#0d9488",
     "#7e22ce", "#a16207", "#db2777", "#65a30d", "#15803d", "#b42318", "#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac",
-    "#0e3d7e",
+    "#0e3d7e", "#1757ac", "#6aabf1", "#cce3fd", "#eceef1", "#fbd9c0", "#ee9a5c", "#b4500b",
 ]);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]

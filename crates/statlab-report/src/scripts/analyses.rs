@@ -59,10 +59,14 @@ use super::oee::{OeeNumbers, OeeSettings, oee_script};
 use super::decomposition::{DecompositionSettings, decomposition_script};
 // P9: cluster observations and cluster variables.
 use super::cluster::{ClusterSettings, cluster_script};
+// P10: the parallel coordinates, binned scatter and wafer plots.
+use super::binned_scatter::{BinnedSettings, binned_scatter_script};
 use super::optimizer::{OptimizerGoal, OptimizerSettings, optimizer_script};
+use super::parallel_plot::{ParallelSettings, parallel_plot_script};
 use super::pareto::{ParetoSettings, pareto_script};
 use super::power::{PowerSettings, power_script};
 use super::pre_control::{PreControlSettings, pre_control_script};
+use super::wafer::{WaferSettings, wafer_script};
 // P9: the correlograms.
 use super::correlogram::{CorrelogramSettings, CrossCorrelationSettings, correlogram_script, cross_correlation_script};
 // P9: principal components and item analysis.
@@ -162,6 +166,10 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("graph.3d.contour", "contour_plot.py"),
     ("graph.3d.surface", "surface_plot.py"),
     ("graph.3d.wireframe", "wireframe_plot.py"),
+    // P10: the parallel coordinates, binned scatter and wafer plots.
+    ("graph.advanced.parallel", "parallel_coordinates_plot.py"),
+    ("graph.advanced.binned-scatterplot", "binned_scatterplot.py"),
+    ("graph.advanced.wafer", "wafer_plot.py"),
     ("stat.control-charts.subgroups.xbar-r", "xbar_r_chart.py"),
     ("stat.control-charts.subgroups.xbar-s", "xbar_s_chart.py"),
     ("stat.control-charts.subgroups.xbar", "xbar_chart.py"),
@@ -301,6 +309,14 @@ fn flag(s: &Value, key: &str) -> Result<bool, String> {
 
 fn text(s: &Value, key: &str) -> Result<String, String> {
     field(s, key)?.as_str().map(str::to_owned).ok_or_else(|| format!("The settings' {key} is not text."))
+}
+
+/// Text or none (null).
+fn optional_text(s: &Value, key: &str) -> Result<Option<String>, String> {
+    match field(s, key)? {
+        Value::Null => Ok(None),
+        _ => text(s, key).map(Some),
+    }
 }
 
 fn as_index(value: &Value, key: &str) -> Result<usize, String> {
@@ -813,6 +829,53 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 levels: number(s, "levels")? as usize,
             };
             surface_plot_script(ws, &settings, SurfacePlotKind::of(id).ok_or("Unknown plot.")?)?
+        }
+        // P10: the parallel coordinates, binned scatter and wafer plots.
+        "graph.advanced.parallel" => {
+            let settings = ParallelSettings {
+                columns: columns(s, "columns")?,
+                scale: text(s, "scale")?,
+                flipped: columns(s, "flipped")?,
+                group: optional_column(s, "group")?,
+                top: optional_text(s, "top")?,
+            };
+            parallel_plot_script(ws, &settings, regional, natural)?
+        }
+        "graph.advanced.binned-scatterplot" => {
+            let settings = BinnedSettings {
+                y: column(s, "y")?,
+                x: column(s, "x")?,
+                shape: text(s, "shape")?,
+                rule: text(s, "rule")?,
+                x_bins: nullable(s, "xBins")?,
+                y_bins: nullable(s, "yBins")?,
+                x_width: nullable(s, "xWidth")?,
+                y_width: nullable(s, "yWidth")?,
+                x_start: nullable(s, "xStart")?,
+                y_start: nullable(s, "yStart")?,
+                means: flag(s, "means")?,
+                scale: text(s, "scale")?,
+            };
+            binned_scatter_script(ws, &settings)?
+        }
+        "graph.advanced.wafer" => {
+            let settings = WaferSettings {
+                x: column(s, "x")?,
+                y: column(s, "y")?,
+                measure: text(s, "measure")?,
+                value: column(s, "value")?,
+                pass: optional_text(s, "pass")?,
+                wafer: optional_column(s, "wafer")?,
+                layout: text(s, "layout")?,
+                diameter: nullable(s, "diameter")?,
+                notch: text(s, "notch")?,
+                exclusion: number(s, "exclusion")?,
+                rings: number(s, "rings")?,
+                scale: text(s, "scale")?,
+                target: nullable(s, "target")?,
+                smooth: flag(s, "smooth")?,
+            };
+            wafer_script(ws, &settings, regional, natural)?
         }
         "graph.bubble" => {
             let settings = BubbleSettings {

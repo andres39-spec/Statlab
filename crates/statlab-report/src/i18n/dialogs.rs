@@ -89,6 +89,111 @@ pub const graphSurfaceLevelsHint: Localized = Localized {
 };
 pub const graphSurfaceWholeError: Localized =
     Localized { en: "Type a whole number from {min} to {max}.", es: "Escribe un número entero de {min} a {max}." };
+// P10: the parallel coordinates, binned scatter and wafer plots.
+pub const advColumns: Localized = Localized { en: "Columns (one axis each)", es: "Columnas (un eje cada una)" };
+pub const advColumnsHint: Localized = Localized {
+    en: "2 to 20 numeric columns. Hold Ctrl (or Cmd) to choose several.",
+    es: "De 2 a 20 columnas numéricas. Mantén Ctrl (o Cmd) para elegir varias.",
+};
+pub const advTwoAxes: Localized = Localized { en: "Choose from 2 to 20 columns.", es: "Elige de 2 a 20 columnas." };
+pub const advAxes: Localized = Localized { en: "Order of the axes, from left to right", es: "Orden de los ejes, de izquierda a derecha" };
+pub const advAxesHint: Localized = Localized {
+    en: "Only neighbors are easy to compare: put side by side the ones you want to compare. Turn one upside down to make crossing lines run parallel.",
+    es: "Solo los vecinos se comparan con facilidad: pon juntos los que quieras comparar. Pon uno al revés para que las líneas que se cruzan corran paralelas.",
+};
+pub const advAxisLeft: Localized = Localized { en: "Move {name} up, one axis to the left", es: "Subir {name}, un eje a la izquierda" };
+pub const advAxisRight: Localized = Localized { en: "Move {name} down, one axis to the right", es: "Bajar {name}, un eje a la derecha" };
+pub const advFlip: Localized = Localized { en: "Upside down", es: "Al revés" };
+pub const advFlipAxis: Localized = Localized { en: "Draw {name} upside down", es: "Dibujar {name} al revés" };
+pub const advAxisScale: Localized = Localized { en: "Scale of the axes", es: "Escala de los ejes" };
+pub const advScaleRange: Localized =
+    Localized { en: "Each from its smallest value to its largest", es: "Cada uno de su valor más pequeño al más grande" };
+pub const advScaleZ: Localized =
+    Localized { en: "Each in standard deviations from its mean", es: "Cada uno en desviaciones estándar desde su media" };
+pub const advScaleCommon: Localized = Localized { en: "All on one scale (same units)", es: "Todos en una misma escala (mismas unidades)" };
+pub const advTop: Localized = Localized { en: "Group on top", es: "Grupo encima" };
+pub const advTopHint: Localized = Localized {
+    en: "Drawn last, over the others, and compared with the rest: choose the group you are looking for.",
+    es: "Se dibuja al final, sobre los demás, y se compara con el resto: elige el grupo que buscas.",
+};
+pub const advShape: Localized = Localized { en: "Shape of the bins", es: "Forma de las celdas" };
+pub const advRectangles: Localized = Localized { en: "Rectangles", es: "Rectángulos" };
+pub const advHexagons: Localized = Localized { en: "Hexagons", es: "Hexágonos" };
+pub const advBins: Localized = Localized { en: "Size of the bins", es: "Tamaño de las celdas" };
+pub const advBinsAuto: Localized =
+    Localized { en: "Automatic, from the spread and the number of rows", es: "Automático, según la dispersión y el número de filas" };
+pub const advBinsCount: Localized = Localized { en: "A number of bins", es: "Un número de celdas" };
+pub const advBinsWidth: Localized = Localized { en: "A width", es: "Un ancho" };
+pub const advXBins: Localized = Localized { en: "Bins along X", es: "Celdas a lo largo de X" };
+pub const advYBins: Localized = Localized { en: "Bins along Y", es: "Celdas a lo largo de Y" };
+pub const advBinsInvalid: Localized = Localized { en: "Type a whole number from 1 to 100.", es: "Escribe un número entero de 1 a 100." };
+pub const advXWidth: Localized = Localized { en: "Width in X", es: "Ancho en X" };
+pub const advYWidth: Localized = Localized { en: "Width in Y", es: "Ancho en Y" };
+pub const advWidthInvalid: Localized = Localized { en: "Type a number above 0.", es: "Escribe un número mayor que 0." };
+pub const advXStart: Localized = Localized { en: "A bin starts at X =", es: "Una celda empieza en X =" };
+pub const advYStart: Localized = Localized { en: "A bin starts at Y =", es: "Una celda empieza en Y =" };
+pub const advStartHint: Localized =
+    Localized { en: "Leave blank for multiples of the width.", es: "Déjalo en blanco para múltiplos del ancho." };
+pub const advCountScale: Localized = Localized { en: "Color of the counts", es: "Color de los conteos" };
+pub const advLinear: Localized = Localized { en: "Even steps", es: "Pasos iguales" };
+pub const advLog: Localized =
+    Localized { en: "Logarithmic (shows the thin bins too)", es: "Logarítmico (muestra también las celdas con pocas filas)" };
+pub const advMeans: Localized = Localized {
+    en: "Add the mean of Y in each strip of X, with its standard error",
+    es: "Agregar la media de Y en cada franja de X, con su error estándar",
+};
+pub const advWaferX: Localized = Localized { en: "X position (mm)", es: "Posición X (mm)" };
+pub const advWaferXHint: Localized = Localized {
+    en: "From the wafer's center: X grows to the right and Y upward.",
+    es: "Desde el centro de la oblea: X crece a la derecha y Y hacia arriba.",
+};
+pub const advWaferY: Localized = Localized { en: "Y position (mm)", es: "Posición Y (mm)" };
+pub const advMeasure: Localized = Localized { en: "What to draw", es: "Qué dibujar" };
+pub const advMeasureValue: Localized = Localized { en: "A measurement at each site", es: "Una medición en cada sitio" };
+pub const advMeasureCode: Localized =
+    Localized { en: "Pass or fail, or a bin code, of each die", es: "Pasa o falla, o un código, de cada dado" };
+pub const advWaferValue: Localized = Localized { en: "Column to draw", es: "Columna que se dibuja" };
+pub const advPass: Localized = Localized { en: "Codes that pass", es: "Códigos que pasan" };
+pub const advPassHint: Localized = Localized {
+    en: "Semicolons between them, such as 1; 2. Blank takes Pass, Good or OK, or the number 1.",
+    es: "Separados por punto y coma, como 1; 2. En blanco toma Pasa, Bueno u OK, o el número 1.",
+};
+pub const advWaferColumn: Localized = Localized { en: "Wafer (optional)", es: "Oblea (opcional)" };
+pub const advWaferColumnHint: Localized =
+    Localized { en: "A column that names each row's wafer.", es: "Una columna que nombra la oblea de cada fila." };
+pub const advTooManyWafers: Localized =
+    Localized { en: "More than 25 wafers: stack them on one map.", es: "Más de 25 obleas: apílalas en un solo mapa." };
+pub const advLayout: Localized = Localized { en: "Wafers", es: "Obleas" };
+pub const advLayoutEach: Localized = Localized { en: "A map for each one", es: "Un mapa para cada una" };
+pub const advLayoutStack: Localized =
+    Localized { en: "Stacked: one map of each site over all of them", es: "Apiladas: un mapa de cada sitio entre todas" };
+pub const advDiameter: Localized = Localized { en: "Diameter (mm)", es: "Diámetro (mm)" };
+pub const advDiameterHint: Localized = Localized {
+    en: "Blank takes the smallest of 100, 125, 150, 200 and 300 that holds every site.",
+    es: "En blanco toma el menor de 100, 125, 150, 200 y 300 que contiene todos los sitios.",
+};
+pub const advDiameterInvalid: Localized = Localized { en: "Type a diameter above 0.", es: "Escribe un diámetro mayor que 0." };
+pub const advNotch: Localized = Localized { en: "Notch", es: "Muesca" };
+pub const advNotchBottom: Localized = Localized { en: "At the bottom", es: "Abajo" };
+pub const advNotchTop: Localized = Localized { en: "At the top", es: "Arriba" };
+pub const advNotchLeft: Localized = Localized { en: "On the left", es: "A la izquierda" };
+pub const advNotchRight: Localized = Localized { en: "On the right", es: "A la derecha" };
+pub const advExclusion: Localized = Localized { en: "Edge exclusion (mm)", es: "Exclusión del borde (mm)" };
+pub const advExclusionHint: Localized = Localized {
+    en: "Sites this close to the edge are drawn hollow and left out of the numbers.",
+    es: "Los sitios a esta distancia del borde se dibujan huecos y quedan fuera de los números.",
+};
+pub const advExclusionInvalid: Localized = Localized { en: "Type 0 or more.", es: "Escribe 0 o más." };
+pub const advRings: Localized = Localized { en: "Rings", es: "Anillos" };
+pub const advRingsHint: Localized =
+    Localized { en: "Of equal width, to compare the center with the edge.", es: "De igual ancho, para comparar el centro con el borde." };
+pub const advRingsInvalid: Localized = Localized { en: "Type a whole number from 1 to 10.", es: "Escribe un número entero de 1 a 10." };
+pub const advColors: Localized = Localized { en: "Colors", es: "Colores" };
+pub const advSequential: Localized = Localized { en: "From low to high", es: "De bajo a alto" };
+pub const advDiverging: Localized = Localized { en: "Below and above a target", es: "Por debajo y por encima de un objetivo" };
+pub const advTarget: Localized = Localized { en: "Target", es: "Objetivo" };
+pub const advTargetHint: Localized = Localized { en: "The value the process aims at.", es: "El valor que busca el proceso." };
+pub const advSmooth: Localized = Localized { en: "Shade between the sites (interpolated)", es: "Sombrear entre los sitios (interpolado)" };
 pub const graphBubbleSize: Localized = Localized { en: "Bubble size", es: "Tamaño de burbuja" };
 pub const graphBubbleSizeHint: Localized = Localized {
     en: "Each bubble’s area is proportional to this column; rows with a negative size are left out.",
@@ -2863,6 +2968,76 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("graphSurfaceLevels", graphSurfaceLevels),
     ("graphSurfaceLevelsHint", graphSurfaceLevelsHint),
     ("graphSurfaceWholeError", graphSurfaceWholeError),
+    ("advColumns", advColumns),
+    ("advColumnsHint", advColumnsHint),
+    ("advTwoAxes", advTwoAxes),
+    ("advAxes", advAxes),
+    ("advAxesHint", advAxesHint),
+    ("advAxisLeft", advAxisLeft),
+    ("advAxisRight", advAxisRight),
+    ("advFlip", advFlip),
+    ("advFlipAxis", advFlipAxis),
+    ("advAxisScale", advAxisScale),
+    ("advScaleRange", advScaleRange),
+    ("advScaleZ", advScaleZ),
+    ("advScaleCommon", advScaleCommon),
+    ("advTop", advTop),
+    ("advTopHint", advTopHint),
+    ("advShape", advShape),
+    ("advRectangles", advRectangles),
+    ("advHexagons", advHexagons),
+    ("advBins", advBins),
+    ("advBinsAuto", advBinsAuto),
+    ("advBinsCount", advBinsCount),
+    ("advBinsWidth", advBinsWidth),
+    ("advXBins", advXBins),
+    ("advYBins", advYBins),
+    ("advBinsInvalid", advBinsInvalid),
+    ("advXWidth", advXWidth),
+    ("advYWidth", advYWidth),
+    ("advWidthInvalid", advWidthInvalid),
+    ("advXStart", advXStart),
+    ("advYStart", advYStart),
+    ("advStartHint", advStartHint),
+    ("advCountScale", advCountScale),
+    ("advLinear", advLinear),
+    ("advLog", advLog),
+    ("advMeans", advMeans),
+    ("advWaferX", advWaferX),
+    ("advWaferXHint", advWaferXHint),
+    ("advWaferY", advWaferY),
+    ("advMeasure", advMeasure),
+    ("advMeasureValue", advMeasureValue),
+    ("advMeasureCode", advMeasureCode),
+    ("advWaferValue", advWaferValue),
+    ("advPass", advPass),
+    ("advPassHint", advPassHint),
+    ("advWaferColumn", advWaferColumn),
+    ("advWaferColumnHint", advWaferColumnHint),
+    ("advTooManyWafers", advTooManyWafers),
+    ("advLayout", advLayout),
+    ("advLayoutEach", advLayoutEach),
+    ("advLayoutStack", advLayoutStack),
+    ("advDiameter", advDiameter),
+    ("advDiameterHint", advDiameterHint),
+    ("advDiameterInvalid", advDiameterInvalid),
+    ("advNotch", advNotch),
+    ("advNotchBottom", advNotchBottom),
+    ("advNotchTop", advNotchTop),
+    ("advNotchLeft", advNotchLeft),
+    ("advNotchRight", advNotchRight),
+    ("advExclusion", advExclusion),
+    ("advExclusionHint", advExclusionHint),
+    ("advExclusionInvalid", advExclusionInvalid),
+    ("advRings", advRings),
+    ("advRingsHint", advRingsHint),
+    ("advRingsInvalid", advRingsInvalid),
+    ("advColors", advColors),
+    ("advSequential", advSequential),
+    ("advDiverging", advDiverging),
+    ("advTarget", advTarget),
+    ("advTargetHint", advTargetHint),
+    ("advSmooth", advSmooth),
     ("graphBubbleSize", graphBubbleSize),
     ("graphBubbleSizeHint", graphBubbleSizeHint),
     ("graphBubbleGroupsHint", graphBubbleGroupsHint),

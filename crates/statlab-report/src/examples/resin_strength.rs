@@ -3,8 +3,8 @@
 //! a test for equal variances, the Kruskal-Wallis and Mood’s median tests, scatterplots, a matrix plot and a bubble plot, a mixture
 //! trial of the three resins blended, a distribution plot of
 //! the risk below the minimum strength, a Weibull probability plot of fatigue life, and I and MR
-//! charts of incoming lots, and T², generalized variance and MEWMA charts of strength and
-//! elongation together.
+//! charts of incoming lots, T², generalized variance and MEWMA charts of strength and
+//! elongation together, and a parallel coordinates plot of the four measurements by supplier.
 
 use statlab_data::json::Js;
 use statlab_data::worksheet::ColumnType;
@@ -318,6 +318,14 @@ pub fn resin_strength() -> Example {
             N::generalizedVariance,
             step("stat.control-charts.multivariate.mewma", |c, _| object([("columns", names(c, ["strength", "elongation"]))])),
             N::mewma,
+            step("graph.advanced.parallel", |c, _| {
+                object([
+                    ("columns", names(c, ["temperature", "moisture", "strength", "elongation"])),
+                    ("group", text(c("supplier"))),
+                    ("top", text("B")),
+                ])
+            }),
+            N::parallel,
             N::conclusion,
         ],
     }

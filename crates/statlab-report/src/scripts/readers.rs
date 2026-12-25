@@ -1473,6 +1473,10 @@ pub fn read(id: &str, meta: &Js, value: Option<&Js>) -> Option<Js> {
         "graph.matrix" => read_matrix(value, meta),
         "graph.bubble" => read_bubble(value, meta),
         "graph.3d.contour" | "graph.3d.surface" | "graph.3d.wireframe" => super::surface_grid::read_surface_plot(meta, value),
+        // P10: the parallel coordinates, binned scatter and wafer plots.
+        "graph.advanced.parallel" => super::parallel_plot::read_parallel_plot(meta, value),
+        "graph.advanced.binned-scatterplot" => super::binned_scatter::read_binned_scatter(meta, value),
+        "graph.advanced.wafer" => super::wafer::read_wafer(meta, value),
         "graph.bar" => read_bar_chart(value, meta),
         "graph.pie" => read_pie_chart(value, meta),
         "stat.quality.run-chart" => read_run_chart(value, meta),
