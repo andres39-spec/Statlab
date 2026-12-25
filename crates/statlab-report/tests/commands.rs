@@ -318,6 +318,17 @@ fn sample(id: &str) -> Json {
             "rowVariable": 5, "columnVariable": 2, "frequencies": 6, "percents": "row", "expected": true, "contributions": true, "residuals": true,
         }),
         "stat.tables.chi-square-fit" => json!({ "column": 6, "summarized": true, "names": 5, "test": "historical", "proportions": 3 }),
+        "stat.tables.tabulated" => json!({
+            "rowVariable": 5, "columnVariable": 2, "layerVariable": -1, "columns": [0, 1],
+            "statistics": ["count", "mean", "stdev", "median", "rowPercent"],
+        }),
+        "graph.advanced.heatmap" => json!({
+            "rowVariable": 5, "columnVariable": 2, "value": 0, "statistic": "mean", "rowOrder": "cluster", "columnOrder": "mean",
+            "scale": "diverging", "center": 10.5, "low": null, "high": 11, "show": true,
+        }),
+        "graph.advanced.correlogram" => {
+            json!({ "columns": [0, 1, 6], "method": "spearman", "level": 0.9, "order": "cluster", "shape": "square" })
+        }
         "stat.nonparametrics.sign" => json!({ "columns": [0, 1], "hypothesized": 10, "alternative": "greater", "level": 0.9 }),
         "stat.nonparametrics.wilcoxon" => json!({ "columns": [0], "hypothesized": null, "alternative": "not-equal", "level": 0.95 }),
         "stat.nonparametrics.mann-whitney" => {
@@ -459,7 +470,7 @@ fn changed(id: &str, change: Json) -> Outcome {
 
 #[test]
 fn keep_their_settings_by_column_name_and_run_them_again_wherever_the_columns_moved() {
-    assert_eq!(ANALYSES.len(), 156);
+    assert_eq!(ANALYSES.len(), 159);
     let (sheet, moved) = (sheet(), moved());
     for (id, _) in ANALYSES {
         let first = first_run(id, &sheet);

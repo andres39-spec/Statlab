@@ -145,7 +145,14 @@ S₁ = Q(w),   S₂ = Q(w)(2Q(v) − Q(w)),   w = u + (v − u)/(1 − r),   Q =
 Eⱼ = N · P(category j),   χ² = Σ (Oⱼ − Eⱼ)² / Eⱼ
 ```
 
-See [correlation](learn:correlation), [covariance](learn:covariance), the [outlier test](learn:outlier-test) and the [goodness-of-fit test for Poisson](learn:poisson-goodness-of-fit-test).
+- **Correlogram**: every pair of k columns, m = k(k − 1)/2 tests. The critical |r| is the smallest that n rows tell from 0 for one pair alone; with no correlation anywhere, m·α pairs pass by chance. Holm's p-values, taken with the p-values sorted, hold the chance of even one false finding among the m at α whatever the dependence among the pairs. The clustered order is the dendrogram's, by average linkage on 1 − r.
+
+```formula
+r* = t / √(t² + n − 2),   t = t(1 − α/2; n − 2),   expected by chance: m · α
+p̃₍ᵢ₎ = max over j ≤ i of min( (m − j + 1) · p₍ⱼ₎, 1 )
+```
+
+See [correlation](learn:correlation), the [correlogram](learn:correlogram), [covariance](learn:covariance), the [outlier test](learn:outlier-test) and the [goodness-of-fit test for Poisson](learn:poisson-goodness-of-fit-test).
 
 ## One-way ANOVA
 
@@ -258,7 +265,9 @@ Goodness of fit:       Eᵢ = N · wᵢ / Σw,   χ² = Σ (Oᵢ − Eᵢ)² / E
 - **The test proportions wᵢ** are 1 for equal proportions, the proportions given (which must add up to 1) or the historical counts, each divided by their total.
 - **The reading warns** when the chi-square approximation may be rough: in a cross tabulation when any expected count is below 5, and again when one is below 1; in the goodness-of-fit test when more than 20% of them are below 5.
 
-See [tally](learn:tally), [cross tabulation and chi-square](learn:cross-tabulation-chi-square) and [chi-square goodness-of-fit test](learn:chi-square-goodness-of-fit-test).
+- **Tabulated statistics** gives each combination of one to three factors the statistics of its own values, as Descriptive statistics does (n − 1 in the standard deviation, quartiles at rank (n + 1)p). A margin takes all its rows together, so its mean weighs each cell by its count, Σnᵢx̄ᵢ/Σnᵢ, and is not the mean of the cells' means. The percents are of the values present: a cell's N over its row's, its column's or its table's.
+
+See [tally](learn:tally), [tabulated statistics](learn:tabulated-statistics), [cross tabulation and chi-square](learn:cross-tabulation-chi-square) and [chi-square goodness-of-fit test](learn:chi-square-goodness-of-fit-test).
 
 ## Nonparametric tests
 
@@ -1296,6 +1305,7 @@ R-sq = 1 − SSE / Σ(y − ȳ)² = r²
 
 - **Bar chart**: a percent of all bars is a bar's value divided by the total of every bar; a percent within a category divides by that category's total, so each category's bars add up to 100%.
 - **Pie chart**: each slice's angle is 360° × its value / the pie's total.
+- **Heatmap**: each cell is the chosen statistic of its rows; the mean of a row, a column or the map is the mean of its cells, every cell alike. The color bands part at multiples of the smallest round step (1, 2, 2.5 or 5 × a power of 10) that puts at most 6 breaks strictly between the lowest and the highest cell, or, with a center, at even steps either side of it. Clustered lines follow average linkage on the distances between their cells.
 - **Histogram**: about √N bars of equal width, from 5 to 25, centred on round numbers and never narrower than the data's resolution.
 
 ## Frequently asked questions

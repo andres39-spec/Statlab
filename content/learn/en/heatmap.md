@@ -5,7 +5,7 @@ slug: heatmap
 category: graphs
 tools: graph.advanced.heatmap
 related: correlogram, contour-plot, wafer-plot, multi-vari-chart, cross-tabulation-chi-square, bar-chart
-updated: 2026-12-02
+updated: 2026-12-25
 ---
 
 A **heatmap** shows a table of numbers as a grid of colored cells: rows for one category, columns for another, and a color for each value. Darker or more intense cells stand for larger values, so the eye finds the hot spots, the stripes and the blocks in seconds, even in a table too large to read cell by cell. It works for any two-way table: defect rate by machine and hour, downtime by line and week, or the correlations between many variables.
@@ -43,9 +43,9 @@ A plant tracks rejects per 1,000 parts at four stamping presses. To look for pat
 | P2 | 3.9 | 3.1 | 3.3 | 3.4 | 3.0 | 4.9 | 3.60 |
 | P3 | 8.4 | 3.5 | 3.0 | 2.6 | 3.3 | 2.8 | 3.93 |
 | P4 | 4.2 | 3.2 | 3.6 | 3.6 | 2.9 | 3.0 | 3.42 |
-| Mean | 5.18 | 3.22 | 3.18 | 3.05 | 2.88 | 3.42 | 3.49 |
+| Mean | 5.18 | 3.23 | 3.18 | 3.05 | 2.88 | 3.43 | 3.49 |
 
-Drawn as a heatmap with a sequential scale from 2 to 9, three features appear at once:
+Drawn as a heatmap with a sequential scale, three features appear at once:
 
 1. **One very dark cell:** P3 on Monday, at 8.4 rejects per thousand, more than twice the plant average of 3.49.
 2. **A darker Monday column.** Every press is worse on Monday: 4.2, 3.9 and 4.2 for P1, P2 and P4, against their Tuesday-to-Saturday averages of 2.76, 3.54 and 3.26. That points to restarting after the weekend shutdown, such as cold dies or dry lubrication.
@@ -75,6 +75,10 @@ Three things jump out. One very dark cell: press P3 on Mondays, at 8.4 rejects p
 - **Mixing very different denominators.** A cell built from 50 parts and one from 50,000 deserve different trust. Note low-volume cells.
 
 ## Frequently asked questions
+
+### What does StatLab draw from this table?
+
+Graph › Advanced plots › Heatmap takes the 24 averages as rows of Press, Day and Reject rate. Each cell is the mean of its rows (or their median, sum, count, minimum, maximum or standard deviation; with no value column, how many rows fall on it), written in the cell when it fits, and the color bands part at round numbers. Beside the map it gives each row's and column's mean, the highest cell, P3 on Monday at 8.4, with the averages of the rest of P3's row (3.04) and of the rest of Monday's column (4.1), so you can tell a hot cell from a hot column, and the lowest, P1 on Friday at 2.3. It warns that each cell here holds a single value; a cell resting on fewer than 5 values carries a dot when others hold more. A diverging scale about a center you give, caps on the colors, and rows and columns in the data's order, sorted, by mean or clustered are options in the dialog. The map tests nothing: follow it with [cross tabulation and chi-square](learn:cross-tabulation-chi-square) on the counts.
 
 ### What is a heatmap used for in manufacturing?
 

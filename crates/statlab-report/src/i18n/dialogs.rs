@@ -89,6 +89,80 @@ pub const graphSurfaceLevelsHint: Localized = Localized {
 };
 pub const graphSurfaceWholeError: Localized =
     Localized { en: "Type a whole number from {min} to {max}.", es: "Escribe un número entero de {min} a {max}." };
+pub const mapRows: Localized = Localized { en: "For rows", es: "Para filas" };
+pub const mapColumns: Localized = Localized { en: "For columns", es: "Para columnas" };
+pub const mapRowsHint: Localized = Localized {
+    en: "A column of categories, text or numbers, of at most {max}: each becomes a row of cells.",
+    es: "Una columna de categorías, texto o números, de {max} como máximo: cada una es una fila de celdas.",
+};
+pub const mapColumnsHint: Localized = Localized { en: "Another column of categories.", es: "Otra columna de categorías." };
+pub const tabVariablesHint: Localized = Localized {
+    en: "Numeric columns. Hold Ctrl (⌘ on a Mac) or Shift to choose several.",
+    es: "Columnas numéricas. Mantén Ctrl (⌘ en Mac) o Shift para elegir varias.",
+};
+pub const mapSame: Localized = Localized { en: "Choose different columns.", es: "Elige columnas distintas." };
+pub const mapValue: Localized = Localized { en: "Value (optional)", es: "Valor (opcional)" };
+pub const mapValueHint: Localized = Localized {
+    en: "The number each cell is colored by. Leave it out to color by how many rows fall on each cell.",
+    es: "El número que colorea cada celda. Déjalo vacío para colorear por cuántas filas caen en cada celda.",
+};
+pub const mapStatistic: Localized = Localized { en: "Statistic of each cell", es: "Estadístico de cada celda" };
+pub const mapScale: Localized = Localized { en: "Colors", es: "Colores" };
+pub const mapSequential: Localized = Localized { en: "One color, for amounts", es: "Un color, para cantidades" };
+pub const mapDiverging: Localized =
+    Localized { en: "Two colors, above and below a center", es: "Dos colores, arriba y abajo de un centro" };
+pub const mapCenter: Localized = Localized { en: "Center", es: "Centro" };
+pub const mapCenterHint: Localized = Localized {
+    en: "A value that means something: a target, zero, last year’s average.",
+    es: "Un valor que signifique algo: un objetivo, el cero, el promedio del año pasado.",
+};
+pub const mapLow: Localized = Localized { en: "Lowest color at or below (optional)", es: "Color más bajo desde (opcional)" };
+pub const mapHigh: Localized = Localized { en: "Highest color at or above (optional)", es: "Color más alto desde (opcional)" };
+pub const mapCapsHint: Localized = Localized {
+    en: "A cap keeps one extreme cell from washing out the others; the cell still shows its own number.",
+    es: "Un tope evita que una celda extrema opaque a las demás; la celda sigue mostrando su propio número.",
+};
+pub const mapCapsOrder: Localized =
+    Localized { en: "The lowest must be below the highest.", es: "El más bajo debe ser menor que el más alto." };
+pub const mapRowOrder: Localized = Localized { en: "Order of the rows", es: "Orden de las filas" };
+pub const mapColumnOrder: Localized = Localized { en: "Order of the columns", es: "Orden de las columnas" };
+pub const mapOrderData: Localized = Localized { en: "As they appear in the data", es: "Como aparecen en los datos" };
+pub const mapOrderNatural: Localized = Localized { en: "Alphabetical, or by number", es: "Alfabético, o por número" };
+pub const mapOrderMean: Localized = Localized { en: "By mean, highest first", es: "Por media, primero la más alta" };
+pub const mapOrderCluster: Localized = Localized { en: "Clustered, alike side by side", es: "Agrupado, las parecidas juntas" };
+pub const mapShow: Localized =
+    Localized { en: "Write each cell’s value when it fits", es: "Escribir el valor de cada celda cuando cabe" };
+pub const corrTooMany: Localized = Localized { en: "Choose at most {max} columns.", es: "Elige {max} columnas como máximo." };
+pub const corrOrder: Localized = Localized { en: "Order of the variables", es: "Orden de las variables" };
+pub const corrGiven: Localized = Localized { en: "As they are in the worksheet", es: "Como están en la hoja" };
+pub const corrCluster: Localized =
+    Localized { en: "Clustered, those that rise together side by side", es: "Agrupado, juntas las que suben a la vez" };
+pub const corrShape: Localized = Localized { en: "Layout", es: "Disposición" };
+pub const corrTriangle: Localized = Localized { en: "Each pair once (triangle)", es: "Cada par una vez (triángulo)" };
+pub const corrSquare: Localized = Localized { en: "Full square", es: "Cuadrado completo" };
+pub const tabLayer: Localized = Localized { en: "For layers (optional)", es: "Para capas (opcional)" };
+pub const tabLayerHint: Localized = Localized {
+    en: "One table for each of its categories, and one for all of them.",
+    es: "Una tabla por cada una de sus categorías, y una con todas.",
+};
+pub const tabColumnsOptional: Localized = Localized { en: "For columns (optional)", es: "Para columnas (opcional)" };
+pub const tabVariables: Localized = Localized { en: "Columns to summarize", es: "Columnas por resumir" };
+pub const tabStatistics: Localized = Localized { en: "Statistics", es: "Estadísticos" };
+pub const tabNoStatistics: Localized = Localized { en: "Choose at least one statistic.", es: "Elige al menos un estadístico." };
+pub const tabStatCount: Localized = Localized { en: "Count (N)", es: "Cantidad (N)" };
+pub const tabStatMissing: Localized = Localized { en: "Missing values (N*)", es: "Valores faltantes (N*)" };
+pub const tabStatSum: Localized = Localized { en: "Sum", es: "Suma" };
+pub const tabStatMean: Localized = Localized { en: "Mean", es: "Media" };
+pub const tabStatStdev: Localized = Localized { en: "Standard deviation", es: "Desviación estándar" };
+pub const tabStatVariance: Localized = Localized { en: "Variance", es: "Varianza" };
+pub const tabStatMinimum: Localized = Localized { en: "Minimum", es: "Mínimo" };
+pub const tabStatQ1: Localized = Localized { en: "First quartile (Q1)", es: "Primer cuartil (Q1)" };
+pub const tabStatMedian: Localized = Localized { en: "Median", es: "Mediana" };
+pub const tabStatQ3: Localized = Localized { en: "Third quartile (Q3)", es: "Tercer cuartil (Q3)" };
+pub const tabStatMaximum: Localized = Localized { en: "Maximum", es: "Máximo" };
+pub const tabStatRowPercent: Localized = Localized { en: "Percent of the row", es: "Porcentaje de la fila" };
+pub const tabStatColumnPercent: Localized = Localized { en: "Percent of the column", es: "Porcentaje de la columna" };
+pub const tabStatTotalPercent: Localized = Localized { en: "Percent of the total", es: "Porcentaje del total" };
 pub const graphBubbleSize: Localized = Localized { en: "Bubble size", es: "Tamaño de burbuja" };
 pub const graphBubbleSizeHint: Localized = Localized {
     en: "Each bubble’s area is proportional to this column; rows with a negative size are left out.",
@@ -3276,6 +3350,58 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("agreeStandard", agreeStandard),
     ("agreeStandardHint", agreeStandardHint),
     ("agreeOrdered", agreeOrdered),
+    ("mapRows", mapRows),
+    ("mapColumns", mapColumns),
+    ("mapRowsHint", mapRowsHint),
+    ("mapColumnsHint", mapColumnsHint),
+    ("tabVariablesHint", tabVariablesHint),
+    ("mapSame", mapSame),
+    ("mapValue", mapValue),
+    ("mapValueHint", mapValueHint),
+    ("mapStatistic", mapStatistic),
+    ("mapScale", mapScale),
+    ("mapSequential", mapSequential),
+    ("mapDiverging", mapDiverging),
+    ("mapCenter", mapCenter),
+    ("mapCenterHint", mapCenterHint),
+    ("mapLow", mapLow),
+    ("mapHigh", mapHigh),
+    ("mapCapsHint", mapCapsHint),
+    ("mapCapsOrder", mapCapsOrder),
+    ("mapRowOrder", mapRowOrder),
+    ("mapColumnOrder", mapColumnOrder),
+    ("mapOrderData", mapOrderData),
+    ("mapOrderNatural", mapOrderNatural),
+    ("mapOrderMean", mapOrderMean),
+    ("mapOrderCluster", mapOrderCluster),
+    ("mapShow", mapShow),
+    ("corrTooMany", corrTooMany),
+    ("corrOrder", corrOrder),
+    ("corrGiven", corrGiven),
+    ("corrCluster", corrCluster),
+    ("corrShape", corrShape),
+    ("corrTriangle", corrTriangle),
+    ("corrSquare", corrSquare),
+    ("tabLayer", tabLayer),
+    ("tabLayerHint", tabLayerHint),
+    ("tabColumnsOptional", tabColumnsOptional),
+    ("tabVariables", tabVariables),
+    ("tabStatistics", tabStatistics),
+    ("tabNoStatistics", tabNoStatistics),
+    ("tabStatCount", tabStatCount),
+    ("tabStatMissing", tabStatMissing),
+    ("tabStatSum", tabStatSum),
+    ("tabStatMean", tabStatMean),
+    ("tabStatStdev", tabStatStdev),
+    ("tabStatVariance", tabStatVariance),
+    ("tabStatMinimum", tabStatMinimum),
+    ("tabStatQ1", tabStatQ1),
+    ("tabStatMedian", tabStatMedian),
+    ("tabStatQ3", tabStatQ3),
+    ("tabStatMaximum", tabStatMaximum),
+    ("tabStatRowPercent", tabStatRowPercent),
+    ("tabStatColumnPercent", tabStatColumnPercent),
+    ("tabStatTotalPercent", tabStatTotalPercent),
     ("tablesVariables", tablesVariables),
     ("tablesVariablesHint", tablesVariablesHint),
     ("tablesPercents", tablesPercents),

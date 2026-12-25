@@ -44,7 +44,13 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
             en: "Correlation, covariance, outliers and Poisson fit",
             es: "Correlación, covarianza, valores atípicos y ajuste de Poisson",
         },
-        tools: &["stat.basic.correlation", "stat.basic.covariance", "stat.basic.outlier", "stat.basic.poisson-fit"],
+        tools: &[
+            "stat.basic.correlation",
+            "stat.basic.covariance",
+            "stat.basic.outlier",
+            "stat.basic.poisson-fit",
+            "graph.advanced.correlogram",
+        ],
     },
     FormulaSection { heading: Localized { en: "One-way ANOVA", es: "ANOVA de un factor" }, tools: &["stat.anova.one-way"] },
     FormulaSection { heading: Localized { en: "Analysis of means", es: "Análisis de medias" }, tools: &["stat.anova.means"] },
@@ -58,7 +64,7 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
     },
     FormulaSection {
         heading: Localized { en: "Tables", es: "Tablas" },
-        tools: &["stat.tables.tally", "stat.tables.cross-tabulation", "stat.tables.chi-square-fit"],
+        tools: &["stat.tables.tally", "stat.tables.cross-tabulation", "stat.tables.chi-square-fit", "stat.tables.tabulated"],
     },
     FormulaSection {
         heading: Localized { en: "Nonparametric tests", es: "Pruebas no paramétricas" },
@@ -321,7 +327,15 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
     FormulaSection { heading: Localized { en: "Probability plots", es: "Gráficas de probabilidad" }, tools: &["graph.probability"] },
     FormulaSection {
         heading: Localized { en: "Graphs", es: "Gráficas" },
-        tools: &["graph.histogram", "graph.interval", "graph.scatterplot", "graph.matrix", "graph.bar", "graph.pie"],
+        tools: &[
+            "graph.histogram",
+            "graph.interval",
+            "graph.scatterplot",
+            "graph.matrix",
+            "graph.bar",
+            "graph.pie",
+            "graph.advanced.heatmap",
+        ],
     },
 ];
 

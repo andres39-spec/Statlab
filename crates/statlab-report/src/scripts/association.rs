@@ -41,7 +41,7 @@ fn title(test: &str) -> &'static str {
     }
 }
 
-const HEADER: &str = r#"# ${title}, as computed by StatLab (https://statlab.cc).
+pub(super) const HEADER: &str = r#"# ${title}, as computed by StatLab (https://statlab.cc).
 # Runs as is with Python 3, NumPy and SciPy.
 import math
 from statistics import NormalDist
@@ -52,7 +52,7 @@ from scipy import special, stats
 nan = float("nan")
 "#;
 
-const PARTS: &str = r#"
+pub(super) const PARTS: &str = r#"
 
 def present(values):
     """A column's values without the missing ones (nan)."""
@@ -65,7 +65,7 @@ def mean_of(data):
     return mean + math.fsum(v - mean for v in data) / len(data)
 "#;
 
-const CORRELATION: &str = r#"
+pub(super) const CORRELATION: &str = r#"
 
 def both(x, y):
     """The rows where both columns have a value."""

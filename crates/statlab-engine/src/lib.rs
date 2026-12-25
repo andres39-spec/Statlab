@@ -28,6 +28,7 @@ pub mod category_graphs;
 pub mod cluster;
 pub mod concentration;
 pub mod control_charts;
+pub mod correlation_map;
 pub mod descriptive;
 pub mod design_power;
 pub mod distribution_plot;
@@ -45,6 +46,7 @@ pub mod gage_run;
 pub mod glm;
 pub mod graphical_summary;
 pub mod graphs;
+pub mod heatmap;
 pub mod item_analysis;
 pub mod means_tests;
 pub mod measurement_agreement;
@@ -75,6 +77,7 @@ pub mod special_charts;
 pub mod spread_graphs;
 pub mod surface_grid;
 pub mod tables;
+pub mod tabulated;
 pub mod taguchi;
 pub mod time_weighted;
 pub mod tolerance_parallelogram;
@@ -124,6 +127,8 @@ pub const COMMANDS: &[&str] = &[
     "graph.3d.contour",
     "graph.3d.surface",
     "graph.3d.wireframe",
+    "graph.advanced.heatmap",
+    "graph.advanced.correlogram",
     "stat.basic.descriptive",
     "stat.basic.graphical-summary",
     "stat.basic.normality",
@@ -149,6 +154,7 @@ pub const COMMANDS: &[&str] = &[
     "stat.tables.tally",
     "stat.tables.cross-tabulation",
     "stat.tables.chi-square-fit",
+    "stat.tables.tabulated",
     "stat.nonparametrics.sign",
     "stat.nonparametrics.wilcoxon",
     "stat.nonparametrics.mann-whitney",
@@ -302,6 +308,8 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "graph.scatterplot" => run_with(input, |input| Ok(relation_graphs::scatterplot(&input))),
         "graph.time-series" => run_with(input, |input| Ok(graphs::time_series_graph(&input))),
         "graph.3d.contour" | "graph.3d.surface" | "graph.3d.wireframe" => run_with(input, |input| surface_grid::surface_grid(&input)),
+        "graph.advanced.heatmap" => run_with(input, |input| heatmap::heatmap(&input)),
+        "graph.advanced.correlogram" => run_with(input, |input| correlation_map::correlation_map(&input)),
         "stat.basic.descriptive" => run_with(input, |input| Ok(descriptive::descriptive_statistics(&input))),
         "stat.basic.graphical-summary" => run_with(input, |input| graphical_summary::graphical_summary(&input)),
         "stat.basic.normality" => run_with(input, |input: normality::NormalityInput| {
@@ -330,6 +338,7 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.tables.tally" => run_with(input, |input| tables::tally(&input)),
         "stat.tables.cross-tabulation" => run_with(input, |input| tables::cross_tabulation(&input)),
         "stat.tables.chi-square-fit" => run_with(input, |input| tables::chi_square_fit(&input)),
+        "stat.tables.tabulated" => run_with(input, |input| tabulated::tabulated(&input)),
         "stat.nonparametrics.sign" => run_with(input, |input| nonparametrics::sign(&input)),
         "stat.nonparametrics.wilcoxon" => run_with(input, |input| nonparametrics::wilcoxon(&input)),
         "stat.nonparametrics.mann-whitney" => run_with(input, |input| nonparametrics::mann_whitney(&input)),

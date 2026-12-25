@@ -8,6 +8,8 @@ mod page;
 mod plant_floor;
 mod power;
 
+// P10: heatmap, correlogram and tabulated statistics.
+mod advanced_graphs;
 mod analyses;
 mod anom;
 mod anova;
@@ -286,6 +288,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(power::TESTS);
     tests.extend_from_slice(anova::TESTS);
     tests.extend_from_slice(graphs::TESTS);
+    tests.extend_from_slice(advanced_graphs::TESTS);
     tests.extend_from_slice(quality::TESTS);
     tests.extend_from_slice(live::TESTS);
     tests.extend_from_slice(recipes::TESTS);

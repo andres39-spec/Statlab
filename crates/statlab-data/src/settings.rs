@@ -43,6 +43,27 @@ pub const ANOM_DISTRIBUTIONS: &[&str] = &["normal", "binomial", "poisson"];
 pub const TABLE_PERCENTS: &[&str] = &["none", "row", "column", "total"];
 /// The test proportions of a chi-square goodness-of-fit test.
 pub const FIT_TESTS: &[&str] = &["equal", "specific", "historical"];
+/// Tabulated statistics' statistics, in the order its tables take them.
+pub const TABULATED_STATISTICS: &[&str] = &[
+    "count",
+    "missing",
+    "sum",
+    "mean",
+    "stdev",
+    "variance",
+    "minimum",
+    "q1",
+    "median",
+    "q3",
+    "maximum",
+    "rowPercent",
+    "columnPercent",
+    "totalPercent",
+];
+/// What a heatmap's cells hold, the orders of its lines and its scales.
+pub const HEATMAP_STATISTICS: &[&str] = &["mean", "median", "sum", "count", "minimum", "maximum", "stdev"];
+pub const HEATMAP_ORDERS: &[&str] = &["data", "natural", "mean", "cluster"];
+pub const HEATMAP_SCALES: &[&str] = &["sequential", "diverging"];
 /// Gage R&R's methods of analysis.
 pub const GAGE_METHODS: &[&str] = &["anova", "xbarR"];
 /// How gage linearity and bias estimates the repeatability behind its bias tests.
@@ -1676,6 +1697,13 @@ pub fn shape_of(id: &str) -> Option<Shape> {
             ("test", choice(FIT_TESTS)),
             ("proportions", Shape::OptionalColumn),
         ]),
+        "stat.tables.tabulated" => obj(vec![
+            ("rowVariable", Shape::Column),
+            ("columnVariable", Shape::OptionalColumn),
+            ("layerVariable", Shape::OptionalColumn),
+            ("columns", columns(1, 20)),
+            ("statistics", list(choice(TABULATED_STATISTICS), 1, TABULATED_STATISTICS.len())),
+        ]),
         "stat.nonparametrics.sign" | "stat.nonparametrics.wilcoxon" => obj(vec![
             ("columns", columns(1, MANY)),
             ("hypothesized", nullable(num())),
@@ -1775,6 +1803,26 @@ pub fn shape_of(id: &str) -> Option<Shape> {
             ("x", Shape::Column),
             ("mesh", whole(2.0, 100.0)),
             ("levels", whole(0.0, 6.0)),
+        ]),
+        "graph.advanced.heatmap" => obj(vec![
+            ("rowVariable", Shape::Column),
+            ("columnVariable", Shape::Column),
+            ("value", Shape::OptionalColumn),
+            ("statistic", choice(HEATMAP_STATISTICS)),
+            ("rowOrder", choice(HEATMAP_ORDERS)),
+            ("columnOrder", choice(HEATMAP_ORDERS)),
+            ("scale", choice(HEATMAP_SCALES)),
+            ("center", nullable(num())),
+            ("low", nullable(num())),
+            ("high", nullable(num())),
+            ("show", Shape::Bool),
+        ]),
+        "graph.advanced.correlogram" => obj(vec![
+            ("columns", columns(2, 50)),
+            ("method", choice(CORRELATION_METHODS)),
+            ("level", means_level()),
+            ("order", choice(&["given", "cluster"])),
+            ("shape", choice(&["triangle", "square"])),
         ]),
         "graph.bubble" => obj(vec![
             ("y", Shape::Column),
@@ -2107,6 +2155,18 @@ pub fn valid(id: &str, s: &Js) -> bool {
                     || (matches!(field(s, "summarized"), Js::Bool(true)) && names != column && names != proportions))
                 && proportions != column
         }
+        "stat.tables.tabulated" => {
+            // The factors are different columns, layers only over columns, each statistic once.
+            let factors: Vec<f64> = ["rowVariable", "columnVariable", "layerVariable"]
+                .into_iter()
+                .filter(|key| is_column(s, key))
+                .map(|key| n(s, key))
+                .collect();
+            let words: Vec<&str> = items(s, "statistics").iter().filter_map(|name| crate::json::text(Some(name))).collect();
+            (is_column(s, "columnVariable") || !is_column(s, "layerVariable"))
+                && factors.iter().enumerate().all(|(i, a)| !factors[..i].contains(a))
+                && words.iter().enumerate().all(|(i, a)| !words[..i].contains(a))
+        }
         "stat.nonparametrics.mann-whitney" | "stat.resampling.bootstrap-two" | "stat.resampling.randomization" => {
             n(s, "first") != n(s, "second")
         }
@@ -2205,6 +2265,14 @@ pub fn valid(id: &str, s: &Js) -> bool {
         "graph.3d.contour" | "graph.3d.surface" | "graph.3d.wireframe" => {
             let (z, y, x) = (n(s, "z"), n(s, "y"), n(s, "x"));
             z != y && z != x && y != x
+        }
+        "graph.advanced.heatmap" => {
+            let (rows, columns) = (n(s, "rowVariable"), n(s, "columnVariable"));
+            let (center, low, high) = (maybe(field(s, "center")), maybe(field(s, "low")), maybe(field(s, "high")));
+            rows != columns
+                && (!is_column(s, "value") || ![rows, columns].contains(&n(s, "value")))
+                && (word(s, "scale") != "diverging" || center.is_some())
+                && !matches!((low, high), (Some(low), Some(high)) if low >= high)
         }
         "stat.doe.factorial.analyze" | "stat.doe.response-surface.analyze" => {
             let mut used: Vec<f64> = items(s, "factors").iter().filter_map(maybe).collect();

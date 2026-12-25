@@ -59,10 +59,14 @@ use super::oee::{OeeNumbers, OeeSettings, oee_script};
 use super::decomposition::{DecompositionSettings, decomposition_script};
 // P9: cluster observations and cluster variables.
 use super::cluster::{ClusterSettings, cluster_script};
+// P10: the heatmap, the correlogram and tabulated statistics.
+use super::correlation_map::{CorrelationMapSettings, correlation_map_script};
+use super::heatmap::{HeatmapSettings, heatmap_script};
 use super::optimizer::{OptimizerGoal, OptimizerSettings, optimizer_script};
 use super::pareto::{ParetoSettings, pareto_script};
 use super::power::{PowerSettings, power_script};
 use super::pre_control::{PreControlSettings, pre_control_script};
+use super::tabulated::{TabulatedSettings, tabulated_script};
 // P9: the correlograms.
 use super::correlogram::{CorrelogramSettings, CrossCorrelationSettings, correlogram_script, cross_correlation_script};
 // P9: principal components and item analysis.
@@ -119,6 +123,7 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.tables.tally", "tally.py"),
     ("stat.tables.cross-tabulation", "cross_tabulation.py"),
     ("stat.tables.chi-square-fit", "chi_square_goodness_of_fit.py"),
+    ("stat.tables.tabulated", "tabulated_statistics.py"),
     ("stat.nonparametrics.sign", "sign_test.py"),
     ("stat.nonparametrics.wilcoxon", "wilcoxon_test.py"),
     ("stat.nonparametrics.mann-whitney", "mann_whitney_test.py"),
@@ -162,6 +167,8 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("graph.3d.contour", "contour_plot.py"),
     ("graph.3d.surface", "surface_plot.py"),
     ("graph.3d.wireframe", "wireframe_plot.py"),
+    ("graph.advanced.heatmap", "heatmap.py"),
+    ("graph.advanced.correlogram", "correlogram.py"),
     ("stat.control-charts.subgroups.xbar-r", "xbar_r_chart.py"),
     ("stat.control-charts.subgroups.xbar-s", "xbar_s_chart.py"),
     ("stat.control-charts.subgroups.xbar", "xbar_chart.py"),
@@ -707,6 +714,18 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
             };
             fit_script(ws, &settings, regional, natural)?
         }
+        "stat.tables.tabulated" => {
+            let mut factors = vec![column(s, "rowVariable")?];
+            factors.extend(optional_column(s, "columnVariable")?);
+            factors.extend(optional_column(s, "layerVariable")?);
+            let statistics = field(s, "statistics")?.as_array().ok_or("The settings' statistics is not a list.")?;
+            let settings = TabulatedSettings {
+                factors,
+                columns: columns(s, "columns")?,
+                statistics: statistics.iter().filter_map(|name| name.as_str().map(str::to_owned)).collect(),
+            };
+            tabulated_script(ws, &settings, regional, natural)?
+        }
         id if id.starts_with("stat.nonparametrics.") => {
             nonparametric_script(ws, &nonparametric_settings(&id["stat.nonparametrics.".len()..], s)?, regional, natural)?
         }
@@ -813,6 +832,32 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 levels: number(s, "levels")? as usize,
             };
             surface_plot_script(ws, &settings, SurfacePlotKind::of(id).ok_or("Unknown plot.")?)?
+        }
+        "graph.advanced.heatmap" => {
+            let settings = HeatmapSettings {
+                rows: column(s, "rowVariable")?,
+                columns: column(s, "columnVariable")?,
+                values: optional_column(s, "value")?,
+                statistic: text(s, "statistic")?,
+                row_order: text(s, "rowOrder")?,
+                column_order: text(s, "columnOrder")?,
+                scale: text(s, "scale")?,
+                center: nullable(s, "center")?,
+                low: nullable(s, "low")?,
+                high: nullable(s, "high")?,
+                show: flag(s, "show")?,
+            };
+            heatmap_script(ws, &settings, regional, natural)?
+        }
+        "graph.advanced.correlogram" => {
+            let settings = CorrelationMapSettings {
+                columns: columns(s, "columns")?,
+                method: text(s, "method")?,
+                level: number(s, "level")?,
+                order: text(s, "order")?,
+                shape: text(s, "shape")?,
+            };
+            correlation_map_script(ws, &settings)?
         }
         "graph.bubble" => {
             let settings = BubbleSettings {

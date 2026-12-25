@@ -29,8 +29,8 @@ use serde_json::{Map, Value};
 
 use super::descriptive::statistic as stat_text;
 use super::results::{
-    CorrelogramChart, CurveName, CurvePlot, DendrogramPlot, EffectsPlot, HeatmapPlot, MeansPlot, SurfacePlot, TestBars, TestChart,
-    TestHistogram, TestMessage, TestResult, TestTable, ZonesChart,
+    CategoryMap, CorrelogramChart, CurveName, CurvePlot, DendrogramPlot, EffectsPlot, HeatmapPlot, MeansPlot, SurfacePlot, TestBars,
+    TestChart, TestHistogram, TestMessage, TestResult, TestTable, ZonesChart,
 };
 use super::results::{VariationLine, VariationPanel, VariationPlot};
 use super::{
@@ -38,7 +38,9 @@ use super::{
     text_column, tick,
 };
 use crate::charts::bar_chart::{BarChartInput, BarSeries as BarSeriesInput, bar_chart_drawing};
+use crate::charts::category_map::{CategoryMapInput, MapCell, category_map_drawing};
 use crate::charts::control_chart::{ControlChartInput, ControlPanel, LineLabels, control_chart_panels};
+use crate::charts::correlation_map::{CorrelationMapInput, correlation_map_drawing};
 use crate::charts::correlogram::{CorrelogramInput, correlogram_drawing};
 use crate::charts::effects_plot::{EffectsInput, EffectsKind, effects_drawing};
 use crate::charts::histogram::{Bins, HistogramInput, histogram_panel};
@@ -1126,6 +1128,10 @@ pub fn known(result: &TestResult) -> bool {
             .correlograms
             .iter()
             .all(|chart| [&chart.title, &chart.x_title, &chart.y_title, &chart.key, &chart.limit_line].into_iter().all(message_known))
+        && result
+            .maps
+            .iter()
+            .all(|map| [&map.title, &map.row_title, &map.column_title, &map.key_title, &map.key].into_iter().all(message_known))
         && result.readings.iter().all(message_known)
         && result.plain.iter().all(message_known)
         && result.details.iter().all(message_known)
@@ -1642,6 +1648,93 @@ fn heatmap_view(writer: &Writer, plot: &HeatmapPlot) -> Option<ViewGraph> {
     Some(ViewGraph { title, drawing, parts: Vec::new(), key: Some(writer.message(&plot.key)) })
 }
 
+/// A heatmap of categories or a correlogram: each cell in its band's color, with its value.
+fn map_view(writer: &Writer, map: &CategoryMap) -> Option<ViewGraph> {
+    let (nr, nc) = (map.rows.len(), map.columns.len());
+    fn fits<T>(grid: &[Vec<T>], nr: usize, nc: usize) -> bool {
+        grid.len() == nr && grid.iter().all(|row| row.len() == nc)
+    }
+    if !fits(&map.values, nr, nc)
+        || !map.counts.as_ref().is_none_or(|grid| fits(grid, nr, nc))
+        || !map.p.as_ref().is_none_or(|grid| fits(grid, nr, nc))
+        || ![&map.bold, &map.dots].into_iter().flatten().all(|grid| fits(grid, nr, nc))
+    {
+        return None;
+    }
+    let title = writer.message(&map.title);
+    let (row_title, column_title, key_title) =
+        (writer.message(&map.row_title), writer.message(&map.column_title), writer.message(&map.key_title));
+    let written = |value: f64| writer.number(&map.format, Some(value)).replace('-', "\u{2212}");
+    let edge = |value: f64| writer.number("sig6", Some(value)).replace('-', "\u{2212}");
+    let say_range = |from: String, to: String| writer.say.v(crate::views::plain::heatmap::hmBand, &[("from", &from), ("to", &to)]);
+    // Each band by its range: below the first break, from each to the next, and from the last up.
+    let bands: Vec<String> = match (map.breaks.first(), map.breaks.last()) {
+        (Some(first), Some(last)) => std::iter::once(format!("< {}", edge(*first)))
+            .chain(map.breaks.windows(2).map(|w| say_range(edge(w[0]), edge(w[1]))))
+            .chain(std::iter::once(format!("≥ {}", edge(*last))))
+            .collect(),
+        _ => map.values.iter().flatten().flatten().next().map_or_else(|| vec![String::new()], |value| vec![written(*value)]),
+    };
+    let marked = |grid: &Option<Vec<Vec<bool>>>, i: usize, j: usize| grid.as_ref().is_some_and(|grid| grid[i][j]);
+    let said = |i: usize, j: usize| {
+        let mut said = match map.values[i][j] {
+            Some(value) => format!("{key_title} {}", written(value)),
+            None => writer.say.t(crate::views::plain::heatmap::hmEmptyCell).to_owned(),
+        };
+        if let Some(counts) = &map.counts {
+            said.push_str(&format!(", N = {}", js::number_to_string(counts[i][j])));
+        }
+        if let Some(p) = map.p.as_ref().and_then(|p| p[i][j]) {
+            said.push_str(&format!(", p = {}", writer.number(if p > 0.0 && p < 0.001 { "sig2" } else { "p" }, Some(p))));
+        }
+        said
+    };
+    let drawing = if map.kind == "table" {
+        let cells = (0..nr)
+            .map(|i| {
+                (0..nc)
+                    .map(|j| MapCell {
+                        value: map.values[i][j],
+                        text: map.values[i][j].filter(|_| map.show).map(written).unwrap_or_default(),
+                        bold: marked(&map.bold, i, j),
+                        dotted: marked(&map.dots, i, j),
+                        tip: Some(format!("{row_title} {}, {column_title} {}: {}", map.rows[i], map.columns[j], said(i, j))),
+                        blank: false,
+                    })
+                    .collect()
+            })
+            .collect();
+        category_map_drawing(&CategoryMapInput {
+            title: title.clone(),
+            label: title.clone(),
+            row_title: row_title.clone(),
+            column_title: column_title.clone(),
+            key_title: key_title.clone(),
+            rows: &map.rows,
+            columns: &map.columns,
+            cells,
+            breaks: &map.breaks,
+            diverging: map.diverging,
+            bands,
+        })?
+    } else {
+        correlation_map_drawing(&CorrelationMapInput {
+            title: title.clone(),
+            label: title.clone(),
+            key_title: key_title.clone(),
+            names: &map.rows,
+            r: &map.values,
+            triangle: map.kind == "triangle",
+            bands,
+            text: &|r| if map.show { written(r) } else { String::new() },
+            bold: &|i, j| marked(&map.bold, i, j),
+            dotted: &|i, j| marked(&map.dots, i, j),
+            tip: &|i, j| format!("{} – {}: {}", map.rows[i], map.columns[j], said(i, j)),
+        })?
+    };
+    Some(ViewGraph { title, drawing, parts: Vec::new(), key: Some(writer.message(&map.key)) })
+}
+
 /// A dendrogram: each join a bracket at its distance, the final clusters in their colors.
 fn dendrogram_view(writer: &Writer, plot: &DendrogramPlot) -> Option<ViewGraph> {
     let title = writer.message(&plot.title);
@@ -1771,6 +1864,7 @@ pub fn test_view(result: &TestResult, regional: Regional, lang: Lang) -> ResultV
         .chain(result.effects.iter().filter_map(|plot| effects_view(&writer, plot)))
         .chain(result.surfaces.iter().filter_map(|plot| surface_view(&writer, plot)))
         .chain(result.heatmaps.iter().filter_map(|plot| heatmap_view(&writer, plot)))
+        .chain(result.maps.iter().filter_map(|map| map_view(&writer, map)))
         .chain(result.dendrograms.iter().filter_map(|plot| dendrogram_view(&writer, plot)))
         .chain(result.plots.iter().filter_map(|plot| plot_view(&writer, plot)))
         .chain(result.variation.iter().filter_map(|plot| variation_view(&writer, plot)))

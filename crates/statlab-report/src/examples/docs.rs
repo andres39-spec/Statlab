@@ -115,6 +115,12 @@ fn order() -> Text {
     )
 }
 
+fn heatmap_order() -> Text {
+    n(
+        "\"data\" for the categories as they first appear, \"natural\" for numbers rising and text in order, \"mean\" for the highest mean first, or \"cluster\" to put lines alike side by side.",
+        "\"data\" para las categorías como aparecen por primera vez, \"natural\" para los números de menor a mayor y el texto en orden, \"mean\" para la media más alta primero, o \"cluster\" para poner juntas las líneas parecidas.",
+    )
+}
 fn subgroup_chart() -> Notes {
     vec![
         (
@@ -1308,6 +1314,31 @@ pub fn notes(id: &str) -> Notes {
                 n("true to show the standardized and adjusted residuals.", "true para mostrar los residuos estandarizados y ajustados."),
             ),
         ],
+        "stat.tables.tabulated" => vec![
+            ("rowVariable", n("The column whose levels are the tables' rows.", "La columna cuyos niveles son las filas de las tablas.")),
+            (
+                "columnVariable",
+                n(
+                    "A column whose levels are the tables' columns; null for one table with a column for each statistic.",
+                    "Una columna cuyos niveles son las columnas de las tablas; null para una tabla con una columna por estadístico.",
+                ),
+            ),
+            (
+                "layerVariable",
+                n(
+                    "A third factor, with a table for each of its levels and one for all of them; null for none.",
+                    "Un tercer factor, con una tabla por cada uno de sus niveles y otra para todos; null para ninguno.",
+                ),
+            ),
+            ("columns", numeric_columns("one to 20", "de una a 20")),
+            (
+                "statistics",
+                n(
+                    "One or more of \"count\", \"missing\", \"sum\", \"mean\", \"stdev\", \"variance\", \"minimum\", \"q1\", \"median\", \"q3\", \"maximum\", and the counts' percents \"rowPercent\", \"columnPercent\" and \"totalPercent\".",
+                    "Uno o más de \"count\", \"missing\", \"sum\", \"mean\", \"stdev\", \"variance\", \"minimum\", \"q1\", \"median\", \"q3\", \"maximum\", y los porcentajes de los conteos \"rowPercent\" (fila), \"columnPercent\" (columna) y \"totalPercent\" (total).",
+                ),
+            ),
+        ],
         "stat.tables.chi-square-fit" => vec![
             (
                 "column",
@@ -1782,6 +1813,86 @@ pub fn notes(id: &str) -> Notes {
                 n(
                     "0 (the default) for round contour levels chosen by themselves, or 1 to 6 levels spaced evenly between the lowest and highest Z; the wireframe draws none.",
                     "0 (por omisión) para niveles de contorno redondos elegidos solos, o de 1 a 6 niveles repartidos por igual entre la Z más baja y la más alta; la malla no dibuja ninguno.",
+                ),
+            ),
+        ],
+        "graph.advanced.heatmap" => vec![
+            (
+                "rowVariable",
+                n(
+                    "The column whose categories go down the side, numbers, text or dates, at most 200.",
+                    "La columna cuyas categorías van a un lado, números, texto o fechas, 200 como máximo.",
+                ),
+            ),
+            (
+                "columnVariable",
+                n("The column whose categories go across, at most 200.", "La columna cuyas categorías van a lo ancho, 200 como máximo."),
+            ),
+            (
+                "value",
+                n(
+                    "The numeric column the cells summarize; null to count the rows of each pairing.",
+                    "La columna numérica que resumen las celdas; null para contar las filas de cada combinación.",
+                ),
+            ),
+            (
+                "statistic",
+                n(
+                    "What each cell holds: \"mean\", \"median\", \"sum\", \"count\", \"minimum\", \"maximum\" or \"stdev\".",
+                    "Lo que lleva cada celda: \"mean\" (media), \"median\" (mediana), \"sum\" (suma), \"count\" (conteo), \"minimum\", \"maximum\" o \"stdev\" (desviación estándar).",
+                ),
+            ),
+            ("rowOrder", heatmap_order()),
+            ("columnOrder", heatmap_order()),
+            (
+                "scale",
+                n(
+                    "\"sequential\", one color, or \"diverging\", two colors either side of \"center\", for values with a natural middle such as a target or 0.",
+                    "\"sequential\", un solo color, o \"diverging\", dos colores a cada lado de \"center\", para valores con un medio natural como un objetivo o 0.",
+                ),
+            ),
+            (
+                "center",
+                n(
+                    "The diverging scale's middle; null with a sequential one.",
+                    "El medio de la escala divergente; null con una secuencial.",
+                ),
+            ),
+            (
+                "low",
+                n(
+                    "The scale's low end, so one extreme cell does not wash out the rest; null for the lowest cell.",
+                    "El extremo bajo de la escala, para que una celda extrema no apague las demás; null para la celda más baja.",
+                ),
+            ),
+            ("high", n("The scale's high end; null for the highest cell.", "El extremo alto de la escala; null para la celda más alta.")),
+            (
+                "show",
+                n("true to write the values in the cells where they fit.", "true para escribir los valores en las celdas donde quepan."),
+            ),
+        ],
+        "graph.advanced.correlogram" => vec![
+            ("columns", numeric_columns("2 to 50; every pair is correlated", "de 2 a 50; se correlaciona cada par")),
+            (
+                "method",
+                n(
+                    "\"pearson\" for straight-line relationships, or \"spearman\" (on the ranks) for any rising or falling one, and for data with outliers.",
+                    "\"pearson\" para relaciones en línea recta, o \"spearman\" (sobre los rangos) para cualquiera que suba o baje, y para datos con valores atípicos.",
+                ),
+            ),
+            ("level", means_level()),
+            (
+                "order",
+                n(
+                    "\"given\" for the columns as listed, or \"cluster\" to put those that rise together side by side.",
+                    "\"given\" para las columnas como se listan, o \"cluster\" para poner juntas las que suben a la vez.",
+                ),
+            ),
+            (
+                "shape",
+                n(
+                    "\"triangle\", each pair once, or \"square\", each pair both ways.",
+                    "\"triangle\", cada par una vez, o \"square\", cada par en los dos sentidos.",
                 ),
             ),
         ],
@@ -4410,6 +4521,14 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.tables.cross-tabulation" => n(
             "The row, column and frequency columns are all different.",
             "Las columnas de filas, de columnas y de frecuencias son todas distintas.",
+        ),
+        "stat.tables.tabulated" => n(
+            "The row, column and layer columns are all different, a layer goes only with a column variable, and each statistic is given once.",
+            "Las columnas de filas, de columnas y de capas son todas distintas, una capa va solo con una variable de columnas, y cada estadístico se da una vez.",
+        ),
+        "graph.advanced.heatmap" => n(
+            "The row, column and value columns are all different. \"diverging\" needs \"center\", and \"low\" is below \"high\" when both are given.",
+            "Las columnas de filas, de columnas y de valores son todas distintas. \"diverging\" necesita \"center\", y \"low\" es menor que \"high\" cuando se dan los dos.",
         ),
         "stat.tables.chi-square-fit" => n(
             "\"specific\" and \"historical\" need \"proportions\", a column other than \"column\"; \"names\" goes only with summarized counts and is neither of them. Specific proportions add up to 1.",

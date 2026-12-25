@@ -38,7 +38,7 @@ The roles mirror how variation is usually explored in quality work: start with t
 
 A coating plant runs two lines, A and B, on three shifts. An engineer pulls 4 panels per line and shift (24 in all) and records the cured coating thickness (µm) and the oven temperature (°C) at the time. Overall, thickness averages 52.40 µm with a standard deviation of 1.90 µm and runs from 49.8 to 57.1 µm. The target is 52 ± 3 µm, and three panels exceed 55 µm.
 
-**Step 1: Y = thickness, X = line, drawn as a boxplot.** Line B is thicker and more variable: mean 53.73 µm and standard deviation 1.78 µm, against 51.08 µm and 0.77 µm for line A.
+**Step 1: Y = thickness, X = line, drawn as a boxplot.** Line B is thicker and more variable: mean 53.73 µm and standard deviation 1.77 µm, against 51.08 µm and 0.77 µm for line A.
 
 ```chart
 {"type": "boxplot", "title": "Coating thickness by line", "groups": [{"name": "Line A", "values": [51.7, 49.8, 50.2, 52.1, 52.2, 51.0, 51.9, 50.7, 50.4, 51.2, 50.8, 50.9]}, {"name": "Line B", "values": [52.0, 53.1, 54.5, 51.2, 53.6, 53.3, 53.2, 51.3, 55.4, 55.5, 57.1, 54.5]}], "yLabel": "Thickness (µm)"}
