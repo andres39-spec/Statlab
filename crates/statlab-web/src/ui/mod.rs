@@ -46,6 +46,8 @@ mod mixture_dialogs;
 mod nonparametrics_dialogs;
 mod open_link;
 mod output;
+mod plant_floor;
+mod plant_floor_setup;
 mod power_dialogs;
 mod pre_control_oee_dialogs;
 // P9: trend analysis and decomposition.

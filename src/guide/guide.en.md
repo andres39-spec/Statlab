@@ -8,6 +8,7 @@ With StatLab you can:
 
 - enter, paste and edit data in the worksheet; import CSV, text and Excel files and export to CSV and Excel; and save your work as a StatLab project file;
 - sort, filter, stack, recode and convert your data with the **Data** menu, and calculate new columns, make patterned or random data and work out quick answers in the super calculator with the **Calc** menu;
+- enter readings at the machine with a live control chart and alarms in [plant-floor data entry](#plant-floor);
 - describe your data and test it with **Stat › Basic Statistics**: descriptive statistics, a graphical summary, normality tests, tests of means, proportions, Poisson rates and variances, correlation, covariance and outlier tests;
 - compare groups with **Stat › ANOVA** (one-way ANOVA with Tukey's, Fisher's and Games-Howell's comparisons, analysis of means, the test for equal variances, the general linear model, main effects and interaction plots), **Stat › Tables**, **Stat › Nonparametrics** and **Stat › Equivalence Tests**;
 - plan a study with **Stat › Power and Sample Size**, and draw conclusions without assuming a shape with **Stat › Resampling**;
@@ -557,6 +558,24 @@ These four commands act on the cells you have selected; they open no dialog.
 - **Data › Delete columns** deletes the selected columns, with their names. Columns to the right move left and are relabelled (C4 becomes C3).
 
 To delete rows 5 to 9, for example, click row number 5, <kbd>Shift</kbd>+click row number 9, and choose **Data › Delete rows**.
+
+### Plant-floor data entry {#plant-floor}
+
+**Data › Plant-floor data entry…** turns a tablet or a phone beside a machine into a station: the operator enters each reading and sees a live control chart, with an alarm in words when something has changed. The article [Plant-floor data entry](https://statlab.cc/learn/plant-floor-data-entry/) works a whole shift.
+
+**Set the station up** (an engineer, once):
+
+- **What is measured or counted**, its unit and the **Chart**: I-MR, Xbar-R, Xbar-S, P, NP, C, U or Pre-Control. Give the specification limits if there are any; Pre-Control needs them.
+- **The chart's limits come from**: the station's first points (20 unless you say otherwise), which then stay fixed; readings already in the worksheet; or known values.
+- **Tests that raise an alarm**: 1, 2, 5 and 6 unless you choose others; the moving range takes only test 1. **Answers to an alarm** holds the causes and actions the operator picks from.
+- **Other things to record with each reading**, one a line: `Operator: Ana, Luis` gives a list to choose from, `Lot` a box to type in.
+- **The readings go into** new columns, a column already there, or the station's own columns after its last reading.
+
+**Enter readings** with the keypad on the screen, a keyboard, a gauge that types like one, or by pasting a column; <kbd>Enter</kbd> writes each one. A comma or a point marks the decimals, whatever your region. Counts have **+** and **−** keys. Each reading goes into the worksheet at once with its time, as one step, so autosave keeps it, and **Undo last reading** takes it back. A reading far from anything expected is asked about first, never dropped without a word.
+
+**When an alarm comes**, it says which reading and why, and whether it comes from the **Chart** or the **Specification**. It waits, while entry goes on, until **Write what was found and done** is answered; the answer goes into the *Found* and *Done* columns beside the reading, and the chart marks the point ✓. After that, the tests that count points in a row start again. **Alarm sound** turns a sound on or off (off to begin with).
+
+**Send the chart to Output** adds the chart as an ordinary result. **Exit** (or <kbd>Esc</kbd>) returns to StatLab with the readings in the worksheet. If the page closes with the station open, it opens there again. The station is saved with the project; a project that has one cannot be opened by earlier versions of StatLab.
 
 ## Calculating: the Calc menu {#calc}
 

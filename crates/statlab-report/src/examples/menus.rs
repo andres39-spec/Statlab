@@ -127,6 +127,8 @@ const DATA: MenuEntry = submenu(
         command("delete-rows", "Delete rows", "Eliminar filas"),
         command("insert-columns", "Insert columns", "Insertar columnas"),
         command("delete-columns", "Delete columns", "Eliminar columnas"),
+        SEP,
+        command("plant-floor", "Plant-floor data entry…", "Captura en planta…"),
     ],
 );
 

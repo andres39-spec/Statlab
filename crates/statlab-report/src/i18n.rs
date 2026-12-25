@@ -6,6 +6,7 @@
 
 pub mod dialogs;
 pub mod engine_errors;
+pub mod plant_floor;
 pub mod storyboard;
 pub mod strings;
 pub mod workspace;

@@ -120,6 +120,11 @@ impl Tool {
         }
     }
 
+    /// Say why the dialog cannot go on, and keep it open.
+    pub fn refuse(self, why: String) {
+        self.refusal.set(Some(why));
+    }
+
     pub fn close(self) {
         self.app.close("tool");
     }
