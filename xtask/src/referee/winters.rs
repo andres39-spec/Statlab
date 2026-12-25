@@ -15,9 +15,9 @@ use super::{Referee, Verdict, none, numeric, reference, sheet};
 use crate::Result;
 
 pub const TESTS: &[super::Test] = &[
-    ("Winters' method: the reference cases", references),
-    ("Winters' method: 60 seeded random series", random),
-    ("Winters' method: the edges", edges),
+    ("winters' method: the reference cases", references),
+    ("winters' method: 60 seeded random series", random),
+    ("winters' method: the edges", edges),
 ];
 
 const WINTERS: &str = "stat.time-series.winters";
