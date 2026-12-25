@@ -787,6 +787,15 @@ pub fn command_title(id: &str) -> Title {
     Title { en: en.to_owned(), es: es.to_owned() }
 }
 
+/// What a command's result is called where results and steps are listed: its title, or "Report
+/// card" for the Assistant's cards, whose menu entries name what the person set out to do.
+pub fn result_title(id: &str) -> Title {
+    if id.starts_with("assistant.") {
+        return Title { en: "Report card".to_owned(), es: "Boleta de revisión".to_owned() };
+    }
+    command_title(id)
+}
+
 /// The same as a text of both languages, or none for a command the menus do not have.
 pub fn command_label(id: &str) -> Option<Localized> {
     let titled = match id {

@@ -95,6 +95,7 @@ fn compares_two_machines(site: &Site) -> Result<()> {
     let (analysis, card) = both(&mut page)?;
     assert!(analysis.contains("Machine 1") && analysis.contains("Machine 2"), "{analysis}");
     assert!(card.contains("Good"), "{card}");
+    assert!(analysis.starts_with("2-sample t") && card.starts_with("Report card"), "{card}");
     assert!(card.contains("In plain words") && card.contains("The details"), "{card}");
     let sent = requests(&mut page)?;
     let commands: Vec<&str> = sent.iter().filter_map(|request| request["call"]["command"].as_str()).collect();

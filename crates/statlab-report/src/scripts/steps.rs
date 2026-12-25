@@ -15,7 +15,7 @@ use statlab_data::worksheet::Worksheet;
 
 use super::Natural;
 use super::analyses::{ANALYSES, AnalysisRun, analysis_run};
-use crate::examples::menus::command_title;
+use crate::examples::menus::result_title;
 
 /// Runs one analysis in the engine: its output, or the error the engine stopped with.
 pub type Engine<'a> = dyn FnMut(&AnalysisRun) -> Result<Js, String> + 'a;
@@ -55,7 +55,7 @@ fn stamp(id: &str, options: &StepRunOptions) -> Result<Vec<(String, Js)>, String
 
 /// `runAnalysisEntry`: one analysis, run to the end: done with its result, or failed with the reason.
 pub fn run_analysis_entry(id: &str, settings: &Js, options: &StepRunOptions, engine: &mut Engine, entry_id: &str) -> Result<Js, String> {
-    let title = command_title(id);
+    let title = result_title(id);
     let run = match analysis_run(id, options.worksheet, &to_serde(settings), options.regional, options.natural) {
         Ok(run) => run,
         // Refused before it could start, for a reason in the data (a factor of 51 levels): a

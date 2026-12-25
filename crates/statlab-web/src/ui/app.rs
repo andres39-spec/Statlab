@@ -24,7 +24,7 @@ use statlab_data::report_settings::read_report_settings;
 use statlab_data::storage::{deserialize, serialize};
 use statlab_data::worksheet::{Column, EditResult, Range, Worksheet, row_count, used_column_count};
 use statlab_data::workspace::read_workspace;
-use statlab_report::examples::menus::{MENUS, MenuEntry, Title, command_title};
+use statlab_report::examples::menus::{MENUS, MenuEntry, Title, command_title, result_title};
 use statlab_report::i18n::{Lang, Localized, plural, strings as ui, translate};
 use statlab_report::scripts::analyses::AnalysisRun;
 use wasm_bindgen::prelude::*;
@@ -722,7 +722,7 @@ impl App {
         let entry = self.log(vec![
             ("kind", text("analysis")),
             ("analysis", text(id)),
-            ("title", title_of(&command_title(id))),
+            ("title", title_of(&result_title(id))),
             ("code", text(&run.script.code)),
             ("fileName", text(run.file_name)),
             ("status", fields(vec![("state", text("running"))])),

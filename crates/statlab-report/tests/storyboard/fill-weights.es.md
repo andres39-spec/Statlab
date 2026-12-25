@@ -328,7 +328,7 @@ Para prometer a los clientes un rango que contenga 95% de los frascos, con 95% d
 
 Con los 30 frascos por cabezal ya pesados, un intervalo de tolerancia (Estadísticas › Herramientas de calidad › Intervalos de tolerancia) da el rango mismo: con 95% de confianza, por lo menos el 95% de los frascos del cabezal 1 pesa entre 499.572 y 506.021 g, y del cabezal 2 entre 498.236 y 505.277 g. Cada uno es la media más o menos 2.55489 desviaciones estándar, más ancho que la dispersión de los frascos porque 30 frascos solo la estiman. Sin el supuesto de normalidad, del frasco más ligero al más pesado del cabezal 1, de 498.8 a 504.8 g, cubre 95% con mucha menos confianza, como advirtió el estudio de tamaño de muestra.
 
-## Comparar con un objetivo, dos grupos o más
+## Boleta de revisión
 
 *por StatLab · 14 ene 2027, 5:00*
 

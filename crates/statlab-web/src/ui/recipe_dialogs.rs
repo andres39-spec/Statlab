@@ -12,7 +12,7 @@ use statlab_data::recipe::{RecipeError, StepCheck, parse_recipe, recipe_from_ent
 use statlab_data::recipe_data::{PreparedRecipe, prepare_recipe};
 use statlab_data::worksheet::{ColumnType, Worksheet, row_count};
 use statlab_report::examples::ai_file::{AiFileOptions, LearnSummary, Via, ai_file};
-use statlab_report::examples::menus::command_title;
+use statlab_report::examples::menus::{command_title, result_title};
 use statlab_report::examples::recipe_strings as words;
 use statlab_report::examples::recipe_texts::{data_problem_text, error_text, problem_text, recipe_log, recipe_start_log};
 use statlab_report::i18n::{Lang, Localized, plural, strings as ui};
@@ -137,7 +137,7 @@ fn step_item(tool: Tool, check: &StepCheck, step: Option<&Js>, index: usize) -> 
     let ok = matches!(check, StepCheck::Analysis { .. });
     let name = move || match &id {
         Some(id) => {
-            let title = command_title(id);
+            let title = result_title(id);
             if lang.get() == Lang::Es { title.es } else { title.en }
         }
         None if !command.is_empty() => command.clone(),
