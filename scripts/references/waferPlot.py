@@ -27,7 +27,7 @@ is; worked out in exact fractions and with mpmath at 50 digits:
   exact test, its two-sided p (every table as likely as this one or less)
   times the number of rings or quadrants compared, at most 1.
 - The smooth shading: Shepard's inverse distance, power 2, in mm, at the
-  nodes of a square mesh over the wafer that lie on it.
+  nodes of a square mesh around the wafer.
 
 The Learn article's 13 sites (content/learn/en/wafer-plot.md) are among the
 cases, and the numbers it prints are checked.
@@ -224,9 +224,6 @@ def case(name, x, y, values=None, codes=None, passes=None, wafers=None, wafer_co
                 line = []
                 for a in range(m):
                     px, py = (F(2 * a, m - 1) - 1) * R, (F(2 * b, m - 1) - 1) * R
-                    if px * px + py * py > R * R:
-                        line.append(None)
-                        continue
                     on = [u[2] for u in used if (u[0], u[1]) == (px, py)]
                     if on:
                         line.append(out(on[0]))

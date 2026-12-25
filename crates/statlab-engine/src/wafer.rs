@@ -179,8 +179,8 @@ pub struct WaferMap {
     pub sites: Vec<Site>,
     pub values: Option<ValueSummary>,
     pub yields: Option<YieldSummary>,
-    /// The shading's nodes from the bottom row up, none off the wafer.
-    pub shading: Option<Vec<Vec<Option<f64>>>>,
+    /// The shading at the nodes of a square mesh around the wafer, from the bottom row up.
+    pub shading: Option<Vec<Vec<f64>>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -354,27 +354,16 @@ fn yield_summary(used: &[Used], passes: &[bool], rings: usize) -> YieldSummary {
     }
 }
 
-fn shade(used: &[Used], radius: f64, mesh: usize) -> Vec<Vec<Option<f64>>> {
+fn shade(used: &[Used], radius: f64, mesh: usize) -> Vec<Vec<f64>> {
     let values: Vec<f64> = used.iter().map(|u| u.value).collect();
     let centre = mean(&values);
     let departures: Vec<f64> = values.iter().map(|v| v - centre).collect();
     let node = |k: usize| ((2 * k) as f64 / (mesh - 1) as f64 - 1.0) * radius;
-    (0..mesh)
-        .map(|b| {
-            (0..mesh)
-                .map(|a| {
-                    let (x, y) = (node(a), node(b));
-                    // On the wafer, by whole numbers: (2a − (m − 1))² + (2b − (m − 1))² ≤ (m − 1)².
-                    let half = mesh as i64 - 1;
-                    let (da, db) = (2 * a as i64 - half, 2 * b as i64 - half);
-                    (da * da + db * db <= half * half).then(|| {
-                        let d2: Vec<f64> = used.iter().map(|u| (u.x - x) * (u.x - x) + (u.y - y) * (u.y - y)).collect();
-                        inverse_distance(&d2, &values, centre, &departures)
-                    })
-                })
-                .collect()
-        })
-        .collect()
+    let at = |x: f64, y: f64| {
+        let d2: Vec<f64> = used.iter().map(|u| (u.x - x) * (u.x - x) + (u.y - y) * (u.y - y)).collect();
+        inverse_distance(&d2, &values, centre, &departures)
+    };
+    (0..mesh).map(|b| (0..mesh).map(|a| at(node(a), node(b))).collect()).collect()
 }
 
 pub fn wafer_plot(input: &WaferInput) -> Result<WaferOutput, EngineError> {

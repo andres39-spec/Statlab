@@ -68,6 +68,19 @@ fn holds_the_articles_worked_example() {
     assert_eq!((round(&map["bowl"]["size"], 2), round(&map["tilt"]["size"], 2)), (-2.77, 1.91));
     assert_eq!(round(&map["tilt"]["direction"], 0), -1.0);
     assert!(map["bowl"]["p"].as_f64().unwrap() < 0.001 && map["tilt"]["p"].as_f64().unwrap() < 0.001);
+    // The outer ring's sites with negative x average 98.27 and those with positive x 99.57, 1.3 apart.
+    let sites = result["maps"][0]["sites"].as_array().unwrap();
+    let mean = |keep: &dyn Fn(f64) -> bool| {
+        let values: Vec<f64> = sites
+            .iter()
+            .filter(|s| s["x"].as_f64().unwrap().hypot(s["y"].as_f64().unwrap()) > 80.0 && keep(s["x"].as_f64().unwrap()))
+            .map(|s| s["value"].as_f64().unwrap())
+            .collect();
+        assert_eq!(values.len(), 3);
+        json!(values.iter().sum::<f64>() / 3.0)
+    };
+    let (left, right) = (mean(&|x| x < 0.0), mean(&|x| x > 0.0));
+    assert_eq!((round(&left, 2), round(&right, 2)), (98.27, 99.57));
 }
 
 fn input(x: Value, y: Value, values: Value) -> Value {

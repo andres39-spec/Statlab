@@ -113,3 +113,70 @@ fn refuses_what_it_cannot_bin() {
     assert!(refused(json!([1, 2]), json!([0, 5]), "width", json!(0), Value::Null).contains("above 0"));
     assert!(refused(json!([1, 2]), json!([0, 5]), "count", Value::Null, json!(101)).contains("from 1 to 100"));
 }
+
+/// The Learn article's table: parts by spindle temperature (columns from 22 to 25 up to 34 to
+/// 37 °C) and deviation (rows from 8 to 12 down to −12 to −8 µm).
+const BORES: [[u64; 5]; 6] =
+    [[0, 0, 0, 1, 0], [0, 0, 30, 144, 11], [2, 22, 504, 660, 14], [32, 102, 485, 186, 1], [93, 48, 31, 3, 0], [30, 1, 0, 0, 0]];
+
+/// The article prints its bore gauge's counts, not its 2,400 readings, so these are readings with
+/// exactly those counts: seeded draws of a bore that grows 0.9 µm for each °C past 31 °C, with
+/// normal noise of 1.9 µm, each kept only while its bin still needs one (and 5 of them beyond the
+/// tolerance of −10 µm). The article's means, slope and correlation are these readings'.
+fn bore_gauge() -> (Vec<f64>, Vec<f64>) {
+    let mut random = create_random(2400);
+    let mut left = BORES;
+    let mut beyond = 5;
+    let (mut x, mut y) = (Vec::new(), Vec::new());
+    while x.len() < 2400 {
+        let warming = random.next() < 0.3;
+        let share = random.next();
+        let mut normal = || (0..12).map(|_| random.next()).sum::<f64>() - 6.0;
+        let celsius = if warming { 22.0 + 7.0 * share } else { 31.0 + 1.5 * normal() };
+        let micrometers = 0.9 * (celsius - 31.0) + 0.9 + 1.9 * normal();
+        let (celsius, micrometers) = ((celsius * 100.0).round() / 100.0, (micrometers * 10.0).round() / 10.0);
+        if !(22.0..37.0).contains(&celsius) || !(-12.0..12.0).contains(&micrometers) {
+            continue;
+        }
+        let (column, row) = (((celsius - 22.0) / 3.0).floor() as usize, 5 - ((micrometers + 12.0) / 4.0).floor() as usize);
+        let low = micrometers < -10.0;
+        // The lowest bin at the left keeps room for the 5 beyond the tolerance.
+        let room = if row == 5 && column == 0 && !low { left[row][column] > beyond } else { left[row][column] > 0 };
+        if !room || (low && beyond == 0) {
+            continue;
+        }
+        left[row][column] -= 1;
+        beyond -= u64::from(low);
+        x.push(celsius);
+        y.push(micrometers);
+    }
+    (x, y)
+}
+
+/// The numbers content/learn/en/binned-scatterplot.md prints for its bore gauge.
+#[test]
+fn holds_the_articles_worked_example() {
+    let (x, y) = bore_gauge();
+    let result = plot(&json!({
+        "x": x, "y": y, "shape": "rectangles", "rule": "width", "xBins": null, "yBins": null,
+        "xWidth": 3, "yWidth": 4, "xStart": 22, "yStart": -12, "means": true,
+    }))
+    .unwrap();
+    // Every count of the table.
+    let mut table = [[0; 5]; 6];
+    for cell in result["cells"].as_array().unwrap() {
+        let (x, y) = (cell["x"].as_f64().unwrap(), cell["y"].as_f64().unwrap());
+        table[5 - ((y + 12.0) / 4.0) as usize][((x - 22.0) / 3.0) as usize] = cell["count"].as_u64().unwrap();
+    }
+    assert_eq!(table, BORES);
+    let round = |v: &Value, digits: i32| (v.as_f64().unwrap() * 10f64.powi(digits)).round() / 10f64.powi(digits);
+    let columns = result["columns"].as_array().unwrap();
+    assert_eq!(columns.iter().map(|c| c["N"].as_u64().unwrap()).collect::<Vec<_>>(), [157, 173, 1050, 994, 26]);
+    assert_eq!(columns.iter().map(|c| round(&c["mean"], 2)).collect::<Vec<_>>(), [-5.84, -2.85, -0.09, 1.81, 3.58]);
+    // The two fullest bins, 48.5% of the parts; the parts below 28 °C, those below −8 µm and beyond −10 µm.
+    assert_eq!((result["fullest"].as_u64(), (504 + 660) * 1000 / 2400), (Some(660), 485));
+    let count = |keep: &dyn Fn(f64, f64) -> bool| x.iter().zip(&y).filter(|(x, y)| keep(**x, **y)).count();
+    assert_eq!((count(&|x, _| x < 28.0), count(&|_, y| y < -8.0), count(&|x, y| x < 28.0 && y < -8.0)), (330, 31, 31));
+    assert_eq!(count(&|_, y| y < -10.0), 5);
+    assert_eq!((round(&result["slope"], 2), round(&result["r"], 3)), (0.9, 0.753));
+}
