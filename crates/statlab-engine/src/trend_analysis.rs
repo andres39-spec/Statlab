@@ -116,8 +116,9 @@ fn solve_small(mut a: Vec<Vec<f64>>, mut b: Vec<f64>) -> Option<Vec<f64>> {
         b.swap(c, p);
         for r in c + 1..n {
             let f = a[r][c] / a[c][c];
-            for k in c..n {
-                a[r][k] -= f * a[c][k];
+            let (top, bottom) = a.split_at_mut(r);
+            for (target, &source) in bottom[0][c..].iter_mut().zip(&top[c][c..]) {
+                *target -= f * source;
             }
             b[r] -= f * b[c];
         }

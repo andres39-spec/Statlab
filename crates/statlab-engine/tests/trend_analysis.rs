@@ -81,9 +81,8 @@ fn matches_the_reference_cases() {
         worst("", &got, &case["output"], scale, &mut out);
         report.push(format!("{:e} {}: {}", out.0, case["name"], out.1));
         // The linear and quadratic trends are exact solves; the curves are solved by Gauss-Newton
-        // to the point where a step is rounding, so they keep about 12 digits.
-        let tolerance = if matches!(case["input"]["model"].as_str(), Some("linear" | "quadratic")) { 1e-12 } else { 1e-12 };
-        if out.0 >= tolerance {
+        // and Newton's method to the point where a step is rounding: all keep 12 digits.
+        if out.0 >= 1e-12 {
             report.push(format!("FAILED {}", case["name"]));
         }
     }

@@ -79,7 +79,7 @@ words! {
     // The details.
     detailsTrLinear: "Linear trend fitted by least squares to the {n} values at t = 1, …, {end}: {equation}. The slope b₁ is the change per period.", "Tendencia lineal ajustada por mínimos cuadrados a los {n} valores en t = 1, …, {end}: {equation}. La pendiente b₁ es el cambio por periodo.";
     detailsTrQuadratic: "Quadratic trend fitted by least squares to the {n} values at t = 1, …, {end}: {equation}. The curvature 2b₂ is the change in the slope from one period to the next.", "Tendencia cuadrática ajustada por mínimos cuadrados a los {n} valores en t = 1, …, {end}: {equation}. La curvatura 2b₂ es el cambio de la pendiente de un periodo al siguiente.";
-    detailsTrExponential: "Exponential growth trend {equation}, fitted to the {n} values at t = 1, …, {end} by nonlinear least squares on the data's own scale (the b₀ and b₁ that minimize Σ(yₜ − ŷₜ)², by Gauss-Newton steps from the straight line through ln yₜ, then Newton's method on the normal equations): the growth per period is b₁ − 1 = {growth}. Common quality software's help does not say how it fits this model; a fit on ln yₜ instead would weigh small values more and give other coefficients.", "Tendencia de crecimiento exponencial {equation}, ajustada a los {n} valores en t = 1, …, {end} por mínimos cuadrados no lineales en la escala de los datos (los b₀ y b₁ que minimizan Σ(yₜ − ŷₜ)², por pasos de Gauss-Newton desde la recta por ln yₜ y luego el método de Newton sobre las ecuaciones normales): el crecimiento por periodo es b₁ − 1 = {growth}. La ayuda del software de calidad habitual no dice cómo ajusta este modelo; un ajuste sobre ln yₜ pesaría más los valores pequeños y daría otros coeficientes.";
+    detailsTrExponential: "Exponential growth trend {equation}, fitted to the {n} values at t = 1, …, {end} by nonlinear least squares on the data's own scale (the b₀ and b₁ that minimize Σ(yₜ − ŷₜ)², by Gauss-Newton steps from the straight line through ln yₜ, then Newton's method on the normal equations): the growth per period is b₁ − 1 = {growth}, {rate}% a period, which doubles or halves the value every ln 2/|ln b₁| = {double} periods. Common quality software's help does not say how it fits this model; a fit on ln yₜ instead would weigh small values more and give other coefficients.", "Tendencia de crecimiento exponencial {equation}, ajustada a los {n} valores en t = 1, …, {end} por mínimos cuadrados no lineales en la escala de los datos (los b₀ y b₁ que minimizan Σ(yₜ − ŷₜ)², por pasos de Gauss-Newton desde la recta por ln yₜ y luego el método de Newton sobre las ecuaciones normales): el crecimiento por periodo es b₁ − 1 = {growth}, {rate}% por periodo, que duplica o reduce a la mitad el valor cada ln 2/|ln b₁| = {double} periodos. La ayuda del software de calidad habitual no dice cómo ajusta este modelo; un ajuste sobre ln yₜ pesaría más los valores pequeños y daría otros coeficientes.";
     detailsTrScurve: "S-curve trend, Pearl and Reed's logistic (Proceedings of the National Academy of Sciences 6, 1920, 275–288), {equation}, with 10ᵃ the smallest power of ten at or above the largest value (a = {power}, a scale that changes no fit), fitted to the {n} values at t = 1, …, {end} by nonlinear least squares on the data's own scale, from eleven starts (the straight line through ln(K/yₜ − 1) for ceilings K from 1.0001 to 10 times the largest value), keeping the fit with the least Σ(yₜ − ŷₜ)². Intercept 10ᵃ/(b₀ + b₁) = {intercept}; asymptotic rate b₂ = {rate}.", "Tendencia de curva S, la logística de Pearl y Reed (Proceedings of the National Academy of Sciences 6, 1920, 275–288), {equation}, con 10ᵃ la menor potencia de diez igual o mayor que el valor más grande (a = {power}, una escala que no cambia el ajuste), ajustada a los {n} valores en t = 1, …, {end} por mínimos cuadrados no lineales en la escala de los datos, desde once inicios (la recta por ln(K/yₜ − 1) para techos K de 1.0001 a 10 veces el valor más grande), conservando el ajuste con la menor Σ(yₜ − ŷₜ)². Intersección 10ᵃ/(b₀ + b₁) = {intercept}; tasa asintótica b₂ = {rate}.";
     detailsTrAsymptote: "Asymptote 10ᵃ/b₀ = {asymptote}.", "Asíntota 10ᵃ/b₀ = {asymptote}.";
     detailsTrNoAsymptote: "Here b₀ ≤ 0, so the curve has no asymptote: it rises without bound and reaches infinity where b₀ + b₁·b₂ᵗ = 0.", "Aquí b₀ ≤ 0, así que la curva no tiene asíntota: sube sin límite y llega al infinito donde b₀ + b₁·b₂ᵗ = 0.";
@@ -94,7 +94,13 @@ fn f(value: &Value) -> f64 {
     value.as_f64().unwrap_or(f64::NAN)
 }
 
+/// A value as the tables show it, so In plain words quotes the very digits the result shows.
 fn sig(value: &Value) -> Value {
+    num("sig6", f(value))
+}
+
+/// MAD and MAPE as the readings show them.
+fn short(value: &Value) -> Value {
     num("sig4", f(value))
 }
 
@@ -162,16 +168,16 @@ pub fn trend_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
             } else {
                 m(
                     if step > 0.0 { "plainTrLinearUp" } else { "plainTrLinearDown" },
-                    &[("name", name.clone()), ("step", num("sig4", step.abs()))],
+                    &[("name", name.clone()), ("step", num("sig6", step.abs()))],
                 )
             }
         }
     });
     let mut plain = vec![join(shape)];
     plain.push(if value["mape"].is_number() {
-        m("plainTrMiss", &[("mad", sig(&value["mad"])), ("mape", num("sig3", f(&value["mape"])))])
+        m("plainTrMiss", &[("mad", short(&value["mad"])), ("mape", short(&value["mape"]))])
     } else {
-        m("plainTrMissNoPercent", &[("mad", sig(&value["mad"]))])
+        m("plainTrMissNoPercent", &[("mad", short(&value["mad"]))])
     });
     let forecasts = forecast_sentences(value, ("plainTrForecastOne", "plainTrForecast"));
     if !forecasts.is_empty() {
@@ -197,7 +203,10 @@ pub fn trend_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
         "quadratic" => m("detailsTrQuadratic", &fitted),
         "exponential" => {
             let mut values = fitted.to_vec();
-            values.push(("growth", num("sig6", f(&value["growth"]))));
+            let growth = f(&value["growth"]);
+            values.push(("growth", num("sig6", growth)));
+            values.push(("rate", num("sig3", growth.abs() * 100.0)));
+            values.push(("double", num("sig3", 2f64.ln() / growth.ln_1p().abs())));
             m("detailsTrExponential", &values)
         }
         "scurve" => {

@@ -85,6 +85,9 @@ fn maybe(x: Option<f64>) -> Value {
     x.filter(|x| x.is_finite()).map_or(Value::Null, |x| json!(x))
 }
 
+/// The trend line (or the level) at a period, as a departure from the first value.
+type Line = Box<dyn Fn(f64) -> f64>;
+
 pub fn decomposition(input: &DecompositionInput) -> Result<Value, EngineError> {
     let multiplicative = match input.model.as_str() {
         "multiplicative" => true,
@@ -178,7 +181,7 @@ pub fn decomposition(input: &DecompositionInput) -> Result<Value, EngineError> {
     let medians: Vec<f64> = by_season.iter_mut().map(|v| median(v)).collect();
     let indices: Vec<f64> = if multiplicative {
         let total = fsum(medians.iter().copied());
-        if !(total > 0.0) {
+        if total.is_nan() || total <= 0.0 {
             return Err(err("The seasonal medians add up to 0 or less, so they cannot be scaled to average 1."));
         }
         medians.iter().map(|m| m * season as f64 / total).collect()
@@ -189,7 +192,7 @@ pub fn decomposition(input: &DecompositionInput) -> Result<Value, EngineError> {
     // 4. The seasonally adjusted data and the trend, as departures from the first value.
     let seasonal: Vec<f64> = (0..n).map(|t| indices[season_of(t)]).collect();
     let adjusted_x: Vec<f64> = (0..n).map(|t| if multiplicative { y[t] / seasonal[t] - base } else { x[t] - seasonal[t] }).collect();
-    let (coefficients, level, line): (Option<Vec<f64>>, Option<f64>, Box<dyn Fn(f64) -> f64>) = if with_trend {
+    let (coefficients, level, line): (Option<Vec<f64>>, Option<f64>, Line) = if with_trend {
         let time: Vec<Dd> = (1..=n).map(|t| Dd::new(t as f64)).collect();
         let fit = least_squares(&[vec![Dd::ONE; n], time], &adjusted_x, None);
         let (c0, c1) = (fit.coefficients[0], fit.coefficients[1]);

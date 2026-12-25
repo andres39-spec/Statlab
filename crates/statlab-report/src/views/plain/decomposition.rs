@@ -58,6 +58,7 @@ words! {
     plainDcNext: "Next: look at the plot of what is left over for anything that still repeats or drifts, and use the seasonally adjusted values, with the season taken out, to judge whether a period was truly good or bad.", "Siguiente: mira la gráfica de lo que sobra buscando algo que aún se repita o se desvíe, y usa los valores desestacionalizados, con la estación quitada, para juzgar si un periodo fue de verdad bueno o malo.";
 
     // The details.
+    detailsDcPeak: "The largest index, {highIndex} in period {high}, puts that period {highPct}% above the trend; the smallest, {lowIndex} in period {low}, puts it {lowPct}% below.", "El índice mayor, {highIndex} en el periodo {high}, deja ese periodo {highPct}% por encima de la tendencia; el menor, {lowIndex} en el periodo {low}, lo deja {lowPct}% por debajo.";
     detailsDcMethod: "Classical decomposition (Makridakis, Wheelwright and Hyndman, Forecasting: Methods and Applications, 3rd ed., 1998, section 4/2), {model}, season of L = {length} periods, the first value in period {first} of the season, n = {n}: the centered moving average of length L ({even}), the raw seasonal values {raw}, each period's median of them, and the medians rescaled {rescale} into the seasonal indices. Common quality software's methods page takes medians, as here; many textbooks take means of the raw values, which a single odd year moves more.", "Descomposición clásica (Makridakis, Wheelwright y Hyndman, Forecasting: Methods and Applications, 3.ª ed., 1998, sección 4/2), {model}, estación de L = {length} periodos, el primer valor en el periodo {first} de la estación, n = {n}: la media móvil centrada de longitud L ({even}), los valores estacionales brutos {raw}, la mediana de ellos en cada periodo, y las medianas reescaladas {rescale} en los índices estacionales. La página de métodos del software de calidad habitual toma medianas, como aquí; muchos libros toman las medias de los valores brutos, que un solo año raro mueve más.";
     detailsDcEven: "for an even L, the 2 × L average, with half weights on its two ends", "para una L par, el promedio 2 × L, con medio peso en sus dos extremos";
     detailsDcOdd: "for an odd L, the plain mean of L values", "para una L impar, la media simple de L valores";
@@ -115,9 +116,9 @@ pub fn decomposition_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Valu
             "plainDcSeasonsAdd",
             &[
                 ("high", num("count", (high + 1) as f64)),
-                ("highBy", num("sig4", indices[high])),
+                ("highBy", num("sig6", indices[high])),
                 ("low", num("count", (low + 1) as f64)),
-                ("lowBy", num("sig4", -indices[low])),
+                ("lowBy", num("sig6", -indices[low])),
             ],
         ));
     }
@@ -126,14 +127,14 @@ pub fn decomposition_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Valu
         if step == 0.0 {
             m("plainDcTrendFlat", &[("name", name.clone())])
         } else {
-            m(if step > 0.0 { "plainDcTrendUp" } else { "plainDcTrendDown" }, &[("name", name.clone()), ("step", num("sig4", step.abs()))])
+            m(if step > 0.0 { "plainDcTrendUp" } else { "plainDcTrendDown" }, &[("name", name.clone()), ("step", num("sig6", step.abs()))])
         }
     } else {
-        m("plainDcLevel", &[("name", name.clone()), ("level", sig(&value["level"]))])
+        m("plainDcLevel", &[("name", name.clone()), ("level", num("sig6", f(&value["level"])))])
     });
     let mut plain = vec![join(first)];
     plain.push(if value["mape"].is_number() {
-        m("plainDcMiss", &[("mad", sig(&value["mad"])), ("mape", num("sig3", f(&value["mape"])))])
+        m("plainDcMiss", &[("mad", sig(&value["mad"])), ("mape", sig(&value["mape"]))])
     } else {
         m("plainDcMissNoPercent", &[("mad", sig(&value["mad"]))])
     });
@@ -161,6 +162,19 @@ pub fn decomposition_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Valu
             ("rescale", pick("detailsDcRescaleMult", "detailsDcRescaleAdd")),
         ],
     )];
+    if mult && indices.iter().any(|&i| i != neutral) {
+        details.push(m(
+            "detailsDcPeak",
+            &[
+                ("high", num("count", (high + 1) as f64)),
+                ("highIndex", num("sig6", indices[high])),
+                ("highPct", num("sig3", (indices[high] - 1.0) * 100.0)),
+                ("low", num("count", (low + 1) as f64)),
+                ("lowIndex", num("sig6", indices[low])),
+                ("lowPct", num("sig3", (1.0 - indices[low]) * 100.0)),
+            ],
+        ));
+    }
     let adjusted = pick("detailsDcAdjMult", "detailsDcAdjAdd");
     let fits = pick("detailsDcFitsMult", "detailsDcFitsAdd");
     details.push(if with_trend {
