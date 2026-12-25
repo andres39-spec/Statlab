@@ -53,7 +53,7 @@ The ball, on the cup at a distance r along the arm, leaves at speed r·ω, at th
 Follow it on your own screen; the numbers come out the same.
 
 1. Open Help › Simulators › Catapult, type the process number **3** and press Start. The target is at 240 cm.
-2. Open Stat › DOE › Factorial design › Create 2-level factorial design. Choose 3 factors in 8 runs: Pull angle from 155 to 175, Band tension from 6 to 10 and Cup position from 22 to 28. Ask for 3 center points and the random seed 1.
+2. Open Stat › DOE › Factorial design › Create 2-level factorial design. Choose 3 factors in 8 runs: Pull angle from 155 to 175, Band tension from 6 to 10 and Cup position from 22 to 28. Ask for 3 center points and a seed of 1.
 3. Back in the simulator, the three columns are already chosen under **Shoot a design**. Press **Shoot every run left**. The 11 distances go into a Distance column beside the design.
 4. Run Stat › DOE › Factorial design › Analyze factorial design on Distance.
 5. Run Stat › Regression › Response optimizer: Distance should hit a target of 240, between 230 and 250, on the three settings with their interactions.

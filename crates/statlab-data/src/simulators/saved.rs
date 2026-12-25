@@ -39,6 +39,18 @@ pub struct CatapultSaved {
     pub shots: Vec<(Settings, Kind)>,
     pub names: Vec<String>,
     pub over: bool,
+    #[serde(default)]
+    pub design: Design,
+}
+
+/// The design being shot at the catapult: the columns found by the settings' names, the column each
+/// setting is taken from, the runs shot and the column of their distances.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Design {
+    pub found: [Option<String>; 6],
+    pub columns: [Option<String>; 6],
+    pub shot: usize,
+    pub response: Option<String>,
 }
 
 #[derive(Default, Serialize, Deserialize)]

@@ -3042,7 +3042,7 @@ select {
   margin-bottom: 6px;
 }
 
-@media (pointer: coarse) {
+@media (pointer: coarse), (max-width: 700px) {
   .simpane .button,
   .simpane__tab,
   .simpane__close,

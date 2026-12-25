@@ -14,7 +14,7 @@ El **simulador de la línea de maquinado** es un torno virtual que hace un eje p
 
 Piensa en aprender a manejar en una pista cerrada: el coche es lo bastante real para enseñarte y nadie sale lastimado. Esta es una pista cerrada para manejar una máquina. El torno hace ejes que son todos un poco distintos, como cualquier máquina real. Casi siempre esas diferencias no significan nada, y tocar la máquina solo empeora las cosas. De vez en cuando algo sí cambia, y cada minuto de espera hace más ejes malos.
 
-La habilidad está en distinguir una cosa de la otra. Una gráfica de control lo hace: dibuja tus muestras en orden entre dos líneas, los límites de control, que marcan hasta dónde se mueven las muestras cuando nada ha cambiado. Mientras los puntos queden entre las líneas, deja la máquina en paz. Cuando un punto cruza una línea, para y busca la razón.
+La habilidad está en distinguir una cosa de la otra. Una gráfica de control lo hace: dibuja tus muestras en orden entre dos líneas, los límites de control, que marcan hasta dónde se mueven las muestras en un día ordinario, cuando nada ha cambiado. Mientras los puntos queden entre las líneas, deja la máquina en paz. Cuando un punto cruza una línea, para y busca la razón.
 
 ## Cuándo usarlo
 

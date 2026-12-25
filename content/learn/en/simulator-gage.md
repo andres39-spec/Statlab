@@ -45,7 +45,7 @@ Every instrument also has an error of 0.001 to 0.006 mm for everybody, and a slo
 
 Follow it on your own screen; the numbers come out the same.
 
-1. Open Help › Simulators › Gauge. Type the process number **14**, leave **Let the number decide**, and choose the gage R&R study with 10 pins, 3 people and 3 trials in random order. Press **Measure**: 90 readings go into the columns Pin, Person, Trial and Reading.
+1. Open Help › Simulators › Gauge. Type the process number **14**, leave **Let the number decide**, and choose the gage R&R study with 10 pins, 3 people and 3 times each, in random order. Press **Measure**: 90 readings go into the columns Pin, Person, Trial and Reading.
 2. Run Stat › Quality Tools › Gage study › Gage R&R (crossed) with Pin as the parts, Person as the operators and Reading as the measurement. The limits are 24.94 and 25.06.
 3. Write down what you would do: keep the gauge, train the people, or buy another one.
 4. Press **End and show the truth**.

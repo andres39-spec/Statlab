@@ -53,7 +53,7 @@ La pelota, en la copa a una distancia r sobre el brazo, sale a la velocidad r·�
 Síguelo en tu pantalla; los números salen iguales.
 
 1. Abre Ayuda › Simuladores › Catapulta, escribe el número de proceso **3** y presiona Empezar. El blanco está a 240 cm.
-2. Abre Estadísticas › DOE › Diseño factorial › Crear diseño factorial de 2 niveles. Elige 3 factores en 8 corridas: Ángulo de tiro de 155 a 175, Tensión de la banda de 6 a 10 y Posición de la copa de 22 a 28. Pide 3 puntos centrales y la semilla aleatoria 1.
+2. Abre Estadísticas › DOE › Diseño factorial › Crear diseño factorial de 2 niveles. Elige 3 factores en 8 corridas: Ángulo de tiro de 155 a 175, Tensión de la banda de 6 a 10 y Posición de la copa de 22 a 28. Pide 3 puntos centrales y la semilla 1.
 3. De vuelta en el simulador, las tres columnas ya están elegidas en **Disparar un diseño**. Presiona **Disparar todas las corridas que faltan**. Las 11 distancias entran en una columna Distancia junto al diseño.
 4. Corre Estadísticas › DOE › Diseño factorial › Analizar diseño factorial con Distancia.
 5. Corre Estadísticas › Regresión › Optimizador de respuesta: Distancia debe dar en un objetivo de 240, entre 230 y 250, con los tres ajustes y sus interacciones.

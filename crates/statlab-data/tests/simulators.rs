@@ -452,21 +452,29 @@ fn a_run_writes_new_columns_once_and_then_its_new_rows() {
 
 #[test]
 fn what_the_browser_keeps_plays_back() {
-    use statlab_data::simulators::saved::{CatapultSaved, LineSaved, Saved, Which};
+    use statlab_data::simulators::saved::{CatapultSaved, Design, LineSaved, Saved, Which};
     let mut run = Run::new(plan(21, Level::Medium));
     for act in [Act::Sample, Act::Adjust(-0.003), Act::Correct(true), Act::Sample, Act::Stop] {
         run.act(act);
     }
+    let design = Design { shot: 3, response: Some("Distance".to_owned()), ..Design::default() };
     let saved = Saved {
         which: Which::Catapult,
         line: Some(LineSaved { plan: run.plan, acts: run.acts.clone(), names: vec!["Sample".to_owned()], over: true }),
         gage: None,
-        catapult: Some(CatapultSaved { seed: 4, shots: vec![(MIDDLE, Kind::Aimed)], names: Vec::new(), over: false }),
+        catapult: Some(CatapultSaved {
+            seed: 4,
+            shots: vec![(MIDDLE, Kind::Aimed)],
+            names: Vec::new(),
+            over: false,
+            design: design.clone(),
+        }),
     };
     let back = Saved::read(&saved.text().unwrap()).unwrap();
     assert_eq!(back.which, Which::Catapult);
     let line = back.line.unwrap();
     assert_eq!(Run::replay(line.plan, &line.acts).parts, run.parts);
-    assert_eq!(back.catapult.unwrap().shots, vec![(MIDDLE, Kind::Aimed)]);
+    let catapult = back.catapult.unwrap();
+    assert_eq!((catapult.shots, catapult.design), (vec![(MIDDLE, Kind::Aimed)], design));
     assert!(Saved::read("{\"line\": 3}").is_none() && Saved::read("").is_none());
 }

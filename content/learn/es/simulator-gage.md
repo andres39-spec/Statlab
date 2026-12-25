@@ -45,7 +45,7 @@ Todo instrumento tiene además un error de 0.001 a 0.006 mm para todos y una pen
 
 Síguelo en tu pantalla; los números salen iguales.
 
-1. Abre Ayuda › Simuladores › Instrumento de medición. Escribe el número de proceso **14**, deja **Que decida el número** y elige el estudio R&R con 10 pernos, 3 personas y 3 repeticiones en orden aleatorio. Presiona **Medir**: 90 lecturas entran en las columnas Perno, Persona, Vez y Lectura.
+1. Abre Ayuda › Simuladores › Instrumento de medición. Escribe el número de proceso **14**, deja **Que decida el número** y elige el estudio R&R con 10 pernos, 3 personas y 3 veces cada uno, en orden aleatorio. Presiona **Medir**: 90 lecturas entran en las columnas Perno, Persona, Vez y Lectura.
 2. Corre Estadísticas › Herramientas de calidad › Estudio del sistema de medición › R&R del sistema de medición (cruzado), con Perno como piezas, Persona como operadores y Lectura como medición. Los límites son 24.94 y 25.06.
 3. Anota qué harías: quedarte con el instrumento, entrenar a las personas o comprar otro.
 4. Presiona **Terminar y mostrar la verdad**.

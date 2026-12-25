@@ -48,6 +48,7 @@ mod recipes;
 mod regression;
 mod resampling;
 mod shell;
+mod simulators;
 mod smoothing;
 mod special_charts;
 mod tables;
@@ -294,6 +295,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(autosave::TESTS);
     tests.extend_from_slice(demos::TESTS);
     tests.extend_from_slice(learning::TESTS);
+    tests.extend_from_slice(simulators::TESTS);
     tests.extend_from_slice(engine::TESTS);
     tests.extend_from_slice(shell::TESTS);
     tests.extend_from_slice(updates::TESTS);

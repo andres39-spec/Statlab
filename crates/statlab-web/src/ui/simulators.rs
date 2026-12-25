@@ -21,7 +21,7 @@ use statlab_data::recipe::{StepCheck, check_step};
 use statlab_data::simulators::catapult::{self, Ball, DesignProblem, FACTORS, Factor, MIDDLE, Session, Settings};
 use statlab_data::simulators::gage::{self, Gauge, Instrument, Reading, Study};
 use statlab_data::simulators::line::{self, Act, Level};
-use statlab_data::simulators::saved::{CatapultSaved, GageSaved, LineSaved, Saved, Which};
+use statlab_data::simulators::saved::{CatapultSaved, Design, GageSaved, LineSaved, Saved, Which};
 use statlab_data::simulators::write_run;
 use statlab_data::worksheet::{Column, ColumnType, Value, Worksheet, used_column_count};
 use statlab_report::charts::shapes::{APP_PALETTE, Drawing, drawing_to_svg};
@@ -119,6 +119,7 @@ struct Sims {
     line: RwSignal<Option<LineGame>>,
     gage: RwSignal<Option<GageGame>>,
     catapult: RwSignal<Option<CatapultGame>>,
+    design: RwSignal<Design>,
     /// What the last act came to, announced to screen readers.
     said: RwSignal<String>,
 }
@@ -181,6 +182,7 @@ impl Sims {
                     shots: game.session.shots.iter().zip(&game.session.kinds).map(|(shot, kind)| (shot.0, *kind)).collect(),
                     names: game.names.clone(),
                     over: game.over,
+                    design: self.design.get(),
                 })
             }),
         };
@@ -259,6 +261,7 @@ fn start(app: App, base: String) -> Sims {
         over: saved.over,
         ..GageGame::new(saved.plan)
     });
+    let design = saved.catapult.as_ref().map(|saved| saved.design.clone()).unwrap_or_default();
     let catapult = saved.catapult.filter(|saved| saved.seed > 0).map(|saved| CatapultGame {
         session: Session::replay(saved.seed, &saved.shots),
         names: saved.names,
@@ -272,6 +275,7 @@ fn start(app: App, base: String) -> Sims {
         line: RwSignal::new(line),
         gage: RwSignal::new(gage),
         catapult: RwSignal::new(catapult),
+        design: RwSignal::new(design),
         said: RwSignal::new(String::new()),
     };
     Effect::new(move |_| sims.save());
@@ -931,6 +935,7 @@ fn catapult_start(sims: Sims) -> AnyView {
     let submit = move || {
         let Some(seed) = seed.get_untracked() else { return };
         sims.said.set(String::new());
+        sims.design.set(Design::default());
         sims.catapult.set(Some(CatapultGame { session: Session::new(seed), names: Vec::new(), over: false }));
         focus_later(sims.id("shoot"));
     };
@@ -968,21 +973,11 @@ fn column_for(worksheet: &Worksheet, factor: Factor, own: &[String]) -> Option<S
     worksheet.columns.iter().rev().find(|column| named(&column.name) && !own.contains(&column.name)).map(|column| column.name.clone())
 }
 
-/// The design being shot: the column each setting comes from, the runs shot and the column of their
-/// distances.
-#[derive(Clone, Default, PartialEq)]
-struct Design {
-    columns: [Option<String>; 6],
-    shot: usize,
-    response: Option<String>,
-}
-
 #[derive(Clone, Copy)]
 struct Catapulting {
     sims: Sims,
     texts: [RwSignal<String>; 5],
     ball: RwSignal<Ball>,
-    design: RwSignal<Design>,
     /// Why the last shot could not be taken.
     problem: RwSignal<Option<String>>,
 }
@@ -1043,7 +1038,8 @@ impl Catapulting {
 
     /// The design's runs as the worksheet has them now, each with its row.
     fn runs(self, worksheet: &Worksheet) -> Result<Vec<(usize, Settings)>, DesignProblem> {
-        let columns = self.design.with(|design| design.columns.clone().map(|name| name.and_then(|name| column_named(worksheet, &name))));
+        let columns =
+            self.sims.design.with(|design| design.columns.clone().map(|name| name.and_then(|name| column_named(worksheet, &name))));
         if columns.iter().all(Option::is_none) {
             return Err(DesignProblem::Empty);
         }
@@ -1055,7 +1051,7 @@ impl Catapulting {
         match problem {
             DesignProblem::Empty => catDesignEmpty.get(page.lang).to_owned(),
             DesignProblem::Cell { row, factor } => {
-                let name = self.design.with(|design| design.columns[factor as usize].clone().unwrap_or_default());
+                let name = self.sims.design.with(|design| design.columns[factor as usize].clone().unwrap_or_default());
                 let words = if factor == Factor::Ball { catDesignBall } else { catDesignCell };
                 translate(&words, page.lang, &[("row", &(row + 1).to_string()), ("name", &name), ("range", &range_words(factor, page))])
             }
@@ -1072,7 +1068,7 @@ impl Catapulting {
             Err(problem) => return self.problem.set(Some(untrack(|| self.why(problem, page)))),
         };
         let Some(mut game) = sims.catapult.get_untracked().filter(|game| !game.over) else { return };
-        let mut design = self.design.get_untracked();
+        let mut design = self.sims.design.get_untracked();
         let left = runs.len().saturating_sub(design.shot);
         let take = count.min(left);
         if take == 0 {
@@ -1113,7 +1109,7 @@ impl Catapulting {
         }
         design.response = Some(name);
         design.shot += distances.len();
-        self.design.set(design);
+        self.sims.design.set(design);
         self.tell(first, &distances, page);
         sims.catapult.set(Some(game));
     }
@@ -1122,23 +1118,18 @@ impl Catapulting {
 fn catapult_running(sims: Sims) -> AnyView {
     let tool = sims.tool;
     let texts = [0, 1, 2, 3, 4].map(|i| RwSignal::new(js::number_to_string(MIDDLE.get(FACTORS[i]))));
-    let game = Catapulting {
-        sims,
-        texts,
-        ball: RwSignal::new(Ball::Rubber),
-        design: RwSignal::new(Design::default()),
-        problem: RwSignal::new(None),
-    };
+    let game = Catapulting { sims, texts, ball: RwSignal::new(Ball::Rubber), problem: RwSignal::new(None) };
     let over = Signal::derive(move || sims.catapult.with(|game| game.as_ref().is_some_and(|game| game.over)));
-    // The columns named as the settings are chosen as soon as a design brings them.
-    let named = Memo::new(move |_| sims.app.sheet.with(|sheet| sheet.columns.iter().map(|column| column.name.clone()).collect::<Vec<_>>()));
+    // The columns named as the settings are chosen as soon as a design brings them; a column chosen by
+    // hand stays until another design comes.
+    let found = Memo::new(move |_| {
+        let own = sims.catapult.with(|game| game.as_ref().map(|game| game.names.clone()).unwrap_or_default());
+        sims.app.sheet.with(|sheet| FACTORS.map(|factor| column_for(sheet, factor, &own)))
+    });
     Effect::new(move |_| {
-        named.track();
-        let own = sims.catapult.with_untracked(|game| game.as_ref().map(|game| game.names.clone()).unwrap_or_default());
-        let worksheet = sims.app.worksheet();
-        let columns = FACTORS.map(|factor| column_for(&worksheet, factor, &own));
-        if game.design.with_untracked(|design| design.columns != columns) && columns.iter().any(Option::is_some) {
-            game.design.set(Design { columns, ..Design::default() });
+        let found = found.get();
+        if sims.design.with_untracked(|design| design.found != found) {
+            sims.design.set(Design { columns: found.clone(), found, ..Design::default() });
         }
     });
     let shown = move || {
@@ -1165,7 +1156,7 @@ fn catapult_running(sims: Sims) -> AnyView {
     let column = move |i: usize| {
         let label = move || sims.t(factor_words(FACTORS[i]))().to_owned();
         field(tool, label, None, "", move |id, _| {
-            let chosen = move || game.design.with(|design| design.columns[i].clone());
+            let chosen = move || sims.design.with(|design| design.columns[i].clone());
             let options = move || {
                 let own = sims.catapult.with(|game| game.as_ref().map(|game| game.names.clone()).unwrap_or_default());
                 sims.app.sheet.with(|sheet| {
@@ -1186,11 +1177,11 @@ fn catapult_running(sims: Sims) -> AnyView {
                     on:change=move |event| {
                         let name = Some(event_target_value(&event)).filter(|name| !name.is_empty());
                         // Other columns are another design, shot from its first run.
-                        game.design
+                        sims.design
                             .update(|design| {
                                 let mut columns = design.columns.clone();
                                 columns[i] = name;
-                                *design = Design { columns, ..Design::default() };
+                                *design = Design { columns, found: design.found.clone(), ..Design::default() };
                             });
                         game.problem.set(None);
                     }
@@ -1207,7 +1198,7 @@ fn catapult_running(sims: Sims) -> AnyView {
     let progress = Memo::new(move |_| {
         let sheet = sims.app.sheet.get();
         let runs = game.runs(&sheet).map_or(0, |runs| runs.len());
-        game.design.with(|design| (runs, runs.saturating_sub(design.shot), design.response.clone().unwrap_or_default()))
+        sims.design.with(|design| (runs, runs.saturating_sub(design.shot), design.response.clone().unwrap_or_default()))
     });
     let progress_words = move || {
         let (runs, left, name) = progress.get();
