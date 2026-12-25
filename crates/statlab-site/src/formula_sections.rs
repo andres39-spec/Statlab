@@ -289,6 +289,11 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
             "stat.dominant-cause.product-process-search",
         ],
     },
+    // P9: moving average, single and double exponential smoothing.
+    FormulaSection {
+        heading: Localized { en: "Moving average and exponential smoothing", es: "Promedio móvil y suavización exponencial" },
+        tools: &["stat.time-series.moving-average", "stat.time-series.single-exponential", "stat.time-series.double-exponential"],
+    },
     FormulaSection { heading: Localized { en: "Probability plots", es: "Gráficas de probabilidad" }, tools: &["graph.probability"] },
     FormulaSection {
         heading: Localized { en: "Graphs", es: "Gráficas" },

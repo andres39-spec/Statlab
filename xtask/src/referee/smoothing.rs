@@ -213,7 +213,19 @@ fn edges(referee: &mut Referee) -> Result<()> {
     check(referee, "single", some(&wander), &settings("single", 3, false, Some((1.0, 1.0)), 3, None), "single: weight 1")?;
     check(referee, "double", some(&wander), &settings("double", 3, false, Some((1.0, 1.0)), 3, None), "double: weights 1")?;
     check(referee, "moving-average", some(&wander), &settings("moving-average", 12, false, None, 2, None), "moving average: length n")?;
-    check(referee, "moving-average", some(&wander), &settings("moving-average", 13, false, None, 2, None), "moving average: longer than n")?;
-    check(referee, "moving-average", some(&wander), &settings("moving-average", 4, true, None, 0, Some(4)), "centered even, from the first")?;
+    check(
+        referee,
+        "moving-average",
+        some(&wander),
+        &settings("moving-average", 13, false, None, 2, None),
+        "moving average: longer than n",
+    )?;
+    check(
+        referee,
+        "moving-average",
+        some(&wander),
+        &settings("moving-average", 4, true, None, 0, Some(4)),
+        "centered even, from the first",
+    )?;
     Ok(())
 }

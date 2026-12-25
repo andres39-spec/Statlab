@@ -1111,6 +1111,30 @@ P = 1 / C(n_B + n_C, n_B)      (1/20 for 3 and 3)
 
 Otherwise StatLab gives the exact one-sided Mann-Whitney test of B's rank sum W (average ranks for ties), P(W ≥ w) where higher is better and P(W ≤ w) where lower is, from the exact distribution of the rank sums given the ties. See the [Tukey end-count test](learn:tukey-end-count-test) and the [B vs C test](learn:b-vs-c-test).
 
+## Moving average and exponential smoothing
+
+The series y₁ … yₙ has a value in every period. Each method gives a fit for period t, its forecast made one period earlier, and the error eₜ = yₜ − ŷₜ. Over the m periods with a fit:
+
+```formula
+MAPE = (100/m′) · Σ |eₜ/yₜ|  (over the m′ periods with yₜ ≠ 0)    MAD = Σ |eₜ| / m    MSD = Σ eₜ² / m
+```
+
+**Moving average** of length k: Mₜ = (yₜ + … + yₜ₋ₖ₊₁)/k from t = k. The fit for t is Mₜ₋₁, so the first fit is period k + 1; the forecasts from origin o are all Mₒ, with 95% limits Mₒ ± 1.96·√MSD. Centered averages, shown when asked, put each average in the middle of its window, an even length averaging two neighbouring averages; the fits and forecasts stay the trailing ones.
+
+**Single exponential smoothing** with weight α: L₀ is the mean of the first six values (all of them when there are fewer), Lₜ = α·yₜ + (1 − α)·Lₜ₋₁, and the fit for t is Lₜ₋₁, so every period has one. The forecasts from origin o are all Lₒ, with 95% limits Lₒ ± 1.96·1.25·MAD.
+
+**Double exponential smoothing** (Holt's method) with weights α and γ:
+
+```formula
+Lₜ = α·yₜ + (1 − α)·(Lₜ₋₁ + Tₜ₋₁)    Tₜ = γ·(Lₜ − Lₜ₋₁) + (1 − γ)·Tₜ₋₁    ŷₜ = Lₜ₋₁ + Tₜ₋₁
+F(o + h) = Lₒ + h·Tₒ,   limits F ± 1.96·dₕ·MAD,   dₕ = 1.25·cₕ/c₁
+cₕ² = 1 + β/(1 + δ)³ · [(1 + 4δ + 5δ²) + 2β(1 + 3δ)h + 2β²h²],   β = max(α, γ),  δ = 1 − β
+```
+
+L₀ and T₀ are the intercept at period 0 and the slope of the least-squares line through every period when the weights are given, and through the first six periods when StatLab chooses them.
+
+**Optimal weights** minimize the sum of squared one-step errors Σ eₜ² over 0 ≤ α ≤ 1 (and 0 ≤ γ ≤ 1): for single smoothing the root of the sum's derivative, bracketed by a scan and solved by Brent's method; for double smoothing Newton's method on the box from the four best points of a 21 × 21 scan, with the exact gradient and second derivatives carried through the recursion. Common quality software estimates the weights from an ARIMA(0,1,1) or ARIMA(0,2,2) fit instead, so its weights can differ; given weights must lie above 0 and at most 1. The values are taken less the first value before smoothing, so a series a billion off keeps its digits. See the [moving average forecast](learn:moving-average-forecast), [single exponential smoothing](learn:single-exponential-smoothing) and [double exponential smoothing](learn:double-exponential-smoothing).
+
 ## Probability plots
 
 Each value is plotted at its median rank (i − 0.3)/(N + 0.4), on axes stretched so that a sample from the chosen distribution falls on a straight line. The fitted line is:

@@ -2579,8 +2579,10 @@ pub const pcdGoodMissing: Localized =
     Localized { en: "Type the value that marks a good unit.", es: "Escribe el valor que marca una unidad buena." };
 // Moving average, single and double exponential smoothing (P9).
 pub const smdSeries: Localized = Localized { en: "Series", es: "Serie" };
-pub const smdSeriesHint: Localized =
-    Localized { en: "One value a period, in time order, with none missing.", es: "Un valor por periodo, en orden de tiempo, sin faltantes." };
+pub const smdSeriesHint: Localized = Localized {
+    en: "One value a period, in time order, with none missing.",
+    es: "Un valor por periodo, en orden de tiempo, sin faltantes.",
+};
 pub const smdLength: Localized = Localized { en: "Length", es: "Longitud" };
 pub const smdLengthHint: Localized = Localized { en: "How many values each average takes.", es: "Cuántos valores toma cada promedio." };
 pub const smdCentered: Localized = Localized { en: "Center the moving averages", es: "Centrar los promedios móviles" };

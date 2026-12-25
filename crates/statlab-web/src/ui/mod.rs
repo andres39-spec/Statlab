@@ -56,6 +56,7 @@ mod report_dialog;
 mod resampling_dialogs;
 mod sample_size_dialogs;
 mod sheet;
+mod smoothing_dialogs;
 mod special_charts_dialogs;
 mod super_calc;
 mod surface_dialogs;

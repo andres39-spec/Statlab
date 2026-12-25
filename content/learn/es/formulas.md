@@ -1111,6 +1111,30 @@ P = 1 / C(n_B + n_C, n_B)      (1/20 para 3 y 3)
 
 Si no, StatLab da la prueba exacta unilateral de Mann-Whitney de la suma de rangos W de B (rangos promedio para empates), P(W ≥ w) donde lo más alto es mejor y P(W ≤ w) donde lo es lo más bajo, de la distribución exacta de las sumas de rangos dados los empates. Consulta la [prueba de conteo de extremos de Tukey](learn:tukey-end-count-test) y la [prueba B vs C](learn:b-vs-c-test).
 
+## Promedio móvil y suavización exponencial
+
+La serie y₁ … yₙ tiene un valor en cada periodo. Cada método da un ajuste para el periodo t, su pronóstico hecho un periodo antes, y el error eₜ = yₜ − ŷₜ. Sobre los m periodos con ajuste:
+
+```formula
+MAPE = (100/m′) · Σ |eₜ/yₜ|  (sobre los m′ periodos con yₜ ≠ 0)    MAD = Σ |eₜ| / m    MSD = Σ eₜ² / m
+```
+
+**Promedio móvil** de longitud k: Mₜ = (yₜ + … + yₜ₋ₖ₊₁)/k desde t = k. El ajuste de t es Mₜ₋₁, así que el primer ajuste es el periodo k + 1; los pronósticos desde el origen o son todos Mₒ, con límites de 95% Mₒ ± 1.96·√MSD. Los promedios centrados, que se muestran si se piden, colocan cada promedio a la mitad de su ventana, y una longitud par promedia dos promedios vecinos; los ajustes y los pronósticos siguen siendo los de los periodos anteriores.
+
+**Suavización exponencial simple** con ponderación α: L₀ es la media de los primeros seis valores (de todos cuando hay menos), Lₜ = α·yₜ + (1 − α)·Lₜ₋₁, y el ajuste de t es Lₜ₋₁, así que cada periodo tiene uno. Los pronósticos desde el origen o son todos Lₒ, con límites de 95% Lₒ ± 1.96·1.25·MAD.
+
+**Suavización exponencial doble** (método de Holt) con ponderaciones α y γ:
+
+```formula
+Lₜ = α·yₜ + (1 − α)·(Lₜ₋₁ + Tₜ₋₁)    Tₜ = γ·(Lₜ − Lₜ₋₁) + (1 − γ)·Tₜ₋₁    ŷₜ = Lₜ₋₁ + Tₜ₋₁
+F(o + h) = Lₒ + h·Tₒ,   límites F ± 1.96·dₕ·MAD,   dₕ = 1.25·cₕ/c₁
+cₕ² = 1 + β/(1 + δ)³ · [(1 + 4δ + 5δ²) + 2β(1 + 3δ)h + 2β²h²],   β = máx(α, γ),  δ = 1 − β
+```
+
+L₀ y T₀ son el intercepto en el periodo 0 y la pendiente de la recta de mínimos cuadrados por todos los periodos cuando las ponderaciones son dadas, y por los primeros seis periodos cuando StatLab las elige.
+
+**Las ponderaciones óptimas** minimizan la suma de los errores cuadrados a un paso Σ eₜ² sobre 0 ≤ α ≤ 1 (y 0 ≤ γ ≤ 1): para la suavización simple, la raíz de la derivada de la suma, acotada con un barrido y resuelta por el método de Brent; para la doble, el método de Newton en el cuadrado desde los cuatro mejores puntos de un barrido de 21 × 21, con el gradiente y las segundas derivadas exactos llevados por la recursión. El software de calidad habitual estima las ponderaciones con un ajuste ARIMA(0,1,1) o ARIMA(0,2,2), así que sus ponderaciones pueden diferir; las ponderaciones dadas deben ser mayores que 0 y como máximo 1. A los valores se les resta el primero antes de suavizar, así que una serie desplazada mil millones conserva sus dígitos. Consulta el [pronóstico con promedio móvil](learn:moving-average-forecast), la [suavización exponencial simple](learn:single-exponential-smoothing) y la [suavización exponencial doble](learn:double-exponential-smoothing).
+
 ## Gráficas de probabilidad
 
 Cada valor se grafica en su rango mediano (i − 0.3)/(N + 0.4), sobre ejes estirados para que una muestra de la distribución elegida caiga en línea recta. La línea ajustada es:

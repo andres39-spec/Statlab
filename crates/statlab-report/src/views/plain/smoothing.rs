@@ -57,6 +57,8 @@ words! {
     smReadForecast: "Forecast for period {period}: {forecast}, with 95% limits {lower} to {upper}.", "Pronóstico para el periodo {period}: {forecast}, con límites de 95% de {lower} a {upper}.";
     smReadWeights: "Weights chosen to make the squared one-step errors smallest: α {alpha}.", "Ponderaciones elegidas para que los errores al cuadrado un paso adelante sean mínimos: α {alpha}.";
     smReadWeightsDouble: "Weights chosen to make the squared one-step errors smallest: α {alpha}, γ {gamma}.", "Ponderaciones elegidas para que los errores al cuadrado un paso adelante sean mínimos: α {alpha}, γ {gamma}.";
+    smReadShare: "Each new value moves the level {level} of the way toward itself.", "Cada valor nuevo mueve el nivel un {level} del camino hacia sí mismo.";
+    smReadShares: "Each new value moves the level {level} of the way toward itself, and each change in the level moves the trend {trend} of the way toward that change.", "Cada valor nuevo mueve el nivel un {level} del camino hacia sí mismo, y cada cambio del nivel mueve la tendencia un {trend} del camino hacia ese cambio.";
 
     // In plain words.
     plainSmMaIntro: "A moving average forecasts the next value of {name} as the plain average of the last {k} values, so each new value pushes the oldest one out. It follows the level of the series but not a slope, so every period ahead gets the same forecast.", "Un promedio móvil pronostica el siguiente valor de {name} como el promedio simple de los últimos {k} valores, así que cada valor nuevo saca al más antiguo. Sigue el nivel de la serie pero no una pendiente, así que todos los periodos por venir reciben el mismo pronóstico.";
@@ -116,7 +118,7 @@ pub fn smoothing_readings(value: &Value) -> Vec<Value> {
     let mut out = Vec::new();
     let fitted = num("count", f(&value["fitted"]));
     out.push(if value["mape"].is_number() {
-        m("smReadAccuracy", &[("mape", sig(&value["mape"])), ("mad", sig(&value["mad"])), ("msd", sig(&value["msd"])), ("fitted", fitted)])
+        m("smReadAccuracy", &[("mape", num("sig3", f(&value["mape"]))), ("mad", sig(&value["mad"])), ("msd", sig(&value["msd"])), ("fitted", fitted)])
     } else {
         m("smReadAccuracyNoMape", &[("mad", sig(&value["mad"])), ("msd", sig(&value["msd"])), ("fitted", fitted)])
     });
@@ -125,6 +127,13 @@ pub fn smoothing_readings(value: &Value) -> Vec<Value> {
             m("smReadWeightsDouble", &[("alpha", sig(&value["alpha"])), ("gamma", sig(&value["gamma"]))])
         } else {
             m("smReadWeights", &[("alpha", sig(&value["alpha"]))])
+        });
+    }
+    // Each weight as the share of the way it moves, as In plain words gives it.
+    if let Some(alpha) = value["alpha"].as_f64() {
+        out.push(match value["gamma"].as_f64() {
+            Some(gamma) => m("smReadShares", &[("level", share(alpha)), ("trend", share(gamma))]),
+            None => m("smReadShare", &[("level", share(alpha))]),
         });
     }
     if let Some(first) = value["forecasts"].as_array().and_then(|f| f.first()) {
@@ -181,9 +190,9 @@ pub fn smoothing_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) 
     // How close the fits came.
     let fitted = num("count", f(&value["fitted"]));
     let mut miss = vec![if value["mape"].is_number() {
-        m("plainSmMiss", &[("fitted", fitted.clone()), ("mad", stat(&value["mad"])), ("mape", num("sig3", f(&value["mape"])))])
+        m("plainSmMiss", &[("fitted", fitted.clone()), ("mad", sig(&value["mad"])), ("mape", num("sig3", f(&value["mape"])))])
     } else {
-        m("plainSmMissNoPct", &[("fitted", fitted.clone()), ("mad", stat(&value["mad"]))])
+        m("plainSmMissNoPct", &[("fitted", fitted.clone()), ("mad", sig(&value["mad"]))])
     }];
     // A method without a slope trails a series that climbs or falls: most of its misses fall on one side.
     if method != "double" {
@@ -275,7 +284,10 @@ pub fn smoothing_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) 
         }
     }
     details.push(if value["mape"].is_number() {
-        m("detailsSmAccuracy", &[("fitted", fitted), ("mape", sig(&value["mape"])), ("mad", sig(&value["mad"])), ("msd", sig(&value["msd"]))])
+        m(
+            "detailsSmAccuracy",
+            &[("fitted", fitted), ("mape", sig(&value["mape"])), ("mad", sig(&value["mad"])), ("msd", sig(&value["msd"]))],
+        )
     } else {
         m("detailsSmAccuracyNoMape", &[("fitted", fitted), ("mad", sig(&value["mad"])), ("msd", sig(&value["msd"]))])
     });

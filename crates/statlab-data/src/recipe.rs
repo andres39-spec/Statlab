@@ -930,12 +930,9 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
         "stat.time-series.moving-average" => {
             vec![("length", Js::Number(3.0)), ("centered", Js::Bool(false)), ("forecasts", Js::Number(0.0)), ("origin", Js::Null)]
         }
-        "stat.time-series.single-exponential" => vec![
-            ("optimal", Js::Bool(true)),
-            ("alpha", Js::Number(0.2)),
-            ("forecasts", Js::Number(0.0)),
-            ("origin", Js::Null),
-        ],
+        "stat.time-series.single-exponential" => {
+            vec![("optimal", Js::Bool(true)), ("alpha", Js::Number(0.2)), ("forecasts", Js::Number(0.0)), ("origin", Js::Null)]
+        }
         "stat.time-series.double-exponential" => vec![
             ("optimal", Js::Bool(true)),
             ("alpha", Js::Number(0.2)),

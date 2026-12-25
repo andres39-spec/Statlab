@@ -33,6 +33,7 @@ mod means;
 mod menubar;
 mod nonparametrics;
 mod pre_control_oee;
+// P9: moving average, single and double exponential smoothing.
 mod projects;
 mod quality;
 mod rare_multivariate;
@@ -40,6 +41,7 @@ mod recipes;
 mod regression;
 mod resampling;
 mod shell;
+mod smoothing;
 mod special_charts;
 mod tables;
 mod time_weighted;
@@ -248,6 +250,8 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(dominant_cause::TESTS);
     tests.extend_from_slice(variation::TESTS);
     tests.extend_from_slice(pre_control_oee::TESTS);
+    // P9: moving average, single and double exponential smoothing.
+    tests.extend_from_slice(smoothing::TESTS);
     tests.extend_from_slice(end_count::TESTS);
     tests.extend_from_slice(time_weighted::TESTS);
     tests.extend_from_slice(anom::TESTS);
