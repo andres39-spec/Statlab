@@ -244,3 +244,115 @@ fn the_extrusion_signals() {
     let signed = amalgamate(8, condensed(|r| 1.0 - r), "average");
     assert_eq!(signed.last().map(|j| j.b), Some(7));
 }
+
+/// The joins as `amalgamate` found them before the P9 gate review, searching again every row whose
+/// nearest item joined: the result must not change by a bit.
+fn amalgamate_plainly(n: usize, mut d: Vec<f64>, linkage: &str) -> Vec<statlab_engine::cluster::Join> {
+    use statlab_engine::cluster::{Join, TIE, lance_williams};
+    let at = |i: usize, j: usize| {
+        let (i, j) = if i < j { (i, j) } else { (j, i) };
+        i * (2 * n - i - 1) / 2 + (j - i - 1)
+    };
+    let dmax = d.iter().copied().fold(0.0f64, f64::max);
+    let mut active = vec![true; n];
+    let mut size = vec![1usize; n];
+    let mut joins = Vec::new();
+    for _ in 1..n {
+        let mut smallest = f64::INFINITY;
+        for i in 0..n {
+            for j in i + 1..n {
+                if active[i] && active[j] {
+                    smallest = smallest.min(d[at(i, j)]);
+                }
+            }
+        }
+        let cut = smallest + TIE * dmax;
+        let (a, b) =
+            (0..n).filter(|&i| active[i]).find_map(|i| (i + 1..n).find(|&j| active[j] && d[at(i, j)] <= cut).map(|j| (i, j))).unwrap();
+        let dab = d[at(a, b)];
+        let (na, nb) = (size[a] as f64, size[b] as f64);
+        for j in 0..n {
+            if active[j] && j != a && j != b {
+                d[at(a, j)] = lance_williams(linkage, d[at(a, j)], d[at(b, j)], dab, na, nb, size[j] as f64);
+            }
+        }
+        active[b] = false;
+        size[a] += size[b];
+        joins.push(Join { a, b, distance: dab, size: size[a] });
+    }
+    joins
+}
+
+/// The search for the closest pair keeps every join, tie and distance, bit for bit, on random
+/// points with many repeats and ties, by every linkage.
+#[test]
+fn the_closest_pair_as_before() {
+    let mut state = 3u64;
+    let mut next = || {
+        state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        (state >> 33) as usize
+    };
+    for trial in 0..60 {
+        let n = 2 + next() % 60;
+        let levels = 1 + next() % 5;
+        let points: Vec<[f64; 2]> = (0..n).map(|_| [(next() % levels) as f64, (next() % levels) as f64 * 0.5]).collect();
+        let d: Vec<f64> = (0..n)
+            .flat_map(|i| {
+                let points = &points;
+                (i + 1..n).map(move |j| ((points[i][0] - points[j][0]).powi(2) + (points[i][1] - points[j][1]).powi(2)).sqrt())
+            })
+            .collect();
+        for linkage in statlab_engine::cluster::LINKAGES {
+            assert_eq!(amalgamate(n, d.clone(), linkage), amalgamate_plainly(n, d.clone(), linkage), "trial {trial}, {linkage}");
+        }
+    }
+}
+
+/// Two thousand observations that are nearly all the same row, or two 0/1 columns: 7.8 s and 2.0 s
+/// at the P9 gate review, since every row whose nearest item joined was searched again.
+#[test]
+fn two_thousand_repeated_observations() {
+    let same: Vec<Vec<f64>> = (0..3).map(|c| (0..2000).map(|i| if i == 1500 { 5.0 + c as f64 } else { 1.0 }).collect()).collect();
+    let mut state = 9u64;
+    let mut bit = || {
+        state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        (state >> 63) as f64
+    };
+    let bits: Vec<Vec<f64>> = (0..2).map(|_| (0..2000).map(|_| bit()).collect()).collect();
+    for (name, columns) in [("repeated", same), ("0/1", bits)] {
+        for linkage in ["single", "complete", "average", "ward"] {
+            let start = std::time::Instant::now();
+            let got = observations(json!(columns), json!({"linkage": linkage, "clusters": 2})).unwrap();
+            let took = start.elapsed().as_secs_f64();
+            eprintln!("{name}, {linkage}: {took:.2} s");
+            assert_eq!(got["steps"].as_array().unwrap().len(), 1999);
+            assert!(took < 10.0, "{name}, {linkage}: {took} s");
+        }
+    }
+}
+
+/// Fifty variables of 100,000 rows, the most: 4.4 s at the P9 gate review, its correlations summed
+/// one pair at a time.
+#[test]
+fn fifty_variables_of_the_most_rows() {
+    let mut state = 5u64;
+    let mut next = || {
+        state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        ((state >> 11) as f64) / (1u64 << 53) as f64
+    };
+    let columns: Vec<Vec<Option<f64>>> = (0..50).map(|_| (0..100_000).map(|_| Some(next())).collect()).collect();
+    let input = VariablesInput {
+        columns,
+        distance: "correlation".into(),
+        linkage: "average".into(),
+        partition: "clusters".into(),
+        clusters: 3.0,
+        similarity: None,
+    };
+    let start = std::time::Instant::now();
+    let got = cluster_variables(&input).unwrap();
+    let took = start.elapsed().as_secs_f64();
+    eprintln!("50 variables × 100,000 rows: {took:.2} s");
+    assert_eq!(got["steps"].as_array().unwrap().len(), 49);
+    assert!(took < 60.0, "{took} s");
+}

@@ -259,6 +259,13 @@ fn edges(referee: &mut Referee) -> Result<()> {
             json!({ "clusters": 2, "linkage": "ward" }),
         ),
     ];
+    // Many repeated rows from four points, by each linkage: the ties the closest pair's search
+    // keeps in order.
+    let repeats: Data = (0..2).map(|c| some(&(0..80).map(|i: usize| ((i * 7 + c * 3) % 4) as f64 * 0.5).collect::<Vec<_>>())).collect();
+    let mut cases = cases;
+    for linkage in ["single", "complete", "average", "centroid", "median", "mcquitty", "ward"] {
+        cases.push(("many repeated rows", OBSERVATIONS, repeats.clone(), json!({ "linkage": linkage, "clusters": 3 })));
+    }
     for (label, command, data, options) in cases {
         let (columns, settings) = study(command, &data, &options);
         check(referee, command, columns, &settings, label)?;
