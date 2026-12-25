@@ -73,7 +73,7 @@ De arriba abajo:
 3. **Hoja de trabajo.** Tus datos, en columnas C1, C2, C3… como en una hoja de cálculo. Los avisos sobre tus datos (por ejemplo, una columna que cambió de tipo) aparecen al final de su barra de título, a la derecha.
 4. **La barra inferior.** Un recordatorio de que tus datos se quedan en esta computadora, y el número de versión que usas (por ejemplo *Versión 6d7a121*), con **Buscar actualizaciones** al lado (consulta [Actualizaciones](#updates)). Incluye el número de versión cuando reportes un problema.
 
-Cuando la [supercalculadora](#super-calculator) está abierta, queda a la derecha de Resultados y de la hoja de trabajo (arriba de ellas en un teléfono).
+Cuando la [supercalculadora](#super-calculator) o los [simuladores](#simulators) están abiertos, quedan a la derecha de Resultados y de la hoja de trabajo (arriba de ellas en un teléfono), uno de los dos a la vez.
 
 En una ventana de menos de unos 1360 píxeles de ancho (1100 en inglés, cuyas palabras son más cortas) o de menos de 760 de alto, los submenús de un menú se abren dentro de él, con sangría, en lugar de a su lado, y un menú largo se desplaza, para que ningún comando quede fuera de la pantalla.
 

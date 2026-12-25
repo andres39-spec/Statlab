@@ -73,7 +73,7 @@ From top to bottom:
 3. **Worksheet.** Your data, in columns C1, C2, C3… like a spreadsheet. Messages about your data (for example, a column that changed type) appear at the right end of its title bar.
 4. **The status bar.** A reminder that your data stays on this computer, and the build number of the version you are using (for example *Build 6d7a121*), with **Check for updates** beside it (see [Updates](#updates)). Please include the build number when you report a problem.
 
-When the [super calculator](#super-calculator) is open, it sits to the right of the output and the worksheet (above them on a phone).
+When the [super calculator](#super-calculator) or the [simulators](#simulators) are open, they sit to the right of the output and the worksheet (above them on a phone), one of the two at a time.
 
 In a window narrower than about 1100 pixels (1360 in Spanish, whose words are longer) or shorter than 760, a menu's submenus open inside it, indented, instead of to its side, and a long menu scrolls, so no command falls off the screen.
 
