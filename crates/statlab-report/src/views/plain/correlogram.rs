@@ -70,16 +70,19 @@ words! {
 
     // In plain words: autocorrelation.
     plainCgAcfQuestion: "Do the readings of {name} lean on the ones before them? This looks at the {n} readings in time order and asks, for readings 1 step apart, 2 steps apart and so on up to {lags}, how much they move together, on a scale from minus 1 to 1: near 0, a reading tells you nothing about the one that many steps later; near 1, the two rise and fall together.", "¿Las lecturas de {name} se apoyan en las anteriores? Esto revisa las {n} lecturas en orden y pregunta, para lecturas a 1 paso, a 2 pasos y así hasta {lags}, qué tanto se mueven juntas, en una escala de menos 1 a 1: cerca de 0, una lectura no dice nada de la que viene esos pasos después; cerca de 1, las dos suben y bajan juntas.";
-    plainCgDifference: "It works on the change from each reading to the one {d} steps before, so a steady climb or a repeating season does not hide the pattern.", "Trabaja con el cambio de cada lectura respecto a la de {d} pasos antes, para que una subida constante o una temporada que se repite no oculte el patrón.";
+    plainCgAcfQuestionOne: "Do the readings of {name} lean on the ones before them? This looks at the {n} readings in time order and asks how much readings 1 step apart move together, on a scale from minus 1 to 1: near 0, a reading tells you nothing about the next one; near 1, the two rise and fall together.", "¿Las lecturas de {name} se apoyan en las anteriores? Esto revisa las {n} lecturas en orden y pregunta qué tanto se mueven juntas las lecturas a 1 paso, en una escala de menos 1 a 1: cerca de 0, una lectura no dice nada de la siguiente; cerca de 1, las dos suben y bajan juntas.";
+    plainCgDifference: "It works on the change from each reading to the one {when} before, so a steady climb or a repeating season does not hide the pattern.", "Trabaja con el cambio de cada lectura respecto a la de {when} antes, para que una subida constante o una temporada que se repite no oculte el patrón.";
     plainCgAcfNone: "None of the steps stands out from what luck alone would give, and taken together they look like luck too: the chance of this much linking by luck alone, the p-value, is {p}. So the readings behave like fresh, independent draws.", "Ningún paso sobresale de lo que daría el puro azar, y tomados juntos también parecen azar: la probabilidad de tanto vínculo solo por azar, el valor p, es {p}. Así que las lecturas se comportan como sorteos nuevos e independientes.";
     plainCgAcfFade: "Readings next to each other move together strongly ({r1} for neighbours), and the link fades step by step, down to {last} at {m} steps apart: the process carries part of each reading into the next, like an oven that stays warm for a while.", "Las lecturas vecinas se mueven juntas con fuerza ({r1} entre vecinas), y el vínculo se desvanece paso a paso, hasta {last} a {m} pasos: el proceso arrastra parte de cada lectura a la siguiente, como un horno que se queda caliente un rato.";
     plainCgAcfNeighbours: "Only readings right next to each other move together ({r1}); readings further apart are no more alike than luck would make them.", "Solo las lecturas contiguas se mueven juntas ({r1}); las más separadas no se parecen más de lo que el azar las haría parecer.";
     plainCgAcfAlternate: "Readings next to each other go opposite ways ({r1}): a high reading tends to be followed by a low one, which often means the process is adjusted after every reading.", "Las lecturas vecinas van en sentidos opuestos ({r1}): a una lectura alta suele seguirle una baja, lo que a menudo indica que el proceso se ajusta después de cada lectura.";
     plainCgAcfLate: "Neighbours are not much alike, but readings {s} steps apart move together ({rs}), which suggests something that repeats every {s} readings.", "Las vecinas no se parecen mucho, pero las lecturas a {s} pasos se mueven juntas ({rs}), lo que sugiere algo que se repite cada {s} lecturas.";
     plainCgAcfLateOpposite: "Neighbours are not much alike, but readings {s} steps apart tend to go opposite ways ({rs}).", "Las vecinas no se parecen mucho, pero las lecturas a {s} pasos tienden a ir en sentidos opuestos ({rs}).";
+    plainCgAcfStray: "Readings {list} steps apart stand out on their own, but with {lags} steps checked, luck alone makes one or two steps do that. Taken together the steps look like luck: the chance of this much linking by luck alone, the p-value, is {p}. So the readings behave like fresh, independent draws.", "Las lecturas a {list} pasos sobresalen por sí solas, pero revisando {lags} pasos, el puro azar hace que uno o dos pasos lo hagan. Tomados juntos, los pasos parecen azar: la probabilidad de tanto vínculo solo por azar, el valor p, es {p}. Así que las lecturas se comportan como sorteos nuevos e independientes.";
     plainCgAcfTogether: "No single step stands out on its own, but taken together the small links are more than luck alone would give.", "Ningún paso sobresale por sí solo, pero tomados juntos los pequeños vínculos superan lo que daría el puro azar.";
     plainCgAcfStandOut: "Steps that stand out from luck: {list}.", "Pasos que sobresalen del azar: {list}.";
     plainCgAcfSure: "How sure is that? Taking the first {lags} steps together, the chance of this much linking by luck alone, if every reading were a fresh draw, is {p} (the p-value): luck would give it {chance}.", "¿Qué tan seguro es eso? Tomando juntos los primeros {lags} pasos, la probabilidad de tanto vínculo solo por azar, si cada lectura fuera un sorteo nuevo, es {p} (el valor p): el azar lo daría {chance}.";
+    plainCgAcfSureOne: "How sure is that? The chance of this much linking by luck alone, if every reading were a fresh draw, is {p} (the p-value): luck would give it {chance}.", "¿Qué tan seguro es eso? La probabilidad de tanto vínculo solo por azar, si cada lectura fuera un sorteo nuevo, es {p} (el valor p): el azar lo daría {chance}.";
     plainCgAcfNext: "Why it matters: control charts, which plot readings in time order, and most tests assume each reading is a fresh draw. With readings that lean on each other, an ordinary chart of single readings draws its lines too tight and raises false alarms. Take readings further apart, or chart what a time series model leaves unexplained; Partial autocorrelation shows how many steps back the process remembers.", "Por qué importa: las gráficas de control, que grafican las lecturas en orden, y la mayoría de las pruebas suponen que cada lectura es un sorteo nuevo. Con lecturas que se apoyan unas en otras, una gráfica común de lecturas individuales traza sus líneas demasiado juntas y da falsas alarmas. Toma las lecturas más espaciadas, o grafica lo que un modelo de series de tiempo deja sin explicar; Autocorrelación parcial muestra cuántos pasos atrás recuerda el proceso.";
     plainCgAcfNextAlternate: "Next: check whether someone adjusts the process after every reading; leaving a stable process alone usually removes this zigzag and narrows the spread.", "Siguiente: revisa si alguien ajusta el proceso después de cada lectura; dejar en paz un proceso estable suele quitar este zigzag y reducir la dispersión.";
     plainCgAcfNextNone: "You can go on to a control chart, which plots the readings in time order, or a test that assumes independent readings.", "Puedes seguir con una gráfica de control, que grafica las lecturas en orden, o con una prueba que suponga lecturas independientes.";
@@ -91,14 +94,19 @@ words! {
     plainCgPacfCut: "The direct ties stand out for the first {p} steps back ({values}) and not after, so the process remembers {p} readings: a model that uses the last {p} readings should explain the pattern.", "Los lazos directos sobresalen en los primeros {p} pasos atrás ({values}) y no después, así que el proceso recuerda {p} lecturas: un modelo que use las últimas {p} lecturas debería explicar el patrón.";
     plainCgPacfNone: "No step back stands out from what luck alone would give, so the readings show no memory of their past: each behaves like a fresh draw.", "Ningún paso atrás sobresale de lo que daría el puro azar, así que las lecturas no muestran memoria de su pasado: cada una se comporta como un sorteo nuevo.";
     plainCgPacfScattered: "The direct ties that stand out are at {list} steps back. They do not stop cleanly after the first few steps, so the memory is not a simple one: a repeating cycle or a mix of patterns may be at work.", "Los lazos directos que sobresalen están a {list} pasos atrás. No se detienen limpiamente tras los primeros pasos, así que la memoria no es simple: puede haber un ciclo que se repite o una mezcla de patrones.";
-    plainCgPacfStray: "The tie at {list} steps back also crosses the line, but with {lags} steps checked, one or two can do that by luck.", "El lazo a {list} pasos atrás también cruza la línea, pero revisando {lags} pasos, uno o dos pueden hacerlo por azar.";
+    plainCgPacfChanceOne: "The one tie that crosses the line, at {list} steps back, is no more than luck alone gives with {lags} steps checked, so the readings show no memory of their past: each behaves like a fresh draw.", "El único lazo que cruza la línea, a {list} pasos atrás, no es más de lo que da el puro azar revisando {lags} pasos, así que las lecturas no muestran memoria de su pasado: cada una se comporta como un sorteo nuevo.";
+    plainCgPacfChance: "The ties that cross the line, at {list} steps back, are no more than luck alone gives with {lags} steps checked, so the readings show no memory of their past: each behaves like a fresh draw.", "Los lazos que cruzan la línea, a {list} pasos atrás, no son más de lo que da el puro azar revisando {lags} pasos, así que las lecturas no muestran memoria de su pasado: cada una se comporta como un sorteo nuevo.";
+    plainCgPacfStrayOne: "The tie at {list} steps back also crosses the line, but with {lags} steps checked, one or two can do that by luck.", "El lazo a {list} pasos atrás también cruza la línea, pero revisando {lags} pasos, uno o dos pueden hacerlo por azar.";
+    plainCgPacfStray: "The ties at {list} steps back also cross the line, but with {lags} steps checked, a few can do that by luck.", "Los lazos a {list} pasos atrás también cruzan la línea, pero revisando {lags} pasos, unos pocos pueden hacerlo por azar.";
+    plainCgPacfStrayMany: "The ties at {list} steps back also cross the line, more than luck alone usually gives with {lags} steps checked, so a repeating cycle may be at work as well.", "Los lazos a {list} pasos atrás también cruzan la línea, más de lo que suele dar el puro azar revisando {lags} pasos, así que también puede haber un ciclo que se repite.";
     plainCgPacfLines: "The dashed lines mark how far a tie reaches from luck alone about 95 times in 100: {limit} either way.", "Las líneas punteadas marcan hasta dónde llega un lazo solo por azar cerca de 95 veces de cada 100: {limit} hacia cada lado.";
     plainCgPacfNextCut: "Next: fit a model on the last {p} readings and check that what it leaves unexplained shows no pattern.", "Siguiente: ajusta un modelo con las últimas {p} lecturas y revisa que lo que deja sin explicar no muestre patrón.";
+    plainCgPacfNextCutOne: "Next: fit a model on the last reading and check that what it leaves unexplained shows no pattern.", "Siguiente: ajusta un modelo con la última lectura y revisa que lo que deja sin explicar no muestre patrón.";
     plainCgPacfNextNone: "As far as memory goes, a control chart of single readings, plotted in time order, can be trusted here.", "En cuanto a memoria, aquí se puede confiar en una gráfica de control de lecturas individuales, graficadas en orden.";
     plainCgPacfNextScattered: "Next: look at Autocorrelation too, and at a plot of the readings over time, for a cycle or a shift that explains these ties.", "Siguiente: revisa también Autocorrelación, y una gráfica de las lecturas en el tiempo, en busca de un ciclo o un cambio que explique estos lazos.";
 
     // In plain words: cross correlation.
-    plainCgCcfQuestion: "Does {x} move with {y} after a delay? This lines up the two series of {n} readings, shifts one against the other step by step, up to {lags} steps each way, and measures at each shift how closely they move together, on a scale from minus 1 to 1.", "¿{x} se mueve con {y} con algún retraso? Esto alinea las dos series de {n} lecturas, desplaza una contra la otra paso a paso, hasta {lags} pasos en cada sentido, y mide en cada desplazamiento qué tanto se mueven juntas, en una escala de menos 1 a 1.";
+    plainCgCcfQuestion: "Does {x} move with {y} after a delay? This lines up the two series of {n} readings, shifts one against the other step by step, up to {when} each way, and measures at each shift how closely they move together, on a scale from minus 1 to 1.", "¿{x} se mueve con {y} con algún retraso? Esto alinea las dos series de {n} lecturas, desplaza una contra la otra paso a paso, hasta {when} en cada sentido, y mide en cada desplazamiento qué tanto se mueven juntas, en una escala de menos 1 a 1.";
     plainCgCcfFirstLeads: "The strongest link comes when {x} is taken {when} earlier than {y}: {r}. So {x} leads: a change in {x} shows up in {y} about {when} later.", "El vínculo más fuerte aparece cuando {x} se toma {when} antes que {y}: {r}. Así que {x} se adelanta: un cambio en {x} se nota en {y} unos {when} después.";
     plainCgCcfSecondLeads: "The strongest link comes when {y} is taken {when} earlier than {x}: {r}. So {y} leads: a change in {y} shows up in {x} about {when} later.", "El vínculo más fuerte aparece cuando {y} se toma {when} antes que {x}: {r}. Así que {y} se adelanta: un cambio en {y} se nota en {x} unos {when} después.";
     plainCgCcfSameTime: "The strongest link comes with no delay at all: {r}, the two series side by side.", "El vínculo más fuerte aparece sin ningún retraso: {r}, las dos series lado a lado.";
@@ -108,7 +116,8 @@ words! {
     plainCgCcfLines: "The dashed lines mark how far a link reaches from luck alone about 95 times in 100: {limit} either way.", "Las líneas punteadas marcan hasta dónde llega un vínculo solo por azar cerca de 95 veces de cada 100: {limit} hacia cada lado.";
     plainCgCcfOthers: "Other shifts that cross the lines: {list}. Nearby shifts often cross too when each series leans on its own past, which spreads one delay over several steps.", "Otros desplazamientos que cruzan las líneas: {list}. Los desplazamientos cercanos suelen cruzar también cuando cada serie se apoya en su propio pasado, lo que reparte un solo retraso en varios pasos.";
     plainCgCcfTrend: "Two series that both climb, or both repeat a season, can look linked at almost every shift; working on the changes from one reading to the next, or from a season to the next (the Differences setting), removes that.", "Dos series que suben juntas, o que repiten una temporada, pueden parecer vinculadas en casi cualquier desplazamiento; trabajar con los cambios de una lectura a la siguiente, o de una temporada a la siguiente (el ajuste Diferencias), lo quita.";
-    plainCgCcfCaution: "A link in time is not proof that one causes the other: change {x} on purpose and watch {y} to confirm it.", "Un vínculo en el tiempo no prueba que una cause la otra: cambia {x} a propósito y observa {y} para confirmarlo.";
+    plainCgCcfCaution: "A link in time is not proof that one causes the other: change {leader} on purpose and watch {follower} to confirm it.", "Un vínculo en el tiempo no prueba que una cause la otra: cambia {leader} a propósito y observa {follower} para confirmarlo.";
+    plainCgCcfCautionSame: "A link in time is not proof that one causes the other: change one of them on purpose and watch the other to confirm it.", "Un vínculo en el tiempo no prueba que una cause la otra: cambia una de las dos a propósito y observa la otra para confirmarlo.";
 
     // The details.
     detailsCgAcfMethod: "Autocorrelation rₖ = Σₜ₌₁ⁿ⁻ᵏ(xₜ − x̄)(xₜ₊ₖ − x̄)/Σₜ(xₜ − x̄)² over n = {n} values (x̄ = {mean}), lags 1 to {lags}. Bartlett's standard error SEₖ = √((1 + 2Σₘ₌₁ᵏ⁻¹ rₘ²)/n), t = rₖ/SEₖ, and the limits ±t(n − 1; 0.975)·SEₖ = ±{crit}·SEₖ, as common quality software's methods give them, where many texts take ±2·SEₖ (Box, Jenkins, Reinsel and Ljung, Time Series Analysis, 5th ed., section 2.1).", "Autocorrelación rₖ = Σₜ₌₁ⁿ⁻ᵏ(xₜ − x̄)(xₜ₊ₖ − x̄)/Σₜ(xₜ − x̄)² sobre n = {n} valores (x̄ = {mean}), rezagos 1 a {lags}. Error estándar de Bartlett EEₖ = √((1 + 2Σₘ₌₁ᵏ⁻¹ rₘ²)/n), t = rₖ/EEₖ, y los límites ±t(n − 1; 0,975)·EEₖ = ±{crit}·EEₖ, como los da el software de calidad habitual, donde muchos textos toman ±2·EEₖ (Box, Jenkins, Reinsel y Ljung, Time Series Analysis, 5.ª ed., sección 2.1).";
@@ -124,7 +133,7 @@ words! {
     detailsCgPacfFirstNone: "φ₁₁ = r₁ = {phi1}; no lag is beyond the limits.", "φ₁₁ = r₁ = {phi1}; ningún rezago queda fuera de los límites.";
     detailsCgPacfShapes: "An AR(p) process has partial autocorrelations that cut off after lag p and autocorrelations that decay; an MA(q) process the reverse; an ARMA process neither. Past about n/4 lags the recursion leans on few pairs and its values wander.", "Un proceso AR(p) tiene autocorrelaciones parciales que se cortan después del rezago p y autocorrelaciones que decaen; un proceso MA(q) al revés; un proceso ARMA ninguna de las dos. Más allá de unos n/4 rezagos la recursión se apoya en pocos pares y sus valores divagan.";
     detailsCgCcfMethod: "Cross correlation rₓᵧ(k) = Σₜ(xₜ₊ₖ − x̄)(yₜ − ȳ)/√(Σ(xₜ − x̄)²·Σ(yₜ − ȳ)²) over n = {n} pairs, k from −{lags} to {lags}, and the limits ±2/√n = ±{limit} (Box, Jenkins, Reinsel and Ljung, section 12.1). At lag k the first series ({x}) at time t + k is paired with the second ({y}) at time t, so a peak at a negative lag means {x} leads {y}, as R's ccf and common quality software's help take it; some texts use the opposite sign.", "Correlación cruzada rₓᵧ(k) = Σₜ(xₜ₊ₖ − x̄)(yₜ − ȳ)/√(Σ(xₜ − x̄)²·Σ(yₜ − ȳ)²) sobre n = {n} pares, k de −{lags} a {lags}, y los límites ±2/√n = ±{limit} (Box, Jenkins, Reinsel y Ljung, sección 12.1). En el rezago k la primera serie ({x}) en el tiempo t + k se empareja con la segunda ({y}) en el tiempo t, así que un pico en un rezago negativo indica que {x} se adelanta a {y}, como lo toman la función ccf de R y la ayuda del software de calidad habitual; algunos textos usan el signo contrario.";
-    detailsCgCcfLagsDefault: "The {lags} lags each way are the default, √n + 10 (at most n − 1), as common quality software takes them.", "Los {lags} rezagos en cada sentido son los de omisión, √n + 10 (a lo más n − 1), como los toma el software de calidad habitual.";
+    detailsCgCcfLagsDefault: "The {lags} lags each way are the default, √n + 10 as common quality software takes them, at most n/2, past which fewer than half the values pair up.", "Los {lags} rezagos en cada sentido son los de omisión, √n + 10 como los toma el software de calidad habitual, a lo más n/2, más allá de lo cual menos de la mitad de los valores forman pares.";
     detailsCgCcfLagsGiven: "{lags} lags each way, as asked.", "{lags} rezagos en cada sentido, como se pidieron.";
     detailsCgCcfPeak: "The largest |rₓᵧ(k)| is {r} at k = {k}; lags beyond the limits: {list}.", "El mayor |rₓᵧ(k)| es {r} en k = {k}; rezagos fuera de los límites: {list}.";
     detailsCgCcfPeakNone: "The largest |rₓᵧ(k)| is {r} at k = {k}; no lag is beyond the limits.", "El mayor |rₓᵧ(k)| es {r} en k = {k}; ningún rezago queda fuera de los límites.";
@@ -183,6 +192,21 @@ pub fn peak(value: &Value) -> Option<(i64, f64)> {
     best
 }
 
+/// The most crossings of the 95% limits that luck alone gives among `checked` lags, 19 times in 20:
+/// the smallest c with P(X > c) ≤ 0.05 for X binomial on `checked` trials of chance 0.05.
+pub fn chance_crossings(checked: usize) -> usize {
+    let (q, ratio) = (0.95_f64, 0.05 / 0.95);
+    let mut term = q.powi(checked as i32);
+    let mut below = term;
+    let mut c = 0;
+    while 1.0 - below > 0.05 && c < checked {
+        term *= (checked - c) as f64 / (c + 1) as f64 * ratio;
+        below += term;
+        c += 1;
+    }
+    c
+}
+
 fn name(meta: &Value, key: &str) -> Value {
     json!(meta[key].as_str().unwrap_or(""))
 }
@@ -204,11 +228,20 @@ pub fn acf_readings(value: &Value) -> Vec<Value> {
 /// The shape of the autocorrelations: what plain words tell first.
 enum AcfShape {
     None,
+    /// A crossing or two past lag 1, no more than luck gives, and Ljung and Box's test finds
+    /// nothing.
+    Stray,
     Together,
-    Fade { last: f64, m: i64 },
+    Fade {
+        last: f64,
+        m: i64,
+    },
     Neighbours,
     Alternate,
-    Late { s: i64, rs: f64 },
+    Late {
+        s: i64,
+        rs: f64,
+    },
 }
 
 fn acf_shape(value: &Value, beyond: &[i64], p_last: f64) -> AcfShape {
@@ -216,6 +249,11 @@ fn acf_shape(value: &Value, beyond: &[i64], p_last: f64) -> AcfShape {
     let r = |k: i64| rows.get((k - 1) as usize).map_or(f64::NAN, |row| f(&row["r"]));
     if beyond.is_empty() {
         return if p_last < 0.05 { AcfShape::Together } else { AcfShape::None };
+    }
+    // With many lags checked, a few cross by luck alone: when lag 1 does not, the test of them all
+    // finds nothing and the crossings are no more than chance gives, the readings read as independent.
+    if beyond[0] != 1 && p_last >= 0.05 && beyond.len() <= chance_crossings(rows.len().saturating_sub(1)) {
+        return AcfShape::Stray;
     }
     if beyond[0] == 1 {
         if r(1) < 0.0 {
@@ -242,15 +280,19 @@ pub fn acf_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     let p_last = f(&last["p"]);
     let beyond = beyond_lags(value, "r");
 
-    let mut opening = vec![m("plainCgAcfQuestion", &[("name", name(meta, "name")), ("n", num("count", n)), ("lags", num("count", lags))])];
+    let mut opening = vec![m(
+        if lags == 1.0 { "plainCgAcfQuestionOne" } else { "plainCgAcfQuestion" },
+        &[("name", name(meta, "name")), ("n", num("count", n)), ("lags", num("count", lags))],
+    )];
     if difference > 0.0 {
-        opening.push(m("plainCgDifference", &[("d", num("count", difference))]));
+        opening.push(m("plainCgDifference", &[("when", steps(difference as i64))]));
     }
     let mut plain = vec![join(opening)];
     let shape = acf_shape(value, &beyond, p_last);
-    let independent = matches!(shape, AcfShape::None);
+    let independent = matches!(shape, AcfShape::None | AcfShape::Stray);
     let mut finding = vec![match shape {
         AcfShape::None => m("plainCgAcfNone", &[("p", p_value(p_last))]),
+        AcfShape::Stray => m("plainCgAcfStray", &[("list", lag_list(&beyond)), ("lags", num("count", lags)), ("p", p_value(p_last))]),
         AcfShape::Together => p("plainCgAcfTogether"),
         AcfShape::Fade { last, m: steps } => {
             m("plainCgAcfFade", &[("r1", plain_r(&first["r"])), ("last", num("fixed4", last)), ("m", num("count", steps as f64))])
@@ -262,15 +304,19 @@ pub fn acf_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
             &[("s", num("count", s as f64)), ("rs", num("fixed4", rs))],
         ),
     }];
-    if !beyond.is_empty() {
+    if !beyond.is_empty() && !independent {
         finding.push(m("plainCgAcfStandOut", &[("list", lag_list(&beyond))]));
     }
     plain.push(join(finding));
     if !independent {
-        plain.push(m("plainCgAcfSure", &[("lags", num("count", lags)), ("p", p_value(p_last)), ("chance", chance(p_last))]));
+        plain.push(if lags == 1.0 {
+            m("plainCgAcfSureOne", &[("p", p_value(p_last)), ("chance", chance(p_last))])
+        } else {
+            m("plainCgAcfSure", &[("lags", num("count", lags)), ("p", p_value(p_last)), ("chance", chance(p_last))])
+        });
     }
     let mut next = vec![p(match shape {
-        AcfShape::None => "plainCgAcfNextNone",
+        AcfShape::None | AcfShape::Stray => "plainCgAcfNextNone",
         AcfShape::Alternate => "plainCgAcfNextAlternate",
         _ => "plainCgAcfNext",
     })];
@@ -327,10 +373,12 @@ pub fn pacf_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
         cut += 1;
     }
     let strays: Vec<i64> = beyond.iter().copied().filter(|k| *k > cut).collect();
+    // Crossings past the cutoff that luck alone gives among the lags left, 19 times in 20.
+    let by_chance = strays.len() <= chance_crossings((lags as usize).saturating_sub(cut as usize));
 
     let mut opening = vec![m("plainCgPacfQuestion", &[("name", name(meta, "name")), ("n", num("count", n)), ("lags", num("count", lags))])];
     if difference > 0.0 {
-        opening.push(m("plainCgDifference", &[("d", num("count", difference))]));
+        opening.push(m("plainCgDifference", &[("when", steps(difference as i64))]));
     }
     let mut plain = vec![join(opening)];
     let phi1 = all.first().map_or(f64::NAN, |row| f(&row["phi"]));
@@ -342,17 +390,29 @@ pub fn pacf_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
         finding.push(m("plainCgPacfCut", &[("p", num("count", cut as f64)), ("values", list(values))]));
     } else if beyond.is_empty() {
         finding.push(p("plainCgPacfNone"));
+    } else if by_chance {
+        let key = if beyond.len() == 1 { "plainCgPacfChanceOne" } else { "plainCgPacfChance" };
+        finding.push(m(key, &[("list", lag_list(&beyond)), ("lags", num("count", lags))]));
     } else {
         finding.push(m("plainCgPacfScattered", &[("list", lag_list(&beyond))]));
     }
     if cut > 0 && !strays.is_empty() {
-        finding.push(m("plainCgPacfStray", &[("list", lag_list(&strays)), ("lags", num("count", lags))]));
+        let key = match (by_chance, strays.len()) {
+            (false, _) => "plainCgPacfStrayMany",
+            (true, 1) => "plainCgPacfStrayOne",
+            (true, _) => "plainCgPacfStray",
+        };
+        finding.push(m(key, &[("list", lag_list(&strays)), ("lags", num("count", lags))]));
     }
+    // No memory beyond what luck gives: read as no memory at all.
+    let quiet = cut == 0 && by_chance;
     finding.push(m("plainCgPacfLines", &[("limit", num("fixed4", f(&value["limit"])))]));
     plain.push(join(finding));
-    let mut next = vec![if cut > 0 {
+    let mut next = vec![if cut == 1 {
+        p("plainCgPacfNextCutOne")
+    } else if cut > 0 {
         m("plainCgPacfNextCut", &[("p", num("count", cut as f64))])
-    } else if beyond.is_empty() {
+    } else if quiet {
         p("plainCgPacfNextNone")
     } else {
         p("plainCgPacfNextScattered")
@@ -410,9 +470,9 @@ pub fn ccf_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     let (k, r) = peak(value).unwrap_or((0, f64::NAN));
 
     let mut opening =
-        vec![m("plainCgCcfQuestion", &[("x", x.clone()), ("y", y.clone()), ("n", num("count", n)), ("lags", num("count", lags))])];
+        vec![m("plainCgCcfQuestion", &[("x", x.clone()), ("y", y.clone()), ("n", num("count", n)), ("when", steps(lags as i64))])];
     if difference > 0.0 {
-        opening.push(m("plainCgDifference", &[("d", num("count", difference))]));
+        opening.push(m("plainCgDifference", &[("when", steps(difference as i64))]));
     }
     let mut plain = vec![join(opening)];
     let mut finding = Vec::new();
@@ -438,7 +498,12 @@ pub fn ccf_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
         next.push(p("plainCgCcfTrend"));
     }
     if r.abs() > limit {
-        next.push(m("plainCgCcfCaution", &[("x", x.clone()), ("y", y.clone())]));
+        // The series that leads is the one to change on purpose: the first at a negative lag.
+        next.push(match k {
+            k if k < 0 => m("plainCgCcfCaution", &[("leader", x.clone()), ("follower", y.clone())]),
+            k if k > 0 => m("plainCgCcfCaution", &[("leader", y.clone()), ("follower", x.clone())]),
+            _ => p("plainCgCcfCautionSame"),
+        });
     }
     if n < 50.0 {
         next.push(m("plainCgFew", &[("n", num("count", n))]));

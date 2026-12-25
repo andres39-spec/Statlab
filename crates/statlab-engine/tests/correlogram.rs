@@ -188,14 +188,11 @@ fn caps_the_lags_and_stays_quick() {
     let x = seeded(100_000);
     let y: Vec<f64> = x.iter().rev().copied().collect();
     let start = std::time::Instant::now();
-    let a = autocorrelation(&CorrelogramInput { values: x.iter().map(|v| Some(*v)).collect(), lags: Some(1000.0), difference: 0.0 })
-        .unwrap();
-    let p = partial_autocorrelation(&CorrelogramInput {
-        values: x.iter().map(|v| Some(*v)).collect(),
-        lags: Some(1000.0),
-        difference: 1.0,
-    })
-    .unwrap();
+    let a =
+        autocorrelation(&CorrelogramInput { values: x.iter().map(|v| Some(*v)).collect(), lags: Some(1000.0), difference: 0.0 }).unwrap();
+    let p =
+        partial_autocorrelation(&CorrelogramInput { values: x.iter().map(|v| Some(*v)).collect(), lags: Some(1000.0), difference: 1.0 })
+            .unwrap();
     let c = cross_correlation(&CrossInput {
         x: x.iter().map(|v| Some(*v)).collect(),
         y: y.iter().map(|v| Some(*v)).collect(),

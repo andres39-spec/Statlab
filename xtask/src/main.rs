@@ -15,6 +15,8 @@
 
 mod build;
 mod cli_smoke;
+#[cfg(test)]
+mod correlogram_readings;
 mod e2e;
 #[cfg(test)]
 mod example_notes;

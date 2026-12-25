@@ -2708,8 +2708,7 @@ pub const cgdDifferenceHint: Localized = Localized {
     en: "0 for none; 1 takes out a trend, 12 a monthly season.",
     es: "0 para ninguna; 1 quita una tendencia, 12 una temporada mensual.",
 };
-pub const cgdWholeOne: Localized =
-    Localized { en: "Enter a whole number from 1 to 1000.", es: "Escribe un número entero de 1 a 1000." };
+pub const cgdWholeOne: Localized = Localized { en: "Enter a whole number from 1 to 1000.", es: "Escribe un número entero de 1 a 1000." };
 pub const cgdWholeZero: Localized =
     Localized { en: "Enter a whole number of 0 or more.", es: "Escribe un número entero de 0 en adelante." };
 pub const cgdSame: Localized = Localized { en: "Choose two different columns.", es: "Elige dos columnas distintas." };
