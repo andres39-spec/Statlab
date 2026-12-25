@@ -186,7 +186,7 @@ fn sse(us: &[f64], multiplicative: bool, weights: [f64; 3], initial: (f64, f64, 
 }
 
 fn clamp(x: f64) -> f64 {
-    x.max(0.0).min(1.0)
+    if x.is_nan() { 0.0 } else { x.clamp(0.0, 1.0) }
 }
 
 /// Nelder and Mead's simplex from x0, each trial point held inside [0, 1]³.

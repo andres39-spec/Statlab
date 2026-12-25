@@ -162,7 +162,7 @@ fn refuses_what_it_cannot_work_with() {
     let out = run(&base(json!({ "values": [10, 14, 9, 12, 17, 11, 13, 19, null, null], "model": "additive" })));
     assert_eq!(out["n"], 8);
     let out = run(&base(json!({ "values": [0, -4, 9, 12, 17, -11, 13, 19], "model": "additive" })));
-    assert_eq!(out["accuracy"]["mape"].as_f64().is_some(), true);
+    assert!(out["accuracy"]["mape"].as_f64().is_some());
 }
 
 /// The Learn article's compressor shipments (content/learn/*/winters-method.md), to every digit it
