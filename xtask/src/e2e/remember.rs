@@ -179,12 +179,19 @@ struct Case {
     entry: Value,
 }
 
-/// What the engine is asked, or none when the settings are refused.
+/// What the engine is asked, its command and its input, with the settings as read; or none when the settings are refused.
 fn asked(id: &str, settings: &Value, worksheet: &Worksheet) -> Option<(Value, Value)> {
     let Reading::Settings(read) = read_settings(id, &from_serde(settings), worksheet) else { return None };
     let natural = |a: &str, b: &str| statlab_data::collate::natural_compare(a, b);
     let run = analysis_run(id, worksheet, &to_serde(&read), DEFAULT_REGIONAL, &natural).ok()?;
-    Some((run.input, to_serde(run.source.get("settings")?)))
+    Some((json!([run.command, run.input]), to_serde(run.source.get("settings")?)))
+}
+
+/// Whether two settings give the same result, though the engine is asked for something else: a choice
+/// that only counts with another (the number of bins when their width is worked out).
+fn same_result(before: &Option<Value>, after: &Option<Value>) -> bool {
+    let run = |asked: &Option<Value>| statlab_engine::run(asked.as_ref()?[0].as_str()?, &asked.as_ref()?[1].to_string()).ok();
+    run(before).is_some_and(|result| run(after) == Some(result))
 }
 
 /// Each command of a part: its results in Help › Examples, and the first of them with each of its
@@ -210,7 +217,8 @@ fn sweep(site: &Site, part: usize) -> Result<()> {
             let next = ids.len();
             let first = !ids.contains_key(&id);
             let number = *ids.entry(id.clone()).or_insert(next);
-            if number % PARTS != part {
+            // The Assistant's questions set up a report card, so it has no dialog to edit.
+            if number % PARTS != part || id.starts_with("assistant.") {
                 continue;
             }
             let settings = entry["source"]["settings"].clone();
@@ -350,9 +358,13 @@ fn run_batch(site: &Site, columns: Value, batch: &[Case], worksheet: &Worksheet,
             .map_or(Value::Null, |entry| entry["source"]["settings"].clone());
         // A choice the others leave without effect may be dropped: what counts is what the engine is asked.
         let (asked_before, asked_after) = (asked(&case.id, before, worksheet), asked(&case.id, &after, worksheet));
-        if *before != after && (asked_after.is_none() || asked_before.map(|(input, _)| input) != asked_after.map(|(input, _)| input)) {
+        let (asked_before, asked_after) = (asked_before.map(|(input, _)| input), asked_after.map(|(input, _)| input));
+        if *before != after && (asked_after.is_none() || asked_before != asked_after) {
             let left_out = |(id, path, _): &(&str, &str, &str)| !case.path.is_empty() && case.id.contains(id) && case.path.ends_with(path);
             if LEFT_OUT.iter().any(left_out) && before["hypothesis"] == after["hypothesis"] {
+                continue;
+            }
+            if !case.path.is_empty() && same_result(&asked_before, &asked_after) {
                 continue;
             }
             failures.insert(format!("{} {place}:\n    {before}\n    {after}", case.id));
