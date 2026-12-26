@@ -615,6 +615,23 @@ const GRAPH: MenuEntry = submenu(
     ],
 );
 
+const ASSISTANT: MenuEntry = submenu(
+    "assistant",
+    "Assistant",
+    "Asistente",
+    &[
+        command("msa", "Check a measurement system…", "Comprobar un sistema de medición…"),
+        command("capability", "Check whether a process meets its limits…", "Comprobar si un proceso cumple sus límites…"),
+        SEP,
+        command("graphs", "Choose a graph…", "Elegir una gráfica…"),
+        command("tests", "Compare with a target, two groups or more…", "Comparar con un objetivo, dos grupos o más…"),
+        command("regression", "Relate one thing to another…", "Relacionar una cosa con otra…"),
+        command("doe", "Plan and analyze an experiment…", "Planear y analizar un experimento…"),
+        SEP,
+        command("control-charts", "Choose a control chart…", "Elegir una gráfica de control…"),
+    ],
+);
+
 const PROJECT: MenuEntry = submenu(
     "project",
     "Project",
@@ -732,7 +749,7 @@ const HELP: MenuEntry = submenu(
     ],
 );
 /// The menu bar, left to right, in the conventional order for statistics software.
-pub const MENUS: &[MenuEntry] = &[FILE, DATA, CALC, STAT, GRAPH, PROJECT, HELP];
+pub const MENUS: &[MenuEntry] = &[FILE, DATA, CALC, STAT, GRAPH, ASSISTANT, PROJECT, HELP];
 
 /// `allLeaves`: every leaf with its dotted id (file.save, stat.basic.descriptive...).
 pub fn all_leaves() -> Vec<(String, MenuLeaf)> {
@@ -770,6 +787,21 @@ pub struct Title {
 /// without its "…". Titles for commands whose menu label only makes sense inside its submenu come
 /// from `TITLES`.
 pub fn command_title(id: &str) -> Title {
+    let (en, es) = command_label(id).map_or((id, id), |label| (label.en, label.es));
+    Title { en: en.to_owned(), es: es.to_owned() }
+}
+
+/// What a command's result is called where results and steps are listed: its title, or "Report
+/// card" for the Assistant's cards, whose menu entries name what the person set out to do.
+pub fn result_title(id: &str) -> Title {
+    if id.starts_with("assistant.") {
+        return Title { en: "Report card".to_owned(), es: "Boleta de revisión".to_owned() };
+    }
+    command_title(id)
+}
+
+/// The same as a text of both languages, or none for a command the menus do not have.
+pub fn command_label(id: &str) -> Option<Localized> {
     let titled = match id {
         "stat.quality.capability.normal" => Some(ui::capNormalTitle),
         "stat.quality.capability.nonnormal" => Some(ui::capNonnormalTitle),
@@ -780,9 +812,9 @@ pub fn command_title(id: &str) -> Title {
         "stat.quality.capability.poisson" => Some(ui::capPoissonTitle),
         _ => None,
     };
-    let label = titled.or_else(|| all_leaves().into_iter().find(|(known, _)| known == id).map(|(_, leaf)| leaf.label));
-    let (en, es) = label.map_or((id, id), |label| (label.en, label.es));
-    Title { en: without_ellipsis(en), es: without_ellipsis(es) }
+    let label = titled.or_else(|| all_leaves().into_iter().find(|(known, _)| known == id).map(|(_, leaf)| leaf.label))?;
+    let bare = |text: &'static str| text.strip_suffix('…').unwrap_or(text);
+    Some(Localized { en: bare(label.en), es: bare(label.es) })
 }
 
 #[cfg(test)]
@@ -825,9 +857,9 @@ mod tests {
 
     // v1's src/app/menus.test.ts.
     #[test]
-    fn has_file_data_calc_stat_graph_project_and_help_in_the_menu_bar() {
+    fn has_file_data_calc_stat_graph_assistant_project_and_help_in_the_menu_bar() {
         let ids: Vec<&str> = MENUS.iter().map(|menu| if let MenuEntry::Submenu(menu) = menu { menu.id } else { "" }).collect();
-        assert_eq!(ids, ["file", "data", "calc", "stat", "graph", "project", "help"]);
+        assert_eq!(ids, ["file", "data", "calc", "stat", "graph", "assistant", "project", "help"]);
     }
 
     #[test]

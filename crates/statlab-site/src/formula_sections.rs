@@ -347,6 +347,18 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
             "graph.advanced.heatmap",
         ],
     },
+    // P10: the Assistant's report cards.
+    FormulaSection {
+        heading: Localized { en: "The Assistant's report cards", es: "Las boletas de revisión del Asistente" },
+        tools: &[
+            "assistant.msa",
+            "assistant.capability",
+            "assistant.tests",
+            "assistant.regression",
+            "assistant.doe",
+            "assistant.control-charts",
+        ],
+    },
 ];
 
 /// For each tool with a section, in the order first given, its address in each language.

@@ -1349,6 +1349,22 @@ R-cuad. = 1 − SCE / Σ(y − ȳ)² = r²
 - **Mapa de calor**: cada celda es el estadístico elegido de sus filas; la media de una fila, de una columna o del mapa es la media de sus celdas, todas por igual. Las bandas de color se separan en múltiplos del menor paso redondo (1, 2, 2.5 o 5 × una potencia de 10) que pone a lo más 6 cortes estrictamente entre la celda más baja y la más alta o, con un centro, en pasos parejos a cada lado. Las líneas agrupadas siguen el enlace promedio sobre las distancias entre sus celdas.
 - **Histograma**: unas √N barras del mismo ancho, de 5 a 25, centradas en números redondos y nunca más angostas que la resolución de los datos.
 
+## Las boletas de revisión del Asistente
+
+Cada revisión ejecuta el comando que nombra con los datos; estos son los números que agrega una boleta. Una revisión de k pruebas de hipótesis pide cuidado cuando k·(menor p) < 0.01. De N puntos se permiten hasta 1 + ⌊N/50⌋ fuera de los límites; 3 o más que sean más de la décima parte dicen Alto.
+
+```formula
+margen de una desviación estándar (95%)  1.96/√(2(n − 1))
+residuo más alejado                      tᵢ = rᵢ√((ν − 1)/(ν − rᵢ²)),   p = 2·m·P(t(ν − 1) > |tᵢ|)
+distancia de Cook                        Dᵢ = rᵢ²/p · hᵢ/(1 − hᵢ)
+puntos que se siguen                     r₁ > 2.576/√n
+entre subgrupos                          σ̂(medias)/(σ̂(dentro)/√n̄) por encima de máx(1.5, 1 + 2.6·0.91/√k)
+                                         o por debajo de mín(0.6, 1 − 2.6·0.91/√k)
+dos muestras como un tamaño              n = ⌊2/(1/n₁ + 1/n₂)⌋
+```
+
+rᵢ es el residuo estandarizado de m filas, ν los grados de libertad del error, p el número de coeficientes, hᵢ el apalancamiento y n̄ el tamaño medio de k subgrupos. Los demás umbrales están en [el Asistente y sus boletas de revisión](learn:assistant-report-cards).
+
 ## Preguntas frecuentes
 
 ### ¿Por qué los límites de StatLab pueden diferir de un cálculo a mano en el último dígito?

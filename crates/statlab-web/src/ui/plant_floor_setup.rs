@@ -222,7 +222,7 @@ fn form(tool: Tool) -> Form {
 /// Read the setup, take its limits, make the columns and open the entry screen; or say what to
 /// correct.
 fn open_station(tool: Tool, fields: Fields, before: StoredValue<Option<Station>>) {
-    let refuse = move |words: Localized| tool.refuse(words.get(tool.lang.get_untracked()).to_owned());
+    let refuse = move |words: Localized| tool.refuse(words.get(tool.lang.get_untracked()));
     fields.tried.set(true);
     let mut now = match untrack(|| station(&fields.draft(), tool.regional)) {
         Ok(now) => now,
@@ -270,7 +270,7 @@ fn open_station(tool: Tool, fields: Fields, before: StoredValue<Option<Station>>
                         Some(limits) => finish(tool, fields, before, now, Some(limits)),
                         None => refuse(pf::badBaseline),
                     },
-                    Err(error) => tool.refuse(translate(&pf::engineFailed, lang, &[("why", &engine_error(&error.message, lang))])),
+                    Err(error) => tool.refuse(&translate(&pf::engineFailed, lang, &[("why", &engine_error(&error.message, lang))])),
                 }
             });
         }

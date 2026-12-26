@@ -24,6 +24,7 @@ Con StatLab puedes:
 - agrupar elementos o mediciones que se parecen con **Estadísticas › Multivariado**: el conglomerado de observaciones y el conglomerado de variables;
 - pronosticar una serie con tendencia y patrón estacional con **Estadísticas › Series de tiempo › Método de Winters**;
 - dibujar histogramas, gráficas de caja y las demás gráficas del menú **Gráfica**, entre ellas las gráficas 3D;
+- dejar que el menú **[Asistente](#assistant)** te haga unas cuantas preguntas de todos los días, elija el análisis y revise los datos que hay detrás con una boleta de revisión;
 - leer cada resultado dos veces, **En palabras sencillas** y **Los detalles**, y ver el código de Python y de Rust detrás de él con **Mostrar código**;
 - llevar un proyecto de mejora con el menú **Proyecto**: un [espacio de trabajo](#workspace) que sigue una hoja de ruta como DMAIC, con sus fases, revisiones de fase, herramientas como el acta del proyecto y el SIPOC, y los análisis de cada fase;
 - juntar tus resultados en un reporte (PDF, página web o Markdown) con **Archivo › Reporte**, y guardar los análisis que hiciste como [receta](#recipes) para volver a ejecutarlos con datos nuevos, o pedirle a un asistente de IA que escriba una.
@@ -1801,6 +1802,23 @@ Los intervalos usan la aproximación normal de cada estimación: para la Weibull
 - La tabla da la media y la desviación estándar de cada distribución (\* donde no existen, como en la t con 2 grados de libertad o menos) y la probabilidad del área sombreada.
 
 Por ejemplo, la normal con ambas colas a una probabilidad de 0.05 marca ±1.96, y la t con 10 grados de libertad y una cola derecha de 0.025 marca 2.228, el valor que da una tabla t.
+
+## El menú Asistente {#assistant}
+
+**Asistente** es para cuando sabes qué quieres averiguar, pero no qué análisis lo contesta. Elige lo que quieres hacer: **Comprobar un sistema de medición…**, **Comprobar si un proceso cumple sus límites…**, **Elegir una gráfica…**, **Comparar con un objetivo, dos grupos o más…**, **Relacionar una cosa con otra…**, **Planear y analizar un experimento…** o **Elegir una gráfica de control…**. Un diálogo hace unas cuantas preguntas con palabras de todos los días, una por una; cada respuesta dice qué significa, y donde quizá no sepas está **No estoy seguro**, con una forma segura de seguir. **Siguiente** avanza, **Atrás** regresa a la pregunta anterior con tu respuesta todavía marcada, y la línea de arriba dice en qué pregunta vas.
+
+El último paso dice qué análisis sugiere StatLab y por qué va bien, guarda **Tus respuestas** para repasarlas y ofrece las columnas que le sirven. Lo que está mal en una elección (texto donde van números, la misma columna dos veces, muy pocos valores) aparece en **Corrige esto primero** antes de que puedas ejecutarlo. Para algunas respuestas, como planear un experimento, el botón es **Abrirlo** y abre el diálogo propio de ese comando.
+
+Todo funciona con el teclado: las flechas eligen una respuesta, <kbd>Enter</kbd> avanza y cada paso nuevo recibe el foco.
+
+### Boletas de revisión {#report-cards}
+
+**Ejecutar con boleta de revisión** agrega dos resultados a la Salida: el análisis, igual que desde su propio menú, y una **boleta de revisión** de los datos que hay detrás. La boleta enumera sus revisiones, como datos suficientes, valores raros, la forma de los datos o si el proceso se mantuvo estable, cada una con un veredicto en una palabra y un símbolo: **• Bien**, **! Cuidado** (usa el resultado, pero lee antes la nota), **× Alto** (no actúes con el resultado hasta atender la nota) o **– Sin revisar** (estos datos no pueden contestarla, o no dijiste lo que la revisión necesita). Junto a cada veredicto están qué se encontró, qué significa y qué hacer, y debajo **Los números detrás de las revisiones**.
+
+- **La diferencia más chica que te importaría** le permite decir si tenías datos suficientes para notarla, y cuántos valores bastarían. Déjala vacía si no sabes.
+- **Las filas están en el orden en que se tomaron los valores** le permite revisar que nada se haya movido en el camino.
+
+Un Cuidado es una razón para mirar, no un veredicto: hasta los datos perfectos reciben uno de vez en cuando. Los umbrales son propios de StatLab; el [artículo de Aprende](https://statlab.cc/es/aprende/boletas-de-revision-del-asistente/) da cada uno con su razón, y qué tan seguido se advierte sobre datos buenos. Una boleta se vuelve a ejecutar cuando cambian sus datos, entra en los reportes, tiene su **Mostrar código** y funciona en [recetas](#recipes) como un paso cuyo comando es `assistant.tests` (u otra área) y cuyos ajustes contienen el análisis que revisa. [Ayuda › Ejemplos](#examples) tiene una en los diámetros de ejes y otra en los pesos de llenado.
 
 ## Menús y teclado {#menus}
 

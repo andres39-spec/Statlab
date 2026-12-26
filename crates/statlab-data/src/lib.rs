@@ -3,6 +3,7 @@
 //! and Calc operations, and the text files it reads and writes (`src/files/`). Every operation
 //! takes a worksheet and gives a new one, as v1's do.
 
+pub mod assistant;
 pub mod collate;
 mod collate_data;
 pub mod commands;

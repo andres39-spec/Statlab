@@ -1036,6 +1036,10 @@ words! {
 
 /// A text by its key, from this view's, the means tests' or the results' texts.
 pub fn word(key: &str) -> Option<Localized> {
+    // A command by its menu label: `menu:stat.basic.one-t` (the report cards name the command they check).
+    if let Some(id) = key.strip_prefix("menu:") {
+        return crate::examples::menus::command_label(id);
+    }
     WORDS
         .iter()
         .chain(super::means_test::ALL)

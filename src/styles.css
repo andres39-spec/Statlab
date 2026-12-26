@@ -597,6 +597,14 @@ select {
   text-align: left;
 }
 
+/* A sentence in a table runs onto more lines rather than stretching it. */
+.stats__table td.stats__long {
+  min-width: 15em;
+  max-width: 30em;
+  white-space: normal;
+  vertical-align: top;
+}
+
 .explain {
   margin: 6px 0 2px;
   font-size: 13px;
@@ -3429,6 +3437,148 @@ select {
   .axis-order__flip,
   .axis-order__move {
     min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/* ---- The Assistant (P10): one question at a time, then the data ------------ */
+
+.assistant {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.assistant__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 34px;
+}
+
+.assistant__progress {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.assistant__question {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.assistant__asks {
+  margin: 4px 0;
+  padding: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* The heading takes focus when the step changes; it is not a control, so it draws no ring of one. */
+.assistant__asks:focus {
+  outline: none;
+}
+
+.assistant__hint,
+.assistant__why {
+  max-width: 68ch;
+  margin: 0 0 6px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.assistant__answer {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.assistant__answer:hover {
+  background: var(--surface-hover);
+}
+
+.assistant__answer:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.assistant__answer:has(input:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.assistant__answer input {
+  flex: none;
+  margin: 3px 0 0;
+}
+
+.assistant__words {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.assistant__label {
+  font-weight: 600;
+}
+
+.assistant__meaning {
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.assistant__answer:has(input:checked) .assistant__meaning {
+  color: var(--text);
+}
+
+.assistant__answers {
+  margin: 0 0 12px;
+}
+
+.assistant__answers summary {
+  min-height: 28px;
+  cursor: pointer;
+}
+
+.assistant__answers dl {
+  margin: 4px 0 0;
+}
+
+.assistant__answers dt {
+  color: var(--text-muted);
+}
+
+.assistant__answers dd {
+  margin: 0 0 6px;
+}
+
+.assistant__wrong {
+  color: var(--danger);
+}
+
+.assistant__wrong p,
+.assistant__wrong ul {
+  margin: 0;
+}
+
+.assistant__wrong ul {
+  padding-left: 20px;
+}
+
+@media (pointer: coarse) {
+  .assistant__back,
+  .assistant__answers summary {
     min-height: 44px;
   }
 }

@@ -37,7 +37,7 @@ fn templates() -> &'static [Template] {
     static TEMPLATES: OnceLock<Vec<Template>> = OnceLock::new();
     TEMPLATES.get_or_init(|| {
         let mut templates: Vec<Template> =
-            ENGINE_ERRORS.iter().map(|&(en, es)| Template { segments: en.split("{}").collect(), es }).collect();
+            ENGINE_ERRORS.iter().chain(CARD_ERRORS).map(|&(en, es)| Template { segments: en.split("{}").collect(), es }).collect();
         templates.sort_by_key(|template| std::cmp::Reverse(template.segments.iter().map(|segment| segment.len()).sum::<usize>()));
         templates
     })
@@ -1780,4 +1780,19 @@ pub const ENGINE_ERRORS: &[(&str, &str)] = &[
         "Demasiados sitios distintos para dibujar: como máximo {} en una oblea y {} entre todas.",
     ),
     ("The edge exclusion leaves no site on a wafer.", "La exclusión del borde no deja ningún sitio en una oblea."),
+    // P10: the Assistant's report cards (assistant.rs).
+    ("The report card needs its {} section.", "La boleta de revisión necesita su sección {}."),
+    ("A report card cannot check another report card.", "Una boleta de revisión no puede revisar otra boleta."),
+];
+
+/// What a report card's builder refuses before the engine runs (`scripts/assistant.rs`, P10), in
+/// Spanish: the same templates, of messages the engine never gives.
+pub const CARD_ERRORS: &[(&str, &str)] = &[
+    (
+        "The report card checks the values themselves, so it needs them in columns rather than summarized.",
+        "La boleta revisa los valores mismos, así que los necesita en columnas y no resumidos.",
+    ),
+    ("The report card checks one column at a time for this test.", "Para esta prueba, la boleta revisa una columna a la vez."),
+    ("The report card needs at least one value.", "La boleta necesita al menos un valor."),
+    ("The report card needs the analysis it checks.", "La boleta necesita el análisis que revisa."),
 ];

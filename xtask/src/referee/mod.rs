@@ -83,6 +83,8 @@ mod cluster;
 mod smoothing;
 // P9: Winters' method.
 mod winters;
+// P10: the Assistant's report cards.
+pub mod assistant;
 
 use std::io::{BufRead, BufReader, Write};
 use std::panic::AssertUnwindSafe;
@@ -534,6 +536,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(multivariate_pca_item::TESTS);
     // P9: Winters' method.
     tests.extend_from_slice(winters::TESTS);
+    tests.extend_from_slice(assistant::TESTS);
     tests.extend_from_slice(end_count::TESTS);
     tests.extend_from_slice(probability_plot::TESTS);
     tests.extend_from_slice(distribution_plot::TESTS);

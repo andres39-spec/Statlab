@@ -315,3 +315,13 @@ fn translates_at_display_time_and_keeps_the_slots() {
     assert_eq!(es("Something new went wrong."), "Something new went wrong.");
     assert_eq!(es(""), "");
 }
+
+/// The report cards' own refusals (P10), which their builder gives before the engine runs.
+#[test]
+fn says_the_report_cards_refusals_in_spanish() {
+    let source = include_str!("../src/scripts/assistant.rs");
+    for (en, es) in statlab_report::i18n::engine_errors::CARD_ERRORS {
+        assert!(source.contains(en), "the builder no longer says: {en}");
+        assert_eq!(engine_error(en, Lang::Es), *es);
+    }
+}

@@ -74,7 +74,8 @@ fn the_examples_use_every_stat_and_graph_command_that_works() {
                 .collect::<Vec<_>>()
         })
         .collect();
-    let unused: Vec<&&str> = ANALYSIS_IDS.iter().filter(|id| !used.contains(id)).collect();
+    // The Assistant's report cards check these same analyses: a card or two show them.
+    let unused: Vec<&&str> = ANALYSIS_IDS.iter().filter(|id| !id.starts_with("assistant.") && !used.contains(id)).collect();
     assert_eq!(unused, Vec::<&&str>::new());
 }
 
@@ -465,5 +466,16 @@ fn the_file_for_ai_assistants_keeps_trademarks_out() {
         for name in [concat!("mini", "tab"), "red x", "shainin", "isoplot", "sixpack"] {
             assert!(!lower.contains(name), "{name}");
         }
+    }
+}
+
+// ---- The Assistant's questions (P10) ---------------------------------------------------------
+
+#[test]
+fn the_assistants_questions_and_report_cards_are_free_of_trademarks() {
+    let tree = include_str!("../src/assistant/tree.rs");
+    let words = include_str!("../src/views/plain/assistant.rs");
+    for text in [tree, words].into_iter().flat_map(|source| source.split('"').skip(1).step_by(2)) {
+        assert_eq!(trademark(text), None, "{text}");
     }
 }

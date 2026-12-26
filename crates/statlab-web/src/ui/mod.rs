@@ -13,6 +13,7 @@ mod analyses;
 mod anom_dialogs;
 mod anova_dialogs;
 mod app;
+mod assistant;
 mod association_dialogs;
 mod autosave;
 mod basic_dialogs;

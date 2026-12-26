@@ -22,7 +22,7 @@ use statlab_report::i18n::{Lang, Localized, strings as ui, translate};
 use statlab_report::scripts::rust_program::rust_program;
 use statlab_report::views::result_strings as results;
 use statlab_report::views::results::AnalysisResult;
-use statlab_report::views::{ResultView, ViewGraph, ViewTable, result_view};
+use statlab_report::views::{ResultView, ViewGraph, ViewTable, is_long, result_view};
 use statlab_report::writers::notebook::{NotebookResult, notebook, notebook_name};
 use wasm_bindgen::prelude::*;
 
@@ -1137,7 +1137,8 @@ fn stats_table(pane: Pane, view: ViewTable) -> impl IntoView {
                                         .enumerate()
                                         .map(|(i, cell)| {
                                             let numeric = numeric.get(i + 1) == Some(&true);
-                                            view! { <td class=(!numeric).then_some("stats__text")>{cell}</td> }
+                                            let long = !numeric && is_long(&cell);
+                                            view! { <td class=(!numeric).then_some("stats__text") class:stats__long=long>{cell}</td> }
                                         })
                                         .collect_view()}
                                 </tr>

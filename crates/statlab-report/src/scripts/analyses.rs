@@ -272,6 +272,14 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.time-series.double-exponential", "double_exponential_smoothing.py"),
     // P9: Winters' method.
     ("stat.time-series.winters", "winters_method.py"),
+    // P10: the Assistant's report cards.
+    ("assistant.msa", "report_card_measurement.py"),
+    ("assistant.capability", "report_card_capability.py"),
+    ("assistant.graphs", "report_card_graph.py"),
+    ("assistant.tests", "report_card_comparison.py"),
+    ("assistant.regression", "report_card_regression.py"),
+    ("assistant.doe", "report_card_experiment.py"),
+    ("assistant.control-charts", "report_card_control_chart.py"),
 ];
 
 // ---- Settings as the builders take them ----
@@ -1759,6 +1767,8 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 level: number(s, "level")?,
             },
         )?,
+        // P10: the Assistant's report cards.
+        _ if id.starts_with("assistant.") => super::assistant::assistant_script(id, ws, s, regional, natural)?,
         _ if id.starts_with("stat.control-charts.") && ANALYSES.iter().any(|(known, _)| *known == id) => {
             let kind = id.rsplit('.').next().unwrap_or_default();
             let built = control_chart_script(ws, &chart_settings(kind, s)?, regional);

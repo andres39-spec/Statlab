@@ -5,6 +5,7 @@
 //! medians, the bootstrap and randomization test, and the tests of their spread: each head's
 //! standard deviation against the filler's, and the two heads' against each other.
 
+use statlab_data::json::Js;
 use statlab_data::worksheet::ColumnType;
 
 use super::data::{FILL_HEAD_1, FILL_HEAD_2, numbers};
@@ -142,6 +143,15 @@ pub fn fill_weights() -> Example {
                 object([("columns", names(c, ["head1", "head2"])), ("coverage", number(95.0)), ("confidence", number(95.0))])
             }),
             N::toleranceInterval,
+            step("assistant.tests", |c, _| {
+                let settings = object([("first", text(c("head1"))), ("second", text(c("head2")))]);
+                object([
+                    ("analysis", object([("command", text("stat.basic.two-t")), ("settings", settings)])),
+                    ("difference", number(1.0)),
+                    ("inOrder", Js::Bool(true)),
+                ])
+            }),
+            N::reportCard,
             N::conclusion,
         ],
     }

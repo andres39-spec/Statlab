@@ -11,6 +11,8 @@
 
 use crate::js;
 use crate::json::{self, Js};
+use crate::recipe::recipe_defaults;
+use crate::settings::shape_of;
 
 /// Something wrong in a value, at a path such as "subgroup.value" or "tests[1]" ("" for the whole value).
 #[derive(Clone, Debug, PartialEq)]
@@ -82,6 +84,9 @@ pub enum Shape {
     Column,
     /// A column that may be left out: -1 in the settings, null in JSON.
     OptionalColumn,
+    /// Another command with its own settings, as a recipe's step gives them (P10's report cards):
+    /// one of these commands, its settings over that command's defaults.
+    Step(&'static [&'static str]),
 }
 
 pub fn num() -> Shape {
@@ -185,6 +190,10 @@ impl Shape {
             Shape::Tagged { variants, .. } => variants.iter().map(|(_, variant)| variant.doc(true)).collect::<Vec<_>>().join(" | "),
             Shape::Column => "column name".to_owned(),
             Shape::OptionalColumn => "column name | null".to_owned(),
+            Shape::Step(commands) => {
+                let commands: Vec<String> = commands.iter().map(|id| json::stringify(&Js::String((*id).to_owned()))).collect();
+                format!("{{ \"command\": {}, \"settings\": that command's settings }}", commands.join(" | "))
+            }
         }
     }
 
@@ -303,6 +312,47 @@ impl Shape {
                     None => expected(report, "column name | null".to_owned()),
                 },
             },
+            Shape::Step(commands) => {
+                let Js::Object(entries) = value else { return expected(report, self.doc(false)) };
+                let mut bad = false;
+                for (key, _) in json::ordered(entries) {
+                    if key != "command" && key != "settings" {
+                        report.push(Problem { path: join(path, key), kind: ProblemKind::Unknown, expected: None });
+                        bad = true;
+                    }
+                }
+                let shape = match value.get("command") {
+                    Some(Js::String(id)) if commands.contains(&id.as_str()) => shape_of(id).map(|shape| (id, shape)),
+                    _ => None,
+                };
+                let Some((id, shape)) = shape else {
+                    let names = Shape::Choice(commands.iter().map(|id| Js::String((*id).to_owned())).collect()).doc(true);
+                    let kind = if value.get("command").is_some() { ProblemKind::Expected } else { ProblemKind::Missing };
+                    report.push(Problem { path: join(path, "command"), kind, expected: Some(names) });
+                    return None;
+                };
+                let settings = match value.get("settings") {
+                    Some(Js::Object(given)) => {
+                        // The defaults are written as JSON and so are the settings, one field over the other.
+                        let mut merged: Vec<(String, Js)> =
+                            recipe_defaults(id).into_iter().map(|(key, value)| (key.to_owned(), value)).collect();
+                        for (key, value) in given {
+                            match merged.iter_mut().find(|(known, _)| known == key) {
+                                Some(entry) => entry.1 = value.clone(),
+                                None => merged.push((key.clone(), value.clone())),
+                            }
+                        }
+                        Js::Object(merged)
+                    }
+                    Some(other) => other.clone(),
+                    None => Js::Object(recipe_defaults(id).into_iter().map(|(key, value)| (key.to_owned(), value)).collect()),
+                };
+                let read = shape.read(&settings, find, report, &join(path, "settings"))?;
+                if bad {
+                    return None;
+                }
+                Some(Js::Object(vec![("command".to_owned(), Js::String(id.clone())), ("settings".to_owned(), read)]))
+            }
         }
     }
 
@@ -338,6 +388,15 @@ impl Shape {
                 Js::Number(x) if *x < 0.0 => Js::Null,
                 _ => Js::String(name(index(value))),
             },
+            Shape::Step(_) => {
+                let shape = match value.get("command") {
+                    Some(Js::String(id)) => shape_of(id).map(|shape| (id, shape)),
+                    _ => None,
+                };
+                let Some((id, shape)) = shape else { return value.clone() };
+                let settings = shape.write(value.get("settings").unwrap_or(&Js::Null), name);
+                Js::Object(vec![("command".to_owned(), Js::String(id.clone())), ("settings".to_owned(), settings)])
+            }
             Shape::Bool | Shape::Num { .. } | Shape::Text(_) | Shape::Choice(_) => value.clone(),
         }
     }

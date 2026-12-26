@@ -14,7 +14,7 @@ use statlab_data::recipe_data::read_recipe_data;
 use statlab_data::regional::{Decimal, Regional};
 use statlab_data::worksheet::{Worksheet, empty_worksheet, row_count, used_column_count};
 use statlab_report::examples::ai_file::{AiFileOptions, Via, ai_file};
-use statlab_report::examples::menus::command_title;
+use statlab_report::examples::menus::{command_title, result_title};
 use statlab_report::examples::recipe_strings as recipes;
 use statlab_report::i18n::engine_errors::engine_error;
 use statlab_report::i18n::{Lang, Localized, plural, strings as ui, translate};
@@ -441,7 +441,7 @@ impl<'a> Session<'a> {
         };
         let name = match id {
             Some(id) => {
-                let title = command_title(id);
+                let title = result_title(id);
                 match self.lang {
                     Lang::En => title.en,
                     Lang::Es => title.es,

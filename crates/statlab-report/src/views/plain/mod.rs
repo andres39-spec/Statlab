@@ -85,6 +85,8 @@ pub mod winters;
 pub mod binned_scatter;
 pub mod parallel_plot;
 pub mod wafer;
+// P10: the Assistant's report cards.
+pub mod assistant;
 pub mod words;
 
 use serde_json::{Value, json};
@@ -161,6 +163,8 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         .chain(parallel_plot::WORDS)
         .chain(binned_scatter::WORDS)
         .chain(wafer::WORDS)
+        // P10: the Assistant's report cards.
+        .chain(assistant::WORDS)
 }
 
 /// In plain words and The details of a result whose view writes them from its own numbers (the
