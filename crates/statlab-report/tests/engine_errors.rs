@@ -185,7 +185,7 @@ fn messages_in(sources: Vec<(String, String)>, calls: &[&str]) -> BTreeMap<Strin
         let mut i = 0;
         while i < bytes.len() {
             let Some(call) = calls.iter().find(|call| {
-                code[i..].starts_with(**call)
+                bytes[i..].starts_with(call.as_bytes())
                     && (call.starts_with("EngineError")
                         || call.starts_with("ok_or")
                         || i == 0
@@ -222,7 +222,7 @@ fn messages_in(sources: Vec<(String, String)>, calls: &[&str]) -> BTreeMap<Strin
                     j += len;
                     continue;
                 }
-                if code[j..].starts_with("format!(") {
+                if bytes[j..].starts_with(b"format!(") {
                     stack.push(Paren::Format);
                     j += "format!(".len();
                     continue;
@@ -316,8 +316,8 @@ fn each_pair_has_the_same_slots_and_reads_in_spanish() {
         assert_ne!(en, es, "{en:?} is not translated");
         assert_eq!(es.trim(), *es, "{es:?} has spaces at its ends");
         assert!(!es.contains("  "), "{es:?} has a double space");
-        let last = es.chars().last().unwrap();
-        assert_eq!(en.chars().last(), Some(last), "{en:?} and {es:?} end differently");
+        let end = |text: &str| text.chars().last().filter(|c| !c.is_alphabetic());
+        assert_eq!(end(en), end(es), "{en:?} and {es:?} end differently");
     }
     for (en, es) in WORDS.iter().chain(BUILDER_WORDS) {
         assert_ne!(en, es);

@@ -142,9 +142,9 @@ fn check(
         AnalysisResult::Test(result) if command == "stat.regression.fitted-line" => {
             let marks = &result.curves[0].marks;
             let settings = &shown["source"]["settings"];
-            let column = |key: &str| worksheet.columns[settings[key].as_u64().unwrap() as usize].name.as_str();
-            same(column("x"), brush::CURVES, 0, &marks.iter().map(|(x, _)| *x).collect::<Vec<_>>());
-            same(column("y"), brush::CURVES, 0, &marks.iter().map(|(_, y)| *y).collect::<Vec<_>>());
+            let column = |key: &str| settings[key].as_str().unwrap();
+            same(column("predictor"), brush::CURVES, 0, &marks.iter().map(|(x, _)| *x).collect::<Vec<_>>());
+            same(column("response"), brush::CURVES, 0, &marks.iter().map(|(_, y)| *y).collect::<Vec<_>>());
         }
         _ => {}
     }
