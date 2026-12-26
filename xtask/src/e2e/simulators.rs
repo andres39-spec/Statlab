@@ -47,6 +47,7 @@ fn start_line(page: &mut Page, panel: El, seed: &str, level: &str) -> Result<()>
 
 fn line(site: &Site) -> Result<()> {
     let mut page = site.open(mx())?;
+    let tall = page.eval("document.documentElement.scrollHeight")?;
     let panel = open(&mut page)?;
     // No process number that is not a whole number above 0.
     type_into(&mut page, panel, "Process number (seed)", "0")?;
@@ -83,6 +84,8 @@ fn line(site: &Site) -> Result<()> {
     }
     wait_said(&mut page, panel, "20.0108")?;
     page.wait_for("the chart to follow", |page| Ok(page.text(chart)?.contains("1 point fails a test for special causes: 28 (test 1)")))?;
+    // A long panel scrolls inside its own frame, not the page.
+    assert_eq!(page.eval("document.documentElement.scrollHeight")?, tall);
     press_button(&mut page, Some(panel), "Stop and look for a cause")?;
     wait_said(&mut page, panel, "You found it: the insert's edge was chipped.")?;
     press_button(&mut page, Some(panel), "End and show the truth")?;

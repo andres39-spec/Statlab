@@ -14,7 +14,7 @@ The **machining line simulator** is a virtual lathe that turns one shaft a minut
 
 Imagine learning to drive on a closed track: the car is real enough to teach you, and nobody gets hurt. This is a closed track for running a machine. The lathe makes shafts that are all a little different, as every real machine does. Most of the time those differences mean nothing, and touching the machine only makes things worse. Once in a while something really changes, and every minute you wait makes more bad shafts.
 
-The skill is telling the two apart. A control chart does it: it draws your samples in order between two lines, the control limits, which mark how far the samples wander on ordinary days, when nothing has changed. While the points stay between the lines, leave the machine alone. When a point crosses a line, stop and look for the reason.
+The skill is telling the two apart. A control chart does it: it draws your samples in the order you took them, between two lines, the control limits, which mark how far the samples wander on ordinary days, when nothing has changed. While the points stay between the lines, leave the machine alone. When a point crosses a line, stop and look for the reason.
 
 ## When to use it
 
