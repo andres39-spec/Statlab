@@ -117,7 +117,7 @@ pub(crate) fn edit_entry(app: App, id: &str, run: AnalysisRun) {
     UPDATING.with_borrow_mut(|updating| updating.insert(id.to_owned()));
     INVALID.with_borrow_mut(|invalid| invalid.remove(id));
     mark(app, id, Some(Freshness::Updating));
-    app.ran_analysis(&run.id, &run.source);
+    app.ran_analysis(&run.id, &run.source, id);
     run_in_place(app, id, run, true);
 }
 

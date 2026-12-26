@@ -10,6 +10,7 @@ pub const TESTS: &[Test] = &[
     ("history: lists what was run, in order, and saves it as a recipe with its Data and Calc commands", saves),
     ("history: runs the commands ticked again on the worksheet as it is now", runs_again),
     ("history: what was undone is marked and left out", undone),
+    ("history: a result's edited settings take the place of its earlier ones", replaced),
     ("history: says why when a command can no longer run", refused),
     ("history: starts empty, and again with a new project", empty),
     ("recipe: Data and Calc commands change the worksheet for the steps after them, each one undo step", version_3),
@@ -136,6 +137,25 @@ fn undone(site: &Site) -> Result<()> {
     wait_column(&mut page, 0, &["4.9"])?;
     open(&mut page)?;
     assert_eq!(boxes(&mut page)?[1][0], true);
+    page.no_errors()
+}
+
+fn replaced(site: &Site) -> Result<()> {
+    let mut page = start(site)?;
+    let dialog = open_dialog(&mut page, &["Graph", "Histogram"], "Histogram")?;
+    press_button(&mut page, Some(dialog), "OK")?;
+    finished_entry(&mut page)?;
+    press_button(&mut page, None, "Edit settings…")?;
+    let dialog = page.find(None, "dialog", Name::Is("Histogram"))?;
+    press_button(&mut page, Some(dialog), "Update result")?;
+    let undo = page.find(None, "button", Name::Is("Undo"))?;
+    let (stands, before) = (json!([true, "Histogram · Weight"]), json!([false, "Histogram · Weight · its settings were changed later"]));
+    let dialog = open(&mut page)?;
+    assert_eq!(boxes(&mut page)?, json!([before, stands]));
+    press_button(&mut page, Some(dialog), "Cancel")?;
+    page.click(undo)?;
+    open(&mut page)?;
+    assert_eq!(boxes(&mut page)?, json!([stands, [false, "Histogram · Weight · undone"]]));
     page.no_errors()
 }
 

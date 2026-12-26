@@ -18,6 +18,8 @@ pub(crate) struct Done {
     /// Whether it changed the worksheet, as one undo step.
     pub changes: bool,
     pub undone: Undone,
+    /// The Output entry an analysis's result is in.
+    pub entry: Option<String>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -27,6 +29,8 @@ pub(crate) enum Undone {
     Yes,
     /// Undone, and changed over since.
     ForGood,
+    /// An analysis whose result was given other settings since.
+    Replaced,
 }
 
 /// One line of the history: a command, or the changes made by hand one after another.
@@ -51,6 +55,11 @@ impl SessionHistory {
                 }
             }
         }
+        if done.entry.is_some() {
+            for each in self.done.iter_mut().filter(|each| each.entry == done.entry && each.undone == Undone::No) {
+                each.undone = Undone::Replaced;
+            }
+        }
         self.done.push(done);
         if self.done.len() > MAX_KEPT {
             self.done.remove(0);
@@ -66,6 +75,17 @@ impl SessionHistory {
     pub fn redo(&mut self) {
         if let Some(done) = self.done.iter_mut().find(|done| done.undone == Undone::Yes) {
             done.undone = Undone::No;
+        }
+    }
+
+    /// An edited result was put back as it was: its last settings no longer stand, the ones before do.
+    pub fn put_back(&mut self, entry: &str) {
+        let mut same = self.done.iter_mut().rev().filter(|done| done.entry.as_deref() == Some(entry));
+        if let Some(last) = same.next() {
+            last.undone = Undone::ForGood;
+        }
+        if let Some(before) = same.find(|done| done.undone == Undone::Replaced) {
+            before.undone = Undone::No;
         }
     }
 
@@ -108,6 +128,7 @@ mod tests {
             step: step.then_some(Js::Null),
             changes,
             undone: Undone::No,
+            entry: None,
         }
     }
 
@@ -135,6 +156,24 @@ mod tests {
         assert_eq!(history.get(1).unwrap().undone, Undone::ForGood);
         history.redo();
         assert_eq!(history.usual(), [0, 2, 3, 4]);
+    }
+
+    #[test]
+    fn an_edited_result_takes_the_place_of_its_earlier_settings() {
+        let mut history = SessionHistory::default();
+        let result = |entry: &str| Done { entry: Some(entry.to_owned()), ..done(Some("graph.histogram"), true, false) };
+        for entry in ["a", "b", "a", "a"] {
+            history.push(result(entry));
+        }
+        assert_eq!(undone(&history), [Undone::Replaced, Undone::No, Undone::Replaced, Undone::No]);
+        history.put_back("a");
+        assert_eq!(undone(&history), [Undone::Replaced, Undone::No, Undone::No, Undone::ForGood]);
+        assert_eq!(history.usual(), [1, 2]);
+        // Redo is for the worksheet.
+        history.redo();
+        assert_eq!(history.usual(), [1, 2]);
+        history.put_back("gone");
+        assert_eq!(history.usual(), [1, 2]);
     }
 
     #[test]

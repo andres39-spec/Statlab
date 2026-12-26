@@ -85,6 +85,7 @@ pub const historyByHand: Localized =
     w("{count} changes made by hand in the worksheet", "{count} cambios hechos a mano en la hoja de trabajo");
 pub const historyNotStep: Localized = w("not in a script", "no entra en un guion");
 pub const historyUndone: Localized = w("undone", "deshecho");
+pub const historyReplaced: Localized = w("its settings were changed later", "sus ajustes se cambiaron después");
 pub const historyLeavesOut: Localized = w(
     "A script leaves out what was typed, pasted, imported, or inserted and deleted as rows and columns, and the designs and run sheets you created. If later commands need those columns, make sure the worksheet has them before you run the script.",
     "Un guion no incluye lo que se escribió, pegó o importó, las filas y columnas que se insertaron o eliminaron, ni los diseños y hojas de corridas que creaste. Si los comandos siguientes necesitan esas columnas, asegúrate de que la hoja de trabajo las tenga antes de ejecutar el guion.",

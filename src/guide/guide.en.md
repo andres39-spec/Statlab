@@ -359,7 +359,7 @@ Columns are found by name, in any case; a column without a name is `C1`, `C2` an
 - **Save as recipe…** writes them as a recipe file: a script that repeats the whole job, from sorting and calculating columns to the charts, on next week's data. Give it a name first.
 - **Copy** puts the same recipe on the clipboard.
 
-A command you undid is marked **undone** and starts unticked. A script leaves out what you typed, pasted or imported, rows and columns you inserted or deleted by hand, and the run sheets of experiments and gage studies: the list says so where they happened. If a later command needs those columns, the worksheet must have them before you run the script.
+A command you undid is marked **undone** and starts unticked, and so do the earlier settings of a result you [edited](#remember). A script leaves out what you typed, pasted or imported, rows and columns you inserted or deleted by hand, and the run sheets of experiments and gage studies: the list says so where they happened. If a later command needs those columns, the worksheet must have them before you run the script.
 
 The history belongs to this session: opening or starting a project begins a new one. To keep the work, save it as a recipe. A recipe with Data or Calc commands is written as version 3, which an earlier StatLab refuses rather than run in part; one with analyses only is still version 2.
 

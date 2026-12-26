@@ -359,7 +359,7 @@ Las columnas se buscan por nombre, sin importar mayúsculas; una columna sin nom
 - **Guardar como receta…** los escribe como un archivo de receta: un guion que repite todo el trabajo, desde ordenar y calcular columnas hasta las gráficas, con los datos de la próxima semana. Ponle nombre antes.
 - **Copiar** pone la misma receta en el portapapeles.
 
-Un comando que deshiciste lleva la marca **deshecho** y empieza sin marcar. Un guion no incluye lo que escribiste, pegaste o importaste, las filas y columnas que insertaste o eliminaste a mano, ni las hojas de corridas de experimentos y estudios del instrumento: la lista lo dice donde ocurrió. Si un comando posterior necesita esas columnas, la hoja debe tenerlas antes de que ejecutes el guion.
+Un comando que deshiciste lleva la marca **deshecho** y empieza sin marcar, igual que los ajustes anteriores de un resultado que [editaste](#remember). Un guion no incluye lo que escribiste, pegaste o importaste, las filas y columnas que insertaste o eliminaste a mano, ni las hojas de corridas de experimentos y estudios del instrumento: la lista lo dice donde ocurrió. Si un comando posterior necesita esas columnas, la hoja debe tenerlas antes de que ejecutes el guion.
 
 El historial es de esta sesión: abrir o empezar un proyecto comienza otro. Para conservar el trabajo, guárdalo como receta. Una receta con comandos de Datos o Calc se escribe como versión 3, que un StatLab anterior rechaza en lugar de ejecutarla a medias; una que solo tiene análisis sigue siendo versión 2.
 

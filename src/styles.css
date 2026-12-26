@@ -3365,6 +3365,10 @@ select {
   font-weight: 600;
 }
 
+.preferences__group .tool__row {
+  align-items: flex-start;
+}
+
 .history__pick,
 .history__save {
   display: flex;

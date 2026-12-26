@@ -88,7 +88,7 @@ pub(crate) fn localized(words: &Localized) -> Js {
 }
 
 fn done(command: Option<&str>, said: [String; 2], step: Option<Js>) -> Done {
-    Done { command: command.map(str::to_owned), said, step, changes: false, undone: Undone::No }
+    Done { command: command.map(str::to_owned), said, step, changes: false, undone: Undone::No, entry: None }
 }
 
 pub(crate) fn title_of(title: &Title) -> Js {
@@ -550,6 +550,8 @@ impl App {
     /// Put back the result Edit settings last changed, as it was.
     pub fn undo_edit(self) {
         let Some(before) = self.output.with_untracked(|output| output.edited.clone()) else { return };
+        let put_back = json::text(before.get("id")).unwrap_or_default().to_owned();
+        self.ran.update_value(|ran| ran.put_back(&put_back));
         self.set_output(true, |output| {
             output.edited = None;
             let id = json::text(before.get("id"));
@@ -822,19 +824,19 @@ impl App {
         }
     }
 
-    /// An analysis in the history: its columns, and its settings as a recipe's step.
-    pub fn ran_analysis(self, id: &str, source: &Js) {
+    /// An analysis in the history: its columns, its settings as a recipe's step and its result's entry.
+    pub fn ran_analysis(self, id: &str, source: &Js, entry: &str) {
         let columns: Vec<&str> =
             json::array(source.get("columns")).unwrap_or_default().iter().filter_map(|column| json::text(Some(column))).collect();
         let settings = source.get("settings").cloned().unwrap_or(Js::Null);
         let step = fields(vec![("command", text(id)), ("settings", settings)]);
         let columns = columns.join(", ");
-        self.ran.update_value(|ran| ran.push(done(Some(id), [columns.clone(), columns], Some(step))));
+        let done = Done { entry: Some(entry.to_owned()), ..done(Some(id), [columns.clone(), columns], Some(step)) };
+        self.ran.update_value(|ran| ran.push(done));
     }
 
     /// Run an analysis and show it in the Output pane, first as running, then with its result.
     pub fn run_analysis(self, id: &str, run: AnalysisRun) {
-        self.ran_analysis(id, &run.source);
         let entry = self.log(vec![
             ("kind", text("analysis")),
             ("analysis", text(id)),
@@ -844,6 +846,7 @@ impl App {
             ("status", fields(vec![("state", text("running"))])),
             ("source", run.source.clone()),
         ]);
+        self.ran_analysis(id, &run.source, &entry);
         // A result run while the project's workspace has a current phase belongs to that phase, or
         // to the phase whose suggestions started it.
         let workspace = self.workspace();

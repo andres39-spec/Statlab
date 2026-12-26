@@ -131,12 +131,16 @@ fn command_line(tool: Tool, history: &crate::session_history::SessionHistory, in
     let name = move || if lang.get() == Lang::Es { title.es.clone() } else { title.en.clone() };
     let said = done.said.clone();
     let has_said = !said[0].is_empty();
-    let undone = done.undone != Undone::No;
+    let undone = match done.undone {
+        Undone::No => None,
+        Undone::Replaced => Some(pf::historyReplaced),
+        Undone::Yes | Undone::ForGood => Some(pf::historyUndone),
+    };
     let about = view! {
         <span>
             {name}
             {has_said.then(|| view! { <span class="recipe__columns">" · " {move || said[usize::from(code(lang.get()) == "es")].clone()}</span> })}
-            {undone.then(|| view! { <span class="recipe__columns">" · " {tool.t(pf::historyUndone)}</span> })}
+            {undone.map(|words| view! { <span class="recipe__columns">" · " {tool.t(words)}</span> })}
             {done.step.is_none().then(|| view! { <span class="recipe__columns">" · " {tool.t(pf::historyNotStep)}</span> })}
         </span>
     };
