@@ -9,6 +9,7 @@ use crate::Result;
 
 pub const TESTS: &[Test] = &[
     ("assistant: the questions lead to a 2-sample t with its report card", compares_two_machines),
+    ("assistant: the report card follows the result its settings change, and Undo puts both back", card_follows),
     ("assistant: the keyboard alone goes through the questions and back", by_keyboard),
     ("assistant: says what is wrong with the columns before it runs", says_what_is_wrong),
     ("assistant: a process against its limits gets its report card on a narrow screen in Spanish", capability_on_a_phone),
@@ -78,6 +79,8 @@ fn compares_two_machines(site: &Site) -> Result<()> {
     // Nothing is chosen for the person: Next waits for an answer.
     let next = page.find(Some(dialog), "button", Name::Is("Next"))?;
     assert_eq!(page.prop(next, "disabled")?, json!(true));
+    let text = page.text(dialog)?;
+    assert!(text.contains("Choose an answer to go on.") && !text.contains("Something is missing"), "{text}");
     answer(&mut page, dialog, "An average")?;
     answer(&mut page, dialog, "Another group")?;
     // Back shows the answer given, still marked.
@@ -102,6 +105,35 @@ fn compares_two_machines(site: &Site) -> Result<()> {
     assert_eq!(commands, ["stat.basic.two-t", "assistant.tests"]);
     assert_eq!(sent[1]["call"]["input"]["options"]["difference"], 1.0);
     assert!(page.all(None, "dialog", Name::Any)?.is_empty());
+    page.no_errors()
+}
+
+fn card_follows(site: &Site) -> Result<()> {
+    let mut page = open(site, mx().worksheet(two_machines()), "20.1")?;
+    let dialog = open_dialog(&mut page, &["Assistant", "Compare with a target"], COMPARE)?;
+    answer(&mut page, dialog, "An average")?;
+    answer(&mut page, dialog, "Another group")?;
+    answer(&mut page, dialog, "No, different items")?;
+    answer(&mut page, dialog, "One column for each group")?;
+    press_button(&mut page, Some(dialog), "Run with a report card")?;
+    let (first, card) = both(&mut page)?;
+    let result = entries(&mut page)?[0];
+    press_button(&mut page, Some(result), "Edit settings…")?;
+    let dialog = page.find(None, "dialog", Name::Is("2-sample t"))?;
+    let equal = page.find(Some(dialog), "checkbox", Name::Starts("Assume equal variances"))?;
+    page.click(equal)?;
+    press_button(&mut page, Some(dialog), "Update result")?;
+    page.wait_eq(4, |page| Ok(requests(page)?.len()))?;
+    both(&mut page)?;
+    // The card checks the test as it now is, pooled, and not the one it first stood beside.
+    let sent = requests(&mut page)?;
+    let commands: Vec<&str> = sent.iter().filter_map(|request| request["call"]["command"].as_str()).collect();
+    assert_eq!(commands[2..], ["assistant.tests", "stat.basic.two-t"]);
+    assert_eq!(sent[2]["call"]["input"]["sections"]["analysis"]["input"], sent[3]["call"]["input"]);
+    assert_ne!(sent[1]["call"]["input"]["sections"]["analysis"]["input"], sent[3]["call"]["input"]);
+    let pane = page.css_one(None, ".output__undo")?.ok_or("no Undo")?;
+    press_button(&mut page, Some(pane), "Undo")?;
+    page.wait_for("both as they were", |page| Ok(both(page)? == (first.clone(), card.clone())))?;
     page.no_errors()
 }
 

@@ -61,7 +61,7 @@ If you already know the command you need, run it from the Stat or Graph menu; no
 | Check | Good | Caution | Stop | Why there |
 | --- | --- | --- | --- | --- |
 | Enough data | 100 values in 20 subgroups | 25 to 99, or fewer subgroups | Below 25 | The index is known within about 15% from 100 values and about 30% from 25 |
-| Stable process | Points outside as allowed (for other shapes than the normal, runs p of 0.01 or more) | More, or p below 0.01 | 3 or more, and over a tenth of the points | An index describes a process only if there is one process |
+| Stable process | Points outside as allowed (for other shapes than the normal, runs p of 0.01 or more) | More, or p below 0.01 | 4 or more, and over a tenth of the points | An index describes a process only if there is one process |
 | Shape of the data, against the distribution used | Anderson-Darling p of 0.01 or more | Below 0.01 | | The parts per million depend on the tail |
 | Recorded finely enough | Adequate by the [chunky-data check](learn:chunky-data-check) | Borderline or chunky | Severe | Rounded values hide the spread |
 | Aim and limits | Average within a quarter of the way to the nearer limit, or Ppk of 1.33 or more | Further off | | A quarter of the way costs a quarter of the capability |
@@ -71,7 +71,7 @@ If you already know the command you need, run it from the Stat or Graph menu; no
 | Check | Good | Caution | Stop | Why there |
 | --- | --- | --- | --- | --- |
 | Enough data | 20 points | 10 to 19 | Below 10 | The usual advice is 20 to 25; below 10 the limits move a great deal from one set of data to the next |
-| Points outside the limits | As allowed | More | 3 or more, and over a tenth | Limits worked out from a disturbed process are too wide |
+| Points outside the limits | As allowed | More | 4 or more, and over a tenth | Limits worked out from a disturbed process are too wide |
 | Shape of the data (single values) | Anderson-Darling p of 0.01 or more | Below 0.01 | | Skewed data put more points past one limit |
 | Each point on its own | First autocorrelation r₁ of 2.58/√n or less | Above it | | Points that follow the one before draw the limits too tight |
 | How the groups were taken | About the spread between subgroups that the spread within explains | Over 1.5 times it, or under 0.6 times it, and past chance | | Either the process moves between subgroups, or each subgroup mixes several streams |
@@ -85,7 +85,7 @@ If you already know the command you need, run it from the Stat or Graph menu; no
 | Enough parts | 10 | 5 to 9 | Below 5 | The usual study is 10 parts by 3 operators by 2 or 3 readings |
 | Enough people | 3 (2 in an agreement study) | Fewer | | One or two people say little about the rest |
 | Repeats, the same for all | Every person reads every part the same number of times, twice or more | | Otherwise | Without repeats there is no repeatability |
-| Parts that cover the range | Part averages spread over a fifth of the tolerance | Less | | Parts picked alike make any gauge look poor |
+| Parts that cover the range | Part averages spread over a fifth of the tolerance, or the process's known spread given | | | Less is not judged: a very capable process gives parts as alike as parts picked alike, which make any gauge look poor |
 | Even repeat readings | Ranges above the limit as allowed | More | | One careless reading inflates the gauge's error |
 | Recorded finely enough | A step of at most a tenth of the tolerance and of the readings' spread (a twentieth of the tolerance in a type 1 study) | Up to twice that | More | The rule of ten |
 | Type 1 study: readings | 50 | 25 to 49 | Below 25 | The usual number is 50 |
@@ -167,7 +167,7 @@ A check that never cautions is useless, and one that cautions everything is wors
 | 125 values in subgroups of 5, normal capability | 2.3% |
 | 40 single values, I-MR chart | 7.0% |
 | 125 values in subgroups of 5, Xbar-R chart | 2.3% |
-| 10 parts by 3 people by 2 readings, gage R&R | 4.3% |
+| 10 parts by 3 people by 2 readings, gage R&R | 2.3% |
 | 40 rows, regression on two predictors | 4.0% |
 | 16 runs and 3 center points, three factors | 2.3% |
 

@@ -26,6 +26,8 @@ pub struct DialogFrame {
     fallback: Option<web_sys::HtmlElement>,
     mounted: Option<Box<dyn Any>>,
     _cancel: Option<Closure<dyn FnMut(web_sys::Event)>>,
+    /// Brings back a dialog the browser closed on its own.
+    forced: Option<Closure<dyn Fn()>>,
 }
 
 #[wasm_bindgen]
@@ -73,6 +75,9 @@ impl DialogFrame {
 
     /// Closes the dialog, takes it out of the page and puts focus back where it was.
     pub fn close(&mut self) {
+        if let Some(forced) = self.forced.take() {
+            let _ = self.dialog.remove_event_listener_with_callback("close", forced.as_ref().unchecked_ref());
+        }
         if self.dialog.open() {
             self.dialog.close();
         }
@@ -157,6 +162,15 @@ fn open_under(
         let _ = on_close.call0(&JsValue::NULL);
     });
     let _ = dialog.add_event_listener_with_callback("cancel", cancel.as_ref().unchecked_ref());
+    // A second Escape (or Android's back) closes it whatever `cancel` said, when a dialog asks for an
+    // answer before it goes: only its owner takes it away, so it comes back.
+    let again = dialog.clone();
+    let forced = Closure::<dyn Fn()>::new(move || {
+        if again.is_connected() && !again.open() {
+            let _ = again.show_modal();
+        }
+    });
+    let _ = dialog.add_event_listener_with_callback("close", forced.as_ref().unchecked_ref());
     if !dialog.open() {
         let _ = dialog.show_modal();
     }
@@ -173,6 +187,7 @@ fn open_under(
         // The shell's signals (the language) stay while the dialog is open, whatever the page keeps.
         mounted: Some(Box::new((handle, frame_owner.clone(), owner.clone()))),
         _cancel: Some(cancel),
+        forced: Some(forced),
     }
 }
 

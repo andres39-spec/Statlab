@@ -8,7 +8,6 @@
 //! reload leaves nothing to put right here.
 
 use std::cell::{Cell, RefCell};
-use std::collections::VecDeque;
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -55,6 +54,9 @@ pub(crate) fn resume(app: App) {
     }
 }
 
+/// How soon after a reading an Enter with nothing typed is the same one still, in milliseconds.
+const SAME_ENTER: f64 = 1000.0;
+
 /// What the screen last said, and whether it is a problem.
 #[derive(Clone, PartialEq, Default)]
 struct Said {
@@ -86,10 +88,11 @@ struct Floor {
     typed: RwSignal<String>,
     size: RwSignal<String>,
     fields: StoredValue<Vec<RwSignal<String>>>,
-    held: RwSignal<Option<Held>>,
-    /// Readings that came while one was held, or after it in a paste.
-    behind: RwSignal<VecDeque<f64>>,
+    /// The first of the station's waiting entries, until someone says whether it is right.
+    held: Memo<Option<Held>>,
     said: RwSignal<Said>,
+    /// When a reading was last taken, in milliseconds.
+    taken: StoredValue<f64>,
     sound: RwSignal<bool>,
     audio: StoredValue<Option<web_sys::AudioContext>, LocalStorage>,
     input: NodeRef<html::Input>,
@@ -269,11 +272,15 @@ impl Floor {
         let Some((station, _)) = self.found() else { return };
         let typed = self.typed.get_untracked();
         let text = typed.trim();
-        // A gauge may end its reading with two line ends; a count left alone is none.
-        if text.is_empty() && !station.counts() {
+        // A gauge may end its reading with two line ends, and a finger may press twice: neither is
+        // another reading, nor a sample with none.
+        if text.is_empty() {
+            if station.counts() && js_sys::Date::now() - self.taken.get_value() > SAME_ENTER {
+                self.tell(pf::noneTyped, &[], true);
+            }
             return;
         }
-        let Some(value) = read_value(&station, if text.is_empty() { "0" } else { text }) else {
+        let Some(value) = read_value(&station, text) else {
             if station.counts() {
                 self.tell(pf::notACount, &[], true)
             } else {
@@ -291,56 +298,82 @@ impl Floor {
         }
     }
 
-    /// Write readings, up to one nobody would expect.
+    /// Write readings, up to one nobody would expect; while one is held, all of them wait behind it.
     fn take(self, values: Vec<f64>) {
-        self.behind.update(|behind| behind.extend(values));
-        if self.held.with_untracked(Option::is_none) {
-            self.write(None);
+        let Some((station, found)) = self.found() else { return };
+        self.taken.set_value(js_sys::Date::now());
+        let size = self.inspected(&station);
+        let fields: Vec<String> = self.fields.with_value(|fields| fields.iter().map(|field| field.get_untracked()).collect());
+        let entries = values.iter().map(|&value| Entry { time: wall_clock(), value, size, fields: fields.clone() });
+        let waiting: Vec<Entry> = station.waiting.iter().cloned().chain(entries).collect();
+        // The next sample is of the usual size unless the operator says so again.
+        if station.sized() {
+            self.size.set(shown(&station, station.size, self.app.regional.get_untracked()));
+        }
+        let Some(held) = station.waiting.first().map(|entry| self.unit(entry.value)) else {
+            return self.write(&station, &found, waiting, false);
+        };
+        self.keep(&station, waiting);
+        match values[..] {
+            [value] => self.tell(pf::doubtLater, &[("value", &self.unit(value)), ("held", &held)], true),
+            _ => self.tell(pf::doubtLaterMany, &[("n", &values.len().to_string()), ("held", &held)], true),
         }
     }
 
-    /// Write `sure`, then the readings waiting behind it, as one step of the worksheet's undo.
-    fn write(self, sure: Option<f64>) {
-        let Some((station, found)) = self.found() else { return };
-        let mut sheet = (*self.app.worksheet()).clone();
-        let size = self.inspected(&station);
-        let fields: Vec<String> = self.fields.with_value(|fields| fields.iter().map(|field| field.get_untracked()).collect());
-        let mut behind = self.behind.get_untracked();
-        let (mut sure, mut written, mut last) = (sure, 0usize, 0.0);
-        let mut held = None;
-        while let Some(value) = sure.take().or_else(|| {
-            let value = behind.pop_front()?;
-            held = doubt(&station, &readings(&sheet, &found), value, size).map(|doubt| Held { value, doubt });
-            held.is_none().then_some(value)
-        }) {
-            let entry = Entry { time: wall_clock(), value, size, fields: fields.clone() };
-            sheet = add_entry(&sheet, &found, &entry).0;
-            (written, last) = (written + 1, value);
+    /// Keep these entries with the station, where autosave has them.
+    fn keep(self, station: &Station, waiting: Vec<Entry>) {
+        if station.waiting != waiting {
+            self.app.set_plant_floor(write_station(&Station { waiting, ..station.clone() }), true);
         }
-        self.behind.set(behind);
-        self.held.set(held);
+    }
+
+    /// Write these entries, up to one nobody would expect (the first is `sure`), as one step of the
+    /// worksheet's undo; the rest wait.
+    fn write(self, station: &Station, found: &Found, entries: Vec<Entry>, mut sure: bool) {
+        let mut sheet = (*self.app.worksheet()).clone();
+        let mut written = 0;
+        for entry in &entries {
+            if !std::mem::take(&mut sure) && doubt(station, &readings(&sheet, found), entry.value, entry.size).is_some() {
+                break;
+            }
+            sheet = add_entry(&sheet, found, entry).0;
+            written += 1;
+        }
         if written > 0 {
             self.app.edit(|_| EditResult { worksheet: sheet, conversions: vec![], error: None });
             match written {
-                1 => self.tell(pf::written, &[("value", &self.unit(last))], false),
+                1 => self.tell(pf::written, &[("value", &self.unit(entries[0].value))], false),
                 n => self.tell(pf::writtenMany, &[("n", &n.to_string())], false),
             }
-            // The next sample is of the usual size unless the operator says so again.
-            if station.sized() && self.held.with_untracked(Option::is_none) {
-                self.size.set(shown(&station, station.size, self.app.regional.get_untracked()));
-            }
         }
+        self.keep(station, entries[written..].to_vec());
     }
 
     /// The answer about the reading held: write this instead, or nothing.
     fn settle_doubt(self, value: Option<f64>) {
-        let Some(held) = self.held.get_untracked() else { return };
-        self.held.set(None);
-        if value.is_none() {
-            self.tell(pf::leftOut, &[("value", &self.unit(held.value))], false);
+        let Some((station, found)) = self.found() else { return };
+        let mut entries = station.waiting.clone();
+        if entries.is_empty() {
+            return;
         }
-        self.write(value);
+        match value {
+            Some(value) => entries[0].value = value,
+            None => {
+                let left = entries.remove(0);
+                self.tell(pf::leftOut, &[("value", &self.unit(left.value))], false);
+            }
+        }
+        self.write(&station, &found, entries, value.is_some());
         self.back();
+    }
+
+    /// Whether the screen can be left: not while a reading waits for an answer, unless its columns
+    /// are gone and none can be written (it then waits with the station).
+    fn can_leave(self) -> bool {
+        let Some((station, _)) = self.found() else { return true };
+        let Some(first) = station.waiting.first() else { return true };
+        self.tell(pf::doubtLeaving, &[("held", &self.unit(first.value))], true);
+        false
     }
 
     fn undo(self) {
@@ -466,6 +499,12 @@ impl Floor {
     }
 }
 
+fn leave(floor: Floor) {
+    if floor.can_leave() {
+        exit(floor.app);
+    }
+}
+
 fn exit(app: App) {
     if let Some(station) = read_station(&app.plant_floor()) {
         app.set_plant_floor(write_station(&Station { running: false, ..station }), false);
@@ -483,9 +522,19 @@ fn wall_clock() -> f64 {
 pub(crate) fn open(app: App) {
     let Some(first) = read_station(&app.plant_floor()) else { return };
     let owner = app.new_owner();
+    let station = owner.with(|| Memo::new(move |_| app.output.with(|output| read_station(&output.plant_floor))));
+    let held = move |_: Option<&Option<Held>>| {
+        let station = station.get()?;
+        let first = station.waiting.first()?;
+        let sheet = app.sheet.get();
+        let found = find_columns(&sheet, &station).ok()?;
+        // Held already, it is asked about whatever its neighbours have become.
+        let doubt = doubt(&station, &readings(&sheet, &found), first.value, first.size).unwrap_or(Doubt { instead: None });
+        Some(Held { value: first.value, doubt })
+    };
     let floor = owner.with(|| Floor {
         app,
-        station: Memo::new(move |_| app.output.with(|output| read_station(&output.plant_floor))),
+        station,
         readings: RwSignal::new(Arc::new(Readings::default())),
         gone: RwSignal::new(None),
         live: RwSignal::new(None),
@@ -495,9 +544,9 @@ pub(crate) fn open(app: App) {
         typed: RwSignal::new(String::new()),
         size: RwSignal::new(if first.sized() { shown(&first, first.size, app.regional.get_untracked()) } else { String::new() }),
         fields: StoredValue::new(first.fields.iter().map(|_| RwSignal::new(String::new())).collect()),
-        held: RwSignal::new(None),
-        behind: RwSignal::new(VecDeque::new()),
+        held: Memo::new(held),
         said: RwSignal::new(Said::default()),
+        taken: StoredValue::new(f64::NEG_INFINITY),
         sound: RwSignal::new(false),
         audio: StoredValue::new_local(None),
         input: NodeRef::new(),
@@ -523,7 +572,7 @@ pub(crate) fn open(app: App) {
             focus_field: true,
             body: Box::new(move || body(floor, &first).into_any()),
             footer: Some(Box::new(move || footer(floor).into_any())),
-            on_close: Rc::new(move || exit(app)),
+            on_close: Rc::new(move || leave(floor)),
         },
     );
 }
@@ -540,10 +589,14 @@ fn footer(floor: Floor) -> impl IntoView {
             {floor.t(pf::sendChart)}
         </button>
         // Over this screen, so that Cancel comes back to it; a new setup opens it again.
-        <button type="button" class="button" on:click=move |_| set_up(app)>
+        <button type="button" class="button" on:click=move |_| {
+            if floor.can_leave() {
+                set_up(app);
+            }
+        }>
             {floor.t(pf::changeSetup)}
         </button>
-        <button type="button" class="button" on:click=move |_| exit(app)>
+        <button type="button" class="button" on:click=move |_| leave(floor)>
             {floor.t(pf::exit)}
         </button>
     }
@@ -911,7 +964,7 @@ fn entry_form(floor: Floor, station: &Station) -> impl IntoView {
     let held = move || {
         let held = floor.held.get()?;
         let value = floor.unit(held.value);
-        let behind = floor.behind.with(VecDeque::len);
+        let behind = floor.station.with(|station| station.as_ref().map_or(0, |station| station.waiting.len().saturating_sub(1)));
         let instead = held.doubt.instead.map(|instead| {
             let words = floor.say(pf::doubtInstead, &[("value", &floor.unit(instead))]);
             view! {
@@ -964,7 +1017,6 @@ fn entry_form(floor: Floor, station: &Station) -> impl IntoView {
                     inputmode="none"
                     enterkeyhint="enter"
                     autocomplete="off"
-                    placeholder=counts.then_some("0")
                     aria-describedby="floor-next floor-hint"
                     disabled=move || floor.gone.get().is_some()
                     use:shows=move || floor.typed.get()

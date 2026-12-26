@@ -109,7 +109,7 @@ impl Default for Output {
             plant_floor: Arc::new(Js::Null),
             revision: 0,
             removed: Vec::new(),
-            edited: None,
+            edited: Vec::new(),
         }
     }
 }
@@ -174,7 +174,7 @@ pub(crate) struct Output {
     /// The entries last removed and where they were, for Undo.
     pub removed: Vec<(Arc<Js>, usize)>,
     /// The result last changed by Edit settings, as it was, for Undo.
-    pub edited: Option<Arc<Js>>,
+    pub edited: Vec<Arc<Js>>,
 }
 
 /// The project's title and description, as `ProjectInfo`.
@@ -512,7 +512,7 @@ impl App {
         self.set_output(saved, |output| {
             output.entries.retain(|entry| !test(entry));
             output.removed = removed;
-            output.edited = None;
+            output.edited.clear();
         });
     }
 
@@ -539,28 +539,36 @@ impl App {
     pub fn dismiss_removed(self) {
         self.set_output(false, |output| {
             output.removed.clear();
-            output.edited = None;
+            output.edited.clear();
         });
     }
 
-    /// Keep a result as it is before Edit settings changes it, for Undo.
-    pub fn keep_for_undo(self, id: &str) {
+    /// Keep a result, and the report card beside it, as they are before Edit settings changes them,
+    /// for Undo.
+    pub fn keep_for_undo(self, ids: &[&str]) {
         self.set_output(false, |output| {
-            output.edited = output.entries.iter().find(|entry| json::text(entry.get("id")) == Some(id)).cloned();
+            let kept = |entry: &&Arc<Js>| json::text(entry.get("id")).is_some_and(|id| ids.contains(&id));
+            output.edited = output.entries.iter().filter(kept).cloned().collect();
             output.removed.clear();
         });
     }
 
     /// Put back the result Edit settings last changed, as it was.
     pub fn undo_edit(self) {
-        let Some(before) = self.output.with_untracked(|output| output.edited.clone()) else { return };
-        let put_back = json::text(before.get("id")).unwrap_or_default().to_owned();
-        self.ran.update_value(|ran| ran.put_back(&put_back));
+        let before = self.output.with_untracked(|output| output.edited.clone());
+        if before.is_empty() {
+            return;
+        }
+        for entry in &before {
+            self.ran.update_value(|ran| ran.put_back(json::text(entry.get("id")).unwrap_or_default()));
+        }
         self.set_output(true, |output| {
-            output.edited = None;
-            let id = json::text(before.get("id"));
-            if let Some(entry) = output.entries.iter_mut().find(|entry| json::text(entry.get("id")) == id) {
-                *entry = before.clone();
+            output.edited.clear();
+            for before in before {
+                let id = json::text(before.get("id"));
+                if let Some(entry) = output.entries.iter_mut().find(|entry| json::text(entry.get("id")) == id) {
+                    *entry = before.clone();
+                }
             }
         });
     }
@@ -608,7 +616,7 @@ impl App {
             output.workspace = Arc::new(workspace);
             output.plant_floor = Arc::new(plant_floor);
             output.removed.clear();
-            output.edited = None;
+            output.edited.clear();
         });
         // A new project's dialogs start afresh.
         self.remembered.update_value(HashMap::clear);

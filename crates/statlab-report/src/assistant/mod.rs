@@ -303,6 +303,14 @@ pub fn troubles(leaf: &Leaf, worksheet: &Worksheet, filled: &Filled) -> Vec<Trou
             }
         }
     }
+    // What drives a result may all be numbers, all be groups, or both.
+    let empty = |key: &str| filled.get(key).is_none_or(|value| positions(value).is_empty());
+    if let (Some(field), Some(_)) = (asks("continuous"), asks("categorical"))
+        && empty("continuous")
+        && empty("categorical")
+    {
+        found.push(Trouble { field, text: tree::troubleNoCause, vars: Vec::new() });
+    }
     if number("difference").is_some_and(|difference| difference <= 0.0) {
         found.push(Trouble { field: "difference", text: tree::troubleDifference, vars: Vec::new() });
     }

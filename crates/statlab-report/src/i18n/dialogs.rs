@@ -3007,6 +3007,7 @@ pub const asstProgress: Localized = Localized { en: "Question {n} of up to {tota
 pub const asstLast: Localized = Localized { en: "Your data", es: "Tus datos" };
 pub const asstReady: Localized = Localized { en: "Ready to open", es: "Listo para abrir" };
 pub const asstNext: Localized = Localized { en: "Next", es: "Siguiente" };
+pub const asstChoose: Localized = Localized { en: "Choose an answer to go on.", es: "Elige una respuesta para seguir." };
 pub const asstBack: Localized = Localized { en: "Back", es: "Atrás" };
 pub const asstRun: Localized = Localized { en: "Run", es: "Ejecutar" };
 pub const asstRunCard: Localized = Localized { en: "Run with a report card", es: "Ejecutar con boleta de revisión" };
@@ -4585,6 +4586,7 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("asstLast", asstLast),
     ("asstReady", asstReady),
     ("asstNext", asstNext),
+    ("asstChoose", asstChoose),
     ("asstBack", asstBack),
     ("asstRun", asstRun),
     ("asstRunCard", asstRunCard),

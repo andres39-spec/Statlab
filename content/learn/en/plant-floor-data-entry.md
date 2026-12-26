@@ -46,7 +46,7 @@ One station keeps one chart. For several characteristics, keep a project for eac
 
 **An alarm waits for its answer.** Entry goes on meanwhile. Once the answer is written, the tests that count points in a row start again after that point, so one shift does not raise the same alarm on every reading that follows.
 
-**A reading nobody would expect** is asked about before it is written: one more than 8 standard deviations from the center, or a whole tolerance past the specification. When moving the decimal mark gives an ordinary reading, the station offers it. It never throws a reading away without asking.
+**A reading nobody would expect** is asked about before it is written: one more than 8 standard deviations from the center, or a whole tolerance past the specification. When moving the decimal mark gives an ordinary reading, the station offers it. It never throws a reading away without asking: until someone answers, that reading and the ones after it are kept with the project, and the station stays open.
 
 ## How to do it in StatLab
 
@@ -55,7 +55,7 @@ One station keeps one chart. For several characteristics, keep a project for eac
 3. Add other things to record, one a line, such as `Operator: Ana, Luis, Marta` or `Lot`.
 4. Press **Open the station** and hand the tablet over.
 
-On the station's screen, the operator enters a reading with the keypad, a keyboard or a gauge, and **Enter**. A comma and a point both mark decimals. For counts, **+** and **−** count defects one by one. **Undo last reading** takes back a mistake. **Alarm sound** turns a sound on or off, and the screen stays awake while the station is open, where the browser allows it.
+On the station's screen, the operator enters a reading with the keypad, a keyboard or a gauge, and **Enter**. A comma and a point both mark decimals. For counts, **+** and **−** count defects one by one, and a sample with none is typed as 0. **Undo last reading** takes back a mistake. **Alarm sound** turns a sound on or off, and the screen stays awake while the station is open, where the browser allows it.
 
 Every reading goes into the worksheet at once with its time, so nothing is lost if the battery dies: the station comes back where it was when the page opens again. **Send the chart to Output** makes the chart an ordinary result, with its explanations, for the shift report. **Exit** goes back to StatLab with all the data.
 

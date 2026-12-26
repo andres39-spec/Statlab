@@ -92,7 +92,7 @@ fn allowed(points: f64) -> f64 {
 /// a caution, and more than a tenth (3 at least) a stop, since limits and capability then describe
 /// a process that never was.
 fn steadiness(outside: f64, points: f64) -> &'static str {
-    if outside >= 3.0 && outside > points / 10.0 {
+    if outside >= 4.0 && outside > points / 10.0 {
         "stop"
     } else if outside > allowed(points) {
         "caution"
@@ -831,11 +831,14 @@ impl Card<'_> {
                 let tolerance = self.number("tolerance");
                 let spread = extremes(means.into_iter()).map(|(low, high)| high - low);
                 // Ten parts of a process that just fills three quarters of its tolerance spread over
-                // about 40% of it, so less than a fifth means parts picked too much alike (luck does it to 2 sets in 100).
+                // about 40% of it. Less than a fifth is what parts picked alike give, and what a very
+                // capable process gives too (one set in two at a Cp of 2.5), which the readings cannot
+                // tell apart. With the process's known spread the parts' own no longer counts.
                 let share = spread.zip(tolerance).map(|(spread, tolerance)| spread / tolerance);
                 let (verdict, case) = match share {
+                    _ if self.attempt("study", &[])["historicalUsed"] == true => ("good", "knownSpread"),
                     None => ("none", "noTolerance"),
-                    Some(share) if share < 0.2 => ("caution", "alike"),
+                    Some(share) if share < 0.2 => ("none", "narrow"),
                     Some(_) => ("good", "covers"),
                 };
                 checks.push(check("cover", verdict, case, json!({ "spread": spread, "share": share })));
@@ -1162,7 +1165,9 @@ impl Card<'_> {
             |kind: &str| out["anova"].as_array().into_iter().flatten().find(|row| row["kind"] == kind).cloned().unwrap_or(Value::Null);
         let n = number(&out["n"]).unwrap_or(0.0);
         let spare = number(&row("error")["df"]).unwrap_or(0.0);
-        let pure = number(&row("pureError")["df"]).unwrap_or(0.0);
+        // The runs beyond the first at each setting, which the analysis of variance names pure error
+        // only when it stands beside a lack of fit.
+        let pure = self.number("repeats").unwrap_or(0.0);
         // Runs repeated at the same settings are the only honest measure of luck; with fewer than 3
         // runs to spare the error itself is hardly known (t(0.975) on 2 degrees of freedom is 4.3).
         let (verdict, case) = if spare < 1.0 {

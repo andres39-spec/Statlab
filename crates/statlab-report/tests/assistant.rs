@@ -252,6 +252,13 @@ fn says_what_is_wrong_with_a_choice_before_it_runs() {
     assert_eq!(found(groups, json!({ "lsl": 520, "usl": 480 })), [("usl", tree::troubleLimits)]);
     assert_eq!(found(groups, json!({ "lsl": null, "usl": null })), [("lsl", tree::troubleNoLimit)]);
     assert_eq!(found(groups, json!({ "subgroup": { "column": -1, "value": 2.5 } })), [("subgroup", tree::troubleSize)]);
+    // What drives a result may be all numbers or all groups, but not nothing.
+    for id in ["several", "many", "chance", "count"] {
+        let causes = leaf("assistant.regression", id);
+        assert_eq!(found(causes, json!({ "continuous": [] })), [], "{id}");
+        assert_eq!(found(causes, json!({ "categorical": [] })), [], "{id}");
+        assert_eq!(found(causes, json!({ "continuous": [], "categorical": [] })), [("continuous", tree::troubleNoCause)], "{id}");
+    }
     let target = leaf("assistant.tests", "one-average");
     assert_eq!(found(target, json!({ "hypothesized": null })), [("hypothesized", tree::troubleNumber)]);
 }

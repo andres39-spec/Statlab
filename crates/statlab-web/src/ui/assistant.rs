@@ -119,6 +119,9 @@ fn assistant(tool: Tool, area: &'static Area) -> (Form, Option<Signal<String>>) 
         None => state.marked.get().is_some(),
         Some(leaf) => leaf.opens() || state.troubles().is_empty(),
     });
+    // A question waits for its answer, not for a field.
+    let waits = tool.waits.get_untracked();
+    Effect::new(move |_| tool.waits.set(if state.leaf().is_none() { dl::asstChoose } else { waits }));
     let words = Signal::derive(move || {
         let text = match state.leaf() {
             None => dl::asstNext,

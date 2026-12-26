@@ -72,6 +72,8 @@ pub(crate) struct Tool {
     edits: StoredValue<Option<String>>,
     /// Whether what it runs goes in a new result rather than the one it edits.
     as_new: RwSignal<bool>,
+    /// What the dialog says beside its button while the button waits.
+    pub(super) waits: RwSignal<Localized>,
 }
 
 impl Tool {
@@ -92,6 +94,7 @@ impl Tool {
             choices: StoredValue::new_local(Choices::default()),
             edits: StoredValue::new(None),
             as_new: RwSignal::new(false),
+            waits: RwSignal::new(brushing::requiredWaits),
         }
     }
 
@@ -1069,6 +1072,7 @@ fn open_with(app: App, id: &'static str, start: Start, build: BuildLabelled) {
         choices: StoredValue::new_local(Choices::default()),
         edits: StoredValue::new(edits),
         as_new: RwSignal::new(false),
+        waits: RwSignal::new(brushing::requiredWaits),
     });
     let (form, words) = owner.with(|| build(tool));
     let form_id = format!("{base}-form");
@@ -1093,7 +1097,7 @@ fn open_with(app: App, id: &'static str, start: Start, build: BuildLabelled) {
                 <button type="button" class="button" on:click=move |_| tool.close()>
                     {tool.t(ui::cancel)}
                 </button>
-                <span id=waits_id.clone() class="tool__waits">{move || (!can_submit.get()).then(|| tool.t(brushing::requiredWaits)())}</span>
+                <span id=waits_id.clone() class="tool__waits">{move || (!can_submit.get()).then(|| tool.waits.get().get(tool.lang.get()))}</span>
                 {editing
                     .then(|| {
                         view! {

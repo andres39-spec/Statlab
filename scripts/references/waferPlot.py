@@ -88,7 +88,7 @@ def f_tail(ss, d1, sse, d2):
     if d2 < 1:
         return None, None
     if sse == 0:
-        return None, 0.0
+        return None, 0.0 if ss else 1.0
     f = (ss / d1) / (sse / d2)
     return out(f), float(betainc(mpf(d2) / 2, mpf(d1) / 2, 0, mpf(d2) / (d2 + d1 * M(f)), regularized=True))
 
@@ -289,6 +289,7 @@ case('Sites near one circle', [90, 64, 0, -64, -90, 0, 64], [0, 64, 90, 64, 0, -
 case('Sites along one diameter', [-60, -30, 0, 30, 60], [0, 0, 0, 0, 0], [1.0, 2.5, 3.0, 2.0, 1.5])
 case('Three sites', [0, 30, 0], [0, 0, 30], [1.0, 2.0, 4.0])
 case('An exact plane and bowl', X, Y, [2 + a / 16 + b / 32 + (a * a + b * b) / 1024 for a, b in zip(X, Y)])
+case('An exact tilt, no bowl', X, Y, [100 + a / 2 for a in X])
 case('All alike', X, Y, [7.5] * 13)
 case('Values of both signs', X, Y, [round(t - 99.6, 1) for t in OXIDE])
 case('A billion off', X, Y, [1e9 + t for t in OXIDE], smooth=True)

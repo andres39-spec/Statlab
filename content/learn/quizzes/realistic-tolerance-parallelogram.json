@@ -23,12 +23,12 @@
       ]
     },
     {
-      "text": {"en": "Thickness = 2 + 3 × current. The scatter takes 0.5 µm on each side, and the thickness must stay under 12 µm. What is the largest safe current?", "es": "Espesor = 2 + 3 × corriente. La dispersión toma 0.5 µm por lado y el espesor debe quedar abajo de 12 µm. ¿Cuál es la mayor corriente segura?"},
-      "answer": 3.17, "tolerance": 0.01,
-      "why": {"en": "(12 − 0.5 − 2) / 3 = 3.17.", "es": "(12 − 0.5 − 2) / 3 = 3.17."},
-      "hint": {"en": "Leave 0.5 µm below the limit, then solve the line for the current.", "es": "Deja 0.5 µm abajo del límite y luego despeja la corriente de la línea."},
+      "text": {"en": "Thickness = 2 + 3 × current. The scatter takes 1 µm on each side, and the thickness must stay under 12 µm. What is the largest safe current?", "es": "Espesor = 2 + 3 × corriente. La dispersión toma 1 µm por lado y el espesor debe quedar abajo de 12 µm. ¿Cuál es la mayor corriente segura?"},
+      "answer": 3, "tolerance": 0.01,
+      "why": {"en": "(12 − 1 − 2) / 3 = 3.", "es": "(12 − 1 − 2) / 3 = 3."},
+      "hint": {"en": "Leave 1 µm below the limit, then solve the line for the current.", "es": "Deja 1 µm abajo del límite y luego despeja la corriente de la línea."},
       "traps": [{"value": 3.33, "why": {"en": "That puts the average on the limit, with half the parts above it.", "es": "Eso pone el promedio en el límite, con la mitad de las piezas arriba."}},
-        {"value": 3.5, "why": {"en": "The scatter was added. It must be taken away from the upper limit.", "es": "Se sumó la dispersión. Hay que restarla del límite superior."}}]
+        {"value": 3.67, "why": {"en": "The scatter was added. It must be taken away from the upper limit.", "es": "Se sumó la dispersión. Hay que restarla del límite superior."}}]
     }
   ]
 }

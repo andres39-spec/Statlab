@@ -14600,6 +14600,244 @@
    }
   },
   {
+   "name": "An exact tilt, no bowl",
+   "input": {
+    "x": [
+     0,
+     0,
+     45,
+     0,
+     -45,
+     0,
+     64,
+     90,
+     64,
+     0,
+     -64,
+     -90,
+     -64
+    ],
+    "y": [
+     0,
+     45,
+     0,
+     -45,
+     0,
+     90,
+     64,
+     0,
+     -64,
+     -90,
+     -64,
+     0,
+     64
+    ],
+    "values": [
+     100.0,
+     100.0,
+     122.5,
+     100.0,
+     77.5,
+     100.0,
+     132.0,
+     145.0,
+     132.0,
+     100.0,
+     68.0,
+     55.0,
+     68.0
+    ],
+    "codes": null,
+    "passes": [],
+    "wafers": null,
+    "waferCount": 0,
+    "layout": "stack",
+    "diameter": null,
+    "exclusion": 0,
+    "rings": 3,
+    "smooth": false
+   },
+   "expected": {
+    "rows": 13,
+    "missing": 0,
+    "diameter": 200.0,
+    "farthest": 90.50966799187809,
+    "low": 55.0,
+    "high": 145.0,
+    "maps": [
+     {
+      "wafer": null,
+      "N": 13,
+      "excluded": 0,
+      "sites": [
+       {
+        "x": 0.0,
+        "y": 0.0,
+        "N": 1,
+        "excluded": false,
+        "value": 100.0,
+        "passes": null,
+        "code": null
+       },
+       {
+        "x": 0.0,
+        "y": 45.0,
+        "N": 1,
+        "excluded": false,
+        "value": 100.0,
+        "passes": null,
+        "code": null
+       },
+       {
+        "x": 45.0,
+        "y": 0.0,
+        "N": 1,
+        "excluded": false,
+        "value": 122.5,
+        "passes": null,
+        "code": null
+       },
+       {
+        "x": 0.0,
+        "y": -45.0,
+        "N": 1,
+        "excluded": false,
+        "value": 100.0,
+        "passes": null,
+        "code": null
+       },
+       {
+        "x": -45.0,
+        "y": 0.0,
+        "N": 1,
+        "excluded": false,
+        "value": 77.5,
+        "passes": null,
+        "code": null
+       },
+       {
+        "x": 0.0,
+        "y": 90.0,
+        "N": 1,
+        "excluded": false,
+        "value": 100.0,
+        "passes": null,
+        "code": null
+       },
+       {
+        "x": 64.0,
+        "y": 64.0,
+        "N": 1,
+        "excluded": false,
+        "value": 132.0,
+        "passes": null,
+        "code": null
+       },
+       {
+        "x": 90.0,
+        "y": 0.0,
+        "N": 1,
+        "excluded": false,
+        "value": 145.0,
+        "passes": null,
+        "code": null
+       },
+       {
+        "x": 64.0,
+        "y": -64.0,
+        "N": 1,
+        "excluded": false,
+        "value": 132.0,
+        "passes": null,
+        "code": null
+       },
+       {
+        "x": 0.0,
+        "y": -90.0,
+        "N": 1,
+        "excluded": false,
+        "value": 100.0,
+        "passes": null,
+        "code": null
+       },
+       {
+        "x": -64.0,
+        "y": -64.0,
+        "N": 1,
+        "excluded": false,
+        "value": 68.0,
+        "passes": null,
+        "code": null
+       },
+       {
+        "x": -90.0,
+        "y": 0.0,
+        "N": 1,
+        "excluded": false,
+        "value": 55.0,
+        "passes": null,
+        "code": null
+       },
+       {
+        "x": -64.0,
+        "y": 64.0,
+        "N": 1,
+        "excluded": false,
+        "value": 68.0,
+        "passes": null,
+        "code": null
+       }
+      ],
+      "values": {
+       "mean": 100.0,
+       "sd": 27.626225463014908,
+       "min": 55.0,
+       "max": 145.0,
+       "byRange": 45.0,
+       "bySigma": 27.626225463014908,
+       "rings": [
+        {
+         "N": 1,
+         "mean": 100.0,
+         "min": 100.0,
+         "max": 100.0
+        },
+        {
+         "N": 4,
+         "mean": 100.0,
+         "min": 77.5,
+         "max": 122.5
+        },
+        {
+         "N": 8,
+         "mean": 100.0,
+         "min": 55.0,
+         "max": 145.0
+        }
+       ],
+       "tilt": {
+        "x": 50.0,
+        "y": 0.0,
+        "size": 100.0,
+        "direction": 0.0,
+        "F": null,
+        "p": 0.0,
+        "DF": 9
+       },
+       "bowl": {
+        "size": 0.0,
+        "F": null,
+        "p": 1.0,
+        "DF": 9
+       }
+      },
+      "yields": null,
+      "shading": null
+     }
+    ]
+   }
+  },
+  {
    "name": "All alike",
    "input": {
     "x": [

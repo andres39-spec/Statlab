@@ -23,6 +23,10 @@ const NOT_SURE: Localized = say("I'm not sure", "No estoy seguro");
 
 pub const troubleColumn: Localized = say("Choose a column.", "Elige una columna.");
 pub const troubleColumns: Localized = say("Choose at least {count} columns here.", "Elige al menos {count} columnas aquí.");
+pub const troubleNoCause: Localized = say(
+    "Choose at least one column that might drive it, here or among the groups.",
+    "Elige al menos una columna que podría moverlo, aquí o entre los grupos.",
+);
 pub const troubleText: Localized = say(
     "{column} holds text, and this needs numbers. Choose another column, or turn it into numbers with Data › Change data type.",
     "{column} tiene texto y aquí hacen falta números. Elige otra columna, o conviértela en números con Datos › Cambiar tipo de datos.",
@@ -259,8 +263,11 @@ const RESPONSE: Field = field(
 const CAUSES: Field = field(
     "continuous",
     say("What might drive it, in numbers", "Lo que podría moverlo, en números"),
-    say("Temperatures, speeds, ages: one or more columns.", "Temperaturas, velocidades, edades: una o más columnas."),
-    Kind::Columns(Numbers, 1),
+    say(
+        "Temperatures, speeds, ages: columns of numbers. Leave it empty if there are none.",
+        "Temperaturas, velocidades, edades: columnas de números. Déjalo vacío si no hay.",
+    ),
+    Kind::Columns(Numbers, 0),
 );
 const CAUSE_GROUPS: Field = field(
     "categorical",
@@ -1631,12 +1638,20 @@ const DOE_QUESTIONS: &[Question] = &[
                 Do("two-levels"),
             ),
             answer(
-                say("Three or more", "Tres o más"),
+                say("Three or more, all of them numbers", "Tres o más, todos números"),
                 say(
                     "A plan made to find a peak, with values in between or further out.",
                     "Un plan hecho para encontrar una cima, con valores intermedios o más afuera.",
                 ),
                 Do("surface-results"),
+            ),
+            answer(
+                say("Three or more kinds, by name", "Tres o más clases, por nombre"),
+                say(
+                    "Materials, suppliers or tools: at least one setting has three or more kinds with no in-between.",
+                    "Materiales, proveedores o herramientas: al menos un ajuste tiene tres o más clases sin valores intermedios.",
+                ),
+                Do("kinds"),
             ),
         ],
     },
@@ -1719,6 +1734,38 @@ const DOE_LEAVES: &[Leaf] = &[
         ),
         preset: "{}",
         fields: &[DOE_RESPONSE, DOE_FACTORS],
+    },
+    Leaf {
+        id: "kinds",
+        command: "stat.anova.glm",
+        why: say(
+            "It compares every kind of every setting at once, each with the others held even, and says which differences are more than luck.",
+            "Compara todas las clases de todos los ajustes a la vez, cada una con las demás parejas, y dice qué diferencias son más que azar.",
+        ),
+        preset: "{}",
+        fields: &[
+            DOE_RESPONSE,
+            Field {
+                hint: say(
+                    "One column for each setting, as it was run: names, or numbers taken as names.",
+                    "Una columna por ajuste, como se corrió: nombres, o números tomados como nombres.",
+                ),
+                kind: Kind::Columns(Groups, 1),
+                ..DOE_FACTORS
+            },
+            field(
+                "model",
+                say("What to look for", "Qué buscar"),
+                say(
+                    "To see whether one setting's effect depends on another, some combinations must have been run more than once.",
+                    "Para ver si el efecto de un ajuste depende de otro, algunas combinaciones deben haberse corrido más de una vez.",
+                ),
+                Kind::Choice(&[
+                    ("main", say("What each setting does", "Qué hace cada ajuste")),
+                    ("twoWay", say("Also whether settings depend on each other", "También si los ajustes dependen entre sí")),
+                ]),
+            ),
+        ],
     },
 ];
 

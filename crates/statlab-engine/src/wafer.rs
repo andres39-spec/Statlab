@@ -229,7 +229,8 @@ fn loss_test(fit: &LeastSquares, own: &[usize], df: usize) -> (f64, f64) {
     }
     let loss = fit.adjusted_ss(own);
     if fit.sse <= 1e-26 * fit.sst {
-        return (f64::NAN, 0.0);
+        // No scatter to judge by: a term either carries some of the pattern or only its rounding.
+        return (f64::NAN, if loss <= 1e-26 * fit.sst { 1.0 } else { 0.0 });
     }
     let f = (loss / own.len() as f64) / (fit.sse / df as f64);
     (f, f_sf(f, own.len() as f64, df as f64))

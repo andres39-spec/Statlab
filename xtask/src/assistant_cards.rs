@@ -163,6 +163,41 @@ fn good(kind: &str, random: &mut impl Random) -> (Worksheet, Value) {
     }
 }
 
+/// Findings the gate review of P10 found wrong: true of the numbers, and wrong for the study.
+#[test]
+fn a_card_says_what_the_study_was() {
+    let found = |worksheet: &Worksheet, step: &Value, id: &str| {
+        let (_, checks) = card(worksheet, step).unwrap();
+        let each = checks.iter().find(|each| word(each, "id") == id).unwrap_or_else(|| panic!("no {id}: {checks:?}"));
+        (word(each, "verdict").to_owned(), word(each, "case").to_owned())
+    };
+    let said = |verdict: &str, case: &str| (verdict.to_owned(), case.to_owned());
+    // Two settings three times over with both effects and their interaction leave only pure error,
+    // which the analysis of variance has no row for.
+    let level = |i: usize, k: usize| f64::from((i >> k) as u32 & 1) * 2.0 - 1.0;
+    let y: Vec<f64> = (0..12).map(|i| 50.0 + 2.0 * level(i, 0) - level(i, 1) + [0.3, -0.2, 0.1][i / 4] * level(i, 0)).collect();
+    let factor = |k: usize| numbers(["A", "B"][k], &(0..12).map(|i| 10.0 + level(i, k)).collect::<Vec<_>>());
+    let twice = sheet(vec![numbers("Y", &y), factor(0), factor(1)]);
+    let analyze = step("stat.doe.factorial.analyze", json!({ "response": "Y", "factors": ["A", "B"] }), json!({}));
+    assert_eq!(found(&twice, &analyze, "repeats"), said("good", "repeats"));
+    // The parts of a process that uses a tenth of its tolerance are alike, whoever picks them.
+    let mut random = create_random(7);
+    let (sizes, errors) = (normal(&mut random, 10, 25.0, 0.01), normal(&mut random, 60, 0.0, 0.002));
+    let names: Vec<Option<&str>> = (0..60).map(|i| Some(["Ana", "Ben", "Cruz"][(i / 10) % 3])).collect();
+    let study = sheet(vec![
+        numbers("Part", &(0..60).map(|i| f64::from(i % 10 + 1)).collect::<Vec<_>>()),
+        texts("Operator", &names),
+        numbers("Reading", &(0..60).map(|i| sizes[i % 10] + errors[i]).collect::<Vec<_>>()),
+    ]);
+    let gauge = |known: Value| {
+        let settings =
+            json!({ "part": "Part", "operator": "Operator", "column": "Reading", "lower": 24.8, "upper": 25.2, "historical": known });
+        step("stat.quality.gage.crossed", settings, json!({}))
+    };
+    assert_eq!(found(&study, &gauge(Value::Null), "cover"), said("none", "narrow"));
+    assert_eq!(found(&study, &gauge(json!(0.02)), "cover"), said("good", "knownSpread"));
+}
+
 /// How many cards of good data hold a Caution or a Stop. A card makes three to eight checks at once
 /// on good data, each a hypothesis test at 1 in 100 or a rule luck breaks about as rarely, so
 /// 2 to 7 cards in 100 caution by luck, which the card itself says.

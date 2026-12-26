@@ -289,6 +289,15 @@ fn finish(tool: Tool, fields: Fields, before: StoredValue<Option<Station>>, mut 
     now.limits = limits;
     let current = app.worksheet();
     let before = before.get_value();
+    // Readings still waiting for an answer go on with a station of the same thing.
+    if let Some(before) = before.as_ref().filter(|before| before.measure == now.measure && before.counts() == now.counts()) {
+        let sized = now.sized();
+        now.waiting = before.waiting.clone();
+        for entry in &mut now.waiting {
+            entry.fields.resize(now.fields.len(), String::new());
+            entry.size = if sized { entry.size.or(Some(now.size)) } else { None };
+        }
+    }
     let mut same = None;
     let sheet = match (fields.into.get_untracked(), &before) {
         (Place::Station, Some(before)) => {

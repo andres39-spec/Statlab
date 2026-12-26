@@ -33,11 +33,31 @@ fn station(chart: &str) -> Station {
         start: 0,
         judged: 0,
         running: true,
+        waiting: vec![],
     }
 }
 
 fn entry(value: f64, minute: f64) -> Entry {
     Entry { time: minute * 60_000.0, value, size: None, fields: vec!["Ana".into(), " ".into()] }
+}
+
+#[test]
+fn readings_waiting_for_an_answer_stay_with_the_station() {
+    let waiting = vec![entry(253.0, 1.0), Entry { value: 25.2, ..entry(25.2, 2.0) }];
+    let station = Station { waiting: waiting.clone(), ..placed("i-mr") };
+    assert_eq!(read_station(&write_station(&station)).map(|station| station.waiting), Some(waiting));
+    // One a chart of sizes cannot place, and what is no entry at all, are left out; the rest stay.
+    let sized = Station { waiting: vec![entry(3.0, 1.0), Entry { size: Some(50.0), ..entry(4.0, 2.0) }], ..placed("p") };
+    let read = read_station(&write_station(&sized)).expect("a station");
+    assert_eq!(read.waiting.iter().map(|entry| entry.value).collect::<Vec<_>>(), [4.0]);
+    let mut damaged = write_station(&station);
+    if let Js::Object(fields) = &mut damaged {
+        for (key, value) in fields.iter_mut().filter(|(key, _)| key.as_str() == "waiting") {
+            let _ = key;
+            *value = Js::Array(vec![Js::Null, Js::Number(3.0)]);
+        }
+    }
+    assert_eq!(read_station(&damaged).map(|station| station.waiting), Some(vec![]));
 }
 
 fn numbers(values: &[f64]) -> Vec<Option<Value>> {

@@ -240,8 +240,16 @@ fn defectives(site: &Site) -> Result<()> {
     // None found is an entry too, of a smaller sample this time.
     let inspected = page.find(Some(floor), "textbox", Name::Is("Inspected"))?;
     page.fill(inspected, "50")?;
+    press_button(&mut page, Some(floor), "0")?;
     press_button(&mut page, Some(floor), "Enter")?;
     said(&mut page, "Sample 3")?;
+    // A finger that presses twice, or an Enter with nothing typed, is not a sample with none.
+    press_button(&mut page, Some(floor), "Enter")?;
+    page.wait_for("a blank Enter to be told", |page| {
+        press_button(page, Some(floor), "Enter")?;
+        Ok(text_of(page)?.contains("Nothing was typed. Press 0 and Enter if there were none."))
+    })?;
+    assert!(text_of(&mut page)?.contains("Sample 3"));
     page.wait_for("the usual number inspected", |page| Ok(page.prop(inspected, "value")? == "100"))?;
     let count = page.find(Some(floor), "textbox", Name::Is("Defective parts"))?;
     page.click(count)?;
@@ -315,6 +323,22 @@ fn baseline(site: &Site) -> Result<()> {
     said(&mut page, "Is 250,1 right?")?;
     enter(&mut page, "25,00")?;
     said(&mut page, "Answer first. Waiting behind it: 1.")?;
+    said(&mut page, "25 is kept. Say first whether 250,1 is right.")?;
+    // The screen does not close over them, whichever way it is asked to.
+    press_button(&mut page, Some(floor), "Exit")?;
+    said(&mut page, "Before you leave, say whether 250,1 is right: it is not in the worksheet yet.")?;
+    for _ in 0..3 {
+        page.press("Escape")?;
+    }
+    press_button(&mut page, Some(floor), "Setup…")?;
+    page.settle()?;
+    assert!(page.query(None, "dialog", Name::Is(SETUP))?.is_none());
+    // Nor does a tablet that restarts lose them: it asks again.
+    page.wait_for("autosave", |page| Ok(stored_session(page)?.contains("\"value\":250.1")))?;
+    page.reload()?;
+    let floor = page.find(None, "dialog", Name::Is("Bore"))?;
+    said(&mut page, "Is 250,1 right?")?;
+    said(&mut page, "Waiting behind it: 1.")?;
     press_button(&mut page, Some(floor), "It was 25,01")?;
     said(&mut page, "2 readings written.")?;
     said(&mut page, "Reading 11")?;

@@ -418,7 +418,7 @@ def individuals(label, values):
     n = len(x)
     out = len(set(past_individuals(x)) | set(past_ranges(x)))
     amount_found = ("good", "points") if n >= 20 else ("caution", "pointsFew") if n >= 10 else ("stop", "pointsHardlyAny")
-    if out >= 3 and out * 10 > n:
+    if out >= 4 and out * 10 > n:
         limits = ("stop", "unstable")
     elif out > allowed(n):
         limits = ("caution", "pointsOutside")

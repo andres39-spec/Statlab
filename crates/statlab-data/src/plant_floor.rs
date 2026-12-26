@@ -126,6 +126,9 @@ pub struct Station {
     pub judged: usize,
     /// Whether the entry screen is open, so that a tablet that restarts comes back to it.
     pub running: bool,
+    /// Entries not in the worksheet yet: one nobody would expect, held until someone says whether it
+    /// is right, then those that came after it. Kept here, so that a reload loses none.
+    pub waiting: Vec<Entry>,
 }
 
 impl Station {
@@ -202,7 +205,28 @@ pub fn write_station(station: &Station) -> Js {
         ("start", Js::Number(station.start as f64)),
         ("judged", Js::Number(station.judged as f64)),
         ("running", Js::Bool(station.running)),
+        ("waiting", Js::Array(station.waiting.iter().map(write_entry).collect())),
     ])
+}
+
+fn write_entry(entry: &Entry) -> Js {
+    object(vec![
+        ("time", Js::Number(entry.time)),
+        ("value", Js::Number(entry.value)),
+        ("size", optional(entry.size)),
+        ("fields", strings(&entry.fields)),
+    ])
+}
+
+/// A waiting entry, with a text for each of the station's fields; none without its value or, on a
+/// chart that needs it, the number inspected.
+fn read_entry(value: &Js, fields: usize, sized: bool) -> Option<Entry> {
+    let value = Some(value).filter(|value| is_record(Some(value)))?;
+    let given = array(value.get("fields")).unwrap_or_default();
+    let field = |k: usize| text(given.get(k)).map(|text| js::slice(text, 0.0, Some(MOST_TEXT))).unwrap_or_default();
+    let size = finite(value.get("size")).filter(|&size| size > 0.0);
+    Some(Entry { time: finite(value.get("time"))?, value: finite(value.get("value"))?, size, fields: (0..fields).map(field).collect() })
+        .filter(|entry| !sized || entry.size.is_some())
 }
 
 fn finite(value: Option<&Js>) -> Option<f64> {
@@ -260,6 +284,9 @@ pub fn read_station(value: &Js) -> Option<Station> {
             points: count(json::get(given, "points"), 1e9)?,
         }),
     };
+    let sized = matches!(chart.as_str(), "p" | "np" | "u");
+    let waiting = array(of("waiting")).unwrap_or_default().iter();
+    let waiting = waiting.filter_map(|entry| read_entry(entry, fields.len(), sized)).collect();
     let station = Station {
         measure: name(of("measure"))?,
         unit: name(of("unit")).unwrap_or_default(),
@@ -283,6 +310,7 @@ pub fn read_station(value: &Js) -> Option<Station> {
         start: count(of("start"), 1e9)?,
         judged: count(of("judged"), 1e9)?,
         running: matches!(of("running"), Some(Js::Bool(true))),
+        waiting,
     };
     // What the chart needs: a field for each of its columns, σ for one of readings, a limit of the
     // specification for Pre-Control, and an order in the limits.

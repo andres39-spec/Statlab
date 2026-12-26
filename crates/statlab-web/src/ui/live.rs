@@ -108,23 +108,81 @@ pub(crate) fn rerun_entry(app: App, id: &str) {
             return mark(app, id, Some(Freshness::Changed));
         }
     };
-    run_in_place(app, id, *run, false);
+    let id = id.to_owned();
+    compute(app, *run, move |finished| put(app, &id, &finished));
 }
 
 /// Run a result again with the settings its Edit settings dialog gave, in its place, keeping it on
-/// show until the new one arrives; Undo puts the old one back.
+/// show until the new one arrives; Undo puts the old one back. The Assistant's report card on it
+/// checks it again as it now is, and both change at once.
 pub(crate) fn edit_entry(app: App, id: &str, run: AnalysisRun) {
-    UPDATING.with_borrow_mut(|updating| updating.insert(id.to_owned()));
-    INVALID.with_borrow_mut(|invalid| invalid.remove(id));
-    mark(app, id, Some(Freshness::Updating));
     app.ran_analysis(&run.id, &run.source, id);
-    run_in_place(app, id, run, true);
+    let updating = |id: &str| {
+        UPDATING.with_borrow_mut(|updating| updating.insert(id.to_owned()));
+        INVALID.with_borrow_mut(|invalid| invalid.remove(id));
+        mark(app, id, Some(Freshness::Updating));
+    };
+    updating(id);
+    let card = card_of(app, id, &run);
+    let id = id.to_owned();
+    match card {
+        None => compute(app, run, move |finished| {
+            app.keep_for_undo(&[&id]);
+            put(app, &id, &finished);
+        }),
+        Some((card, Ok(check))) => {
+            updating(&card);
+            compute(app, *check, move |checked| {
+                compute(app, run, move |finished| {
+                    app.keep_for_undo(&[&id, &card]);
+                    put(app, &id, &finished);
+                    put(app, &card, &checked);
+                });
+            });
+        }
+        Some((card, Err(why))) => compute(app, run, move |finished| {
+            app.keep_for_undo(&[&id, &card]);
+            put(app, &id, &finished);
+            // It can say nothing of the result as it is, and must not go on speaking of the old one.
+            let status = fields(vec![("state", text("failed")), ("reason", text("python")), ("message", text(why))]);
+            app.update(&card, |item| with_field(item, "status", status));
+        }),
+    }
 }
 
-/// Run an analysis and put what it gives in the entry's place; `edited` keeps what was there for Undo.
-fn run_in_place(app: App, id: &str, run: AnalysisRun, edited: bool) {
+/// The report card that checked a result as it was (the next one after it in Output), and the card's
+/// run on the result as `run` makes it, or why it has none.
+fn card_of(app: App, id: &str, run: &AnalysisRun) -> Option<(String, Result<Box<AnalysisRun>, String>)> {
+    let (card, area, settings) = app.output.with_untracked(|output| {
+        let at = output.entries.iter().position(|entry| json::text(entry.get("id")) == Some(id))?;
+        let was = output.entries[at].get("source")?.get("settings")?;
+        output.entries[at + 1..].iter().find_map(|entry| {
+            let area = json::text(entry.get("analysis")).filter(|area| area.starts_with("assistant."))?;
+            let settings = entry.get("source")?.get("settings")?;
+            let step = settings.get("analysis")?;
+            (json::text(step.get("command")) == Some(run.id.as_str()) && step.get("settings") == Some(was))
+                .then(|| Some((json::text(entry.get("id"))?.to_owned(), area.to_owned(), settings.clone())))?
+        })
+    })?;
+    let step = with_field(settings.get("analysis")?, "settings", run.source.get("settings")?.clone());
+    let settings = with_field(&settings, "analysis", step);
+    let check = match rerun(&area, &settings, &app.worksheet(), app.regional.get_untracked(), &natural()) {
+        Ok(Rerun::Run(run)) => Ok(run),
+        Ok(_) => Err(String::new()),
+        Err(why) => Err(why),
+    };
+    Some((card, check))
+}
+
+/// An analysis the engine has answered, and the status its entry takes.
+struct Finished {
+    run: AnalysisRun,
+    status: Js,
+}
+
+/// Run an analysis and hand on what it gives.
+fn compute(app: App, run: AnalysisRun, then: impl FnOnce(Finished) + 'static) {
     let engine = app.env.with_value(|env| env.engine.clone());
-    let id = id.to_owned();
     engine.run_rust(&run.command.clone(), &run.input.clone(), move |outcome| {
         let status = match outcome {
             Ok(value) => match run.read(Some(&value)) {
@@ -133,22 +191,24 @@ fn run_in_place(app: App, id: &str, run: AnalysisRun, edited: bool) {
             },
             Err(error) => failed(&error),
         };
-        if edited {
-            app.keep_for_undo(&id);
-        }
-        app.update(&id, |item| {
-            if json::text(item.get("kind")) != Some("analysis") {
-                return item.clone();
-            }
-            let item = with_field(item, "code", text(&run.script.code));
-            let item = with_field(&item, "fileName", text(run.file_name));
-            let item = with_field(&item, "source", run.source.clone());
-            let item = with_field(&item, "status", status);
-            with_field(&item, "updatedAt", text(now_iso()))
-        });
-        mark(app, &id, None);
-        UPDATING.with_borrow_mut(|updating| updating.remove(&id));
+        then(Finished { run, status });
     });
+}
+
+/// Put what an analysis gave in its entry's place.
+fn put(app: App, id: &str, finished: &Finished) {
+    app.update(id, |item| {
+        if json::text(item.get("kind")) != Some("analysis") {
+            return item.clone();
+        }
+        let item = with_field(item, "code", text(&finished.run.script.code));
+        let item = with_field(&item, "fileName", text(finished.run.file_name));
+        let item = with_field(&item, "source", finished.run.source.clone());
+        let item = with_field(&item, "status", finished.status.clone());
+        with_field(&item, "updatedAt", text(now_iso()))
+    });
+    mark(app, id, None);
+    UPDATING.with_borrow_mut(|updating| updating.remove(id));
 }
 
 /// Check the results after each pause in editing; what keeps the check going.

@@ -63,6 +63,7 @@ fn station(chart: &str, limits: Option<(f64, Option<f64>)>, spec: Option<(f64, f
         start: 0,
         judged: 0,
         running: true,
+        waiting: vec![],
     }
 }
 

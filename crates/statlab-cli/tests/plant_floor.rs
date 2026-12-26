@@ -44,6 +44,7 @@ fn station(chart: &str) -> Station {
         start: 0,
         judged: 0,
         running: true,
+        waiting: vec![],
     }
 }
 

@@ -121,6 +121,7 @@ pub fn station(draft: &Draft, regional: Regional) -> Result<Station, Problem> {
         start: 0,
         judged: 0,
         running: true,
+        waiting: vec![],
     };
     if matches!(station.chart.as_str(), "xbar-r" | "xbar-s") {
         station.size = read(&draft.size)

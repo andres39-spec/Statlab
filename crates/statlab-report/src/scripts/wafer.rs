@@ -87,7 +87,8 @@ def loss_test(loss, terms, sse, sst, df):
     if df == 0:
         return nan, nan
     if sse <= sst * Fraction(1, 10**26):
-        return nan, 0.0
+        # No scatter to judge by: a term carries some of the pattern, or only its rounding.
+        return nan, 1.0 if loss <= sst * Fraction(1, 10**26) else 0.0
     f = float((loss / terms) / (sse / df))
     return f, float(stats.f.sf(f, terms, df))
 

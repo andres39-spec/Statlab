@@ -46,7 +46,7 @@ Una estación lleva una gráfica. Para varias características, lleva un proyect
 
 **Una alarma espera su respuesta.** Mientras tanto se puede seguir capturando. Una vez escrita la respuesta, las pruebas que cuentan puntos seguidos empiezan de nuevo después de ese punto, así que un mismo cambio no repite la alarma en cada lectura siguiente.
 
-**Una lectura que nadie esperaría** se pregunta antes de escribirla: una a más de 8 desviaciones estándar del centro, o más allá de la especificación por una tolerancia entera. Cuando mover el signo decimal da una lectura común, la estación la ofrece. Nunca descarta una lectura sin preguntar.
+**Una lectura que nadie esperaría** se pregunta antes de escribirla: una a más de 8 desviaciones estándar del centro, o más allá de la especificación por una tolerancia entera. Cuando mover el signo decimal da una lectura común, la estación la ofrece. Nunca descarta una lectura sin preguntar: hasta que alguien responde, esa lectura y las siguientes se guardan con el proyecto, y la estación sigue abierta.
 
 ## Cómo hacerlo en StatLab
 
@@ -55,7 +55,7 @@ Una estación lleva una gráfica. Para varias características, lleva un proyect
 3. Agrega otras cosas que quieras registrar, una por línea, como `Operador: Ana, Luis, Marta` o `Lote`.
 4. Presiona **Abrir la estación** y entrega la tableta.
 
-En la pantalla de la estación, el operador captura una lectura con el teclado de la pantalla, un teclado o un instrumento, y **Registrar**. La coma y el punto marcan decimales los dos. Para conteos, **+** y **−** cuentan los defectos uno por uno. **Deshacer la última lectura** quita un error. **Sonido de alarma** se enciende y se apaga con un botón, y la pantalla no se apaga mientras la estación está abierta, donde el navegador lo permite.
+En la pantalla de la estación, el operador captura una lectura con el teclado de la pantalla, un teclado o un instrumento, y **Registrar**. La coma y el punto marcan decimales los dos. Para conteos, **+** y **−** cuentan los defectos uno por uno, y una muestra sin ninguno se escribe 0. **Deshacer la última lectura** quita un error. **Sonido de alarma** se enciende y se apaga con un botón, y la pantalla no se apaga mientras la estación está abierta, donde el navegador lo permite.
 
 Cada lectura entra a la hoja de inmediato con su hora, así que nada se pierde si se acaba la batería: la estación vuelve a donde estaba cuando la página se abre de nuevo. **Enviar la gráfica a Resultados** la convierte en un resultado común, con sus explicaciones, para el reporte del turno. **Salir** regresa a StatLab con todos los datos.
 

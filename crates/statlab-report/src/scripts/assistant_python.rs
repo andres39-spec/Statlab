@@ -49,7 +49,7 @@ def allowed(points):
 
 
 def steadiness(outside, points):
-    if outside >= 3 and outside > points / 10:
+    if outside >= 4 and outside > points / 10:
         return "stop"
     return "caution" if outside > allowed(points) else "good"
 
@@ -558,10 +558,12 @@ else:
 checks.append(check("balance", verdict, case, fewest=fewest, most=most))
 spread = max(means) - min(means)
 share = None if tolerance is None else spread / tolerance
-if share is None:
+if known and study()["historicalUsed"]:
+    verdict, case = "good", "knownSpread"
+elif share is None:
     verdict, case = "none", "noTolerance"
 else:
-    verdict, case = ("caution", "alike") if share < 0.2 else ("good", "covers")
+    verdict, case = ("none", "narrow") if share < 0.2 else ("good", "covers")
 checks.append(check("cover", verdict, case, spread=spread, share=share))
 ranges = [v for part in out["ranges"] for v in numbers(part) if v is not None]
 limit = number(out["rUpper"])
@@ -758,7 +760,7 @@ def power_of_effect(spare):
 
 out = analysis()
 n = out["n"]
-spare, pure = number(at(anova_row("error"), "df")) or 0, number(at(anova_row("pureError"), "df")) or 0
+spare, pure = number(at(anova_row("error"), "df")) or 0, repeats
 if spare < 1:
     verdict, case = "caution", "noError"
 elif pure < 1:

@@ -614,7 +614,7 @@ To delete rows 5 to 9, for example, click row number 5, <kbd>Shift</kbd>+click r
 - **Other things to record with each reading**, one a line: `Operator: Ana, Luis` gives a list to choose from, `Lot` a box to type in.
 - **The readings go into** new columns, a column already there, or the station's own columns after its last reading.
 
-**Enter readings** with the keypad on the screen, a keyboard, a gauge that types like one, or by pasting a column; <kbd>Enter</kbd> writes each one. A comma or a point marks the decimals, whatever your region. Counts have **+** and **−** keys. Each reading goes into the worksheet at once with its time, as one step, so autosave keeps it, and **Undo last reading** takes it back. A reading far from anything expected is asked about first, never dropped without a word.
+**Enter readings** with the keypad on the screen, a keyboard, a gauge that types like one, or by pasting a column; <kbd>Enter</kbd> writes each one. A comma or a point marks the decimals, whatever your region. Counts have **+** and **−** keys; a count of none is typed as 0, so an empty <kbd>Enter</kbd> writes nothing. Each reading goes into the worksheet at once with its time, as one step, so autosave keeps it, and **Undo last reading** takes it back. A reading far from anything expected is asked about first, never dropped without a word; until you answer, it and the readings after it are kept with the project, and the station doesn't close over them.
 
 **When an alarm comes**, it says which reading and why, and whether it comes from the **Chart** or the **Specification**. It waits, while entry goes on, until **Write what was found and done** is answered; the answer goes into the *Found* and *Done* columns beside the reading, and the chart marks the point ✓. After that, the tests that count points in a row start again. **Alarm sound** turns a sound on or off (off to begin with).
 
@@ -1900,7 +1900,7 @@ It all works from the keyboard: the arrows choose an answer, <kbd>Enter</kbd> go
 - **The smallest difference that would matter to you** lets the card say whether you had enough data to notice it, and how many values would do. Leave it empty if you can't say.
 - **The rows are in the order the values were taken** lets it check that nothing drifted on the way.
 
-A Caution is a reason to look, not a verdict: even perfect data get one now and then. The thresholds are StatLab's own; the [Learn article](https://statlab.cc/learn/assistant-report-cards/) lists each one with its reason, and how often good data are cautioned. A card runs again when its data change, goes into reports, has its **Show code**, and works in [recipes](#recipes) as a step whose command is `assistant.tests` (or another area) and whose settings hold the analysis it checks. [Help › Examples](#examples) has one in the shaft diameters and one in the fill weights.
+A Caution is a reason to look, not a verdict: even perfect data get one now and then. The thresholds are StatLab's own; the [Learn article](https://statlab.cc/learn/assistant-report-cards/) lists each one with its reason, and how often good data are cautioned. A card runs again when its data change or when **Edit settings…** changes the analysis beside it, goes into reports, has its **Show code**, and works in [recipes](#recipes) as a step whose command is `assistant.tests` (or another area) and whose settings hold the analysis it checks. [Help › Examples](#examples) has one in the shaft diameters and one in the fill weights.
 
 ## Menus and keyboard {#menus}
 

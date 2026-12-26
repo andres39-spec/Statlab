@@ -321,6 +321,8 @@ pub const pickOne: Localized = w("Choose…", "Elige…");
 pub const notANumber: Localized = w("“{text}” is not a number. Nothing was written.", "“{text}” no es un número. No se registró nada.");
 pub const notACount: Localized =
     w("A count is a whole number, 0 or more. Nothing was written.", "Un conteo es un número entero, 0 o más. No se registró nada.");
+pub const noneTyped: Localized =
+    w("Nothing was typed. Press 0 and Enter if there were none.", "No se escribió nada. Pulsa 0 y Registrar si no hubo ninguno.");
 pub const moreThanInspected: Localized = w(
     "{value} is more than the number inspected. Nothing was written.",
     "{value} es más que el número inspeccionado. No se registró nada.",
@@ -331,6 +333,14 @@ pub const badInspectedNow: Localized =
 pub const doubtTitle: Localized = w("Is {value} right?", "¿Es correcto {value}?");
 pub const doubtWhy: Localized = w("It is far from anything this station expects.", "Está muy lejos de lo que esta estación espera.");
 pub const doubtHeld: Localized = w("Answer first. Waiting behind it: {n}.", "Responde primero. En espera: {n}.");
+pub const doubtLater: Localized =
+    w("{value} is kept. Say first whether {held} is right.", "Se guarda {value}. Di primero si {held} es correcto.");
+pub const doubtLaterMany: Localized =
+    w("{n} readings are kept. Say first whether {held} is right.", "Se guardan {n} lecturas. Di primero si {held} es correcto.");
+pub const doubtLeaving: Localized = w(
+    "Before you leave, say whether {held} is right: it is not in the worksheet yet.",
+    "Antes de salir, di si {held} es correcto: aún no está en la hoja.",
+);
 pub const doubtYes: Localized = w("Yes, write {value}", "Sí, registrar {value}");
 pub const doubtInstead: Localized = w("It was {value}", "Era {value}");
 pub const doubtNo: Localized = w("No, leave it out", "No, no registrarla");

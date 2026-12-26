@@ -288,7 +288,7 @@ pub(crate) fn mount(app: App, parent: web_sys::HtmlElement) -> Box<dyn Any> {
             entries,
             freshness: app.freshness,
             removed: Memo::new(move |_| app.output.with(|output| output.removed.len())),
-            edited: Memo::new(move |_| app.output.with(|output| output.edited.is_some())),
+            edited: Memo::new(move |_| app.output.with(|output| !output.edited.is_empty())),
             follow: app.follow,
             from_top: app.from_top,
             mac: app.mac,

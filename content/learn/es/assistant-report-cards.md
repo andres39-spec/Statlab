@@ -61,7 +61,7 @@ Si ya sabes qué comando necesitas, ejecútalo desde el menú Estadísticas o Gr
 | Revisión | Bien | Cuidado | Alto | Por qué ahí |
 | --- | --- | --- | --- | --- |
 | Datos suficientes | 100 valores en 20 subgrupos | De 25 a 99, o menos subgrupos | Menos de 25 | El índice se conoce con un margen de cerca de 15% con 100 valores y de 30% con 25 |
-| Proceso estable | Puntos fuera dentro de lo permitido (con otras formas que la normal, p de rachas de 0.01 o más) | Más, o p por debajo de 0.01 | 3 o más, y más de la décima parte de los puntos | Un índice describe un proceso solo si hay un solo proceso |
+| Proceso estable | Puntos fuera dentro de lo permitido (con otras formas que la normal, p de rachas de 0.01 o más) | Más, o p por debajo de 0.01 | 4 o más, y más de la décima parte de los puntos | Un índice describe un proceso solo si hay un solo proceso |
 | Forma de los datos, contra la distribución usada | p de Anderson-Darling de 0.01 o más | Por debajo de 0.01 | | Las partes por millón dependen de la cola |
 | Registro lo bastante fino | Adecuado según la [revisión de resolución de datos](learn:chunky-data-check) | Al límite o grueso | Grave | Los valores redondeados esconden la dispersión |
 | Puntería y límites | Promedio dentro de la cuarta parte del camino al límite más cercano, o Ppk de 1.33 o más | Más lejos | | Un cuarto del camino cuesta un cuarto de la capacidad |
@@ -71,7 +71,7 @@ Si ya sabes qué comando necesitas, ejecútalo desde el menú Estadísticas o Gr
 | Revisión | Bien | Cuidado | Alto | Por qué ahí |
 | --- | --- | --- | --- | --- |
 | Datos suficientes | 20 puntos | De 10 a 19 | Menos de 10 | El consejo usual es de 20 a 25; por debajo de 10 los límites cambian mucho de unos datos a otros |
-| Puntos fuera de los límites | Los permitidos | Más | 3 o más, y más de la décima parte | Los límites calculados con un proceso alterado salen demasiado anchos |
+| Puntos fuera de los límites | Los permitidos | Más | 4 o más, y más de la décima parte | Los límites calculados con un proceso alterado salen demasiado anchos |
 | Forma de los datos (valores individuales) | p de Anderson-Darling de 0.01 o más | Por debajo de 0.01 | | Los datos sesgados ponen más puntos más allá de un límite |
 | Cada punto por su cuenta | Primera autocorrelación r₁ de 2.58/√n o menos | Por encima | | Los puntos que siguen al anterior dejan los límites demasiado estrechos |
 | Cómo se tomaron los grupos | Entre subgrupos, cerca de la dispersión que explica la de adentro | Más de 1.5 veces, o menos de 0.6 veces, y más allá del azar | | O el proceso se mueve entre subgrupos, o cada subgrupo mezcla varias corrientes |
@@ -85,7 +85,7 @@ Si ya sabes qué comando necesitas, ejecútalo desde el menú Estadísticas o Gr
 | Piezas suficientes | 10 | De 5 a 9 | Menos de 5 | El estudio usual es de 10 piezas por 3 operadores por 2 o 3 lecturas |
 | Personas suficientes | 3 (2 en un estudio de concordancia) | Menos | | Una o dos personas dicen poco de las demás |
 | Repeticiones parejas | Cada persona lee cada pieza las mismas veces, dos o más | | Si no | Sin repeticiones no hay repetibilidad |
-| Piezas que cubren el rango | Los promedios de las piezas se reparten en más de un quinto de la tolerancia | Menos | | Con piezas demasiado parecidas cualquier instrumento se ve mal |
+| Piezas que cubren el rango | Los promedios de las piezas se reparten en más de un quinto de la tolerancia, o se dio la dispersión conocida del proceso | | | Con menos no se juzga: un proceso muy capaz da piezas tan parecidas como las elegidas parecidas, con las que cualquier instrumento se ve mal |
 | Lecturas repetidas parejas | Rangos por encima del límite, los permitidos | Más | | Una lectura descuidada infla el error del instrumento |
 | Registro lo bastante fino | Un paso de a lo más un décimo de la tolerancia y de la dispersión de las lecturas (un veinteavo de la tolerancia en un estudio tipo 1) | Hasta el doble | Más | La regla de diez |
 | Estudio tipo 1: lecturas | 50 | De 25 a 49 | Menos de 25 | El número usual es 50 |
@@ -167,7 +167,7 @@ Una revisión que nunca advierte no sirve, y una que advierte sobre todo es peor
 | 125 valores en subgrupos de 5, capacidad normal | 2.3% |
 | 40 valores individuales, gráfica I-MR | 7.0% |
 | 125 valores en subgrupos de 5, gráfica Xbarra-R | 2.3% |
-| 10 piezas por 3 personas por 2 lecturas, estudio R&R | 4.3% |
+| 10 piezas por 3 personas por 2 lecturas, estudio R&R | 2.3% |
 | 40 filas, regresión con dos predictores | 4.0% |
 | 16 corridas y 3 puntos centrales, tres factores | 2.3% |
 

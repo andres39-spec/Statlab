@@ -324,8 +324,17 @@ fn control_charts(referee: &mut Referee) -> Result<()> {
     hold(referee, control_charts_sets(), CONTROL_CHARTS_FINDINGS)
 }
 
-const MEASUREMENT_FINDINGS: &[&str] =
-    &["good:parts", "caution:fewParts", "good:operators", "good:balanced", "good:masters", "good:repeated"];
+const MEASUREMENT_FINDINGS: &[&str] = &[
+    "good:parts",
+    "caution:fewParts",
+    "good:operators",
+    "good:balanced",
+    "good:covers",
+    "none:narrow",
+    "good:knownSpread",
+    "good:masters",
+    "good:repeated",
+];
 
 pub fn measurement_sets() -> Vec<Set> {
     let mut random = create_random(161803);
@@ -363,7 +372,8 @@ pub fn measurement_sets() -> Vec<Set> {
             numeric("Read", read),
             numeric("Ring", one),
         ]);
-        let study = json!({ "part": "Part", "operator": "Operator", "column": "Reading", "lower": 15, "upper": 25 });
+        let known = if [6, 20].contains(&case) { json!(2) } else { Value::Null };
+        let study = json!({ "part": "Part", "operator": "Operator", "column": "Reading", "lower": 15, "upper": 25, "historical": known });
         let (command, settings) = match case % 5 {
             0 | 1 if case % 2 == 0 => ("stat.quality.gage.crossed", study),
             0 | 1 => ("stat.quality.gage.nested", study),
@@ -449,6 +459,9 @@ pub fn regressions_sets() -> Vec<Set> {
                 json!({ "response": "Y", "predictor": "X", "model": (["linear", "quadratic"][(case / 8) % 2]), "predict": if predict { json!([5, 30]) } else { json!([]) } }),
             ),
             0..=2 => ("stat.regression.fit", fit),
+            // By group alone, with nothing in numbers.
+            _ if case == 11 => ("stat.regression.binary-logistic", json!({ "response": "Event", "categorical": ["Site"] })),
+            _ if case == 15 => ("stat.regression.poisson", json!({ "response": "Count", "categorical": ["Site"] })),
             _ if case % 8 == 3 => ("stat.regression.binary-logistic", json!({ "response": "Event", "continuous": ["X"] })),
             _ => ("stat.regression.poisson", json!({ "response": "Count", "continuous": ["X", "Z"] })),
         };

@@ -278,8 +278,8 @@ pub const aiPlannedGroup: Localized = Localized { en: "{menu}, phase {phase}: {c
 // ---- Help › Examples ----
 
 pub const examplesIntro: Localized = Localized {
-    en: "Three finished projects that together use every tool StatLab has today. Between the results, notes explain each step: why it comes next and what it shows. Open one to explore it and change it, or read its report. As StatLab gains tools, the examples grow to show them.",
-    es: "Tres proyectos terminados que juntos usan todas las herramientas que StatLab tiene hoy. Entre los resultados, unas notas explican cada paso: por qué sigue y qué muestra. Abre uno para explorarlo y cambiarlo, o lee su reporte. Conforme StatLab gane herramientas, los ejemplos crecerán para mostrarlas.",
+    en: "Finished projects that together use every tool StatLab has today. Between the results, notes explain each step: why it comes next and what it shows. Open one to explore it and change it, or read its report. As StatLab gains tools, the examples grow to show them.",
+    es: "Proyectos terminados que juntos usan todas las herramientas que StatLab tiene hoy. Entre los resultados, unas notas explican cada paso: por qué sigue y qué muestra. Abre uno para explorarlo y cambiarlo, o lee su reporte. Conforme StatLab gane herramientas, los ejemplos crecerán para mostrarlas.",
 };
 pub const examplesOpen: Localized = Localized { en: "Open in StatLab", es: "Abrir en StatLab" };
 pub const examplesOpening: Localized = Localized { en: "Opening…", es: "Abriendo…" };

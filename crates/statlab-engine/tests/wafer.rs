@@ -20,6 +20,7 @@ fn agree(actual: &Value, expected: &Value, path: &str, spread: f64) {
         (Value::Number(a), Value::Number(e)) if e.is_f64() || a.is_f64() => {
             let (a, e) = (a.as_f64().unwrap(), e.as_f64().unwrap());
             let slack = if path.contains(".tilt.") && !path.ends_with(".p") && !path.ends_with(".F") { 1e-13 * spread } else { 0.0 };
+            let slack = if path.ends_with(".bowl.size") { 1e-13 * spread } else { slack };
             let slack = if path.ends_with(".direction") { 1e-11 } else { slack };
             assert!((a - e).abs() <= (1e-11 * e.abs()).max(slack), "{path}: {a} against {e}");
         }
@@ -43,7 +44,7 @@ fn agree(actual: &Value, expected: &Value, path: &str, spread: f64) {
 fn reproduces_the_reference_cases() {
     let refs = references();
     let cases = refs["cases"].as_array().unwrap();
-    assert_eq!(cases.len(), 20);
+    assert_eq!(cases.len(), 21);
     for case in cases {
         let expected = &case["expected"];
         let spread = expected["high"].as_f64().unwrap() - expected["low"].as_f64().unwrap();
@@ -96,6 +97,23 @@ fn a_site_on_a_ring_border_belongs_to_the_outer_ring() {
     let result = plot(&input(json!([0, 25, 50, 75]), json!([0, 0, 0, 0]), json!([1, 2, 3, 4]))).unwrap();
     let counts: Vec<u64> = result["maps"][0]["values"]["rings"].as_array().unwrap().iter().map(|r| r["N"].as_u64().unwrap()).collect();
     assert_eq!(counts, [1, 1, 2]);
+}
+
+/// Values exactly on a plane leave nothing for a change toward the edge to explain.
+#[test]
+fn an_exact_tilt_has_no_change_toward_the_edge() {
+    let mut sites = Vec::new();
+    for ring in 0..4 {
+        for step in 0..(if ring == 0 { 1 } else { 8 * ring }) {
+            let at = std::f64::consts::TAU * f64::from(step) / f64::from((8 * ring).max(1));
+            sites.push((f64::from(ring) * 48.0 * at.cos(), f64::from(ring) * 48.0 * at.sin()));
+        }
+    }
+    assert_eq!(sites.len(), 49);
+    let of = |value: &dyn Fn(&(f64, f64)) -> f64| json!(sites.iter().map(value).collect::<Vec<_>>());
+    let found = plot(&input(of(&|s| s.0), of(&|s| s.1), of(&|s| 100.0 + 0.5 * s.0))).unwrap();
+    let values = &found["maps"][0]["values"];
+    assert_eq!((&values["tilt"]["p"], &values["bowl"]["p"]), (&json!(0.0), &json!(1.0)), "{values}");
 }
 
 #[test]

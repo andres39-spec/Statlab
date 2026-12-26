@@ -570,6 +570,14 @@ impl<'a> Builder<'a> {
         self.option("fewest", "fewest", json!(counts.iter().min().copied().unwrap_or(0)));
         self.option("most", "most", json!(counts.iter().max().copied().unwrap_or(0)));
         self.section("readings", "stat.basic.descriptive", &ws, json!({ "columns": ["values"] }), &[], "")?;
+        // The study itself says whether it takes the process's known spread, which it does when that
+        // is at least the gauge's own; a study it would refuse has another check to stop it.
+        let sound = counts.len() > 1 && counts[0] > 1 && counts.iter().all(|count| *count == counts[0]);
+        let known = sound && s.get("historical").is_some_and(Value::is_number);
+        if known {
+            self.add("study", command, self.worksheet, s, &[], "")?;
+        }
+        self.option("known", "known", json!(known));
         Ok(vec![python::STEP, python::GAGE])
     }
 
@@ -668,6 +676,22 @@ impl<'a> Builder<'a> {
         self.option("factorial", "factorial", json!(factorial));
         self.option("difference", "difference", difference.clone());
         self.option("terms", "terms", built.input["terms"].clone());
+        // Runs at the same settings in the same block as an earlier one.
+        let runs = built.input["y"].as_array().map_or(0, Vec::len);
+        let mut seen = HashSet::new();
+        let repeats = (0..runs)
+            .filter(|&run| {
+                let mut key: Vec<u64> = built.input["factors"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .map(|factor| (factor[run].as_f64().unwrap_or(0.0) + 0.0).to_bits())
+                    .collect();
+                key.push(built.input["blocks"][run].as_u64().unwrap_or(0));
+                !seen.insert(key)
+            })
+            .count();
+        self.option("repeats", "repeats", json!(repeats));
         if factorial {
             let (mut lows, mut highs) = (Vec::new(), Vec::new());
             for coded in built.input["factors"].as_array().into_iter().flatten() {
