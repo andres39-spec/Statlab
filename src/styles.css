@@ -453,6 +453,8 @@ select {
 }
 
 .pane__body {
+  /* What only screen readers read (.sr-only) scrolls with the pane rather than lengthen the page. */
+  position: relative;
   flex: 1;
   min-height: 0;
   overflow: auto;
@@ -2922,8 +2924,6 @@ select {
 }
 
 .simpane__body {
-  /* What only screen readers read stays inside the scroller. */
-  position: relative;
   padding: 10px 14px 18px;
   line-height: 1.5;
 }
