@@ -3437,7 +3437,19 @@ select {
 
 /* ---- Selecting points, the bar between the panes and small screens (P10) ---- */
 
-/* The rows selected in the graphs, listed below the results. */
+/* The rows selected in the graphs, listed below the results, or beside them where there is room. */
+.pane--output {
+  container-type: inline-size;
+}
+
+.output__main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
 .brush {
   display: flex;
   flex-direction: column;
@@ -3453,6 +3465,33 @@ select {
 .brush:not(:has(.brush__said:not(:empty))) {
   padding: 0;
   border: 0;
+}
+
+@container (min-width: 960px) {
+  .output__main {
+    flex-direction: row;
+  }
+
+  .output__main > .output {
+    min-width: 0;
+  }
+
+  .brush:has(.brush__actions) {
+    width: 340px;
+    max-height: none;
+    border-top: 0;
+    border-left: 1px solid var(--border);
+  }
+
+  .brush:not(:has(.brush__actions)) {
+    max-width: 340px;
+    border-top: 0;
+  }
+
+  .brush__rows {
+    max-height: none;
+    overflow: visible;
+  }
 }
 
 .brush__top {

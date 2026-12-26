@@ -107,14 +107,7 @@ fn every_selectable_point_of_the_examples_leads_to_its_row() {
 }
 
 /// The rows hold the values the points are drawn at, read from the worksheet again.
-fn check(
-    command: &str,
-    result: &AnalysisResult,
-    rows: &brush::Rows,
-    worksheet: &Worksheet,
-    shown: &Value,
-    failures: &mut Vec<String>,
-) {
+fn check(command: &str, result: &AnalysisResult, rows: &brush::Rows, worksheet: &Worksheet, shown: &Value, failures: &mut Vec<String>) {
     let mut same = |name: &str, plot: usize, series: usize, values: &[f64]| {
         for (i, value) in values.iter().enumerate() {
             let at = rows.of(plot as u32, series as u32, i as u32);
@@ -152,8 +145,11 @@ fn check(
 
 /// A result of the engine on two columns, X and Y.
 fn result_of(id: &str, columns: &[Vec<f64>], settings: Value) -> (AnalysisResult, Value) {
-    let columns: Vec<Value> =
-        ["X", "Y"].iter().zip(columns).map(|(name, values)| serde_json::json!({ "name": name, "type": "numeric", "values": values })).collect();
+    let columns: Vec<Value> = ["X", "Y"]
+        .iter()
+        .zip(columns)
+        .map(|(name, values)| serde_json::json!({ "name": name, "type": "numeric", "values": values }))
+        .collect();
     let worksheet: Worksheet = serde_json::from_value(serde_json::json!({ "columns": columns })).unwrap();
     let natural = |a: &str, b: &str| statlab_data::collate::natural_compare(a, b);
     let run = analysis_run(id, &worksheet, &settings, example_regional(Lang::En), &natural).unwrap().to_json();
@@ -193,7 +189,12 @@ fn graphs_of_a_hundred_thousand_points_draw_what_can_be_seen() {
             let graph = &view.graphs[0];
             let svg = drawing_to_svg(&graph.drawing, &PRINT_PALETTE);
             let marks: usize = graph.drawing.shapes.iter().map(|shape| shape.marks.len()).sum();
-            println!("{id} {lang:?}: {} shapes, {} KB of SVG, {drawn:.1?}; {}", graph.drawing.shapes.len(), svg.len() / 1000, graph.drawing.label);
+            println!(
+                "{id} {lang:?}: {} shapes, {} KB of SVG, {drawn:.1?}; {}",
+                graph.drawing.shapes.len(),
+                svg.len() / 1000,
+                graph.drawing.label
+            );
             assert!(svg.len() < most, "{id}: {} bytes", svg.len());
             assert_eq!(marks, count, "{id}");
             let says = if lang == Lang::En { ["100,000 values, ", " drawn."] } else { ["100,000 valores, ", " dibujados."] };

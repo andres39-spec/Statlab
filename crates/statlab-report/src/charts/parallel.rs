@@ -77,9 +77,9 @@ pub fn parallel_drawing(input: &ParallelInput) -> Drawing {
                 [[cx, cy]] => Shape::circle(*cx, *cy, 2.0, Some(color(line.group)), color(line.group), 0.0),
                 points => Shape::path(points.to_vec(), color(line.group), thickness),
             };
-            let marks = alike.iter().flat_map(|&row| {
-                places.iter().filter_map(move |&k| Some((row, x(k), y(input.lines[row].at.get(k).copied().flatten()?))))
-            });
+            let marks = alike
+                .iter()
+                .flat_map(|&row| places.iter().filter_map(move |&k| Some((row, x(k), y(input.lines[row].at.get(k).copied().flatten()?)))));
             shapes.push(shape.part("row").maybe_tip(line.tip.clone()).stands_for(0, marks));
             run.clear();
             places.clear();

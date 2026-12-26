@@ -148,3 +148,47 @@ pub fn time_series_drawing(input: &TimeSeriesInput) -> Drawing {
     }
     Drawing { width, height, label: input.label.clone(), font_size: 12.0, shapes }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::super::shapes::Kind;
+    use super::*;
+
+    #[test]
+    fn twenty_eight_series_all_look_different_seven_colors_then_dashes() {
+        let styles: Vec<(ColorRole, bool, f64)> = (0..28).map(line_style).collect();
+        for (k, style) in styles.iter().enumerate() {
+            assert!(!styles[..k].contains(style), "series {} looks like an earlier one", k + 1);
+        }
+        assert!(styles[..7].iter().all(|(_, dashed, _)| !dashed) && styles[7..14].iter().all(|(_, dashed, _)| *dashed));
+    }
+
+    #[test]
+    fn the_key_shows_each_series_as_it_is_drawn() {
+        let tip = |_: usize, _: f64| String::new();
+        let series =
+            (0..9).map(|k| TimeSeriesLine { name: format!("S{k}"), values: vec![Some(1.0), Some(f64::from(k))], tip: &tip }).collect();
+        let input = TimeSeriesInput {
+            title: String::new(),
+            subtitle: None,
+            x_title: String::new(),
+            y_title: None,
+            label: String::new(),
+            series,
+            stamps: None,
+            decimal: Decimal::Point,
+        };
+        let drawing = time_series_drawing(&input);
+        let of = |part: &str| -> Vec<(ColorRole, bool)> {
+            let shapes = drawing.shapes.iter().filter(|shape| shape.part.as_deref() == Some(part));
+            shapes
+                .filter_map(|shape| match &shape.kind {
+                    Kind::Line { color, dash, .. } | Kind::Path { color, dash, .. } => Some((*color, *dash == Some(true))),
+                    _ => None,
+                })
+                .collect()
+        };
+        assert_eq!(of("line").len(), 9);
+        assert_eq!(of("line"), of("legend"));
+    }
+}

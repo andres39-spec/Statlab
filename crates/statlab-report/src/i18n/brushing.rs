@@ -39,8 +39,10 @@ pub const noRows: Localized = w(
 // ---- The panel --------------------------------------------------------------------------------
 
 pub const panelTitle: Localized = w("Rows selected in the graphs", "Filas seleccionadas en las gráficas");
-pub const selectedOne: Localized =
-    w("1 row selected; it is marked in the worksheet and in every graph of it.", "1 fila seleccionada; está marcada en la hoja de trabajo y en todas sus gráficas.");
+pub const selectedOne: Localized = w(
+    "1 row selected; it is marked in the worksheet and in every graph of it.",
+    "1 fila seleccionada; está marcada en la hoja de trabajo y en todas sus gráficas.",
+);
 pub const selectedMany: Localized = w(
     "{count} rows selected; they are marked in the worksheet and in every graph of them.",
     "{count} filas seleccionadas; están marcadas en la hoja de trabajo y en todas sus gráficas.",

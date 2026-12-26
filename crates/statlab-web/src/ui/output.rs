@@ -381,7 +381,7 @@ fn view(pane: Pane) -> impl IntoView {
 
     let (labelled, section_label) = (title_id.clone(), title_id.clone());
     view! {
-        <section class="pane" aria-labelledby=section_label>
+        <section class="pane pane--output" aria-labelledby=section_label>
             <header class="pane__header">
                 <h2 id=title_id class="pane__title">{t(ui::output, lang)}</h2>
                 <span class="pane__actions">
@@ -452,6 +452,9 @@ fn view(pane: Pane) -> impl IntoView {
                         })
                 }}
             </div>
+            // The panel of the rows selected goes after the results, so that a graph stays where it is as
+            // its points are selected.
+            <div class="output__main">
             <div node_ref=body_ref class="pane__body output" role="log" aria-labelledby=labelled tabindex="0">
                 {move || {
                     (pane.entries.with(Vec::is_empty) && !composing.get())
@@ -483,8 +486,8 @@ fn view(pane: Pane) -> impl IntoView {
                         })
                 }}
             </div>
-            // Below the results, so that the graph stays where it is as points are selected.
             {super::brush::panel(pane.app)}
+            </div>
         </section>
     }
 }
@@ -1203,7 +1206,8 @@ fn graph_view(graph: ViewGraph, source: Option<Source>) -> impl IntoView {
     let picture = |piece: &Drawing| {
         // drawing_to_svg escapes every piece of text it writes.
         let svg = drawing_to_svg(piece, &APP_PALETTE);
-        view! { <div class="chart__picture" style=format!("max-width: {0}px; --chart-width: {0}px;", piece.width) inner_html=svg></div> }.into_any()
+        view! { <div class="chart__picture" style=format!("max-width: {0}px; --chart-width: {0}px;", piece.width) inner_html=svg></div> }
+            .into_any()
     };
     let pieces = match source {
         Some(source) => super::brush::graph(source, graph.title.clone(), pieces, picture),

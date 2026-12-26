@@ -210,6 +210,14 @@ impl Page {
         Ok(page)
     }
 
+    /// The page as it looks now, as a PNG in the folder `STATLAB_E2E_SHOTS` names; nothing without one.
+    pub fn shot(&mut self, name: &str) -> Result<()> {
+        let Ok(folder) = std::env::var("STATLAB_E2E_SHOTS") else { return Ok(()) };
+        let shot = self.send("Page.captureScreenshot", json!({ "format": "png" }))?;
+        let png = statlab_report::writers::from_base64(shot["data"].as_str().unwrap_or_default())?;
+        std::fs::write(std::path::Path::new(&folder).join(format!("{name}.png")), png).map_err(|error| error.to_string())
+    }
+
     fn send(&mut self, method: &str, params: Value) -> Result<Value> {
         let session = self.session.clone();
         let result = self.cdp.call(Some(&session), method, params);

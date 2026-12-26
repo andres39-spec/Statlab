@@ -85,7 +85,7 @@ Dibuja la gráfica desde el menú **Gráfica** o **Estadísticas** y pulsa **Sel
 - **Con el teclado:** llega a la gráfica con Tab, recorre los puntos con las flechas y pulsa la barra espaciadora para seleccionar uno. La fila y sus valores se leen en voz alta y se muestran debajo de la gráfica.
 - **En una pantalla táctil:** toca los puntos para agregarlos o soltarlos, o arrastra un recuadro con el dedo.
 
-El panel que aparece debajo de los resultados cuenta las filas, las muestra con las columnas que elijas, y permite **Marcar** las filas con un 1 en una columna nueva o en una que ya marca filas, **Conservar solo estas filas**, como hace [Subconjunto](learn:subset-worksheet), o quitar la selección. Marcar y conservar son un solo paso cada uno, y Deshacer los revierte. Con las marcas en una columna, elígela en **Grupos** en una gráfica, o deja fuera esas filas con Datos › Subconjunto de la hoja.
+El panel que aparece junto a los resultados cuenta las filas, las muestra con las columnas que elijas, y permite **Marcar** las filas con un 1 en una columna nueva o en una que ya marca filas, **Conservar solo estas filas**, como hace [Subconjunto](learn:subset-worksheet), o quitar la selección. Marcar y conservar son un solo paso cada uno, y Deshacer los revierte. Con las marcas en una columna, elígela en **Grupos** en una gráfica, o deja fuera esas filas con Datos › Subconjunto de la hoja.
 
 La selección dura mientras la página está abierta y no se guarda. Cuando cambian los datos con los que se dibujó una gráfica, sus puntos quizá ya no correspondan a las filas, así que StatLab quita la selección y lo dice.
 

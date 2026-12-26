@@ -252,8 +252,7 @@ fn panel_drawing(
     }
     let r = js::max(1.6, js::min(3.2 * font / 12.0, ((f.right - f.left) / length) * 0.3));
     let shown: Vec<(usize, f64)> = panel.values.iter().enumerate().filter_map(|(i, value)| Some((i, (*value)?))).collect();
-    let dots: Vec<Dot> =
-        shown.iter().map(|&(i, value)| Dot { x: x(i as f64), y: f.y(value), covers: r, reach: 1.2 * (r + 0.8) }).collect();
+    let dots: Vec<Dot> = shown.iter().map(|&(i, value)| Dot { x: x(i as f64), y: f.y(value), covers: r, reach: 1.2 * (r + 0.8) }).collect();
     for one in thin::seen(&dots, width, height) {
         let (i, value) = shown[one.dot];
         let failed = panel.failures.get(i).map_or(&[][..], |failed| &failed[..]);

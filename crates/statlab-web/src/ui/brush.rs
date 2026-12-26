@@ -1,6 +1,6 @@
 //! Selecting points in graphs (P10). A graph whose points are worksheet rows has a Select points
 //! toggle; the rows chosen are marked in every graph of them in the Output pane and in the
-//! worksheet, and a panel below the results lists them and says what can be done with them. The
+//! worksheet, and a panel beside the results (below them in a narrow window) lists them and says what can be done with them. The
 //! selection lasts for the session and is not saved. The rows behind each point come from
 //! statlab-report's `brush`; what a click or a key reaches is `crate::points`.
 
@@ -20,8 +20,8 @@ use statlab_report::i18n::{Localized, brushing as words, plural, strings as ui, 
 use statlab_report::views::results::AnalysisResult;
 
 use super::app::{App, undo_keys};
-use super::tools::{LogText, column_title, count_in, shows};
 use super::t;
+use super::tools::{LogText, column_title, count_in, shows};
 use crate::points::{boxed, in_order, nearest, rings, step, together};
 
 /// How far from a point a click still reaches it, in the page's pixels: with a mouse, by touch.
@@ -208,9 +208,7 @@ fn point_words(app: App, found: &Found, points: &[Mark], at: usize) -> String {
                 .collect();
             app.say(&words::pointRow, &[("row", &(row + 1).to_string()), ("values", &values.join(", "))])
         }
-        _ if here.len() > 1 => {
-            app.say(&words::pointsHere, &[("count", &here.len().to_string()), ("rows", &row_words(app, &all))])
-        }
+        _ if here.len() > 1 => app.say(&words::pointsHere, &[("count", &here.len().to_string()), ("rows", &row_words(app, &all))]),
         _ => app.say(&words::pointRows, &[("rows", &row_words(app, &all))]),
     }
 }
@@ -245,7 +243,9 @@ pub(crate) fn graph(source: Source, title: String, pieces: Vec<Drawing>, picture
                 return;
             }
             let found = source.found(&app.worksheet());
-            let known = |found: &Arc<Found>| points.iter().flat_map(|points| points.iter()).any(|p| found.rows.any(p.plot, p.series, p.index, |_| true));
+            let known = |found: &Arc<Found>| {
+                points.iter().flat_map(|points| points.iter()).any(|p| found.rows.any(p.plot, p.series, p.index, |_| true))
+            };
             let problem = match &found {
                 None => Some(words::notCurrent),
                 Some(found) if !known(found) => Some(words::noRows),
@@ -377,7 +377,8 @@ fn overlay(part: Part, title: String) -> impl IntoView {
     let place = move |event: &web_sys::PointerEvent| -> Option<((f64, f64), f64)> {
         let rect = surface.get_untracked()?.get_bounding_client_rect();
         let scale = rect.width() / width;
-        (scale > 0.0).then(|| (((f64::from(event.client_x()) - rect.left()) / scale, (f64::from(event.client_y()) - rect.top()) / scale), scale))
+        (scale > 0.0)
+            .then(|| (((f64::from(event.client_x()) - rect.left()) / scale, (f64::from(event.client_y()) - rect.top()) / scale), scale))
     };
     let reach = |event: &web_sys::PointerEvent| if event.pointer_type() == "touch" { REACH.1 } else { REACH.0 };
     let on_down = move |event: web_sys::PointerEvent| {
@@ -469,7 +470,9 @@ fn overlay(part: Part, title: String) -> impl IntoView {
     let chosen = move |at: usize| {
         let Some(found) = found() else { return false };
         app.brush.state.with(|brush| {
-            points.with_value(|points| points.get(at).is_some_and(|p| found.rows.any(p.plot, p.series, p.index, |row| brush.rows.contains(&row))))
+            points.with_value(|points| {
+                points.get(at).is_some_and(|p| found.rows.any(p.plot, p.series, p.index, |row| brush.rows.contains(&row)))
+            })
         })
     };
     let option_id = {
@@ -580,7 +583,8 @@ fn mark_rows(app: App, into: Option<usize>, name: &str) {
             *value = Some(Value::Number(0.0));
         }
     }
-    let result = app.edit(move |worksheet| EditResult { worksheet: store_column(worksheet, index, column), conversions: vec![], error: None });
+    let result =
+        app.edit(move |worksheet| EditResult { worksheet: store_column(worksheet, index, column), conversions: vec![], error: None });
     let count = row_count_words(app, brush.rows.len());
     let title = column_title(&result.worksheet, index);
     let said = app.say(
@@ -605,7 +609,7 @@ fn keep_rows(app: App) {
     app.apply_change("data.subset", |worksheet| filter_rows(worksheet, |row| rows.contains(&(row as u32))), &log);
 }
 
-/// The panel below the results: how many rows are selected, which, and what to do with them.
+/// The panel after the results: how many rows are selected, which, and what to do with them.
 pub(crate) fn panel(app: App) -> impl IntoView {
     let lang = app.lang;
     let state = app.brush.state;

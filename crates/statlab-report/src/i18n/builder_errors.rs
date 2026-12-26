@@ -87,15 +87,9 @@ pub const BUILDER_ERRORS: &[(&str, &str)] = &[
     ),
     ("Sample {} has more than one standard rating.", "La muestra {} tiene más de una calificación patrón."),
     ("Sample {} has no standard rating.", "La muestra {} no tiene calificación patrón."),
-    (
-        "The ratings must take at least 2 values; {} has {}.",
-        "Las calificaciones deben tomar al menos 2 valores; {} tiene {}.",
-    ),
+    ("The ratings must take at least 2 values; {} has {}.", "Las calificaciones deben tomar al menos 2 valores; {} tiene {}."),
     // attribute_gage.rs
-    (
-        "An attribute gage study needs its answers' column.",
-        "Un estudio de medición por atributos necesita su columna de respuestas.",
-    ),
+    ("An attribute gage study needs its answers' column.", "Un estudio de medición por atributos necesita su columna de respuestas."),
     ("An attribute gage study needs its part column.", "Un estudio de medición por atributos necesita su columna de piezas."),
     (
         "An attribute gage study takes at most {} parts; {} has {}.",
@@ -131,10 +125,7 @@ pub const BUILDER_ERRORS: &[(&str, &str)] = &[
     ("Choose two different columns for Y and X.", "Elige dos columnas distintas para Y y X."),
     ("Give from 1 to 100 bins along each axis.", "Indica de 1 a 100 intervalos en cada eje."),
     // capability_more.rs
-    (
-        "The analysis takes at most {} values; this one has {}.",
-        "El análisis admite como máximo {} valores; este tiene {}.",
-    ),
+    ("The analysis takes at most {} values; this one has {}.", "El análisis admite como máximo {} valores; este tiene {}."),
     // cluster.rs
     ("{} takes 2 to {} columns.", "{} admite de 2 a {} columnas."),
     ("{} takes at most 100000 rows.", "{} admite como máximo 100000 filas."),
@@ -147,10 +138,7 @@ pub const BUILDER_ERRORS: &[(&str, &str)] = &[
         "There is no 2-level factorial design of {} factors in {} runs.",
         "No hay un diseño factorial de 2 niveles de {} factores en {} corridas.",
     ),
-    (
-        "There is no Plackett-Burman design of {} factors in {} runs.",
-        "No hay un diseño de Plackett-Burman de {} factores en {} corridas.",
-    ),
+    ("There is no Plackett-Burman design of {} factors in {} runs.", "No hay un diseño de Plackett-Burman de {} factores en {} corridas."),
     // end_count.rs
     (
         "An end-count test with a column of groups needs exactly 2 groups; {} has {}.",
@@ -204,10 +192,7 @@ pub const BUILDER_ERRORS: &[(&str, &str)] = &[
     ),
     // gage.rs
     ("A gage R&R study needs its part column.", "Un estudio R&R necesita su columna de piezas."),
-    (
-        "A gage R&R study takes at most {} operators; {} has {}.",
-        "Un estudio R&R admite como máximo {} operadores; {} tiene {}.",
-    ),
+    ("A gage R&R study takes at most {} operators; {} has {}.", "Un estudio R&R admite como máximo {} operadores; {} tiene {}."),
     ("A gage R&R study takes at most {} parts; {} has {}.", "Un estudio R&R admite como máximo {} piezas; {} tiene {}."),
     ("A gage study needs its part column.", "Un estudio de medición necesita su columna de piezas."),
     ("A gage study takes at most {} operators; {} has {}.", "Un estudio de medición admite como máximo {} operadores; {} tiene {}."),
@@ -273,10 +258,7 @@ pub const BUILDER_ERRORS: &[(&str, &str)] = &[
     ),
     ("{} must take at least two different values.", "{} debe tomar al menos dos valores distintos."),
     // special_charts.rs
-    (
-        "A Laney chart takes at most {} subgroups; this one has {}.",
-        "Una gráfica de Laney admite como máximo {} subgrupos; esta tiene {}.",
-    ),
+    ("A Laney chart takes at most {} subgroups; this one has {}.", "Una gráfica de Laney admite como máximo {} subgrupos; esta tiene {}."),
     ("A Z-MR chart takes at most {} values; this one has {}.", "Una gráfica Z-MR admite como máximo {} valores; esta tiene {}."),
     ("A chart takes at most {} subgroups; this one has {}.", "Una gráfica admite como máximo {} subgrupos; esta tiene {}."),
     ("Choose the part column.", "Elige la columna de piezas."),
@@ -306,10 +288,7 @@ pub const BUILDER_ERRORS: &[(&str, &str)] = &[
         "Choose a column, or give the sample size, mean and standard deviation.",
         "Elige una columna, o indica el tamaño de la muestra, la media y la desviación estándar.",
     ),
-    (
-        "Give each plan's sample size and acceptance number.",
-        "Indica el tamaño de muestra y el número de aceptación de cada plan.",
-    ),
+    ("Give each plan's sample size and acceptance number.", "Indica el tamaño de muestra y el número de aceptación de cada plan."),
     // vda5.rs
     ("The readings of the reference take at most {} values.", "Las lecturas de la referencia admiten como máximo {} valores."),
     // wafer.rs

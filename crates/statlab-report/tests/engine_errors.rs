@@ -295,13 +295,19 @@ fn every_refusal_of_a_builder_has_its_spanish_and_the_table_nothing_else() {
     let messages = messages_in(builder_sources(), BUILDER_CALLS);
     assert!(messages.len() > 120, "found only {} messages; have the builders moved?", messages.len());
     let table: BTreeSet<&str> = ENGINE_ERRORS.iter().chain(BUILDER_ERRORS).map(|(en, _)| *en).collect();
-    let missing: Vec<String> =
-        messages.iter().filter(|(message, _)| !table.contains(message.as_str())).map(|(message, file)| format!("{file}: {message}")).collect();
+    let missing: Vec<String> = messages
+        .iter()
+        .filter(|(message, _)| !table.contains(message.as_str()))
+        .map(|(message, file)| format!("{file}: {message}"))
+        .collect();
     assert!(missing.is_empty(), "these refusals have no Spanish in i18n/builder_errors.rs:\n{}", missing.join("\n"));
     let stale: Vec<&str> = BUILDER_ERRORS.iter().map(|(en, _)| *en).filter(|en| !messages.contains_key(*en)).collect();
     assert!(stale.is_empty(), "these entries match nothing a builder says:\n{}", stale.join("\n"));
     assert_eq!(
-        engine_error("Turno has 5 different settings: give its low and high levels, so runs set off them are coded as they were run, or keep two levels and center points at their midpoint.", Lang::Es),
+        engine_error(
+            "Turno has 5 different settings: give its low and high levels, so runs set off them are coded as they were run, or keep two levels and center points at their midpoint.",
+            Lang::Es
+        ),
         "Turno tiene 5 ajustes distintos: indica sus niveles bajo y alto, para codificar como se corrieron las corridas que se apartaron de ellos, o deja dos niveles y puntos centrales a la mitad."
     );
     assert_eq!(engine_error("Cluster variables takes 2 to 50 columns.", Lang::Es), "Agrupar variables admite de 2 a 50 columnas.");

@@ -7,6 +7,7 @@ use serde_json::{Value, json};
 
 use super::{El, Name, Page, Setup, Site, Test, cell, column, entries, finished_entry, mx, open_dialog, output, press_button};
 use crate::Result;
+use statlab_report::examples::menus::{MENUS, MenuEntry};
 
 pub const TESTS: &[Test] = &[
     ("brushing: two odd points found with a box, marked in every graph and in the worksheet, then in a column", odd_points),
@@ -18,15 +19,15 @@ pub const TESTS: &[Test] = &[
     ("output: a new result shows from its start", from_its_start),
     ("splitter: drags, takes the arrow keys, is remembered and goes back on a double click", splitter),
     ("dialogs: required fields say so in words, and the builders' refusals come in Spanish", required),
-    ("dialogs: every group of choices has a name", named_groups),
+    ("dialogs: every one names its fields and groups, and marks required only what it waits for", every_dialog),
 ];
 
 /// Shots of a mold with four cavities: the part's weight by packing pressure, cavity 3 light in
 /// the last two shots (the case of the Learn article on selecting points).
 fn shots() -> Value {
     let weight = [
-        11.99, 11.98, 12.0, 12.01, 12.12, 12.1, 12.09, 12.09, 12.21, 12.23, 12.2, 12.18, 12.28, 12.33, 12.3, 12.27, 12.4, 12.38, 12.13, 12.39,
-        12.49, 12.51, 12.19, 12.49,
+        11.99, 11.98, 12.0, 12.01, 12.12, 12.1, 12.09, 12.09, 12.21, 12.23, 12.2, 12.18, 12.28, 12.33, 12.3, 12.27, 12.4, 12.38, 12.13,
+        12.39, 12.49, 12.51, 12.19, 12.49,
     ];
     let of = |value: fn(usize) -> i64| (0..24).map(value).collect::<Vec<_>>();
     json!([
@@ -35,6 +36,11 @@ fn shots() -> Value {
         { "name": "Cavity", "type": "numeric", "values": of(|i| i as i64 % 4 + 1) },
         { "name": "Shot", "type": "numeric", "values": of(|i| i as i64 / 4 + 1) },
     ])
+}
+
+/// A tall window, so a graph and the panel of the rows selected are both in view.
+fn tall() -> Setup {
+    Setup { height: 1500, ..mx() }
 }
 
 /// A page with the shots drawn as a scatterplot and as weights in time order.
@@ -97,7 +103,8 @@ fn marked_rows(page: &mut Page) -> Result<Vec<String>> {
 
 /// How many rings each graph of the Output pane shows.
 fn rings(page: &mut Page) -> Result<Vec<u64>> {
-    let rings = page.eval("[...document.querySelectorAll('.chart__ring')].map((ring) => (ring.getAttribute('d').match(/M/g) ?? []).length)")?;
+    let rings =
+        page.eval("[...document.querySelectorAll('.chart__ring')].map((ring) => (ring.getAttribute('d').match(/M/g) ?? []).length)")?;
     Ok(rings.as_array().into_iter().flatten().filter_map(Value::as_u64).collect())
 }
 
@@ -111,7 +118,7 @@ fn marker(page: &mut Page, entry: usize, index: usize) -> Result<(f64, f64)> {
 }
 
 fn odd_points(site: &Site) -> Result<()> {
-    let mut page = drawn(site, mx())?;
+    let mut page = drawn(site, tall())?;
     time_series(&mut page)?;
     surface(&mut page, 0)?;
     // A box around the two light parts, at 680 and 700 bar.
@@ -132,6 +139,7 @@ fn odd_points(site: &Site) -> Result<()> {
     let cavity = page.find(None, "checkbox", Name::Is("C3 Cavity"))?;
     page.click(cavity)?;
     page.wait_eq(json!(["Row C1 Pressure C2 Weight C3 Cavity", "19 680 12.13 3", "23 700 12.19 3"]), |page| page.eval(table))?;
+    page.shot("brushing")?;
 
     // Marked in a new column, in one step.
     let name = page.find(None, "textbox", Name::Is("Its name"))?;
@@ -161,7 +169,7 @@ fn odd_points(site: &Site) -> Result<()> {
 }
 
 fn by_keyboard(site: &Site) -> Result<()> {
-    let mut page = drawn(site, mx())?;
+    let mut page = drawn(site, tall())?;
     let entry = entries(&mut page)?[0];
     let toggle = page.find(Some(entry), "button", Name::Is("Select points"))?;
     page.call(toggle, "function () { this.focus() }", &[])?;
@@ -201,7 +209,7 @@ fn by_keyboard(site: &Site) -> Result<()> {
 }
 
 fn clicks_and_changes(site: &Site) -> Result<()> {
-    let mut page = drawn(site, mx())?;
+    let mut page = drawn(site, tall())?;
     surface(&mut page, 0)?;
     let (odd, other) = (marker(&mut page, 0, 18)?, marker(&mut page, 0, 1)?);
     page.click_at(odd, "")?;
@@ -235,7 +243,7 @@ fn clicks_and_changes(site: &Site) -> Result<()> {
 }
 
 fn keep_only(site: &Site) -> Result<()> {
-    let mut page = drawn(site, mx())?;
+    let mut page = drawn(site, tall())?;
     surface(&mut page, 0)?;
     let odd = marker(&mut page, 0, 18)?;
     page.click_at(odd, "")?;
@@ -281,6 +289,7 @@ fn by_touch(site: &Site) -> Result<()> {
     let again = marker(&mut page, 0, 1)?;
     page.tap_at(again)?;
     wait_selected(&mut page, &["6"])?;
+    page.shot("brushing-phone")?;
     page.eval("document.querySelector('.brush__columns').open = true")?;
     assert_eq!(page.eval(&format!("({SMALL})('.brush, .chart__select')"))?, json!([]));
     let dialog = open_dialog(&mut page, &["Graph", "Scatterplot"], "Scatterplot")?;
@@ -337,7 +346,8 @@ fn from_its_start(site: &Site) -> Result<()> {
     time_series(&mut page)?;
     // The second result is taller than the pane, and starts at its top.
     page.wait_for("the new result's start", |page| Ok((0.0..=20.0).contains(&last_from_top(page)?)))?;
-    let taller = page.eval("[...document.querySelectorAll('.output article')].at(-1).offsetHeight > document.querySelector('.output').clientHeight")?;
+    let taller = page
+        .eval("[...document.querySelectorAll('.output article')].at(-1).offsetHeight > document.querySelector('.output').clientHeight")?;
     assert_eq!(taller, true);
     // A note being written is at the end.
     press_button(&mut page, None, "Add note")?;
@@ -351,7 +361,9 @@ fn splitter(site: &Site) -> Result<()> {
     let mut page = drawn(site, mx())?;
     let bar = page.find(None, "separator", Name::Is("Height of the Output pane"))?;
     let height = |page: &mut Page| -> Result<f64> {
-        page.eval("document.querySelector('.output').closest('.pane').getBoundingClientRect().height")?.as_f64().ok_or_else(|| "no height".to_owned())
+        page.eval("document.querySelector('.output').closest('.pane').getBoundingClientRect().height")?
+            .as_f64()
+            .ok_or_else(|| "no height".to_owned())
     };
     let value = |page: &mut Page| -> Result<String> { Ok(page.attr(bar, "aria-valuenow")?.unwrap_or_default()) };
     assert_eq!(value(&mut page)?, "44");
@@ -405,9 +417,7 @@ fn required(site: &Site) -> Result<()> {
     let (groups, _) = groups.into_iter().find(|(_, name)| name.starts_with("Grupos")).ok_or("no groups' column")?;
     page.pick_options(groups, &["C3 Cavity"], true)?;
     press_button(&mut page, Some(dialog), "Aceptar")?;
-    page.wait_for("the refusal in Spanish", |page| {
-        Ok(page.text(dialog)?.contains("necesita exactamente 2 grupos; Cavity tiene 4."))
-    })?;
+    page.wait_for("the refusal in Spanish", |page| Ok(page.text(dialog)?.contains("necesita exactamente 2 grupos; Cavity tiene 4.")))?;
     page.no_errors()
 }
 
@@ -416,21 +426,59 @@ fn cell_es(page: &mut Page, row: usize, col: usize) -> Result<String> {
     page.text(at)
 }
 
-fn named_groups(site: &Site) -> Result<()> {
-    let mut page = site.open(mx().worksheet(shots()))?;
-    page.wait_for("the worksheet", |page| Ok(cell(page, 0, 0).is_ok_and(|text| text == "600")))?;
-    for (path, title) in [
-        (&["Graph", "Pie chart"][..], "Pie chart"),
-        (&["Graph", "Distribution plot"][..], "Distribution plot"),
-        (&["Stat", "Quality Tools", "Pareto chart"][..], "Pareto chart"),
-    ] {
-        let dialog = open_dialog(&mut page, path, title)?;
-        let groups = page.all_named(Some(dialog), "group", Name::Any)?;
-        assert!(!groups.is_empty(), "{title} has no groups");
-        let unnamed = groups.iter().filter(|(_, name)| name.trim().is_empty()).count();
-        assert_eq!(unnamed, 0, "{title}: {:?}", groups.iter().map(|(_, name)| name).collect::<Vec<_>>());
-        press_button(&mut page, Some(dialog), "Cancel")?;
-        page.wait_for("the dialog to close", |page| Ok(page.query(None, "dialog", Name::Is(title))?.is_none()))?;
+/// The menu paths of the commands under Data, Calc, Stat and Graph that open a dialog.
+fn dialogs_paths() -> Vec<Vec<&'static str>> {
+    fn walk(entries: &'static [MenuEntry], path: &[&'static str], out: &mut Vec<Vec<&'static str>>) {
+        for entry in entries {
+            match entry {
+                MenuEntry::Leaf(leaf) if leaf.phase.is_none() && leaf.label.en.ends_with('…') => {
+                    out.push([path, &[leaf.label.en]].concat());
+                }
+                MenuEntry::Submenu(menu) => walk(menu.children, &[path, &[menu.label.en]].concat(), out),
+                _ => {}
+            }
+        }
     }
+    let mut out = Vec::new();
+    walk(MENUS, &[], &mut out);
+    out.retain(|path| ["Data", "Calc", "Stat", "Graph"].contains(&path[0]));
+    out
+}
+
+/// What an open dialog lacks: controls and groups of choices without a name, and text fields that
+/// say they are required though the dialog runs with them empty.
+const LACKS: &str = "(() => { const dialog = document.querySelector('dialog[open]'); const shown = (el) => el.checkVisibility(); \
+    const words = (el) => (el?.innerText ?? el?.textContent ?? '').trim(); \
+    const by = (el) => (el.getAttribute('aria-labelledby') ?? '').split(' ').map((id) => words(document.getElementById(id))).join(''); \
+    const named = (el) => el.getAttribute('aria-label') || by(el) || [...(el.labels ?? [])].map(words).join('') || words(el.querySelector(':scope > legend')); \
+    const lacks = [...dialog.querySelectorAll('input, select, textarea, fieldset, [role=group], [role=radiogroup], [role=listbox]')] \
+        .filter((el) => shown(el) && !named(el)).map((el) => `no name: ${el.outerHTML.slice(0, 120)}`); \
+    const waits = dialog.querySelector('button[type=submit]')?.disabled ?? false; \
+    const empty = [...dialog.querySelectorAll('[aria-required=true]')].filter((el) => shown(el) && el.value === ''); \
+    return [lacks.concat(waits ? [] : empty.map((el) => `not required: ${named(el)}`)), empty.map(named), \
+        waits ? [...dialog.querySelectorAll('input')].filter((el) => shown(el) && el.value === '' && !el.matches('[aria-required=true]')).map(named) : []] })()";
+
+fn every_dialog(site: &Site) -> Result<()> {
+    let mut columns = shots();
+    let list = columns.as_array_mut().ok_or("no columns")?;
+    list.push(json!({ "name": "Machine", "type": "text", "values": (0..24).map(|i| ["North", "South"][i / 2 % 2]).collect::<Vec<_>>() }));
+    list.push(json!({ "name": "Ones", "type": "numeric", "values": (0..24).map(|i| i % 2).collect::<Vec<_>>() }));
+    let mut page = site.open(mx().worksheet(columns))?;
+    page.wait_for("the worksheet", |page| Ok(cell(page, 0, 0).is_ok_and(|text| text == "600")))?;
+    let paths = dialogs_paths();
+    assert!(paths.len() > 150, "{} dialogs", paths.len());
+    let mut lacks = Vec::new();
+    for path in &paths {
+        let name = path.join(" › ");
+        page.menu(path)?;
+        page.wait_for(&name, |page| Ok(page.eval("!!document.querySelector('dialog[open] form, dialog[open] .dialog__footer')")? == true))?;
+        page.settle()?;
+        let found = page.eval(LACKS)?;
+        println!("SWEEP {name}: {found}");
+        lacks.extend(found[0].as_array().into_iter().flatten().filter_map(Value::as_str).map(|what| format!("{name}: {what}")));
+        page.press("Escape")?;
+        page.wait_for("the dialog to close", |page| Ok(page.eval("!document.querySelector('dialog[open]')")? == true))?;
+    }
+    assert!(lacks.is_empty(), "{}", lacks.join("\n"));
     page.no_errors()
 }

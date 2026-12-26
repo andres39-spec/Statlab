@@ -265,11 +265,23 @@ fn field_of(tool: Tool, label: Words, hint: Hint, class: &str, control: Box<dyn 
     .into_any()
 }
 
-/// Whether a field that starts empty must be filled: neither its label nor its hint calls it
-/// optional.
-fn must_fill(label: &Words, hint: Option<String>) -> bool {
-    let words = untrack(|| label() + " " + &hint.unwrap_or_default()).to_lowercase();
-    !["optional", "opcional"].iter().any(|word| words.contains(word))
+/// Whether a label is one of these, in the language now.
+fn is_one_of(tool: Tool, label: &Words, words: &[Localized]) -> bool {
+    let label = untrack(label);
+    words.iter().any(|word| word.get(tool.app.lang.get_untracked()) == label)
+}
+
+/// Whether a list of columns must have some chosen: neither its label nor its hint calls it
+/// optional, and it is not one of a pair where either will do.
+fn must_choose(tool: Tool, label: &Words, hint: String) -> bool {
+    let words = (untrack(label) + " " + &hint).to_lowercase();
+    !["optional", "opcional"].iter().any(|word| words.contains(word)) && !is_one_of(tool, label, &[dl::frContinuous, dl::frCategorical])
+}
+
+/// Whether a text box that starts empty must be filled: the dialog already marks it as missing, or
+/// it is one of the few that only keep the dialog waiting.
+fn must_fill(tool: Tool, label: &Words, text: RwSignal<String>, invalid: Signal<bool>) -> bool {
+    text.with_untracked(String::is_empty) && (invalid.get_untracked() || is_one_of(tool, label, &[dl::ccSubgroupSize, dl::meansSigmaField]))
 }
 
 /// "(required)" after a label, for the eye: the control says so itself, with `aria-required`.
@@ -394,7 +406,7 @@ fn column_picks_of(
     invalid: Signal<bool>,
 ) -> AnyView {
     let hint = hint.unwrap_or_else(|| Box::new(move || tool.t(ui::severalHint)().to_owned()));
-    let filled = must_fill(&label, Some(untrack(&hint)));
+    let filled = must_choose(tool, &label, untrack(&hint));
     let id = tool.field_id();
     let hint_id = format!("{id}-hint");
     let options = move || {
@@ -495,7 +507,7 @@ fn text_box_of(
     class: Words,
     mode: Option<&'static str>,
 ) -> AnyView {
-    let filled = text.with_untracked(String::is_empty) && must_fill(&label, untrack(&hint));
+    let filled = must_fill(tool, &label, text, invalid);
     live_field_of(
         tool,
         label,

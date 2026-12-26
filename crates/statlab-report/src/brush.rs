@@ -142,8 +142,7 @@ impl Sheet<'_> {
         let length = columns.iter().map(|&c| values_of(self.worksheet, c).len()).max().unwrap_or(0);
         (0..length)
             .filter_map(|row| {
-                let numbers: Option<Vec<f64>> =
-                    columns.iter().map(|&c| values_of(self.worksheet, c).get(row).and_then(finite)).collect();
+                let numbers: Option<Vec<f64>> = columns.iter().map(|&c| values_of(self.worksheet, c).get(row).and_then(finite)).collect();
                 Some((row as u32, numbers?))
             })
             .collect()
@@ -223,14 +222,7 @@ fn sets<'a, T>(rows: &'a [T], grouped: bool, variable: impl Fn(&'a T) -> &'a str
 
 /// The rows behind the points of a result's graphs: the result of `settings` on the worksheet as it
 /// is now (the caller checks that its data have not changed).
-pub fn rows(
-    analysis: &str,
-    settings: &Js,
-    worksheet: &Worksheet,
-    regional: Regional,
-    natural: Natural,
-    result: &AnalysisResult,
-) -> Rows {
+pub fn rows(analysis: &str, settings: &Js, worksheet: &Worksheet, regional: Regional, natural: Natural, result: &AnalysisResult) -> Rows {
     let sheet = Sheet { worksheet, regional, natural };
     let mut out = Rows::default();
     match result {
@@ -255,7 +247,8 @@ pub fn rows(
             let same = result.variables.iter().all(|variable| {
                 let Some(column) = sheet.column(&variable.name) else { return false };
                 let values = values_of(worksheet, column);
-                rows.len() >= length && rows.iter().zip(&variable.values).all(|(row, value)| values.get(*row as usize).and_then(finite) == *value)
+                rows.len() >= length
+                    && rows.iter().zip(&variable.values).all(|(row, value)| values.get(*row as usize).and_then(finite) == *value)
             });
             out.put(0, 0, same.then_some(Series::Each(rows)));
         }
@@ -419,9 +412,8 @@ fn test_rows(analysis: &str, settings: &Js, sheet: &Sheet, result: &TestResult, 
         (meta, input) = (run.meta, run.input);
     }
     // A control chart's subgroups.
-    let subgroups: Option<Vec<(f64, f64)>> = meta["rows"]
-        .as_array()
-        .and_then(|rows| rows.iter().map(|pair| Some((pair.get(0)?.as_f64()?, pair.get(1)?.as_f64()?))).collect());
+    let subgroups: Option<Vec<(f64, f64)>> =
+        meta["rows"].as_array().and_then(|rows| rows.iter().map(|pair| Some((pair.get(0)?.as_f64()?, pair.get(1)?.as_f64()?))).collect());
     for (k, chart) in result.charts.iter().enumerate() {
         if let Some(rows) = subgroups.as_ref().filter(|rows| rows.len() == chart.points.len()) {
             out.put(CHARTS + k, 0, runs(rows));

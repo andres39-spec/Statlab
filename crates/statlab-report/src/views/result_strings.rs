@@ -193,8 +193,7 @@ pub const summaryLabel: Localized = Localized {
     en: "Graphical summary of {name}: histogram with a normal curve, boxplot, and {level}% confidence intervals for the mean ({meanLow} to {meanHigh}) and the median ({medianLow} to {medianHigh}).",
     es: "Resumen gráfico de {name}: histograma con una curva normal, gráfica de caja e intervalos de confianza de {level} % para la media ({meanLow} a {meanHigh}) y la mediana ({medianLow} a {medianHigh}).",
 };
-pub const graphDrawn: Localized =
-    Localized { en: "{values} values, {drawn} drawn.", es: "{values} valores, {drawn} dibujados." };
+pub const graphDrawn: Localized = Localized { en: "{values} values, {drawn} drawn.", es: "{values} valores, {drawn} dibujados." };
 pub const graphDrawnKey: Localized = Localized {
     en: "Points hidden under others are left out of the picture; every statistic uses them all.",
     es: "Los puntos tapados por otros se dejan fuera del dibujo; todas las estadísticas los usan todos.",

@@ -149,8 +149,7 @@ pub fn individual_value_drawing(input: &GroupFrameInput, groups: &[PointGroup]) 
         let heights: Vec<f64> = group.values.iter().map(|value| f.y(*value)).collect();
         // Sorted values give heights in reverse order; offsets only need them in order either way.
         let offsets = side_by_side(&heights, 2.0 * r + 0.6, room);
-        let dots: Vec<Dot> =
-            heights.iter().zip(&offsets).map(|(y, offset)| Dot { x: cx + offset, y: *y, covers: r, reach: r }).collect();
+        let dots: Vec<Dot> = heights.iter().zip(&offsets).map(|(y, offset)| Dot { x: cx + offset, y: *y, covers: r, reach: r }).collect();
         for one in thin::seen(&dots, width, height) {
             shapes.push(
                 Shape::circle(dots[one.dot].x, dots[one.dot].y, r, Some(ColorRole::Point), ColorRole::Paper, 0.6)
