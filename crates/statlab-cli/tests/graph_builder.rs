@@ -95,7 +95,7 @@ fn pictures() -> Vec<(String, Value)> {
             _ => 1,
         };
         let map = kind == "map";
-        out.push((format!("{kind}"), json!({ "type": kind, "x": x, "color": if map { 1 } else { -1 } })));
+        out.push((kind.to_string(), json!({ "type": kind, "x": x, "color": if map { 1 } else { -1 } })));
         out.push((
             format!("{kind} in panels"),
             json!({ "type": kind, "x": if map { 4 } else { x }, "color": if map { 1 } else { 4 }, "panel": 2, "connect": true, "means": true, "fit": true }),

@@ -475,6 +475,14 @@ mod tests {
     }
 
     #[test]
+    fn each_role_has_a_name_of_its_own() {
+        for lang in [statlab_report::i18n::Lang::En, statlab_report::i18n::Lang::Es] {
+            let names: std::collections::HashSet<&str> = ROLES.iter().map(|(role, ..)| role.words().get(lang)).collect();
+            assert_eq!(names.len(), ROLES.len(), "{names:?}");
+        }
+    }
+
+    #[test]
     fn a_column_plays_one_role_and_y_takes_several() {
         let both = draft(&[(0, Role::Y), (3, Role::Y), (1, Role::X)]);
         assert_eq!((both.columns(Role::Y), both.role_of(1)), (vec![0, 3], Some(Role::X)));
