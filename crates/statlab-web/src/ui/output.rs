@@ -452,7 +452,6 @@ fn view(pane: Pane) -> impl IntoView {
                         })
                 }}
             </div>
-            {super::brush::panel(pane.app)}
             <div node_ref=body_ref class="pane__body output" role="log" aria-labelledby=labelled tabindex="0">
                 {move || {
                     (pane.entries.with(Vec::is_empty) && !composing.get())
@@ -484,6 +483,8 @@ fn view(pane: Pane) -> impl IntoView {
                         })
                 }}
             </div>
+            // Below the results, so that the graph stays where it is as points are selected.
+            {super::brush::panel(pane.app)}
         </section>
     }
 }

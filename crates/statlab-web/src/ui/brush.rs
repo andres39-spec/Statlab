@@ -1,6 +1,6 @@
 //! Selecting points in graphs (P10). A graph whose points are worksheet rows has a Select points
 //! toggle; the rows chosen are marked in every graph of them in the Output pane and in the
-//! worksheet, and a panel above the results lists them and says what can be done with them. The
+//! worksheet, and a panel below the results lists them and says what can be done with them. The
 //! selection lasts for the session and is not saved. The rows behind each point come from
 //! statlab-report's `brush`; what a click or a key reaches is `crate::points`.
 
@@ -107,10 +107,12 @@ impl Source {
             .output
             .with_untracked(|output| output.entries.iter().find(|entry| json::text(entry.get("id")) == Some(id.as_str())).cloned())?;
         let source = entry.get("source")?;
-        let columns = names(source);
+        let mut columns = names(source);
         if data_fingerprint(sheet, &columns).ok().as_deref() != json::text(source.get("data")) {
             return None;
         }
+        // As the worksheet has them, which is how they read best.
+        columns.sort_by_key(|name| find_column(sheet, name));
         let settings = source.get("settings").cloned().unwrap_or(Js::Null);
         let analysis = json::text(entry.get("analysis"))?;
         let regional = self.app.regional.get_untracked();
@@ -603,7 +605,7 @@ fn keep_rows(app: App) {
     app.apply_change("data.subset", |worksheet| filter_rows(worksheet, |row| rows.contains(&(row as u32))), &log);
 }
 
-/// The panel above the results: how many rows are selected, which, and what to do with them.
+/// The panel below the results: how many rows are selected, which, and what to do with them.
 pub(crate) fn panel(app: App) -> impl IntoView {
     let lang = app.lang;
     let state = app.brush.state;

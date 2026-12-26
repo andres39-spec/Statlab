@@ -1646,7 +1646,7 @@ A graph whose points are rows of the worksheet has a **Select points** button ab
 - **On a touch screen**, tap points to add them or take them out, or drag a box with a finger.
 - **From the keyboard**, move to the graph with Tab. The arrow keys go from point to point, Page Up and Page Down in larger steps, and Home and End to the first and the last; Space selects or releases the point, Enter selects it alone, Shift with an arrow selects on the way and Ctrl+A selects them all. Each point's row and values are read out and shown under the graph. Escape clears the selection, and pressed again leaves the graph.
 
-The rows you select are ringed in every graph that is up to date with the worksheet, and marked in the worksheet, which scrolls to the first. A panel above the results says how many there are and lists up to 100 of them; open **Columns to list** to see other columns beside them, such as a machine or a cavity, and press a row's number to go to it. From the panel you can:
+The rows you select are ringed in every graph that is up to date with the worksheet, and marked in the worksheet, which scrolls to the first. A panel below the results says how many there are and lists up to 100 of them; open **Columns to list** to see other columns beside them, such as a machine or a cavity, and press a row's number to go to it. From the panel you can:
 
 - **Mark** the rows with a 1 in a new column, where the others get 0, or in a column that marks rows already, whose other marks stay.
 - **Keep only these rows**, which takes every other row out of the worksheet, as [Subset worksheet](#subset) does.

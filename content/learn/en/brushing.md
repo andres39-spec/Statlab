@@ -85,7 +85,7 @@ Draw the graph from the **Graph** or **Stat** menu and press **Select points** a
 - **With the keyboard:** Tab to the graph, step through the points with the arrow keys and press Space to select one. The row and its values are read out and shown under the graph.
 - **On a touch screen:** tap points to add or release them, or drag a box with a finger.
 
-The panel above the results counts the rows, lists them with the columns you choose, and offers to **Mark** them with a 1 in a new column or in one that marks rows already, to **Keep only these rows**, as [Subset](learn:subset-worksheet) does, or to clear the selection. Marking and keeping are one step each, and Undo takes them back. With the marks in a column, choose it under **Groups** in a graph, or leave those rows out with Data › Subset worksheet.
+The panel below the results counts the rows, lists them with the columns you choose, and offers to **Mark** them with a 1 in a new column or in one that marks rows already, to **Keep only these rows**, as [Subset](learn:subset-worksheet) does, or to clear the selection. Marking and keeping are one step each, and Undo takes them back. With the marks in a column, choose it under **Groups** in a graph, or leave those rows out with Data › Subset worksheet.
 
 The selection lasts while the page is open and is not saved. When the data a graph was drawn from change, its points may no longer match the rows, so StatLab clears the selection and says so.
 

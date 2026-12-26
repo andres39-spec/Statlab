@@ -3437,7 +3437,7 @@ select {
 
 /* ---- Selecting points, the bar between the panes and small screens (P10) ---- */
 
-/* The rows selected in the graphs, listed above the results. */
+/* The rows selected in the graphs, listed below the results. */
 .brush {
   display: flex;
   flex-direction: column;
@@ -3447,7 +3447,7 @@ select {
   padding: 8px 12px;
   overflow: auto;
   background: var(--accent-soft);
-  border-bottom: 1px solid var(--border);
+  border-top: 1px solid var(--border);
 }
 
 .brush:not(:has(.brush__said:not(:empty))) {

@@ -266,7 +266,7 @@ fn by_touch(site: &Site) -> Result<()> {
     surface(&mut page, 0)?;
     // A graph keeps its words readable: at least 8 pixels tall, the pane scrolling sideways instead.
     let least = page.eval(
-        "Math.min(...[...document.querySelectorAll('.chart__picture text')].map((text) => parseFloat(getComputedStyle(text).fontSize) * text.getScreenCTM().a))",
+        "Math.min(...[...document.querySelectorAll('.chart__picture text')].map((text) => parseFloat(getComputedStyle(text).fontSize) * Math.hypot(text.getScreenCTM().a, text.getScreenCTM().b)))",
     )?;
     assert!(least.as_f64().is_some_and(|least| least >= 8.0), "{least}");
     let over = page.eval("document.documentElement.scrollWidth - document.documentElement.clientWidth")?;

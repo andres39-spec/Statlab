@@ -1648,7 +1648,7 @@ Una gráfica cuyos puntos son filas de la hoja de trabajo tiene encima un botón
 - **En una pantalla táctil**, toca los puntos para agregarlos o soltarlos, o arrastra un recuadro con el dedo.
 - **Con el teclado**, llega a la gráfica con Tab. Las flechas van de punto en punto, RePág y AvPág avanzan más, e Inicio y Fin van al primero y al último; la barra espaciadora selecciona o suelta el punto, Enter lo selecciona solo, Mayús con una flecha selecciona al pasar y Ctrl+A los selecciona todos. La fila de cada punto y sus valores se leen en voz alta y se muestran debajo de la gráfica. Escape quita la selección y, si lo pulsas otra vez, sale de la gráfica.
 
-Las filas que seleccionas se rodean con un anillo en todas las gráficas que están al día con la hoja de trabajo, y se marcan en la hoja, que se desplaza hasta la primera. Un panel encima de los resultados dice cuántas son y muestra hasta 100; abre **Columnas que se muestran** para ver a su lado otras columnas, como una máquina o una cavidad, y pulsa el número de una fila para ir a ella. Desde el panel puedes:
+Las filas que seleccionas se rodean con un anillo en todas las gráficas que están al día con la hoja de trabajo, y se marcan en la hoja, que se desplaza hasta la primera. Un panel debajo de los resultados dice cuántas son y muestra hasta 100; abre **Columnas que se muestran** para ver a su lado otras columnas, como una máquina o una cavidad, y pulsa el número de una fila para ir a ella. Desde el panel puedes:
 
 - **Marcar** las filas con un 1 en una columna nueva, donde las demás llevan 0, o en una que ya marca filas, cuyas otras marcas se quedan.
 - **Conservar solo estas filas**, que quita de la hoja todas las demás, como hace [Subconjunto de la hoja](#subset).
