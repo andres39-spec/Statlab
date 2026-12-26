@@ -475,6 +475,8 @@ select {
 }
 
 .pane__body {
+  /* What only screen readers read (.sr-only) scrolls with the pane rather than lengthen the page. */
+  position: relative;
   flex: 1;
   min-height: 0;
   overflow: auto;
@@ -3580,5 +3582,223 @@ select {
   .assistant__back,
   .assistant__answers summary {
     min-height: 44px;
+  }
+}
+
+/* ---- Help › Simulators ---------------------------------------------------- */
+
+/* The panel takes the super calculator's place beside the worksheet, a little wider. */
+.workspace--with-sim {
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 460px);
+}
+
+.workspace--with-sim > .pane {
+  grid-column: 1;
+}
+
+.workspace .simpane {
+  grid-row: 1 / -1;
+  grid-column: 2;
+}
+
+.workspace--with-project.workspace--with-sim {
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 320px) minmax(280px, 400px);
+}
+
+.workspace--with-project.workspace--with-sim .simpane {
+  grid-column: 3;
+}
+
+.simpane__close {
+  margin-left: auto;
+}
+
+.simpane__body {
+  padding: 10px 14px 18px;
+  line-height: 1.5;
+}
+
+.simpane__body p {
+  margin: 0 0 10px;
+}
+
+.simpane__intro,
+.simpane__note,
+.simpane__seed,
+.simpane__details {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.simpane__tabs,
+.simpane__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.simpane__tab {
+  flex: 1 1 auto;
+  padding: 6px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.simpane__tab:hover {
+  background: var(--surface-hover);
+}
+
+.simpane__tab[aria-pressed='true'] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.simpane__form {
+  margin-bottom: 14px;
+}
+
+.simpane__form .field {
+  margin-bottom: 10px;
+}
+
+.simpane input:not([type='checkbox'], [type='radio']),
+.simpane__settings select {
+  width: 100%;
+  min-width: 0;
+}
+
+.simpane input:not([type='checkbox'], [type='radio']) {
+  padding: 5px 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font: inherit;
+}
+
+.simpane input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.simpane__other {
+  margin-bottom: 12px;
+}
+
+.simpane__counts,
+.simpane__settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 4px 12px;
+}
+
+.simpane__settings {
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+}
+
+.simpane__settings .field--radios,
+.simpane__wide {
+  grid-column: 1 / -1;
+}
+
+.simpane__heading {
+  margin: 14px 0 6px;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.simpane__truth {
+  margin: 14px 0;
+  padding: 4px 12px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.simpane__truth h4 {
+  margin: 10px 0 4px;
+  font-size: 13px;
+}
+
+.simpane__picture {
+  margin: 0 0 10px;
+}
+
+.simpane__clock {
+  font-variant-numeric: tabular-nums;
+}
+
+.simpane__said {
+  min-height: 1.5em;
+  font-weight: 600;
+}
+
+.simpane__steps {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.simpane__steps li {
+  margin-bottom: 6px;
+}
+
+@media (pointer: coarse), (max-width: 700px) {
+  .simpane .button,
+  .simpane__tab,
+  .simpane__close,
+  .simpane__steps .link-button,
+  .simpane input:not([type='checkbox'], [type='radio']),
+  .simpane select {
+    min-height: 44px;
+  }
+
+  .simpane__close {
+    min-width: 44px;
+  }
+
+  .simpane .field--check,
+  .simpane .field--radios label {
+    min-height: 44px;
+    align-items: center;
+  }
+}
+
+@media (max-width: 1100px) {
+  .workspace--with-project.workspace--with-sim {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
+  }
+
+  .workspace--with-project.workspace--with-sim .projectpane {
+    grid-row: 1;
+  }
+
+  .workspace--with-project.workspace--with-sim .simpane {
+    grid-row: 2;
+    grid-column: 2;
+  }
+}
+
+@media (max-width: 700px) {
+  .workspace--with-sim,
+  .workspace--with-project.workspace--with-sim {
+    grid-template-rows: none;
+    grid-auto-rows: auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .workspace.workspace--with-sim .simpane,
+  .workspace--with-project.workspace--with-sim .simpane {
+    grid-row: auto;
+    grid-column: 1;
+    order: -1;
+  }
+
+  /* The panel is as tall as what it holds: the page scrolls, not the panel. */
+  .workspace--with-sim .simpane__body {
+    max-height: none;
   }
 }

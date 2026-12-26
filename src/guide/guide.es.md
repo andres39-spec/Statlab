@@ -55,6 +55,18 @@ Cada uno cuenta una historia de planta. Entre los resultados, unas notas explica
 
 Los ejemplos se descargan de statlab.cc, así que necesitan conexión a internet; no se envía nada tuyo. Conforme lleguen herramientas nuevas, los ejemplos crecerán para mostrarlas.
 
+## Simuladores {#simulators}
+
+**Ayuda › Simuladores** abre un panel junto a tu hoja de trabajo con tres procesos para practicar. Cada uno esconde algo, escribe lecturas reales en la hoja conforme las tomas y te dice la verdad cuando la pides. Analizas las lecturas con los mismos comandos que usas con tus propios datos.
+
+- **Línea de maquinado.** Un torno hace un eje por minuto durante dos turnos, y algo puede cambiar en el camino: un inserto se despostilla, una herramienta se desgasta, un lote nuevo de material se dispersa más. Elige un nivel, cuántos ejes lleva cada muestra y cada cuánto. **Siguiente muestra** y **Siguientes 5 muestras** las toman, **Parar y buscar una causa** cuesta 15 minutos, y puedes mover el ajuste tú o hacer que se corrija después de cada muestra, para ver qué causa eso. Grafica las muestras con una gráfica Xbarra-R: sigue a cada muestra nueva.
+- **Instrumento de medición.** Pernos, personas y un instrumento que puede ser bueno, regular o malo. Elige un estudio R&R, con cuántos pernos, personas y repeticiones, o pernos patrón de tamaño conocido, y presiona **Medir**. Haz el estudio, decide qué harías y compara tu respuesta con la verdad.
+- **Catapulta.** Seis ajustes, una pelota y un blanco. **Disparar una vez** hace un tiro libre. En **Disparar un diseño**, elige las columnas que tienen los ajustes de un diseño hecho con Estadísticas › DOE (las columnas con el nombre de los ajustes se eligen solas) y dispara sus corridas de una en una o todas juntas: las distancias entran en una columna nueva junto a ellas. Analízalo, encuentra los ajustes que llegan al blanco y presiona **Disparar 5 al blanco**.
+
+**El número de proceso** decide todo lo que está escondido, así que el mismo número da a todos el mismo proceso: compártelo con un grupo, o córrelo dos veces y actúa distinto. **Terminar y mostrar la verdad** cierra la corrida y la cuenta dos veces, en palabras sencillas y en detalle, con tus propios números. **Otra corrida** empieza una nueva.
+
+Cada botón que escribe lecturas es un paso que puedes deshacer. Tu navegador guarda cada simulador donde lo dejaste, solo en esta computadora; tu proyecto guarda las lecturas, no el simulador. Cada uno tiene un ejercicio guiado en Aprende: la [línea de maquinado](https://statlab.cc/es/aprende/simulador-linea-de-maquinado/), el [instrumento de medición](https://statlab.cc/es/aprende/simulador-instrumento-de-medicion/) y la [catapulta](https://statlab.cc/es/aprende/simulador-catapulta/).
+
 ## La pantalla {#screen}
 
 De arriba abajo:
@@ -64,7 +76,7 @@ De arriba abajo:
 3. **Hoja de trabajo.** Tus datos, en columnas C1, C2, C3… como en una hoja de cálculo. Los avisos sobre tus datos (por ejemplo, una columna que cambió de tipo) aparecen al final de su barra de título, a la derecha.
 4. **La barra inferior.** Un recordatorio de que tus datos se quedan en esta computadora, y el número de versión que usas (por ejemplo *Versión 6d7a121*), con **Buscar actualizaciones** al lado (consulta [Actualizaciones](#updates)). Incluye el número de versión cuando reportes un problema.
 
-Cuando la [supercalculadora](#super-calculator) está abierta, queda a la derecha de Resultados y de la hoja de trabajo (arriba de ellas en un teléfono).
+Cuando la [supercalculadora](#super-calculator) o los [simuladores](#simulators) están abiertos, quedan a la derecha de Resultados y de la hoja de trabajo (arriba de ellas en un teléfono), uno de los dos a la vez.
 
 En una ventana de menos de unos 1360 píxeles de ancho (1100 en inglés, cuyas palabras son más cortas) o de menos de 760 de alto, los submenús de un menú se abren dentro de él, con sangría, en lugar de a su lado, y un menú largo se desplaza, para que ningún comando quede fuera de la pantalla.
 

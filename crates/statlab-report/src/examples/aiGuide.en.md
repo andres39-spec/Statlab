@@ -117,6 +117,7 @@ A good project usually goes from a picture to a verdict: first a look at the dat
 - Results that follow their data: when they correct or add values in StatLab, the analyses run again by themselves.
 - A short article for every tool at https://statlab.cc/learn/ (in Spanish, https://statlab.cc/es/aprende/): when to use it, how to read it and the mistakes to avoid. Point the person to the right one when they want to understand a chart; each command in “Commands” links to its own.
 - Help › Examples: finished example projects to look at before starting their own.
+- Help › Simulators: a virtual lathe, a gauge and a catapult that write readings into the worksheet, to practice control charts, gage studies and designed experiments before touching the real process. The person runs these by hand; recipes don’t.
 - Show code under every result: Python that reproduces it, for anyone who wants to check the numbers.
 
 ### Scrap, rework and defects

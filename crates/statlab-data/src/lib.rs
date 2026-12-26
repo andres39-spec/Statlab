@@ -32,6 +32,7 @@ pub mod report_settings;
 pub mod results;
 pub mod settings;
 pub mod shape;
+pub mod simulators;
 pub mod source;
 pub mod storage;
 pub mod worksheet;

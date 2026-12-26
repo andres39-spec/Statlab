@@ -10,6 +10,7 @@ pub mod examples;
 pub mod i18n;
 pub mod plant_floor;
 pub mod scripts;
+pub mod simulators;
 pub mod views;
 pub mod workspace;
 pub mod writers;

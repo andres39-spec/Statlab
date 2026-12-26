@@ -35,6 +35,8 @@ mod referee;
 mod repo_checks;
 mod rust_source;
 mod serve;
+#[cfg(test)]
+mod simulators;
 mod tarball;
 
 use std::env;

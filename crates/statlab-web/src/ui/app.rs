@@ -290,6 +290,8 @@ pub(crate) struct App {
     pub project: RwSignal<Option<Project>, LocalStorage>,
     /// Whether the super calculator is open; the count brings focus back to it when asked again.
     pub pad: RwSignal<(bool, u32)>,
+    /// Help › Simulators' panel, likewise; it and the calculator take the same place.
+    pub sim: RwSignal<(bool, u32)>,
     /// Whether the project workspace's pane is open (P4).
     pub ws_open: RwSignal<bool>,
     /// The phase the workspace's pane shows, when not the current one.
@@ -799,10 +801,20 @@ impl App {
             "file.export.xlsx" => super::project::export(self, true),
             "data.insert-rows" | "data.delete-rows" | "data.insert-columns" | "data.delete-columns" => self.rows_and_columns(id),
             "data.plant-floor" => super::plant_floor::set_up(self),
-            "calc.super" => self.pad.update(|(open, focus)| {
-                *open = true;
-                *focus += 1;
-            }),
+            "calc.super" => {
+                self.sim.update(|(open, _)| *open = false);
+                self.pad.update(|(open, focus)| {
+                    *open = true;
+                    *focus += 1;
+                });
+            }
+            "help.simulators" => {
+                self.pad.update(|(open, _)| *open = false);
+                self.sim.update(|(open, focus)| {
+                    *open = true;
+                    *focus += 1;
+                });
+            }
             "help.guide" => self.open_guide(None),
             "help.shortcuts" => self.open_guide(Some("shortcuts".to_owned())),
             "help.about" => self.open_guide(Some("about".to_owned())),
@@ -1048,6 +1060,7 @@ pub(crate) fn start(shell: Shell, parent: web_sys::HtmlElement, options: Options
         selection: StoredValue::new(Range { top: 0, left: 0, bottom: 0, right: 0 }),
         project: RwSignal::new_local(None),
         pad: RwSignal::new((false, 0)),
+        sim: RwSignal::new((false, 0)),
         ws_open: RwSignal::new(false),
         ws_phase: RwSignal::new(None),
         ws_removed: RwSignal::new(None),
