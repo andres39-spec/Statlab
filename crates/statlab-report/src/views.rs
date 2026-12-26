@@ -92,6 +92,15 @@ pub struct ViewGraph {
     pub key: Option<String>,
 }
 
+impl ViewGraph {
+    /// Its data points as those of the result's `plot`th plot, as `brush::rows` numbers them.
+    pub fn as_plot(mut self, plot: usize) -> ViewGraph {
+        self.drawing = self.drawing.as_plot(plot);
+        self.parts = self.parts.into_iter().map(|part| part.as_plot(plot)).collect();
+        self
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct GlossaryEntry {
     pub term: String,
@@ -273,7 +282,43 @@ pub fn result_view(result: &AnalysisResult, regional: Regional, lang: Lang) -> R
         view.plain = plain;
         view.details = details;
     }
+    for graph in &mut view.graphs {
+        say_drawn(graph, regional, lang);
+    }
     view
+}
+
+/// A graph of many thousands of points draws only those that can be seen (`charts::thin`): its
+/// description and its key say how many.
+fn say_drawn(graph: &mut ViewGraph, regional: Regional, lang: Lang) {
+    let count = |(all, drawn): (usize, usize)| {
+        let vars = [("values", thousands(all, regional)), ("drawn", thousands(drawn, regional))];
+        (drawn < all).then(|| Say(lang).v(result_strings::graphDrawn, &[(vars[0].0, &vars[0].1), (vars[1].0, &vars[1].1)]))
+    };
+    if let Some(drawn) = count(graph.drawing.drawn()) {
+        graph.drawing.label = format!("{} {drawn}", graph.drawing.label.trim_end());
+        let why = Say(lang).t(result_strings::graphDrawnKey);
+        graph.key = Some([graph.key.take().unwrap_or_default(), drawn, why].join(" ").trim().to_owned());
+    }
+    for part in &mut graph.parts {
+        if let Some(drawn) = count(part.drawn()) {
+            part.label = format!("{} {drawn}", part.label.trim_end());
+        }
+    }
+}
+
+/// A count with its thousands apart: 100,000, or 100 000 where a comma is the decimal mark.
+pub(crate) fn thousands(count: usize, regional: Regional) -> String {
+    let mark = if regional.decimal == Decimal::Comma { '\u{a0}' } else { ',' };
+    let digits = count.to_string();
+    let mut out = String::new();
+    for (i, digit) in digits.chars().enumerate() {
+        if i > 0 && (digits.len() - i).is_multiple_of(3) {
+            out.push(mark);
+        }
+        out.push(digit);
+    }
+    out
 }
 
 /// A table of text rows: the first column names the row, the others hold numbers given as [shown, full].

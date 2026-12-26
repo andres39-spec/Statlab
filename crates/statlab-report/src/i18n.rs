@@ -4,6 +4,8 @@
 //! `dialogs` (`src/i18n/dialogStrings.ts`), the words of the Stat and Graph dialogs, likewise.
 //! `workspace.rs` holds the project workspace's words (P4).
 
+pub mod brushing;
+pub mod builder_errors;
 pub mod dialogs;
 pub mod engine_errors;
 pub mod plant_floor;

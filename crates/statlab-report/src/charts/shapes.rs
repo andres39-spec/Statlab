@@ -221,6 +221,18 @@ pub enum Kind {
     },
 }
 
+/// A data point a shape stands for: which one it is (its plot in the result, its series in the
+/// plot and its place in the series, as `brush::rows` maps them to worksheet rows) and where it
+/// sits in the drawing.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Mark {
+    pub plot: u32,
+    pub series: u32,
+    pub index: u32,
+    pub x: f64,
+    pub y: f64,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Shape {
     /// Names a shape for tests and styling; it draws nothing.
@@ -229,13 +241,17 @@ pub struct Shape {
     /// What the mark shows, as a tooltip on screen (an SVG title); not drawn in PDFs.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tip: Option<String>,
+    /// The data points it stands for, so they can be selected on screen: its own and, in a graph of
+    /// many thousands, those hidden under it. For the screen only: never in a file or a saved result.
+    #[serde(skip)]
+    pub marks: Vec<Mark>,
     #[serde(flatten)]
     pub kind: Kind,
 }
 
 impl From<Kind> for Shape {
     fn from(kind: Kind) -> Shape {
-        Shape { part: None, tip: None, kind }
+        Shape { part: None, tip: None, marks: Vec::new(), kind }
     }
 }
 
@@ -304,6 +320,13 @@ impl Shape {
         self
     }
 
+    /// The data points it stands for, each the `index`th of `series`, at (x, y).
+    pub fn stands_for(mut self, series: usize, points: impl IntoIterator<Item = (usize, f64, f64)>) -> Shape {
+        let marks = points.into_iter().map(|(index, x, y)| Mark { plot: 0, series: series as u32, index: index as u32, x, y });
+        self.marks.extend(marks);
+        self
+    }
+
     /// `shape.part === part`.
     pub fn is_part(&self, part: &str) -> bool {
         self.part.as_deref() == Some(part)
@@ -320,6 +343,31 @@ pub struct Drawing {
     /// Text size in drawing units.
     pub font_size: f64,
     pub shapes: Vec<Shape>,
+}
+
+impl Drawing {
+    /// Its data points as those of the result's `plot`th plot (each drawing starts as the first).
+    pub fn as_plot(mut self, plot: usize) -> Drawing {
+        for mark in self.shapes.iter_mut().flat_map(|shape| &mut shape.marks) {
+            mark.plot = plot as u32;
+        }
+        self
+    }
+
+    /// How many data points it stands for, and how many of them are drawn: fewer when a graph of
+    /// many thousands leaves out those hidden under others.
+    pub fn drawn(&self) -> (usize, usize) {
+        self.shapes.iter().fold((0, 0), |(all, drawn), shape| {
+            let here = shape.marks.len();
+            let shown = match &shape.kind {
+                Kind::Path { points, .. } => points.len().min(here),
+                // A dot of a dotplot stands for the values its key says.
+                _ if shape.is_part("dot") => here,
+                _ => here.min(1),
+            };
+            (all + here, drawn + shown)
+        })
+    }
 }
 
 pub const FONT_FAMILY: &str = "system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
@@ -440,6 +488,9 @@ pub fn drawing_to_svg(drawing: &Drawing, palette: &ChartPalette) -> String {
 
 fn moved(shape: &Shape, dy: f64) -> Shape {
     let mut shape = shape.clone();
+    for mark in &mut shape.marks {
+        mark.y += dy;
+    }
     match &mut shape.kind {
         Kind::Line { y1, y2, .. } => {
             *y1 += dy;

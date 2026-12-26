@@ -4,6 +4,8 @@
 //! file for AI assistants.
 
 pub mod assistant;
+// P10: the worksheet rows behind a graph's points, for selecting them on screen.
+pub mod brush;
 pub mod charts;
 pub mod commands;
 pub mod examples;

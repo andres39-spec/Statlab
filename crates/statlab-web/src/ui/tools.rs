@@ -14,8 +14,9 @@ use statlab_data::formula::{FormulaError, FormulaErrorCode};
 use statlab_data::regional::Regional;
 use statlab_data::worksheet::{ColumnType, Worksheet, used_column_count};
 use statlab_report::examples::menus::command_title;
+use statlab_report::i18n::dialogs as dl;
 use statlab_report::i18n::engine_errors::engine_error;
-use statlab_report::i18n::{Lang, Localized, strings as ui, translate};
+use statlab_report::i18n::{Lang, Localized, brushing, strings as ui, translate};
 use statlab_report::scripts::analyses::analysis_run;
 use wasm_bindgen::JsValue;
 
@@ -267,16 +268,53 @@ fn field_of(tool: Tool, label: Words, hint: Hint, class: &str, control: Box<dyn 
     let id = tool.field_id();
     let hint_id = format!("{id}-hint");
     let described_by = hint.is_some().then(|| hint_id.clone());
+    let filled = class.contains("field--needed");
     view! {
         <div class=format!("field {class}")>
             <label for=id.clone() class="field__label">
                 {move || label()}
+                {needed(tool, filled)}
             </label>
             {control(id, described_by)}
             {hint.map(|hint| view! { <span id=hint_id class="field__hint">{move || hint()}</span> })}
         </div>
     }
     .into_any()
+}
+
+/// The hints of limits where one of several will do: the dialog waits, but for none in particular.
+const EITHER: [Localized; 6] =
+    [dl::capSpecMissing, dl::gageT1NeedsTolerance, dl::vddNeedsSpec, dl::acdNeedsLimit, dl::tpdNeedsLimit, dl::pcdNeedsLimit];
+
+/// Whether a text is one of these, in the language now.
+fn is_one_of(tool: Tool, label: &str, words: &[Localized]) -> bool {
+    words.iter().any(|word| word.get(tool.app.lang.get_untracked()) == label)
+}
+
+/// Whether a list of columns must have some chosen: neither its label nor its hint calls it
+/// optional, and it is not one of a pair where either will do.
+fn must_choose(tool: Tool, label: &str, hint: &str) -> bool {
+    let words = format!("{label} {hint}").to_lowercase();
+    !["optional", "opcional"].iter().any(|word| words.contains(word)) && !is_one_of(tool, label, &[dl::frContinuous, dl::frCategorical])
+}
+
+/// Whether a text box that starts empty must be filled: the dialog already marks it as missing, or
+/// it is one of the few that only keep the dialog waiting.
+fn must_fill(tool: Tool, label: &str, hint: Option<String>, invalid: bool) -> bool {
+    invalid && !hint.is_some_and(|hint| is_one_of(tool, &hint, &EITHER))
+        || is_one_of(tool, label, &[dl::ccSubgroupSize, dl::ccSizes, dl::meansSigmaField])
+}
+
+/// "(required)" after a label, for the eye: the control says so itself, with `aria-required`.
+fn needed(tool: Tool, needed: bool) -> impl IntoView {
+    needed.then(|| {
+        view! {
+            <span class="field__needed" aria-hidden="true">
+                " "
+                {tool.t(brushing::required)}
+            </span>
+        }
+    })
 }
 
 /// A hint under a field, in the language now.
@@ -319,11 +357,12 @@ fn column_choice_of(
     allow_none: bool,
     hint: Hint,
 ) -> AnyView {
+    let filled = !allow_none;
     field_of(
         tool,
         label,
         hint,
-        "",
+        if filled { "field--needed" } else { "" },
         Box::new(move |id, described_by| {
             let options = move || {
                 columns
@@ -336,7 +375,12 @@ fn column_choice_of(
                     .collect_view()
             };
             view! {
-                <select id=id aria-describedby=described_by on:change=move |event| set(event_target_value(&event).parse().unwrap_or(-1))>
+                <select
+                    id=id
+                    aria-describedby=described_by
+                    aria-required=filled.then_some("true")
+                    on:change=move |event| set(event_target_value(&event).parse().unwrap_or(-1))
+                >
                     {allow_none.then(|| view! { <option value="-1" prop:selected=move || value.get() == -1>{tool.t(ui::none)}</option> })}
                     {options}
                 </select>
@@ -383,6 +427,7 @@ fn column_picks_of(
     invalid: Signal<bool>,
 ) -> AnyView {
     let hint = hint.unwrap_or_else(|| Box::new(move || tool.t(ui::severalHint)().to_owned()));
+    let filled = must_choose(tool, &untrack(&label), &untrack(&hint));
     let id = tool.field_id();
     let hint_id = format!("{id}-hint");
     let options = move || {
@@ -399,10 +444,12 @@ fn column_picks_of(
         <div class=move || if invalid.get() { "field field--error" } else { "field " }>
             <label for=id.clone() class="field__label">
                 {move || label()}
+                {needed(tool, filled)}
             </label>
             <select
                 id=id
                 multiple
+                aria-required=filled.then_some("true")
                 aria-invalid=move || invalid.get().then_some("true")
                 size=move || columns.with(|columns| columns.len().clamp(3, 8))
                 aria-describedby=hint_id.clone()
@@ -435,6 +482,7 @@ fn live_field_of(
     label: Words,
     hint: Maybe,
     class: Words,
+    filled: bool,
     control: Box<dyn FnOnce(String, Signal<Option<String>>) -> AnyView>,
 ) -> AnyView {
     let id = tool.field_id();
@@ -448,6 +496,7 @@ fn live_field_of(
         <div class=move || format!("field {}", class())>
             <label for=id.clone() class="field__label">
                 {move || label()}
+                {needed(tool, filled)}
             </label>
             {control(id, described_by)}
             {move || hint.get().map(|hint| view! { <span id=hint_id.clone() class="field__hint">{hint}</span> })}
@@ -479,11 +528,13 @@ fn text_box_of(
     class: Words,
     mode: Option<&'static str>,
 ) -> AnyView {
+    let filled = text.with_untracked(String::is_empty) && must_fill(tool, &untrack(&label), untrack(&hint), invalid.get_untracked());
     live_field_of(
         tool,
         label,
         hint,
         class,
+        filled,
         Box::new(move |id, described_by| {
             view! {
                 <input
@@ -491,6 +542,7 @@ fn text_box_of(
                     inputmode=mode
                     aria-describedby=move || described_by.get()
                     aria-invalid=move || invalid.get().then_some("true")
+                    aria-required=filled.then_some("true")
                     use:shows=move || text.get()
                     on:input=move |event| text.set(event_target_value(&event))
                 />
@@ -594,6 +646,7 @@ fn choice_of(
         Box::new(move || tool.t(label)().to_owned()),
         hint,
         Box::new(String::new),
+        false,
         Box::new(move |id, described_by| {
             view! {
             <select
@@ -635,6 +688,7 @@ pub(crate) fn pick(
         Box::new(label),
         Box::new(hint),
         Box::new(String::new),
+        false,
         Box::new(move |id, described_by| {
             view! {
                 <select
@@ -938,14 +992,15 @@ pub(crate) fn open_labelled(app: App, id: &'static str, build: BuildLabelled) {
     let (can_submit, submit) = (form.can_submit, form.submit);
     let label = form.submit_label;
     let footer = {
-        let form_id = form_id.clone();
+        let (form_id, waits_id) = (form_id.clone(), format!("{base}-waits"));
         Box::new(move || {
             view! {
                 {help_links(tool)}
                 <button type="button" class="button" on:click=move |_| tool.close()>
                     {tool.t(ui::cancel)}
                 </button>
-                <button type="submit" form=form_id class="button button--primary" disabled=move || !can_submit.get()>
+                <span id=waits_id.clone() class="tool__waits">{move || (!can_submit.get()).then(|| tool.t(brushing::requiredWaits)())}</span>
+                <button type="submit" form=form_id class="button button--primary" aria-describedby=waits_id disabled=move || !can_submit.get()>
                     {move || match words { Some(words) => words.get(), None => tool.t(label.unwrap_or(ui::ok))().to_owned() }}
                 </button>
             }

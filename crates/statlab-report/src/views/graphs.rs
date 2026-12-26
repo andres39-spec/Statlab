@@ -324,7 +324,7 @@ pub fn grouped_view(result: &GroupedResult, box_plot: bool, regional: Regional, 
     }
 
     let mut graphs: Vec<ViewGraph> = Vec::new();
-    for (variable, set) in graph_sets(result) {
+    for (plot, (variable, set)) in graph_sets(result).into_iter().enumerate() {
         let Some((lo, hi)) = value_range(&set) else { continue };
         let variables = distinct(set.iter().map(|row| row.variable.clone()));
         let name = variable.clone().unwrap_or_else(|| variables.join(", "));
@@ -443,7 +443,7 @@ pub fn grouped_view(result: &GroupedResult, box_plot: bool, regional: Regional, 
             t.t(if box_plot { results::boxplotKey } else { results::ivpKey }),
             if result.show_mean { t.t(results::graphMeanKey) } else { String::new() },
         ]);
-        graphs.push(ViewGraph { title, drawing, parts: Vec::new(), key: Some(key) });
+        graphs.push(ViewGraph { title, drawing, parts: Vec::new(), key: Some(key) }.as_plot(plot));
     }
 
     ResultView {
@@ -595,7 +595,7 @@ pub fn time_series_view(result: &TimeSeriesResult, regional: Regional, lang: Lan
     let sets: Vec<Vec<&super::results::SeriesRow>> =
         if result.overlay { vec![result.rows.iter().collect()] } else { result.rows.iter().map(|row| vec![row]).collect() };
     let mut graphs: Vec<ViewGraph> = Vec::new();
-    for rows in sets {
+    for (plot, rows) in sets.into_iter().enumerate() {
         let shown: Vec<_> = rows.into_iter().filter(|row| row.n > 0.0).collect();
         if shown.is_empty() {
             continue;
@@ -641,7 +641,7 @@ pub fn time_series_view(result: &TimeSeriesResult, regional: Regional, lang: Lan
             stamps: result.stamps.clone(),
             decimal: chart_decimal(regional),
         });
-        graphs.push(ViewGraph { title, drawing, parts: Vec::new(), key: Some(t.t(results::tsKey)) });
+        graphs.push(ViewGraph { title, drawing, parts: Vec::new(), key: Some(t.t(results::tsKey)) }.as_plot(plot));
     }
     let mut explain: Vec<String> = result
         .rows

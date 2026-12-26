@@ -76,9 +76,13 @@ De arriba abajo:
 3. **Hoja de trabajo.** Tus datos, en columnas C1, C2, C3… como en una hoja de cálculo. Los avisos sobre tus datos (por ejemplo, una columna que cambió de tipo) aparecen al final de su barra de título, a la derecha.
 4. **La barra inferior.** Un recordatorio de que tus datos se quedan en esta computadora, y el número de versión que usas (por ejemplo *Versión 6d7a121*), con **Buscar actualizaciones** al lado (consulta [Actualizaciones](#updates)). Incluye el número de versión cuando reportes un problema.
 
+Un resultado nuevo se muestra desde su inicio: desplázate hacia abajo para ver el resto. Arrastra la barra que está entre **Resultados** y **Hoja de trabajo** para dar más espacio a cualquiera de los dos, o llega a ella con Tab y pulsa las flechas arriba y abajo; Inicio y Fin la llevan a sus extremos, y un doble clic (o Enter) la devuelve a su lugar. Este navegador recuerda dónde la dejaste. En un teléfono los dos van uno encima del otro y la página se desplaza, así que no hay barra.
+
 Cuando la [supercalculadora](#super-calculator) o los [simuladores](#simulators) están abiertos, quedan a la derecha de Resultados y de la hoja de trabajo (arriba de ellas en un teléfono), uno de los dos a la vez.
 
 En una ventana de menos de unos 1360 píxeles de ancho (1100 en inglés, cuyas palabras son más cortas) o de menos de 760 de alto, los submenús de un menú se abren dentro de él, con sangría, en lugar de a su lado, y un menú largo se desplaza, para que ningún comando quede fuera de la pantalla.
+
+En un cuadro de diálogo, un campo que hay que llenar dice **(obligatorio)** después de su nombre, y uno que puedes dejar vacío dice (opcional); donde basta uno de varios, como cualquiera de los límites de especificación, lo dice la nota bajo ellos. Mientras falte algo, o haya que corregir un campo en rojo, **Aceptar** espera y el cuadro lo dice a su lado.
 
 Cuando pulsas **Aceptar** en un cuadro de diálogo y su configuración no se puede usar con tus datos (por ejemplo, una columna de grupos con tres grupos cuando una t de 2 muestras necesita dos), el cuadro sigue abierto y dice por qué en rojo encima de sus botones, para que cambies lo que pide y lo intentes de nuevo.
 
@@ -1647,6 +1651,26 @@ Todos los análisis de Estadísticas y Gráfica corren en el motor propio de Sta
 
 Las gráficas leen columnas de la hoja de trabajo y dibujan en el panel de **Resultados**, como los análisis: cada una viene con una tabla chica de los números detrás de ella, una lectura en palabras, **Mostrar código** y un lugar en los reportes. Señala una barra, una caja o un punto para ver su valor. Las gráficas se dibujan igual en pantalla, en los reportes y en los archivos SVG y PNG descargados.
 
+Una gráfica de más de 5,000 puntos deja fuera los que caerían en el mismo medio píxel que otros ya dibujados, así que se ve igual y abre rápido; una serie de tiempo conserva el valor más bajo y el más alto en cada lugar del eje. La clave debajo de la gráfica dice cuántos valores representa y cuántos dibujó. Las estadísticas siempre usan todos los valores.
+
+### Seleccionar puntos {#brushing}
+
+Una gráfica cuyos puntos son filas de la hoja de trabajo tiene encima un botón **Seleccionar puntos**: las de dispersión, matriz y burbujas, las series de tiempo, los valores individuales, las gráficas de puntos, los valores atípicos de las cajas, las de probabilidad, las de residuos, las de control, las de coordenadas paralelas y las de obleas, entre otras. Púlsalo y luego:
+
+- **Haz clic** en un punto para seleccionar su fila, o **arrastra** un recuadro alrededor de varios. Con Mayús o Ctrl, un clic agrega un punto o lo suelta y un recuadro agrega los suyos. Un clic en un lugar vacío quita la selección.
+- **En una pantalla táctil**, toca los puntos para agregarlos o soltarlos, o arrastra un recuadro con el dedo.
+- **Con el teclado**, llega a la gráfica con Tab. Las flechas van de punto en punto, RePág y AvPág avanzan más, e Inicio y Fin van al primero y al último; la barra espaciadora selecciona o suelta el punto, Enter lo selecciona solo, Mayús con una flecha selecciona al pasar y Ctrl+A los selecciona todos. La fila de cada punto y sus valores se leen en voz alta y se muestran debajo de la gráfica. Escape quita la selección y, si lo pulsas otra vez, sale de la gráfica.
+
+Las filas que seleccionas se rodean con un anillo en todas las gráficas que están al día con la hoja de trabajo, y se marcan en la hoja, que se desplaza hasta la primera. Un panel al lado de los resultados (debajo, en una ventana angosta) dice cuántas son y muestra hasta 100; abre **Columnas que se muestran** para ver a su lado otras columnas, como una máquina o una cavidad, y pulsa el número de una fila para ir a ella. Desde el panel puedes:
+
+- **Marcar** las filas con un 1 en una columna nueva, donde las demás llevan 0, o en una que ya marca filas, cuyas otras marcas se quedan.
+- **Conservar solo estas filas**, que quita de la hoja todas las demás, como hace [Subconjunto de la hoja](#subset).
+- **Quitar la selección.**
+
+Marcar y conservar son un solo paso cada uno para [deshacer](#undo). Varias filas pueden compartir un lugar de la gráfica, y un punto de una gráfica de subgrupos representa a todo su subgrupo: al seleccionarlo se seleccionan todas.
+
+La selección dura hasta que cierras la página y no se guarda con el proyecto. Cuando cambian los datos con los que se dibujó una gráfica, sus puntos quizá ya no correspondan a las filas, así que se quita la selección y el panel dice por qué; actualiza el resultado para volver a seleccionar sus puntos. El artículo de Aprende sobre [seleccionar puntos](https://statlab.cc/es/aprende/seleccionar-puntos-en-una-grafica/) llega de dos puntos raros a una cavidad del molde.
+
 ### Histograma {#histogram}
 
 **Gráfica › Histograma…** dibuja un histograma por cada columna numérica elegida en **Variables**. Las barras son todas del mismo ancho, están centradas en números redondos y nunca son más angostas que la resolución de los datos, así que los datos registrados a 0.1 no dejan una barra vacía de por medio. Hay unas √N barras, de 5 a 25; menos solo cuando los datos son demasiado gruesos para 5, como números enteros del 1 al 3. Un valor justo en el borde entre dos barras cuenta en la de la derecha. Marca **Ajustar una distribución normal** para dibujar sobre las barras la curva normal con la media y la desviación estándar de la columna. La tabla da N, N\*, la media, la desviación estándar y la asimetría.
@@ -1791,7 +1815,7 @@ Para mediciones, las tablas dan la media, las dos medidas usuales de no uniformi
 
 ### Gráfica de series de tiempo {#time-series-plot}
 
-**Gráfica › Gráfica de series de tiempo…** dibuja los valores de cada columna en el orden de la hoja de trabajo, unidos por líneas, con un hueco donde falta un valor. Elige las columnas en **Series**. El eje del tiempo numera los puntos 1, 2, 3…, o muestra los valores de una columna de **Marca de tiempo**, como fechas (el diálogo empieza con la primera columna de fechas). Con varias series, marca **Todas las series en una gráfica** para encimarlas en colores distintos con una clave; si no, cada una tiene su propia gráfica. Se marcan los puntos hasta 150 por serie; las series más largas se dibujan solo como líneas. La tabla da, para cada serie, N, N\*, la media, la desviación estándar, el mínimo y el máximo.
+**Gráfica › Gráfica de series de tiempo…** dibuja los valores de cada columna en el orden de la hoja de trabajo, unidos por líneas, con un hueco donde falta un valor. Elige las columnas en **Series**. El eje del tiempo numera los puntos 1, 2, 3…, o muestra los valores de una columna de **Marca de tiempo**, como fechas (el diálogo empieza con la primera columna de fechas). Con varias series, marca **Todas las series en una gráfica** para encimarlas en colores distintos con una clave, punteadas de la octava serie en adelante; si no, cada una tiene su propia gráfica. Se marcan los puntos hasta 150 por serie; las series más largas se dibujan solo como líneas. La tabla da, para cada serie, N, N\*, la media, la desviación estándar, el mínimo y el máximo.
 
 ### Gráfica de probabilidad {#probability-plot}
 

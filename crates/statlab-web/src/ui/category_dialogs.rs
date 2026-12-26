@@ -442,7 +442,7 @@ pub(crate) fn pie_chart(tool: Tool) -> Form {
                 {label_field}
                 {column_choice(tool, words(tool, dl::qtBy), by_columns, by.into(), move |column| by.set(column), true, Some(Box::new(by_hint)))}
                 {choice(tool, dl::categoryOrder, || ORDERS.to_vec(), order.into(), move |chosen| order.set(chosen), || None)}
-                <fieldset class="field field--radios">
+                <fieldset class="field field--radios" aria-label=tool.t(dl::pieCombine)>
                     <label>
                         <input type="checkbox" prop:checked=move || combine.get() on:change=move |event| combine.set(event_target_checked(&event)) />
                         {tool.t(dl::pieCombine)}

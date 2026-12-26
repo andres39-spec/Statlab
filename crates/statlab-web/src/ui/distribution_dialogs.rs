@@ -170,7 +170,7 @@ pub(crate) fn distribution_plot(tool: Tool) -> Form {
                         });
                         let n = move || (place() + 1).to_string();
                         view! {
-                            <fieldset class="dist-block">
+                            <fieldset class="dist-block" aria-label=move || single.get().then(|| tool.t(ui::distribution)())>
                                 {move || (!single.get()).then(|| view! { <legend>{move || tool.say(dl::dpDistributionN, &[("n", &n())])}</legend> })}
                                 {distribution_fields(tool, state, bad)}
                                 {move || {

@@ -193,6 +193,11 @@ pub const summaryLabel: Localized = Localized {
     en: "Graphical summary of {name}: histogram with a normal curve, boxplot, and {level}% confidence intervals for the mean ({meanLow} to {meanHigh}) and the median ({medianLow} to {medianHigh}).",
     es: "Resumen gráfico de {name}: histograma con una curva normal, gráfica de caja e intervalos de confianza de {level} % para la media ({meanLow} a {meanHigh}) y la mediana ({medianLow} a {medianHigh}).",
 };
+pub const graphDrawn: Localized = Localized { en: "{values} values, {drawn} drawn.", es: "{values} valores, {drawn} dibujados." };
+pub const graphDrawnKey: Localized = Localized {
+    en: "Points hidden under others are left out of the picture; every statistic uses them all.",
+    es: "Los puntos tapados por otros se dejan fuera del dibujo; todas las estadísticas los usan todos.",
+};
 pub const summaryKey: Localized = Localized {
     en: "Bars count the values in each range; the curve is the normal with the data’s mean and standard deviation. Under it, the boxplot: box from Q1 to Q3, a line at the median, whiskers to the last values within 1.5 × IQR of the box, circles for values beyond. At the bottom, the ranges likely to hold the process mean and median.",
     es: "Las barras cuentan los valores en cada rango; la curva es la normal con la media y la desviación estándar de los datos. Debajo, la gráfica de caja: caja de Q1 a Q3, una línea en la mediana, bigotes hasta los últimos valores dentro de 1.5 × RIC de la caja y círculos para los valores más allá. Abajo, los rangos que probablemente contienen la media y la mediana del proceso.",
@@ -1875,6 +1880,8 @@ pub const RESULTS: &[(&str, Localized)] = &[
     ("summarySubtitle", summarySubtitle),
     ("summaryIntervals", summaryIntervals),
     ("summaryLabel", summaryLabel),
+    ("graphDrawn", graphDrawn),
+    ("graphDrawnKey", graphDrawnKey),
     ("summaryKey", summaryKey),
     ("summaryMean", summaryMean),
     ("summaryMedian", summaryMedian),

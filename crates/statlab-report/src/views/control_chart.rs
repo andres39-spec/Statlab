@@ -315,7 +315,7 @@ pub fn control_chart_view(result: &ControlChartResult, regional: Regional, lang:
     let mut limit_values: Vec<Vec<Option<f64>>> = Vec::new();
     let mut test_rows: Vec<Vec<String>> = Vec::new();
 
-    for row in &result.rows {
+    for (plot, row) in result.rows.iter().enumerate() {
         let points = row.rows.len();
         let title = t.v(results::ccTitle, &[("chart", &chart_text), ("name", &row.name)]);
         if row.n == 0.0 || points == 0 {
@@ -467,12 +467,13 @@ pub fn control_chart_view(result: &ControlChartResult, regional: Regional, lang:
             decimal: chart_decimal(regional),
         });
         let Some(drawing) = stack_drawings(&drawings, &title) else { continue };
-        graphs.push(ViewGraph {
+        let graph = ViewGraph {
             title,
             drawing,
             parts: if drawings.len() > 1 { drawings } else { Vec::new() },
             key: Some(join_present(&[t.t(results::ccKey), if staged { t.t(results::ccKeyStages) } else { String::new() }])),
-        });
+        };
+        graphs.push(graph.as_plot(plot));
     }
     if known {
         explain.push(t.t(results::ccExplainKnown));

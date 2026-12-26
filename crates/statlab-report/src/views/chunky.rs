@@ -74,7 +74,7 @@ pub fn chunky_view(result: &ChunkyResult, regional: Regional, lang: Lang) -> Res
     let mut data_rows: Vec<CellsRow> = Vec::new();
     let mut limit_rows: Vec<CellsRow> = Vec::new();
 
-    for row in &result.rows {
+    for (plot, row) in result.rows.iter().enumerate() {
         let increment = row.increment.map_or_else(|| "*".to_owned(), |value| plain(value, regional));
         let n = row.n;
         data_rows.push(CellsRow {
@@ -196,7 +196,7 @@ pub fn chunky_view(result: &ChunkyResult, regional: Regional, lang: Lang) -> Res
         });
         let Some(drawing) = drawings.into_iter().next() else { continue };
         let key = if levels.is_some() { t.v(results::ckKey, &[("increment", &increment)]) } else { t.t(results::ckKeyMany) };
-        graphs.push(ViewGraph { title, drawing, parts: Vec::new(), key: Some(key) });
+        graphs.push(ViewGraph { title, drawing, parts: Vec::new(), key: Some(key) }.as_plot(plot));
     }
     if !limit_rows.is_empty() {
         explain.push(t.t(results::ckExplainRule));

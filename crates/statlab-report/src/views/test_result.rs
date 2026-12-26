@@ -2013,24 +2013,26 @@ pub fn test_view(result: &TestResult, regional: Regional, lang: Lang) -> ResultV
     let explain: Vec<String> = result.readings.iter().map(|message| writer.message(message)).filter(|text| !text.is_empty()).collect();
     let glossary: Vec<GlossaryEntry> =
         result.glossary.iter().map(|(term, text)| entry(writer.message(term), writer.message(text))).collect();
+    use crate::brush::{CHARTS, CURVES, PARALLELS, WAFERS, ZONES};
     let graphs = result
         .charts
         .iter()
-        .filter_map(|chart| chart_view(&writer, chart))
+        .enumerate()
+        .filter_map(|(k, chart)| Some(chart_view(&writer, chart)?.as_plot(CHARTS + k)))
         .chain(result.effects.iter().filter_map(|plot| effects_view(&writer, plot)))
         .chain(result.surfaces.iter().filter_map(|plot| surface_view(&writer, plot)))
         .chain(result.heatmaps.iter().filter_map(|plot| heatmap_view(&writer, plot)))
         .chain(result.maps.iter().filter_map(|map| map_view(&writer, map)))
-        .chain(result.parallels.iter().map(|plot| parallel_view(&writer, plot)))
+        .chain(result.parallels.iter().enumerate().map(|(k, plot)| parallel_view(&writer, plot).as_plot(PARALLELS + k)))
         .chain(result.binned.iter().map(|plot| binned_view(&writer, plot)))
-        .chain(result.wafers.iter().map(|plot| wafer_view(&writer, plot)))
+        .chain(result.wafers.iter().enumerate().map(|(k, plot)| wafer_view(&writer, plot).as_plot(WAFERS + k)))
         .chain(result.dendrograms.iter().filter_map(|plot| dendrogram_view(&writer, plot)))
         .chain(result.plots.iter().filter_map(|plot| plot_view(&writer, plot)))
         .chain(result.variation.iter().filter_map(|plot| variation_view(&writer, plot)))
-        .chain(result.curves.iter().filter_map(|curve| curve_view(&writer, curve)))
+        .chain(result.curves.iter().enumerate().filter_map(|(k, curve)| Some(curve_view(&writer, curve)?.as_plot(CURVES + k))))
         .chain(result.histograms.iter().filter_map(|histogram| histogram_view(&writer, histogram)))
         .chain(result.bars.iter().filter_map(|bars| bars_view(&writer, bars)))
-        .chain(result.zones.iter().filter_map(|chart| zones_view(&writer, chart)))
+        .chain(result.zones.iter().enumerate().filter_map(|(k, chart)| Some(zones_view(&writer, chart)?.as_plot(ZONES + k))))
         .chain(result.correlograms.iter().filter_map(|chart| correlogram_view(&writer, chart)))
         .collect();
     let paragraphs = |messages: &[TestMessage]| -> Vec<String> {

@@ -187,7 +187,12 @@ pub fn pre_control_drawing_sized(input: &PreControlInput, look: PreControlLook) 
         if input.signals.contains(&i) {
             shapes.push(Shape::circle(x, y, radius + 3.0, None, ColorRole::Text, 1.5).part("signal"));
         }
-        shapes.push(Shape::circle(x, y, radius, Some(zone.color()), ColorRole::Paper, 1.0).part("point").tip((input.tip)(i)));
+        shapes.push(
+            Shape::circle(x, y, radius, Some(zone.color()), ColorRole::Paper, 1.0)
+                .part("point")
+                .tip((input.tip)(i))
+                .stands_for(0, [(i, x, y)]),
+        );
     }
     Drawing { width, height, label: input.label.clone(), font_size: font, shapes }
 }

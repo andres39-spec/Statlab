@@ -126,7 +126,7 @@ pub fn run_chart_view(result: &RunChartResult, regional: Regional, lang: Lang) -
     let mut signal = false;
     let mut few = false;
 
-    for row in &result.rows {
+    for (plot, row) in result.rows.iter().enumerate() {
         let title = t.v(results::rcTitle, &[("name", &row.name)]);
         let points = row.points.iter().filter(|value| value.is_some()).count();
         let Some(row_median) = row.median.filter(|_| points > 0) else {
@@ -236,12 +236,13 @@ pub fn run_chart_view(result: &RunChartResult, regional: Regional, lang: Lang) -
             decimal: chart_decimal(regional),
         });
         let Some(drawing) = drawings.into_iter().next() else { continue };
-        graphs.push(ViewGraph {
+        let graph = ViewGraph {
             title,
             drawing,
             parts: Vec::new(),
             key: Some(join_present(&[t.t(results::rcKey), if row.grouped { t.t(results::rcKeyObservations) } else { String::new() }])),
-        });
+        };
+        graphs.push(graph.as_plot(plot));
     }
     if signal {
         explain.push(t.t(results::rcExplainSignal));

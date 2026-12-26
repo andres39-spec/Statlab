@@ -53,6 +53,9 @@ mod shell;
 #[cfg(any(feature = "ui", test))]
 mod phases;
 
+#[cfg(any(feature = "ui", test))]
+mod points;
+
 #[cfg(feature = "ui")]
 mod ui;
 

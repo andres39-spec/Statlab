@@ -148,7 +148,7 @@ fn circle_path(cx: f64, cy: f64, r: f64) -> Vec<Point> {
     (0..=72).map(|k| f64::from(k) * std::f64::consts::PI / 36.0).map(|a| [cx + r * a.cos(), cy + r * a.sin()]).collect()
 }
 
-fn panel(shapes: &mut Vec<Shape>, input: &WaferInput, panel: &WaferPanel, (cx, cy, r): (f64, f64, f64), alone: bool) {
+fn panel(shapes: &mut Vec<Shape>, input: &WaferInput, panel: &WaferPanel, series: usize, (cx, cy, r): (f64, f64, f64), alone: bool) {
     let radius = input.diameter / 2.0;
     let scale = r / radius;
     let codes = match &input.colors {
@@ -212,7 +212,7 @@ fn panel(shapes: &mut Vec<Shape>, input: &WaferInput, panel: &WaferPanel, (cx, c
         (2.0 * dot >= widest + 4.0, 2.0 * half_w.min(half_h) >= widest.max(small * 2.0 + font * 1.4))
     };
     let radius_of = if !dies && !inside && under { dot.min(6.0) } else { dot };
-    for site in &panel.sites {
+    for (index, site) in panel.sites.iter().enumerate() {
         let (x, y) = (cx + site.x * scale, cy - site.y * scale);
         let (fill, ink) = match (&codes, site.code) {
             (Some(colors), Some(code)) => {
@@ -233,7 +233,7 @@ fn panel(shapes: &mut Vec<Shape>, input: &WaferInput, panel: &WaferPanel, (cx, c
         } else {
             Shape::circle(x, y, radius_of, fill, line, thick)
         };
-        shapes.push(shape.part("site").tip(site.tip.clone()));
+        shapes.push(shape.part("site").tip(site.tip.clone()).stands_for(series, [(index, x, y)]));
         if inside || under {
             let below = y + radius_of + font;
             let (at, ink) = if inside {
@@ -295,7 +295,7 @@ pub fn wafer_drawing(input: &WaferInput) -> Drawing {
                     .part("wafer-name"),
             );
         }
-        panel(&mut shapes, input, map, (cx, top + label + r + 6.0, r), alone);
+        panel(&mut shapes, input, map, k, (cx, top + label + r + 6.0, r), alone);
     }
 
     let left = room + 12.0;

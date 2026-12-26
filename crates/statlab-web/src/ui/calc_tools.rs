@@ -137,7 +137,7 @@ pub(crate) fn calculator(tool: Tool) -> Form {
                 tool,
                 move || tool.t(ui::formula)().to_owned(),
                 Some(Box::new(move || tool.t(ui::formulaHint)().to_owned())),
-                "field--wide",
+                "field--wide field--needed",
                 move |id, described_by| {
                     view! {
                         <textarea
@@ -145,6 +145,7 @@ pub(crate) fn calculator(tool: Tool) -> Form {
                             node_ref=editor
                             data-autofocus=""
                             aria-describedby=described_by
+                            aria-required="true"
                             class="tool__code"
                             rows="3"
                             spellcheck="false"
@@ -829,12 +830,13 @@ pub(crate) fn probability(tool: Tool) -> Form {
                     let hint: Option<Box<dyn Fn() -> String + Send + Sync>> =
                         Some(Box::new(move || tool.t(ui::probValuesHint)().to_owned()));
                     let label = move || tool.t(if mode.get() == Mode::Inv { ui::probValuesP } else { ui::probValuesX })().to_owned();
-                    field(tool, label, hint, "field--nested", move |id, described_by| {
+                    field(tool, label, hint, "field--nested field--needed", move |id, described_by| {
                         view! {
                             <input
                                 id=id
                                 inputmode="decimal"
                                 aria-describedby=described_by
+                                aria-required="true"
                                 use:shows=move || typed.get()
                                 on:input=move |event| typed.set(event_target_value(&event))
                             />

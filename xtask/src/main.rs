@@ -16,6 +16,8 @@
 
 #[cfg(test)]
 mod assistant_cards;
+#[cfg(test)]
+mod brushing;
 mod build;
 mod cli_smoke;
 #[cfg(test)]
@@ -222,7 +224,7 @@ const CLI_BUDGET: u64 = 11_000 * 1024;
 /// capability; 10,000 KB at 9,045.9 KB with P4's project workspace (its pane, tool editor, 41
 /// tools' forms and drawings, tollgate review and storyboard report in both languages), for the rest
 /// of P4; 11,000 KB at 9,891.2 KB with P9's moving average and exponential smoothing, for the rest
-/// of P9.
+/// of P9; 13,000 KB while P10's parts are built side by side.
 const INTERFACE_BUDGET: u64 = 13_000 * 1024;
 /// The interactive demos of the Learn pages (R11), which a page loads only when it has one: the six
 /// demos with their charts, numbers and words in both languages, measured at 250.8 KB; 300 KB at

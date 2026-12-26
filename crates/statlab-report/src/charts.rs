@@ -32,6 +32,8 @@ pub mod scatter;
 pub mod shapes;
 pub mod summary_plot;
 pub mod surface_plot;
+// P10: graphs of many thousands of points draw only what can be seen.
+pub mod thin;
 pub mod time_series;
 pub mod variation_plot;
 // P10: the wafer plot.

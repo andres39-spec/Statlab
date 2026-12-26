@@ -6,8 +6,9 @@
 
 use super::axes::{Decimal, clip, format_tick, max_of, min_of, nice_ticks, text_width};
 use super::geometry::{Box, clip_line};
-use super::scatter::{Fit, LegendEntry, MarkerSymbol, group_style, legend_shapes, marker};
+use super::scatter::{Fit, LegendEntry, MarkerSymbol, group_style, legend_shapes, marker, marker_dot};
 use super::shapes::{Anchor, ColorRole, Drawing, Shape};
+use super::thin::{self, Dot};
 use statlab_data::js;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -98,6 +99,8 @@ pub fn matrix_drawing(input: &MatrixInput) -> Drawing {
         top + (i + 1) as f64 * cell - pad - ((value - scales[i].lo) / (scales[i].hi - scales[i].lo)) * (cell - 2.0 * pad)
     };
     let groups = input.groups.as_deref();
+    let style = |row: usize| groups.map_or((ColorRole::Point, MarkerSymbol::Circle), |groups| group_style(groups[row]));
+    let (mut points, mut dots): (Vec<(usize, usize, usize)>, Vec<Dot>) = Default::default();
 
     for i in 0..k {
         for j in 0..k {
@@ -152,13 +155,18 @@ pub fn matrix_drawing(input: &MatrixInput) -> Drawing {
             for (row, y) in input.values[i].iter().enumerate() {
                 let x = input.values[j].get(row).copied().flatten();
                 let (Some(x), Some(y)) = (x, y) else { continue };
-                let (color, symbol) = match groups {
-                    Some(groups) => group_style(groups[row]),
-                    None => (ColorRole::Point, MarkerSymbol::Circle),
-                };
-                shapes.push(marker(symbol, px(j, x), py(i, *y), 2.4, color, Some((input.tip)(i, j, row)), "point"));
+                points.push((i, j, row));
+                dots.push(marker_dot(style(row).1, px(j, x), py(i, *y), 2.4));
             }
         }
+    }
+    // The points of every panel after all the panels' frames and lines, which none overlaps.
+    for one in thin::seen(&dots, width, grid_bottom) {
+        let (i, j, row) = points[one.dot];
+        let (color, symbol) = style(row);
+        let at = one.stands_for.iter().map(|&other| (points[other].2, dots[other].x, dots[other].y));
+        let shape = marker(symbol, dots[one.dot].x, dots[one.dot].y, 2.4, color, Some((input.tip)(i, j, row)), "point");
+        shapes.push(shape.stands_for(0, at));
     }
 
     // Ticks along the bottom of the grid for each column, and along the left for each row.

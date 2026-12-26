@@ -33,6 +33,7 @@ pub(crate) fn mount(app: App, parent: web_sys::HtmlElement) -> Box<dyn Any> {
     });
     let title_id = format!("{id_base}-worksheet");
     let dropping = RwSignal::new(false);
+    let share = super::splitter::share();
     let commit = app.env.with_value(|env| env.commit.clone());
     let worksheet_title = title_id.clone();
     let grid_title = title_id.clone();
@@ -70,8 +71,9 @@ pub(crate) fn mount(app: App, parent: web_sys::HtmlElement) -> Box<dyn Any> {
                         class.push_str(" workspace--with-sim");
                     }
                     class
-                }>
+                } style=super::splitter::rows(share)>
                     <div class="shell-part" node_ref=output></div>
+                    {super::splitter::view(app, share)}
                     <section
                         class=move || if dropping.get() { "pane pane--dropping" } else { "pane" }
                         aria-labelledby=worksheet_title.clone()

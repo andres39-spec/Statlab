@@ -4,6 +4,8 @@
 
 use super::axes::clip;
 use super::shapes::{Anchor, CATEGORY_FILLS, ColorRole, Drawing, Point, Shape};
+use super::thin;
+use std::collections::HashMap;
 
 pub struct ParallelAxis {
     pub name: String,
@@ -50,31 +52,55 @@ pub fn parallel_drawing(input: &ParallelInput) -> Drawing {
 
     let color = |group: usize| if input.groups.is_empty() { ColorRole::Point } else { CATEGORY_FILLS[group % CATEGORY_FILLS.len()] };
     // Fewer lines can be thicker; the top group stands out in either case.
-    let thin = if input.lines.len() > 300 { 0.6 } else { 1.2 };
-    let mut draw = |line: &ParallelLine, thickness: f64| {
+    let slim = if input.lines.len() > 300 { 0.6 } else { 1.2 };
+    // Of many thousands of lines, one that follows another of its group to the half pixel is left
+    // out, and the last of them, on top, stands for it too.
+    let path_of = |line: &ParallelLine| -> (usize, Vec<Option<i32>>) {
+        (line.group, line.at.iter().map(|at| at.map(|at| (at * (bottom - top) * 2.0).round() as i32)).collect())
+    };
+    let mut same: HashMap<(usize, Vec<Option<i32>>), Vec<usize>> = HashMap::new();
+    if input.lines.len() > thin::WHOLE {
+        for (i, line) in input.lines.iter().enumerate() {
+            same.entry(path_of(line)).or_default().push(i);
+        }
+    }
+    let mut draw = |index: usize, line: &ParallelLine, thickness: f64| {
+        let alike = if same.is_empty() { vec![index] } else { same[&path_of(line)].clone() };
+        if alike.last() != Some(&index) {
+            return;
+        }
+        let mut places: Vec<usize> = Vec::new();
         let mut run: Vec<Point> = Vec::new();
-        let mut end = |run: &mut Vec<Point>| {
+        let mut end = |run: &mut Vec<Point>, places: &mut Vec<usize>| {
             let shape = match run.as_slice() {
                 [] => return,
                 [[cx, cy]] => Shape::circle(*cx, *cy, 2.0, Some(color(line.group)), color(line.group), 0.0),
                 points => Shape::path(points.to_vec(), color(line.group), thickness),
             };
-            shapes.push(shape.part("row").maybe_tip(line.tip.clone()));
+            let marks = alike
+                .iter()
+                .flat_map(|&row| places.iter().filter_map(move |&k| Some((row, x(k), y(input.lines[row].at.get(k).copied().flatten()?)))));
+            shapes.push(shape.part("row").maybe_tip(line.tip.clone()).stands_for(0, marks));
             run.clear();
+            places.clear();
         };
         for (k, at) in line.at.iter().enumerate() {
             match at {
-                Some(at) => run.push([x(k), y(*at)]),
-                None => end(&mut run),
+                Some(at) => {
+                    run.push([x(k), y(*at)]);
+                    places.push(k);
+                }
+                None => end(&mut run, &mut places),
             }
         }
-        end(&mut run);
+        end(&mut run, &mut places);
     };
-    for line in input.lines.iter().filter(|line| Some(line.group) != input.top || input.groups.is_empty()) {
-        draw(line, thin);
+    let on_top = |line: &ParallelLine| Some(line.group) == input.top && !input.groups.is_empty();
+    for (i, line) in input.lines.iter().enumerate().filter(|(_, line)| !on_top(line)) {
+        draw(i, line, slim);
     }
-    for line in input.lines.iter().filter(|line| Some(line.group) == input.top && !input.groups.is_empty()) {
-        draw(line, thin + 0.8);
+    for (i, line) in input.lines.iter().enumerate().filter(|(_, line)| on_top(line)) {
+        draw(i, line, slim + 0.8);
     }
 
     for (k, axis) in input.axes.iter().enumerate() {

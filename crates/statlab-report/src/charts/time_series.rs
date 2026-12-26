@@ -3,7 +3,8 @@
 //! column's labels at round positions.
 
 use super::axes::{AxisSpec, Decimal, FrameOptions, Tick, frame, max_of, nice_ticks};
-use super::shapes::{Anchor, ColorRole, Drawing, Point, SERIES, Shape};
+use super::shapes::{Anchor, CATEGORY_FILLS, ColorRole, Drawing, Point, Shape};
+use super::thin;
 use statlab_data::js;
 
 pub struct TimeSeriesLine<'a> {
@@ -27,6 +28,13 @@ pub struct TimeSeriesInput<'a> {
 
 /// Points get symbols up to this many per series; longer series are lines alone, which stay readable.
 const SYMBOLS_UP_TO: usize = 150;
+
+/// Series k's color, dash and width: the seven series colors solid, then the seven dashed, then
+/// both again in a thicker line, so 28 series look different from each other.
+fn line_style(k: usize) -> (ColorRole, bool, f64) {
+    let round = k / CATEGORY_FILLS.len();
+    (CATEGORY_FILLS[k % CATEGORY_FILLS.len()], round % 2 == 1, if (round / 2) % 2 == 1 { 2.8 } else { 1.5 })
+}
 
 pub fn time_series_drawing(input: &TimeSeriesInput) -> Drawing {
     let width = 640.0;
@@ -79,22 +87,27 @@ pub fn time_series_drawing(input: &TimeSeriesInput) -> Drawing {
     let f = frame(&options);
     let mut shapes = f.shapes.clone();
     for (k, s) in input.series.iter().enumerate() {
-        let color = SERIES[k % SERIES.len()];
+        let (color, dashed, thickness) = line_style(k);
+        let symbols = s.values.len() <= SYMBOLS_UP_TO;
         let mut run: Vec<Point> = Vec::new();
-        let flush = |run: &mut Vec<Point>, shapes: &mut Vec<Shape>| {
+        // A run of values ends before the `end`th: a line, which stands for its values when they have no symbols.
+        let flush = |run: &mut Vec<Point>, end: usize, shapes: &mut Vec<Shape>| {
             if run.len() > 1 {
-                shapes.push(Shape::path(std::mem::take(run), color, 1.5).part("line"));
+                let path = Shape::path(thin::line(run), color, thickness).part("line");
+                let path = if dashed { path.dash(true) } else { path };
+                let first = end - run.len();
+                let marks = run.iter().enumerate().filter(|_| !symbols).map(|(i, point)| (first + i, point[0], point[1]));
+                shapes.push(path.stands_for(k, marks));
             }
             run.clear();
         };
         for (i, value) in s.values.iter().enumerate() {
             match value {
-                None => flush(&mut run, &mut shapes),
+                None => flush(&mut run, i, &mut shapes),
                 Some(value) => run.push([f.x((i + 1) as f64), f.y(*value)]),
             }
         }
-        flush(&mut run, &mut shapes);
-        let symbols = s.values.len() <= SYMBOLS_UP_TO;
+        flush(&mut run, s.values.len(), &mut shapes);
         for (i, value) in s.values.iter().enumerate() {
             let Some(value) = value else { continue };
             // Long series: an invisible mark still carries the tooltip for single points between gaps.
@@ -102,10 +115,12 @@ pub fn time_series_drawing(input: &TimeSeriesInput) -> Drawing {
             let after = s.values.get(i + 1).copied().flatten();
             let lone = before.is_none() && after.is_none();
             if symbols || lone {
+                let (x, y) = (f.x((i + 1) as f64), f.y(*value));
                 shapes.push(
-                    Shape::circle(f.x((i + 1) as f64), f.y(*value), if symbols { 3.0 } else { 2.0 }, Some(color), ColorRole::Paper, 0.6)
+                    Shape::circle(x, y, if symbols { 3.0 } else { 2.0 }, Some(color), ColorRole::Paper, 0.6)
                         .part("point")
-                        .tip((s.tip)(i, *value)),
+                        .tip((s.tip)(i, *value))
+                        .stands_for(k, [(i, x, y)]),
                 );
             }
         }
@@ -122,8 +137,9 @@ pub fn time_series_drawing(input: &TimeSeriesInput) -> Drawing {
                 cursor = f.left;
             }
             let y = plot_height + 8.0 + row * 20.0;
-            let color = SERIES[k % SERIES.len()];
-            shapes.push(Shape::line(cursor, y, cursor + 22.0, y, color, 2.0).part("legend"));
+            let (color, dashed, thickness) = line_style(k);
+            let line = Shape::line(cursor, y, cursor + 22.0, y, color, thickness + 0.5).part("legend");
+            shapes.push(if dashed { line.dash(true) } else { line });
             shapes.push(Shape::circle(cursor + 11.0, y, 3.0, Some(color), ColorRole::Paper, 0.6));
             shapes.push(Shape::text(cursor + 28.0, y + 4.0, s.name.clone(), ColorRole::Text).anchor(Anchor::Start));
             cursor += item_width;
@@ -131,4 +147,48 @@ pub fn time_series_drawing(input: &TimeSeriesInput) -> Drawing {
         height = plot_height + 20.0 + (row + 1.0) * 20.0;
     }
     Drawing { width, height, label: input.label.clone(), font_size: 12.0, shapes }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::shapes::Kind;
+    use super::*;
+
+    #[test]
+    fn twenty_eight_series_all_look_different_seven_colors_then_dashes() {
+        let styles: Vec<(ColorRole, bool, f64)> = (0..28).map(line_style).collect();
+        for (k, style) in styles.iter().enumerate() {
+            assert!(!styles[..k].contains(style), "series {} looks like an earlier one", k + 1);
+        }
+        assert!(styles[..7].iter().all(|(_, dashed, _)| !dashed) && styles[7..14].iter().all(|(_, dashed, _)| *dashed));
+    }
+
+    #[test]
+    fn the_key_shows_each_series_as_it_is_drawn() {
+        let tip = |_: usize, _: f64| String::new();
+        let series =
+            (0..9).map(|k| TimeSeriesLine { name: format!("S{k}"), values: vec![Some(1.0), Some(f64::from(k))], tip: &tip }).collect();
+        let input = TimeSeriesInput {
+            title: String::new(),
+            subtitle: None,
+            x_title: String::new(),
+            y_title: None,
+            label: String::new(),
+            series,
+            stamps: None,
+            decimal: Decimal::Point,
+        };
+        let drawing = time_series_drawing(&input);
+        let of = |part: &str| -> Vec<(ColorRole, bool)> {
+            let shapes = drawing.shapes.iter().filter(|shape| shape.part.as_deref() == Some(part));
+            shapes
+                .filter_map(|shape| match &shape.kind {
+                    Kind::Line { color, dash, .. } | Kind::Path { color, dash, .. } => Some((*color, *dash == Some(true))),
+                    _ => None,
+                })
+                .collect()
+        };
+        assert_eq!(of("line").len(), 9);
+        assert_eq!(of("line"), of("legend"));
+    }
 }

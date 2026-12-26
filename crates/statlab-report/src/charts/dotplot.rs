@@ -83,19 +83,25 @@ pub fn dotplot_drawing(input: &DotplotInput) -> (Drawing, f64) {
                     .size(FONT * 0.92),
             );
         }
+        // The values are counted stack by stack, each stack from the bottom up.
+        let mut first = 0;
         for (i, center) in row.centers.iter().enumerate() {
             let count = row.counts.get(i).copied().unwrap_or(f64::NAN);
             let dots = (count / per_dot).ceil();
             let tip = (row.tip)(*center, count);
             let mut k = 0.0;
             while k < dots {
+                let (x, y) = (f.x(*center), base - d / 2.0 - 1.0 - k * d);
+                let values = (k * per_dot) as usize..(js::min((k + 1.0) * per_dot, count)) as usize;
                 shapes.push(
-                    Shape::circle(f.x(*center), base - d / 2.0 - 1.0 - k * d, d / 2.0 - 0.4, Some(ColorRole::Point), ColorRole::Paper, 0.4)
+                    Shape::circle(x, y, d / 2.0 - 0.4, Some(ColorRole::Point), ColorRole::Paper, 0.4)
                         .part("dot")
-                        .tip(tip.clone()),
+                        .tip(tip.clone())
+                        .stands_for(r, values.map(|value| (first + value, x, y))),
                 );
                 k += 1.0;
             }
+            first += count as usize;
         }
     }
     (Drawing { width: WIDTH, height, label: input.label.clone(), font_size: FONT, shapes }, per_dot)
