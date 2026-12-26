@@ -84,6 +84,7 @@ pub mod tolerance_parallelogram;
 pub mod tolerance_sampling;
 // P9: trend analysis and decomposition.
 pub mod correlation_map;
+pub mod data_log;
 pub mod decomposition;
 pub mod trend_analysis;
 pub mod vda5;

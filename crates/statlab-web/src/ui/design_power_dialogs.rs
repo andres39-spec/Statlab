@@ -12,7 +12,7 @@ use statlab_data::doe_design::{MOST_FACTORIAL_FACTORS, MOST_PB_FACTORS, PB_RUNS,
 use statlab_report::i18n::{Localized, dialogs as dl, translate};
 
 use super::analyses::words;
-use super::doe_dialogs::{count_in, roman};
+use super::doe_dialogs::{count_in, order_word, roman};
 use super::power_dialogs::{List, field, read_list, read_one};
 use super::tools::{Form, Tool, check, pick, radios};
 
@@ -41,13 +41,13 @@ fn run_options(factorial: bool, k: usize) -> Vec<usize> {
 
 fn design_power(tool: Tool, factorial: bool) -> Form {
     let most = if factorial { MOST_FACTORIAL_FACTORS } else { MOST_PB_FACTORS };
-    let factors_text = RwSignal::new(if factorial { "3" } else { "7" }.to_owned());
+    let factors_text = tool.start("factors", if factorial { "3" } else { "7" }.to_owned());
     let factors = Memo::new(move |_| {
         factors_text.with(|text| {
             statlab_data::js::trim(text).parse::<usize>().ok().filter(|k| (2..=most).contains(k)).map(|k| (k, run_options(factorial, k)))
         })
     });
-    let runs = RwSignal::new(if factorial { 8 } else { 12 });
+    let runs = tool.start("corners", if factorial { 8 } else { 12 });
     // A change of the factors keeps the runs when the design still has them, else takes the fewest.
     Effect::new(move |_| {
         if let Some((_, options)) = factors.get()
@@ -57,22 +57,22 @@ fn design_power(tool: Tool, factorial: bool) -> Form {
             runs.set(first);
         }
     });
-    let order = RwSignal::new("2");
+    let order = tool.start_from("2", order_word);
 
-    let replicates_text = RwSignal::new(String::new());
-    let effects_text = RwSignal::new(String::new());
-    let powers_text = RwSignal::new(String::new());
+    let replicates_text = tool.start("replicates", String::new());
+    let effects_text = tool.start("effects", String::new());
+    let powers_text = tool.start("powers", String::new());
     let replicates =
         read_list(tool, replicates_text, |value| value.fract() == 0.0 && (1.0..=1e6).contains(&value), dl::dpReplicatesInvalid);
     let effects = read_list(tool, effects_text, positive, dl::dpEffectInvalid);
     let powers = read_list(tool, powers_text, between, dl::pwPowerInvalid);
-    let centers_text = RwSignal::new("0".to_owned());
+    let centers_text = tool.start("centers", "0".to_owned());
     let centers = read_one(tool, centers_text, |value| value.fract() == 0.0 && (0.0..=1e6).contains(&value), dl::dpCentersInvalid);
-    let blocks = RwSignal::new(false);
-    let curvature = RwSignal::new(true);
-    let sigma_text = RwSignal::new("1".to_owned());
+    let blocks = tool.start("blocks", false);
+    let curvature = tool.start("curvature", true);
+    let sigma_text = tool.start("sigma", "1".to_owned());
     let sigma = read_one(tool, sigma_text, positive, dl::basicPositiveInvalid);
-    let alpha_text = RwSignal::new("0.05".to_owned());
+    let alpha_text = tool.start("alpha", "0.05".to_owned());
     let alpha = read_one(tool, alpha_text, between, dl::pwAlphaInvalid);
 
     // The model's order, no higher than the factors.

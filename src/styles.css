@@ -4172,3 +4172,70 @@ select {
     height: 20px;
   }
 }
+
+/* ---- Dialogs that remember, Preferences and Command history (P10) ------------------------- */
+
+.tool__notice {
+  margin: 0;
+  padding: 8px 12px;
+  background: var(--accent-soft);
+  border-left: 3px solid var(--accent);
+  line-height: 1.45;
+}
+
+.preferences__group {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0 0 14px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.preferences__group > legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 600;
+}
+
+.preferences__group .tool__row {
+  align-items: flex-start;
+}
+
+.history__pick,
+.history__save {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: center;
+}
+
+.history__save {
+  align-items: flex-start;
+}
+
+.history__list {
+  max-height: 40vh;
+}
+
+.history__list li {
+  overflow-wrap: anywhere;
+}
+
+.history__out {
+  padding: 6px 8px 6px 30px;
+  color: var(--text-muted);
+}
+
+/* A finger's targets: at least 44 pixels high. */
+@media (pointer: coarse) {
+  .history__pick .link-button,
+  .history__save .button,
+  .preferences__group select,
+  .preferences__group input:not([type='checkbox']),
+  .preferences__group .field--check,
+  .history__list .field--check,
+  .output__undo .link-button {
+    min-height: 44px;
+  }
+}

@@ -60,13 +60,14 @@ pub(crate) fn heatmap(tool: Tool) -> Form {
     let numeric = numeric_columns(&tool.worksheet().worksheet);
     let first = factor_of(tool, &used, &[]);
     let second = factor_of(tool, &used, &[first]);
-    let (rows, columns) = (RwSignal::new(first), RwSignal::new(second));
-    let value = RwSignal::new(value_of(tool, &numeric, &[first, second]));
-    let statistic = RwSignal::new("mean");
-    let (row_order, column_order) = (RwSignal::new("data"), RwSignal::new("data"));
-    let scale = RwSignal::new("sequential");
-    let show = RwSignal::new(true);
-    let (center_text, low_text, high_text) = (RwSignal::new(String::new()), RwSignal::new(String::new()), RwSignal::new(String::new()));
+    let (rows, columns) = (tool.start("rowVariable", first), tool.start("columnVariable", second));
+    let value = tool.start("value", value_of(tool, &numeric, &[first, second]));
+    let statistic = tool.start("statistic", "mean");
+    let (row_order, column_order) = (tool.start("rowOrder", "data"), tool.start("columnOrder", "data"));
+    let scale = tool.start("scale", "sequential");
+    let show = tool.start("show", true);
+    let (center_text, low_text, high_text) =
+        (tool.start("center", String::new()), tool.start("low", String::new()), tool.start("high", String::new()));
     let any = |value: f64| value.is_finite();
     let (center, low, high) = (
         read(tool, center_text, any, dl::capNumberInvalid),
@@ -177,10 +178,10 @@ pub(crate) fn correlogram(tool: Tool) -> Form {
     let start = initial_columns(&usable, tool);
     // One selected column, or none, starts with every numeric column, as far as the map goes.
     let start = if start.len() >= 2 { start } else { usable.clone() };
-    let chosen = RwSignal::new(start.into_iter().take(correlation_map::MOST_COLUMNS).collect::<Vec<_>>());
-    let method = RwSignal::new("pearson");
-    let order = RwSignal::new("given");
-    let shape = RwSignal::new("triangle");
+    let chosen = tool.start("columns", start.into_iter().take(correlation_map::MOST_COLUMNS).collect::<Vec<_>>());
+    let method = tool.start("method", "pearson");
+    let order = tool.start("order", "given");
+    let shape = tool.start("shape", "triangle");
     let (level_text, level) = level_of(tool);
     let wrong = Signal::derive(move || chosen.with(|chosen| chosen.len() < 2 || chosen.len() > correlation_map::MOST_COLUMNS));
     let can_submit = Signal::derive(move || !wrong.get() && level.with(|(value, _)| value.is_some()));
@@ -242,9 +243,9 @@ pub(crate) fn tabulated(tool: Tool) -> Form {
     let used = tool.used_columns();
     let numeric = numeric_columns(&tool.worksheet().worksheet);
     let first = factor_of(tool, &used, &[]);
-    let rows = RwSignal::new(first);
-    let columns = RwSignal::new(-1_i64);
-    let layers = RwSignal::new(-1_i64);
+    let rows = tool.start("rowVariable", first);
+    let columns = tool.start("columnVariable", -1_i64);
+    let layers = tool.start("layerVariable", -1_i64);
     let start: Vec<usize> = numeric.iter().copied().filter(|&index| index as i64 != first && selected(tool, index)).collect();
     let start = if start.is_empty() {
         let value = value_of(tool, &numeric, &[first]);
@@ -252,9 +253,14 @@ pub(crate) fn tabulated(tool: Tool) -> Form {
     } else {
         start
     };
-    let variables = RwSignal::new(start);
-    let statistics: Vec<(&'static str, RwSignal<bool>)> =
-        TABULATED_STATISTICS.iter().map(|&name| (name, RwSignal::new(["count", "mean", "stdev"].contains(&name)))).collect();
+    let variables = tool.start("columns", start);
+    let statistics: Vec<(&'static str, RwSignal<bool>)> = TABULATED_STATISTICS
+        .iter()
+        .map(|&name| {
+            let usual = ["count", "mean", "stdev"].contains(&name);
+            (name, tool.start_from(usual, |saved| Some(saved["statistics"].as_array()?.iter().any(|each| each.as_str() == Some(name)))))
+        })
+        .collect();
     let picked = {
         let statistics = statistics.clone();
         Signal::derive(move || statistics.iter().filter(|(_, on)| on.get()).map(|(name, _)| *name).collect::<Vec<_>>())

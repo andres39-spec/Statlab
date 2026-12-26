@@ -6,18 +6,18 @@ use std::collections::HashSet;
 use std::rc::Rc;
 
 use leptos::prelude::*;
+use serde_json::json;
 use statlab_data::format::{column_label, display_number};
 use statlab_data::formula::evaluate_formula;
-use statlab_data::operations::{
-    DatePart, Pattern, RecodeRule, SortKey, StackOptions, change_column_type, extract_date_part, filter_rows, parse_row_list,
-    patterned_values, recode_column, sort_rows, stack_columns, store_column, unstack_column,
-};
+use statlab_data::operations::{DatePart, Pattern, RecodeRule, SortKey, parse_row_list, patterned_values};
 use statlab_data::parse::parse_number;
-use statlab_data::worksheet::{Column, ColumnType, Value, row_count, used_column_count};
+use statlab_data::worksheet::{ColumnType, Value, row_count};
 use statlab_report::i18n::{Localized, plural, strings as ui};
 
-use super::sheet::{locale_compare, natural_order};
-use super::tools::{Form, LogText, TYPE_LABELS, Tool, column_list, column_select, empty, field, formula_message, shows, type_name};
+use super::sheet::locale_compare;
+use super::tools::{Form, TYPE_LABELS, Tool, column_list, column_select, empty, field, shows, type_name};
+use statlab_data::data_steps::type_word;
+use statlab_report::examples::recipe_texts::formula_message;
 
 /// `index` if it is one of `columns`, or else the first of them.
 fn inside(index: usize, columns: &[usize]) -> usize {
@@ -63,13 +63,20 @@ fn radio(tool: Tool, value: RwSignal<bool>, when: bool, label: Localized) -> imp
 
 // ---- Sort -------------------------------------------------------------------------------
 
+/// A column's name, or its label (C3) if it has none.
+fn column_name(tool: Tool, index: usize) -> String {
+    let sheet = tool.worksheet();
+    let name = sheet.worksheet.columns.get(index).map(|column| column.name.clone()).filter(|name| !name.is_empty());
+    name.unwrap_or_else(|| column_label(index, None))
+}
+
 pub(crate) fn sort(tool: Tool) -> Form {
     let columns = tool.used_columns();
-    let chosen = RwSignal::new(columns.clone());
+    let chosen = tool.start_columns("columns", columns.clone());
     let keys = [
-        (RwSignal::new(inside(tool.left, &columns) as i64), RwSignal::new(false)),
-        (RwSignal::new(-1), RwSignal::new(false)),
-        (RwSignal::new(-1), RwSignal::new(false)),
+        (tool.start_column("first", inside(tool.left, &columns) as i64), tool.start("firstDescending", false)),
+        (tool.start_column("second", -1), tool.start("secondDescending", false)),
+        (tool.start_column("third", -1), tool.start("thirdDescending", false)),
     ];
     let active = move || {
         keys.iter()
@@ -83,14 +90,10 @@ pub(crate) fn sort(tool: Tool) -> Form {
         can_submit: Signal::derive(move || has_columns && !chosen.with(Vec::is_empty) && !active().is_empty()),
         submit: Rc::new(move || {
             let (chosen, active) = (chosen.get_untracked(), untrack(active));
-            let keys: Vec<String> =
-                active.iter().map(|key| format!("{} {}", tool.column_title(key.column), if key.descending { '↓' } else { '↑' })).collect();
-            let log = LogText::Text(
-                plural(chosen.len() as f64, ui::logSortedOne, ui::logSorted),
-                vec![("count", tool.count(chosen.len() as f64)), ("keys", keys.join(", "))],
-            );
-            let natural = natural_order();
-            tool.apply(move |worksheet| sort_rows(worksheet, &chosen, &active, &natural), log);
+            // Every column with data is what a recipe sorts unless told otherwise, whatever the columns are then.
+            let all = chosen == tool.used_columns();
+            let by: Vec<_> = active.iter().map(|key| json!({ "column": key.column, "descending": key.descending })).collect();
+            tool.step(json!({ "columns": (!all).then_some(chosen), "by": by }));
         }),
         submit_label: None,
         body: Box::new(move || {
@@ -144,10 +147,10 @@ enum Match {
 }
 
 pub(crate) fn subset(tool: Tool) -> Form {
-    let keep = RwSignal::new(true);
-    let by_condition = RwSignal::new(true);
-    let condition = RwSignal::new(String::new());
-    let rows = RwSignal::new(String::new());
+    let keep = tool.start("keep", true);
+    let by_condition = tool.start("byCondition", true);
+    let condition = tool.start("condition", String::new());
+    let rows = tool.start("rows", String::new());
     let total = row_count(&tool.worksheet().worksheet);
     let matched = Memo::new(move |_| {
         if by_condition.get() {
@@ -188,13 +191,12 @@ pub(crate) fn subset(tool: Tool) -> Form {
         wide: false,
         can_submit: Signal::derive(move || kept.get().is_some()),
         submit: Rc::new(move || {
-            let Match::Rows(rows) = matched.get_untracked() else { return };
-            let keep = keep.get_untracked();
-            let log = LogText::Text(
-                ui::logSubset,
-                vec![("kept", tool.count(kept.get_untracked().unwrap_or(0) as f64)), ("total", tool.count(total as f64))],
-            );
-            tool.apply(move |worksheet| filter_rows(worksheet, |row| rows.get(row).copied().unwrap_or(false) == keep), log);
+            let by_condition = by_condition.get_untracked();
+            tool.step(json!({
+                "condition": by_condition.then(|| condition.get_untracked()),
+                "rows": (!by_condition).then(|| rows.get_untracked()),
+                "keep": keep.get_untracked(),
+            }));
         }),
         submit_label: None,
         body: Box::new(move || {
@@ -263,28 +265,20 @@ pub(crate) fn subset(tool: Tool) -> Form {
 pub(crate) fn stack(tool: Tool) -> Form {
     let columns = tool.used_columns();
     let selected: Vec<usize> = columns.iter().copied().filter(|i| *i >= tool.left && *i <= tool.right).collect();
-    let chosen = RwSignal::new(if selected.len() > 1 { selected } else { columns.clone() });
+    let chosen = tool.start_columns("columns", if selected.len() > 1 { selected } else { columns.clone() });
     let lang = tool.lang.get_untracked();
-    let name = RwSignal::new(ui::stackedDefault.get(lang).to_owned());
-    let keep_sources = RwSignal::new(true);
-    let sources_name = RwSignal::new(ui::sourcesDefault.get(lang).to_owned());
-    let target = used_column_count(&tool.worksheet().worksheet);
-    let regional = tool.regional;
+    let name = tool.start("name", ui::stackedDefault.get(lang).to_owned());
+    let keep_sources = tool.start("keepSources", true);
+    let sources_name = tool.start("sourcesName", ui::sourcesDefault.get(lang).to_owned());
     Form {
         wide: false,
         can_submit: Signal::derive(move || !chosen.with(Vec::is_empty)),
         submit: Rc::new(move || {
-            let chosen = chosen.get_untracked();
-            let options = StackOptions {
-                target,
-                subscripts: keep_sources.get_untracked().then_some(target + 1),
-                names: [name.get_untracked(), sources_name.get_untracked()],
-            };
-            let log = LogText::Text(
-                plural(chosen.len() as f64, ui::logStackedOne, ui::logStacked),
-                vec![("count", tool.count(chosen.len() as f64)), ("target", column_label(target, None))],
-            );
-            tool.apply(move |worksheet| stack_columns(worksheet, &chosen, &options, regional), log);
+            tool.step(tool.written(json!({
+                "columns": chosen.get_untracked(),
+                "name": name.get_untracked(),
+                "sources": keep_sources.get_untracked().then(|| sources_name.get_untracked()),
+            })));
         }),
         submit_label: None,
         body: Box::new(move || {
@@ -315,22 +309,14 @@ pub(crate) fn unstack(tool: Tool) -> Form {
     let text = |i: &&usize| sheet.worksheet.columns.get(**i).is_some_and(|column| column.kind == ColumnType::Text);
     let first_by =
         columns.iter().filter(|i| **i != start).find(text).or_else(|| columns.iter().find(|i| **i != start)).copied().unwrap_or(0);
-    let values = RwSignal::new(start as i64);
-    let by = RwSignal::new(first_by as i64);
-    let at = used_column_count(&sheet.worksheet);
+    let values = tool.start_column("values", start as i64);
+    let by = tool.start_column("by", first_by as i64);
     let enough = columns.len() > 1;
-    let regional = tool.regional;
     Form {
         wide: false,
         can_submit: Signal::derive(move || enough && values.get() != by.get()),
         submit: Rc::new(move || {
-            let (values, by) = (values.get_untracked() as usize, by.get_untracked() as usize);
-            let groups = unstack_column(&tool.worksheet().worksheet, values, by, at, regional).columns.len().saturating_sub(at);
-            let log = LogText::Text(
-                plural(groups as f64, ui::logUnstackedOne, ui::logUnstacked),
-                vec![("source", tool.column_title(values)), ("count", tool.count(groups as f64))],
-            );
-            tool.apply(move |worksheet| unstack_column(worksheet, values, by, at, regional), log);
+            tool.step(tool.written(json!({ "values": values.get_untracked(), "by": by.get_untracked() })));
         }),
         submit_label: None,
         body: Box::new(move || {
@@ -350,9 +336,9 @@ pub(crate) fn unstack(tool: Tool) -> Form {
 
 pub(crate) fn recode(tool: Tool) -> Form {
     let columns = tool.used_columns();
-    let column = RwSignal::new(inside(tool.left, &columns) as i64);
-    let rules = RwSignal::new(vec![(String::new(), String::new()); 3]);
-    let replace = RwSignal::new(false);
+    let column = tool.start_column("column", inside(tool.left, &columns) as i64);
+    let rules = tool.start("rules", vec![(String::new(), String::new()); 3]);
+    let replace = tool.start("replace", false);
     let active = move || {
         rules.with(|rules| {
             rules
@@ -363,29 +349,14 @@ pub(crate) fn recode(tool: Tool) -> Form {
         })
     };
     let has_columns = !columns.is_empty();
-    let regional = tool.regional;
     Form {
         wide: true,
         can_submit: Signal::derive(move || has_columns && !active().is_empty()),
         submit: Rc::new(move || {
-            let (column, replace, active) = (column.get_untracked() as usize, replace.get_untracked(), untrack(active));
-            let sheet = tool.worksheet();
-            let target = if replace { column } else { used_column_count(&sheet.worksheet) };
-            let base = sheet.worksheet.columns.get(column).map(|column| column.name.clone()).filter(|name| !name.is_empty());
-            let base = base.unwrap_or_else(|| column_label(column, None));
-            let name = format!("{base}_{}", tool.t(ui::codedSuffix)());
-            let log = LogText::Text(ui::logRecoded, vec![("source", tool.column_title(column)), ("target", column_label(target, None))]);
-            tool.apply(
-                move |worksheet| {
-                    let recoded = recode_column(worksheet, column, &active, target, regional);
-                    if replace {
-                        return recoded;
-                    }
-                    let coded = Column { name: name.clone(), ..recoded.columns.get(target).cloned().unwrap_or_default() };
-                    store_column(&recoded, target, coded)
-                },
-                log,
-            );
+            let (column, replace, active) = (column.get_untracked(), replace.get_untracked(), untrack(active));
+            let rules: Vec<_> = active.iter().map(|rule| json!({ "from": rule.from, "to": rule.to })).collect();
+            let name = format!("{}_{}", column_name(tool, column as usize), tool.t(ui::codedSuffix)());
+            tool.step(tool.written(json!({ "column": column, "rules": rules, "name": (!replace).then_some(name) })));
         }),
         submit_label: None,
         body: Box::new(move || {
@@ -450,29 +421,19 @@ pub(crate) fn recode(tool: Tool) -> Form {
 
 pub(crate) fn change_type(tool: Tool) -> Form {
     let columns = tool.used_columns();
-    let column = RwSignal::new(inside(tool.left, &columns) as i64);
+    let column = tool.start_column("column", inside(tool.left, &columns) as i64);
     let kind_of = move |index: i64| {
         let sheet = tool.worksheet();
         usize::try_from(index).ok().and_then(|index| sheet.worksheet.columns.get(index)).map_or(ColumnType::Numeric, |column| column.kind)
     };
     let current = Memo::new(move |_| kind_of(column.get()));
-    let to = RwSignal::new(if current.get_untracked() == ColumnType::Text { ColumnType::Numeric } else { ColumnType::Text });
+    let to = tool.start("to", if current.get_untracked() == ColumnType::Text { ColumnType::Numeric } else { ColumnType::Text });
     let has_columns = !columns.is_empty();
-    let regional = tool.regional;
     Form {
         wide: false,
         can_submit: Signal::derive(move || has_columns && to.get() != current.get()),
         submit: Rc::new(move || {
-            let (column, to) = (column.get_untracked() as usize, to.get_untracked());
-            let failed = change_column_type(&tool.worksheet().worksheet, column, to, regional).failed;
-            let text =
-                if failed > 0 { plural(failed as f64, ui::logChangedTypeFailedOne, ui::logChangedTypeFailed) } else { ui::logChangedType };
-            let lang = tool.lang.get_untracked();
-            let log = LogText::Text(
-                text,
-                vec![("column", tool.column_title(column)), ("type", type_name(to, lang)), ("failed", tool.count(failed as f64))],
-            );
-            tool.apply(move |worksheet| change_column_type(worksheet, column, to, regional).worksheet, log);
+            tool.step(tool.written(json!({ "column": column.get_untracked(), "to": type_word(to.get_untracked()) })));
         }),
         submit_label: None,
         body: Box::new(move || {
@@ -541,37 +502,17 @@ const PART_LABELS: [(DatePart, &str, Localized); 10] = [
 pub(crate) fn extract_date(tool: Tool) -> Form {
     let sheet = tool.worksheet();
     let columns: Vec<usize> = tool.used_columns().into_iter().filter(|i| sheet.worksheet.columns[*i].kind == ColumnType::Date).collect();
-    let column = RwSignal::new(inside(tool.left, &columns) as i64);
-    let part = RwSignal::new(0usize);
+    let column = tool.start_column("column", inside(tool.left, &columns) as i64);
+    let part = tool.start("part", 0usize);
     let has_columns = !columns.is_empty();
     Form {
         wide: false,
         can_submit: Signal::derive(move || has_columns),
         submit: Rc::new(move || {
-            let (column, index) = (column.get_untracked() as usize, part.get_untracked());
-            let sheet = tool.worksheet();
-            let target = used_column_count(&sheet.worksheet);
-            let lang = tool.lang.get_untracked();
-            let short = ui::partNames.get(lang).split(',').nth(index).unwrap_or_default().to_owned();
-            let base = sheet.worksheet.columns.get(column).map(|column| column.name.clone()).filter(|name| !name.is_empty());
-            let name = format!("{}_{short}", base.unwrap_or_else(|| column_label(column, None)));
-            let (part, _, label) = PART_LABELS[index];
-            let log = LogText::Text(
-                ui::logExtracted,
-                vec![
-                    ("part", label.get(lang).to_lowercase()),
-                    ("source", tool.column_title(column)),
-                    ("target", column_label(target, None)),
-                ],
-            );
-            tool.apply(
-                move |worksheet| {
-                    let extracted = extract_date_part(worksheet, column, part, target);
-                    let named = Column { name: name.clone(), ..extracted.columns.get(target).cloned().unwrap_or_default() };
-                    store_column(&extracted, target, named)
-                },
-                log,
-            );
+            let (column, index) = (column.get_untracked(), part.get_untracked());
+            let short = ui::partNames.get(tool.lang.get_untracked()).split(',').nth(index).unwrap_or_default();
+            let name = format!("{}_{short}", column_name(tool, column as usize));
+            tool.step(json!({ "column": column, "part": PART_LABELS[index].1, "name": name }));
         }),
         submit_label: None,
         body: Box::new(move || {
@@ -615,29 +556,21 @@ pub(crate) fn extract_date(tool: Tool) -> Form {
 // ---- Make patterned data ----------------------------------------------------------------------
 
 pub(crate) fn pattern(tool: Tool) -> Form {
-    let fields = ["1", "10", "1", "1", "1"].map(|text| RwSignal::new(text.to_owned()));
-    let name = RwSignal::new(String::new());
+    let fields =
+        [("first", "1"), ("last", "10"), ("step", "1"), ("each", "1"), ("list", "1")].map(|(path, text)| tool.start(path, text.to_owned()));
+    let name = tool.start("name", String::new());
     let regional = tool.regional;
     let values = Memo::new(move |_| {
         let [first, last, step, each, list] = fields.map(|text| text.with(|text| parse_number(text, regional.decimal)));
         patterned_values(Pattern { first: first?, last: last?, step: step?, each_times: each?, list_times: list? })
     });
-    let target = used_column_count(&tool.worksheet().worksheet);
     Form {
         wide: false,
         can_submit: Signal::derive(move || values.with(Option::is_some)),
         submit: Rc::new(move || {
-            let Some(values) = values.get_untracked() else { return };
-            let log = LogText::Text(
-                plural(values.len() as f64, ui::logPatternOne, ui::logPattern),
-                vec![("count", tool.count(values.len() as f64)), ("target", column_label(target, None))],
-            );
-            let column = Column {
-                name: name.get_untracked(),
-                kind: ColumnType::Numeric,
-                values: values.into_iter().map(|x| Some(Value::Number(x))).collect(),
-            };
-            tool.apply(move |worksheet| store_column(worksheet, target, column.clone()), log);
+            let read = fields.map(|text| text.with_untracked(|text| parse_number(text, regional.decimal)));
+            let [Some(first), Some(last), Some(step), Some(each), Some(list)] = read else { return };
+            tool.step(json!({ "first": first, "last": last, "step": step, "each": each, "list": list, "name": name.get_untracked() }));
         }),
         submit_label: None,
         body: Box::new(move || {

@@ -25,9 +25,9 @@ fn factor_plots(tool: Tool, pairs: bool) -> Form {
         let worksheet = &tool.worksheet().worksheet;
         worksheet.columns.iter().enumerate().filter(|(_, column)| !column.values.is_empty()).map(|(index, _)| index).collect()
     };
-    let chosen = RwSignal::new(initial_columns(&usable, tool).into_iter().take(1).collect::<Vec<_>>());
-    let factors = RwSignal::new(Vec::<usize>::new());
-    let full = RwSignal::new(false);
+    let chosen = tool.start("columns", initial_columns(&usable, tool).into_iter().take(1).collect::<Vec<_>>());
+    let factors = tool.start("factors", Vec::<usize>::new());
+    let full = tool.start("full", false);
     let least = if pairs { 2 } else { 1 };
     // A factor with too many levels: its name and how many it has.
     let too_many = Memo::new(move |_| {

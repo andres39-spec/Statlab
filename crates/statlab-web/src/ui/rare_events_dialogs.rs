@@ -60,16 +60,16 @@ fn whole_box(
 fn rare(tool: Tool, chart: &'static str) -> Form {
     let g = chart == "g";
     let numeric = numeric_columns(&tool.worksheet().worksheet);
-    let chosen = RwSignal::new(initial_columns(&numeric, tool).into_iter().take(1).collect::<Vec<usize>>());
-    let baseline_text = RwSignal::new(String::new());
-    let distribution = RwSignal::new("weibull");
-    let p_text = RwSignal::new(String::new());
-    let scale_text = RwSignal::new(String::new());
-    let shape_text = RwSignal::new(String::new());
-    let k_text = RwSignal::new("3".to_owned());
-    let test1 = RwSignal::new(true);
-    let test2 = RwSignal::new(true);
-    let run_text = RwSignal::new("9".to_owned());
+    let chosen = tool.start("columns", initial_columns(&numeric, tool).into_iter().take(1).collect::<Vec<usize>>());
+    let baseline_text = tool.start("baseline", String::new());
+    let distribution = tool.start("distribution", "weibull");
+    let p_text = tool.start("p", String::new());
+    let scale_text = tool.start("scale", String::new());
+    let shape_text = tool.start("shape", String::new());
+    let k_text = tool.start("k", "3".to_owned());
+    let test1 = tool.start_from(true, |saved| Some(saved.get("tests")?.as_array()?.iter().any(|test| test == 1)));
+    let test2 = tool.start_from(true, |saved| Some(saved.get("tests")?.as_array()?.iter().any(|test| test == 2)));
+    let run_text = tool.start("run", "9".to_owned());
     let baseline = optional_whole(baseline_text, 2.0);
     let given_p = number_reader(tool, p_text, chance);
     let scale = number_reader(tool, scale_text, positive);
@@ -190,18 +190,18 @@ fn multivariate(tool: Tool, chart: &'static str) -> Form {
     } else {
         Vec::new()
     };
-    let chosen = RwSignal::new(initial);
-    let size_text = RwSignal::new(if gv { "5".to_owned() } else { "1".to_owned() });
-    let baseline_text = RwSignal::new(String::new());
-    let mean_text = RwSignal::new(String::new());
-    let cov_text = RwSignal::new(String::new());
-    let from_text = RwSignal::new(String::new());
-    let det_text = RwSignal::new(String::new());
-    let alpha_text = RwSignal::new("0.00135".to_owned());
-    let k_text = RwSignal::new("3".to_owned());
-    let lambda_text = RwSignal::new("0.1".to_owned());
-    let h_text = RwSignal::new(String::new());
-    let arl_text = RwSignal::new("200".to_owned());
+    let chosen = tool.start("columns", initial);
+    let size_text = tool.start("size", if gv { "5".to_owned() } else { "1".to_owned() });
+    let baseline_text = tool.start("baseline", String::new());
+    let mean_text = tool.start("mean", String::new());
+    let cov_text = tool.start("covariance", String::new());
+    let from_text = tool.start("estimatedFrom", String::new());
+    let det_text = tool.start("determinant", String::new());
+    let alpha_text = tool.start("alpha", "0.00135".to_owned());
+    let k_text = tool.start("k", "3".to_owned());
+    let lambda_text = tool.start("lambda", "0.1".to_owned());
+    let h_text = tool.start("h", String::new());
+    let arl_text = tool.start("arl", "200".to_owned());
     let min_size = if gv { 3.0 } else { 1.0 };
     let size = Memo::new(move |_| size_text.with(|text| whole_number(text, min_size)));
     let baseline = optional_whole(baseline_text, 1.0);

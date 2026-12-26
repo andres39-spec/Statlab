@@ -161,7 +161,7 @@ impl ImportSource {
 const PREVIEW_ROWS: usize = 10;
 const DELIMITER_LABELS: [(u8, &str, Localized); 4] =
     [(b',', ",", ui::delimiterComma), (b';', ";", ui::delimiterSemicolon), (b'\t', "\t", ui::delimiterTab), (b'|', "|", ui::delimiterPipe)];
-const DATE_LABELS: [(DateOrder, &str, Localized); 3] =
+pub(crate) const DATE_LABELS: [(DateOrder, &str, Localized); 3] =
     [(DateOrder::Dmy, "dmy", ui::dateDmy), (DateOrder::Mdy, "mdy", ui::dateMdy), (DateOrder::Ymd, "ymd", ui::dateYmd)];
 
 /// Layout and formats detected for a set of rows, the dialog's starting choices.

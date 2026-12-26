@@ -12,15 +12,23 @@ use statlab_report::scripts::anova::MOST_LEVELS;
 use super::analyses::{as_i64, group_count, initial_columns, labelled_group_select, number, numeric_columns, words};
 use super::tools::{Form, Tool, boxed, column_list, empty, marked, text_box};
 
+/// Whether saved settings ask for a method of comparisons; none, for its usual tick, when they are of
+/// the other kind of variances.
+fn compared(saved: &serde_json::Value, method: &str) -> Option<bool> {
+    let equal = saved.get("equalVariances")?.as_bool()?;
+    let methods = saved.get("comparisons")?.as_array()?;
+    (equal != (method == "games-howell")).then(|| methods.iter().any(|each| each == method))
+}
+
 pub(crate) fn one_way(tool: Tool) -> Form {
     let usable = numeric_columns(&tool.worksheet().worksheet);
-    let chosen = RwSignal::new(initial_columns(&usable, tool).into_iter().take(1).collect::<Vec<_>>());
-    let factor = RwSignal::new(-1i64);
-    let equal = RwSignal::new(true);
-    let tukey = RwSignal::new(true);
-    let fisher = RwSignal::new(false);
-    let games_howell = RwSignal::new(true);
-    let level_text = RwSignal::new("95".to_owned());
+    let chosen = tool.start("columns", initial_columns(&usable, tool).into_iter().take(1).collect::<Vec<_>>());
+    let factor = tool.start("factor", -1i64);
+    let equal = tool.start("equalVariances", true);
+    let tukey = tool.start_from(true, |saved| compared(saved, "tukey"));
+    let fisher = tool.start_from(false, |saved| compared(saved, "fisher"));
+    let games_howell = tool.start_from(true, |saved| compared(saved, "games-howell"));
+    let level_text = tool.start_level("level");
     let level = Memo::new(move |_| {
         level_text.with(|text| if trim(text).is_empty() { None } else { number(tool, text).filter(|value| (1.0..=99.99).contains(value)) })
     });

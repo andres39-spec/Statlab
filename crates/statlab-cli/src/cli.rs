@@ -9,7 +9,7 @@ use statlab_data::files::project::{ProjectContent, ProjectError, project_to_json
 use statlab_data::format::column_label;
 use statlab_data::js;
 use statlab_data::json::{self, Js};
-use statlab_data::recipe::{Recipe, RecipeError, StepCheck, check_step, count_steps, parse_recipe};
+use statlab_data::recipe::{Recipe, RecipeError, StepCheck, check_steps, count_steps, parse_recipe};
 use statlab_data::recipe_data::read_recipe_data;
 use statlab_data::regional::{Decimal, Regional};
 use statlab_data::worksheet::{Worksheet, empty_worksheet, row_count, used_column_count};
@@ -317,7 +317,7 @@ impl<'a> Session<'a> {
             self.t(&words::cliRecipe, &[("name", &quote(&recipe.name))])
         };
         self.say(&line);
-        let checks: Vec<StepCheck> = recipe.steps.iter().map(|step| check_step(step, &data.worksheet)).collect();
+        let checks = check_steps(&recipe.steps, &data.worksheet);
         for (index, (check, step)) in checks.iter().zip(&recipe.steps).enumerate() {
             self.say_check(check, step, index);
         }
@@ -435,7 +435,7 @@ impl<'a> Session<'a> {
             _ => "",
         };
         let id = match check {
-            StepCheck::Analysis { id, .. } => Some(id.as_str()),
+            StepCheck::Analysis { id, .. } | StepCheck::Data { id, .. } => Some(id.as_str()),
             StepCheck::Bad { id, .. } => id.as_deref(),
             StepCheck::Note(_) => None,
         };
@@ -451,7 +451,7 @@ impl<'a> Session<'a> {
             None => self.t(&recipes::runRecipeUnnamedStep, &[("number", &number.to_string())]),
         };
         match check {
-            StepCheck::Analysis { columns, .. } => {
+            StepCheck::Analysis { columns, .. } | StepCheck::Data { columns, .. } => {
                 let columns = if columns.is_empty() { String::new() } else { format!(": {}", columns.join(", ")) };
                 self.say(&format!("  ✓ {number}. {name}{columns}"));
             }
@@ -479,7 +479,13 @@ impl<'a> Session<'a> {
         let (lang, quiet) = (self.lang, self.args.options.quiet);
         let io = &mut *self.io;
         let mut on_entry = |entry: &Js| {
-            if !matches!(entry.get("kind"), Some(Js::String(kind)) if kind == "analysis") {
+            let kind = text_of(entry.get("kind"));
+            if kind == "message" && !quiet {
+                // A Data or Calc command: what it did to the worksheet.
+                let said = text_of(entry.get("text").and_then(|text| text.get(crate::lang_code(lang))));
+                io.out(&format!("  ✓ {said}"));
+            }
+            if kind != "analysis" {
                 return;
             }
             analyses += 1;
@@ -504,8 +510,8 @@ impl<'a> Session<'a> {
                 io.out(&line);
             }
         };
-        let entries = match run_steps(checks, &options, &mut engine, &mut new_id, &mut on_entry) {
-            Ok(entries) => entries,
+        let (entries, worksheet) = match run_steps(checks, &options, &mut engine, &mut new_id, &mut on_entry) {
+            Ok(ran) => ran,
             Err(error) => {
                 self.io.err(&error);
                 return TROUBLE;
@@ -547,8 +553,7 @@ impl<'a> Session<'a> {
         let workspace = project.map_or(Js::Null, |project| project.content.workspace.clone());
         // Its plant-floor station (P10) stays with it too.
         let plant_floor = project.map_or(Js::Null, |project| project.content.plant_floor.clone());
-        let content =
-            ProjectContent { worksheet: data.worksheet, info, output: Js::Array(output), report: report_settings, workspace, plant_floor };
+        let content = ProjectContent { worksheet, info, output: Js::Array(output), report: report_settings, workspace, plant_floor };
 
         let file_name = match (project, &args.data) {
             (Some(_), Some(file)) => Some(self.io.basename(file)),

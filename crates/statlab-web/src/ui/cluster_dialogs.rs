@@ -38,15 +38,15 @@ fn cluster(tool: Tool, variables: bool) -> Form {
         let worksheet = &tool.worksheet().worksheet;
         worksheet.columns.iter().enumerate().filter(|(_, column)| !column.values.is_empty()).map(|(index, _)| index).collect()
     };
-    let columns = RwSignal::new(initial_columns(&usable, tool));
-    let labels = RwSignal::new(-1i64);
-    let standardize = RwSignal::new(false);
-    let distance = RwSignal::new(if variables { "correlation" } else { "euclidean" });
-    let linkage = RwSignal::new("single");
-    let partition = RwSignal::new("clusters");
-    let clusters_text = RwSignal::new("1".to_owned());
+    let columns = tool.start("columns", initial_columns(&usable, tool));
+    let labels = tool.start("labels", -1i64);
+    let standardize = tool.start("standardize", false);
+    let distance = tool.start("distance", if variables { "correlation" } else { "euclidean" });
+    let linkage = tool.start("linkage", "single");
+    let partition = tool.start("partition", "clusters");
+    let clusters_text = tool.start("clusters", "1".to_owned());
     let clusters = read_one(tool, clusters_text, whole_clusters, dl::cldClustersInvalid);
-    let similarity_text = RwSignal::new("90".to_owned());
+    let similarity_text = tool.start("similarity", "90".to_owned());
     let similarity = read_one(tool, similarity_text, any_level, dl::cldSimilarityHint);
     let too_many = Memo::new(move |_| columns.with(Vec::len) > MOST_COLUMNS);
     let can_submit = Signal::derive(move || {

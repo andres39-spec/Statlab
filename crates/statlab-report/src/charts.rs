@@ -17,6 +17,7 @@ pub mod geometry;
 pub mod groups;
 pub mod heatmap;
 pub mod histogram;
+pub mod levels;
 pub mod matrix_plot;
 pub mod means_plot;
 // P10: the parallel coordinates plot.

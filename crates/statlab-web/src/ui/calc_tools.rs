@@ -6,6 +6,7 @@ use std::rc::Rc;
 
 use leptos::html;
 use leptos::prelude::*;
+use serde_json::json;
 use statlab_core::distribution_catalog::{
     DISTRIBUTION_IDS, DistributionId, ParameterKind, parameter_accepts, random_values, valid_parameters,
 };
@@ -13,16 +14,16 @@ use statlab_core::random::{MAX_SEED, create_random, is_seed};
 use statlab_data::format::{column_label, display_number, display_value, format_number};
 use statlab_data::formula::{evaluate_formula, formula_functions};
 use statlab_data::js::is_space;
-use statlab_data::operations::store_column;
 use statlab_data::parse::parse_number;
 use statlab_data::regional::{Decimal, Regional};
-use statlab_data::worksheet::{CellValue, Column, ColumnType, Value, Worksheet, row_count, used_column_count};
+use statlab_data::worksheet::{CellValue, ColumnType, Value, Worksheet, row_count, used_column_count};
 use statlab_report::i18n::{Lang, Localized, plural, strings as ui, translate};
 use statlab_report::views::distribution_text::{describe_distribution, distribution_name, parameter_label};
 use wasm_bindgen::JsCast;
 
 use super::sheet::locale_compare;
-use super::tools::{Form, LogText, Tool, column_select, count_in, field, formula_message, shows, type_label};
+use super::tools::{Form, LogText, Tool, column_select, count_in, field, shows, type_label};
+use statlab_report::examples::recipe_texts::formula_message;
 
 const LANGS: [Lang; 2] = [Lang::En, Lang::Es];
 
@@ -54,9 +55,9 @@ pub(crate) fn calculator(tool: Tool) -> Form {
     let sheet = tool.worksheet();
     let columns = tool.used_columns();
     let next_column = used_column_count(&sheet.worksheet);
-    let formula = RwSignal::new(String::new());
-    let store = RwSignal::new(NEW);
-    let name = RwSignal::new(String::new());
+    let formula = tool.start("formula", String::new());
+    let store = tool.start_column("store", NEW);
+    let name = tool.start("name", String::new());
     let pick_column = RwSignal::new(columns.first().copied().unwrap_or(0) as i64);
     let pick_function = RwSignal::new("MEAN".to_owned());
     let editor = NodeRef::<html::Textarea>::new();
@@ -72,22 +73,12 @@ pub(crate) fn calculator(tool: Tool) -> Form {
         wide: true,
         can_submit: Signal::derive(move || outcome.with(|outcome| matches!(outcome, Some(Ok(_))))),
         submit: Rc::new(move || {
-            let Some(Ok(result)) = outcome.get_untracked() else { return };
             let store = store.get_untracked();
-            let target = if store == NEW { next_column } else { store as usize };
-            let name = (store == NEW).then(|| name.get_untracked().trim().to_owned());
-            let log = LogText::Text(
-                ui::logCalculated,
-                vec![("formula", formula.get_untracked().trim().to_owned()), ("target", column_label(target, None))],
-            );
-            tool.apply(
-                move |worksheet| {
-                    let name =
-                        name.clone().unwrap_or_else(|| worksheet.columns.get(target).map(|column| column.name.clone()).unwrap_or_default());
-                    store_column(worksheet, target, Column { name, kind: result.kind, values: result.values.clone() })
-                },
-                log,
-            );
+            tool.step(json!({
+                "formula": formula.get_untracked().trim(),
+                "name": (store == NEW).then(|| name.get_untracked().trim().to_owned()),
+                "store": store,
+            }));
         }),
         submit_label: None,
         body: Box::new(move || {
@@ -151,6 +142,7 @@ pub(crate) fn calculator(tool: Tool) -> Form {
                             spellcheck="false"
                             autocapitalize="off"
                             autocomplete="off"
+                            use:shows=move || formula.get()
                             on:input=move |event| formula.set(event_target_value(&event))
                             on:keydown=move |event: web_sys::KeyboardEvent| {
                                 // Enter runs the formula, as in the other dialogs; Shift+Enter starts a new line.
@@ -305,6 +297,20 @@ fn start_texts(id: DistributionId, regional: Regional) -> Vec<String> {
 impl DistributionState {
     pub fn new(id: DistributionId, regional: Regional) -> DistributionState {
         DistributionState { id: RwSignal::new(id), texts: RwSignal::new(start_texts(id, regional)) }
+    }
+
+    /// The dialog's one distribution: the normal, or the one it was last run with.
+    pub fn start(tool: Tool) -> DistributionState {
+        let id = tool.start("distribution", DistributionId::Normal);
+        DistributionState { id, texts: tool.start("parameters", start_texts(id.get_untracked(), tool.regional)) }
+    }
+
+    /// A distribution as settings hold it: its id and its parameters.
+    pub fn of(id: &str, values: &serde_json::Value, regional: Regional) -> Option<DistributionState> {
+        let id = DISTRIBUTION_IDS.into_iter().find(|each| each.as_str() == id)?;
+        let texts: Option<Vec<String>> =
+            values.as_array()?.iter().map(|value| Some(super::remember::number_words(value.as_f64()?, regional.decimal))).collect();
+        Some(DistributionState { id: RwSignal::new(id), texts: RwSignal::new(texts?) })
     }
 
     /// The parameters as numbers, or the first problem with them and the place of the parameter to
@@ -469,11 +475,11 @@ fn random_columns(id: DistributionId, values: &[f64], seed: u32, rows: usize, co
 
 pub(crate) fn random_data(tool: Tool) -> Form {
     let regional = tool.regional;
-    let state = DistributionState::new(DistributionId::Normal, regional);
+    let state = DistributionState::start(tool);
     let rows_count = row_count(&tool.worksheet().worksheet);
-    let rows_text = RwSignal::new(if rows_count == 0 { "100".to_owned() } else { rows_count.to_string() });
-    let columns_text = RwSignal::new("1".to_owned());
-    let name = RwSignal::new(String::new());
+    let rows_text = tool.start("rows", if rows_count == 0 { "100".to_owned() } else { rows_count.to_string() });
+    let columns_text = tool.start("columns", "1".to_owned());
+    let name = tool.start("name", String::new());
     let seed_text = RwSignal::new(new_seed().to_string());
     let whole = move |text: &str| parse_number(text, regional.decimal).filter(|value| value.fract() == 0.0 && *value >= 1.0);
     let parameters = Memo::new(move |_| state.read(regional, tool.lang.get()));
@@ -517,42 +523,14 @@ pub(crate) fn random_data(tool: Tool) -> Form {
         can_submit: Signal::derive(move || ready().is_some()),
         submit: Rc::new(move || {
             let Some((values, rows, columns, seed)) = untrack(ready) else { return };
-            let id = state.id.get_untracked();
-            let Some(data) = random_columns(id, &values, seed, rows, columns) else { return };
-            let target = used_column_count(&tool.worksheet().worksheet);
-            let name = name.get_untracked().trim().to_owned();
-            let named = move |j: usize| {
-                if name.is_empty() {
-                    String::new()
-                } else if columns > 1 {
-                    format!("{name} {}", j + 1)
-                } else {
-                    name.clone()
-                }
-            };
-            let template = if columns > 1 { ui::logRandomColumns } else { ui::logRandom };
-            let log = fill_all(
-                template,
-                &[
-                    ("rows", count_all(rows as f64)),
-                    ("columns", count_all(columns as f64)),
-                    ("target", same(column_label(target, None))),
-                    ("first", same(column_label(target, None))),
-                    ("last", same(column_label(target + columns - 1, None))),
-                    ("seed", same(seed.to_string())),
-                    ("distribution", describe_all(id, &values, regional)),
-                ],
-            );
-            tool.apply(
-                move |worksheet| {
-                    let at = used_column_count(worksheet);
-                    data.iter().enumerate().fold(worksheet.clone(), |sheet, (j, values)| {
-                        let values = values.iter().map(|x| Some(Value::Number(*x))).collect();
-                        store_column(&sheet, at + j, Column { name: named(j), kind: ColumnType::Numeric, values })
-                    })
-                },
-                log,
-            );
+            tool.step(json!({
+                "distribution": state.id.get_untracked().as_str(),
+                "values": values,
+                "rows": rows,
+                "columns": columns,
+                "name": name.get_untracked().trim(),
+                "seed": seed,
+            }));
         }),
         submit_label: None,
         body: Box::new(move || {
@@ -623,7 +601,7 @@ pub(crate) fn random_data(tool: Tool) -> Form {
 // ---- Calc › Probability distributions ----------------------------------------------------
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum Mode {
+pub(super) enum Mode {
     Pdf,
     Cdf,
     Inv,
@@ -670,12 +648,13 @@ pub(crate) fn probability(tool: Tool) -> Form {
     let regional = tool.regional;
     let sheet = tool.worksheet();
     let numeric: Vec<usize> = tool.used_columns().into_iter().filter(|i| sheet.worksheet.columns[*i].kind == ColumnType::Numeric).collect();
-    let state = DistributionState::new(DistributionId::Normal, regional);
-    let mode = RwSignal::new(Mode::Cdf);
-    let from_column = RwSignal::new(false);
-    let typed = RwSignal::new(String::new());
-    let column = RwSignal::new(if numeric.contains(&tool.left) { tool.left as i64 } else { numeric.first().map_or(-1, |i| *i as i64) });
-    let name = RwSignal::new(String::new());
+    let state = DistributionState::start(tool);
+    let mode = tool.start("mode", Mode::Cdf);
+    let from_column = tool.start("fromColumn", false);
+    let typed = tool.start("typed", String::new());
+    let column = tool
+        .start_column("column", if numeric.contains(&tool.left) { tool.left as i64 } else { numeric.first().map_or(-1, |i| *i as i64) });
+    let name = tool.start("name", String::new());
     let discrete = move || state.id.get().spec().discrete;
     let kind = move || match mode.get() {
         Mode::Pdf if discrete() => Kind::Pmf,
@@ -779,38 +758,21 @@ pub(crate) fn probability(tool: Tool) -> Form {
                     let lines = untrack(|| LANGS.map(|lang| results(lang, &values, &inputs)));
                     tool.report(fill_all(ui::logProbability, &[("distribution", distribution), ("results", lines)]));
                 }
-                Outcome::Column(cells) => {
-                    let target = used_column_count(&tool.worksheet().worksheet);
-                    let kind = untrack(kind);
-                    let what = match kind {
-                        Kind::Pdf => ui::probWhatDensity,
-                        Kind::Pmf => ui::probWhatMass,
-                        Kind::Cdf => ui::probWhatCumulative,
-                        Kind::Inv => ui::probWhatInverse,
-                    };
+                Outcome::Column(_) => {
                     let typed_name = name.get_untracked().trim().to_owned();
                     let column_name = if typed_name.is_empty() { untrack(auto_name) } else { typed_name };
-                    let log = fill_all(
-                        ui::logProbabilityColumn,
-                        &[
-                            ("what", [what.en.to_owned(), what.es.to_owned()]),
-                            ("source", same(untrack(source_name))),
-                            ("target", same(column_label(target, None))),
-                            ("distribution", distribution),
-                        ],
-                    );
-                    let values: Vec<CellValue> = cells.iter().map(|cell| cell.map(Value::Number)).collect();
-                    tool.apply(
-                        move |worksheet| {
-                            let at = used_column_count(worksheet);
-                            store_column(
-                                worksheet,
-                                at,
-                                Column { name: column_name.clone(), kind: ColumnType::Numeric, values: values.clone() },
-                            )
-                        },
-                        log,
-                    );
+                    let function = match mode.get_untracked() {
+                        Mode::Pdf => "density",
+                        Mode::Cdf => "cumulative",
+                        Mode::Inv => "inverse",
+                    };
+                    tool.step(json!({
+                        "function": function,
+                        "distribution": id.as_str(),
+                        "values": values,
+                        "column": column.get_untracked(),
+                        "name": column_name,
+                    }));
                 }
             }
         }),

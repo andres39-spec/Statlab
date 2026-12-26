@@ -112,11 +112,11 @@ fn arrow_down_opens(site: &Site) -> Result<()> {
     wait_focus(&mut page, Name::Starts("Open project"))?;
     page.press("ArrowUp")?;
     page.press("ArrowUp")?;
-    wait_focus(&mut page, Name::Is("Export data"))?;
+    wait_focus(&mut page, Name::Starts("Preferences"))?;
     page.press("Home")?;
     wait_focus(&mut page, Name::Is("New project"))?;
     page.press("End")?;
-    wait_focus(&mut page, Name::Is("Export data"))?;
+    wait_focus(&mut page, Name::Starts("Preferences"))?;
     page.no_errors()
 }
 
@@ -128,12 +128,15 @@ fn enter_and_arrow_up(site: &Site) -> Result<()> {
     wait_closed(&mut page)?;
     wait_focus(&mut page, Name::Is("File"))?;
     page.press("ArrowUp")?;
-    wait_focus(&mut page, Name::Is("Export data"))?;
+    wait_focus(&mut page, Name::Starts("Preferences"))?;
     page.no_errors()
 }
 
 fn submenus(site: &Site) -> Result<()> {
     let mut page = focus_menubar(site)?;
+    // The last item is Preferences, and Export data the one above it.
+    page.press("ArrowUp")?;
+    wait_focus(&mut page, Name::Starts("Preferences"))?;
     page.press("ArrowUp")?;
     wait_focus(&mut page, Name::Is("Export data"))?;
     page.press("ArrowRight")?;

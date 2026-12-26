@@ -97,11 +97,24 @@ How numbers and dates are written follows your **browser's language and region**
 | Mexico, Latin America, US, UK | `10.25` | Mexico and UK: `02/12/2026` is 2 December. US: `12/02/2026` is 2 December |
 | Spain, most of Europe | `10,25` | `02/12/2026` is 2 December |
 
-To change it, set your preferred language and region in your browser's settings (for example *Español (México)* or *Español (España)*), then reload StatLab.
+To change it, choose the decimal separator and the order of dates in [**File › Preferences…**](#preferences), or set your preferred language and region in your browser's settings (for example *Español (México)* or *Español (España)*) and reload StatLab.
 
 ### Dark mode {#dark-mode}
 
-StatLab follows your computer's light or dark setting. It also works with Windows high-contrast themes.
+StatLab follows your computer's light or dark setting, unless you choose one in [Preferences](#preferences). It also works with Windows high-contrast themes.
+
+### Preferences {#preferences}
+
+**File › Preferences…** holds what you like StatLab to do in this browser:
+
+- **Language and appearance:** the interface language, the theme (as your system, light or dark) and the text size (100, 115 or 130%, for the whole app).
+- **Numbers and dates:** the decimal separator and the order of dates, when you want others than your browser's.
+- **What dialogs offer:** whether each dialog [remembers its last settings](#remember), the confidence level dialogs start with, and the [tests for special causes](#special-causes) ticked in a new control chart.
+- **Reports and notes:** the paper size for reports whose project does not choose its own, and your name, which signs notes and results.
+
+**Save** applies them at once, with no reload. A preference changes only what a dialog offers first: a result, a recipe or a project you open keeps the settings it has. **Reset** puts back what StatLab starts with, except the language and your name.
+
+Preferences stay in this browser and are never part of a project file, so each computer has its own.
 
 ## The worksheet {#worksheet}
 
@@ -336,11 +349,11 @@ The paper size follows your browser's region (Letter in the Americas and the Phi
 
 ## Recipes {#recipes}
 
-A recipe is a list of StatLab commands with their settings, columns by name. Saved from your results, it holds no values from the worksheet, so you can run the same analyses again on next week's data or share them with a coworker. A recipe can also carry a whole project: its data, title and description, and notes between the analyses. That is how an AI assistant hands you a finished project (see [StatLab for AI assistants](#ai-assistants)). Recipes run the **Stat** and **Graph** commands; Data and Calc commands, which change the worksheet, are done by hand.
+A recipe is a list of StatLab commands with their settings, columns by name. Saved from your results, it holds no values from the worksheet, so you can run the same analyses again on next week's data or share them with a coworker. A recipe can also carry a whole project: its data, title and description, and notes between the analyses. That is how an AI assistant hands you a finished project (see [StatLab for AI assistants](#ai-assistants)). Recipes run the **Stat** and **Graph** commands, and the **Data** and **Calc** commands that prepare the data for them: sort, subset, stack, unstack, recode, change data type, extract from dates, the calculator, patterned and random data, and probability distributions.
 
 ### Save a recipe {#save-recipe}
 
-**File › Save recipe…** lists the results in the output, each ticked. Untick the ones to leave out, give the recipe a name (the project's name at first) and check the preview, which shows the file as it will be saved. **Save** writes `name.recipe.json` (in Chrome and Edge you choose where; other browsers download it), and **Copy** puts the text on the clipboard. Each result goes in with every setting it ran with, so the recipe makes the same result on the same data. Results made before StatLab kept their settings can't go in a recipe and aren't listed.
+**File › Save recipe…** lists the results in the output, each ticked. Untick the ones to leave out, give the recipe a name (the project's name at first) and check the preview, which shows the file as it will be saved. **Save** writes `name.recipe.json` (in Chrome and Edge you choose where; other browsers download it), and **Copy** puts the text on the clipboard. Each result goes in with every setting it ran with, so the recipe makes the same result on the same data. Results made before StatLab kept their settings can't go in a recipe and aren't listed. It holds the analyses only; to save what you did to the data too, use the [command history](#history).
 
 ### Run a recipe {#run-recipe}
 
@@ -350,11 +363,23 @@ A recipe is a list of StatLab commands with their settings, columns by name. Sav
 - **✕** the step can't run, with each reason: a column the worksheet doesn't have, a setting that is missing, misspelled or out of range, settings the dialog would refuse (such as subgroups of 1 on an Xbar-R chart), or a command that is planned for a later phase.
 - **✎** a note, which goes into the output as it is.
 
-The button says what will run, such as **Run 3 steps** or **Run 2 of 3 steps**. Each step adds a result or a note to the output, just as its dialog would, and a message in the output names the recipe and how many of its steps ran. The results show their code, go into reports and follow their data like any other. If the project has no title yet, it takes the recipe's name and description.
+The button says what will run, such as **Run 3 steps** or **Run 2 of 3 steps**. Each step adds a result or a note to the output, or changes the worksheet, just as its dialog would; a step that changes the worksheet can be undone, and the steps after it are checked against the worksheet it leaves. A message in the output names the recipe and how many of its steps ran. The results show their code, go into reports and follow their data like any other. If the project has no title yet, it takes the recipe's name and description.
 
 A recipe that brings its own data starts a new project. Run recipe then shows a **Data** section with each column, its type and the number of rows, and the steps are checked against those data, not your worksheet. If the data have a problem, such as text in a numeric column or two columns with the same name, StatLab names each one by column and row, and nothing runs until whoever wrote the recipe fixes it. **Start the project** asks whether to save your current work (as File › Open project… does), then puts the data in the worksheet, takes the recipe's name and description as the project's details, and adds its notes and results in order, ready for **File › Report…**.
 
 Columns are found by name, in any case; a column without a name is `C1`, `C2` and so on by its place. A setting a step leaves out takes the value its dialog starts with. The [Learn article on recipes](https://statlab.cc/learn/recipes/) shows the file format.
+
+### Command history and saved scripts {#history}
+
+**File › Command history…** lists, in order, what you ran since you opened this project: each **Data**, **Calc**, **Stat** and **Graph** command with what it did or the columns it read. Tick the ones you want (**Tick all** and **Tick none** help), then:
+
+- **Run them again** on the worksheet as it is now, in the same order. If a command can't run any more (a column it names is gone, say), StatLab opens [Run recipe](#run-recipe) with the list, which says why.
+- **Save as recipe…** writes them as a recipe file: a script that repeats the whole job, from sorting and calculating columns to the charts, on next week's data. Give it a name first.
+- **Copy** puts the same recipe on the clipboard.
+
+A command you undid is marked **undone** and starts unticked, and so do the earlier settings of a result you [edited](#remember). A script leaves out what you typed, pasted or imported, rows and columns you inserted or deleted by hand, and the run sheets of experiments and gage studies: the list says so where they happened. If a later command needs those columns, the worksheet must have them before you run the script.
+
+The history belongs to this session: opening or starting a project begins a new one. To keep the work, save it as a recipe. A recipe with Data or Calc commands is written as version 3, which an earlier StatLab refuses rather than run in part; one with analyses only is still version 2.
 
 ### StatLab for AI assistants {#ai-assistants}
 
@@ -1639,6 +1664,17 @@ A result finds its columns by name, so moving a column, or inserting others befo
 
 Reports always use each result as it is in the Output pane.
 
+### Dialogs that remember, and editing a result's settings {#remember}
+
+A dialog opens with the settings its command last ran with in this project, as long as the columns it used are still there and of the right type; what no longer fits goes back to the usual choice. Its **Reset** button puts back the settings it normally starts with. The memory lasts until you open another project or close StatLab, and [Preferences](#preferences) can turn it off. Random data and shuffled run orders always start from a new seed, so repeating the command does not repeat the numbers.
+
+**Edit settings…**, under each result, opens its command's dialog filled in with that result's own settings: change the confidence level or add a column without choosing the rest again.
+
+- **Update result** runs it again in the same place in the output. **Undo**, in the line that follows, puts the earlier result back.
+- **Add as new result** leaves the first one alone and adds another below, to compare the two.
+
+If the result reads a column the worksheet no longer has, the dialog says which and starts from its usual settings.
+
 ### The analysis engine {#engine}
 
 Every Stat and Graph analysis runs in StatLab's own engine, written in Rust and compiled to WebAssembly. It replaced the Python engine of earlier versions one command at a time, and each command moved only once it gave the same results as before, to 12 significant digits, on published reference data and on thousands of random datasets. The engine is part of the app itself (under 1 MB compressed): it starts in a moment, even on a phone, and works offline from your first visit, with nothing more to download. The probability functions and random numbers behind [Probability distributions](#probability-distributions) and [Random data](#random-data) have been rewritten in Rust too, checked against the earlier ones at over 150,000 points, and those dialogs use them.
@@ -1763,7 +1799,7 @@ A pie suits a few large shares of a meaningful whole. To compare similar shares,
 
 **Graph › 3D plots** draws a response over two settings, such as a yield over temperature and time. Choose the **Z variable (the height)**, the **Y variable** and the **X variable**, three numeric columns; rows missing any of the three are left out and counted.
 
-- **Contour plot…** shows Z from above, like a hiking map: lines join the points where Z is the same, and each band of color between them covers the range of Z its key names, the darker the higher.
+- **Contour plot…** shows Z from above, like a hiking map: lines join the points where Z is the same, and each band of color between them covers the range of Z its key names, from the lowest color of the key to the highest.
 - **3D surface plot…** shows Z as a landscape seen from above at an angle, shaded by the same bands.
 - **3D wireframe plot…** shows the same landscape as a net of lines, so you can see through it to the back.
 
@@ -1863,7 +1899,7 @@ Use the menus with the mouse or the keyboard. With the mouse (or a finger), clic
 3. Use <kbd>↑</kbd> and <kbd>↓</kbd> to choose an item, <kbd>→</kbd> to open a submenu, and <kbd>Enter</kbd> to run it. Typing a letter jumps to the next item that starts with it.
 4. <kbd>Esc</kbd> closes a menu.
 
-Menu items that work show their keyboard shortcut. Items with a phase badge (such as **P10**) are planned: choosing one tells you in the output which phase brings it, with a link to its Learn article.
+Menu items that work show their keyboard shortcut. Items with a phase badge (such as **P11**) are planned: choosing one tells you in the output which phase brings it, with a link to its Learn article.
 
 ## Keyboard shortcuts {#shortcuts}
 
@@ -1950,8 +1986,7 @@ Then the new features come, in this order. The phase badges in the menus refer t
 
 | Phase | What it brings |
 | --- | --- |
-| Done | The worksheet, files, the Data and Calc menus, the super calculator, descriptive statistics, the graphical summary, normality tests, the histogram, boxplot, scatterplot and the other graphs that work in the Graph menu, control charts (12, including I-MR, Xbar-R, Xbar-S, P, NP, C and U) with the tests for special causes, stages and known values, normal capability analysis with the capability summary, run charts, Pareto charts, cause-and-effect diagrams, the chunky-data check, random data and probability distributions; results that follow their data, reports, recipes, examples, the command line and the start of the learning center; and P2's hypothesis tests (means, proportions, rates, variances, correlation, outliers, Poisson goodness of fit), one-way ANOVA with Tukey, Fisher and Games-Howell comparisons, analysis of means, the test for equal variances, main effects and interaction plots, tables and chi-square, nonparametric and equivalence tests, power and sample size, and resampling, and two explanations with every result, on screen and in every report, and in every Learn article: **In plain words**, which anyone can follow without looking anything up, and **The details**, for specialists, and P3's measurement systems analysis: gage R&R (crossed and nested), the gage run chart and study worksheet, linearity and bias, Type 1 and attribute gage studies, attribute agreement and EMP crossed, and P6's regression: the fitted line plot, linear regression with continuous and categorical terms, stepwise selection, best subsets, binary logistic and Poisson regression, predictions, the general linear model and the response optimizer, and P7's design of experiments: 2-level factorial, Plackett-Burman, general full factorial, response surface, mixture and Taguchi designs, their analysis with effects plots, contour, 3D surface and wireframe plots, and power and sample size for designs, and P8's advanced control charts (time-weighted, Laney, Z-MR, I-MR-R/S, zone, rare-event, multivariate and acceptance control charts), capability beyond the normal and Box-Cox, tolerance intervals, acceptance sampling and the VDA 5 study and P4's project workspace, with ten roadmaps (DMAIC, 8D, dominant-cause search and others), 41 tools and the storyboard report, and P5's dominant-cause tools (Tukey's end-count test, B vs C, paired comparisons, product/process search, components and variables search, the concentration chart, the measurement agreement plot, the realistic tolerance parallelogram and Pre-Control), multi-vari and variability charts, and the OEE calculator, and P9's time series and multivariate methods (trend analysis, decomposition, moving average, single and double exponential smoothing, Winters' method, autocorrelation, partial autocorrelation and cross correlation, principal components, cluster observations and variables, and item analysis) |
-| P10 | Assistant, graph builder, advanced graphs, plant-floor mode, simulators and learning paths |
+| Done | The worksheet, files, the Data and Calc menus, the super calculator, descriptive statistics, the graphical summary, normality tests, the histogram, boxplot, scatterplot and the other graphs that work in the Graph menu, control charts (12, including I-MR, Xbar-R, Xbar-S, P, NP, C and U) with the tests for special causes, stages and known values, normal capability analysis with the capability summary, run charts, Pareto charts, cause-and-effect diagrams, the chunky-data check, random data and probability distributions; results that follow their data, reports, recipes, examples, the command line and the start of the learning center; and P2's hypothesis tests (means, proportions, rates, variances, correlation, outliers, Poisson goodness of fit), one-way ANOVA with Tukey, Fisher and Games-Howell comparisons, analysis of means, the test for equal variances, main effects and interaction plots, tables and chi-square, nonparametric and equivalence tests, power and sample size, and resampling, and two explanations with every result, on screen and in every report, and in every Learn article: **In plain words**, which anyone can follow without looking anything up, and **The details**, for specialists, and P3's measurement systems analysis: gage R&R (crossed and nested), the gage run chart and study worksheet, linearity and bias, Type 1 and attribute gage studies, attribute agreement and EMP crossed, and P6's regression: the fitted line plot, linear regression with continuous and categorical terms, stepwise selection, best subsets, binary logistic and Poisson regression, predictions, the general linear model and the response optimizer, and P7's design of experiments: 2-level factorial, Plackett-Burman, general full factorial, response surface, mixture and Taguchi designs, their analysis with effects plots, contour, 3D surface and wireframe plots, and power and sample size for designs, and P8's advanced control charts (time-weighted, Laney, Z-MR, I-MR-R/S, zone, rare-event, multivariate and acceptance control charts), capability beyond the normal and Box-Cox, tolerance intervals, acceptance sampling and the VDA 5 study and P4's project workspace, with ten roadmaps (DMAIC, 8D, dominant-cause search and others), 41 tools and the storyboard report, and P5's dominant-cause tools (Tukey's end-count test, B vs C, paired comparisons, product/process search, components and variables search, the concentration chart, the measurement agreement plot, the realistic tolerance parallelogram and Pre-Control), multi-vari and variability charts, and the OEE calculator, and P9's time series and multivariate methods (trend analysis, decomposition, moving average, single and double exponential smoothing, Winters' method, autocorrelation, partial autocorrelation and cross correlation, principal components, cluster observations and variables, and item analysis), and P10's Assistant with its report cards, Graph Builder, heatmap, correlogram, parallel coordinates, binned scatterplot and wafer plot, tabulated statistics, points selected in graphs, plant-floor mode, simulators, quizzes, practice exercises and learning paths, dialogs that remember their settings, preferences, the command history and recipes that hold Data and Calc steps |
 | P11 | The hardest math: reliability and survival analysis, mixed models and MANOVA, nonlinear, partial least squares and ordinal and nominal logistic regression, optimal designs, ARIMA, distribution identification and Johnson transformations, expanded gage R&R, factor, discriminant and correspondence analysis |
 | Later | Predictive analytics: decision trees, random forest models, gradient boosting |
 

@@ -53,6 +53,10 @@ mod quality;
 mod rare_multivariate;
 mod recipes;
 mod regression;
+// P10: dialogs that remember and Edit settings.
+mod history;
+mod preferences;
+mod remember;
 mod resampling;
 mod shell;
 mod simulators;
@@ -261,6 +265,10 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(brushing::TESTS);
     tests.extend_from_slice(association::TESTS);
     tests.extend_from_slice(regression::TESTS);
+    // P10: dialogs that remember and Edit settings.
+    tests.extend_from_slice(remember::TESTS);
+    tests.extend_from_slice(preferences::TESTS);
+    tests.extend_from_slice(history::TESTS);
     tests.extend_from_slice(special_charts::TESTS);
     tests.extend_from_slice(rare_multivariate::TESTS);
     tests.extend_from_slice(capability_more::TESTS);

@@ -97,11 +97,24 @@ La forma de escribir números y fechas sigue el **idioma y la región de tu nave
 | México, Latinoamérica, EE. UU., Reino Unido | `10.25` | México y Reino Unido: `02/12/2026` es el 2 de diciembre. EE. UU.: `12/02/2026` es el 2 de diciembre |
 | España, casi toda Europa | `10,25` | `02/12/2026` es el 2 de diciembre |
 
-Para cambiarlo, elige tu idioma y región preferidos en la configuración del navegador (por ejemplo *Español (México)* o *Español (España)*) y vuelve a cargar StatLab.
+Para cambiarlo, elige el separador decimal y el orden de las fechas en [**Archivo › Preferencias…**](#preferences), o elige tu idioma y región preferidos en la configuración del navegador (por ejemplo *Español (México)* o *Español (España)*) y vuelve a cargar StatLab.
 
 ### Modo oscuro {#dark-mode}
 
-StatLab sigue la configuración de modo claro u oscuro de tu computadora. También funciona con los temas de alto contraste de Windows.
+StatLab sigue la configuración de modo claro u oscuro de tu computadora, salvo que elijas uno en [Preferencias](#preferences). También funciona con los temas de alto contraste de Windows.
+
+### Preferencias {#preferences}
+
+**Archivo › Preferencias…** reúne cómo te gusta que trabaje StatLab en este navegador:
+
+- **Idioma y apariencia:** el idioma de la interfaz, el tema (como el sistema, claro u oscuro) y el tamaño del texto (100, 115 o 130%, en toda la app).
+- **Números y fechas:** el separador decimal y el orden de las fechas, cuando quieras otros que los de tu navegador.
+- **Lo que ofrecen los diálogos:** si cada diálogo [recuerda sus últimos ajustes](#remember), el nivel de confianza con que empiezan y las [pruebas de causas especiales](#special-causes) marcadas en una gráfica de control nueva.
+- **Reportes y notas:** el tamaño del papel de los reportes cuyo proyecto no elige el suyo, y tu nombre, que firma notas y resultados.
+
+**Guardar** los aplica al instante, sin volver a cargar la página. Una preferencia solo cambia lo que un diálogo ofrece primero: un resultado, una receta o un proyecto que abras conserva los ajustes que tiene. **Restablecer** vuelve a lo que StatLab trae de inicio, salvo el idioma y tu nombre.
+
+Las preferencias se quedan en este navegador y nunca forman parte del archivo del proyecto, así que cada computadora tiene las suyas.
 
 ## La hoja de trabajo {#worksheet}
 
@@ -336,11 +349,11 @@ El tamaño de papel sigue la región de tu navegador (Carta en América y Filipi
 
 ## Recetas {#recipes}
 
-Una receta es una lista de comandos de StatLab con sus opciones, con las columnas por nombre. Guardada a partir de tus resultados, no lleva valores de la hoja, así que puedes repetir los mismos análisis con los datos de la próxima semana o compartirlos con un compañero. Una receta también puede llevar un proyecto completo: sus datos, su título y descripción, y notas entre los análisis. Así es como un asistente de IA te entrega un proyecto terminado (ver [StatLab para asistentes de IA](#ai-assistants)). Las recetas ejecutan los comandos de **Estadísticas** y **Gráfica**; los de Datos y Calc, que cambian la hoja, se hacen a mano.
+Una receta es una lista de comandos de StatLab con sus opciones, con las columnas por nombre. Guardada a partir de tus resultados, no lleva valores de la hoja, así que puedes repetir los mismos análisis con los datos de la próxima semana o compartirlos con un compañero. Una receta también puede llevar un proyecto completo: sus datos, su título y descripción, y notas entre los análisis. Así es como un asistente de IA te entrega un proyecto terminado (ver [StatLab para asistentes de IA](#ai-assistants)). Las recetas ejecutan los comandos de **Estadísticas** y **Gráfica**, y los de **Datos** y **Calc** que les preparan los datos: ordenar, subconjunto, apilar, desapilar, recodificar, cambiar el tipo de datos, extraer de fechas, la calculadora, datos con patrón y aleatorios, y distribuciones de probabilidad.
 
 ### Guardar una receta {#save-recipe}
 
-**Archivo › Guardar receta…** lista los resultados del panel Resultados, todos marcados. Desmarca los que no quieras, ponle nombre a la receta (al principio, el del proyecto) y revisa la vista previa, que muestra el archivo tal como se guardará. **Guardar** escribe `nombre.recipe.json` (en Chrome y Edge eliges dónde; los demás navegadores lo descargan) y **Copiar** pone el texto en el portapapeles. Cada resultado entra con todas las opciones con que se ejecutó, así que la receta da el mismo resultado con los mismos datos. Los resultados hechos antes de que StatLab guardara sus opciones no pueden ir en una receta y no aparecen.
+**Archivo › Guardar receta…** lista los resultados del panel Resultados, todos marcados. Desmarca los que no quieras, ponle nombre a la receta (al principio, el del proyecto) y revisa la vista previa, que muestra el archivo tal como se guardará. **Guardar** escribe `nombre.recipe.json` (en Chrome y Edge eliges dónde; los demás navegadores lo descargan) y **Copiar** pone el texto en el portapapeles. Cada resultado entra con todas las opciones con que se ejecutó, así que la receta da el mismo resultado con los mismos datos. Los resultados hechos antes de que StatLab guardara sus opciones no pueden ir en una receta y no aparecen. Lleva solo los análisis; para guardar también lo que hiciste con los datos, usa el [historial de comandos](#history).
 
 ### Ejecutar una receta {#run-recipe}
 
@@ -350,11 +363,23 @@ Una receta es una lista de comandos de StatLab con sus opciones, con las columna
 - **✕** el paso no se puede ejecutar, con cada razón: una columna que la hoja no tiene, una opción que falta, está mal escrita o fuera de rango, opciones que el cuadro de diálogo no aceptaría (como subgrupos de 1 en una gráfica Xbarra-R) o un comando planeado para una fase posterior.
 - **✎** una nota, que pasa tal cual al panel Resultados.
 
-El botón dice qué se ejecutará, como **Ejecutar 3 pasos** o **Ejecutar 2 de 3 pasos**. Cada paso agrega un resultado o una nota al panel Resultados, igual que su cuadro de diálogo, y un mensaje dice qué receta se ejecutó y cuántos de sus pasos. Los resultados muestran su código, entran en los reportes y siguen a sus datos como cualquier otro. Si el proyecto todavía no tiene título, toma el nombre y la descripción de la receta.
+El botón dice qué se ejecutará, como **Ejecutar 3 pasos** o **Ejecutar 2 de 3 pasos**. Cada paso agrega un resultado o una nota al panel Resultados, o cambia la hoja, igual que su cuadro de diálogo; un paso que cambia la hoja se puede deshacer, y los pasos siguientes se revisan con la hoja como él la deja. Un mensaje dice qué receta se ejecutó y cuántos de sus pasos. Los resultados muestran su código, entran en los reportes y siguen a sus datos como cualquier otro. Si el proyecto todavía no tiene título, toma el nombre y la descripción de la receta.
 
 Una receta que trae sus propios datos empieza un proyecto nuevo. Ejecutar receta muestra entonces una sección **Datos** con cada columna, su tipo y el número de filas, y los pasos se revisan con esos datos, no con tu hoja. Si los datos tienen un problema, como texto en una columna numérica o dos columnas con el mismo nombre, StatLab señala cada uno por columna y fila, y no se ejecuta nada hasta que quien escribió la receta lo corrija. **Empezar el proyecto** pregunta si quieres guardar tu trabajo actual (como Archivo › Abrir proyecto…), luego pone los datos en la hoja, toma el nombre y la descripción de la receta como detalles del proyecto, y agrega sus notas y resultados en orden, listos para **Archivo › Reporte…**.
 
 Las columnas se buscan por nombre, sin importar mayúsculas; una columna sin nombre es `C1`, `C2`, etc., según su lugar. Una opción que el paso omite toma el valor con que empieza su cuadro de diálogo. El [artículo de Aprende sobre recetas](https://statlab.cc/es/aprende/recetas/) muestra el formato del archivo.
+
+### Historial de comandos y guiones guardados {#history}
+
+**Archivo › Historial de comandos…** lista, en orden, lo que ejecutaste desde que abriste este proyecto: cada comando de **Datos**, **Calc**, **Estadísticas** y **Gráfica** con lo que hizo o las columnas que leyó. Marca los que quieras (**Marcar todos** y **No marcar ninguno** ayudan) y luego:
+
+- **Vuelve a ejecutarlos** en la hoja como está ahora, en el mismo orden. Si un comando ya no se puede ejecutar (falta una columna que nombra, por ejemplo), StatLab abre [Ejecutar receta](#run-recipe) con la lista, que dice por qué.
+- **Guardar como receta…** los escribe como un archivo de receta: un guion que repite todo el trabajo, desde ordenar y calcular columnas hasta las gráficas, con los datos de la próxima semana. Ponle nombre antes.
+- **Copiar** pone la misma receta en el portapapeles.
+
+Un comando que deshiciste lleva la marca **deshecho** y empieza sin marcar, igual que los ajustes anteriores de un resultado que [editaste](#remember). Un guion no incluye lo que escribiste, pegaste o importaste, las filas y columnas que insertaste o eliminaste a mano, ni las hojas de corridas de experimentos y estudios del instrumento: la lista lo dice donde ocurrió. Si un comando posterior necesita esas columnas, la hoja debe tenerlas antes de que ejecutes el guion.
+
+El historial es de esta sesión: abrir o empezar un proyecto comienza otro. Para conservar el trabajo, guárdalo como receta. Una receta con comandos de Datos o Calc se escribe como versión 3, que un StatLab anterior rechaza en lugar de ejecutarla a medias; una que solo tiene análisis sigue siendo versión 2.
 
 ### StatLab para asistentes de IA {#ai-assistants}
 
@@ -1641,6 +1666,17 @@ Un resultado encuentra sus columnas por su nombre, así que mover una columna o 
 
 Los reportes siempre usan cada resultado tal como está en **Resultados**.
 
+### Diálogos que recuerdan y editar los ajustes de un resultado {#remember}
+
+Un diálogo se abre con los ajustes con que su comando se ejecutó por última vez en este proyecto, mientras las columnas que usó sigan ahí y sean del tipo correcto; lo que ya no sirve vuelve a la opción habitual. Su botón **Restablecer** regresa los ajustes con que empieza normalmente. La memoria dura hasta que abras otro proyecto o cierres StatLab, y en [Preferencias](#preferences) la puedes desactivar. Los datos aleatorios y los órdenes de corrida al azar siempre empiezan con una semilla nueva, así que repetir el comando no repite los números.
+
+**Editar ajustes…**, debajo de cada resultado, abre el diálogo de su comando con los ajustes de ese resultado: cambia el nivel de confianza o agrega una columna sin volver a elegir lo demás.
+
+- **Actualizar resultado** lo vuelve a calcular en el mismo lugar de los resultados. **Deshacer**, en la línea que aparece después, regresa el resultado anterior.
+- **Agregar como resultado nuevo** deja el primero como está y agrega otro debajo, para comparar los dos.
+
+Si el resultado lee una columna que la hoja ya no tiene, el diálogo dice cuál y empieza con sus ajustes habituales.
+
 ### El motor de análisis {#engine}
 
 Todos los análisis de Estadísticas y Gráfica corren en el motor propio de StatLab, escrito en Rust y compilado a WebAssembly. Reemplazó al motor de Python de las versiones anteriores un comando a la vez, y cada comando pasó solo cuando daba los mismos resultados que antes, con 12 cifras significativas, en datos de referencia publicados y en miles de conjuntos de datos aleatorios. El motor es parte de la aplicación misma (menos de 1 MB comprimido): arranca al instante, incluso en un teléfono, y funciona sin conexión desde tu primera visita, sin nada más que descargar. Las funciones de probabilidad y los números aleatorios detrás de [Distribuciones de probabilidad](#probability-distributions) y [Datos aleatorios](#random-data) también se reescribieron en Rust, se compararon con los anteriores en más de 150,000 puntos, y esos diálogos ya los usan.
@@ -1765,7 +1801,7 @@ Una gráfica circular sirve para pocas partes grandes de un todo con sentido. Pa
 
 **Gráfica › Gráficas 3D** dibuja una respuesta sobre dos ajustes, como un rendimiento sobre la temperatura y el tiempo. Elige la **Variable Z (la altura)**, la **Variable Y** y la **Variable X**, tres columnas numéricas; se omiten y se cuentan las filas a las que les falte alguna de las tres.
 
-- **Gráfica de contorno…** muestra Z desde arriba, como un mapa de excursión: las líneas unen los puntos donde Z es igual, y cada banda de color entre ellas cubre el rango de Z que nombra su clave, más oscura cuanto más alta.
+- **Gráfica de contorno…** muestra Z desde arriba, como un mapa de excursión: las líneas unen los puntos donde Z es igual, y cada banda de color entre ellas cubre el rango de Z que nombra su clave, del color más bajo de la clave al más alto.
 - **Gráfica de superficie 3D…** muestra Z como un paisaje visto desde arriba y en ángulo, sombreado con las mismas bandas.
 - **Gráfica de malla 3D…** muestra el mismo paisaje como una red de líneas, para que se vea a través de ella hasta el fondo.
 
@@ -1865,7 +1901,7 @@ Usa los menús con el ratón o con el teclado. Con el ratón (o con el dedo), ha
 3. Usa <kbd>↑</kbd> y <kbd>↓</kbd> para elegir una opción, <kbd>→</kbd> para abrir un submenú y <kbd>Enter</kbd> para ejecutarla. Escribir una letra salta a la siguiente opción que empieza con ella.
 4. <kbd>Esc</kbd> cierra un menú.
 
-Las opciones que ya funcionan muestran su atajo de teclado. Las que tienen una etiqueta de fase (como **P10**) están planeadas: al elegir una, Resultados te dice qué fase la trae, con un enlace a su artículo de Aprende.
+Las opciones que ya funcionan muestran su atajo de teclado. Las que tienen una etiqueta de fase (como **P11**) están planeadas: al elegir una, Resultados te dice qué fase la trae, con un enlace a su artículo de Aprende.
 
 ## Atajos de teclado {#shortcuts}
 
@@ -1952,8 +1988,7 @@ Después llegan las funciones nuevas, en este orden. Las etiquetas de fase de lo
 
 | Fase | Qué trae |
 | --- | --- |
-| Lista | La hoja de trabajo, los archivos, los menús Datos y Calc, la supercalculadora, las estadísticas descriptivas, el resumen gráfico, las pruebas de normalidad, el histograma, la gráfica de caja, la de dispersión y las demás gráficas que ya funcionan en el menú Gráfica, las gráficas de control (12, entre ellas I-MR, Xbarra-R, Xbarra-S, P, NP, C y U) con las pruebas de causas especiales, etapas y valores conocidos, el análisis de capacidad normal con el resumen de capacidad, las gráficas de corridas, los diagramas de Pareto y de causa y efecto, la revisión de resolución de datos, los datos aleatorios y las distribuciones de probabilidad; los resultados que siguen a sus datos, los reportes, las recetas, los ejemplos, la línea de comandos y el inicio del centro de aprendizaje; y las pruebas de hipótesis de P2 (medias, proporciones, tasas, varianzas, correlación, valores atípicos, bondad de ajuste de Poisson), el ANOVA de un factor con comparaciones de Tukey, Fisher y Games-Howell, el análisis de medias, la prueba de varianzas iguales, las gráficas de efectos principales y de interacción, las tablas y chi-cuadrada, las pruebas no paramétricas y de equivalencia, la potencia y el tamaño de muestra, y el remuestreo, y dos explicaciones con cada resultado, en pantalla y en cada reporte, y en cada artículo de Aprende: **En palabras sencillas**, que cualquiera puede seguir sin buscar nada, y **Los detalles**, para especialistas, y el análisis del sistema de medición de P3: R&R (cruzado y anidado), la gráfica de corridas y la hoja del estudio, linealidad y sesgo, estudios tipo 1 y por atributos, concordancia de atributos y EMP cruzado, y la regresión de P6: la gráfica de línea ajustada, la regresión lineal con términos continuos y categóricos, la selección por pasos, mejores subconjuntos, la regresión logística binaria y de Poisson, las predicciones, el modelo lineal general y el optimizador de respuesta, y el diseño de experimentos de P7: diseños factoriales de 2 niveles, de Plackett-Burman, factoriales completos generales, de superficie de respuesta, de mezclas y de Taguchi, su análisis con gráficas de efectos, gráficas de contorno, de superficie 3D y de malla, y potencia y tamaño de muestra para diseños, y de P8 las gráficas de control avanzadas (ponderadas en el tiempo, de Laney, Z-MR, I-MR-R/S, de zonas, de eventos poco frecuentes, multivariadas y de control de aceptación), la capacidad más allá de la normal y Box-Cox, los intervalos de tolerancia, el muestreo de aceptación y el estudio VDA 5 y el espacio de trabajo de proyectos de P4, con diez rutas (DMAIC, 8D, búsqueda de la causa dominante y otras), 41 herramientas y el informe de la historia del proyecto, y las herramientas de causa dominante de P5 (la prueba de conteo de extremos de Tukey, B vs C, comparaciones pareadas, búsqueda de producto/proceso, búsqueda de componentes y de variables, la gráfica de concentración, la gráfica de concordancia de mediciones, el paralelogramo de tolerancia realista y el Precontrol), las gráficas multi-vari y de variabilidad, y la calculadora de OEE, y las series de tiempo y los métodos multivariados de P9 (análisis de tendencia, descomposición, promedio móvil, suavización exponencial simple y doble, método de Winters, autocorrelación, autocorrelación parcial y correlación cruzada, componentes principales, conglomerados de observaciones y de variables, y análisis de ítems) |
-| P10 | Asistente, generador de gráficas, gráficas avanzadas, modo planta, simuladores y rutas de aprendizaje |
+| Lista | La hoja de trabajo, los archivos, los menús Datos y Calc, la supercalculadora, las estadísticas descriptivas, el resumen gráfico, las pruebas de normalidad, el histograma, la gráfica de caja, la de dispersión y las demás gráficas que ya funcionan en el menú Gráfica, las gráficas de control (12, entre ellas I-MR, Xbarra-R, Xbarra-S, P, NP, C y U) con las pruebas de causas especiales, etapas y valores conocidos, el análisis de capacidad normal con el resumen de capacidad, las gráficas de corridas, los diagramas de Pareto y de causa y efecto, la revisión de resolución de datos, los datos aleatorios y las distribuciones de probabilidad; los resultados que siguen a sus datos, los reportes, las recetas, los ejemplos, la línea de comandos y el inicio del centro de aprendizaje; y las pruebas de hipótesis de P2 (medias, proporciones, tasas, varianzas, correlación, valores atípicos, bondad de ajuste de Poisson), el ANOVA de un factor con comparaciones de Tukey, Fisher y Games-Howell, el análisis de medias, la prueba de varianzas iguales, las gráficas de efectos principales y de interacción, las tablas y chi-cuadrada, las pruebas no paramétricas y de equivalencia, la potencia y el tamaño de muestra, y el remuestreo, y dos explicaciones con cada resultado, en pantalla y en cada reporte, y en cada artículo de Aprende: **En palabras sencillas**, que cualquiera puede seguir sin buscar nada, y **Los detalles**, para especialistas, y el análisis del sistema de medición de P3: R&R (cruzado y anidado), la gráfica de corridas y la hoja del estudio, linealidad y sesgo, estudios tipo 1 y por atributos, concordancia de atributos y EMP cruzado, y la regresión de P6: la gráfica de línea ajustada, la regresión lineal con términos continuos y categóricos, la selección por pasos, mejores subconjuntos, la regresión logística binaria y de Poisson, las predicciones, el modelo lineal general y el optimizador de respuesta, y el diseño de experimentos de P7: diseños factoriales de 2 niveles, de Plackett-Burman, factoriales completos generales, de superficie de respuesta, de mezclas y de Taguchi, su análisis con gráficas de efectos, gráficas de contorno, de superficie 3D y de malla, y potencia y tamaño de muestra para diseños, y de P8 las gráficas de control avanzadas (ponderadas en el tiempo, de Laney, Z-MR, I-MR-R/S, de zonas, de eventos poco frecuentes, multivariadas y de control de aceptación), la capacidad más allá de la normal y Box-Cox, los intervalos de tolerancia, el muestreo de aceptación y el estudio VDA 5 y el espacio de trabajo de proyectos de P4, con diez rutas (DMAIC, 8D, búsqueda de la causa dominante y otras), 41 herramientas y el informe de la historia del proyecto, y las herramientas de causa dominante de P5 (la prueba de conteo de extremos de Tukey, B vs C, comparaciones pareadas, búsqueda de producto/proceso, búsqueda de componentes y de variables, la gráfica de concentración, la gráfica de concordancia de mediciones, el paralelogramo de tolerancia realista y el Precontrol), las gráficas multi-vari y de variabilidad, y la calculadora de OEE, y las series de tiempo y los métodos multivariados de P9 (análisis de tendencia, descomposición, promedio móvil, suavización exponencial simple y doble, método de Winters, autocorrelación, autocorrelación parcial y correlación cruzada, componentes principales, conglomerados de observaciones y de variables, y análisis de ítems), y el asistente de P10 con sus boletas de revisión, el generador de gráficas, el mapa de calor, el correlograma, las gráficas de coordenadas paralelas, de dispersión agrupada y de oblea, las estadísticas tabuladas, los puntos que se seleccionan en las gráficas, la captura en planta, los simuladores, los cuestionarios, los ejercicios de práctica y las rutas de aprendizaje, los cuadros de diálogo que recuerdan sus opciones, las preferencias, el historial de comandos y las recetas que guardan pasos de los menús Datos y Calc |
 | P11 | Las matemáticas más difíciles: confiabilidad y supervivencia, modelos mixtos y MANOVA, regresión no lineal, de mínimos cuadrados parciales y logística ordinal y nominal, diseños óptimos, ARIMA, identificación de distribución y transformación de Johnson, R&R ampliado, análisis factorial, discriminante y de correspondencia |
 | Después | Análisis predictivo: árboles de decisión, modelos de bosque aleatorio, potenciación del gradiente |
 

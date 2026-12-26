@@ -32,15 +32,20 @@ use wasm_bindgen::prelude::*;
 
 use super::engine::Engine;
 use super::live::Freshness;
+use super::remember::Remembered;
 use super::tools::LogText;
 use super::{Shell, code, get, object};
+use crate::preferences::{self, Preferences};
+use crate::session_history::{Done, SessionHistory, Undone};
+use statlab_data::data_steps::{ChangeProblem, Orders, change, data_step};
+use statlab_report::scripts::data_log::data_log;
 
 const SAVE_DELAY_MS: u64 = 300;
 pub(crate) const AUTHOR_STORAGE_KEY: &str = "statlab.author";
 pub(crate) const MAX_AUTHOR: usize = 80;
 const FOLLOW_STORAGE_KEY: &str = "statlab.followData";
 
-fn storage() -> Option<web_sys::Storage> {
+pub(crate) fn storage() -> Option<web_sys::Storage> {
     window().local_storage().ok().flatten()
 }
 
@@ -82,6 +87,10 @@ pub(crate) fn localized(words: &Localized) -> Js {
     fields(vec![("en", text(words.en)), ("es", text(words.es))])
 }
 
+fn done(command: Option<&str>, said: [String; 2], step: Option<Js>) -> Done {
+    Done { command: command.map(str::to_owned), said, step, changes: false, undone: Undone::No, entry: None }
+}
+
 pub(crate) fn title_of(title: &Title) -> Js {
     fields(vec![("en", text(&title.en)), ("es", text(&title.es))])
 }
@@ -100,6 +109,7 @@ impl Default for Output {
             plant_floor: Arc::new(Js::Null),
             revision: 0,
             removed: Vec::new(),
+            edited: None,
         }
     }
 }
@@ -163,6 +173,8 @@ pub(crate) struct Output {
     pub revision: u64,
     /// The entries last removed and where they were, for Undo.
     pub removed: Vec<(Arc<Js>, usize)>,
+    /// The result last changed by Edit settings, as it was, for Undo.
+    pub edited: Option<Arc<Js>>,
 }
 
 /// The project's title and description, as `ProjectInfo`.
@@ -309,6 +321,14 @@ pub(crate) struct App {
     pub brush: super::brush::Brushing,
     /// What the worksheet's header says about the last edit (a conversion, a duplicate name).
     pub notice: RwSignal<String>,
+    /// The user's preferences (P10), kept in this browser.
+    pub preferences: RwSignal<Preferences>,
+    /// The last settings of each command in this project's session, for the dialogs that remember.
+    pub remembered: StoredValue<HashMap<&'static str, Remembered>>,
+    /// What was run since the project was opened, for File › Command history.
+    pub ran: StoredValue<SessionHistory>,
+    /// The command whose change to the worksheet comes next, for the history.
+    running: StoredValue<Option<Done>>,
     pub env: StoredValue<Env, LocalStorage>,
 }
 
@@ -348,7 +368,14 @@ impl App {
     pub fn edit(self, change: impl FnOnce(&Worksheet) -> EditResult) -> EditResult {
         let current = self.worksheet();
         let result = change(&current);
-        if result.worksheet != *current {
+        let running = self.running.try_update_value(Option::take).flatten();
+        if result.worksheet == *current {
+            if let Some(done) = running {
+                self.ran.update_value(|ran| ran.push(done));
+            }
+        } else {
+            let done = running.unwrap_or_else(|| done(None, [String::new(), String::new()], None));
+            self.ran.update_value(|ran| ran.push(Done { changes: true, ..done }));
             self.sheet_touched.set_value(true);
             let history = self.history.with_value(|history| {
                 let next = Snapshot::of(&result.worksheet, &history.present);
@@ -373,6 +400,7 @@ impl App {
             return;
         }
         self.sheet_touched.set_value(true);
+        self.ran.update_value(SessionHistory::undo);
         let history = self.history.with_value(|history| history.clone().undo());
         self.set_history(history);
         self.schedule_save();
@@ -385,6 +413,7 @@ impl App {
             return;
         }
         self.sheet_touched.set_value(true);
+        self.ran.update_value(SessionHistory::redo);
         let history = self.history.with_value(|history| history.clone().redo());
         self.set_history(history);
         self.schedule_save();
@@ -483,6 +512,7 @@ impl App {
         self.set_output(saved, |output| {
             output.entries.retain(|entry| !test(entry));
             output.removed = removed;
+            output.edited = None;
         });
     }
 
@@ -507,7 +537,32 @@ impl App {
     }
 
     pub fn dismiss_removed(self) {
-        self.set_output(false, |output| output.removed.clear());
+        self.set_output(false, |output| {
+            output.removed.clear();
+            output.edited = None;
+        });
+    }
+
+    /// Keep a result as it is before Edit settings changes it, for Undo.
+    pub fn keep_for_undo(self, id: &str) {
+        self.set_output(false, |output| {
+            output.edited = output.entries.iter().find(|entry| json::text(entry.get("id")) == Some(id)).cloned();
+            output.removed.clear();
+        });
+    }
+
+    /// Put back the result Edit settings last changed, as it was.
+    pub fn undo_edit(self) {
+        let Some(before) = self.output.with_untracked(|output| output.edited.clone()) else { return };
+        let put_back = json::text(before.get("id")).unwrap_or_default().to_owned();
+        self.ran.update_value(|ran| ran.put_back(&put_back));
+        self.set_output(true, |output| {
+            output.edited = None;
+            let id = json::text(before.get("id"));
+            if let Some(entry) = output.entries.iter_mut().find(|entry| json::text(entry.get("id")) == id) {
+                *entry = before.clone();
+            }
+        });
     }
 
     pub fn set_info(self, title: String, description: String) {
@@ -553,7 +608,11 @@ impl App {
             output.workspace = Arc::new(workspace);
             output.plant_floor = Arc::new(plant_floor);
             output.removed.clear();
+            output.edited = None;
         });
+        // A new project's dialogs start afresh.
+        self.remembered.update_value(HashMap::clear);
+        self.ran.update_value(SessionHistory::clear);
         self.show_workspace();
         self.output.with_untracked(|output| output.revision)
     }
@@ -700,8 +759,28 @@ impl App {
 
     /// Apply a Data or Calc change as one undo step, and say what it did in the Output pane.
     pub fn apply_change(self, id: &str, change: impl FnOnce(&Worksheet) -> Worksheet, log: &LogText) {
+        self.announce(id, log.said(), None);
         self.edit(|worksheet| EditResult { worksheet: change(worksheet), conversions: vec![], error: None });
         self.log_text(id, log);
+    }
+
+    /// The next change to the worksheet comes from this command, for the history.
+    pub fn announce(self, id: &str, said: [String; 2], step: Option<Js>) {
+        self.running.set_value(Some(done(Some(id), said, step)));
+    }
+
+    /// Run a Data or Calc command on the worksheet as it is now, as one undo step, with its settings
+    /// by position (`statlab_data::data_steps`), and say what it did; or why it could not.
+    pub fn run_step(self, id: &str, settings: &Js) -> Result<(), ChangeProblem> {
+        let natural = super::sheet::natural_order();
+        let orders = Orders { natural: &natural, text: &super::sheet::locale_compare };
+        let before = self.worksheet();
+        let after = change(id, settings, &before, orders)?;
+        let [en, es] = data_log(id, settings, &before, &after, self.regional.get_untracked());
+        self.announce(id, [en.clone(), es.clone()], data_step(id, settings, &before));
+        self.edit(|_| EditResult { worksheet: after.worksheet, conversions: vec![], error: None });
+        self.log_text(id, &LogText::Filled(en, es));
+        Ok(())
     }
 
     /// Insert or delete the rows or columns the selection covers.
@@ -749,6 +828,17 @@ impl App {
         }
     }
 
+    /// An analysis in the history: its columns, its settings as a recipe's step and its result's entry.
+    pub fn ran_analysis(self, id: &str, source: &Js, entry: &str) {
+        let columns: Vec<&str> =
+            json::array(source.get("columns")).unwrap_or_default().iter().filter_map(|column| json::text(Some(column))).collect();
+        let settings = source.get("settings").cloned().unwrap_or(Js::Null);
+        let step = fields(vec![("command", text(id)), ("settings", settings)]);
+        let columns = columns.join(", ");
+        let done = Done { entry: Some(entry.to_owned()), ..done(Some(id), [columns.clone(), columns], Some(step)) };
+        self.ran.update_value(|ran| ran.push(done));
+    }
+
     /// Run an analysis and show it in the Output pane, first as running, then with its result.
     pub fn run_analysis(self, id: &str, run: AnalysisRun) {
         let entry = self.log(vec![
@@ -760,6 +850,7 @@ impl App {
             ("status", fields(vec![("state", text("running"))])),
             ("source", run.source.clone()),
         ]);
+        self.ran_analysis(id, &run.source, &entry);
         // A result run while the project's workspace has a current phase belongs to that phase, or
         // to the phase whose suggestions started it.
         let workspace = self.workspace();
@@ -801,6 +892,8 @@ impl App {
             "file.import" => super::project::import_data(self),
             "file.export.csv" => super::project::export(self, false),
             "file.export.xlsx" => super::project::export(self, true),
+            "file.history" => super::history_dialog::open(self),
+            "file.preferences" => super::preferences_dialog::open(self),
             "data.insert-rows" | "data.delete-rows" | "data.insert-columns" | "data.delete-columns" => self.rows_and_columns(id),
             "data.plant-floor" => super::plant_floor::set_up(self),
             "calc.super" => {
@@ -976,7 +1069,7 @@ fn browser_stores() -> (JsValue, JsValue) {
 }
 
 /// The browser's number and date conventions (v1's `regionalFor(navigator.language)`).
-fn browser_regional() -> Regional {
+pub(crate) fn browser_regional() -> Regional {
     use statlab_data::regional::{DEFAULT_REGIONAL, DateOrder, Decimal};
     let locales = js_sys::Array::of1(&JsValue::from_str(&window().navigator().language().unwrap_or_default()));
     let parts = |formatter: JsValue, value: JsValue| -> Vec<(String, String)> {
@@ -1027,6 +1120,11 @@ pub(crate) fn start(shell: Shell, parent: web_sys::HtmlElement, options: Options
     let follow = options
         .follow
         .unwrap_or_else(|| storage().and_then(|storage| storage.get_item(FOLLOW_STORAGE_KEY).ok().flatten()).as_deref() != Some("off"));
+    let preferences = storage()
+        .and_then(|storage| storage.get_item(preferences::STORAGE_KEY).ok().flatten())
+        .map(|text| Preferences::read(&text))
+        .unwrap_or_default();
+    super::preferences_dialog::show_page(&preferences);
     let env = Env {
         shell: Rc::new(RefCell::new(shell)),
         engine: Engine::new(options.make_worker),
@@ -1046,7 +1144,7 @@ pub(crate) fn start(shell: Shell, parent: web_sys::HtmlElement, options: Options
     let app = owner.with(|| App {
         lang,
         mac,
-        regional: RwSignal::new(options.regional.unwrap_or_else(browser_regional)),
+        regional: RwSignal::new(options.regional.unwrap_or_else(|| preferences.regional(browser_regional()))),
         sheet: RwSignal::new(Arc::new(empty)),
         history: StoredValue::new(History::new(Snapshot(Vec::new()))),
         sheet_touched: StoredValue::new(false),
@@ -1070,6 +1168,10 @@ pub(crate) fn start(shell: Shell, parent: web_sys::HtmlElement, options: Options
         from_top: RwSignal::new(0),
         brush: super::brush::Brushing::new(),
         notice: RwSignal::new(String::new()),
+        preferences: RwSignal::new(preferences),
+        remembered: StoredValue::new(HashMap::new()),
+        ran: StoredValue::new(SessionHistory::default()),
+        running: StoredValue::new(None),
         env: StoredValue::new_local(env),
     });
     // Restore the last worksheet and output, unless the user has already started.

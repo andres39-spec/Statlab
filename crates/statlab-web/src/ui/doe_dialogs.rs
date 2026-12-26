@@ -34,6 +34,7 @@ use statlab_report::scripts::factorial::MOST_FACTORS;
 use super::analyses::{group_count, hint, initial_columns, numeric_columns, words};
 use super::calc_tools::{count_all, fill_all, new_seed, same};
 use super::gage_dialogs::{number_box, number_reader, required};
+use super::remember::interned;
 use super::tools::{Form, Tool, check, column_choice, column_picks, empty, marked, pick, radios, text_box};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -109,17 +110,24 @@ fn design(tool: Tool, kind: Kind) -> Form {
         Kind::PlackettBurman => MOST_PB_FACTORS,
     };
     let first_k = if kind == Kind::Factorial { 3 } else { 7 };
-    let factors_text = RwSignal::new(first_k.to_string());
-    let replicates_text = RwSignal::new("1".to_owned());
-    let center_text = RwSignal::new("0".to_owned());
-    let randomize = RwSignal::new(true);
+    let factors_text = tool.start("factors", first_k.to_string());
+    let replicates_text = tool.start("replicates", "1".to_owned());
+    let center_text = tool.start("centers", "0".to_owned());
+    let randomize = tool.start("randomize", true);
     let seed_text = RwSignal::new(new_seed().to_string());
-    let runs = RwSignal::new(default_runs(kind, first_k));
-    let blocks = RwSignal::new(1usize);
+    let runs = tool.start("runs", default_runs(kind, first_k));
+    let blocks = tool.start("blocks", 1usize);
     // A row for every factor the design can have, so that what is typed survives fewer factors.
     let rows: Vec<(RwSignal<String>, RwSignal<String>, RwSignal<String>)> = factor_letters(most)
         .into_iter()
-        .map(|letter| (RwSignal::new(letter), RwSignal::new("-1".to_owned()), RwSignal::new("1".to_owned())))
+        .enumerate()
+        .map(|(j, letter)| {
+            (
+                tool.start(format!("name.{j}"), letter),
+                tool.start(format!("low.{j}"), "-1".to_owned()),
+                tool.start(format!("high.{j}"), "1".to_owned()),
+            )
+        })
         .collect();
     let whole = move |text: RwSignal<String>, low: usize, high: usize| {
         Memo::new(move |_| {
@@ -363,6 +371,29 @@ fn levels_field(tool: Tool, text: RwSignal<String>, levels: Memo<Option<serde_js
     text_box(tool, words(tool, dl::facLevels), text, shown, bad, marked(false, bad), None)
 }
 
+/// The highest order of the terms as the dialog's choices name it: every order (`15`) from as many as
+/// the factors up, and a number the choices lack as it is.
+pub(crate) fn order_word(saved: &serde_json::Value) -> Option<&'static str> {
+    let order = saved.get("order")?.as_u64()?;
+    let factors =
+        saved.get("factors").map_or(0, |factors| factors.as_array().map_or(factors.as_u64().unwrap_or(0), |list| list.len() as u64));
+    Some(if order > 3 && order >= factors { "15" } else { interned(&order.to_string()) })
+}
+
+/// Planned levels as the box that `planned_levels` reads holds them.
+fn levels_text(tool: Tool, saved: &serde_json::Value) -> Option<String> {
+    let entries: Option<Vec<String>> = saved
+        .get("levels")?
+        .as_array()?
+        .iter()
+        .map(|entry| match entry.as_array() {
+            Some(pair) => Some(pair.iter().map(|level| Some(tool.number_words(level.as_f64()?))).collect::<Option<Vec<_>>>()?.join(" ")),
+            None => Some(String::new()),
+        })
+        .collect();
+    Some(entries?.join("; "))
+}
+
 /// The planned levels typed for the factors chosen: an entry for each factor in order, with
 /// semicolons between them, each empty (its levels from the data) or its low and high level with a
 /// space between; `Some(null)` when nothing is typed, `None` when the text cannot be read.
@@ -422,15 +453,17 @@ pub(crate) fn listed_levels(text: &str, decimal: statlab_data::regional::Decimal
 /// Stat › DOE › Factorial design › Create general full factorial design.
 pub(crate) fn general(tool: Tool) -> Form {
     let regional = tool.regional;
-    let factors_text = RwSignal::new("2".to_owned());
-    let replicates_text = RwSignal::new("1".to_owned());
-    let randomize = RwSignal::new(true);
+    let factors_text = tool.start("factors", "2".to_owned());
+    let replicates_text = tool.start("replicates", "1".to_owned());
+    let randomize = tool.start("randomize", true);
     let seed_text = RwSignal::new(new_seed().to_string());
-    let blocks = RwSignal::new(1usize);
+    let blocks = tool.start("blocks", 1usize);
     let rows: Vec<(RwSignal<String>, RwSignal<String>)> = factor_letters(MOST_GENERAL_FACTORS)
         .into_iter()
         .enumerate()
-        .map(|(j, letter)| (RwSignal::new(letter), RwSignal::new(if j == 0 { "1; 2; 3" } else { "1; 2" }.to_owned())))
+        .map(|(j, letter)| {
+            (tool.start(format!("name.{j}"), letter), tool.start(format!("levels.{j}"), if j == 0 { "1; 2; 3" } else { "1; 2" }.to_owned()))
+        })
         .collect();
     let whole = move |text: RwSignal<String>, low: usize, high: usize| {
         Memo::new(move |_| {
@@ -706,15 +739,15 @@ pub(crate) fn analyze(tool: Tool) -> Form {
     };
     let initial = initial_columns(&usable, tool);
     // The first column chosen is the response.
-    let response = RwSignal::new(initial.first().map_or(-1, |&index| index as i64));
-    let factors = RwSignal::new(Vec::<usize>::new());
-    let blocks = RwSignal::new(-1_i64);
-    let order = RwSignal::new("2");
-    let curvature = RwSignal::new(true);
-    let alpha_text = RwSignal::new("0.05".to_owned());
+    let response = tool.start("response", initial.first().map_or(-1, |&index| index as i64));
+    let factors = tool.start("factors", Vec::<usize>::new());
+    let blocks = tool.start("blocks", -1_i64);
+    let order = tool.start_from("2", order_word);
+    let curvature = tool.start("curvature", true);
+    let alpha_text = tool.start("alpha", "0.05".to_owned());
     let alpha = number_reader(tool, alpha_text, |value| (!(0.000_001..=0.5).contains(&value)).then_some(dl::gageAlphaInvalid));
-    let residuals = RwSignal::new(true);
-    let levels_text = RwSignal::new(String::new());
+    let residuals = tool.start("residuals", true);
+    let levels_text = tool.start_from(String::new(), |saved| levels_text(tool, saved));
     let regional = tool.regional;
     let levels = Memo::new(move |_| levels_text.with(|text| planned_levels(text, factors.with(Vec::len), regional.decimal)));
     // A factor with other than two levels (three numbers allow a center point; the analysis checks
@@ -820,18 +853,18 @@ pub(crate) fn analyze_binary(tool: Tool) -> Form {
         worksheet.columns.iter().enumerate().filter(|(_, column)| !column.values.is_empty()).map(|(index, _)| index).collect()
     };
     let initial = initial_columns(&all, tool);
-    let response = RwSignal::new(initial.first().map_or(-1, |&index| index as i64));
-    let trials = RwSignal::new(-1_i64);
-    let event = RwSignal::new(String::new());
-    let factors = RwSignal::new(Vec::<usize>::new());
-    let blocks = RwSignal::new(-1_i64);
-    let order = RwSignal::new("2");
-    let curvature = RwSignal::new(true);
-    let link = RwSignal::new("logit");
-    let alpha_text = RwSignal::new("0.05".to_owned());
+    let response = tool.start("response", initial.first().map_or(-1, |&index| index as i64));
+    let trials = tool.start("trials", -1_i64);
+    let event = tool.start("event", String::new());
+    let factors = tool.start("factors", Vec::<usize>::new());
+    let blocks = tool.start("blocks", -1_i64);
+    let order = tool.start_from("2", order_word);
+    let curvature = tool.start("curvature", true);
+    let link = tool.start("link", "logit");
+    let alpha_text = tool.start("alpha", "0.05".to_owned());
     let alpha = number_reader(tool, alpha_text, |value| (!(0.000_001..=0.5).contains(&value)).then_some(dl::gageAlphaInvalid));
-    let residuals = RwSignal::new(true);
-    let levels_text = RwSignal::new(String::new());
+    let residuals = tool.start("residuals", true);
+    let levels_text = tool.start_from(String::new(), |saved| levels_text(tool, saved));
     let regional = tool.regional;
     let levels = Memo::new(move |_| levels_text.with(|text| planned_levels(text, factors.with(Vec::len), regional.decimal)));
     let not_two = Memo::new(move |_| {
@@ -969,14 +1002,14 @@ pub(crate) fn analyze_surface(tool: Tool) -> Form {
         worksheet.columns.iter().enumerate().filter(|(_, column)| !column.values.is_empty()).map(|(index, _)| index).collect()
     };
     let initial = initial_columns(&usable, tool);
-    let response = RwSignal::new(initial.first().map_or(-1, |&index| index as i64));
-    let factors = RwSignal::new(Vec::<usize>::new());
-    let blocks = RwSignal::new(-1_i64);
-    let model = RwSignal::new("full");
-    let alpha_text = RwSignal::new("0.05".to_owned());
+    let response = tool.start("response", initial.first().map_or(-1, |&index| index as i64));
+    let factors = tool.start("factors", Vec::<usize>::new());
+    let blocks = tool.start("blocks", -1_i64);
+    let model = tool.start("model", "full");
+    let alpha_text = tool.start("alpha", "0.05".to_owned());
     let alpha = number_reader(tool, alpha_text, |value| (!(0.000_001..=0.5).contains(&value)).then_some(dl::gageAlphaInvalid));
-    let residuals = RwSignal::new(true);
-    let levels_text = RwSignal::new(String::new());
+    let residuals = tool.start("residuals", true);
+    let levels_text = tool.start_from(String::new(), |saved| levels_text(tool, saved));
     let regional = tool.regional;
     let levels = Memo::new(move |_| levels_text.with(|text| planned_levels(text, factors.with(Vec::len), regional.decimal)));
     // A factor that takes a single value.
@@ -1061,13 +1094,13 @@ pub(crate) fn analyze_surface(tool: Tool) -> Form {
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum Surface {
+pub(super) enum Surface {
     Composite,
     BoxBehnken,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum AlphaChoice {
+pub(super) enum AlphaChoice {
     Rotatable,
     Orthogonal,
     FaceCentered,
@@ -1111,22 +1144,29 @@ fn composite_blocks_in(blocks: usize, lang: Lang) -> String {
 pub(crate) fn response_surface(tool: Tool) -> Form {
     let regional = tool.regional;
     let most = *COMPOSITE_FACTORS.end();
-    let kind = RwSignal::new(Surface::Composite);
-    let factors_text = RwSignal::new("3".to_owned());
-    let replicates_text = RwSignal::new("1".to_owned());
-    let centers_text = RwSignal::new("6".to_owned());
-    let axial_text = RwSignal::new("2".to_owned());
-    let alpha_choice = RwSignal::new(AlphaChoice::Rotatable);
-    let alpha_text = RwSignal::new("1".to_owned());
-    let inscribed = RwSignal::new(false);
-    let block_replicates = RwSignal::new(false);
-    let randomize = RwSignal::new(true);
+    let kind = tool.start("kind", Surface::Composite);
+    let factors_text = tool.start("factors", "3".to_owned());
+    let replicates_text = tool.start("replicates", "1".to_owned());
+    let centers_text = tool.start("centers", "6".to_owned());
+    let axial_text = tool.start("axialCenters", "2".to_owned());
+    let alpha_choice = tool.start("alphaChoice", AlphaChoice::Rotatable);
+    let alpha_text = tool.start("alpha", "1".to_owned());
+    let inscribed = tool.start("inscribed", false);
+    let block_replicates = tool.start("blockReplicates", false);
+    let randomize = tool.start("randomize", true);
     let seed_text = RwSignal::new(new_seed().to_string());
-    let cube = RwSignal::new(8usize);
-    let blocks = RwSignal::new(1usize);
+    let cube = tool.start("cube", 8usize);
+    let blocks = tool.start("blocks", 1usize);
     let rows: Vec<(RwSignal<String>, RwSignal<String>, RwSignal<String>)> = factor_letters(most)
         .into_iter()
-        .map(|letter| (RwSignal::new(letter), RwSignal::new("-1".to_owned()), RwSignal::new("1".to_owned())))
+        .enumerate()
+        .map(|(j, letter)| {
+            (
+                tool.start(format!("name.{j}"), letter),
+                tool.start(format!("low.{j}"), "-1".to_owned()),
+                tool.start(format!("high.{j}"), "1".to_owned()),
+            )
+        })
         .collect();
     let whole = move |text: RwSignal<String>, low: usize, high: usize| {
         Memo::new(move |_| {

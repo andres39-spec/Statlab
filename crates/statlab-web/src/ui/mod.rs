@@ -42,6 +42,7 @@ mod gage_dialogs;
 mod graph_dialogs;
 mod grid;
 mod guide;
+mod history_dialog;
 mod layout;
 mod live;
 mod means_dialogs;
@@ -54,6 +55,8 @@ mod plant_floor;
 mod plant_floor_setup;
 mod power_dialogs;
 mod pre_control_oee_dialogs;
+mod preferences_dialog;
+mod remember;
 // P9: trend analysis and decomposition.
 // P9: the correlograms.
 mod correlogram_dialogs;

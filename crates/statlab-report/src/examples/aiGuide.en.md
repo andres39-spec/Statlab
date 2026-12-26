@@ -89,7 +89,7 @@ One JSON object, like this example (its data are made up):
 
 {{example}}
 
-- `"format": "statlab-recipe"` and `"version": 2`, exactly as shown.
+- `"format": "statlab-recipe"` and `"version": 2`, exactly as shown; `"version": 3` when any step comes from “Data and Calc steps”.
 - `"name"`: the project’s title. `"description"`: what the project is about, in a sentence or two. The report opens with both.
 - `"data"`: the person’s data, as `"columns"`, each `{ "name", "type", "values" }`.
   - `"name"`: what the person calls the column, with its unit in brackets when it has one, such as "Diameter (mm)". Every column has its own name (ignoring case), up to 200 characters.
@@ -101,7 +101,7 @@ One JSON object, like this example (its data are made up):
   - Write every value, never "…" or "same as above". At most {{maxColumns}} columns and {{maxValues}} values in all. If there are more values than you can write out reliably, ask the person to import their data into StatLab themselves (File › Import data…), then write a recipe without "data" that names their columns.
 - `"steps"`: in the order they appear in the project, at most {{maxSteps}}. Each is either
   - `{ "note": "…" }`, a note in plain text, or
-  - `{ "command": "…", "settings": { … } }`, an analysis: a command and its settings from “Commands”. Give every required setting; leave out the others when their default suits. Name columns exactly as in "data".
+  - `{ "command": "…", "settings": { … } }`, an analysis: a command and its settings from “Commands”. Give every required setting; leave out the others when their default suits. Name columns exactly as in "data". A command from “Data and Calc steps” has the same form and changes the worksheet for the steps after it.
 - **Notes tell the story** for someone reading the report. Open with the question and how the data were collected; before each analysis (or group of analyses), say why it comes next and what to look for in it; end with what to decide once the results are in. Notes may quote facts the person gave you (specification limits, sample sizes, dates), never results.
 
 ## Start from the person’s problem
@@ -113,7 +113,7 @@ A good project usually goes from a picture to a verdict: first a look at the dat
 ### What StatLab can do for them
 
 - Every analysis in “Commands”, each with a reading in words, a table of the numbers behind it and notes that explain it; File › Report gathers them into one report (PDF, web page or Markdown) to share.
-- A worksheet like a spreadsheet, with Data and Calc menus to sort, take subsets, stack columns, recode values, calculate new columns and make random data; and a super calculator (Calc › Super calculator, Ctrl+K) for a quick probability or critical value. The person uses these by hand; recipes don’t run them.
+- A worksheet like a spreadsheet, with Data and Calc menus to sort, take subsets, stack columns, recode values, calculate new columns and make random data; and a super calculator (Calc › Super calculator, Ctrl+K) for a quick probability or critical value. A recipe can run the Data and Calc commands listed in “Data and Calc steps”; anything typed by hand it can’t.
 - Results that follow their data: when they correct or add values in StatLab, the analyses run again by themselves.
 - A short article for every tool at https://statlab.cc/learn/ (in Spanish, https://statlab.cc/es/aprende/): when to use it, how to read it and the mistakes to avoid. Point the person to the right one when they want to understand a chart; each command in “Commands” links to its own.
 - Help › Examples: finished example projects to look at before starting their own.
@@ -538,6 +538,24 @@ Each command lists its settings: the name, the values it takes, whether it is re
 
 {{commands}}
 
+## Data and Calc steps
+
+A recipe with `"version": 3` can also prepare the data. Each of these steps changes the worksheet, and every step after it sees what it left, so put it before the analyses that need it. Use one only when the data need it and the person agrees, say why in a note, and never use one to drop values the person hasn’t agreed to drop.
+
+- `{ "command": "data.sort", "settings": { "by": [{ "column": "Day", "descending": false }] } }`: puts the rows in order, by up to 10 columns. Every column moves together unless `"columns"` lists the ones to sort.
+- `{ "command": "data.subset", "settings": { "condition": "'Weight' > 0", "keep": true } }`: keeps the rows that meet the condition; `"keep": false` deletes them. In place of `"condition"`, `"rows"` takes a list such as "1:20, 35". Give one of the two.
+- `{ "command": "data.stack", "settings": { "columns": ["Head 1", "Head 2"], "name": "Weight", "sources": "Head" } }`: puts several columns one under the other in a new column, with where each value came from in another when `"sources"` names it.
+- `{ "command": "data.unstack", "settings": { "values": "Weight", "by": "Head" } }`: splits a column into one new column for each group of another.
+- `{ "command": "data.recode", "settings": { "column": "Head", "rules": [{ "from": "H1", "to": "Head 1" }], "name": null } }`: changes values: each `"from"` becomes its `"to"`, written as text, and the rest stay. With a `"name"` it writes a new column; with null it changes the column itself.
+- `{ "command": "data.change-type", "settings": { "column": "Lot", "to": "text" } }`: makes a column `"numeric"`, `"text"` or `"date"`.
+- `{ "command": "data.extract-date", "settings": { "column": "Day", "part": "weekday", "name": null } }`: writes a part of a date in a new column: `"year"`, `"quarter"`, `"month"`, `"day"`, `"weekday"`, `"week"`, `"hour"`, `"minute"`, `"second"` or `"date"`.
+- `{ "command": "calc.calculator", "settings": { "formula": "'Gross' - 'Tare'", "name": "Net", "store": null } }`: works out a formula for every row, with columns in single quotes. It writes a new column called `"name"`, or over the column `"store"` names.
+- `{ "command": "calc.patterned", "settings": { "first": 1, "last": 5, "step": 1, "each": 4, "list": 1, "name": "Batch" } }`: writes numbers from `"first"` to `"last"`, each one `"each"` times and the whole list `"list"` times.
+- `{ "command": "calc.random", "settings": { "distribution": "normal", "values": [10, 2], "rows": 100, "columns": 1, "name": "X", "seed": 1 } }`: draws random numbers for practice, never in place of data the person should measure. `"values"` are the distribution’s parameters, as “Distributions” lists them.
+- `{ "command": "calc.distributions", "settings": { "function": "cumulative", "distribution": "normal", "values": [0, 1], "column": "z", "name": "P" } }`: gives a distribution’s `"density"`, `"cumulative"` probability or `"inverse"` for each value of a column.
+
+Stack, unstack, recode and change type read numbers and dates written as text with a decimal point and the month first; add `"decimal": ","` or `"dateOrder": "dmy"` or `"ymd"` when the person writes them otherwise. A step that can’t run on the data stops the recipe before anything runs, and says why.
+
 ## Tests for special causes
 
 Control charts run the tests listed in "tests", by number. Tests 5 to 8 apply only to charts of means and of individual values.
@@ -556,4 +574,4 @@ These menu commands are planned for later; a recipe can’t run them yet:
 
 {{planned}}
 
-The Data and Calc menus (sorting, subsets, stacking, recoding, the calculator, random data) change the worksheet by hand; recipes don’t run them. Prepare the data yourself before writing them in "data" only when the person agrees, and say what you changed in a note.
+A recipe can’t type in cells, insert or delete rows and columns, or write the run sheet of a designed experiment or a gage study: the person does those in StatLab. Prepare the data yourself before writing them in "data" only when the person agrees, and say what you changed in a note; a step from “Data and Calc steps” is better, since the report shows it.

@@ -32,11 +32,11 @@ fn variation(tool: Tool, variability: bool) -> Form {
         let worksheet = &tool.worksheet().worksheet;
         worksheet.columns.iter().enumerate().filter(|(_, column)| !column.values.is_empty()).map(|(index, _)| index).collect()
     };
-    let response = RwSignal::new(initial_columns(&usable, tool).first().map_or(-1, |&index| index as i64));
-    let factors = RwSignal::new(Vec::<usize>::new());
-    let center = RwSignal::new("mean");
-    let model = RwSignal::new("nested");
-    let sd_chart = RwSignal::new(true);
+    let response = tool.start("response", initial_columns(&usable, tool).first().map_or(-1, |&index| index as i64));
+    let factors = tool.start("factors", Vec::<usize>::new());
+    let center = tool.start("center", "mean");
+    let model = tool.start("model", "nested");
+    let sd_chart = tool.start("sdChart", true);
     let factors_problem = Memo::new(move |_| {
         let worksheet = &tool.worksheet().worksheet;
         let count = factors.with(Vec::len);
@@ -126,12 +126,12 @@ fn level_ok(value: f64) -> bool {
 /// ratio, and the confidence level of the bias's interval.
 pub(crate) fn measurement_agreement(tool: Tool) -> Form {
     let usable = numeric_columns(&tool.worksheet().worksheet);
-    let first = RwSignal::new(usable.first().map_or(-1, |&index| index as i64));
-    let second = RwSignal::new(usable.get(1).map_or(-1, |&index| index as i64));
-    let band = RwSignal::new("range");
-    let guide_text = RwSignal::new("6".to_owned());
+    let first = tool.start("first", usable.first().map_or(-1, |&index| index as i64));
+    let second = tool.start("second", usable.get(1).map_or(-1, |&index| index as i64));
+    let band = tool.start("band", "range");
+    let guide_text = tool.start("guide", "6".to_owned());
     let guide = read_one(tool, guide_text, |value| (1.0..=100.0).contains(&value), dl::mgdGuideInvalid);
-    let level_text = RwSignal::new("95".to_owned());
+    let level_text = tool.start_level("level");
     let level = read_one(tool, level_text, level_ok, dl::mgdLevelInvalid);
     let can_submit = Signal::derive(move || {
         let (first, second) = (first.get(), second.get());
@@ -184,16 +184,16 @@ fn any_number(_: f64) -> Option<Localized> {
 /// and how wide the band is drawn.
 pub(crate) fn tolerance_parallelogram(tool: Tool) -> Form {
     let usable = numeric_columns(&tool.worksheet().worksheet);
-    let x = RwSignal::new(usable.first().map_or(-1, |&index| index as i64));
-    let y = RwSignal::new(usable.get(1).map_or(-1, |&index| index as i64));
-    let lsl_text = RwSignal::new(String::new());
-    let usl_text = RwSignal::new(String::new());
+    let x = tool.start("x", usable.first().map_or(-1, |&index| index as i64));
+    let y = tool.start("y", usable.get(1).map_or(-1, |&index| index as i64));
+    let lsl_text = tool.start("lsl", String::new());
+    let usl_text = tool.start("usl", String::new());
     let lsl = number_reader(tool, lsl_text, any_number);
     let usl = number_reader(tool, usl_text, any_number);
-    let band = RwSignal::new("sigma");
-    let k_text = RwSignal::new("3".to_owned());
+    let band = tool.start("band", "sigma");
+    let k_text = tool.start("k", "3".to_owned());
     let k = read_one(tool, k_text, |value| (0.1..=10.0).contains(&value), dl::tpdKInvalid);
-    let level_text = RwSignal::new("95".to_owned());
+    let level_text = tool.start_level("level");
     let level = read_one(tool, level_text, level_ok, dl::mgdLevelInvalid);
     // The specification's problem: a number that does not read, no limit, or the limits the wrong way round.
     let spec_problem = Memo::new(move |_| {

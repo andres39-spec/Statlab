@@ -322,6 +322,39 @@ fn the_ai_file_gives_a_worked_example_project_that_statlab_opens_and_runs_as_it_
 }
 
 #[test]
+fn the_ai_file_documents_every_data_step_with_an_example_that_runs() {
+    use statlab_data::data_steps::{DATA_STEPS, data_shape};
+    use statlab_data::json::parse;
+    use statlab_data::recipe::{StepCheck, check_step};
+    let column = |name: &str, kind: ColumnType, value: Value| Column { name: name.into(), kind, values: vec![Some(value)] };
+    let mut columns: Vec<Column> = ["Weight", "Head 1", "Head 2", "Lot", "Gross", "Tare", "z"]
+        .map(|name| column(name, ColumnType::Numeric, Value::Number(1.0)))
+        .into();
+    columns.push(column("Head", ColumnType::Text, Value::Text("H1".into())));
+    columns.push(column("Day", ColumnType::Date, Value::Number(1_796_601_600_000.0)));
+    let sheet = Worksheet { columns };
+    for (lang, heading) in [(Lang::En, "Data and Calc steps"), (Lang::Es, "Pasos de Datos y Calc")] {
+        let file = ai(lang, &empty(), false, Via::Chat);
+        let text = section(&file, heading);
+        let steps: Vec<Js> = text
+            .lines()
+            .filter_map(|line| line.strip_prefix("- `")?.split_once("`:"))
+            .map(|(step, _)| parse(step).unwrap_or_else(|_| panic!("{step}")))
+            .collect();
+        let mut ids = Vec::new();
+        for step in &steps {
+            let check = check_step(step, &sheet);
+            let StepCheck::Data { id, .. } = &check else { panic!("{check:?}") };
+            for (key, _) in data_shape(id).unwrap().fields() {
+                assert!(text.contains(&format!("\"{key}\"")), "{lang:?} {id} {key}");
+            }
+            ids.push(id.clone());
+        }
+        assert_eq!(ids, DATA_STEPS, "{lang:?}");
+    }
+}
+
+#[test]
 fn the_ai_file_matches_every_working_command_to_a_question_and_names_no_other() {
     for (lang, heading) in [(Lang::En, "Which analyses answer which question"), (Lang::Es, "Qué análisis responden qué pregunta")] {
         let mut named = command_ids(section(&ai(lang, &empty(), false, Via::Chat), heading));

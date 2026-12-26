@@ -31,8 +31,8 @@ struct Lags {
 
 impl Lags {
     fn new(tool: Tool) -> Lags {
-        let lags_text = RwSignal::new(String::new());
-        let difference_text = RwSignal::new("0".to_owned());
+        let lags_text = tool.start("lags", String::new());
+        let difference_text = tool.start("difference", "0".to_owned());
         Lags {
             lags_text,
             lags: number_reader(tool, lags_text, whole_one),
@@ -67,7 +67,7 @@ impl Lags {
 
 fn single(tool: Tool) -> Form {
     let numeric = numeric_columns(&tool.worksheet().worksheet);
-    let column = RwSignal::new(initial_columns(&numeric, tool).first().map_or(-1, |&c| c as i64));
+    let column = tool.start("column", initial_columns(&numeric, tool).first().map_or(-1, |&c| c as i64));
     let lags = Lags::new(tool);
     let can_submit = Signal::derive(move || column.get() >= 0 && lags.ok());
     Form {
@@ -108,8 +108,8 @@ pub(crate) fn partial_autocorrelation(tool: Tool) -> Form {
 pub(crate) fn cross_correlation(tool: Tool) -> Form {
     let numeric = numeric_columns(&tool.worksheet().worksheet);
     let initial = initial_columns(&numeric, tool);
-    let first = RwSignal::new(initial.first().map_or(-1, |&c| c as i64));
-    let second = RwSignal::new(initial.get(1).map_or_else(|| numeric.get(1).map_or(-1, |&c| c as i64), |&c| c as i64));
+    let first = tool.start("x", initial.first().map_or(-1, |&c| c as i64));
+    let second = tool.start("y", initial.get(1).map_or_else(|| numeric.get(1).map_or(-1, |&c| c as i64), |&c| c as i64));
     let lags = Lags::new(tool);
     let same = Memo::new(move |_| first.get() >= 0 && first.get() == second.get());
     let can_submit = Signal::derive(move || first.get() >= 0 && second.get() >= 0 && !same.get() && lags.ok());

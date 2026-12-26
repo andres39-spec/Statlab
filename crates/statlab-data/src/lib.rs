@@ -7,6 +7,7 @@ pub mod assistant;
 pub mod collate;
 mod collate_data;
 pub mod commands;
+pub mod data_steps;
 pub mod delimited;
 pub mod doe_design;
 pub mod doe_mixture;

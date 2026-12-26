@@ -89,7 +89,7 @@ Un objeto JSON, como este ejemplo (sus datos son inventados):
 
 {{example}}
 
-- `"format": "statlab-recipe"` y `"version": 2`, exactamente como se muestran.
+- `"format": "statlab-recipe"` y `"version": 2`, exactamente como se muestran; `"version": 3` cuando algún paso venga de “Pasos de Datos y Calc”.
 - `"name"`: el título del proyecto. `"description"`: de qué trata el proyecto, en una o dos frases. El reporte empieza con ambos.
 - `"data"`: los datos de la persona, como `"columns"`, cada una `{ "name", "type", "values" }`.
   - `"name"`: como llama la persona a la columna, con su unidad entre paréntesis si la tiene, como "Diámetro (mm)". Cada columna tiene su propio nombre (sin importar mayúsculas), de hasta 200 caracteres.
@@ -113,7 +113,7 @@ Un buen proyecto suele ir de una imagen a un veredicto: primero una mirada a los
 ### Lo que StatLab puede hacer por la persona
 
 - Cada análisis de “Comandos”, con una lectura en palabras, una tabla de los números que hay detrás y notas que lo explican; Archivo › Reporte los reúne en un reporte (PDF, página web o Markdown) para compartir.
-- Una hoja de trabajo como la de una hoja de cálculo, con los menús Datos y Calc para ordenar, tomar subconjuntos, apilar columnas, recodificar valores, calcular columnas nuevas y crear datos aleatorios; y una supercalculadora (Calc › Supercalculadora, Ctrl+K) para una probabilidad o un valor crítico rápidos. La persona los usa a mano; las recetas no los ejecutan.
+- Una hoja de trabajo como la de una hoja de cálculo, con los menús Datos y Calc para ordenar, tomar subconjuntos, apilar columnas, recodificar valores, calcular columnas nuevas y crear datos aleatorios; y una supercalculadora (Calc › Supercalculadora, Ctrl+K) para una probabilidad o un valor crítico rápidos. Una receta puede ejecutar los comandos de Datos y Calc que aparecen en “Pasos de Datos y Calc”; lo que se escribe a mano, no.
 - Resultados que siguen a sus datos: cuando corrige o agrega valores en StatLab, los análisis se vuelven a ejecutar solos.
 - Un artículo breve para cada herramienta en https://statlab.cc/es/aprende/ (en inglés, https://statlab.cc/learn/): cuándo usarla, cómo leerla y los errores que hay que evitar. Remite a la persona al que corresponda cuando quiera entender una gráfica; cada comando de “Comandos” enlaza al suyo.
 - Ayuda › Ejemplos: proyectos de ejemplo terminados para ver antes de empezar el suyo.
@@ -538,6 +538,24 @@ Cada comando lista sus opciones: el nombre, los valores que acepta, si es obliga
 
 {{commands}}
 
+## Pasos de Datos y Calc
+
+Una receta con `"version": 3` también puede preparar los datos. Cada uno de estos pasos cambia la hoja de trabajo, y cada paso posterior ve lo que dejó, así que ponlo antes de los análisis que lo necesitan. Usa uno solo cuando los datos lo necesiten y la persona esté de acuerdo, di por qué en una nota y nunca lo uses para quitar valores que la persona no aceptó quitar.
+
+- `{ "command": "data.sort", "settings": { "by": [{ "column": "Day", "descending": false }] } }`: pone las filas en orden, por hasta 10 columnas. Todas las columnas se mueven juntas, salvo que `"columns"` diga cuáles ordenar.
+- `{ "command": "data.subset", "settings": { "condition": "'Weight' > 0", "keep": true } }`: conserva las filas que cumplen la condición; `"keep": false` las elimina. En lugar de `"condition"`, `"rows"` recibe una lista como "1:20, 35". Da una de las dos.
+- `{ "command": "data.stack", "settings": { "columns": ["Head 1", "Head 2"], "name": "Weight", "sources": "Head" } }`: pone varias columnas una debajo de otra en una columna nueva, y en otra de dónde vino cada valor cuando `"sources"` le da nombre.
+- `{ "command": "data.unstack", "settings": { "values": "Weight", "by": "Head" } }`: separa una columna en una columna nueva por cada grupo de otra.
+- `{ "command": "data.recode", "settings": { "column": "Head", "rules": [{ "from": "H1", "to": "Head 1" }], "name": null } }`: cambia valores: cada `"from"` se vuelve su `"to"`, escritos como texto, y los demás quedan igual. Con un `"name"` escribe una columna nueva; con null cambia la misma columna.
+- `{ "command": "data.change-type", "settings": { "column": "Lot", "to": "text" } }`: convierte una columna en `"numeric"` (números), `"text"` (texto) o `"date"` (fechas).
+- `{ "command": "data.extract-date", "settings": { "column": "Day", "part": "weekday", "name": null } }`: escribe una parte de una fecha en una columna nueva: `"year"`, `"quarter"`, `"month"`, `"day"`, `"weekday"`, `"week"`, `"hour"`, `"minute"`, `"second"` o `"date"`.
+- `{ "command": "calc.calculator", "settings": { "formula": "'Gross' - 'Tare'", "name": "Net", "store": null } }`: calcula una fórmula en cada fila, con las columnas entre comillas simples. Escribe una columna nueva llamada `"name"`, o encima de la columna que diga `"store"`.
+- `{ "command": "calc.patterned", "settings": { "first": 1, "last": 5, "step": 1, "each": 4, "list": 1, "name": "Batch" } }`: escribe números de `"first"` a `"last"`, cada uno `"each"` veces y la lista completa `"list"` veces.
+- `{ "command": "calc.random", "settings": { "distribution": "normal", "values": [10, 2], "rows": 100, "columns": 1, "name": "X", "seed": 1 } }`: genera números aleatorios para practicar, nunca en lugar de datos que la persona debería medir. `"values"` son los parámetros de la distribución, como los da “Distribuciones”.
+- `{ "command": "calc.distributions", "settings": { "function": "cumulative", "distribution": "normal", "values": [0, 1], "column": "z", "name": "P" } }`: da la densidad (`"density"`), la probabilidad acumulada (`"cumulative"`) o la inversa (`"inverse"`) de una distribución para cada valor de una columna.
+
+Apilar, desapilar, recodificar y cambiar el tipo leen los números y las fechas escritos como texto con punto decimal y el mes primero; agrega `"decimal": ","` o `"dateOrder": "dmy"` o `"ymd"` cuando la persona los escriba de otra forma. Un paso que no puede ejecutarse con los datos detiene la receta antes de ejecutar nada, y dice por qué.
+
 ## Pruebas de causas especiales
 
 Las gráficas de control aplican las pruebas listadas en "tests", por número. Las pruebas 5 a 8 solo se aplican a las gráficas de medias y de valores individuales.
@@ -556,4 +574,4 @@ Estos comandos del menú llegan más adelante; una receta todavía no puede ejec
 
 {{planned}}
 
-Los menús Datos y Calc (ordenar, subconjuntos, apilar, recodificar, la calculadora, datos aleatorios) cambian la hoja a mano; las recetas no los ejecutan. Prepara tú los datos antes de escribirlos en "data" solo si la persona está de acuerdo, y di en una nota qué cambiaste.
+Una receta no puede escribir en celdas, insertar o eliminar filas y columnas, ni escribir la hoja de corridas de un experimento diseñado o de un estudio del instrumento: eso lo hace la persona en StatLab. Prepara tú los datos antes de escribirlos en "data" solo si la persona está de acuerdo, y di en una nota qué cambiaste; es mejor un paso de “Pasos de Datos y Calc”, porque el reporte lo muestra.

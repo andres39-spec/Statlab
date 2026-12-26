@@ -15,8 +15,9 @@ use wasm_bindgen::prelude::*;
 
 use super::sheet::locale_compare;
 use super::t;
-use super::tools::{count_in, formula_message, shows};
+use super::tools::{count_in, shows};
 use crate::calc_pad::{PadEntry, PadState, add_calculation, copy_text, listed_variables, parse_pad, save_text};
+use statlab_report::examples::recipe_texts::formula_message;
 
 /// Where the pad keeps its history and variables in the browser (v1's key).
 const PAD_STORAGE_KEY: &str = "statlab.calculator";

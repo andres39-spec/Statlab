@@ -13,6 +13,7 @@ use statlab_report::i18n::{Localized, dialogs as dl};
 use super::analyses::{as_i64, initial_columns, numeric_columns, other_columns, whole_number, words};
 use super::control_dialogs::sigma_words;
 use super::gage_dialogs::{number_box, number_reader, required};
+use super::remember::Kept;
 use super::tools::{Form, Tool, choice, column_choice, column_list, empty, radio, text_box};
 
 /// The most components the dialog takes, as the engine's.
@@ -69,6 +70,22 @@ fn component(tool: Tool, name: &str, stage: &'static str, kind: &'static str) ->
     }
 }
 
+/// A component as the settings hold it.
+fn saved_component(tool: Tool, saved: &Value) -> Option<Component> {
+    let words = |key: &str| Some(tool.number_words(saved.get(key)?.as_f64()?));
+    let component = component(
+        tool,
+        saved.get("name")?.as_str()?,
+        Kept::read(saved.get("stage")?, tool.regional.decimal)?,
+        Kept::read(saved.get("kind")?, tool.regional.decimal)?,
+    );
+    component.value_text.set(words("value").unwrap_or_default());
+    if let Some(k) = words("k") {
+        component.k_text.set(k);
+    }
+    Some(component)
+}
+
 /// Whether a component has anything typed in it.
 fn filled(c: &Component) -> bool {
     c.value_text.with(|text| !trim(text).is_empty())
@@ -95,24 +112,26 @@ pub(crate) fn vda5(tool: Tool) -> Form {
         (dl::vddStartRepeatability, "ms", "repeatability"),
         (dl::vddStartOperators, "mp", "standard"),
     ];
-    let components =
-        RwSignal::new(start.iter().map(|(name, stage, kind)| component(tool, name.get(lang), stage, kind)).collect::<Vec<Component>>());
+    let components = tool.start_from(
+        start.iter().map(|(name, stage, kind)| component(tool, name.get(lang), stage, kind)).collect::<Vec<Component>>(),
+        |saved| saved.get("components")?.as_array()?.iter().map(|each| saved_component(tool, each)).collect(),
+    );
     // A component added later belongs to the dialog, not to the add button.
     let owner = StoredValue::new(Owner::current());
-    let readings = RwSignal::new(-1_i64);
-    let reference_text = RwSignal::new(String::new());
+    let readings = tool.start("readings", -1_i64);
+    let reference_text = tool.start("reference", String::new());
     let reference = number_reader(tool, reference_text, any);
-    let lower_text = RwSignal::new(String::new());
-    let upper_text = RwSignal::new(String::new());
-    let tolerance_text = RwSignal::new(String::new());
+    let lower_text = tool.start("lsl", String::new());
+    let upper_text = tool.start("usl", String::new());
+    let tolerance_text = tool.start("tolerance", String::new());
     let lower = number_reader(tool, lower_text, any);
     let upper = number_reader(tool, upper_text, any);
     let tolerance = number_reader(tool, tolerance_text, positive);
-    let k_text = RwSignal::new("2".to_owned());
+    let k_text = tool.start("k", "2".to_owned());
     let k = number_reader(tool, k_text, coverage);
-    let ms_text = RwSignal::new("15".to_owned());
-    let mp_text = RwSignal::new("30".to_owned());
-    let res_text = RwSignal::new("5".to_owned());
+    let ms_text = tool.start_scaled("qMsLimit", "15".to_owned(), 100.0);
+    let mp_text = tool.start_scaled("qMpLimit", "30".to_owned(), 100.0);
+    let res_text = tool.start_scaled("resolutionLimit", "5".to_owned(), 100.0);
     let (ms_limit, mp_limit, res_limit) =
         (number_reader(tool, ms_text, limit), number_reader(tool, mp_text, limit), number_reader(tool, res_text, limit));
     // The specification's problem, shown under the tolerance.
@@ -274,19 +293,19 @@ fn percent(value: f64) -> Option<Localized> {
 /// known and how it is estimated, p₁ and α, and p₂ and β if any.
 pub(crate) fn acceptance_chart(tool: Tool) -> Form {
     let numeric = numeric_columns(&tool.worksheet().worksheet);
-    let layout = RwSignal::new("column");
-    let chosen = RwSignal::new(initial_columns(&numeric, tool).into_iter().take(1).collect::<Vec<usize>>());
-    let size_mode = RwSignal::new("number");
-    let size_text = RwSignal::new("1".to_owned());
-    let size_column = RwSignal::new(-1);
-    let method = RwSignal::new("pooled");
-    let lower_text = RwSignal::new(String::new());
-    let upper_text = RwSignal::new(String::new());
-    let sigma_text = RwSignal::new(String::new());
-    let p1_text = RwSignal::new("0.1".to_owned());
-    let alpha_text = RwSignal::new("0.05".to_owned());
-    let p2_text = RwSignal::new(String::new());
-    let beta_text = RwSignal::new("0.1".to_owned());
+    let layout = tool.start("layout", "column");
+    let chosen = tool.start("columns", initial_columns(&numeric, tool).into_iter().take(1).collect::<Vec<usize>>());
+    let size_mode = tool.start("subgroup.kind", "number");
+    let size_text = tool.start("subgroup.value", "1".to_owned());
+    let size_column = tool.start("subgroup.column", -1);
+    let method = tool.start("sigmaMethod", "pooled");
+    let lower_text = tool.start("lsl", String::new());
+    let upper_text = tool.start("usl", String::new());
+    let sigma_text = tool.start("sigma", String::new());
+    let p1_text = tool.start_scaled("p1", "0.1".to_owned(), 100.0);
+    let alpha_text = tool.start("alpha", "0.05".to_owned());
+    let p2_text = tool.start_scaled("p2", String::new(), 100.0);
+    let beta_text = tool.start("beta", "0.1".to_owned());
     let lower = number_reader(tool, lower_text, any);
     let upper = number_reader(tool, upper_text, any);
     let sigma = number_reader(tool, sigma_text, positive);

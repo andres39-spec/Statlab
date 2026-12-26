@@ -45,6 +45,12 @@ mod calc_pad;
 mod control_fields;
 
 #[cfg(any(feature = "ui", test))]
+mod preferences;
+
+#[cfg(any(feature = "ui", test))]
+mod session_history;
+
+#[cfg(any(feature = "ui", test))]
 mod grid;
 
 #[cfg(any(feature = "ui", test))]

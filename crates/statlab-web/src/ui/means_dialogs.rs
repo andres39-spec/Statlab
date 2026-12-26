@@ -9,6 +9,7 @@ use statlab_data::js::trim;
 use statlab_report::i18n::{Localized, dialogs as dl};
 
 use super::analyses::{hint, initial_columns, number, numeric_columns, whole_number, words};
+use super::remember::{either, given};
 use super::tools::{Form, Tool, boxed, choice, column_choice, column_list, empty, marked, radio, text_box};
 
 /// A number field's value: none when empty; or the reason it cannot be used.
@@ -56,10 +57,11 @@ pub(crate) struct Summary {
 }
 
 impl Summary {
-    pub(crate) fn new(tool: Tool, min: f64, with_stdev: bool) -> Self {
-        let n_text = RwSignal::new(String::new());
-        let mean_text = RwSignal::new(String::new());
-        let stdev_text = RwSignal::new(String::new());
+    /// `path` is where the settings keep it.
+    pub(crate) fn new(tool: Tool, path: &str, min: f64, with_stdev: bool) -> Self {
+        let n_text = tool.start(format!("{path}.n"), String::new());
+        let mean_text = tool.start(format!("{path}.mean"), String::new());
+        let stdev_text = tool.start(format!("{path}.stdev"), String::new());
         Summary {
             n_text,
             mean_text,
@@ -135,26 +137,31 @@ fn means(tool: Tool, test: &'static str) -> Form {
     let one = test.starts_with("one");
     let z = test == "one-z";
     let numeric = numeric_columns(&tool.worksheet().worksheet);
-    let source = RwSignal::new(if numeric.is_empty() { "summary" } else { "columns" });
+    let source = tool.start_from(if numeric.is_empty() { "summary" } else { "columns" }, |saved| {
+        either(given(saved, "summary"), "summary", if given(saved, "samples") { "stacked" } else { "columns" })
+    });
     let initial = initial_columns(&numeric, tool);
-    let chosen = RwSignal::new(initial.clone());
-    let first = RwSignal::new(initial.first().map_or(-1, |&index| index as i64));
-    let second = RwSignal::new(initial.get(1).map_or(-1, |&index| index as i64));
+    let chosen = tool.start("columns", initial.clone());
+    let first = tool.start("first", initial.first().map_or(-1, |&index| index as i64));
+    let second = tool.start("second", initial.get(1).map_or(-1, |&index| index as i64));
     // A 2-sample t's samples stacked in one column, split by a column of groups.
     let all_columns: Vec<usize> = (0..tool.worksheet().worksheet.columns.len()).collect();
-    let stacked_samples = RwSignal::new(initial.first().map_or(-1, |&index| index as i64));
+    let stacked_samples = tool.start("samples", initial.first().map_or(-1, |&index| index as i64));
     let stacked_groups =
-        RwSignal::new(all_columns.iter().find(|&&index| Some(&index) != initial.first()).map_or(-1, |&index| index as i64));
+        tool.start("groups", all_columns.iter().find(|&&index| Some(&index) != initial.first()).map_or(-1, |&index| index as i64));
     let stacked_same = Signal::derive(move || stacked_samples.get() >= 0 && stacked_samples.get() == stacked_groups.get());
-    let samples = [Summary::new(tool, if z { 1.0 } else { 2.0 }, !z), Summary::new(tool, 2.0, true)];
-    let sigma_text = RwSignal::new(String::new());
+    let samples = [
+        Summary::new(tool, if test == "two-t" { "summary.first" } else { "summary" }, if z { 1.0 } else { 2.0 }, !z),
+        Summary::new(tool, "summary.second", 2.0, true),
+    ];
+    let sigma_text = tool.start("sigma", String::new());
     let sigma = read(tool, sigma_text, positive);
-    let hypothesized_text = RwSignal::new(if one { String::new() } else { "0".to_owned() });
+    let hypothesized_text = tool.start("hypothesized", if one { String::new() } else { "0".to_owned() });
     let hypothesized = read(tool, hypothesized_text, any);
-    let alternative = RwSignal::new("not-equal");
-    let level_text = RwSignal::new("95".to_owned());
+    let alternative = tool.start("alternative", "not-equal");
+    let level_text = tool.start_level("level");
     let level = read(tool, level_text, |value| (!(1.0..=99.99).contains(&value)).then_some(dl::meansLevelInvalid));
-    let pooled = RwSignal::new(false);
+    let pooled = tool.start("pooled", false);
 
     let same_columns = Signal::derive(move || !one && first.get() >= 0 && first.get() == second.get());
     let data_ok = Signal::derive(move || {

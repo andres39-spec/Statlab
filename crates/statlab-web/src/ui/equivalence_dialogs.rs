@@ -12,6 +12,7 @@ use statlab_report::scripts::graphs::group_index;
 use super::analyses::{hint, initial_columns, numeric_columns, words};
 use super::association_dialogs::{Read, field_of, read};
 use super::means_dialogs::Summary;
+use super::remember::{either, given};
 use super::sheet::natural_order;
 use super::tools::{Form, Tool, boxed, choice, column_choice, empty, marked, radio, text_box};
 
@@ -37,11 +38,11 @@ struct Limits {
 
 impl Limits {
     fn new(tool: Tool) -> Self {
-        let lower_text = RwSignal::new(String::new());
-        let upper_text = RwSignal::new(String::new());
-        let level_text = RwSignal::new("95".to_owned());
+        let lower_text = tool.start("lower", String::new());
+        let upper_text = tool.start("upper", String::new());
+        let level_text = tool.start_level("level");
         Limits {
-            hypothesis: RwSignal::new("between"),
+            hypothesis: tool.start("hypothesis", "between"),
             lower_text,
             upper_text,
             lower: read(tool, lower_text, any, dl::capNumberInvalid),
@@ -117,13 +118,14 @@ fn forms(ratio: bool) -> Vec<(&'static str, Localized)> {
 /// 1-sample: a sample's mean against a target.
 pub(crate) fn one_sample(tool: Tool) -> Form {
     let numeric = numeric_columns(&tool.worksheet().worksheet);
-    let source = RwSignal::new(if numeric.is_empty() { "summary" } else { "columns" });
+    let source = tool
+        .start_from(if numeric.is_empty() { "summary" } else { "columns" }, |saved| either(given(saved, "summary"), "summary", "columns"));
     let initial = initial_columns(&numeric, tool);
-    let column = RwSignal::new(initial.first().map_or(-1, |&index| index as i64));
-    let summary = Summary::new(tool, 2.0, true);
-    let target_text = RwSignal::new("0".to_owned());
+    let column = tool.start("column", initial.first().map_or(-1, |&index| index as i64));
+    let summary = Summary::new(tool, "summary", 2.0, true);
+    let target_text = tool.start("target", "0".to_owned());
     let target = read(tool, target_text, any, dl::capNumberInvalid);
-    let multiply = RwSignal::new(false);
+    let multiply = tool.start("multiply", false);
     let limits = Limits::new(tool);
     let positive = Signal::stored(false);
     let target_ok = Signal::derive(move || target.with(|(value, _)| value.is_some_and(|target| !multiply.get() || target > 0.0)));
@@ -193,13 +195,15 @@ pub(crate) fn one_sample(tool: Tool) -> Form {
 /// 2-sample and paired: a test sample against a reference, as a difference or a ratio.
 fn two(tool: Tool, paired: bool) -> Form {
     let numeric = numeric_columns(&tool.worksheet().worksheet);
-    let source = RwSignal::new(if numeric.is_empty() && !paired { "summary" } else { "columns" });
+    let source = tool.start_from(if numeric.is_empty() && !paired { "summary" } else { "columns" }, |saved| {
+        either(given(saved, "summary"), "summary", "columns")
+    });
     let initial = initial_columns(&numeric, tool);
-    let test = RwSignal::new(initial.first().map_or(-1, |&index| index as i64));
-    let reference = RwSignal::new(initial.get(1).map_or(-1, |&index| index as i64));
-    let samples = [Summary::new(tool, 2.0, true), Summary::new(tool, 2.0, true)];
-    let form = RwSignal::new("difference");
-    let pooled = RwSignal::new(false);
+    let test = tool.start("test", initial.first().map_or(-1, |&index| index as i64));
+    let reference = tool.start("reference", initial.get(1).map_or(-1, |&index| index as i64));
+    let samples = [Summary::new(tool, "summary.test", 2.0, true), Summary::new(tool, "summary.reference", 2.0, true)];
+    let form = tool.start("form", "difference");
+    let pooled = tool.start("pooled", false);
     let limits = Limits::new(tool);
     let positive = Signal::derive(move || form.get() != "difference");
     let summarized = Signal::derive(move || !paired && source.get() == "summary");
@@ -287,10 +291,10 @@ pub(crate) fn crossover(tool: Tool) -> Form {
     let numeric = numeric_columns(&tool.worksheet().worksheet);
     let used = tool.used_columns();
     let initial = initial_columns(&numeric, tool);
-    let response = RwSignal::new(initial.first().or(numeric.first()).map_or(-1, |&index| index as i64));
-    let subject = RwSignal::new(other(&used, &[response.get_untracked()]));
-    let period = RwSignal::new(other(&used, &[response.get_untracked(), subject.get_untracked()]));
-    let treatment = RwSignal::new(other(&used, &[response.get_untracked(), subject.get_untracked(), period.get_untracked()]));
+    let response = tool.start("column", initial.first().or(numeric.first()).map_or(-1, |&index| index as i64));
+    let subject = tool.start("subject", other(&used, &[response.get_untracked()]));
+    let period = tool.start("period", other(&used, &[response.get_untracked(), subject.get_untracked()]));
+    let treatment = tool.start("treatment", other(&used, &[response.get_untracked(), subject.get_untracked(), period.get_untracked()]));
     // The treatment column's values as shown, in the order the analysis takes them.
     let levels = Memo::new(move |_| {
         let column = treatment.get();
@@ -300,7 +304,7 @@ pub(crate) fn crossover(tool: Tool) -> Form {
             .flatten()
             .map_or_else(Vec::new, |index| index.labels)
     });
-    let test_text = RwSignal::new(levels.get_untracked().last().cloned().unwrap_or_default());
+    let test_text = tool.start("testLevel", levels.get_untracked().last().cloned().unwrap_or_default());
     Effect::new(move |previous: Option<i64>| {
         let column = treatment.get();
         if previous.is_some_and(|previous| previous != column) {
@@ -308,7 +312,7 @@ pub(crate) fn crossover(tool: Tool) -> Form {
         }
         column
     });
-    let form = RwSignal::new("difference");
+    let form = tool.start("form", "difference");
     let limits = Limits::new(tool);
     let positive = Signal::derive(move || form.get() == "log");
     let same = Signal::derive(move || {

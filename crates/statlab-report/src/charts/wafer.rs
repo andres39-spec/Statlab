@@ -5,6 +5,7 @@
 use std::collections::HashMap;
 
 use super::axes::{clip, text_width};
+use super::levels::{Mesh, between, fill, refine};
 use super::shapes::{Anchor, CATEGORY_FILLS, ColorRole, DIVERGING_7, Drawing, Point, RAMP, Shape};
 
 pub struct WaferSite {
@@ -76,6 +77,20 @@ impl WaferColors {
         }
     }
 
+    /// The levels the colors change at, and the colors from the lowest up.
+    fn bands(&self) -> (Vec<f64>, Vec<ColorRole>) {
+        let sevenths = (1..7).map(f64::from);
+        match self {
+            WaferColors::Sequential { low, high } if high > low => {
+                (sevenths.map(|k| low + (high - low) * k / 7.0).collect(), RAMP.to_vec())
+            }
+            WaferColors::Diverging { target, reach } if *reach > 0.0 => {
+                (sevenths.map(|k| target + reach * (k / 3.5 - 1.0)).collect(), DIVERGING_7.to_vec())
+            }
+            _ => (Vec::new(), vec![self.of(0.0).0]),
+        }
+    }
+
     fn of(&self, value: f64) -> (ColorRole, ColorRole) {
         let step = self.step(value);
         match self {
@@ -131,19 +146,6 @@ fn mark_size(sites: &[WaferSite], codes: bool) -> (f64, f64, bool) {
     (half, half, false)
 }
 
-/// The mesh's value at a place, in shares of the wafer's square from its lower left corner.
-fn between(shading: &[Vec<f64>], u: f64, v: f64) -> f64 {
-    let last = shading.len() - 1;
-    let place = |t: f64| {
-        let at = (t.clamp(0.0, 1.0) * last as f64).min(last as f64);
-        let low = (at.floor() as usize).min(last - 1);
-        (low, at - low as f64)
-    };
-    let ((a, s), (b, t)) = (place(u), place(v));
-    let row = |b: usize| shading[b][a] * (1.0 - s) + shading[b][a + 1] * s;
-    row(b) * (1.0 - t) + row(b + 1) * t
-}
-
 fn circle_path(cx: f64, cy: f64, r: f64) -> Vec<Point> {
     (0..=72).map(|k| f64::from(k) * std::f64::consts::PI / 36.0).map(|a| [cx + r * a.cos(), cy + r * a.sin()]).collect()
 }
@@ -157,46 +159,19 @@ fn panel(shapes: &mut Vec<Shape>, input: &WaferInput, panel: &WaferPanel, series
     };
     shapes.push(Shape::circle(cx, cy, r, Some(ColorRole::Paper), ColorRole::Axis, 0.0).part("wafer"));
     let shaded = panel.shading.len() >= 2 && codes.is_none();
+    let shading = if shaded {
+        let cells: usize = if alone { 64 } else { 32 };
+        refine(panel.shading, cells.div_ceil(panel.shading.len() - 1))
+    } else {
+        Vec::new()
+    };
     if shaded {
-        // Rows of short runs, each one color, cut at the wafer's edge.
-        let cell = if alone { 2.0 } else { 3.0 };
-        let rows = (2.0 * r / cell).ceil() as usize;
-        let tall = 2.0 * r / rows as f64;
-        for row in 0..rows {
-            let middle = -r + (row as f64 + 0.5) * tall;
-            let reach = (r * r - middle * middle).max(0.0).sqrt();
-            let steps = ((2.0 * reach / cell).ceil() as usize).max(1);
-            let wide = 2.0 * reach / steps as f64;
-            let mut run: Option<(usize, ColorRole)> = None;
-            let color_at = |k: usize| {
-                let x = -reach + (k as f64 + 0.5) * wide;
-                input.colors.of(between(panel.shading, (x / r + 1.0) / 2.0, (1.0 - middle / r) / 2.0)).0
-            };
-            for k in 0..=steps {
-                let color = (k < steps).then(|| color_at(k));
-                if let Some((from, held)) = run {
-                    if color != Some(held) {
-                        // Down into the next row, which is drawn over it, so no seam shows between them.
-                        let left = cx - reach + from as f64 * wide;
-                        shapes.push(
-                            Shape::rect(
-                                left,
-                                cy + middle - tall / 2.0,
-                                (k - from) as f64 * wide,
-                                if row + 1 < rows { tall + 1.0 } else { tall },
-                                Some(held),
-                                held,
-                                0.0,
-                            )
-                            .part("shade"),
-                        );
-                        run = color.map(|color| (k, color));
-                    }
-                } else {
-                    run = color.map(|color| (k, color));
-                }
-            }
-        }
+        let along = |k: usize, count: usize| 2.0 * r * k as f64 / (count - 1) as f64;
+        let xs: Vec<f64> = (0..shading[0].len()).map(|i| cx - r + along(i, shading[0].len())).collect();
+        // The mesh's first row is the lowest.
+        let ys: Vec<f64> = (0..shading.len()).map(|j| cy + r - along(j, shading.len())).collect();
+        let (levels, colors) = input.colors.bands();
+        fill(shapes, &Mesh { xs: &xs, ys: &ys, z: &shading }, &levels, &colors, Some((cx, cy, r)), "shade");
     }
     let (half_w, half_h, dies) = mark_size(&panel.sites, codes.is_some());
     let (half_w, half_h) = (half_w * scale, half_h * scale);
@@ -242,7 +217,7 @@ fn panel(shapes: &mut Vec<Shape>, input: &WaferInput, panel: &WaferPanel, series
                 // Over the site rather than under it where the wafer's edge or the notch would cross it.
                 let crossed = ((x - cx).abs() + text_width(&site.text, font) / 2.0).hypot(below - cy) > r - 2.0;
                 let at = if crossed || below > cy + r - 10.0 { y - radius_of - 4.0 } else { below };
-                (at, if shaded { shade_ink(input, panel, site) } else { ColorRole::Text })
+                (at, if shaded { shade_ink(input, &shading, site) } else { ColorRole::Text })
             };
             shapes.push(Shape::text(x, at, site.text.clone(), ink).anchor(Anchor::Middle).size(font).part("value"));
         }
@@ -268,9 +243,9 @@ fn panel(shapes: &mut Vec<Shape>, input: &WaferInput, panel: &WaferPanel, series
 }
 
 /// Ink that reads on the shading under a site's value.
-fn shade_ink(input: &WaferInput, panel: &WaferPanel, site: &WaferSite) -> ColorRole {
+fn shade_ink(input: &WaferInput, shading: &[Vec<f64>], site: &WaferSite) -> ColorRole {
     let share = |v: f64| (v / input.diameter * 2.0 + 1.0) / 2.0;
-    input.colors.of(between(panel.shading, share(site.x), share(site.y))).1
+    input.colors.of(between(shading, share(site.x), share(site.y))).1
 }
 
 pub fn wafer_drawing(input: &WaferInput) -> Drawing {

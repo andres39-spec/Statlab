@@ -28,7 +28,7 @@ use std::collections::HashMap;
 use serde::Deserialize;
 use serde_json::{Value, json};
 use statlab_data::json::{self, Js, from_serde};
-use statlab_data::recipe::check_step;
+use statlab_data::recipe::check_steps;
 use statlab_data::regional::{DEFAULT_REGIONAL, Regional};
 use statlab_data::worksheet::Worksheet;
 
@@ -86,7 +86,8 @@ fn run_command(command: &str, input: &Value) -> Result<Value, String> {
     let natural = natural_order(&ranks);
     if command == "build.steps" {
         let steps: Vec<Value> = parse(input, "steps", || Err("The input lacks the steps.".to_owned()))?;
-        let checks: Vec<_> = steps.iter().map(|step| check_step(&from_serde(step), &worksheet)).collect();
+        let steps: Vec<Js> = steps.iter().map(from_serde).collect();
+        let checks = check_steps(&steps, &worksheet);
         let outputs: Vec<EngineOutput> = parse(input, "outputs", || Ok(Vec::new()))?;
         let ids: Vec<String> = parse(input, "ids", || Ok(Vec::new()))?;
         let author: Option<String> = parse(input, "author", || Ok(None))?;
@@ -107,7 +108,7 @@ fn run_command(command: &str, input: &Value) -> Result<Value, String> {
         };
         let mut ids = ids.into_iter();
         let mut new_id = || ids.next().unwrap_or_default();
-        let entries = run_steps(&checks, &options, &mut engine, &mut new_id, &mut |_| {})?;
+        let (entries, _) = run_steps(&checks, &options, &mut engine, &mut new_id, &mut |_| {})?;
         if let Some(failure) = failure {
             return Err(failure);
         }

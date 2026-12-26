@@ -10,6 +10,7 @@ use statlab_report::i18n::{Localized, dialogs as dl};
 
 use super::analyses::{initial_columns, numeric_columns, words};
 use super::gage_dialogs::{number_box, number_reader, required};
+use super::remember::either;
 use super::tools::{Form, Tool, check, column_choice, empty, radios};
 
 fn length_ok(value: f64) -> Option<Localized> {
@@ -45,22 +46,22 @@ pub(crate) fn double_exponential(tool: Tool) -> Form {
 
 fn smoothing(tool: Tool, method: &'static str) -> Form {
     let numeric = numeric_columns(&tool.worksheet().worksheet);
-    let column = RwSignal::new(initial_columns(&numeric, tool).first().map_or(-1, |&c| c as i64));
+    let column = tool.start("column", initial_columns(&numeric, tool).first().map_or(-1, |&c| c as i64));
     let moving = method == "moving-average";
-    let length_text = RwSignal::new("3".to_owned());
+    let length_text = tool.start("length", "3".to_owned());
     let length = number_reader(tool, length_text, length_ok);
     let length_error = required(tool, length, length_text);
-    let centered = RwSignal::new(false);
-    let weights = RwSignal::new("optimal");
-    let alpha_text = RwSignal::new("0.2".to_owned());
-    let gamma_text = RwSignal::new("0.2".to_owned());
+    let centered = tool.start("centered", false);
+    let weights = tool.start_from("optimal", |saved| either(saved.get("optimal")?.as_bool()?, "optimal", "given"));
+    let alpha_text = tool.start("alpha", "0.2".to_owned());
+    let gamma_text = tool.start("gamma", "0.2".to_owned());
     let alpha = number_reader(tool, alpha_text, weight_ok);
     let gamma = number_reader(tool, gamma_text, weight_ok);
     let alpha_error = required(tool, alpha, alpha_text);
     let gamma_error = required(tool, gamma, gamma_text);
-    let forecasts_text = RwSignal::new(String::new());
+    let forecasts_text = tool.start("forecasts", String::new());
     let forecasts = number_reader(tool, forecasts_text, forecasts_ok);
-    let origin_text = RwSignal::new(String::new());
+    let origin_text = tool.start("origin", String::new());
     let origin = number_reader(tool, origin_text, origin_ok);
     let given = move || weights.get() == "given";
     let can_submit = Signal::derive(move || {

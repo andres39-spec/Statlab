@@ -14,6 +14,7 @@ use statlab_report::views::distribution_text::distribution_name;
 
 use super::analyses::{initial_columns, number, numeric_columns, words};
 use super::calc_tools::{DistributionState, distribution_fields};
+use super::remember::{at, given};
 use super::tools::{Form, Tool, check, choice, column_list, empty, marked, radio, text_box};
 
 /// The distributions a probability plot fits (`PLOT_DISTRIBUTIONS`).
@@ -23,10 +24,14 @@ const PLOT_DISTRIBUTIONS: [&str; 4] = ["normal", "lognormal", "exponential", "we
 /// Weibull.
 pub(crate) fn probability_plot(tool: Tool) -> Form {
     let numeric = numeric_columns(&tool.worksheet().worksheet);
-    let chosen = RwSignal::new(initial_columns(&numeric, tool));
-    let distribution = RwSignal::new("normal");
-    let intervals = RwSignal::new(true);
-    let level_text = RwSignal::new("95".to_owned());
+    let chosen = tool.start("columns", initial_columns(&numeric, tool));
+    let distribution = tool.start("distribution", "normal");
+    let intervals = tool.start_from(true, |saved| Some(given(saved, "level")));
+    let level_text = if tool.saved().is_some_and(|saved| !given(&saved, "level")) {
+        tool.start_from(tool.usual_level(), |_| None)
+    } else {
+        tool.start_level("level")
+    };
     let level = Memo::new(move |_| level_text.with(|text| number(tool, text)));
     let level_ok = Signal::derive(move || !intervals.get() || level.get().is_some_and(|level| (50.0..=99.9).contains(&level)));
     Form {
@@ -106,15 +111,30 @@ fn shade_of(tool: Tool, area: &str, by: &str, probability: &str, xs: &[String; 2
 /// Graph › Distribution plot: one to four distributions, or one with an area shaded.
 pub(crate) fn distribution_plot(tool: Tool) -> Form {
     let regional = tool.regional;
-    let next_key = StoredValue::new(1_u32);
-    let states = RwSignal::new(vec![(0_u32, DistributionState::new(DistributionId::Normal, regional))]);
+    let states = tool.start_from(vec![(0_u32, DistributionState::new(DistributionId::Normal, regional))], |saved| {
+        let saved: Option<Vec<(u32, DistributionState)>> = saved
+            .get("distributions")?
+            .as_array()?
+            .iter()
+            .enumerate()
+            .map(|(key, each)| Some((key as u32, DistributionState::of(each.get("id")?.as_str()?, each.get("values")?, regional)?)))
+            .collect();
+        saved.filter(|states| !states.is_empty())
+    });
+    let next_key = StoredValue::new(states.with_untracked(Vec::len) as u32);
     // A distribution added later belongs to the dialog, not to the add button, which leaves the
     // page at four distributions and would take their signals with it.
     let owner = StoredValue::new(Owner::current());
-    let area = RwSignal::new("none");
-    let by = RwSignal::new("probability");
-    let probability_text = RwSignal::new(if regional.decimal == Decimal::Comma { "0,05" } else { "0.05" }.to_owned());
-    let x_texts = [RwSignal::new(String::new()), RwSignal::new(String::new())];
+    let area = tool.start("shade.area", "none");
+    let by = tool.start("shade.by", "probability");
+    let probability_text = tool.start_from(if regional.decimal == Decimal::Comma { "0,05" } else { "0.05" }.to_owned(), |saved| {
+        (at(saved, "shade.by")? == "probability").then(|| at(saved, "shade.values.0")?.as_f64().map(|p| tool.number_words(p)))?
+    });
+    let x_texts = [0, 1].map(|i| {
+        tool.start_from(String::new(), |saved| {
+            (at(saved, "shade.by")? == "x").then(|| at(saved, &format!("shade.values.{i}"))?.as_f64().map(|x| tool.number_words(x)))?
+        })
+    });
 
     // Each distribution's parameters, or the problem with them.
     let read = Memo::new(move |_| {

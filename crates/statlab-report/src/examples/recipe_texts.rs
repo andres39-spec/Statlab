@@ -5,7 +5,9 @@
 
 use crate::examples::docs;
 use crate::examples::recipe_strings as words;
-use crate::i18n::{Lang, Localized, plural, translate};
+use crate::i18n::{Lang, Localized, plural, strings as ui, translate};
+use statlab_data::data_steps::ChangeProblem;
+use statlab_data::formula::{FormulaError, FormulaErrorCode};
 use statlab_data::recipe::{RecipeError, StepProblem};
 use statlab_data::recipe_data::DataProblem;
 use statlab_data::shape::ProblemKind;
@@ -47,6 +49,7 @@ pub fn problem_text(problem: &StepProblem, id: Option<&str>, lang: Lang) -> Stri
             };
             t(&text, lang, &[("path", &problem.path), ("expected", problem.expected.as_deref().unwrap_or_default())])
         }
+        StepProblem::Change(problem) => change_text(problem, lang),
         StepProblem::Rules => {
             let rules = id.and_then(docs::rules).unwrap_or_else(docs::no_rules);
             format!("{} {}", words::recipeRules.get(lang), rules.get(lang))
@@ -121,4 +124,52 @@ pub fn data_problem_text(problem: &DataProblem, lang: Lang) -> String {
 pub fn recipe_start_log(name: &str, rows: usize) -> (Localized, Vec<(&'static str, String)>) {
     let quoted = if name.is_empty() { String::new() } else { format!(" {}", quote(name)) };
     (plural(rows as f64, words::runRecipeLogStartedOne, words::runRecipeLogStarted), vec![("rows", rows.to_string()), ("name", quoted)])
+}
+
+/// A formula error in words, with where it is (`formulaMessage`): "There is no column named
+/// “Diametr”. (at character 1)"
+pub fn formula_message(error: &FormulaError, lang: Lang) -> String {
+    use FormulaErrorCode as Code;
+    let text = match error.code {
+        Code::Empty => ui::formulaEmpty,
+        Code::Unexpected => ui::formulaUnexpected,
+        Code::UnexpectedEnd => ui::formulaUnexpectedEnd,
+        Code::Unclosed => ui::formulaUnclosed,
+        Code::UnterminatedText => ui::formulaUnterminated,
+        Code::UnknownColumn => ui::formulaUnknownColumn,
+        Code::UnknownFunction => ui::formulaUnknownFunction,
+        Code::Arguments => ui::formulaArguments,
+        Code::NeedsNumbers => ui::formulaNeedsNumbers,
+        Code::NeedsText => ui::formulaNeedsText,
+        Code::NeedsDates => ui::formulaNeedsDates,
+        Code::CannotCompare => ui::formulaCannotCompare,
+        Code::IfTypes => ui::formulaIfTypes,
+        Code::ReservedName => ui::formulaReservedName,
+        Code::UnknownName => ui::formulaUnknownName,
+        Code::TooComplex => ui::formulaTooComplex,
+    };
+    let message = translate(&text, lang, &[("detail", error.detail.as_deref().unwrap_or_default())]);
+    if error.code == Code::Empty {
+        return message;
+    }
+    let position = (error.position + 1).to_string();
+    translate(&ui::previewAt, lang, &[("message", &message), ("position", &position)])
+}
+
+/// What a Data or Calc step cannot do, in words.
+pub fn change_text(problem: &ChangeProblem, lang: Lang) -> String {
+    let max = if lang == Lang::Es { "1.000.000" } else { "1,000,000" };
+    match problem {
+        ChangeProblem::Column => t(&words::recipeNotOnSheet, lang, &[]),
+        ChangeProblem::Formula(error) => t(&words::recipeFormula, lang, &[("problem", &formula_message(error, lang))]),
+        ChangeProblem::Condition => t(&ui::conditionNotLogical, lang, &[]),
+        ChangeProblem::ConditionOrRows => t(&words::recipeConditionOrRows, lang, &[]),
+        ChangeProblem::Rows => t(&ui::badRowNumbers, lang, &[]),
+        ChangeProblem::SameColumn => t(&words::recipeSameColumn, lang, &[]),
+        ChangeProblem::NoDates => t(&words::recipeNoDates, lang, &[]),
+        ChangeProblem::NoNumbers => t(&words::recipeNoNumbers, lang, &[]),
+        ChangeProblem::Pattern => t(&words::recipePattern, lang, &[("max", max)]),
+        ChangeProblem::TooMany => t(&words::recipeTooManyValues, lang, &[("max", max)]),
+        ChangeProblem::Parameters => t(&words::recipeParameters, lang, &[]),
+    }
 }

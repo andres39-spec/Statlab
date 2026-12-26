@@ -12,6 +12,7 @@ use statlab_report::i18n::{Localized, dialogs as dl};
 use statlab_report::scripts::category_graphs::MAX_NAMED_SLICES;
 
 use super::analyses::{group_count, hint, number, numeric_columns, selected, variable_name, words};
+use super::remember::given;
 use super::tools::{Form, Tool, check, choice, column_choice, column_picks, empty, marked, radios, text_box};
 
 /// The most pies a By column may ask for (`MAX_PIE_GROUPS`).
@@ -70,20 +71,22 @@ pub(crate) fn bar_chart(tool: Tool) -> Form {
     // selected (or first) text column.
     let selected_numbers: Vec<usize> = chosen_now.iter().copied().filter(|index| numeric.contains(index)).collect();
     let first_text = chosen_now.iter().chain(&used).copied().find(|&index| is_text(tool, index));
-    let bars = RwSignal::new(if selected_numbers.is_empty() { "counts" } else { "table" });
-    let ys = RwSignal::new(selected_numbers.iter().copied().take(MAX_BAR_VARIABLES).collect::<Vec<usize>>());
-    let stat = RwSignal::new("mean");
+    let bars = tool.start("bars", if selected_numbers.is_empty() { "counts" } else { "table" });
+    let ys = tool.start("ys", selected_numbers.iter().copied().take(MAX_BAR_VARIABLES).collect::<Vec<usize>>());
+    let stat = tool.start("stat", "mean");
     let start_first = match first_text {
+        // Settings with no category, a table of values by row, keep it so.
+        _ if tool.restored() => -1,
         Some(index) => index as i64,
         None if !selected_numbers.is_empty() => -1,
         None => chosen_now.first().or(used.first()).map_or(-1, |&index| index as i64),
     };
-    let first = RwSignal::new(start_first);
-    let second = RwSignal::new(-1);
-    let layout = RwSignal::new("cluster");
-    let percent = RwSignal::new("none");
-    let order = RwSignal::new("alphabetical");
-    let labels = RwSignal::new(false);
+    let first = tool.start("categories.0", start_first);
+    let second = tool.start("categories.1", -1);
+    let layout = tool.start("layout", "cluster");
+    let percent = tool.start("percent", "none");
+    let order = tool.start("order", "alphabetical");
+    let labels = tool.start("labels", false);
 
     let state = {
         let numeric = numeric.clone();
@@ -298,18 +301,21 @@ pub(crate) fn pie_chart(tool: Tool) -> Form {
     let first_text = chosen_now.iter().chain(&used).copied().find(|&index| is_text(tool, index));
     // Selected numbers start as a table of values labelled by the first text column.
     let as_table = !selected_numbers.is_empty() && first_text.is_some();
-    let pies = RwSignal::new(if as_table { "table" } else { "counts" });
-    let columns = RwSignal::new(if as_table {
-        selected_numbers.iter().copied().take(MAX_PIES).collect::<Vec<usize>>()
-    } else {
-        first_text.or(chosen_now.first().copied()).or(used.first().copied()).into_iter().collect()
-    });
-    let label_column = RwSignal::new(first_text.map_or(-1, |index| index as i64));
-    let by = RwSignal::new(-1);
-    let order = RwSignal::new("decreasing");
-    let combine = RwSignal::new(false);
-    let combine_text = RwSignal::new("5".to_owned());
-    let labels = RwSignal::new("percent");
+    let pies = tool.start("pies", if as_table { "table" } else { "counts" });
+    let columns = tool.start(
+        "columns",
+        if as_table {
+            selected_numbers.iter().copied().take(MAX_PIES).collect::<Vec<usize>>()
+        } else {
+            first_text.or(chosen_now.first().copied()).or(used.first().copied()).into_iter().collect()
+        },
+    );
+    let label_column = tool.start("categories", first_text.map_or(-1, |index| index as i64));
+    let by = tool.start("by", -1);
+    let order = tool.start("order", "decreasing");
+    let combine = tool.start_from(false, |saved| Some(given(saved, "combine")));
+    let combine_text = tool.start_from("5".to_owned(), |saved| saved.get("combine")?.as_f64().map(|percent| tool.number_words(percent)));
+    let labels = tool.start("labels", "percent");
 
     let table = Memo::new(move |_| pies.get() == "table");
     let choices = {

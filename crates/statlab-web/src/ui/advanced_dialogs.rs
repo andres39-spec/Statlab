@@ -133,13 +133,14 @@ pub(crate) fn parallel(tool: Tool) -> Form {
     let numeric = numeric_columns(&tool.worksheet().worksheet);
     let start = initial_columns(&numeric, tool);
     // The axes in the order drawn: a column just chosen goes to the end, and none moves by itself.
-    let chosen = RwSignal::new(if start.len() >= 2 {
+    let usual = if start.len() >= 2 {
         start
     } else if numeric.len() <= 8 {
         numeric.clone()
     } else {
         Vec::new()
-    });
+    };
+    let chosen = tool.start("columns", usual);
     let picked = RwSignal::new(chosen.get_untracked());
     Effect::new(move |_| {
         let picked = picked.get();
@@ -150,9 +151,9 @@ pub(crate) fn parallel(tool: Tool) -> Form {
     });
     // A memo, so that moving an axis redraws the rows and not the list, whose buttons keep the focus.
     let several = Memo::new(move |_| chosen.with(Vec::len) >= 2);
-    let flipped = RwSignal::new(Vec::<usize>::new());
-    let scale = RwSignal::new("range");
-    let group = RwSignal::new(-1);
+    let flipped = tool.start("flipped", Vec::<usize>::new());
+    let scale = tool.start("scale", "range");
+    let group = tool.start("group", -1_i64);
     let labels = Memo::new(move |_| {
         let natural = natural_order();
         usize::try_from(group.get())
@@ -160,8 +161,16 @@ pub(crate) fn parallel(tool: Tool) -> Form {
             .and_then(|column| group_index(&tool.worksheet().worksheet, Some(column), tool.regional, &natural))
             .map_or_else(Vec::new, |index| index.labels)
     });
-    let top = RwSignal::new(0);
-    Effect::new(move |_| top.set(labels.with(Vec::len).saturating_sub(1)));
+    // The last group is on top until another is chosen, or the settings it opened with name one.
+    let named = labels.get_untracked();
+    let top = tool.start_from(named.len().saturating_sub(1), |saved| named.iter().position(|label| saved["top"].as_str() == Some(label)));
+    Effect::new(move |before: Option<Vec<String>>| {
+        let labels = labels.get();
+        if before.is_some_and(|before| before != labels) {
+            top.set(labels.len().saturating_sub(1));
+        }
+        labels
+    });
     let wrong = Signal::derive(move || picked.with(|picked| !picked.is_empty() && !(2..=MOST_AXES).contains(&picked.len())));
     let can_submit = Signal::derive(move || {
         chosen.with(|axes| (2..=MOST_AXES).contains(&axes.len()) && !axes.contains(&usize::try_from(group.get()).unwrap_or(usize::MAX)))
@@ -219,25 +228,25 @@ pub(crate) fn binned_scatterplot(tool: Tool) -> Form {
     // Two selected columns are X and then Y, as for a scatterplot.
     let start = initial_columns(&numeric, tool);
     let first_x = another(&numeric, &[], &start);
-    let x = RwSignal::new(first_x);
-    let y = RwSignal::new(another(&numeric, &[first_x], &start));
-    let shape = RwSignal::new("rectangles");
-    let rule = RwSignal::new("auto");
-    let bins = |tool| {
-        let text = RwSignal::new("20".to_owned());
+    let x = tool.start("x", first_x);
+    let y = tool.start("y", another(&numeric, &[first_x], &start));
+    let shape = tool.start("shape", "rectangles");
+    let rule = tool.start("rule", "auto");
+    let bins = |path| {
+        let text = tool.start(path, "20".to_owned());
         (text, read(tool, text, |k| (1.0..=100.0).contains(&k) && k.fract() == 0.0, dl::advBinsInvalid))
     };
-    let ((x_bins_text, x_bins), (y_bins_text, y_bins)) = (bins(tool), bins(tool));
-    let typed = |check: fn(f64) -> bool, problem| {
-        let text = RwSignal::new(String::new());
+    let ((x_bins_text, x_bins), (y_bins_text, y_bins)) = (bins("xBins"), bins("yBins"));
+    let typed = |path, check: fn(f64) -> bool, problem| {
+        let text = tool.start(path, String::new());
         (text, read(tool, text, check, problem))
     };
-    let (x_width_text, x_width) = typed(|w| w > 0.0, dl::advWidthInvalid);
-    let (y_width_text, y_width) = typed(|w| w > 0.0, dl::advWidthInvalid);
-    let (x_start_text, x_start) = typed(f64::is_finite, dl::capNumberInvalid);
-    let (y_start_text, y_start) = typed(f64::is_finite, dl::capNumberInvalid);
-    let means = RwSignal::new(false);
-    let scale = RwSignal::new("linear");
+    let (x_width_text, x_width) = typed("xWidth", |w| w > 0.0, dl::advWidthInvalid);
+    let (y_width_text, y_width) = typed("yWidth", |w| w > 0.0, dl::advWidthInvalid);
+    let (x_start_text, x_start) = typed("xStart", f64::is_finite, dl::capNumberInvalid);
+    let (y_start_text, y_start) = typed("yStart", f64::is_finite, dl::capNumberInvalid);
+    let means = tool.start("means", false);
+    let scale = tool.start("scale", "linear");
     let can_submit = Signal::derive(move || {
         let given = |field: Memo<(Option<f64>, Option<String>)>| field.with(|(value, _)| value.is_some());
         let sound = |field: Memo<(Option<f64>, Option<String>)>| field.with(|(_, problem)| problem.is_none());
@@ -326,9 +335,9 @@ pub(crate) fn wafer(tool: Tool) -> Form {
     let start = initial_columns(&numeric, tool);
     let first_x = another(&numeric, &[], &start);
     let first_y = another(&numeric, &[first_x], &start);
-    let (x, y) = (RwSignal::new(first_x), RwSignal::new(first_y));
-    let measure = RwSignal::new("value");
-    let value = RwSignal::new(another(&numeric, &[first_x, first_y], &start));
+    let (x, y) = (tool.start("x", first_x), tool.start("y", first_y));
+    let measure = tool.start("measure", "value");
+    let value = tool.start("value", another(&numeric, &[first_x, first_y], &start));
     let is_numeric = numeric.clone();
     // A code may be text; a measurement is a number.
     let values = Signal::derive(move || {
@@ -339,20 +348,20 @@ pub(crate) fn wafer(tool: Tool) -> Form {
             is_numeric.iter().copied().filter(|&index| !not.contains(&(index as i64))).collect::<Vec<_>>()
         }
     });
-    let pass_text = RwSignal::new(String::new());
-    let by_wafer = RwSignal::new(-1);
-    let layout = RwSignal::new("each");
-    let positive = |check: fn(f64) -> bool, start: &str, problem| {
-        let text = RwSignal::new(start.to_owned());
+    let pass_text = tool.start("pass", String::new());
+    let by_wafer = tool.start("wafer", -1_i64);
+    let layout = tool.start("layout", "each");
+    let positive = |path, check: fn(f64) -> bool, start: &str, problem| {
+        let text = tool.start(path, start.to_owned());
         (text, read(tool, text, check, problem))
     };
-    let (diameter_text, diameter) = positive(|d| d > 0.0, "", dl::advDiameterInvalid);
-    let (exclusion_text, exclusion) = positive(|e| (0.0..=1e6).contains(&e), "0", dl::advExclusionInvalid);
-    let (rings_text, rings) = positive(|k| (1.0..=10.0).contains(&k) && k.fract() == 0.0, "3", dl::advRingsInvalid);
-    let (target_text, target) = positive(f64::is_finite, "", dl::capNumberInvalid);
-    let notch = RwSignal::new("bottom");
-    let scale = RwSignal::new("sequential");
-    let smooth = RwSignal::new(false);
+    let (diameter_text, diameter) = positive("diameter", |d| d > 0.0, "", dl::advDiameterInvalid);
+    let (exclusion_text, exclusion) = positive("exclusion", |e| (0.0..=1e6).contains(&e), "0", dl::advExclusionInvalid);
+    let (rings_text, rings) = positive("rings", |k| (1.0..=10.0).contains(&k) && k.fract() == 0.0, "3", dl::advRingsInvalid);
+    let (target_text, target) = positive("target", f64::is_finite, "", dl::capNumberInvalid);
+    let notch = tool.start("notch", "bottom");
+    let scale = tool.start("scale", "sequential");
+    let smooth = tool.start("smooth", false);
     let wafers = Memo::new(move |_| group_count(&tool.worksheet().worksheet, by_wafer.get()));
     let can_submit = Signal::derive(move || {
         let columns = [x.get(), y.get(), value.get(), by_wafer.get()];

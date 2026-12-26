@@ -12,6 +12,7 @@ use statlab_report::i18n::{Lang, dialogs as dl};
 use super::analyses::{
     as_i64, hint, initial_columns, number, numeric_columns, other_columns, selected, variable_name, whole_number, words,
 };
+use super::remember::given;
 use super::tools::{Form, Tool, check, column_choice, column_list, column_select, empty, marked, radio, text_box};
 
 /// Branches a cause-and-effect diagram can have (`MOST_BRANCHES`).
@@ -39,13 +40,13 @@ struct SubgroupChoice {
 
 impl SubgroupChoice {
     fn new(tool: Tool, numeric: &[usize]) -> SubgroupChoice {
-        let size_text = RwSignal::new("1".to_owned());
+        let size_text = tool.start("subgroup.value", "1".to_owned());
         SubgroupChoice {
-            layout: RwSignal::new("column"),
-            chosen: RwSignal::new(initial_columns(numeric, tool)),
-            size_mode: RwSignal::new("number"),
+            layout: tool.start("layout", "column"),
+            chosen: tool.start("columns", initial_columns(numeric, tool)),
+            size_mode: tool.start("subgroup.kind", "number"),
             size_text,
-            size_column: RwSignal::new(-1),
+            size_column: tool.start("subgroup.column", -1),
             size_number: Memo::new(move |_| size_text.with(|text| whole_number(text, 1.0))),
         }
     }
@@ -144,7 +145,7 @@ impl SubgroupChoice {
 pub(crate) fn run_chart(tool: Tool) -> Form {
     let numeric = numeric_columns(&tool.worksheet().worksheet);
     let data = SubgroupChoice::new(tool, &numeric);
-    let plot = RwSignal::new("mean");
+    let plot = tool.start("plot", "mean");
     let grouped = Memo::new(move |_| data.grouped());
     Form {
         wide: true,
@@ -183,7 +184,7 @@ pub(crate) fn run_chart(tool: Tool) -> Form {
 pub(crate) fn chunky(tool: Tool) -> Form {
     let numeric = numeric_columns(&tool.worksheet().worksheet);
     let data = SubgroupChoice::new(tool, &numeric);
-    let increment_text = RwSignal::new(String::new());
+    let increment_text = tool.start("increment", String::new());
     let typed = Memo::new(move |_| increment_text.with(|text| !trim(text).is_empty()));
     let increment = Memo::new(move |_| if typed.get() { increment_text.with(|text| number(tool, text)) } else { None });
     let increment_ok = Signal::derive(move || !typed.get() || increment.get().is_some_and(|increment| increment > 0.0));
@@ -220,11 +221,11 @@ pub(crate) fn pareto(tool: Tool) -> Form {
     let chosen_now: Vec<usize> = used.iter().copied().filter(|&index| selected(tool, index)).collect();
     let text = |list: &[usize]| list.iter().copied().find(|&index| kind(index) == Some(ColumnType::Text));
     let start = text(&chosen_now).or_else(|| text(&used)).or(chosen_now.first().copied()).or(used.first().copied());
-    let defects = RwSignal::new(start.map_or(-1, |index| index as i64));
-    let frequencies = RwSignal::new(-1);
-    let by = RwSignal::new(-1);
-    let combine = RwSignal::new(true);
-    let combine_text = RwSignal::new("95".to_owned());
+    let defects = tool.start("defects", start.map_or(-1, |index| index as i64));
+    let frequencies = tool.start("frequencies", -1);
+    let by = tool.start("by", -1);
+    let combine = tool.start_from(true, |saved| Some(given(saved, "combine")));
+    let combine_text = tool.start_from("95".to_owned(), |saved| saved.get("combine")?.as_f64().map(|percent| tool.number_words(percent)));
     let percent = Memo::new(move |_| combine_text.with(|text| number(tool, text)));
     let combine_ok = Signal::derive(move || !combine.get() || percent.get().is_some_and(|percent| percent > 0.0 && percent < 100.0));
     Form {
@@ -302,9 +303,19 @@ fn initial_branches(tool: Tool) -> Vec<Branch> {
 
 pub(crate) fn cause_effect(tool: Tool) -> Form {
     let used = tool.used_columns();
-    let effect = RwSignal::new(String::new());
-    let branches = RwSignal::new(initial_branches(tool));
-    let drop_empty = RwSignal::new(false);
+    let effect = tool.start("effect", String::new());
+    let branches = tool.start_from(initial_branches(tool), |saved| {
+        saved
+            .get("branches")?
+            .as_array()?
+            .iter()
+            .map(|branch| {
+                let column = branch.get("column")?.as_i64().unwrap_or(-1);
+                Some((RwSignal::new(branch.get("label")?.as_str()?.to_owned()), RwSignal::new(column)))
+            })
+            .collect()
+    });
+    let drop_empty = tool.start("dropEmpty", false);
     // A branch added later belongs to the dialog, not to the add button, which leaves the page at
     // twelve branches and would take their signals with it.
     let owner = StoredValue::new(Owner::current());

@@ -42,7 +42,7 @@ fn run(steps: &[StepCheck], author: Option<&str>, answer: &mut dyn FnMut(&str) -
     };
     let mut on_entry = |entry: &Js| made.borrow_mut().push(json::text(entry.get("kind")).unwrap_or_default().to_owned());
     let mut engine = |run: &statlab_report::scripts::analyses::AnalysisRun| answer(&run.script.code);
-    let entries = run_steps(steps, &options, &mut engine, &mut new_id, &mut on_entry).unwrap();
+    let (entries, _) = run_steps(steps, &options, &mut engine, &mut new_id, &mut on_entry).unwrap();
     (entries, made.into_inner())
 }
 

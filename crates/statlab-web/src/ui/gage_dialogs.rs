@@ -35,16 +35,16 @@ pub(crate) fn nested(tool: Tool) -> Form {
 fn study(tool: Tool, nested: bool) -> Form {
     let usable = numeric_columns(&tool.worksheet().worksheet);
     let first = usable.iter().copied().find(|&index| super::analyses::selected(tool, index)).or_else(|| usable.first().copied());
-    let column = RwSignal::new(first.map_or(-1, |index| index as i64));
-    let part = RwSignal::new(-1i64);
-    let operator = RwSignal::new(-1i64);
-    let method = RwSignal::new("anova");
-    let alpha_text = RwSignal::new("0.05".to_owned());
-    let multiplier_text = RwSignal::new("6".to_owned());
-    let lower_text = RwSignal::new(String::new());
-    let upper_text = RwSignal::new(String::new());
-    let tolerance_text = RwSignal::new(String::new());
-    let historical_text = RwSignal::new(String::new());
+    let column = tool.start("column", first.map_or(-1, |index| index as i64));
+    let part = tool.start("part", -1i64);
+    let operator = tool.start("operator", -1i64);
+    let method = tool.start("method", "anova");
+    let alpha_text = tool.start("alpha", "0.05".to_owned());
+    let multiplier_text = tool.start("multiplier", "6".to_owned());
+    let lower_text = tool.start("lower", String::new());
+    let upper_text = tool.start("upper", String::new());
+    let tolerance_text = tool.start("tolerance", String::new());
+    let historical_text = tool.start("historical", String::new());
 
     let read = move |text: RwSignal<String>, check: fn(f64) -> Option<Localized>| {
         Memo::new(move |_| -> Read {
@@ -196,13 +196,13 @@ fn study(tool: Tool, nested: bool) -> Form {
 pub(crate) fn emp(tool: Tool) -> Form {
     let usable = numeric_columns(&tool.worksheet().worksheet);
     let first = usable.iter().copied().find(|&index| super::analyses::selected(tool, index)).or_else(|| usable.first().copied());
-    let column = RwSignal::new(first.map_or(-1, |index| index as i64));
-    let part = RwSignal::new(-1i64);
-    let operator = RwSignal::new(-1i64);
-    let method = RwSignal::new("anova");
-    let alpha_text = RwSignal::new("0.05".to_owned());
-    let decision_text = RwSignal::new("0.05".to_owned());
-    let increment_text = RwSignal::new(String::new());
+    let column = tool.start("column", first.map_or(-1, |index| index as i64));
+    let part = tool.start("part", -1i64);
+    let operator = tool.start("operator", -1i64);
+    let method = tool.start("method", "anova");
+    let alpha_text = tool.start("alpha", "0.05".to_owned());
+    let decision_text = tool.start("decision", "0.05".to_owned());
+    let increment_text = tool.start("increment", String::new());
     let level = |value: f64| (!(0.000_001..=0.5).contains(&value)).then_some(dl::gageAlphaInvalid);
     let alpha = number_reader(tool, alpha_text, level);
     let decision = number_reader(tool, decision_text, level);
@@ -270,9 +270,9 @@ pub(crate) fn emp(tool: Tool) -> Form {
 pub(crate) fn run_chart(tool: Tool) -> Form {
     let usable = numeric_columns(&tool.worksheet().worksheet);
     let first = usable.iter().copied().find(|&index| super::analyses::selected(tool, index)).or_else(|| usable.first().copied());
-    let column = RwSignal::new(first.map_or(-1, |index| index as i64));
-    let part = RwSignal::new(-1i64);
-    let operator = RwSignal::new(-1i64);
+    let column = tool.start("column", first.map_or(-1, |index| index as i64));
+    let part = tool.start("part", -1i64);
+    let operator = tool.start("operator", -1i64);
     let counts_ok = Memo::new(move |_| {
         let sheet = &tool.worksheet().worksheet;
         group_count(sheet, part.get()) <= MOST_PARTS && (operator.get() < 0 || group_count(sheet, operator.get()) <= MOST_OPERATORS)
@@ -356,11 +356,11 @@ fn positive(value: f64) -> Option<Localized> {
 /// variation if known.
 pub(crate) fn linearity(tool: Tool) -> Form {
     let usable = numeric_columns(&tool.worksheet().worksheet);
-    let reference = RwSignal::new(usable.first().map_or(-1, |&index| index as i64));
-    let column = RwSignal::new(usable.get(1).map_or(-1, |&index| index as i64));
-    let variation_text = RwSignal::new(String::new());
+    let reference = tool.start("reference", usable.first().map_or(-1, |&index| index as i64));
+    let column = tool.start("column", usable.get(1).map_or(-1, |&index| index as i64));
+    let variation_text = tool.start("variation", String::new());
     let variation = number_reader(tool, variation_text, positive);
-    let method = RwSignal::new("range");
+    let method = tool.start("method", "range");
     let can_submit = Signal::derive(move || {
         let (reference, column) = (reference.get(), column.get());
         reference >= 0 && column >= 0 && reference != column && variation.with(|(_, error)| error.is_none())
@@ -399,14 +399,14 @@ pub(crate) fn linearity(tool: Tool) -> Form {
 pub(crate) fn type1(tool: Tool) -> Form {
     let usable = numeric_columns(&tool.worksheet().worksheet);
     let first = usable.iter().copied().find(|&index| super::analyses::selected(tool, index)).or_else(|| usable.first().copied());
-    let column = RwSignal::new(first.map_or(-1, |index| index as i64));
-    let reference_text = RwSignal::new(String::new());
-    let lower_text = RwSignal::new(String::new());
-    let upper_text = RwSignal::new(String::new());
-    let tolerance_text = RwSignal::new(String::new());
-    let percent_text = RwSignal::new("20".to_owned());
-    let multiplier_text = RwSignal::new("6".to_owned());
-    let resolution_text = RwSignal::new(String::new());
+    let column = tool.start("column", first.map_or(-1, |index| index as i64));
+    let reference_text = tool.start("reference", String::new());
+    let lower_text = tool.start("lower", String::new());
+    let upper_text = tool.start("upper", String::new());
+    let tolerance_text = tool.start("tolerance", String::new());
+    let percent_text = tool.start("percent", "20".to_owned());
+    let multiplier_text = tool.start("multiplier", "6".to_owned());
+    let resolution_text = tool.start("resolution", String::new());
     let any = |_: f64| None;
     let reference = number_reader(tool, reference_text, any);
     let lower = number_reader(tool, lower_text, any);
@@ -482,16 +482,18 @@ pub(crate) fn type1(tool: Tool) -> Form {
 /// check's answer (one row a check), the limit the gauge checks and its side, and the bias test.
 pub(crate) fn attribute(tool: Tool) -> Form {
     let usable = numeric_columns(&tool.worksheet().worksheet);
-    let part = RwSignal::new(-1i64);
-    let reference = RwSignal::new(usable.first().map_or(-1, |&index| index as i64));
-    let counts = RwSignal::new(usable.get(1).map_or(-1, |&index| index as i64));
-    let answers = RwSignal::new(-1i64);
-    let data = RwSignal::new("summarized");
-    let side = RwSignal::new("lower");
-    let method = RwSignal::new("aiag");
-    let trials_text = RwSignal::new("20".to_owned());
-    let accept_text = RwSignal::new(String::new());
-    let limit_text = RwSignal::new(String::new());
+    let part = tool.start("part", -1i64);
+    let reference = tool.start("reference", usable.first().map_or(-1, |&index| index as i64));
+    let counts = tool.start_from(usable.get(1).map_or(-1, |&index| index as i64), |saved| {
+        (saved.get("data")? == "summarized").then(|| saved.get("column")?.as_i64())?
+    });
+    let answers = tool.start_from(-1i64, |saved| (saved.get("data")? == "raw").then(|| saved.get("column")?.as_i64())?);
+    let data = tool.start("data", "summarized");
+    let side = tool.start("side", "lower");
+    let method = tool.start("method", "aiag");
+    let trials_text = tool.start("trials", "20".to_owned());
+    let accept_text = tool.start("accept", String::new());
+    let limit_text = tool.start("limit", String::new());
     let whole = |value: f64| (!(value >= 1.0 && value.fract() == 0.0 && value <= 1e9)).then_some(dl::gageAgTrialsInvalid);
     let trials = number_reader(tool, trials_text, whole);
     let limit = number_reader(tool, limit_text, |_| None);
@@ -577,11 +579,11 @@ pub(crate) fn attribute(tool: Tool) -> Form {
 pub(crate) fn agreement(tool: Tool) -> Form {
     use super::association_dialogs::{field_of, level_of};
 
-    let rating = RwSignal::new(-1i64);
-    let sample = RwSignal::new(-1i64);
-    let appraiser = RwSignal::new(-1i64);
-    let standard = RwSignal::new(-1i64);
-    let ordered = RwSignal::new(false);
+    let rating = tool.start("rating", -1i64);
+    let sample = tool.start("sample", -1i64);
+    let appraiser = tool.start("appraiser", -1i64);
+    let standard = tool.start("standard", -1i64);
+    let ordered = tool.start("ordered", false);
     let (level_text, level) = level_of(tool);
     let counts_ok = Memo::new(move |_| {
         let sheet = &tool.worksheet().worksheet;
@@ -656,12 +658,12 @@ pub(crate) fn worksheet(tool: Tool) -> Form {
     use super::calc_tools::{count_all, fill_all, new_seed, same};
 
     let regional = tool.regional;
-    let parts_text = RwSignal::new("10".to_owned());
-    let operators_text = RwSignal::new("3".to_owned());
-    let trials_text = RwSignal::new("2".to_owned());
-    let names_text = RwSignal::new(String::new());
-    let measurement = RwSignal::new(dl::gageWsMeasurementDefault.get(tool.lang.get_untracked()).to_owned());
-    let order = RwSignal::new(RunOrder::WithinOperators);
+    let parts_text = tool.start("parts", "10".to_owned());
+    let operators_text = tool.start("operators", "3".to_owned());
+    let trials_text = tool.start("trials", "2".to_owned());
+    let names_text = tool.start("names", String::new());
+    let measurement = tool.start("measurement", dl::gageWsMeasurementDefault.get(tool.lang.get_untracked()).to_owned());
+    let order = tool.start("order", RunOrder::WithinOperators);
     let seed_text = RwSignal::new(new_seed().to_string());
     let whole = move |text: RwSignal<String>| {
         Memo::new(move |_| {
