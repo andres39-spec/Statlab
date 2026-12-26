@@ -1,0 +1,39 @@
+{
+  "order": 4,
+  "slug": {"en": "statistical-process-control", "es": "control-estadistico-de-procesos"},
+  "title": {"en": "Statistical process control", "es": "Control estadístico de procesos"},
+  "description": {"en": "A path from the idea of variation to a working SPC program: choose the chart, read its signals, react well and judge capability.", "es": "Una ruta de la idea de variación a un programa de SPC que funciona: elegir la gráfica, leer sus señales, reaccionar bien y evaluar la capacidad."},
+  "who": {"en": "For those who keep control charts on the floor, and for those who decide what to do when a chart signals.", "es": "Para quienes llevan gráficas de control en el piso, y para quienes deciden qué hacer cuando una gráfica da una señal."},
+  "modules": [
+    {"title": {"en": "Two kinds of variation", "es": "Dos tipos de variación"},
+     "why": {"en": "Everything in SPC follows from one question: is this change part of the process, or did something happen?", "es": "Todo en SPC sale de una pregunta: ¿este cambio es parte del proceso o pasó algo?"},
+     "steps": [{"article": "what-is-spc"}, {"article": "common-vs-special-cause-variation"}, {"article": "run-chart"}]},
+    {"title": {"en": "Pick a chart and read it", "es": "Elegir una gráfica y leerla"},
+     "why": {"en": "What the limits are, which chart suits your data, and which patterns deserve a reaction.", "es": "Qué son los límites, qué gráfica va con tus datos y qué patrones merecen una reacción."},
+     "steps": [{"article": "control-charts-explained"}, {"article": "choosing-a-control-chart"}, {"article": "special-cause-tests"}]},
+    {"title": {"en": "Charts for measurements", "es": "Gráficas para mediciones"},
+     "why": {"en": "Values one at a time, small samples and larger samples each have their own pair of charts.", "es": "Los valores de uno en uno, las muestras chicas y las grandes tienen cada uno su par de gráficas."},
+     "steps": [{"article": "i-mr-chart"}, {"exercise": "i-mr-bath-ph"}, {"article": "xbar-r-chart"}, {"exercise": "xbar-r-pin-length"}, {"article": "xbar-s-chart"}, {"article": "simulator-machining-line"}]},
+    {"title": {"en": "Charts for counts", "es": "Gráficas para conteos"},
+     "why": {"en": "When you count defective pieces or defects, the limits come from the counts themselves.", "es": "Cuando cuentas piezas defectuosas o defectos, los límites salen de los propios conteos."},
+     "steps": [{"article": "p-chart"}, {"exercise": "p-chart-connectors"}, {"article": "np-chart"}, {"article": "c-chart"}, {"article": "u-chart"}, {"article": "laney-p-chart"}]},
+    {"title": {"en": "From control to capability", "es": "Del control a la capacidad"},
+     "why": {"en": "A steady process can still miss its limits. Check that the data are fine enough, then compare the process with what is asked of it.", "es": "Un proceso estable aún puede no cumplir sus límites. Revisa que los datos sean lo bastante finos y luego compara el proceso con lo que se le pide."},
+     "steps": [{"article": "chunky-data-check"}, {"article": "process-capability-explained"}, {"article": "cp-cpk-pp-ppk"}]},
+    {"title": {"en": "Go further", "es": "Ir más lejos"},
+     "why": {"en": "Charts that catch small shifts, and how to start a program that people keep using.", "es": "Gráficas que detectan cambios pequeños, y cómo arrancar un programa que la gente siga usando."},
+     "steps": [{"article": "ewma-chart"}, {"article": "cusum-chart"}, {"article": "spc-implementation-guide"}, {"example": "shaft-diameters"}]}
+  ],
+  "final": [
+    {"quiz": "what-is-spc", "question": 1},
+    {"quiz": "common-vs-special-cause-variation", "question": 2},
+    {"quiz": "choosing-a-control-chart", "question": 1},
+    {"quiz": "special-cause-tests", "question": 1},
+    {"quiz": "xbar-r-chart", "question": 1},
+    {"quiz": "p-chart", "question": 1},
+    {"quiz": "u-chart", "question": 1},
+    {"quiz": "chunky-data-check", "question": 1},
+    {"quiz": "process-capability-explained", "question": 1},
+    {"quiz": "spc-implementation-guide", "question": 1}
+  ]
+}

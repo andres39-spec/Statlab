@@ -7,6 +7,7 @@
 
 use super::axes::{AxisSpec, Decimal, FrameOptions, frame};
 use super::shapes::{Anchor, ColorRole, Drawing, Point, SERIES, Shape};
+use super::thin::{self, Dot};
 use statlab_data::js;
 
 pub struct CurveLineInput {
@@ -89,7 +90,7 @@ pub fn power_curve_drawing(input: &PowerCurveInput) -> Drawing {
         let mut run: Vec<Point> = Vec::new();
         let flush = |run: &mut Vec<Point>, shapes: &mut Vec<Shape>| {
             if run.len() > 1 {
-                let path = Shape::path(std::mem::take(run), color, 2.0).part("line");
+                let path = Shape::path(thin::line(run), color, 2.0).part("line");
                 shapes.push(if dashed { path.dash(true) } else { path });
             }
             run.clear();
@@ -102,9 +103,14 @@ pub fn power_curve_drawing(input: &PowerCurveInput) -> Drawing {
         }
         flush(&mut run, &mut shapes);
     }
-    for (x, y) in &input.marks {
+    let dots: Vec<Dot> = input.marks.iter().map(|(x, y)| Dot { x: f.x(*x), y: f.y(*y), covers: 4.0, reach: 4.0 }).collect();
+    for one in thin::seen(&dots, WIDTH, PLOT_HEIGHT) {
+        let (x, y) = input.marks[one.dot];
         shapes.push(
-            Shape::circle(f.x(*x), f.y(*y), 4.0, Some(ColorRole::Text), ColorRole::Paper, 1.0).part("point").tip((input.tip)(*x, *y)),
+            Shape::circle(dots[one.dot].x, dots[one.dot].y, 4.0, Some(ColorRole::Text), ColorRole::Paper, 1.0)
+                .part("point")
+                .tip((input.tip)(x, y))
+                .stands_for(0, one.stands_for.iter().map(|&k| (k, dots[k].x, dots[k].y))),
         );
     }
     let mut height = PLOT_HEIGHT;

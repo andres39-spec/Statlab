@@ -41,8 +41,8 @@ pub const recipePlanned: Localized = Localized {
     es: "“{command}” llega en la fase {phase}; StatLab todavía no lo puede ejecutar.",
 };
 pub const recipeNotAnalysis: Localized = Localized {
-    en: "“{command}” is a menu command, not an analysis: recipes run the Stat and Graph commands.",
-    es: "“{command}” es un comando del menú, no un análisis: las recetas ejecutan los comandos de los menús Estadísticas y Gráfica.",
+    en: "“{command}” is a menu command recipes cannot run: they run the Stat and Graph commands and most of the Data and Calc ones.",
+    es: "“{command}” es un comando del menú que las recetas no pueden ejecutar: ejecutan los comandos de los menús Estadísticas y Gráfica y casi todos los de Datos y Calc.",
 };
 pub const recipeStepKey: Localized = Localized {
     en: "A step takes \"command\" and \"settings\", or \"note\" alone, not “{key}”.",
@@ -64,6 +64,34 @@ pub const recipeSettingsObject: Localized = Localized {
     es: "\"settings\" debe ser un objeto con las opciones del comando, como { \"columns\": [\"Diámetro\"] }.",
 };
 pub const recipeRules: Localized = Localized { en: "These settings don’t go together.", es: "Estas opciones no van juntas." };
+
+// ---- What a Data or Calc step cannot do (P10) ----
+
+pub const recipeNotOnSheet: Localized = Localized {
+    en: "This step names a column the worksheet does not have.",
+    es: "Este paso nombra una columna que la hoja de trabajo no tiene.",
+};
+pub const recipeFormula: Localized = Localized { en: "The formula has a mistake: {problem}", es: "La fórmula tiene un error: {problem}" };
+pub const recipeConditionOrRows: Localized =
+    Localized { en: "Give either “condition” or “rows”, and not both.", es: "Escribe “condition” o “rows”, y no los dos." };
+pub const recipeSameColumn: Localized =
+    Localized { en: "“values” and “by” must be different columns.", es: "“values” y “by” deben ser columnas distintas." };
+pub const recipeNoDates: Localized =
+    Localized { en: "The column holds no dates; change its type first.", es: "La columna no tiene fechas; cambia antes su tipo." };
+pub const recipeNoNumbers: Localized =
+    Localized { en: "The column holds no numbers; change its type first.", es: "La columna no tiene números; cambia antes su tipo." };
+pub const recipePattern: Localized = Localized {
+    en: "The pattern makes no values, or more than {max}: check “first”, “last” and “step”.",
+    es: "El patrón no produce valores, o produce más de {max}: revisa “first”, “last” y “step”.",
+};
+pub const recipeTooManyValues: Localized = Localized {
+    en: "“rows” times “columns” may be at most {max}.",
+    es: "“rows” por “columns” puede ser como máximo {max}.",
+};
+pub const recipeParameters: Localized = Localized {
+    en: "The distribution does not take these “values” as its parameters, or they are too large to draw from.",
+    es: "La distribución no admite estos “values” como parámetros, o son demasiado grandes para generar valores.",
+};
 
 // ---- What a recipe's data can get wrong ----
 
@@ -250,8 +278,8 @@ pub const aiPlannedGroup: Localized = Localized { en: "{menu}, phase {phase}: {c
 // ---- Help › Examples ----
 
 pub const examplesIntro: Localized = Localized {
-    en: "Three finished projects that together use every tool StatLab has today. Between the results, notes explain each step: why it comes next and what it shows. Open one to explore it and change it, or read its report. As StatLab gains tools, the examples grow to show them.",
-    es: "Tres proyectos terminados que juntos usan todas las herramientas que StatLab tiene hoy. Entre los resultados, unas notas explican cada paso: por qué sigue y qué muestra. Abre uno para explorarlo y cambiarlo, o lee su reporte. Conforme StatLab gane herramientas, los ejemplos crecerán para mostrarlas.",
+    en: "Finished projects that together use every tool StatLab has today. Between the results, notes explain each step: why it comes next and what it shows. Open one to explore it and change it, or read its report. As StatLab gains tools, the examples grow to show them.",
+    es: "Proyectos terminados que juntos usan todas las herramientas que StatLab tiene hoy. Entre los resultados, unas notas explican cada paso: por qué sigue y qué muestra. Abre uno para explorarlo y cambiarlo, o lee su reporte. Conforme StatLab gane herramientas, los ejemplos crecerán para mostrarlas.",
 };
 pub const examplesOpen: Localized = Localized { en: "Open in StatLab", es: "Abrir en StatLab" };
 pub const examplesOpening: Localized = Localized { en: "Opening…", es: "Abriendo…" };

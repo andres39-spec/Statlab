@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "A new cleaner was tested against the old one. What does the null hypothesis say?", "es": "Se probó un limpiador nuevo contra el viejo. ¿Qué dice la hipótesis nula?"},
+      "options": [
+        {"text": {"en": "The test had too few samples to say anything", "es": "Que la prueba tuvo muy pocas muestras para decir algo"},
+         "why": {"en": "The hypothesis speaks of the cleaners, not of the test.", "es": "La hipótesis habla de los limpiadores, no de la prueba."}},
+        {"text": {"en": "The new cleaner works better than the old one", "es": "Que el limpiador nuevo funciona mejor que el viejo"},
+         "why": {"en": "That is the claim to support. The test never starts by assuming it.", "es": "Esa es la afirmación que se quiere apoyar. La prueba nunca parte de suponerla."}},
+        {"right": true, "text": {"en": "The two clean equally well", "es": "Que los dos limpian igual"},
+         "why": {"en": "The test starts from \"no difference\" and asks whether the data make that hard to believe.", "es": "La prueba parte de \"no hay diferencia\" y pregunta si los datos hacen difícil creerlo."}}
+      ]
+    },
+    {
+      "text": {"en": "The result is not significant. Which sentence is honest?", "es": "El resultado no es significativo. ¿Qué frase es honesta?"},
+      "options": [
+        {"text": {"en": "\"The test failed, and has to be repeated\"", "es": "\"La prueba falló y hay que repetirla\""},
+         "why": {"en": "It gave an answer: these data can't tell. Repeating until one works gives false alarms.", "es": "Dio una respuesta: estos datos no alcanzan. Repetir hasta que salga da falsas alarmas."}},
+        {"right": true, "text": {"en": "\"We found no evidence of a difference\"", "es": "\"No encontramos evidencia de una diferencia\""},
+         "why": {"en": "And then give the interval, which says how large a difference could still be hiding.", "es": "Y luego da el intervalo, que dice qué tan grande podría ser una diferencia escondida."}},
+        {"text": {"en": "\"We proved that there is no difference\"", "es": "\"Probamos que no hay diferencia\""},
+         "why": {"en": "A small or noisy test finds nothing even when there is something.", "es": "Una prueba chica o ruidosa no encuentra nada aunque haya algo."}}
+      ]
+    },
+    {
+      "text": {"en": "A plant approves a change that in truth does nothing. Which error is that?", "es": "Una planta aprueba un cambio que en realidad no hace nada. ¿Qué error es ese?"},
+      "options": [
+        {"right": true, "text": {"en": "A false alarm, or type I error", "es": "Una falsa alarma, o error tipo I"},
+         "why": {"en": "The level α, often 5%, is the risk of it when nothing really changed.", "es": "El nivel α, a menudo 5%, es el riesgo de cometerlo cuando nada cambió."}},
+        {"text": {"en": "A missed difference, or type II error", "es": "Una diferencia no vista, o error tipo II"},
+         "why": {"en": "That would be to reject a change that did work.", "es": "Eso sería rechazar un cambio que sí funcionaba."}},
+        {"text": {"en": "A measurement error, from the gauge", "es": "Un error de medición, del calibrador"},
+         "why": {"en": "It can happen with a perfect gauge.", "es": "Puede pasar con un calibrador perfecto."}}
+      ]
+    }
+  ]
+}

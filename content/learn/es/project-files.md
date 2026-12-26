@@ -3,9 +3,9 @@ title: Archivos de proyecto: guardar, compartir y respaldar tu trabajo
 description: Cómo StatLab guarda tus datos, resultados y notas en un archivo .statlab, cómo compartirlo con un compañero y por qué el autoguardado no es respaldo.
 slug: archivos-de-proyecto
 category: data
-tools: file.new, file.open, file.save, file.save-as, file.share, file.details
+tools: file.new, file.open, file.save, file.save-as, file.share, file.details, file.preferences
 related: import-data, export-data, subset-worksheet, free-statistics-software
-updated: 2026-12-02
+updated: 2026-12-26
 ---
 
 Un **archivo de proyecto** es un solo archivo con extensión `.statlab` que guarda todo tu proyecto: la hoja de trabajo (cada valor, nombre y tipo de columna), los resultados y notas del panel Resultados, y el título y la descripción del proyecto. Lo guardas donde guardas tu trabajo, lo vuelves a abrir después en cualquier computadora con navegador y se lo puedes mandar a un compañero, que puede agregarle cosas y devolvértelo. Es la copia segura de tu trabajo; la copia que el navegador conserva por su cuenta es solo una comodidad.
@@ -43,6 +43,8 @@ Lo que hace Guardar depende de lo que permite tu navegador:
 | Firefox, Safari y otros | Descarga una copia nueva a tu carpeta de Descargas cada vez. Se quitan los acentos del nombre del archivo para que todos los navegadores conserven el nombre y la extensión. |
 
 Aparte, StatLab guarda cada cambio automáticamente en el navegador, así que cerrar la pestaña no pierde nada. Esa copia vive solo en este navegador de esta computadora. Si borras los datos de navegación se pierde, y una ventana privada la olvida al cerrarse. Usa archivos de proyecto para todo lo que quieras conservar.
+
+Cómo se comporta StatLab no forma parte de un proyecto. **Archivo › Preferencias…** reúne el idioma, el tema claro u oscuro, el tamaño del texto, el separador decimal y el orden de las fechas, el nivel de confianza y las pruebas de causas especiales con que empiezan los diálogos, y el tamaño del papel de los reportes. Se quedan en tu navegador, así que un proyecto que compartes se abre con las preferencias de tu compañero y conserva los ajustes con que se hizo cada resultado.
 
 ## Ejemplo
 

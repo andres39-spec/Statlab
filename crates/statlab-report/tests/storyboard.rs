@@ -6,7 +6,7 @@ use statlab_data::json::{Js, from_serde, to_serde};
 use statlab_data::regional::{DateOrder, Decimal, Regional};
 use statlab_data::workspace::read_workspace;
 use statlab_report::examples::build::{StepRun, build_example};
-use statlab_report::examples::menus::command_title;
+use statlab_report::examples::menus::result_title;
 use statlab_report::examples::{examples, examples_date};
 use statlab_report::i18n::Lang;
 use statlab_report::views::results::AnalysisResult;
@@ -36,7 +36,7 @@ fn descriptive_result() -> serde_json::Value {
 fn fill_weights(lang: Lang) -> (ProjectInfo, Vec<OutputEntry>, statlab_data::worksheet::Worksheet, Regional) {
     let example = examples().into_iter().find(|example| example.id == "fill-weights").unwrap();
     let mut run = |step: StepRun| -> Result<Js, String> {
-        let title = command_title(step.id);
+        let title = result_title(step.id);
         let mut status = json!({ "state": "done" });
         if step.id == "stat.basic.descriptive" {
             status["result"] = descriptive_result();

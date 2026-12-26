@@ -210,6 +210,14 @@ impl Page {
         Ok(page)
     }
 
+    /// The page as it looks now, as a PNG in the folder `STATLAB_E2E_SHOTS` names; nothing without one.
+    pub fn shot(&mut self, name: &str) -> Result<()> {
+        let Ok(folder) = std::env::var("STATLAB_E2E_SHOTS") else { return Ok(()) };
+        let shot = self.send("Page.captureScreenshot", json!({ "format": "png" }))?;
+        let png = statlab_report::writers::from_base64(shot["data"].as_str().unwrap_or_default())?;
+        std::fs::write(std::path::Path::new(&folder).join(format!("{name}.png")), png).map_err(|error| error.to_string())
+    }
+
     fn send(&mut self, method: &str, params: Value) -> Result<Value> {
         let session = self.session.clone();
         let result = self.cdp.call(Some(&session), method, params);
@@ -582,6 +590,73 @@ impl Page {
         let end = self.center(to)?;
         self.send("Input.dispatchMouseEvent", json!({ "type": "mouseMoved", "x": end.0, "y": end.1, "button": "left", "buttons": 1 }))?;
         self.mouse("mouseReleased", end, 1, 0)
+    }
+
+    /// Press on one element and carry it over another, still holding it.
+    pub fn drag_over(&mut self, from: El, to: El) -> Result<()> {
+        let start = self.center(from)?;
+        self.mouse("mouseMoved", start, 0, 0)?;
+        self.mouse("mousePressed", start, 1, 0)?;
+        let end = self.center(to)?;
+        self.send("Input.dispatchMouseEvent", json!({ "type": "mouseMoved", "x": end.0, "y": end.1, "button": "left", "buttons": 1 }))?;
+        Ok(())
+    }
+
+    /// Let go of the mouse over an element.
+    pub fn let_go(&mut self, over: El) -> Result<()> {
+        let end = self.center(over)?;
+        self.mouse("mouseReleased", end, 1, 0)
+    }
+
+    /// Click a place on the page, with modifier keys held.
+    pub fn click_at(&mut self, at: (f64, f64), keys: &str) -> Result<()> {
+        self.drag_at(at, at, keys)
+    }
+
+    /// Press at one place on the page and let go at another, halfway in between on the way.
+    pub fn drag_at(&mut self, from: (f64, f64), to: (f64, f64), keys: &str) -> Result<()> {
+        let modifiers = modifiers_of(keys);
+        self.mouse("mouseMoved", from, 0, modifiers)?;
+        self.mouse("mousePressed", from, 1, modifiers)?;
+        if from != to {
+            for at in [((from.0 + to.0) / 2.0, (from.1 + to.1) / 2.0), to] {
+                let moved = json!({ "type": "mouseMoved", "x": at.0, "y": at.1, "button": "left", "buttons": 1, "modifiers": modifiers });
+                self.send("Input.dispatchMouseEvent", moved)?;
+            }
+        }
+        self.mouse("mouseReleased", to, 1, modifiers)
+    }
+
+    /// The middle of an element on the page, scrolled into view.
+    pub fn center_of(&mut self, el: El) -> Result<(f64, f64)> {
+        self.center(el)
+    }
+
+    /// Give the page a touch screen: its pointer is a finger from here on.
+    pub fn touch(&mut self) -> Result<()> {
+        self.send("Emulation.setTouchEmulationEnabled", json!({ "enabled": true, "maxTouchPoints": 1 }))?;
+        Ok(())
+    }
+
+    /// Tap a place on the page with a finger.
+    pub fn tap_at(&mut self, (x, y): (f64, f64)) -> Result<()> {
+        self.send("Input.dispatchTouchEvent", json!({ "type": "touchStart", "touchPoints": [{ "x": x, "y": y }] }))?;
+        self.send("Input.dispatchTouchEvent", json!({ "type": "touchEnd", "touchPoints": [] }))?;
+        Ok(())
+    }
+
+    /// Put a finger on one element, slide it to another and lift it.
+    pub fn touch_drag(&mut self, from: El, to: El) -> Result<()> {
+        let start = self.center(from)?;
+        let end = self.center(to)?;
+        self.send("Input.dispatchTouchEvent", json!({ "type": "touchStart", "touchPoints": [{ "x": start.0, "y": start.1 }] }))?;
+        for step in 1..=4 {
+            let part = f64::from(step) / 4.0;
+            let at = (start.0 + (end.0 - start.0) * part, start.1 + (end.1 - start.1) * part);
+            self.send("Input.dispatchTouchEvent", json!({ "type": "touchMove", "touchPoints": [{ "x": at.0, "y": at.1 }] }))?;
+        }
+        self.send("Input.dispatchTouchEvent", json!({ "type": "touchEnd", "touchPoints": [] }))?;
+        Ok(())
     }
 
     /// Click the menu bar's items in turn (`["Stat", "Basic Statistics", "Descriptive statistics"]`),

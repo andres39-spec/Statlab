@@ -1,0 +1,49 @@
+{
+  "slug": {"en": "i-mr-bath-ph", "es": "i-mr-ph-del-bano"},
+  "title": {"en": "One odd day in the plating bath", "es": "Un día raro en el baño de niquelado"},
+  "description": {"en": "Practice an I-MR chart on 30 daily pH readings: read the limits, find the odd day and decide what to do with it.", "es": "Practica una gráfica I-MR con 30 lecturas diarias de pH: lee los límites, encuentra el día raro y decide qué hacer con él."},
+  "article": "i-mr-chart",
+  "story": {"en": "A nickel plating line checks the pH of its bath once a day, so there is a single value a day. The supplier of the chemicals asks for a pH between 4.2 and 5.0. On day 21 a new technician dosed the bath on her own for the first time.", "es": "Una línea de niquelado revisa el pH de su baño una vez al día, así que hay un solo valor por día. El proveedor de los químicos pide un pH entre 4.2 y 5.0. El día 21 una técnica nueva dosificó el baño sola por primera vez."},
+  "columns": [
+    {"key": "day", "name": {"en": "Day", "es": "Día"}, "values": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30]},
+    {"key": "ph", "name": {"en": "pH", "es": "pH"}, "values": [4.57, 4.57, 4.65, 4.52, 4.61, 4.52, 4.67, 4.63, 4.68, 4.6, 4.64, 4.61, 4.59, 4.63, 4.56, 4.6, 4.65, 4.62, 4.6, 4.72, 5.02, 4.59, 4.63, 4.6, 4.6, 4.6, 4.71, 4.62, 4.63, 4.65]}
+  ],
+  "task": {"en": "Find out whether the bath is steady, which day does not belong, and what to do with that day.", "es": "Averigua si el baño está estable, qué día no pertenece y qué hacer con ese día."},
+  "run": [
+    {"en": "Open {menu:stat.control-charts.individuals.i-mr} and choose **pH**.", "es": "Abre {menu:stat.control-charts.individuals.i-mr} y elige **pH**."}
+  ],
+  "steps": [
+    {"command": "stat.control-charts.individuals.i-mr", "settings": {"columns": ["$ph"]}}
+  ],
+  "questions": [
+    {
+      "text": {"en": "What is the upper control limit of the individual values?", "es": "¿Cuál es el límite de control superior de los valores individuales?"},
+      "answer": 4.83, "tolerance": 0.01, "from": "1:/rows/0/panels/0/ucl/0",
+      "why": {"en": "The mean, 4.63, plus 2.66 times the average moving range.", "es": "La media, 4.63, más 2.66 veces el rango móvil promedio."},
+      "hint": {"en": "Read UCL in the row of the I chart, not of the MR chart.", "es": "Lee LCS en el renglón de la gráfica I, no en el de la MR."},
+      "traps": [{"value": 0.25, "why": {"en": "That is the limit of the moving ranges, the jumps from one day to the next.", "es": "Ese es el límite de los rangos móviles, los saltos de un día al siguiente."}},
+        {"value": 5, "why": {"en": "That is what the supplier asks for. Control limits come from the bath itself.", "es": "Eso es lo que pide el proveedor. Los límites de control salen del propio baño."}}]
+    },
+    {
+      "text": {"en": "Which day is beyond that limit?", "es": "¿Qué día está fuera de ese límite?"},
+      "answer": 21, "tolerance": 0, "from": "1+1:/rows/0/panels/0/tests/0/points/0",
+      "why": {"en": "Day 21, at a pH of 5.02, the first dose by the new technician.", "es": "El día 21, con un pH de 5.02, la primera dosis de la técnica nueva."},
+      "hint": {"en": "Look for the marked point on the I chart.", "es": "Busca el punto marcado en la gráfica I."},
+      "traps": [{"value": 22, "why": {"en": "Day 22 is marked only on the MR chart: its jump is the way back from day 21.", "es": "El día 22 solo está marcado en la gráfica MR: su salto es el regreso del día 21."}}]
+    },
+    {
+      "text": {"en": "What should be done with day 21?", "es": "¿Qué se debe hacer con el día 21?"},
+      "options": [
+        {"right": true, "text": {"en": "Fix the dosing, then work out the limits without it", "es": "Corregir la dosificación y luego calcular los límites sin él"},
+         "why": {"en": "Its cause is known and is not part of the usual process. Leaving it in would widen the limits for every day to come.", "es": "Su causa se conoce y no es parte del proceso normal. Dejarlo ensancharía los límites de todos los días que siguen."}},
+        {"text": {"en": "Keep it: it was above 5.0 by very little, so nothing happened", "es": "Dejarlo: pasó de 5.0 por muy poco, así que no pasó nada"},
+         "why": {"en": "The chart is about what is unusual for this bath. Day 21 is, and it was also outside what the supplier asks for.", "es": "La gráfica trata de lo que es raro para este baño. El día 21 lo es, y además quedó fuera de lo que pide el proveedor."}},
+        {"text": {"en": "Delete it, since the readings of the other days are all fine", "es": "Borrarlo, porque las lecturas de los otros días están bien"},
+         "why": {"en": "Without a cause, deleting it only hides it, and the next new technician repeats it.", "es": "Sin una causa, borrarlo solo lo esconde, y el siguiente técnico nuevo lo repite."}}
+      ]
+    }
+  ],
+  "givens": ["4.2", "5.0", "5.02", "2.66", "1.128", "4.63"],
+  "plain": {"en": "On most days the bath's pH stays close to 4.63, and it moves a little from day to day, as any bath does. Day 21, at 5.02, is far beyond what those ordinary moves explain, and the log gives the likely reason: someone new prepared the dose alone.\n\nGo over the dose with her and write the steps down. Then draw the chart again without that day, so the limits describe the bath as it usually runs and the next odd day shows up as clearly.", "es": "La mayoría de los días el pH del baño se queda cerca de 4.63 y se mueve un poco de un día a otro, como cualquier baño. El día 21, con 5.02, está mucho más allá de lo que explican esos movimientos normales, y la bitácora da la razón probable: alguien nuevo preparó sola la dosis.\n\nRepasa la dosis con ella y escribe los pasos. Luego dibuja otra vez la gráfica sin ese día, para que los límites describan el baño como trabaja normalmente y el siguiente día raro se vea igual de claro."},
+  "details": {"en": "x̄ = 4.6297, the average moving range is 0.0759 and σ within is 0.0759/1.128 = 0.0672, so the I chart's limits are 4.4280 and 4.8314 and the MR chart's upper limit is 0.2478. Day 21 fails test 1 on both charts; on the MR chart day 22 fails too, since each moving range shares a value with the next.\n\nOne day this far out also swells the average moving range. Without it σ falls, the limits close in, and the bath sits well inside 4.2 to 5.0.", "es": "x̄ = 4.6297, el rango móvil promedio es 0.0759 y la σ dentro es 0.0759/1.128 = 0.0672, así que los límites de la gráfica I son 4.4280 y 4.8314 y el límite superior de la MR es 0.2478. El día 21 no pasa la prueba 1 en ninguna de las dos; en la MR tampoco el 22, porque cada rango móvil comparte un valor con el siguiente.\n\nUn día así de lejos también infla el rango móvil promedio. Sin él la σ baja, los límites se cierran y el baño queda holgado entre 4.2 y 5.0."}
+}

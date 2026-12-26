@@ -1,0 +1,61 @@
+{
+  "slug": {"en": "gage-rr-caliper", "es": "gage-rr-calibrador"},
+  "title": {"en": "Is it the caliper or the hands?", "es": "¿Es el calibrador o son las manos?"},
+  "description": {"en": "Practice a crossed gage R&R study with 3 inspectors, 10 parts and 2 readings, and decide what to fix first.", "es": "Practica un estudio gage R&R cruzado con 3 inspectores, 10 piezas y 2 lecturas, y decide qué arreglar primero."},
+  "article": "gage-rr-crossed",
+  "story": {"en": "Three inspectors measured the thickness of the same 10 gaskets with the same caliper, twice each. The specification is 6.0 to 6.6 mm. The lab wants to buy a digital caliper for each inspector.", "es": "Tres inspectores midieron el espesor de los mismos 10 empaques con el mismo calibrador, dos veces cada uno. La especificación es de 6.0 a 6.6 mm. El laboratorio quiere comprar un calibrador digital para cada inspector."},
+  "columns": [
+    {"key": "part", "name": {"en": "Part", "es": "Pieza"}, "values": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]},
+    {"key": "inspector", "name": {"en": "Inspector", "es": "Inspector"}, "values": ["Ana", "Ana", "Ana", "Ana", "Ana", "Ana", "Ana", "Ana", "Ana", "Ana", "Luis", "Luis", "Luis", "Luis", "Luis", "Luis", "Luis", "Luis", "Luis", "Luis", "Raul", "Raul", "Raul", "Raul", "Raul", "Raul", "Raul", "Raul", "Raul", "Raul", "Ana", "Ana", "Ana", "Ana", "Ana", "Ana", "Ana", "Ana", "Ana", "Ana", "Luis", "Luis", "Luis", "Luis", "Luis", "Luis", "Luis", "Luis", "Luis", "Luis", "Raul", "Raul", "Raul", "Raul", "Raul", "Raul", "Raul", "Raul", "Raul", "Raul"], "text": true},
+    {"key": "thickness", "name": {"en": "Thickness (mm)", "es": "Espesor (mm)"}, "values": [6.309, 6.438, 6.361, 6.37, 6.336, 6.32, 6.339, 6.296, 6.245, 6.257, 6.32, 6.444, 6.361, 6.385, 6.347, 6.327, 6.332, 6.309, 6.258, 6.264, 6.346, 6.475, 6.404, 6.392, 6.373, 6.359, 6.381, 6.333, 6.304, 6.304, 6.307, 6.43, 6.36, 6.353, 6.323, 6.328, 6.342, 6.305, 6.266, 6.255, 6.317, 6.425, 6.367, 6.356, 6.339, 6.327, 6.331, 6.3, 6.277, 6.261, 6.346, 6.475, 6.397, 6.402, 6.378, 6.358, 6.373, 6.343, 6.288, 6.298]}
+  ],
+  "task": {"en": "Is this way of measuring good enough? What spoils it, the caliper or the way it is used?", "es": "¿Esta manera de medir es suficiente? ¿Qué la arruina, el calibrador o la forma de usarlo?"},
+  "run": [
+    {"en": "Open {menu:stat.quality.gage.crossed}: the parts are in **Part**, the operators in **Inspector** and the readings in **Thickness (mm)**. Keep the ANOVA method.", "es": "Abre {menu:stat.quality.gage.crossed}: las piezas están en **Pieza**, los operadores en **Inspector** y las lecturas en **Espesor (mm)**. Deja el método ANOVA."},
+    {"en": "Type 6.0 and 6.6 as the specification limits.", "es": "Escribe 6.0 y 6.6 como límites de especificación."}
+  ],
+  "steps": [
+    {"command": "stat.quality.gage.crossed", "settings": {"part": "$part", "operator": "$inspector", "column": "$thickness", "method": "anova", "lower": 6.0, "upper": 6.6}}
+  ],
+  "questions": [
+    {
+      "text": {"en": "What percent of the study variation is the total gage R&R?", "es": "¿Qué porcentaje de la variación del estudio es el gage R&R total?"},
+      "answer": 39.8, "tolerance": 0.2, "unit": {"en": "%", "es": "%"}, "from": "1:/bars/0/series/1/values/0",
+      "why": {"en": "Above the usual 30%, the readings blur the differences between the gaskets.", "es": "Arriba del 30% habitual, las lecturas emborronan las diferencias entre los empaques."},
+      "hint": {"en": "Read %Study Var in the row Total gage R&R.", "es": "Lee %Var. del estudio en el renglón Gage R&R total."},
+      "traps": [{"value": 22.45, "why": {"en": "That is the share of the tolerance.", "es": "Esa es la parte de la tolerancia."}},
+        {"value": 15.8, "why": {"en": "That is %Contribution, which compares variances.", "es": "Ese es %Contribución, que compara varianzas."}}]
+    },
+    {
+      "text": {"en": "And how much is repeatability, the caliper's own share?", "es": "¿Y cuánto es la repetibilidad, la parte propia del calibrador?"},
+      "answer": 12.4, "tolerance": 0.2, "unit": {"en": "%", "es": "%"}, "from": "1:/bars/0/series/1/values/1",
+      "why": {"en": "The same person reading the same gasket twice gets almost the same number.", "es": "La misma persona que lee dos veces el mismo empaque obtiene casi el mismo número."},
+      "hint": {"en": "Read %Study Var in the row Repeatability.", "es": "Lee %Var. del estudio en el renglón Repetibilidad."},
+      "traps": [{"value": 37.8, "why": {"en": "That is reproducibility, the differences between inspectors.", "es": "Esa es la reproducibilidad, las diferencias entre inspectores."}}]
+    },
+    {
+      "text": {"en": "Look at the averages of the three inspectors. What do you see?", "es": "Mira los promedios de los tres inspectores. ¿Qué ves?"},
+      "options": [
+        {"text": {"en": "The three agree, and only the gaskets are different", "es": "Los tres coinciden, y solo los empaques son distintos"},
+         "why": {"en": "The inspector's row in the ANOVA table has a p-value of 0.000.", "es": "El renglón del inspector en la tabla ANOVA tiene un valor p de 0.000."}},
+        {"right": true, "text": {"en": "Raul reads every gasket thicker than the other two", "es": "Raul lee todos los empaques más gruesos que los otros dos"},
+         "why": {"en": "His line lies above theirs on every part, by about the same amount, so it is a habit and not a slip.", "es": "Su línea está arriba de las otras en todas las piezas, más o menos por lo mismo, así que es un hábito y no un descuido."}},
+        {"text": {"en": "Ana's readings jump up and down much more than the others'", "es": "Las lecturas de Ana suben y bajan mucho más que las demás"},
+         "why": {"en": "The ranges of the three are alike.", "es": "Los rangos de los tres se parecen."}}
+      ]
+    },
+    {
+      "text": {"en": "What should the lab do first?", "es": "¿Qué debe hacer primero el laboratorio?"},
+      "options": [
+        {"text": {"en": "Buy the digital calipers, which have a finer resolution", "es": "Comprar los calibradores digitales, que tienen mejor resolución"},
+         "why": {"en": "The caliper already repeats well. A digital one in the same hands would show the same gap.", "es": "El calibrador ya repite bien. Uno digital en las mismas manos mostraría la misma diferencia."}},
+        {"right": true, "text": {"en": "Watch how Raul measures and agree on one way", "es": "Ver cómo mide Raul y acordar una sola manera"},
+         "why": {"en": "A soft gasket gives under the jaws, so how hard one closes them changes the reading. Repeat the study afterwards.", "es": "Un empaque blando cede entre las mordazas, así que la fuerza al cerrar cambia la lectura. Repite el estudio después."}},
+        {"text": {"en": "Accept it, since the tolerance's share is below 30%", "es": "Aceptarlo, porque su parte de la tolerancia es menor que 30%"},
+         "why": {"en": "It may do for sorting good from bad, but at 3 distinct categories it can't follow the process. And the fix costs an hour.", "es": "Puede servir para separar buenas de malas, pero con 3 categorías distintas no sirve para seguir el proceso. Y el arreglo cuesta una hora."}}
+      ]
+    }
+  ],
+  "plain": {"en": "When one person measures the same gasket twice, the two readings almost match, so the caliper is fine. The trouble is between people: Raul reads every gasket a little thicker than Ana and Luis do. That gap is large enough to hide real differences between gaskets.\n\nNew calipers would not close it. Sit the three down with one gasket, compare how each one holds it and closes the jaws, agree on one way, and repeat the study.", "es": "Cuando una persona mide dos veces el mismo empaque, las dos lecturas casi coinciden, así que el calibrador está bien. El problema está entre las personas: Raul lee todos los empaques un poco más gruesos que Ana y Luis. Esa diferencia alcanza para esconder diferencias reales entre empaques.\n\nCalibradores nuevos no la cerrarían. Sienta a los tres con un empaque, compara cómo lo toma cada uno y cómo cierra las mordazas, acuerden una sola manera y repite el estudio."},
+  "details": {"en": "The part × inspector interaction is not significant (p 0.911) and is pooled. Total gage R&R is 39.79% of the study variation and 22.45% of the tolerance; repeatability is 12.36% and reproducibility 37.82%, with 3 distinct categories. By variance, 14.31 of the 15.83% contribution of the gage is the inspector.\n\nWith no interaction, the bias is the same on every part, which training or a ratchet stop removes. Without it, the gage R&R would fall close to its repeatability.", "es": "La interacción pieza × inspector no es significativa (p 0.911) y se combina. El gage R&R total es 39.79% de la variación del estudio y 22.45% de la tolerancia; la repetibilidad es 12.36% y la reproducibilidad 37.82%, con 3 categorías distintas. En varianza, 14.31 del 15.83% de contribución del sistema es del inspector.\n\nSin interacción, el sesgo es igual en todas las piezas, y eso lo quita la capacitación o un trinquete. Sin él, el gage R&R bajaría hasta cerca de su repetibilidad."}
+}

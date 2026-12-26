@@ -58,7 +58,7 @@ fn every_example_builds_in_both_languages_with_every_step_checked() {
             // notes refer to, goes into the report.
             let toggled = built.content.report.get("toggled").cloned();
             let expected = match example.id {
-                "shaft-diameters" | "molding-defects" | "spot-welding" | "coffee-roastery" => vec![],
+                "shaft-diameters" | "molding-defects" | "spot-welding" | "coffee-roastery" | "oxide-film" => vec![],
                 "fill-weights" | "pump-noise" => vec!["data".to_owned()],
                 _ => vec!["data".to_owned(), format!("e-example-resin-strength-{}-02", if lang == Lang::En { "en" } else { "es" })],
             };
@@ -318,6 +318,39 @@ fn the_ai_file_gives_a_worked_example_project_that_statlab_opens_and_runs_as_it_
         assert_eq!(kinds, [(ColumnType::Numeric, 20), (ColumnType::Text, 20), (ColumnType::Date, 20)]);
         assert!(prepared.checks.iter().all(|check| !matches!(check, StepCheck::Bad { .. })));
         assert_eq!(prepared.counts, (3, 3, 5));
+    }
+}
+
+#[test]
+fn the_ai_file_documents_every_data_step_with_an_example_that_runs() {
+    use statlab_data::data_steps::{DATA_STEPS, data_shape};
+    use statlab_data::json::parse;
+    use statlab_data::recipe::{StepCheck, check_step};
+    let column = |name: &str, kind: ColumnType, value: Value| Column { name: name.into(), kind, values: vec![Some(value)] };
+    let mut columns: Vec<Column> = ["Weight", "Head 1", "Head 2", "Lot", "Gross", "Tare", "z"]
+        .map(|name| column(name, ColumnType::Numeric, Value::Number(1.0)))
+        .into();
+    columns.push(column("Head", ColumnType::Text, Value::Text("H1".into())));
+    columns.push(column("Day", ColumnType::Date, Value::Number(1_796_601_600_000.0)));
+    let sheet = Worksheet { columns };
+    for (lang, heading) in [(Lang::En, "Data and Calc steps"), (Lang::Es, "Pasos de Datos y Calc")] {
+        let file = ai(lang, &empty(), false, Via::Chat);
+        let text = section(&file, heading);
+        let steps: Vec<Js> = text
+            .lines()
+            .filter_map(|line| line.strip_prefix("- `")?.split_once("`:"))
+            .map(|(step, _)| parse(step).unwrap_or_else(|_| panic!("{step}")))
+            .collect();
+        let mut ids = Vec::new();
+        for step in &steps {
+            let check = check_step(step, &sheet);
+            let StepCheck::Data { id, .. } = &check else { panic!("{check:?}") };
+            for (key, _) in data_shape(id).unwrap().fields() {
+                assert!(text.contains(&format!("\"{key}\"")), "{lang:?} {id} {key}");
+            }
+            ids.push(id.clone());
+        }
+        assert_eq!(ids, DATA_STEPS, "{lang:?}");
     }
 }
 

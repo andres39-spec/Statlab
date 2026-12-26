@@ -145,7 +145,14 @@ S₁ = Q(w),   S₂ = Q(w)(2Q(v) − Q(w)),   w = u + (v − u)/(1 − r),   Q =
 Eⱼ = N · P(categoría j),   χ² = Σ (Oⱼ − Eⱼ)² / Eⱼ
 ```
 
-Consulta la [correlación](learn:correlation), la [covarianza](learn:covariance), la [prueba de valores atípicos](learn:outlier-test) y la [prueba de bondad de ajuste para Poisson](learn:poisson-goodness-of-fit-test).
+- **Correlograma**: todos los pares de k columnas, m = k(k − 1)/2 pruebas. El |r| crítico es el menor que n filas distinguen de 0 para un solo par; sin ninguna correlación, m·α pares pasan por azar. Los valores p de Holm, tomados con los valores p ordenados, mantienen en α la probabilidad de siquiera un hallazgo falso entre los m, sea cual sea la dependencia entre los pares. El orden agrupado es el del dendrograma, por enlace promedio sobre 1 − r.
+
+```formula
+r* = t / √(t² + n − 2),   t = t(1 − α/2; n − 2),   esperados por azar: m · α
+p̃₍ᵢ₎ = máx sobre j ≤ i de mín( (m − j + 1) · p₍ⱼ₎, 1 )
+```
+
+Consulta la [correlación](learn:correlation), el [correlograma](learn:correlogram), la [covarianza](learn:covariance), la [prueba de valores atípicos](learn:outlier-test) y la [prueba de bondad de ajuste para Poisson](learn:poisson-goodness-of-fit-test).
 
 ## ANOVA de un factor
 
@@ -258,7 +265,9 @@ Bondad de ajuste:        Eᵢ = N · wᵢ / Σw,   χ² = Σ (Oᵢ − Eᵢ)² /
 - **Las proporciones de prueba wᵢ** son 1 para proporciones iguales, las proporciones dadas (que deben sumar 1) o los conteos históricos, cada una dividida entre su total.
 - **La lectura avisa** cuando la aproximación de chi-cuadrada puede ser burda: en una tabulación cruzada cuando algún conteo esperado es menor que 5, y de nuevo cuando uno es menor que 1; en la prueba de bondad de ajuste cuando más del 20% de ellos son menores que 5.
 
-Consulta [recuento](learn:tally), [tabulación cruzada y chi-cuadrada](learn:cross-tabulation-chi-square) y [prueba de bondad de ajuste de chi-cuadrada](learn:chi-square-goodness-of-fit-test).
+- **Estadísticas tabuladas** da a cada combinación de uno a tres factores los estadísticos de sus propios valores, como Estadísticas descriptivas (n − 1 en la desviación estándar, cuartiles en el rango (n + 1)p). Un margen toma todas sus filas juntas, así que su media pesa cada celda por su cantidad, Σnᵢx̄ᵢ/Σnᵢ, y no es la media de las medias de las celdas. Los porcentajes son de los valores presentes: la N de una celda entre la de su fila, su columna o su tabla.
+
+Consulta [recuento](learn:tally), [estadísticas tabuladas](learn:tabulated-statistics), [tabulación cruzada y chi-cuadrada](learn:cross-tabulation-chi-square) y [prueba de bondad de ajuste de chi-cuadrada](learn:chi-square-goodness-of-fit-test).
 
 ## Pruebas no paramétricas
 
@@ -1114,6 +1123,47 @@ dᵢ² = (uᵢ − u)² + (vᵢ − v)²,   wᵢ = 1/dᵢ²
 
 Cada ẑ queda entre la Z más chica y la más grande, y la superficie pasa por cada fila. Los niveles de contorno son los múltiplos del paso más chico 1, 2, 2.5 o 5 × 10ᵏ que deja a lo sumo 6 niveles estrictamente entre el nodo más bajo y el más alto, o los que se pidan repartidos por igual entre ellos. StatLab toma cada suma con una suma redondeada correctamente y cada peso como el d² de la fila más cercana entre el de esta fila, para que ninguno se desborde. Consulta la [gráfica de contorno](learn:contour-plot).
 
+## Gráfica de coordenadas paralelas
+
+Cada eje recorre el rango de su propia columna, el rango común de todas, o desviaciones estándar desde la media de la columna, y un eje al revés toma 1 menos su lugar:
+
+```formula
+lugar = (x − x_mín)/(x_máx − x_mín)          por el rango de cada columna
+z = (x − x̄)/s                               por puntuaciones z, todos los ejes en una escala
+```
+
+Cada par de ejes vecinos se compara por la r de Pearson en las filas con ambos valores, con su prueba t con N − 2 grados de libertad; un patrón se nombra solo cuando p < 0.05/(ejes − 1). Para un grupo de k filas contra las otras n − k, cada eje da la proporción de pares en que la fila del grupo es la mayor, con los empates contando la mitad (la U de Mann-Whitney entre k(n − k)), y si los dos rangos quedan separados. El puro azar los separa en un eje sin relación con los grupos con probabilidad
+
+```formula
+P = 2 / C(n, k)
+```
+
+y la suma sobre los ejes acota la probabilidad de que al menos uno lo haga. Consulta la [gráfica de coordenadas paralelas](learn:parallel-coordinates-plot).
+
+## Gráfica de dispersión agrupada
+
+Las celdas automáticas toman en cada eje el ancho de Scott para dos variables, redondeado hacia abajo a 1, 2, 2.5 o 5 × 10ᵏ, con los bordes en sus múltiplos enteros:
+
+```formula
+h = 3.5·s / n^(1/4)
+celda de x = ⌊(x − inicio)/h⌋
+hexágono más cercano: menor (Δx/w)² + ¾(Δy/h)²
+```
+
+Un valor en un borde, o a menos de una milmillonésima de ancho de él, pertenece a la celda de arriba. Los centros de los hexágonos van en filas separadas h, una sí y otra no corrida medio ancho w. La correlación, la recta de mínimos cuadrados y la media de cada franja con su error estándar s/√n salen de los puntos mismos, no de las celdas. Consulta la [gráfica de dispersión agrupada](learn:binned-scatterplot).
+
+## Gráfica de oblea
+
+Con los valores v de los sitios en (x, y) mm desde el centro de la oblea, r su distancia a él y R el radio de la oblea:
+
+```formula
+No uniformidad por rango = (v_máx − v_mín)/(2·v̄) × 100%,   por σ = s/v̄ × 100%
+v = b₀ + b₁(x/R) + b₂(y/R) + b₃(r/R)²
+borde menos centro = b₃,   de lado a lado = 2√(b₁² + b₂²) hacia atan2(b₂, b₁)
+```
+
+El tazón y la inclinación se ajustan juntos por mínimos cuadrados, cada uno se prueba con la prueba F de lo que el ajuste pierde sin él, y se nombra solo cuando p < 0.05 entre los patrones que se miran (dos por mapa). Los anillos tienen el mismo ancho, y un sitio en un límite pertenece al de afuera. Para dados, el rendimiento son los dados que pasan entre todos; el anillo y el cuadrante más bajos se comparan cada uno con el resto de la oblea por la prueba exacta de Fisher, con su valor p multiplicado por cuántos anillos o cuadrantes se compararon. El sombreado es la media de los sitios ponderada por la inversa de la distancia de Shepard, como en la gráfica de contorno. Consulta la [gráfica de oblea](learn:wafer-plot).
+
 ## Pruebas de conteo de extremos y B vs C
 
 El conteo de extremos de Tukey compara dos grupos de n₁ y n₂ valores. El grupo que tiene solo él el valor más alto (su máximo arriba del del otro) es el grupo alto, siempre que el otro tenga solo él el valor más bajo; si no, el conteo es 0. Con los valores xᵢ del grupo alto y los yⱼ del otro:
@@ -1296,7 +1346,25 @@ R-cuad. = 1 − SCE / Σ(y − ȳ)² = r²
 
 - **Gráfica de barras**: un porcentaje de todas las barras es el valor de la barra entre el total de todas; un porcentaje dentro de cada categoría divide entre el total de esa categoría, así que sus barras suman 100%.
 - **Gráfica circular**: el ángulo de cada rebanada es 360° × su valor / el total del pastel.
+- **Generador de gráficas**: sus gráficas usan las fórmulas de las de arriba. Para distinguir del azar lo que sobresale, prueba las medias de un factor a la vez con la prueba de Welch (ver [ANOVA de un factor](learn:one-way-anova)), los conteos con la chi-cuadrada de Pearson donde cada conteo esperado es de al menos 5, y una X numérica con una sola pendiente para todos los grupos, b = Σ(x − x̄ᵢ)(y − ȳᵢ) / Σ(x − x̄ᵢ)² con x̄ᵢ y ȳᵢ las medias de cada grupo, con la t de Student con N − g − 1 grados de libertad para g grupos. Con m pruebas en una gráfica, cada una se lee contra 0.05/m.
+- **Mapa de calor**: cada celda es el estadístico elegido de sus filas; la media de una fila, de una columna o del mapa es la media de sus celdas, todas por igual. Las bandas de color se separan en múltiplos del menor paso redondo (1, 2, 2.5 o 5 × una potencia de 10) que pone a lo más 6 cortes estrictamente entre la celda más baja y la más alta o, con un centro, en pasos parejos a cada lado. Las líneas agrupadas siguen el enlace promedio sobre las distancias entre sus celdas.
 - **Histograma**: unas √N barras del mismo ancho, de 5 a 25, centradas en números redondos y nunca más angostas que la resolución de los datos.
+
+## Las boletas de revisión del Asistente
+
+Cada revisión ejecuta el comando que nombra con los datos; estos son los números que agrega una boleta. Una revisión de k pruebas de hipótesis pide cuidado cuando k·(menor p) < 0.01. De N puntos se permiten hasta 1 + ⌊N/50⌋ fuera de los límites; 3 o más que sean más de la décima parte dicen Alto.
+
+```formula
+margen de una desviación estándar (95%)  1.96/√(2(n − 1))
+residuo más alejado                      tᵢ = rᵢ√((ν − 1)/(ν − rᵢ²)),   p = 2·m·P(t(ν − 1) > |tᵢ|)
+distancia de Cook                        Dᵢ = rᵢ²/p · hᵢ/(1 − hᵢ)
+puntos que se siguen                     r₁ > 2.576/√n
+entre subgrupos                          σ̂(medias)/(σ̂(dentro)/√n̄) por encima de máx(1.5, 1 + 2.6·0.91/√k)
+                                         o por debajo de mín(0.6, 1 − 2.6·0.91/√k)
+dos muestras como un tamaño              n = ⌊2/(1/n₁ + 1/n₂)⌋
+```
+
+rᵢ es el residuo estandarizado de m filas, ν los grados de libertad del error, p el número de coeficientes, hᵢ el apalancamiento y n̄ el tamaño medio de k subgrupos. Los demás umbrales están en [el Asistente y sus boletas de revisión](learn:assistant-report-cards).
 
 ## Preguntas frecuentes
 

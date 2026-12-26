@@ -131,7 +131,7 @@ pub fn dotplot_view(result: &DotplotResult, regional: Regional, lang: Lang) -> R
     let exact = (result.width - pow10(-resolution)).abs() < 1e-12;
 
     let mut graphs: Vec<ViewGraph> = Vec::new();
-    for set in graph_sets(&result.rows, group_name) {
+    for (plot, set) in graph_sets(&result.rows, group_name).into_iter().enumerate() {
         let rows: Vec<&DotRow> = set.rows.iter().copied().filter(|row| row.n > 0.0).collect();
         if rows.is_empty() {
             continue;
@@ -185,7 +185,7 @@ pub fn dotplot_view(result: &DotplotResult, regional: Regional, lang: Lang) -> R
             decimal: chart_decimal(regional),
         });
         let key = t.v(if per_dot == 1.0 { results::dotKey } else { results::dotKeyMany }, &[("width", &width), ("n", &number(per_dot))]);
-        graphs.push(ViewGraph { title, drawing, parts: Vec::new(), key: Some(key) });
+        graphs.push(ViewGraph { title, drawing, parts: Vec::new(), key: Some(key) }.as_plot(plot));
     }
 
     let mut explain: Vec<String> = graph_sets(&result.rows, group_name)
@@ -350,7 +350,7 @@ pub fn interval_view(result: &IntervalPlotResult, regional: Regional, lang: Lang
     }
 
     let mut graphs: Vec<ViewGraph> = Vec::new();
-    for set in graph_sets(&result.rows, group_name) {
+    for (plot, set) in graph_sets(&result.rows, group_name).into_iter().enumerate() {
         let values: Vec<f64> = set
             .rows
             .iter()
@@ -445,7 +445,7 @@ pub fn interval_view(result: &IntervalPlotResult, regional: Regional, lang: Lang
             if ci { t.v(results::ipKeyCi, &[("level", &level)]) } else { t.t(results::ipKeySe) },
             if result.show_data { t.t(results::ipKeyData) } else { String::new() },
         ]);
-        graphs.push(ViewGraph { title, drawing, parts: Vec::new(), key: Some(key) });
+        graphs.push(ViewGraph { title, drawing, parts: Vec::new(), key: Some(key) }.as_plot(plot));
     }
 
     let mut explain: Vec<String> = graph_sets(&result.rows, group_name)

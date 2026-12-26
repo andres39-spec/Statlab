@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "Forty blisters are marked on a drawing of the door, and 28 sit around the lower hinge. What does that give you?", "es": "Cuarenta ampollas se marcan en un dibujo de la puerta, y 28 están alrededor de la bisagra inferior. ¿Qué te da eso?"},
+      "options": [
+        {"text": {"en": "A reason to inspect only around the hinge", "es": "Una razón para inspeccionar solo alrededor de la bisagra"},
+         "why": {"en": "Inspection finds blisters. The aim is to stop making them.", "es": "La inspección encuentra ampollas. La meta es dejar de hacerlas."}},
+        {"text": {"en": "The cause: the lower hinge is defective", "es": "La causa: la bisagra inferior está defectuosa"},
+         "why": {"en": "The place is a clue, not a verdict. Something near the hinge does it.", "es": "El lugar es una pista, no un veredicto. Algo cerca de la bisagra lo hace."}},
+        {"right": true, "text": {"en": "A place to look: what happens only there?", "es": "Un lugar donde buscar: ¿qué pasa solo ahí?"},
+         "why": {"en": "Drips, a clamp, a cold spot: anything that touches the whole door is now an unlikely cause.", "es": "Escurridos, una mordaza, un punto frío: lo que toca toda la puerta ya es poco probable."}}
+      ]
+    },
+    {
+      "text": {"en": "A zone has half of the defects and also half of the area. Is it a hot spot?", "es": "Una zona tiene la mitad de los defectos y también la mitad del área. ¿Es un punto crítico?"},
+      "options": [
+        {"text": {"en": "Yes: no other zone has as many", "es": "Sí: ninguna otra zona tiene tantos"},
+         "why": {"en": "The largest zone would always win that contest.", "es": "La zona más grande siempre ganaría ese concurso."}},
+        {"right": true, "text": {"en": "No: that is its share if defects fall anywhere", "es": "No: eso le toca si los defectos caen donde sea"},
+         "why": {"en": "Compare each zone with its share of the area, or draw equal zones.", "es": "Compara cada zona con su parte del área, o dibuja zonas iguales."}},
+        {"text": {"en": "Yes, if there are more than 40 defects", "es": "Sí, si hay más de 40 defectos"},
+         "why": {"en": "More defects make the comparison surer, not different.", "es": "Más defectos hacen más segura la comparación, no distinta."}}
+      ]
+    },
+    {
+      "text": {"en": "The marks are scattered evenly over the whole part. What have you learned?", "es": "Las marcas están repartidas parejo en toda la pieza. ¿Qué aprendiste?"},
+      "options": [
+        {"right": true, "text": {"en": "The cause acts on all of the part alike", "es": "La causa actúa igual en toda la pieza"},
+         "why": {"en": "Look at what touches it all, such as the material or the air, and leave the fixtures alone.", "es": "Busca lo que la toca toda, como el material o el aire, y deja en paz los dispositivos."}},
+        {"text": {"en": "The defects are due to chance and have no cause", "es": "Los defectos se deben al azar y no tienen causa"},
+         "why": {"en": "They fall anywhere. They still come from something.", "es": "Caen donde sea. Aun así vienen de algo."}},
+        {"text": {"en": "Nothing: the chart was a waste of time", "es": "Nada: la gráfica fue una pérdida de tiempo"},
+         "why": {"en": "It has cleared everything that acts in one place.", "es": "Descartó todo lo que actúa en un solo lugar."}}
+      ]
+    }
+  ]
+}

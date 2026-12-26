@@ -106,7 +106,7 @@ fn says_why_text_is_not_a_recipe() {
     assert_eq!(parse_recipe(r#""histogram""#), Err(RecipeError::Shape));
     assert_eq!(parse_recipe(r#"{"command":"graph.histogram"}"#), Err(RecipeError::Shape));
     assert_eq!(parse_recipe(r#"{"format":"statlab-project","version":2,"worksheet":{}}"#), Err(RecipeError::Project));
-    assert_eq!(parse_recipe(&recipe(&one, r#"{"version":3}"#)), Err(RecipeError::Newer("3".into())));
+    assert_eq!(parse_recipe(&recipe(&one, r#"{"version":4}"#)), Err(RecipeError::Newer("4".into())));
     assert_eq!(parse_recipe(&recipe(&one, r#"{"version":"2"}"#)), Err(RecipeError::Shape));
     assert_eq!(parse_recipe(&recipe("[]", "{}")), Err(RecipeError::NoSteps));
     let many = format!("[{}]", vec![HISTOGRAM; MAX_STEPS + 1].join(","));
@@ -288,7 +288,10 @@ fn runs_only_analyses_that_exist_and_says_why_not() {
         check_step(&js(r#"{"command":"stat.regression.nonlinear","settings":{}}"#), &ws),
         bad(StepProblem::Planned { command: "stat.regression.nonlinear".into(), phase: "P11".into() })
     );
-    assert_eq!(check_step(&js(r#"{"command":"data.sort","settings":{}}"#), &ws), bad(StepProblem::NotAnalysis("data.sort".into())));
+    assert_eq!(
+        check_step(&js(r#"{"command":"data.insert-rows","settings":{}}"#), &ws),
+        bad(StepProblem::NotAnalysis("data.insert-rows".into()))
+    );
     assert_eq!(check_step(&js(r#"{"command":"graph.histogramm"}"#), &ws), bad(StepProblem::UnknownCommand("graph.histogramm".into())));
     assert_eq!(check_step(&js(r#"{"settings":{}}"#), &ws), bad(StepProblem::NoCommand));
     assert_eq!(check_step(&js(r#""graph.histogram""#), &ws), bad(StepProblem::NoCommand));
@@ -397,6 +400,13 @@ const ANALYSES: &[(&str, &[&str])] = &[
     ("stat.quality.chunky-data", &["columns"]),
     ("stat.quality.capability.normal", &["columns", "subgroup"]),
     ("stat.quality.capability.summary", &["columns", "subgroup"]),
+    ("assistant.msa", &["analysis"]),
+    ("assistant.capability", &["analysis"]),
+    ("assistant.graphs", &["analysis"]),
+    ("assistant.tests", &["analysis"]),
+    ("assistant.regression", &["analysis"]),
+    ("assistant.doe", &["analysis"]),
+    ("assistant.control-charts", &["analysis"]),
 ];
 
 #[test]

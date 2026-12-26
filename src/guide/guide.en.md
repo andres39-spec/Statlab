@@ -8,6 +8,7 @@ With StatLab you can:
 
 - enter, paste and edit data in the worksheet; import CSV, text and Excel files and export to CSV and Excel; and save your work as a StatLab project file;
 - sort, filter, stack, recode and convert your data with the **Data** menu, and calculate new columns, make patterned or random data and work out quick answers in the super calculator with the **Calc** menu;
+- enter readings at the machine with a live control chart and alarms in [plant-floor data entry](#plant-floor);
 - describe your data and test it with **Stat › Basic Statistics**: descriptive statistics, a graphical summary, normality tests, tests of means, proportions, Poisson rates and variances, correlation, covariance and outlier tests;
 - compare groups with **Stat › ANOVA** (one-way ANOVA with Tukey's, Fisher's and Games-Howell's comparisons, analysis of means, the test for equal variances, the general linear model, main effects and interaction plots), **Stat › Tables**, **Stat › Nonparametrics** and **Stat › Equivalence Tests**;
 - plan a study with **Stat › Power and Sample Size**, and draw conclusions without assuming a shape with **Stat › Resampling**;
@@ -23,6 +24,7 @@ With StatLab you can:
 - group items or measurements that are alike with **Stat › Multivariate**: cluster observations and cluster variables;
 - forecast a series with a trend and a seasonal pattern with **Stat › Time Series › Winters' method**;
 - draw histograms, boxplots and the other graphs of the **Graph** menu, 3D plots among them;
+- let the **[Assistant](#assistant)** menu ask you a few everyday questions, choose the analysis, and check the data behind it with a report card;
 - read every result twice, **In plain words** and **The details**, and see the Python and Rust code behind it with **Show code**;
 - run an improvement project with the **Project** menu: a [workspace](#workspace) that follows a roadmap such as DMAIC, with its phases, tollgate reviews, tools such as the project charter and SIPOC, and the analyses attached to each phase;
 - put your results together in a report (PDF, web page or Markdown) with **File › Report**, and save the analyses you ran as a [recipe](#recipes) to run again on new data, or have an AI assistant write one for you.
@@ -35,15 +37,16 @@ To see all of it at work, open [Help › Examples](#examples).
 
 ## Examples {#examples}
 
-**Help › Examples** offers seven finished projects that together use every tool StatLab has today:
+**Help › Examples** offers eight finished projects that together use every tool StatLab has today:
 
 - **Shaft diameters on a CNC lathe:** descriptive statistics, normality, tests of means, control charts for subgroups and individuals, a run chart, the chunky-data check, gage studies (gage R&R, run chart, type 1, linearity and bias, an attribute gage, EMP and a VDA 5 budget), capability within and between subgroups and beyond the normal, the Box-Cox transformation, an acceptance control chart and a dominant-cause search (a measurement agreement plot, multi-vari and variability charts and a realistic tolerance parallelogram), among others.
 - **Defects in an injection-molding cell:** attributes and Laney charts, rare-event charts, Pareto charts, a cause-and-effect diagram, tests of proportions and Poisson rates, tables and chi-square tests, attribute agreement, binary logistic and Poisson regression, binomial and Poisson capability, acceptance sampling and the OEE of a week of shifts, among others.
-- **Choosing a resin supplier in the lab:** graphs of relations, a probability plot, one-way ANOVA, analysis of means, equal variances, nonparametric tests, regression with stepwise selection and best subsets, the response optimizer, a mixture design, multivariate charts and batch capability, among others.
+- **Choosing a resin supplier in the lab:** graphs of relations, a parallel coordinates plot, a probability plot, one-way ANOVA, analysis of means, equal variances, nonparametric tests, regression with stepwise selection and best subsets, the response optimizer, a mixture design, multivariate charts and batch capability, among others.
 - **Fill weights on a two-head filler:** tests of means and variances, outlier tests, nonparametric and equivalence tests, resampling, time-weighted charts, Pre-Control and tolerance intervals, among others.
 - **Settings for a spot weld:** main effects and interaction plots, a two-level factorial and its binary response, a general linear model, a response surface design with contour and 3D plots, a Taguchi design, power for designs, a nested gage R&R, a Friedman test, a 2×2 crossover and a dominant-cause search (paired comparisons, product/process search, a B vs C test and an end-count test), among others.
 - **Noisy pumps, a dominant-cause search:** a components search on two pumps, a variables search of the assembly settings and a concentration chart of where the test-bench leaks come from.
 - **A coffee roastery’s demand and taste:** trend analysis, decomposition, moving averages, single and double exponential smoothing, Winters’ method, autocorrelation, partial autocorrelation and cross correlation of five years of monthly sales, a promotion budget and a roaster’s temperature, and principal components, cluster analysis of observations and variables and an item analysis of a tasting panel and a customer survey.
+- **An uneven oxide film on wafers:** wafer plots of a film’s thickness, wafer by wafer and stacked, a map of which dies fail, and a binned scatterplot of a day of the furnace’s log.
 
 Each one tells a factory story. Notes between the results explain each analysis (why it was run, what its result shows and what the team decides), and the last note lists the findings and actions.
 
@@ -51,6 +54,18 @@ Each one tells a factory story. Notes between the results explain each analysis 
 - **Report (PDF)** downloads the project's report, and **Report (web page)** opens it in a new tab.
 
 The examples download from statlab.cc, so they need an internet connection; nothing of yours is sent. As new tools arrive, the examples grow to show them.
+
+## Simulators {#simulators}
+
+**Help › Simulators** opens a panel beside your worksheet with three processes to practice on. Each hides something, writes real readings into the worksheet as you take them, and tells you the truth when you ask. You analyze the readings with the same commands you use for your own data.
+
+- **Machining line.** A lathe turns a shaft a minute for two shifts, and something may change along the way: an insert chips, a tool wears, a new lot of material scatters more. Choose a level, how many shafts each sample takes and how often. **Next sample** and **Next 5 samples** take them, **Stop and look for a cause** costs 15 minutes, and you can move the setting yourself or have it corrected after every sample, to see what that does. Chart the samples with an Xbar-R chart: it follows each new sample.
+- **Gauge.** Pins, people and an instrument that may be good, average or poor. Choose a gage R&R study, with how many pins, people and trials, or master pins of known size, and press **Measure**. Run the study, decide what you would do, and compare your answer with the truth.
+- **Catapult.** Six settings, a ball and a target. **Shoot once** takes a free shot. Under **Shoot a design**, choose the columns that hold the settings of a design made with Stat › DOE (columns named like the settings are chosen for you) and shoot its runs one at a time or all at once: the distances go into a new column beside them. Analyze it, find the settings that reach the target, and **Shoot 5 at the target**.
+
+**The process number** decides everything hidden, so the same number gives everyone the same process: share it with a class, or run it twice and act differently. **End and show the truth** closes the run and tells it twice, in plain words and in detail, with your own numbers. **New run** starts another.
+
+Each press that writes readings is one step to undo. Your browser keeps each simulator where you left it, on this computer only; your project keeps the readings, not the simulator. Each one has a guided exercise in Learn: the [machining line](https://statlab.cc/learn/simulator-machining-line/), the [gauge](https://statlab.cc/learn/simulator-gage/) and the [catapult](https://statlab.cc/learn/simulator-catapult/).
 
 ## The screen {#screen}
 
@@ -61,9 +76,13 @@ From top to bottom:
 3. **Worksheet.** Your data, in columns C1, C2, C3… like a spreadsheet. Messages about your data (for example, a column that changed type) appear at the right end of its title bar.
 4. **The status bar.** A reminder that your data stays on this computer, and the build number of the version you are using (for example *Build 6d7a121*), with **Check for updates** beside it (see [Updates](#updates)). Please include the build number when you report a problem.
 
-When the [super calculator](#super-calculator) is open, it sits to the right of the output and the worksheet (above them on a phone).
+A new result shows from its start: scroll down for the rest of it. Drag the bar between **Output** and **Worksheet** to give either more room, or move to it with Tab and press the up and down arrow keys; Home and End take it to its limits, and a double click (or Enter) puts it back. This browser remembers where you left it. On a phone the two are stacked and the page scrolls, so there is no bar.
+
+When the [super calculator](#super-calculator) or the [simulators](#simulators) are open, they sit to the right of the output and the worksheet (above them on a phone), one of the two at a time.
 
 In a window narrower than about 1100 pixels (1360 in Spanish, whose words are longer) or shorter than 760, a menu's submenus open inside it, indented, instead of to its side, and a long menu scrolls, so no command falls off the screen.
+
+In a dialog, a field that has to be filled says **(required)** after its name, and a field you may leave alone says (optional); where one of several will do, such as either specification limit, the note under them says so. While something is missing, or a field in red needs correcting, **OK** waits and the dialog says so beside it.
 
 When you press **OK** in a dialog and the settings can't be used with your data (a column of groups that has three groups where a 2-sample t needs two, say), the dialog stays open and says why in red above its buttons, so you can change what it asks and try again.
 
@@ -78,11 +97,24 @@ How numbers and dates are written follows your **browser's language and region**
 | Mexico, Latin America, US, UK | `10.25` | Mexico and UK: `02/12/2026` is 2 December. US: `12/02/2026` is 2 December |
 | Spain, most of Europe | `10,25` | `02/12/2026` is 2 December |
 
-To change it, set your preferred language and region in your browser's settings (for example *Español (México)* or *Español (España)*), then reload StatLab.
+To change it, choose the decimal separator and the order of dates in [**File › Preferences…**](#preferences), or set your preferred language and region in your browser's settings (for example *Español (México)* or *Español (España)*) and reload StatLab.
 
 ### Dark mode {#dark-mode}
 
-StatLab follows your computer's light or dark setting. It also works with Windows high-contrast themes.
+StatLab follows your computer's light or dark setting, unless you choose one in [Preferences](#preferences). It also works with Windows high-contrast themes.
+
+### Preferences {#preferences}
+
+**File › Preferences…** holds what you like StatLab to do in this browser:
+
+- **Language and appearance:** the interface language, the theme (as your system, light or dark) and the text size (100, 115 or 130%, for the whole app).
+- **Numbers and dates:** the decimal separator and the order of dates, when you want others than your browser's.
+- **What dialogs offer:** whether each dialog [remembers its last settings](#remember), the confidence level dialogs start with, and the [tests for special causes](#special-causes) ticked in a new control chart.
+- **Reports and notes:** the paper size for reports whose project does not choose its own, and your name, which signs notes and results.
+
+**Save** applies them at once, with no reload. A preference changes only what a dialog offers first: a result, a recipe or a project you open keeps the settings it has. **Reset** puts back what StatLab starts with, except the language and your name.
+
+Preferences stay in this browser and are never part of a project file, so each computer has its own.
 
 ## The worksheet {#worksheet}
 
@@ -317,11 +349,11 @@ The paper size follows your browser's region (Letter in the Americas and the Phi
 
 ## Recipes {#recipes}
 
-A recipe is a list of StatLab commands with their settings, columns by name. Saved from your results, it holds no values from the worksheet, so you can run the same analyses again on next week's data or share them with a coworker. A recipe can also carry a whole project: its data, title and description, and notes between the analyses. That is how an AI assistant hands you a finished project (see [StatLab for AI assistants](#ai-assistants)). Recipes run the **Stat** and **Graph** commands; Data and Calc commands, which change the worksheet, are done by hand.
+A recipe is a list of StatLab commands with their settings, columns by name. Saved from your results, it holds no values from the worksheet, so you can run the same analyses again on next week's data or share them with a coworker. A recipe can also carry a whole project: its data, title and description, and notes between the analyses. That is how an AI assistant hands you a finished project (see [StatLab for AI assistants](#ai-assistants)). Recipes run the **Stat** and **Graph** commands, and the **Data** and **Calc** commands that prepare the data for them: sort, subset, stack, unstack, recode, change data type, extract from dates, the calculator, patterned and random data, and probability distributions.
 
 ### Save a recipe {#save-recipe}
 
-**File › Save recipe…** lists the results in the output, each ticked. Untick the ones to leave out, give the recipe a name (the project's name at first) and check the preview, which shows the file as it will be saved. **Save** writes `name.recipe.json` (in Chrome and Edge you choose where; other browsers download it), and **Copy** puts the text on the clipboard. Each result goes in with every setting it ran with, so the recipe makes the same result on the same data. Results made before StatLab kept their settings can't go in a recipe and aren't listed.
+**File › Save recipe…** lists the results in the output, each ticked. Untick the ones to leave out, give the recipe a name (the project's name at first) and check the preview, which shows the file as it will be saved. **Save** writes `name.recipe.json` (in Chrome and Edge you choose where; other browsers download it), and **Copy** puts the text on the clipboard. Each result goes in with every setting it ran with, so the recipe makes the same result on the same data. Results made before StatLab kept their settings can't go in a recipe and aren't listed. It holds the analyses only; to save what you did to the data too, use the [command history](#history).
 
 ### Run a recipe {#run-recipe}
 
@@ -331,11 +363,23 @@ A recipe is a list of StatLab commands with their settings, columns by name. Sav
 - **✕** the step can't run, with each reason: a column the worksheet doesn't have, a setting that is missing, misspelled or out of range, settings the dialog would refuse (such as subgroups of 1 on an Xbar-R chart), or a command that is planned for a later phase.
 - **✎** a note, which goes into the output as it is.
 
-The button says what will run, such as **Run 3 steps** or **Run 2 of 3 steps**. Each step adds a result or a note to the output, just as its dialog would, and a message in the output names the recipe and how many of its steps ran. The results show their code, go into reports and follow their data like any other. If the project has no title yet, it takes the recipe's name and description.
+The button says what will run, such as **Run 3 steps** or **Run 2 of 3 steps**. Each step adds a result or a note to the output, or changes the worksheet, just as its dialog would; a step that changes the worksheet can be undone, and the steps after it are checked against the worksheet it leaves. A message in the output names the recipe and how many of its steps ran. The results show their code, go into reports and follow their data like any other. If the project has no title yet, it takes the recipe's name and description.
 
 A recipe that brings its own data starts a new project. Run recipe then shows a **Data** section with each column, its type and the number of rows, and the steps are checked against those data, not your worksheet. If the data have a problem, such as text in a numeric column or two columns with the same name, StatLab names each one by column and row, and nothing runs until whoever wrote the recipe fixes it. **Start the project** asks whether to save your current work (as File › Open project… does), then puts the data in the worksheet, takes the recipe's name and description as the project's details, and adds its notes and results in order, ready for **File › Report…**.
 
 Columns are found by name, in any case; a column without a name is `C1`, `C2` and so on by its place. A setting a step leaves out takes the value its dialog starts with. The [Learn article on recipes](https://statlab.cc/learn/recipes/) shows the file format.
+
+### Command history and saved scripts {#history}
+
+**File › Command history…** lists, in order, what you ran since you opened this project: each **Data**, **Calc**, **Stat** and **Graph** command with what it did or the columns it read. Tick the ones you want (**Tick all** and **Tick none** help), then:
+
+- **Run them again** on the worksheet as it is now, in the same order. If a command can't run any more (a column it names is gone, say), StatLab opens [Run recipe](#run-recipe) with the list, which says why.
+- **Save as recipe…** writes them as a recipe file: a script that repeats the whole job, from sorting and calculating columns to the charts, on next week's data. Give it a name first.
+- **Copy** puts the same recipe on the clipboard.
+
+A command you undid is marked **undone** and starts unticked, and so do the earlier settings of a result you [edited](#remember). A script leaves out what you typed, pasted or imported, rows and columns you inserted or deleted by hand, and the run sheets of experiments and gage studies: the list says so where they happened. If a later command needs those columns, the worksheet must have them before you run the script.
+
+The history belongs to this session: opening or starting a project begins a new one. To keep the work, save it as a recipe. A recipe with Data or Calc commands is written as version 3, which an earlier StatLab refuses rather than run in part; one with analyses only is still version 2.
 
 ### StatLab for AI assistants {#ai-assistants}
 
@@ -371,7 +415,7 @@ Data you give an AI assistant go to the company that runs it, so whether you may
 To run a recipe without opening the app, for example on each new file a test bench writes, use StatLab's command line. It needs [Node.js](https://nodejs.org/) 22 or later; npm, which comes with Node.js, gets it from statlab.cc:
 
 ```
-npx -y https://statlab.cc/cli/statlab-2.5.0.tgz run weekly.recipe.json lot-12.csv -o lot-12.pdf
+npx -y https://statlab.cc/cli/statlab-2.6.0.tgz run weekly.recipe.json lot-12.csv -o lot-12.pdf
 ```
 
 Or install it once with `npm install -g https://statlab.cc/cli/statlab.tgz` and type `statlab` (run the install again to update it).
@@ -403,11 +447,11 @@ Plugins from this repository don't update by themselves unless you turn that on 
 In other apps, add the server yourself:
 
 ```
-claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.5.0.tgz mcp
-codex mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.5.0.tgz mcp
+claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.6.0.tgz mcp
+codex mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.6.0.tgz mcp
 ```
 
-Other apps take the same command in their settings: `npx` with the arguments `-y`, `https://statlab.cc/cli/statlab-2.5.0.tgz` and `mcp`. Add `--lang es` for Spanish reports. `npx` keeps the copy it first downloads from an address, so the address carries the version: when a new version comes out, this guide shows its address, and you add the server again with it. To keep up without that, install the command line once with `npm install -g https://statlab.cc/cli/statlab.tgz` (run it again to update) and add `statlab mcp` as the server, for example `claude mcp add statlab -- statlab mcp`.
+Other apps take the same command in their settings: `npx` with the arguments `-y`, `https://statlab.cc/cli/statlab-2.6.0.tgz` and `mcp`. Add `--lang es` for Spanish reports. `npx` keeps the copy it first downloads from an address, so the address carries the version: when a new version comes out, this guide shows its address, and you add the server again with it. To keep up without that, install the command line once with `npm install -g https://statlab.cc/cli/statlab.tgz` (run it again to update) and add `statlab mcp` as the server, for example `claude mcp add statlab -- statlab mcp`.
 
 Then ask the app to use StatLab with your question. It gets four tools:
 
@@ -557,6 +601,24 @@ These four commands act on the cells you have selected; they open no dialog.
 - **Data › Delete columns** deletes the selected columns, with their names. Columns to the right move left and are relabelled (C4 becomes C3).
 
 To delete rows 5 to 9, for example, click row number 5, <kbd>Shift</kbd>+click row number 9, and choose **Data › Delete rows**.
+
+### Plant-floor data entry {#plant-floor}
+
+**Data › Plant-floor data entry…** turns a tablet or a phone beside a machine into a station: the operator enters each reading and sees a live control chart, with an alarm in words when something has changed. The article [Plant-floor data entry](https://statlab.cc/learn/plant-floor-data-entry/) works a whole shift.
+
+**Set the station up** (an engineer, once):
+
+- **What is measured or counted**, its unit and the **Chart**: I-MR, Xbar-R, Xbar-S, P, NP, C, U or Pre-Control. Give the specification limits if there are any; Pre-Control needs them.
+- **The chart's limits come from**: the station's first points (20 unless you say otherwise), which then stay fixed; readings already in the worksheet; or known values.
+- **Tests that raise an alarm**: 1, 2, 5 and 6 unless you choose others; the moving range takes only test 1. **Answers to an alarm** holds the causes and actions the operator picks from.
+- **Other things to record with each reading**, one a line: `Operator: Ana, Luis` gives a list to choose from, `Lot` a box to type in.
+- **The readings go into** new columns, a column already there, or the station's own columns after its last reading.
+
+**Enter readings** with the keypad on the screen, a keyboard, a gauge that types like one, or by pasting a column; <kbd>Enter</kbd> writes each one. A comma or a point marks the decimals, whatever your region. Counts have **+** and **−** keys; a count of none is typed as 0, so an empty <kbd>Enter</kbd> writes nothing. Each reading goes into the worksheet at once with its time, as one step, so autosave keeps it, and **Undo last reading** takes it back. A reading far from anything expected is asked about first, never dropped without a word; until you answer, it and the readings after it are kept with the project, and the station doesn't close over them.
+
+**When an alarm comes**, it says which reading and why, and whether it comes from the **Chart** or the **Specification**. It waits, while entry goes on, until **Write what was found and done** is answered; the answer goes into the *Found* and *Done* columns beside the reading, and the chart marks the point ✓. After that, the tests that count points in a row start again. **Alarm sound** turns a sound on or off (off to begin with).
+
+**Send the chart to Output** adds the chart as an ordinary result. **Exit** (or <kbd>Esc</kbd>) returns to StatLab with the readings in the worksheet. If the page closes with the station open, it opens there again. The station is saved with the project; a project that has one cannot be opened by earlier versions of StatLab.
 
 ## Calculating: the Calc menu {#calc}
 
@@ -853,13 +915,14 @@ Each factor is coded (1, 0, −1), so a coefficient is a level's departure from 
 
 ### Tables: tally, cross tabulation and chi-square {#tables}
 
-The commands under **Stat › Tables** count categories: defect types, reasons, shifts, suppliers, or small whole numbers. Every column can hold numbers or text; an empty cell is left out and counted as missing.
+The commands under **Stat › Tables** count categories, defect types, reasons, shifts, suppliers or small whole numbers, and summarize measurements by them. Every category column can hold numbers or text; an empty cell is left out and counted as missing.
 
 - **Tally individual variables…** counts each category of one or more **Variables**, in order (numbers by value, text alphabetically), with **Show percents** and **Show cumulative counts and percents**. It has no test; it is where a [Pareto chart](#pareto) or a goodness-of-fit test starts.
 - **Cross tabulation and chi-square…** counts the rows by two columns at once: the categories **For rows** down the side and **For columns** across the top, with totals. **Frequencies** is a column of how many times each row was seen, for data already counted; with none, each row counts once. **Percents** adds a table of each row's, each column's or the total's percents; **Show expected counts**, **Show each cell's contribution to chi-square** and **Show standardized and adjusted residuals** add their tables. The tests ask whether the two variables are independent (every row has the same column percents): Pearson's chi-square and the likelihood-ratio chi-square, with (rows − 1)(columns − 1) degrees of freedom, and for a 2 × 2 table Fisher's exact test as well. An adjusted residual beyond about ±2 marks a cell that holds clearly more, or fewer, than independence expects. The reading warns when an expected count is below 5, and again when one is below 1, since the chi-square approximation may then be rough.
 - **Chi-square goodness-of-fit test…** asks whether counts follow proportions set in advance. Its data are either **Observed counts, one category a row**, with **Category names** from another column if you like, or **A column of categories, one item a row**, which it counts first. The **Test proportions** are **Equal**, **Specific proportions (adding up to 1)** or **In proportion to historical counts**, such as last month's counts of each defect, from a column with one value per category. It gives each category's expected count and contribution, and chi-square with (categories − 1) degrees of freedom; the reading warns when more than 20% of the expected counts are below 5.
+- **Tabulated statistics…** gives the count, mean, standard deviation or any of 14 **Statistics** of the **Columns to summarize**, up to 20 numeric columns, for each category **For rows**, or for each combination with a second column **For columns** and a third **For layers**. The margins (**All**) are worked from the rows themselves, not from the cells, so larger groups weigh more. It describes the groups and tests nothing: [one-way ANOVA](#one-way-anova) or the [general linear model](#general-linear-model) says whether their means differ. The [Learn article](https://statlab.cc/learn/tabulated-statistics/) works an example by line and shift.
 
-The statistics are worked out with exact whole numbers where the counts allow, so a count close to its expected one keeps its digits, and Fisher's tails are summed outward from the observed table. The references are the [Learn articles on the cross tabulation](https://statlab.cc/learn/cross-tabulation-chi-square/) and [the goodness-of-fit test](https://statlab.cc/learn/chi-square-goodness-of-fit-test/), and mpmath at 30 digits. [Help › Examples](#examples) tallies a shift's rejects, tests this week's defects against last month's and crosses defect types with shifts in the molding defects.
+The statistics are worked out with exact whole numbers where the counts allow, so a count close to its expected one keeps its digits, and Fisher's tails are summed outward from the observed table. The references are the [Learn articles on the cross tabulation](https://statlab.cc/learn/cross-tabulation-chi-square/) and [the goodness-of-fit test](https://statlab.cc/learn/chi-square-goodness-of-fit-test/), and mpmath at 30 digits. [Help › Examples](#examples) tallies a shift's rejects, tests this week's defects against last month's, crosses defect types with shifts and tabulates the caps' weights by cavity in the molding defects.
 
 ### Nonparametric tests {#nonparametrics}
 
@@ -1601,6 +1664,17 @@ A result finds its columns by name, so moving a column, or inserting others befo
 
 Reports always use each result as it is in the Output pane.
 
+### Dialogs that remember, and editing a result's settings {#remember}
+
+A dialog opens with the settings its command last ran with in this project, as long as the columns it used are still there and of the right type; what no longer fits goes back to the usual choice. Its **Reset** button puts back the settings it normally starts with. The memory lasts until you open another project or close StatLab, and [Preferences](#preferences) can turn it off. Random data and shuffled run orders always start from a new seed, so repeating the command does not repeat the numbers.
+
+**Edit settings…**, under each result, opens its command's dialog filled in with that result's own settings: change the confidence level or add a column without choosing the rest again.
+
+- **Update result** runs it again in the same place in the output. **Undo**, in the line that follows, puts the earlier result back.
+- **Add as new result** leaves the first one alone and adds another below, to compare the two.
+
+If the result reads a column the worksheet no longer has, the dialog says which and starts from its usual settings.
+
 ### The analysis engine {#engine}
 
 Every Stat and Graph analysis runs in StatLab's own engine, written in Rust and compiled to WebAssembly. It replaced the Python engine of earlier versions one command at a time, and each command moved only once it gave the same results as before, to 12 significant digits, on published reference data and on thousands of random datasets. The engine is part of the app itself (under 1 MB compressed): it starts in a moment, even on a phone, and works offline from your first visit, with nothing more to download. The probability functions and random numbers behind [Probability distributions](#probability-distributions) and [Random data](#random-data) have been rewritten in Rust too, checked against the earlier ones at over 150,000 points, and those dialogs use them.
@@ -1610,6 +1684,26 @@ Every Stat and Graph analysis runs in StatLab's own engine, written in Rust and 
 ## Graphs: the Graph menu {#graph}
 
 Graphs read columns of the worksheet and draw in the **Output** pane, like analyses: each comes with a small table of the numbers behind it, a reading in words, **Show code** and a place in reports. Point at a bar, box or point to see its value. Graphs are drawn the same way on screen, in reports and in downloaded SVG and PNG files.
+
+A graph of more than 5,000 points leaves out those that would fall on the same half pixel as others already drawn, so it looks the same and opens quickly; a time series keeps the lowest and the highest value at each place along the axis. The key under the graph says how many values it stands for and how many it drew. The statistics always use every value.
+
+### Selecting points {#brushing}
+
+A graph whose points are rows of the worksheet has a **Select points** button above it: scatterplots, matrix and bubble plots, time series, individual value plots, dotplots, the outliers of boxplots, probability plots, residual plots, control charts, parallel coordinates and wafer plots, among others. Press it, then:
+
+- **Click** a point to select its row, or **drag** a box around several. With Shift or Ctrl held, a click adds a point or takes it out and a box adds its points. A click on an empty place clears the selection.
+- **On a touch screen**, tap points to add them or take them out, or drag a box with a finger.
+- **From the keyboard**, move to the graph with Tab. The arrow keys go from point to point, Page Up and Page Down in larger steps, and Home and End to the first and the last; Space selects or releases the point, Enter selects it alone, Shift with an arrow selects on the way and Ctrl+A selects them all. Each point's row and values are read out and shown under the graph. Escape clears the selection, and pressed again leaves the graph.
+
+The rows you select are ringed in every graph that is up to date with the worksheet, and marked in the worksheet, which scrolls to the first. A panel beside the results (below them in a narrow window) says how many there are and lists up to 100 of them; open **Columns to list** to see other columns beside them, such as a machine or a cavity, and press a row's number to go to it. From the panel you can:
+
+- **Mark** the rows with a 1 in a new column, where the others get 0, or in a column that marks rows already, whose other marks stay.
+- **Keep only these rows**, which takes every other row out of the worksheet, as [Subset worksheet](#subset) does.
+- **Clear the selection.**
+
+Marking and keeping are one step each for [undo](#undo). Several rows can share a place on a graph, and a point of a chart of subgroups stands for its whole subgroup: selecting it selects them all.
+
+The selection lasts until you close the page and is not saved with the project. When the data a graph was drawn from change, its points may no longer match the rows, so the selection is cleared and the panel says why; update the result to select its points again. The Learn article on [selecting points](https://statlab.cc/learn/select-points-in-a-graph/) traces two odd points to one cavity of a mold.
 
 ### Histogram {#histogram}
 
@@ -1705,15 +1799,69 @@ A pie suits a few large shares of a meaningful whole. To compare similar shares,
 
 **Graph › 3D plots** draws a response over two settings, such as a yield over temperature and time. Choose the **Z variable (the height)**, the **Y variable** and the **X variable**, three numeric columns; rows missing any of the three are left out and counted.
 
-- **Contour plot…** shows Z from above, like a hiking map: lines join the points where Z is the same, and each band of color between them covers the range of Z its key names, the darker the higher.
+- **Contour plot…** shows Z from above, like a hiking map: lines join the points where Z is the same, and each band of color between them covers the range of Z its key names, from the lowest color of the key to the highest.
 - **3D surface plot…** shows Z as a landscape seen from above at an angle, shaded by the same bands.
 - **3D wireframe plot…** shows the same landscape as a net of lines, so you can see through it to the back.
 
 When the rows cover every pairing of the values of X and Y, as a factorial or a table of trials does, each point of the plot is the mean of its rows, with nothing guessed. Otherwise StatLab fills a mesh between the rows (**Mesh nodes along each axis**, 25 to start, from 2 to 100), each node an average of the rows weighted toward the nearest ones; the surface passes through every row and never goes above the highest or below the lowest, and the contour plot marks the rows with dots. **Contour levels** at 0 picks round levels by itself; 1 to 6 spaces that many evenly between the lowest and highest Z. The tables give how the plot was drawn, the highest and lowest points with whether each lies on the edge of the region tried, and the contour levels. Between the rows the picture is a smooth guess, not a fitted model: to fit one and find its peak, use [Analyze response surface design](#doe-response-surface-analyze). The [Learn article](https://statlab.cc/learn/contour-plot/) explains how to read them.
 
+### Heatmap and correlogram {#advanced-plots}
+
+**Graph › Advanced plots** turns a large table into colors.
+
+- **Heatmap…** colors every pairing of the categories **For rows** and **For columns**, such as press and weekday, by a **Statistic of each cell** (the mean to start, or the median, sum, count, minimum, maximum or standard deviation) of the **Value** column; without a value it colors by how many rows fall on each cell. **One color** suits amounts; **Two colors, above and below a center** suits values with a center that means something, such as a target. A **lowest** or **highest color** caps the scale, so one extreme cell does not wash out the rest. Rows and columns come in the data's order, sorted, by mean, or clustered so that lines alike sit together. A cell with no data stays empty, and when some cells rest on fewer than 5 values, a dot marks them. The tables give the cells, each row's and column's mean, and the highest and lowest cells, and the reading says whether the highest stands alone or belongs to a high row or column. It shows where to look and tests nothing.
+- **Correlogram…** maps the correlation of every pair of 2 to 50 columns, by Pearson's or Spearman's method, orange for pairs that rise together and blue for pairs that move opposite ways. Draw each pair once or the full square, in the worksheet's order or clustered. Many pairs mean false alarms: the result says how many pairs would pass the level by chance alone, and beside each pair's own p-value gives Holm's, which allows for every pair tested. Bold marks a pair that passes on its own, a dot one that still passes by Holm's method; treat the others as leads to check with new data.
+
+The Learn articles on the [heatmap](https://statlab.cc/learn/heatmap/) and the [correlogram](https://statlab.cc/learn/correlogram/) work an example of each, and [Help › Examples](#examples) draws the defects by type and shift in the molding defects and the correlations of the bars' measurements in the resin.
+
+### Parallel coordinates plot {#parallel-coordinates-plot}
+
+**Graph › Advanced plots › Parallel coordinates plot…** draws every row of the data as a line across one upright axis per column, so whole batches or parts can be compared at once.
+
+- Choose 2 to 20 numeric columns under **Columns (one axis each)**. **Order of the axes** lists them from left to right: the arrow buttons move an axis, and **Upside down** turns it over. Only neighboring axes show how two columns go together, so put side by side the ones you want to compare.
+- **Scale of the axes:** each column from its own smallest value to its largest, in standard deviations from its mean, or all on one scale, for columns in the same units.
+- **Groups** colors the lines by a column of up to 7 groups, and **Group on top** draws one of them last, thicker, and compares it with everyone else.
+- A row with a missing value is drawn in the pieces that exist, and the reading says how many there are.
+
+The tables give each axis's range, the correlation of each pair of neighbors and, for the group on top, whether its values stay apart from the rest on each axis and the share of pairs in which its value is the higher. The more columns you look at, the more easily luck alone separates a small group on one of them; the reading gives that chance, so take a separation as a lead to confirm. The [Learn article](https://statlab.cc/learn/parallel-coordinates-plot/) works an example.
+
+### Binned scatterplot {#binned-scatterplot}
+
+**Graph › Advanced plots › Binned scatterplot…** is a scatterplot for thousands or millions of rows: it divides the picture into small bins and colors each by how many points fall in it, leaving empty bins blank.
+
+- Choose the **Y variable** and the **X variable**, and the **Shape of the bins**, rectangles or hexagons.
+- **Size of the bins** is automatic (Scott's rule, rounded to a round number), a number of bins along each axis, or a width in each, with an edge to start from if you want one.
+- **Color of the counts** takes even steps, or logarithmic steps so that bins with few points still show beside very full ones.
+- The mean of Y in each strip of X can be drawn on top, with its standard error.
+
+The tables give the fullest bins with their share of the points, the correlation, the least-squares line and, if asked, the means of the strips, all worked out from the points themselves rather than from the bins. The [Learn article](https://statlab.cc/learn/binned-scatterplot/) works an example.
+
+### Wafer plot {#wafer-plot}
+
+**Graph › Advanced plots › Wafer plot…** puts each measurement, or each die, at its place on a round silicon wafer.
+
+- Choose the **X position** and **Y position**, in mm from the wafer's center, and **What to draw**: a measurement at each site, or a column of pass and fail or bin codes, with the codes that pass.
+- With a **Wafer** column, draw a map for each wafer (up to 25, all on one color scale) or stack them, each site showing its mean over the wafers.
+- Leave **Diameter** blank for the smallest of 100, 125, 150, 200 and 300 mm that holds every site. **Notch** says where the notch is, **Edge exclusion** leaves out the sites near the edge, which stay drawn as outlines, and **Rings** sets how many rings are compared.
+- **Colors** go from low to high, or below and above a target. **Shade between the sites** fills the wafer with a smooth guess from the sites around each place; the sites stay drawn, since only they were measured.
+
+For measurements the tables give the mean, both usual measures of non-uniformity, by the range and by the standard deviation, each ring's mean, and two patterns: the center against the edge, and the lean from one side to the other. For codes they give the yield, by ring and by quadrant. The reading names a pattern, a ring or a quadrant only when luck would hardly give it. The [Learn article](https://statlab.cc/learn/wafer-plot/) works an example.
+
+### Graph builder {#graph-builder}
+
+**Graph › Graph builder…** is for looking at data before you know which graph you want. Put columns in roles and the picture draws itself as you go, with a table of each group's count, mean, median and standard deviation beneath.
+
+- **Roles.** **Y** takes the numbers to draw, up to 12 columns, each in panels of its own; **X** goes across, as groups or, for a scatterplot, numbers; **Color** gives each of its values a color; **Panel** gives each of its values a small picture, up to 24 in all, and says which ones did not fit; **Size**, for a scatterplot, makes larger numbers larger points. A column has one role at a time.
+- **To put a column in a role,** drag it there (on a touch screen, by the dots at its left), or press it and choose from its menu, or choose it from the role's own list; the **×** beside the list empties the role. With the keyboard, <kbd>Tab</kbd> to a column, <kbd>Enter</kbd> opens its menu, the arrows move in it and <kbd>Enter</kbd> chooses. <kbd>Ctrl</kbd>+<kbd>Z</kbd> and <kbd>Ctrl</kbd>+<kbd>Y</kbd>, or the buttons, undo and redo each step.
+- **Kind of picture.** Histogram, dotplot, boxplot, individual values, interval (means with their 95% confidence intervals), bars, line of means, scatterplot, time series and heat map (X across and Color down). Until you choose one, StatLab draws the plainest that fits. A kind that does not fit is dimmed; press it to read what it needs. Bars, the line of means and the heat map count rows when Y is empty.
+- **Options** follow the picture: which statistic to show of each group, several Y columns on the same axes, a line joining the groups or the points, marks for the means, a fitted line for each group, the same scales in every panel (on to start, so that heights compare), and a title. **Filter the rows by** a column to keep only chosen values or a range.
+- **Keep it** puts the picture in the output, where it works like any other result: it draws again when the data change, saves with the project, and goes into reports, recipes and Show code. **Open in** turns it into the result of the command made for that graph, when one draws the same picture, with more options.
+
+The explanations of a kept picture say that groups differ, or that two columns rise together, only where a check supports it, and allow for how many comparisons the picture makes; everything else the picture suggests is a lead to confirm with new data. The [Learn article](https://statlab.cc/learn/graph-builder/) follows an engineer through coating thickness by line, shift and oven temperature.
+
 ### Time series plot {#time-series-plot}
 
-**Graph › Time series plot…** draws each column's values in worksheet order, joined by lines, with a gap where a value is missing. Choose the columns under **Series**. The time axis numbers the points 1, 2, 3…, or shows the values of a **Time stamp** column, such as dates (the dialog starts with the first date column). With several series, tick **All series on one graph** to overlay them in different colors with a key; otherwise each gets its own graph. Points are marked up to 150 per series; longer series are drawn as lines. The table gives each series' N, N\*, mean, standard deviation, minimum and maximum.
+**Graph › Time series plot…** draws each column's values in worksheet order, joined by lines, with a gap where a value is missing. Choose the columns under **Series**. The time axis numbers the points 1, 2, 3…, or shows the values of a **Time stamp** column, such as dates (the dialog starts with the first date column). With several series, tick **All series on one graph** to overlay them in different colors with a key, dashed from the eighth series on; otherwise each gets its own graph. Points are marked up to 150 per series; longer series are drawn as lines. The table gives each series' N, N\*, mean, standard deviation, minimum and maximum.
 
 ### Probability plot {#probability-plot}
 
@@ -1737,6 +1885,23 @@ The intervals use the normal approximation for each estimate: for the Weibull, t
 
 For example, the normal with both tails at a probability of 0.05 marks ±1.96, and the t with 10 degrees of freedom and a right tail of 0.025 marks 2.228, the value a t-table gives.
 
+## The Assistant menu {#assistant}
+
+**Assistant** is for when you know what you want to find out, but not which analysis answers it. Choose what you want to do: **Check a measurement system…**, **Check whether a process meets its limits…**, **Choose a graph…**, **Compare with a target, two groups or more…**, **Relate one thing to another…**, **Plan and analyze an experiment…** or **Choose a control chart…**. A dialog asks a few questions in everyday words, one at a time; each answer says what it means, and where you may not know there is **I'm not sure**, with a safe way to go on. **Next** goes on, **Back** returns to the question before with your answer still marked, and the line at the top says which question you are on.
+
+The last step names the analysis StatLab suggests and why it fits, keeps **Your answers** to look back on, and offers the columns that fit it. What is wrong with a choice (text where numbers belong, the same column twice, too few values) is listed under **Put these right first** before you can run it. For a few answers, such as planning an experiment, the button is **Open it** and opens that command's own dialog.
+
+It all works from the keyboard: the arrows choose an answer, <kbd>Enter</kbd> goes on, and each new step takes the focus.
+
+### Report cards {#report-cards}
+
+**Run with a report card** adds two results to the Output: the analysis, the same as from its own menu, and a **report card** on the data behind it. The card lists its checks, such as enough data, unusual values, the shape of the data or whether the process held steady, each with a verdict in a word and a symbol: **• Good**, **! Caution** (use the result, but read the note first), **× Stop** (don't act on the result until you have dealt with the note) or **– Not checked** (these data cannot answer it, or you did not say what the check needs). Beside each verdict stand what was found, what it means and what to do, and below them **The numbers behind the checks**.
+
+- **The smallest difference that would matter to you** lets the card say whether you had enough data to notice it, and how many values would do. Leave it empty if you can't say.
+- **The rows are in the order the values were taken** lets it check that nothing drifted on the way.
+
+A Caution is a reason to look, not a verdict: even perfect data get one now and then. The thresholds are StatLab's own; the [Learn article](https://statlab.cc/learn/assistant-report-cards/) lists each one with its reason, and how often good data are cautioned. A card runs again when its data change or when **Edit settings…** changes the analysis beside it, goes into reports, has its **Show code**, and works in [recipes](#recipes) as a step whose command is `assistant.tests` (or another area) and whose settings hold the analysis it checks. [Help › Examples](#examples) has one in the shaft diameters and one in the fill weights.
+
 ## Menus and keyboard {#menus}
 
 Use the menus with the mouse or the keyboard. With the mouse (or a finger), click a menu or a submenu to open it, and click it again to close it; clicking anywhere else closes every menu. With the keyboard:
@@ -1746,7 +1911,7 @@ Use the menus with the mouse or the keyboard. With the mouse (or a finger), clic
 3. Use <kbd>↑</kbd> and <kbd>↓</kbd> to choose an item, <kbd>→</kbd> to open a submenu, and <kbd>Enter</kbd> to run it. Typing a letter jumps to the next item that starts with it.
 4. <kbd>Esc</kbd> closes a menu.
 
-Menu items that work show their keyboard shortcut. Items with a phase badge (such as **P10**) are planned: choosing one tells you in the output which phase brings it, with a link to its Learn article.
+Menu items that work show their keyboard shortcut. Items with a phase badge (such as **P11**) are planned: choosing one tells you in the output which phase brings it, with a link to its Learn article.
 
 ## Keyboard shortcuts {#shortcuts}
 
@@ -1774,7 +1939,7 @@ Menu items that work show their keyboard shortcut. Items with a phase badge (suc
 - **Who is responsible.** StatLab and statlab.cc are run by Jose Andres Ledezma Sanchez, who is responsible for this notice. For questions about privacy, open an issue at [github.com/andres39-spec/Statlab/issues](https://github.com/andres39-spec/Statlab/issues); please do not include confidential data.
 - **Nothing is uploaded.** Your data is processed inside your browser. Files you open, import, save and export go between StatLab and your own computer only.
 - **No account, no tracking.** StatLab has no accounts, adds no analytics or advertising of its own, and sets no cookies. StatLab is served by Cloudflare, which processes your IP address, your browser type and the files requested in order to deliver and protect the site, as any web host does. It never receives your data.
-- **What your browser keeps.** To save your work automatically, remember your language, your name and the calculator's history, and work offline, StatLab stores data in this browser (IndexedDB, localStorage and the service worker's cache). Nobody else can see it. Clearing this site's data in your browser deletes it.
+- **What your browser keeps.** To save your work automatically, remember your language, your name, the calculator's history and your progress on the learning paths, and work offline, StatLab stores data in this browser (IndexedDB, localStorage and the service worker's cache). Nobody else can see it. Clearing this site's data in your browser deletes it.
 - **Offline.** After your first visit, StatLab opens and works with no internet connection: your browser keeps a copy of the app, its analysis engine included. The [examples](#examples) under **Help › Examples** download when you ask for one, and the Learn articles behind every **Learn more** link are web pages, so both need a connection.
 
 ### Updates {#updates}
@@ -1833,8 +1998,7 @@ Then the new features come, in this order. The phase badges in the menus refer t
 
 | Phase | What it brings |
 | --- | --- |
-| Done | The worksheet, files, the Data and Calc menus, the super calculator, descriptive statistics, the graphical summary, normality tests, the histogram, boxplot, scatterplot and the other graphs that work in the Graph menu, control charts (12, including I-MR, Xbar-R, Xbar-S, P, NP, C and U) with the tests for special causes, stages and known values, normal capability analysis with the capability summary, run charts, Pareto charts, cause-and-effect diagrams, the chunky-data check, random data and probability distributions; results that follow their data, reports, recipes, examples, the command line and the start of the learning center; and P2's hypothesis tests (means, proportions, rates, variances, correlation, outliers, Poisson goodness of fit), one-way ANOVA with Tukey, Fisher and Games-Howell comparisons, analysis of means, the test for equal variances, main effects and interaction plots, tables and chi-square, nonparametric and equivalence tests, power and sample size, and resampling, and two explanations with every result, on screen and in every report, and in every Learn article: **In plain words**, which anyone can follow without looking anything up, and **The details**, for specialists, and P3's measurement systems analysis: gage R&R (crossed and nested), the gage run chart and study worksheet, linearity and bias, Type 1 and attribute gage studies, attribute agreement and EMP crossed, and P6's regression: the fitted line plot, linear regression with continuous and categorical terms, stepwise selection, best subsets, binary logistic and Poisson regression, predictions, the general linear model and the response optimizer, and P7's design of experiments: 2-level factorial, Plackett-Burman, general full factorial, response surface, mixture and Taguchi designs, their analysis with effects plots, contour, 3D surface and wireframe plots, and power and sample size for designs, and P8's advanced control charts (time-weighted, Laney, Z-MR, I-MR-R/S, zone, rare-event, multivariate and acceptance control charts), capability beyond the normal and Box-Cox, tolerance intervals, acceptance sampling and the VDA 5 study and P4's project workspace, with ten roadmaps (DMAIC, 8D, dominant-cause search and others), 41 tools and the storyboard report, and P5's dominant-cause tools (Tukey's end-count test, B vs C, paired comparisons, product/process search, components and variables search, the concentration chart, the measurement agreement plot, the realistic tolerance parallelogram and Pre-Control), multi-vari and variability charts, and the OEE calculator, and P9's time series and multivariate methods (trend analysis, decomposition, moving average, single and double exponential smoothing, Winters' method, autocorrelation, partial autocorrelation and cross correlation, principal components, cluster observations and variables, and item analysis) |
-| P10 | Assistant, graph builder, advanced graphs, plant-floor mode, simulators and learning paths |
+| Done | The worksheet, files, the Data and Calc menus, the super calculator, descriptive statistics, the graphical summary, normality tests, the histogram, boxplot, scatterplot and the other graphs that work in the Graph menu, control charts (12, including I-MR, Xbar-R, Xbar-S, P, NP, C and U) with the tests for special causes, stages and known values, normal capability analysis with the capability summary, run charts, Pareto charts, cause-and-effect diagrams, the chunky-data check, random data and probability distributions; results that follow their data, reports, recipes, examples, the command line and the start of the learning center; and P2's hypothesis tests (means, proportions, rates, variances, correlation, outliers, Poisson goodness of fit), one-way ANOVA with Tukey, Fisher and Games-Howell comparisons, analysis of means, the test for equal variances, main effects and interaction plots, tables and chi-square, nonparametric and equivalence tests, power and sample size, and resampling, and two explanations with every result, on screen and in every report, and in every Learn article: **In plain words**, which anyone can follow without looking anything up, and **The details**, for specialists, and P3's measurement systems analysis: gage R&R (crossed and nested), the gage run chart and study worksheet, linearity and bias, Type 1 and attribute gage studies, attribute agreement and EMP crossed, and P6's regression: the fitted line plot, linear regression with continuous and categorical terms, stepwise selection, best subsets, binary logistic and Poisson regression, predictions, the general linear model and the response optimizer, and P7's design of experiments: 2-level factorial, Plackett-Burman, general full factorial, response surface, mixture and Taguchi designs, their analysis with effects plots, contour, 3D surface and wireframe plots, and power and sample size for designs, and P8's advanced control charts (time-weighted, Laney, Z-MR, I-MR-R/S, zone, rare-event, multivariate and acceptance control charts), capability beyond the normal and Box-Cox, tolerance intervals, acceptance sampling and the VDA 5 study and P4's project workspace, with ten roadmaps (DMAIC, 8D, dominant-cause search and others), 41 tools and the storyboard report, and P5's dominant-cause tools (Tukey's end-count test, B vs C, paired comparisons, product/process search, components and variables search, the concentration chart, the measurement agreement plot, the realistic tolerance parallelogram and Pre-Control), multi-vari and variability charts, and the OEE calculator, and P9's time series and multivariate methods (trend analysis, decomposition, moving average, single and double exponential smoothing, Winters' method, autocorrelation, partial autocorrelation and cross correlation, principal components, cluster observations and variables, and item analysis), and P10's Assistant with its report cards, Graph Builder, heatmap, correlogram, parallel coordinates, binned scatterplot and wafer plot, tabulated statistics, points selected in graphs, plant-floor mode, simulators, quizzes, practice exercises and learning paths, dialogs that remember their settings, preferences, the command history and recipes that hold Data and Calc steps |
 | P11 | The hardest math: reliability and survival analysis, mixed models and MANOVA, nonlinear, partial least squares and ordinal and nominal logistic regression, optimal designs, ARIMA, distribution identification and Johnson transformations, expanded gage R&R, factor, discriminant and correspondence analysis |
 | Later | Predictive analytics: decision trees, random forest models, gradient boosting |
 
@@ -1899,6 +2063,16 @@ Three reference pages sit with the articles:
 - **Formulas**: the formulas behind StatLab's results, from descriptive statistics to control limits, capability indices, run chart tests, the chunky-data check and probability plots.
 - **Control chart constants**: A₂, A₃, c₄, B₃, B₄, d₂, d₃, D₃, D₄ and E₂ for subgroups of 2 to 25, to four decimals, from the exact values StatLab uses, and how each is calculated.
 - **Glossary**: the terms the results use, in alphabetical order, each with its name in the other language (English and Spanish) and a link to the article that explains it.
+
+### Learning paths, quizzes and exercises {#learning-paths}
+
+**Help › Learning paths** opens [statlab.cc/learn/paths](https://statlab.cc/learn/paths/) in a new tab: the articles put in an order that builds, with something to do along the way.
+
+- **Paths.** Seven of them: the topics of typical Yellow, Green and Black Belt courses, statistical process control, measurement systems, design of experiments and dominant-cause search. Each lists its modules, why each one matters and about how many hours it takes, and ends with a final check. A belt path covers a typical course's topics; it is not a certification.
+- **Quizzes.** Every article on a path ends with a few questions. Choose an answer and press **Check answer**: the page says why it is right or wrong, and you can try again as often as you like.
+- **Practice exercises.** Short situations from a plant, each with its data, at [statlab.cc/learn/practice](https://statlab.cc/learn/practice/). **Open the data in StatLab** opens them in the worksheet, in a new tab; if there is unsaved work, StatLab asks before replacing it. Run the analysis, type what you found (with a decimal point or a decimal comma) and the page checks it. The worked solution is there when you want it.
+
+The paths remember what you have read, answered and practiced, and show the next step. That progress stays in this browser, on this computer: it is sent nowhere, it does not follow you to another computer, and you can start a path over or erase all of it from the paths' pages.
 
 ### Help and feedback {#feedback}
 

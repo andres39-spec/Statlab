@@ -41,6 +41,18 @@
   --chart-ramp-5: #2370cd;
   --chart-ramp-6: #1757ac;
   --chart-ramp-7: #0e3d7e;
+  /* A diverging ramp, blue below and orange above a neutral middle: heatmaps about a center, correlograms. */
+  --chart-div-1: #0e3d7e;
+  --chart-div-2: #2068c0;
+  --chart-div-3: #64a5ee;
+  --chart-div-4: #b3d3f8;
+  --chart-div-5: #eeefee;
+  --chart-div-6: #fac9ab;
+  --chart-div-7: #ec9259;
+  --chart-div-8: #bb4d14;
+  --chart-div-9: #722405;
+  /* Text on the sequential ramp's middle step. */
+  --chart-ramp-ink: #1b1f24;
   --shadow-menu: 0 10px 28px rgb(16 24 40 / 0.16), 0 2px 6px rgb(16 24 40 / 0.08);
   --radius: 6px;
 
@@ -86,6 +98,16 @@
     --chart-ramp-5: #6aabf1;
     --chart-ramp-6: #9dc8f7;
     --chart-ramp-7: #cce3fd;
+    --chart-div-1: #a9cffc;
+    --chart-div-2: #5c9ff0;
+    --chart-div-3: #205fb0;
+    --chart-div-4: #1d4678;
+    --chart-div-5: #31353c;
+    --chart-div-6: #753710;
+    --chart-div-7: #a84a13;
+    --chart-div-8: #ee8a4d;
+    --chart-div-9: #ffc6a3;
+    --chart-ramp-ink: #1a1d22;
     --shadow-menu: 0 10px 28px rgb(0 0 0 / 0.55), 0 2px 6px rgb(0 0 0 / 0.4);
   }
 }
@@ -399,9 +421,10 @@ select {
 
 .workspace {
   display: grid;
-  grid-template-rows: minmax(0, 1fr) minmax(0, 1.25fr);
+  /* The bar between the panes (P10) is the row of 8px. */
+  grid-template-rows: minmax(0, var(--output-share, 44fr)) 8px minmax(0, var(--sheet-share, 56fr));
   grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
+  gap: 0 8px;
   padding: 8px max(8px, var(--safe-right)) 8px max(8px, var(--safe-left));
 }
 
@@ -453,6 +476,8 @@ select {
 }
 
 .pane__body {
+  /* What only screen readers read (.sr-only) scrolls with the pane rather than lengthen the page. */
+  position: relative;
   flex: 1;
   min-height: 0;
   overflow: auto;
@@ -573,6 +598,14 @@ select {
 
 .stats__table td.stats__text {
   text-align: left;
+}
+
+/* A sentence in a table runs onto more lines rather than stretching it. */
+.stats__table td.stats__long {
+  min-width: 15em;
+  max-width: 30em;
+  white-space: normal;
+  vertical-align: top;
 }
 
 .explain {
@@ -2183,6 +2216,7 @@ select {
 
   .workspace {
     grid-template-rows: auto auto;
+    gap: 8px;
   }
 
   /* The super calculator goes on top, where it opened. */
@@ -2866,7 +2900,7 @@ select {
   }
 
   .workspace--with-project.workspace--with-pad .calcpad {
-    grid-row: 2;
+    grid-row: 3;
     grid-column: 2;
   }
 }
@@ -2890,5 +2924,1779 @@ select {
 
   .tooled__fields {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- Plant-floor data entry (P10) ------------------------------------------ */
+
+/* Over the whole window: a tablet at a machine shows nothing else. */
+.dialog--floor {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+  border: 0;
+  border-radius: 0;
+}
+
+.dialog--floor .dialog__header {
+  padding: 6px 12px;
+}
+
+.dialog--floor .dialog__title {
+  font-size: 20px;
+}
+
+.dialog--floor .dialog__close {
+  width: 44px;
+  height: 44px;
+  font-size: 28px;
+}
+
+.dialog--floor .dialog__body {
+  padding: 0;
+}
+
+.dialog--floor .dialog__footer {
+  justify-content: flex-start;
+  padding: 6px 12px;
+}
+
+.dialog--floor .button {
+  min-height: 44px;
+  font-size: 16px;
+}
+
+.floor {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.floor p {
+  margin: 0;
+}
+
+.floor__main {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 400px);
+  gap: 12px 20px;
+  padding: 12px;
+}
+
+.floor__view,
+.floor__entry {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.floor__now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 24px;
+  font-size: 20px;
+}
+
+.floor__last strong {
+  font-size: clamp(32px, 6vw, 64px);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.floor__label,
+.floor__key,
+.floor__lines,
+.floor__hint {
+  color: var(--text-muted);
+}
+
+/* The picture takes the room there is and never makes it, or measuring it would change it. */
+.floor__chart {
+  position: relative;
+  flex: 1;
+  min-height: 220px;
+  overflow: hidden;
+}
+
+.floor__picture {
+  position: absolute;
+  inset: 0;
+}
+
+.floor__picture svg {
+  display: block;
+}
+
+.floor__empty {
+  padding: 24px 0;
+  color: var(--text-muted);
+  font-size: 18px;
+}
+
+.floor__key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 20px;
+}
+
+.floor__next {
+  font-size: 20px;
+  font-weight: 650;
+}
+
+.floor__value label,
+.floor__field label,
+.floor__question legend,
+.floor__own {
+  display: block;
+  padding: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Room for the field's focus ring under its label. */
+.floor__value label {
+  margin-bottom: 6px;
+}
+
+.floor__value input {
+  width: 100%;
+  height: 72px;
+  padding: 0 14px;
+  background: var(--surface);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  color: var(--text);
+  font: 650 40px/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.floor__field input,
+.floor__field select,
+.floor__question input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font: inherit;
+  font-size: 18px;
+}
+
+.floor__keypad {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.floor__key-button {
+  min-height: 60px;
+  background: var(--surface-hover);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 26px;
+  font-weight: 600;
+  touch-action: manipulation;
+}
+
+.floor__key-button:active {
+  background: var(--accent-soft);
+}
+
+.floor__key-button--aside {
+  background: var(--surface);
+}
+
+.floor__key-button--zero {
+  grid-column: span 2;
+}
+
+.floor__key-button--enter {
+  grid-row: 3 / span 2;
+  grid-column: 4;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+.floor__said {
+  min-height: 1.5em;
+  font-size: 18px;
+}
+
+.floor .floor__said--problem,
+.floor__gone {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.floor .floor__gone {
+  padding: 12px;
+  font-size: 18px;
+}
+
+.floor__doubt {
+  padding: 12px;
+  background: var(--accent-soft);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  font-size: 18px;
+}
+
+.floor__doubt-buttons,
+.floor__picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* An alarm fills the width: words, a sign and a heavy edge, not the color alone. */
+.floor__alarm--on {
+  padding: 12px;
+  background: var(--danger);
+  border-block: 6px double var(--surface);
+  color: var(--surface);
+}
+
+/* Words on the left and the answer's button on the right, so that the keypad stays in sight. */
+.floor__alarm--on:not(.floor__alarm--open) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 24px;
+}
+
+.floor__signals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 6px 28px;
+  margin-top: 4px;
+}
+
+.floor__alarm-title {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.floor__what {
+  font-size: clamp(19px, 2.2vw, 28px);
+  line-height: 1.2;
+}
+
+.floor__why {
+  font-size: 16px;
+}
+
+.floor__kind {
+  display: inline-block;
+  padding: 1px 8px;
+  border: 1px solid currentcolor;
+  border-radius: var(--radius);
+  font-size: 15px;
+  vertical-align: middle;
+}
+
+.floor .floor__answer-button {
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 650;
+}
+
+.floor__answer {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 12px 24px;
+  margin-top: 10px;
+}
+
+.floor__answer > .floor__answer-button {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.floor__question {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.floor__own {
+  margin-top: 8px;
+}
+
+.floor__pick {
+  min-height: 44px;
+  padding: 6px 14px;
+  background: var(--surface);
+  border: 2px solid var(--surface);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-size: 16px;
+}
+
+.floor__pick--on {
+  background: var(--text);
+  color: var(--surface);
+}
+
+.floor__pick--on::before {
+  content: '✓ ';
+}
+
+.floor__alarm :focus-visible {
+  outline-color: var(--surface);
+}
+
+.floor-setup__more > summary {
+  padding: 4px 0;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+/* Fields with a hint under them line up by their tops, and a long list never outgrows a phone. */
+.floor-setup__row {
+  align-items: flex-start;
+}
+
+.floor-setup__row > .field {
+  min-width: 0;
+}
+
+.floor-setup__row select {
+  width: 100%;
+}
+
+/* Upright tablets and phones: the chart over the keypad. */
+@media (max-width: 640px), (max-width: 800px) and (min-height: 561px) {
+  .floor__main {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 8px;
+  }
+
+  .floor__chart {
+    flex: none;
+    height: max(170px, 34dvh);
+  }
+}
+
+/* Small screens: the whole screen scrolls, its buttons last, and an alarm stays at the top, in as
+   few words as say it until it is being answered (a screen reader is told them all). */
+@media (max-width: 640px), (max-height: 560px) {
+  .dialog--floor {
+    overflow: auto;
+  }
+
+  .dialog--floor .dialog__header {
+    padding: 0 8px;
+  }
+
+  .dialog--floor .dialog__body {
+    flex: none;
+    overflow: visible;
+  }
+
+  .dialog--floor .dialog__footer {
+    padding: 8px;
+  }
+
+  .dialog--floor .dialog__footer .button {
+    flex: 1 1 auto;
+  }
+
+  .floor {
+    min-height: 0;
+  }
+
+  .floor__main {
+    gap: 8px 12px;
+    padding: 4px 8px 8px;
+  }
+
+  .floor__view,
+  .floor__entry {
+    gap: 6px;
+  }
+
+  .floor__chart {
+    height: max(170px, 26dvh);
+  }
+
+  .floor__now,
+  .floor__next {
+    font-size: 17px;
+  }
+
+  .floor__said {
+    font-size: 16px;
+  }
+
+  .floor__value input {
+    height: 56px;
+    font-size: 32px;
+  }
+
+  .floor__key-button {
+    min-height: 52px;
+  }
+
+  .floor__alarm--on {
+    padding: 8px;
+  }
+
+  .floor__alarm--on:not(.floor__alarm--open) {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .floor__alarm--on:not(.floor__alarm--open) .floor__why {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* ---- Dialog fields on touch screens (P10) ----------------------------------- */
+
+@media (pointer: coarse) {
+  .field--radios label,
+  .field--check,
+  .field select:not([multiple]),
+  .field input:not([type="checkbox"], [type="radio"]) {
+    min-height: 44px;
+  }
+}
+
+/* The order of a parallel coordinates plot's axes: each axis's name, its check box and the buttons
+   that move it. */
+.axis-order {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.axis-order__axis {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 4px 8px;
+}
+
+.axis-order__axis + .axis-order__axis {
+  border-top: 1px solid var(--border);
+}
+
+.axis-order__name {
+  flex: 1 1 8em;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.axis-order__flip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.axis-order__move {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+}
+
+.axis-order__move:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+
+.axis-order__move:disabled {
+  opacity: 0.35;
+}
+
+@media (pointer: coarse) {
+  .axis-order__flip,
+  .axis-order__move {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/* ---- The Assistant (P10): one question at a time, then the data ------------ */
+
+.assistant {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.assistant__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 34px;
+}
+
+.assistant__progress {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.assistant__question {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.assistant__asks {
+  margin: 4px 0;
+  padding: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* The heading takes focus when the step changes; it is not a control, so it draws no ring of one. */
+.assistant__asks:focus {
+  outline: none;
+}
+
+.assistant__hint,
+.assistant__why {
+  max-width: 68ch;
+  margin: 0 0 6px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.assistant__answer {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.assistant__answer:hover {
+  background: var(--surface-hover);
+}
+
+.assistant__answer:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.assistant__answer:has(input:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.assistant__answer input {
+  flex: none;
+  margin: 3px 0 0;
+}
+
+.assistant__words {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.assistant__label {
+  font-weight: 600;
+}
+
+.assistant__meaning {
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.assistant__answer:has(input:checked) .assistant__meaning {
+  color: var(--text);
+}
+
+.assistant__answers {
+  margin: 0 0 12px;
+}
+
+.assistant__answers summary {
+  min-height: 28px;
+  cursor: pointer;
+}
+
+.assistant__answers dl {
+  margin: 4px 0 0;
+}
+
+.assistant__answers dt {
+  color: var(--text-muted);
+}
+
+.assistant__answers dd {
+  margin: 0 0 6px;
+}
+
+.assistant__wrong {
+  color: var(--danger);
+}
+
+.assistant__wrong p,
+.assistant__wrong ul {
+  margin: 0;
+}
+
+.assistant__wrong ul {
+  padding-left: 20px;
+}
+
+@media (pointer: coarse) {
+  .assistant__back,
+  .assistant__answers summary {
+    min-height: 44px;
+  }
+}
+
+/* ---- Help › Simulators ---------------------------------------------------- */
+
+/* The panel takes the super calculator's place beside the worksheet, a little wider. */
+.workspace--with-sim {
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 460px);
+}
+
+.workspace--with-sim > .pane {
+  grid-column: 1;
+}
+
+.workspace .simpane {
+  grid-row: 1 / -1;
+  grid-column: 2;
+}
+
+.workspace--with-project.workspace--with-sim {
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 320px) minmax(280px, 400px);
+}
+
+.workspace--with-project.workspace--with-sim .simpane {
+  grid-column: 3;
+}
+
+.simpane__close {
+  margin-left: auto;
+}
+
+.simpane__body {
+  padding: 10px 14px 18px;
+  line-height: 1.5;
+}
+
+.simpane__body p {
+  margin: 0 0 10px;
+}
+
+.simpane__intro,
+.simpane__note,
+.simpane__seed,
+.simpane__details {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.simpane__tabs,
+.simpane__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.simpane__tab {
+  flex: 1 1 auto;
+  padding: 6px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.simpane__tab:hover {
+  background: var(--surface-hover);
+}
+
+.simpane__tab[aria-pressed='true'] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.simpane__form {
+  margin-bottom: 14px;
+}
+
+.simpane__form .field {
+  margin-bottom: 10px;
+}
+
+.simpane input:not([type='checkbox'], [type='radio']),
+.simpane__settings select {
+  width: 100%;
+  min-width: 0;
+}
+
+.simpane input:not([type='checkbox'], [type='radio']) {
+  padding: 5px 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font: inherit;
+}
+
+.simpane input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.simpane__other {
+  margin-bottom: 12px;
+}
+
+.simpane__counts,
+.simpane__settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 4px 12px;
+}
+
+.simpane__settings {
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+}
+
+.simpane__settings .field--radios,
+.simpane__wide {
+  grid-column: 1 / -1;
+}
+
+.simpane__heading {
+  margin: 14px 0 6px;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.simpane__truth {
+  margin: 14px 0;
+  padding: 4px 12px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.simpane__truth h4 {
+  margin: 10px 0 4px;
+  font-size: 13px;
+}
+
+.simpane__picture {
+  margin: 0 0 10px;
+}
+
+.simpane__clock {
+  font-variant-numeric: tabular-nums;
+}
+
+.simpane__said {
+  min-height: 1.5em;
+  font-weight: 600;
+}
+
+.simpane__steps {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.simpane__steps li {
+  margin-bottom: 6px;
+}
+
+@media (pointer: coarse), (max-width: 700px) {
+  .simpane .button,
+  .simpane__tab,
+  .simpane__close,
+  .simpane__steps .link-button,
+  .simpane input:not([type='checkbox'], [type='radio']),
+  .simpane select {
+    min-height: 44px;
+  }
+
+  .simpane__close {
+    min-width: 44px;
+  }
+
+  .simpane .field--check,
+  .simpane .field--radios label {
+    min-height: 44px;
+    align-items: center;
+  }
+}
+
+@media (max-width: 1100px) {
+  .workspace--with-project.workspace--with-sim {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
+  }
+
+  .workspace--with-project.workspace--with-sim .projectpane {
+    grid-row: 1;
+  }
+
+  .workspace--with-project.workspace--with-sim .simpane {
+    grid-row: 3;
+    grid-column: 2;
+  }
+}
+
+@media (max-width: 700px) {
+  .workspace--with-sim,
+  .workspace--with-project.workspace--with-sim {
+    grid-template-rows: none;
+    grid-auto-rows: auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .workspace.workspace--with-sim .simpane,
+  .workspace--with-project.workspace--with-sim .simpane {
+    grid-row: auto;
+    grid-column: 1;
+    order: -1;
+  }
+
+  /* The panel is as tall as what it holds: the page scrolls, not the panel. */
+  .workspace--with-sim .simpane__body {
+    max-height: none;
+  }
+}
+
+/* ---- Selecting points, the bar between the panes and small screens (P10) ---- */
+
+/* The rows selected in the graphs, listed below the results, or beside them where there is room. */
+.pane--output {
+  container-type: inline-size;
+}
+
+/* Words for screen readers only are placed absolutely: they scroll with the results, not the page. */
+.pane--output .output {
+  position: relative;
+}
+
+.output__main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.brush {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  gap: 6px;
+  max-height: 45%;
+  padding: 8px 12px;
+  overflow: auto;
+  background: var(--accent-soft);
+  border-top: 1px solid var(--border);
+}
+
+.brush:not(:has(.brush__said:not(:empty))) {
+  padding: 0;
+  border: 0;
+}
+
+@container (min-width: 960px) {
+  .output__main {
+    flex-direction: row;
+  }
+
+  .output__main > .output {
+    min-width: 0;
+  }
+
+  .brush:has(.brush__actions) {
+    width: 340px;
+    max-height: none;
+    border-top: 0;
+    border-left: 1px solid var(--border);
+  }
+
+  .brush:not(:has(.brush__actions)) {
+    max-width: 340px;
+    border-top: 0;
+  }
+
+  .brush__rows {
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+.brush__top {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.brush__said {
+  max-width: 90ch;
+  margin: 0;
+  font-size: 13px;
+}
+
+.brush__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  align-items: center;
+  font-size: 13px;
+}
+
+.brush__actions select,
+.brush__actions input {
+  max-width: 100%;
+  padding: 3px 6px;
+  font: inherit;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.brush__actions .pane__action {
+  margin-left: 0;
+  background: var(--surface);
+}
+
+.brush__columns {
+  font-size: 13px;
+}
+
+.brush__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  padding: 4px 0;
+}
+
+.brush__column {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.brush__rows {
+  max-height: 11em;
+  margin: 0;
+  overflow: auto;
+}
+
+.brush__more {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+/* A graph never shrinks below the size its words can be read at: a narrow pane scrolls it sideways. */
+.chart {
+  overflow-x: auto;
+}
+
+.chart__picture,
+.chart__plot {
+  min-width: calc(var(--chart-width, 0px) * 0.85);
+}
+
+.chart__plot {
+  position: relative;
+}
+
+.chart__select {
+  position: sticky;
+  left: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: center;
+}
+
+.chart__toggle {
+  padding: 2px 10px;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 12px;
+}
+
+.chart__toggle:hover {
+  background: var(--surface-hover);
+}
+
+.chart__toggle[aria-pressed='true'] {
+  color: var(--accent-text);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.chart__why,
+.chart__how,
+.chart__reading {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.chart__how,
+.chart__reading,
+.chart__key {
+  position: sticky;
+  left: 0;
+}
+
+.chart__how,
+.chart__reading {
+  max-width: 72ch;
+  margin: 2px 0;
+}
+
+.chart__reading {
+  color: var(--text);
+}
+
+.chart__reading:empty {
+  display: none;
+}
+
+.chart__marked,
+.chart__points {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.chart__marked {
+  pointer-events: none;
+}
+
+/* A box drawn by a finger would otherwise scroll the page. */
+.chart__points {
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.chart__marked path,
+.chart__box {
+  fill: none;
+}
+
+/* Dark on a light rim, whatever the colors under them. */
+.chart__halo {
+  stroke: var(--surface);
+  stroke-width: 5;
+}
+
+.chart__ring {
+  stroke: var(--text);
+  stroke-width: 2.25;
+}
+
+.chart__current {
+  stroke: var(--focus-ring);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 2;
+}
+
+.chart__box {
+  fill: var(--accent);
+  fill-opacity: 0.12;
+  stroke: var(--accent);
+  stroke-dasharray: 5 3;
+}
+
+/* Their rows in the worksheet. */
+.ws__row.is-brushed .ws__cell:not(.is-selected, .is-active) {
+  background: var(--badge-bg);
+}
+
+.ws__row.is-brushed .ws__rowhead {
+  color: var(--text);
+  font-weight: 700;
+  box-shadow: inset 4px 0 0 var(--text);
+}
+
+/* What a dialog needs, in words. */
+.field__needed {
+  font-weight: 400;
+}
+
+.tool__waits {
+  flex: 0 1 auto;
+  align-self: center;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.tool__waits:empty {
+  display: none;
+}
+
+/* The bar between the Output pane and the worksheet. */
+.splitter {
+  position: relative;
+  z-index: 3;
+  cursor: row-resize;
+  touch-action: none;
+  border-radius: 4px;
+}
+
+.workspace--with-pad > .splitter,
+.workspace--with-sim > .splitter,
+.workspace--with-project > .splitter {
+  grid-column: 1;
+}
+
+.splitter::after {
+  position: absolute;
+  top: 2px;
+  left: calc(50% - 20px);
+  width: 40px;
+  height: 4px;
+  content: '';
+  background: var(--border);
+  border-radius: 2px;
+}
+
+.splitter:hover::after,
+.splitter:focus-visible::after {
+  background: var(--accent);
+}
+
+@media (forced-colors: active) {
+  .splitter::after {
+    background: ButtonText;
+  }
+
+  .chart__ring {
+    stroke: Highlight;
+  }
+}
+
+/* The panes stack and the page scrolls: nothing to share. */
+@media (max-width: 700px) {
+  .splitter {
+    display: none;
+  }
+
+  .brush {
+    max-height: none;
+  }
+}
+
+/* A finger needs 44px. */
+@media (pointer: coarse) {
+  .splitter::before {
+    position: absolute;
+    top: -18px;
+    left: calc(50% - 60px);
+    width: 120px;
+    height: 44px;
+    content: '';
+  }
+
+  .chart__toggle,
+  .brush__actions select,
+  .brush__actions input,
+  .brush__column,
+  .brush__columns summary,
+  .brush__rows .link-button,
+  .pane__action,
+  .pane__toggle,
+  .output .link-button,
+  .output__remove,
+  .output__dismiss,
+  .explain__section summary,
+  .menubar__item,
+  .menu__item,
+  .dialog__close,
+  .dialog .button,
+  .tool .link-button,
+  .tool input[type='button'],
+  .statusbar__reload,
+  .statusbar__check {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .brush__column input,
+  .field--check input,
+  .field--radios input {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+/* ---- Dialogs that remember, Preferences and Command history (P10) ------------------------- */
+
+.tool__notice {
+  margin: 0;
+  padding: 8px 12px;
+  background: var(--accent-soft);
+  border-left: 3px solid var(--accent);
+  line-height: 1.45;
+}
+
+.preferences__group {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0 0 14px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.preferences__group > legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 600;
+}
+
+.preferences__group .tool__row {
+  align-items: flex-start;
+}
+
+.history__pick,
+.history__save {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: center;
+}
+
+.history__save {
+  align-items: flex-start;
+}
+
+.history__list {
+  max-height: 40vh;
+}
+
+.history__list li {
+  overflow-wrap: anywhere;
+}
+
+.history__out {
+  padding: 6px 8px 6px 30px;
+  color: var(--text-muted);
+}
+
+/* A finger's targets: at least 44 pixels high. */
+@media (pointer: coarse) {
+  .history__pick .link-button,
+  .history__save .button,
+  .preferences__group select,
+  .preferences__group input:not([type='checkbox']),
+  .preferences__group .field--check,
+  .history__list .field--check,
+  .output__undo .link-button {
+    min-height: 44px;
+  }
+}
+
+/* ---- The graph builder ---------------------------------------------------- */
+
+.dialog:has(.builder) {
+  width: min(1320px, calc(100vw - 32px));
+  height: calc(100dvh - 48px);
+}
+
+.dialog__body:has(.builder) {
+  display: flex;
+  flex-direction: column;
+}
+
+.tool:has(> .builder) {
+  flex: 1;
+  min-height: 0;
+}
+
+/* The announcements' hidden line stays inside the part that scrolls, or the dialog itself would too. */
+.builder {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(170px, 220px) minmax(250px, 310px) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.builder__columns,
+.builder__roles,
+.builder__picture {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+.builder__columns {
+  padding-right: 4px;
+}
+
+.builder__roles {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-right: 4px;
+}
+
+.builder__roles > section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.builder__heading {
+  flex: 1;
+  margin: 0 0 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.builder__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.builder__bar .builder__heading {
+  margin: 0;
+}
+
+.builder .builder__small {
+  padding: 3px 10px;
+  font-size: 12.5px;
+}
+
+.builder__list,
+.builder__chips {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.builder__chips {
+  margin: 0 0 4px;
+}
+
+.builder__column {
+  margin-bottom: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.builder__column--used {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.builder__handle {
+  display: flex;
+  align-items: stretch;
+  cursor: grab;
+}
+
+.builder__grip {
+  display: flex;
+  align-items: center;
+  padding: 0 4px 0 6px;
+  color: var(--text-muted);
+  touch-action: none;
+}
+
+.builder__pick {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 8px 5px 4px;
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  text-align: left;
+  cursor: inherit;
+}
+
+.builder__name,
+.builder__kind {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.builder__kind {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.builder__menu {
+  padding: 4px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+
+.builder__put {
+  display: block;
+  width: 100%;
+  padding: 5px 8px;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.builder__put:hover,
+.builder__put:focus {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.builder__put[aria-disabled='true'] {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.builder__put[aria-disabled='true']:hover,
+.builder__put[aria-disabled='true']:focus {
+  background: var(--badge-bg);
+  color: var(--text);
+}
+
+.builder__why {
+  display: block;
+  font-size: 11.5px;
+}
+
+.builder__ghost {
+  position: fixed;
+  z-index: 40;
+  max-width: 200px;
+  padding: 4px 10px;
+  overflow: hidden;
+  background: var(--accent);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-menu);
+  color: var(--accent-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.builder__ghost--no {
+  background: var(--danger);
+  color: var(--surface);
+  text-decoration: line-through;
+}
+
+.builder__wells {
+  display: grid;
+  gap: 8px;
+}
+
+.builder__well {
+  padding: 8px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}
+
+.builder__well--waiting {
+  border-color: var(--accent);
+}
+
+.builder__well--over {
+  border-style: solid;
+  background: var(--accent-soft);
+}
+
+.builder__well--no {
+  border-style: solid;
+  border-color: var(--danger);
+}
+
+.builder__well .field__label {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.builder__choice {
+  display: flex;
+  gap: 4px;
+}
+
+.builder__choice select {
+  flex: 1;
+  min-width: 0;
+}
+
+.builder__clear {
+  flex: none;
+  min-width: 30px;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  color: var(--text-muted);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.builder__clear:hover:not(:disabled) {
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.builder__clear:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.builder__chip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 4px;
+  padding: 2px 2px 2px 8px;
+  background: var(--accent-soft);
+  border-radius: var(--radius);
+}
+
+.builder__chip > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.builder__chip .builder__clear {
+  min-height: 26px;
+}
+
+.builder__gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 6px;
+}
+
+.builder__sketch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 2px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-size: 11.5px;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+}
+
+.builder__sketch svg {
+  color: var(--accent);
+}
+
+.builder__sketch:hover:not([aria-disabled='true']) {
+  background: var(--surface-hover);
+}
+
+.builder__sketch[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.builder__sketch[aria-disabled='true'] {
+  color: var(--text-muted);
+  border-style: dashed;
+  cursor: help;
+}
+
+.builder__sketch[aria-disabled='true'] svg {
+  color: var(--text-muted);
+  opacity: 0.5;
+}
+
+.builder__reason {
+  min-height: 2.6em;
+  margin: 6px 0 0;
+}
+
+.builder__problem {
+  margin: 0 0 8px;
+  color: var(--danger);
+}
+
+.builder__levels .builder__scroll {
+  max-height: 160px;
+  padding: 2px;
+  overflow: auto;
+}
+
+.builder__levels label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+}
+
+.builder__view {
+  overflow-x: auto;
+}
+
+.builder__view .chart {
+  margin: 0;
+}
+
+.builder__empty {
+  margin: 0;
+  padding: 48px 16px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.builder__drawing {
+  min-height: 1.4em;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.builder__numbers {
+  margin-top: 12px;
+}
+
+.builder__open {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+/* One column, the picture after the roles, on a tablet held upright and a phone. */
+@media (max-width: 960px) {
+  .dialog:has(.builder) {
+    height: auto;
+  }
+
+  .builder {
+    display: block;
+  }
+
+  .builder__columns,
+  .builder__roles,
+  .builder__picture {
+    overflow: visible;
+    margin-bottom: 20px;
+    padding-right: 0;
+  }
+
+  .builder__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    align-items: start;
+    gap: 6px;
+  }
+
+  .builder__column {
+    margin: 0;
+  }
+
+  .builder__wells {
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  }
+
+  /* Small panels keep a size to read them at, and scroll sideways. */
+  .builder__view .chart__picture {
+    min-width: 480px;
+  }
+}
+
+@media (pointer: coarse) {
+  .builder__pick,
+  .builder__put,
+  .builder__choice select,
+  .builder .builder__small,
+  .builder__chip .builder__clear,
+  .builder__levels label {
+    min-height: 44px;
+  }
+
+  .builder__grip,
+  .builder__clear {
+    min-width: 44px;
+    justify-content: center;
+  }
+
+  .builder__sketch {
+    min-height: 60px;
+  }
+}
+
+@media (forced-colors: active) {
+  .builder__sketch[aria-pressed='true'],
+  .builder__well--over {
+    outline: 2px solid Highlight;
+  }
+
+  .builder__put:focus {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
   }
 }

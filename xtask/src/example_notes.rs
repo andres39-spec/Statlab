@@ -62,45 +62,52 @@ fn shown_numbers(built: &Built) -> Vec<f64> {
     let mut numbers = Vec::new();
     for (lang, entries) in &built.output {
         for (_, result) in done(entries) {
-            let view = result_view(&result, example_regional(*lang), *lang);
-            let mut parts: Vec<&str> = Vec::new();
-            for table in &view.tables {
-                parts.extend(table.table.head.iter().map(String::as_str));
-                parts.extend(table.table.rows.iter().flatten().map(String::as_str));
-            }
-            parts.extend(view.explain.iter().map(String::as_str));
-            parts.extend(view.plain.iter().map(String::as_str));
-            parts.extend(view.details.iter().map(String::as_str));
-            for graph in &view.graphs {
-                parts.push(&graph.title);
-                parts.push(graph.key.as_deref().unwrap_or(""));
-            }
-            let text = parts.join(" ");
-            let bytes = text.as_bytes();
-            let mut at = 0;
-            while at < bytes.len() {
-                if !digit(bytes, at) {
-                    at += 1;
-                    continue;
-                }
-                let mut end = at + digits(bytes, at);
-                if bytes.get(end) == Some(&b'.') && digit(bytes, end + 1) {
-                    end += 1 + digits(bytes, end + 1);
-                }
-                numbers.push(text[at..end].parse().unwrap());
-                at = end;
-            }
+            numbers.extend(view_numbers(&result, *lang));
         }
     }
     numbers
 }
 
+/// The numbers one result shows, in one language.
+pub(crate) fn view_numbers(result: &AnalysisResult, lang: Lang) -> Vec<f64> {
+    let mut numbers = Vec::new();
+    let view = result_view(result, example_regional(lang), lang);
+    let mut parts: Vec<&str> = Vec::new();
+    for table in &view.tables {
+        parts.extend(table.table.head.iter().map(String::as_str));
+        parts.extend(table.table.rows.iter().flatten().map(String::as_str));
+    }
+    parts.extend(view.explain.iter().map(String::as_str));
+    parts.extend(view.plain.iter().map(String::as_str));
+    parts.extend(view.details.iter().map(String::as_str));
+    for graph in &view.graphs {
+        parts.push(&graph.title);
+        parts.push(graph.key.as_deref().unwrap_or(""));
+    }
+    let text = parts.join(" ");
+    let bytes = text.as_bytes();
+    let mut at = 0;
+    while at < bytes.len() {
+        if !digit(bytes, at) {
+            at += 1;
+            continue;
+        }
+        let mut end = at + digits(bytes, at);
+        if bytes.get(end) == Some(&b'.') && digit(bytes, end + 1) {
+            end += 1 + digits(bytes, end + 1);
+        }
+        numbers.push(text[at..end].parse().unwrap());
+        at = end;
+    }
+    numbers
+}
+
 #[derive(Debug)]
-struct Quoted {
-    written: String,
-    value: f64,
-    decimals: usize,
-    percent: bool,
+pub(crate) struct Quoted {
+    pub written: String,
+    pub value: f64,
+    pub decimals: usize,
+    pub percent: bool,
 }
 
 fn word(c: Option<&u8>) -> bool {
@@ -139,7 +146,7 @@ fn cleaned(text: &str) -> String {
 
 /// The numbers a note quotes, as written (`/(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?(%?)/g`): 0.507, 83,516,
 /// 3.29%. Small whole numbers (counts, days, subgroup numbers) are left out.
-fn quoted_numbers(text: &str) -> Vec<Quoted> {
+pub(crate) fn quoted_numbers(text: &str) -> Vec<Quoted> {
     let text = cleaned(text);
     let bytes = text.as_bytes();
     let mut quoted = Vec::new();
@@ -249,7 +256,7 @@ fn the_examples_tell_what_their_results_show() {
                 "stat.control-charts.subgroups.s: s: none",
             ],
             "resin-strength" => &["stat.control-charts.individuals.i: i: 22 (1)", "stat.control-charts.individuals.mr: mr: 22 (1), 23 (1)"],
-            "fill-weights" | "spot-welding" | "pump-noise" | "coffee-roastery" => &[],
+            "fill-weights" | "spot-welding" | "pump-noise" | "coffee-roastery" | "oxide-film" => &[],
             other => panic!("no expected special causes for {other}"),
         };
         for (lang, entries) in &built.output {

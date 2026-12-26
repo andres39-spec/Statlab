@@ -41,8 +41,10 @@ pub mod gage;
 pub mod gage_accuracy;
 pub mod gage_run;
 pub mod glm;
+pub mod graph_builder;
 pub mod graphical_summary;
 pub mod graphs;
+pub mod heatmap;
 pub mod item_analysis;
 pub mod means_tests;
 pub mod measurement_agreement;
@@ -76,16 +78,27 @@ pub mod spread_graphs;
 pub mod steps;
 pub mod surface_grid;
 pub mod tables;
+pub mod tabulated;
 pub mod taguchi;
 pub mod time_weighted;
 pub mod tolerance_parallelogram;
 pub mod tolerance_sampling;
 // P9: trend analysis and decomposition.
+pub mod correlation_map;
+pub mod data_log;
 pub mod decomposition;
 pub mod trend_analysis;
 pub mod vda5;
+// P10: the parallel coordinates, binned scatter and wafer plots.
+pub mod binned_scatter;
+pub mod parallel_plot;
+pub mod wafer;
 // P9: Winters' method.
 pub mod winters;
+// P10: the Assistant's report cards.
+pub mod assistant;
+pub mod assistant_card;
+pub mod assistant_python;
 
 use serde::Serialize;
 use serde_json::Value;

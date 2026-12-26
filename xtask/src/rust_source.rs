@@ -15,7 +15,14 @@ pub fn module_of(command: &str) -> Option<&'static str> {
         "graph.histogram" | "graph.boxplot" | "graph.individual-value" | "graph.time-series" => "graphs",
         "graph.dotplot" | "graph.interval" => "spread_graphs",
         "graph.bubble" | "graph.matrix" | "graph.scatterplot" => "relation_graphs",
+        "graph.advanced.parallel" => "parallel_plot",
+        "graph.advanced.binned-scatterplot" => "binned_scatter",
+        "graph.advanced.wafer" => "wafer",
         "graph.3d.contour" | "graph.3d.surface" | "graph.3d.wireframe" => "surface_grid",
+        "graph.builder" => "graph_builder",
+        "graph.advanced.heatmap" => "heatmap",
+        "graph.advanced.correlogram" => "correlation_map",
+        "stat.tables.tabulated" => "tabulated",
         "stat.basic.descriptive" => "descriptive",
         "stat.basic.graphical-summary" => "graphical_summary",
         "stat.basic.normality" => "normality",
@@ -58,6 +65,8 @@ pub fn module_of(command: &str) -> Option<&'static str> {
         "stat.time-series.moving-average" | "stat.time-series.single-exponential" | "stat.time-series.double-exponential" => "smoothing",
         // P9: Winters' method.
         "stat.time-series.winters" => "winters",
+        // P10: the report cards.
+        area if area.starts_with("assistant.") => "assistant",
         "stat.dominant-cause.end-count"
         | "stat.dominant-cause.b-vs-c"
         | "stat.dominant-cause.paired-comparisons"

@@ -14,10 +14,10 @@ use super::tools::{Form, Tool, column_list, empty, marked, text_box};
 
 pub(crate) fn equal_variances(tool: Tool) -> Form {
     let usable = numeric_columns(&tool.worksheet().worksheet);
-    let chosen = RwSignal::new(initial_columns(&usable, tool).into_iter().take(1).collect::<Vec<_>>());
-    let factor = RwSignal::new(-1i64);
-    let normal = RwSignal::new(false);
-    let level_text = RwSignal::new("95".to_owned());
+    let chosen = tool.start("columns", initial_columns(&usable, tool).into_iter().take(1).collect::<Vec<_>>());
+    let factor = tool.start("factor", -1i64);
+    let normal = tool.start("normal", false);
+    let level_text = tool.start_level("level");
     let level = Memo::new(move |_| {
         level_text.with(|text| if trim(text).is_empty() { None } else { number(tool, text).filter(|value| (1.0..=99.99).contains(value)) })
     });

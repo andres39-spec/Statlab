@@ -858,3 +858,347 @@ path.c-series {
     font-size: 17px;
   }
 }
+
+/* ---- Quizzes, exercises and learning paths ------------------------------------------------- */
+
+.quiz {
+  margin-top: 48px;
+  padding: 8px 20px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.quiz h2 {
+  margin-top: 16px;
+}
+
+.quiz h2 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.quiz__answers ol {
+  padding-left: 1.4em;
+}
+
+/* A list's own number would sit beside the first line after the legend, so the legend has it. */
+.quiz__list {
+  padding-left: 0;
+  list-style: none;
+  counter-reset: question;
+}
+
+.quiz__question {
+  margin: 28px 0;
+}
+
+.quiz__question fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.quiz__question legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.quiz__question legend::before {
+  counter-increment: question;
+  content: counter(question) ". ";
+}
+
+.quiz__how,
+.quiz__saved {
+  margin: 6px 0 0;
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+.quiz__options {
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quiz__option {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.quiz__option:hover,
+.quiz__option:has(input:checked) {
+  background: var(--accent-soft);
+}
+
+.quiz__option input,
+.tick input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 3px 0 0;
+  accent-color: var(--accent);
+}
+
+.quiz__number {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.quiz__number input {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--text-muted);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+/* Without the page's script there is nothing to mark an answer: the questions and the list of
+   answers are read as they stand. */
+.quiz__body:not([data-started]) :is(input, .quiz__number) {
+  display: none;
+}
+
+.quiz__body:not([data-started]) .quiz__option {
+  min-height: 0;
+  padding: 2px 0;
+  cursor: auto;
+  background: none;
+}
+
+.quiz__body:not([data-started]) .quiz__options {
+  padding-left: 1.2em;
+  list-style: disc;
+}
+
+.quiz button,
+.progress button {
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--accent);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.quiz button:hover,
+.progress button:hover {
+  background: var(--accent-soft);
+}
+
+.quiz [hidden],
+.progress [hidden],
+.progress[hidden],
+.tick[hidden] {
+  display: none;
+}
+
+.quiz__feedback:not(:empty) {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-left: 4px solid var(--text-muted);
+  background: var(--bg);
+}
+
+.quiz__feedback p {
+  margin: 4px 0;
+}
+
+.quiz__feedback[data-state='right'] {
+  border-left-color: var(--good);
+}
+
+.quiz__feedback[data-state='wrong'] {
+  border-left-color: var(--danger);
+}
+
+.quiz__score {
+  font-weight: 600;
+}
+
+.quiz__answers summary,
+.solution > summary {
+  min-height: 44px;
+  padding: 8px 0;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.quiz__answers p {
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.solution {
+  margin-top: 24px;
+  padding: 8px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.exercise__open {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.exercise__open .button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 20px;
+}
+
+.button--quiet,
+.button--quiet:hover {
+  border: 1px solid var(--accent);
+  background: none;
+  color: var(--accent);
+}
+
+.practice-links,
+.hub-paths {
+  margin-top: 32px;
+}
+
+.hub-paths {
+  margin-bottom: 32px;
+}
+
+.cards .state {
+  display: block;
+  margin-top: 8px;
+}
+
+.path-step__more .state[data-state] {
+  margin-left: 6px;
+  padding-left: 8px;
+  border-left: 1px solid var(--border);
+}
+
+.state,
+.path-step__more {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.state:empty {
+  display: none;
+}
+
+.state[data-state='done'] {
+  color: var(--good);
+  font-weight: 600;
+}
+
+.notice {
+  padding: 12px 16px;
+  border-left: 4px solid var(--gold);
+  background: var(--surface);
+}
+
+.progress {
+  margin: 32px 0;
+  padding: 4px 20px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.progress h2 {
+  margin-top: 16px;
+}
+
+.progress__bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
+}
+
+.progress__bar progress {
+  width: min(280px, 100%);
+  height: 12px;
+  accent-color: var(--accent);
+}
+
+.progress__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 0;
+}
+
+.path-modules,
+.path-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.path-module {
+  margin: 32px 0;
+}
+
+.path-module h3 {
+  margin-bottom: 4px;
+}
+
+.path-step {
+  margin: 8px 0;
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.path-step[data-state='done'] {
+  border-left-color: var(--good);
+}
+
+.path-step p {
+  margin: 0;
+}
+
+.path-step__what {
+  font-weight: 600;
+}
+
+.path-step__more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  line-height: 1.9;
+}
+
+.tick {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  width: fit-content;
+  min-height: 44px;
+  padding-top: 8px;
+  font-size: 16px;
+  cursor: pointer;
+}

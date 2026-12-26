@@ -14,6 +14,10 @@
 //! - `licenses`: write public/licenses/rust.txt, the licenses of the crates compiled into those
 //!   WebAssembly files, which the site serves at /licenses/ (a test fails when it is out of date).
 
+#[cfg(test)]
+mod assistant_cards;
+#[cfg(test)]
+mod brushing;
 mod build;
 mod cli_smoke;
 #[cfg(test)]
@@ -27,11 +31,14 @@ mod limits;
 mod notices;
 #[cfg(test)]
 mod plain_words;
+mod practice;
 mod referee;
 #[cfg(test)]
 mod repo_checks;
 mod rust_source;
 mod serve;
+#[cfg(test)]
+mod simulators;
 mod tarball;
 
 use std::env;
@@ -115,8 +122,8 @@ use std::thread;
 /// the response optimizer; 1600 KB for P7's designs of experiments, and 1700 KB at 1498.9 KB with
 /// P7h's Taguchi designs, for the rest of P7; 2000 KB at 1550.9 KB with P8a's time-weighted
 /// charts, for P8's advanced control charts and capability; 2400 KB for P9's time series and
-/// multivariate methods.
-const ENGINE_BUDGET: u64 = 2400 * 1024;
+/// multivariate methods; 2600 KB at 2436.9 KB with P10's graphs, tabulated statistics and report cards.
+const ENGINE_BUDGET: u64 = 2600 * 1024;
 /// The command line for the npx package (R7): the recipes' checks, the engine, the outputs and the
 /// MCP server in one file, which Node loads from the package, so its size costs only the download:
 /// 2320.7 KB, 59 KB of it the native programs' locale tables, which the WebAssembly does not use (it
@@ -153,8 +160,9 @@ const ENGINE_BUDGET: u64 = 2400 * 1024;
 /// experiments, and 6,600 KB at 5,975.8 KB with P7h's Taguchi designs, for the rest of P7; 7,600 KB
 /// at 6,221.2 KB with P8a's time-weighted charts, for P8's advanced control charts and capability;
 /// 8,400 KB at 7,559.8 KB with P4's project workspace and its storyboard, for the rest of P4;
-/// 9,000 KB for P5; 10,000 KB at 8,994.1 KB with P9's time series and multivariate methods.
-const CLI_BUDGET: u64 = 10_000 * 1024;
+/// 9,000 KB for P5; 10,000 KB at 8,994.1 KB with P9's time series and multivariate methods;
+/// 11,000 KB at 10,301.6 KB with P10.
+const CLI_BUDGET: u64 = 11_000 * 1024;
 /// The interface shell (R8): Leptos with the menus, the app bar, the status bar and the keyboard
 /// shortcuts, which the page loads before it starts; measured at 291.7 KB (about 124 KB gzipped)
 /// with the menus, app bar, status bar and shortcuts, 300.4 KB with the update checks and 331.4 KB
@@ -217,11 +225,15 @@ const CLI_BUDGET: u64 = 10_000 * 1024;
 /// capability; 10,000 KB at 9,045.9 KB with P4's project workspace (its pane, tool editor, 41
 /// tools' forms and drawings, tollgate review and storyboard report in both languages), for the rest
 /// of P4; 11,000 KB at 9,891.2 KB with P9's moving average and exponential smoothing, for the rest
-/// of P9.
-const INTERFACE_BUDGET: u64 = 11_000 * 1024;
+/// of P9; 14,000 KB at 12,949.7 KB with P10 (the Assistant, the Graph Builder, the advanced graphs,
+/// points selected in graphs, plant-floor mode, the simulators, remembered settings, preferences and
+/// the command history), for its review's fixes.
+const INTERFACE_BUDGET: u64 = 14_000 * 1024;
 /// The interactive demos of the Learn pages (R11), which a page loads only when it has one: the six
-/// demos with their charts, numbers and words in both languages, measured at 250.8 KB.
-const LEARN_BUDGET: u64 = 260 * 1024;
+/// demos with their charts, numbers and words in both languages, measured at 250.8 KB; 300 KB at
+/// 287.1 KB with P10's quizzes, exercises and learning paths (marking answers, reading numbers with
+/// either decimal mark, and the progress kept in the browser), which most articles now load.
+const LEARN_BUDGET: u64 = 300 * 1024;
 /// The service worker (R11), which the build writes into sw.js as base64 so it starts at once:
 /// measured at 43.9 KB, most of it web-sys's and wasm-bindgen-futures's code for the Cache API.
 const SW_BUDGET: u64 = 50 * 1024;
@@ -395,6 +407,8 @@ fn locked_version(lock: &str, package: &str) -> Option<String> {
 /// One WebAssembly file of statlab-web: its features, its name and folder, and its budget.
 struct Build {
     what: &'static str,
+    /// Its own feature, with `shared`, every file's dependencies, so that Cargo compiles the crates
+    /// they have in common once.
     features: &'static [&'static str],
     /// wasm-bindgen's target: `web` for the browser, `no-modules` for the service worker (which a
     /// browser may not start as a module), `nodejs` for the npx package.
@@ -408,7 +422,7 @@ struct Build {
 const BUILDS: [Build; 5] = [
     Build {
         what: "The engine's WebAssembly",
-        features: &[],
+        features: &["--no-default-features", "--features", "engine,shared"],
         target: "web",
         name: "statlab_engine",
         folder: "src/engine/rust",
@@ -416,7 +430,7 @@ const BUILDS: [Build; 5] = [
     },
     Build {
         what: "The interface's WebAssembly",
-        features: &["--no-default-features", "--features", "ui"],
+        features: &["--no-default-features", "--features", "ui,shared"],
         target: "web",
         name: "statlab_interface",
         folder: "src/app/rust",
@@ -424,7 +438,7 @@ const BUILDS: [Build; 5] = [
     },
     Build {
         what: "The command line's WebAssembly",
-        features: &["--no-default-features", "--features", "cli"],
+        features: &["--no-default-features", "--features", "cli,shared"],
         target: "nodejs",
         name: "statlab_cli",
         folder: "src/node/rust",
@@ -432,7 +446,7 @@ const BUILDS: [Build; 5] = [
     },
     Build {
         what: "The Learn demos' WebAssembly",
-        features: &["--no-default-features", "--features", "learn"],
+        features: &["--no-default-features", "--features", "learn,shared"],
         target: "web",
         name: "statlab_learn",
         folder: "src/site/rust",
@@ -440,7 +454,7 @@ const BUILDS: [Build; 5] = [
     },
     Build {
         what: "The service worker's WebAssembly",
-        features: &["--no-default-features", "--features", "sw"],
+        features: &["--no-default-features", "--features", "sw,shared"],
         target: "no-modules",
         name: "statlab_sw",
         folder: "src/sw/rust",
@@ -753,7 +767,7 @@ mod tests {
         assert_eq!(cli_version("pub const CLI_VERSION: &str = \"3.1.4\";"), Some("3.1.4".to_owned()));
     }
 
-    use super::{cli_version, fs, locked_version, root, sha256};
+    use super::{BUILDS, cli_version, fs, locked_version, root, sha256};
 
     /// The site's list of the engine's licenses matches Cargo.lock: run `cargo xtask licenses`.
     #[test]
@@ -800,6 +814,23 @@ mod tests {
     }
 
     /// The script that installs the CLI on build machines installs the version Cargo.lock has.
+    /// A dependency missing from `shared` would have Cargo compile StatLab's crates once for each
+    /// WebAssembly file again, and the site's build run past Cloudflare's time limit.
+    #[test]
+    fn gives_every_webassembly_file_the_same_dependencies() {
+        let manifest = include_str!("../../crates/statlab-web/Cargo.toml");
+        let features = manifest.split_once("\n[features]\n").unwrap().1;
+        let (each, shared) = features.split_once("\nshared = [").unwrap();
+        let named = |text: &str| -> std::collections::BTreeSet<String> {
+            text.split('"').filter(|word| word.starts_with("dep:")).map(str::to_owned).collect()
+        };
+        assert!(!named(each).is_empty());
+        assert_eq!(named(shared), named(each));
+        for build in &BUILDS {
+            assert!(build.features.last().is_some_and(|features| features.ends_with(",shared")), "{}", build.what);
+        }
+    }
+
     #[test]
     fn installs_the_wasm_bindgen_cli_the_crate_needs() {
         let root = super::root();

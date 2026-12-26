@@ -1418,6 +1418,8 @@ pub fn read(id: &str, meta: &Js, value: Option<&Js>) -> Option<Js> {
         "stat.dominant-cause.product-process-search" => super::end_count::read_search(meta, value, true),
         // P9: Winters' method.
         "stat.time-series.winters" => super::winters::read_winters(meta, value),
+        // P10: the Assistant's report cards.
+        area if area.starts_with("assistant.") => super::assistant_card::read_card(area, meta, value),
         "stat.quality.attribute-agreement" => super::attribute_agreement::read_attribute_agreement(meta, value),
         "stat.quality.multi-vari" | "stat.quality.variability" => super::multi_vari::read_variation(meta, value),
         "stat.dominant-cause.measurement-agreement" => super::measurement_agreement::read_agreement(meta, value),
@@ -1473,6 +1475,14 @@ pub fn read(id: &str, meta: &Js, value: Option<&Js>) -> Option<Js> {
         "graph.matrix" => read_matrix(value, meta),
         "graph.bubble" => read_bubble(value, meta),
         "graph.3d.contour" | "graph.3d.surface" | "graph.3d.wireframe" => super::surface_grid::read_surface_plot(meta, value),
+        "graph.advanced.heatmap" => super::heatmap::read_heatmap(meta, value),
+        "graph.builder" => super::graph_builder::read_graph_builder(meta, value),
+        "graph.advanced.correlogram" => super::correlation_map::read_correlation_map(meta, value),
+        "stat.tables.tabulated" => super::tabulated::read_tabulated(meta, value),
+        // P10: the parallel coordinates, binned scatter and wafer plots.
+        "graph.advanced.parallel" => super::parallel_plot::read_parallel_plot(meta, value),
+        "graph.advanced.binned-scatterplot" => super::binned_scatter::read_binned_scatter(meta, value),
+        "graph.advanced.wafer" => super::wafer::read_wafer(meta, value),
         "graph.bar" => read_bar_chart(value, meta),
         "graph.pie" => read_pie_chart(value, meta),
         "stat.quality.run-chart" => read_run_chart(value, meta),

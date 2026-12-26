@@ -10,24 +10,39 @@ use std::sync::Arc;
 
 use leptos::prelude::*;
 use statlab_data::format::column_label;
-use statlab_data::formula::{FormulaError, FormulaErrorCode};
-use statlab_data::regional::Regional;
+use statlab_data::regional::{DateOrder, Decimal, Regional};
 use statlab_data::worksheet::{ColumnType, Worksheet, used_column_count};
 use statlab_report::examples::menus::command_title;
+use statlab_report::i18n::dialogs as dl;
 use statlab_report::i18n::engine_errors::engine_error;
-use statlab_report::i18n::{Lang, Localized, strings as ui, translate};
+use statlab_report::i18n::{Lang, Localized, brushing, preferences as pf, strings as ui, translate};
 use statlab_report::scripts::analyses::analysis_run;
-use wasm_bindgen::JsValue;
+use wasm_bindgen::{JsCast, JsValue};
 
 use super::app::App;
 use super::code;
 use super::dialog::{Content, show};
+use super::remember::{Choices, Start};
+use statlab_report::examples::recipe_texts::change_text;
 
 /// A line for the Output pane, kept in both languages (v1's `LogText`): a text with its
 /// placeholders' values, or one already filled in each language.
 pub(crate) enum LogText {
     Text(Localized, Vec<(&'static str, String)>),
     Filled(String, String),
+}
+
+impl LogText {
+    /// The line in English and Spanish.
+    pub fn said(&self) -> [String; 2] {
+        match self {
+            LogText::Filled(en, es) => [en.clone(), es.clone()],
+            LogText::Text(words, vars) => {
+                let vars: Vec<(&str, &str)> = vars.iter().map(|(name, value)| (*name, value.as_str())).collect();
+                [Lang::En, Lang::Es].map(|lang| translate(words, lang, &vars))
+            }
+        }
+    }
 }
 
 /// The worksheet a dialog works on: as it was when the dialog opened.
@@ -49,9 +64,40 @@ pub(crate) struct Tool {
     serial: StoredValue<(String, u32)>,
     /// Why the analysis could not start with these settings, shown in the dialog, which stays open.
     refusal: RwSignal<Option<String>>,
+    /// The settings the dialog's choices start from, by position, if any (`remember.rs`).
+    pub(super) start: StoredValue<Option<Rc<serde_json::Value>>, LocalStorage>,
+    /// The dialog's signals by where its settings keep them.
+    pub(super) choices: StoredValue<Choices, LocalStorage>,
+    /// The result whose settings the dialog edits.
+    edits: StoredValue<Option<String>>,
+    /// Whether what it runs goes in a new result rather than the one it edits.
+    as_new: RwSignal<bool>,
+    /// What the dialog says beside its button while the button waits.
+    pub(super) waits: RwSignal<Localized>,
 }
 
 impl Tool {
+    /// The fields' tool for a panel beside the worksheet rather than a dialog (Help › Simulators), made
+    /// under the panel's own owner.
+    pub fn beside(app: App, id: &'static str, base: &str) -> Tool {
+        Tool {
+            app,
+            lang: app.lang,
+            regional: app.regional.get_untracked(),
+            left: 0,
+            right: 0,
+            sheet: StoredValue::new_local(Rc::new(Sheet { worksheet: app.worksheet() })),
+            id: StoredValue::new(id),
+            serial: StoredValue::new((base.to_owned(), 0)),
+            refusal: RwSignal::new(None),
+            start: StoredValue::new_local(None),
+            choices: StoredValue::new_local(Choices::default()),
+            edits: StoredValue::new(None),
+            as_new: RwSignal::new(false),
+            waits: RwSignal::new(brushing::requiredWaits),
+        }
+    }
+
     pub fn worksheet(self) -> Rc<Sheet> {
         self.sheet.get_value()
     }
@@ -94,12 +140,38 @@ impl Tool {
 
     /// Apply the change to the worksheet as it is now, as one undo step, log it and close.
     pub fn apply(self, change: impl Fn(&Worksheet) -> Worksheet + 'static, log: LogText) {
+        self.remember_choices(self.id.get_value());
         self.app.apply_change(self.id.get_value(), change, &log);
         self.close();
     }
 
+    /// Run this Data or Calc command with its settings by position, as `statlab_data::data_steps` has
+    /// them, so that a recipe can hold it too; say what it did and close, or why it could not.
+    pub fn step(self, settings: serde_json::Value) {
+        let id = self.id.get_value();
+        match self.app.run_step(id, &statlab_data::json::from_serde(&settings)) {
+            Ok(()) => {
+                self.remember_choices(id);
+                self.close();
+            }
+            Err(problem) => self.refuse(&change_text(&problem, self.lang.get_untracked())),
+        }
+    }
+
+    /// How texts of numbers and dates read here, in the settings of a data step that reads some.
+    pub fn written(self, mut settings: serde_json::Value) -> serde_json::Value {
+        settings["decimal"] = serde_json::json!(if self.regional.decimal == Decimal::Comma { "," } else { "." });
+        settings["dateOrder"] = serde_json::json!(match self.regional.date_order {
+            DateOrder::Dmy => "dmy",
+            DateOrder::Mdy => "mdy",
+            DateOrder::Ymd => "ymd",
+        });
+        settings
+    }
+
     /// Log a result that leaves the worksheet as it is, and close.
     pub fn report(self, log: LogText) {
+        self.remember_choices(self.id.get_value());
         self.app.log_text(self.id.get_value(), &log);
         self.close();
     }
@@ -111,7 +183,11 @@ impl Tool {
         let natural = super::sheet::natural_order();
         match analysis_run(id, &self.app.worksheet(), &settings, self.regional, &natural) {
             Ok(run) => {
-                self.app.run_analysis(id, run);
+                super::remember::remember_run(self.app, id, &run.source);
+                match self.edits.get_value().filter(|_| !self.as_new.get_untracked()) {
+                    Some(entry) => super::live::edit_entry(self.app, &entry, run),
+                    None => self.app.run_analysis(id, run),
+                }
                 self.close();
             }
             // Refused before it could start (a factor of 3 settings with no planned levels): say why
@@ -120,8 +196,21 @@ impl Tool {
         }
     }
 
+    /// Say in the dialog, which stays open, why the analysis could not start.
+    pub fn refuse(self, why: &str) {
+        self.refusal.set(Some(engine_error(why, self.lang.get_untracked())));
+    }
+
     pub fn close(self) {
         self.app.close("tool");
+    }
+
+    /// Open the dialog again with its defaults, for the same result when it edits one.
+    fn reset(self) {
+        let id = self.id.get_value();
+        self.app.remembered.update_value(|all| _ = all.remove(id));
+        let edits = self.edits.get_value();
+        open_from(self.app, id, Start { edits, ..Start::default() });
     }
 
     /// The tool's Learn article (`learnLink`): its address and title.
@@ -163,36 +252,6 @@ pub(crate) fn type_label(kind: ColumnType) -> Localized {
 /// languages as `to_lowercase` does.
 pub(crate) fn type_name(kind: ColumnType, lang: Lang) -> String {
     type_label(kind).get(lang).to_lowercase()
-}
-
-/// A formula error in words, with where it is (`formulaMessage`): "There is no column named
-/// “Diametr”. (at character 1)"
-pub(crate) fn formula_message(error: &FormulaError, lang: Lang) -> String {
-    use FormulaErrorCode as Code;
-    let text = match error.code {
-        Code::Empty => ui::formulaEmpty,
-        Code::Unexpected => ui::formulaUnexpected,
-        Code::UnexpectedEnd => ui::formulaUnexpectedEnd,
-        Code::Unclosed => ui::formulaUnclosed,
-        Code::UnterminatedText => ui::formulaUnterminated,
-        Code::UnknownColumn => ui::formulaUnknownColumn,
-        Code::UnknownFunction => ui::formulaUnknownFunction,
-        Code::Arguments => ui::formulaArguments,
-        Code::NeedsNumbers => ui::formulaNeedsNumbers,
-        Code::NeedsText => ui::formulaNeedsText,
-        Code::NeedsDates => ui::formulaNeedsDates,
-        Code::CannotCompare => ui::formulaCannotCompare,
-        Code::IfTypes => ui::formulaIfTypes,
-        Code::ReservedName => ui::formulaReservedName,
-        Code::UnknownName => ui::formulaUnknownName,
-        Code::TooComplex => ui::formulaTooComplex,
-    };
-    let message = translate(&text, lang, &[("detail", error.detail.as_deref().unwrap_or_default())]);
-    if error.code == Code::Empty {
-        return message;
-    }
-    let position = (error.position + 1).to_string();
-    translate(&ui::previewAt, lang, &[("message", &message), ("position", &position)])
 }
 
 /// A dialog's form: what `ToolDialog` takes.
@@ -246,16 +305,53 @@ fn field_of(tool: Tool, label: Words, hint: Hint, class: &str, control: Box<dyn 
     let id = tool.field_id();
     let hint_id = format!("{id}-hint");
     let described_by = hint.is_some().then(|| hint_id.clone());
+    let filled = class.contains("field--needed");
     view! {
         <div class=format!("field {class}")>
             <label for=id.clone() class="field__label">
                 {move || label()}
+                {needed(tool, filled)}
             </label>
             {control(id, described_by)}
             {hint.map(|hint| view! { <span id=hint_id class="field__hint">{move || hint()}</span> })}
         </div>
     }
     .into_any()
+}
+
+/// The hints of limits where one of several will do: the dialog waits, but for none in particular.
+const EITHER: [Localized; 6] =
+    [dl::capSpecMissing, dl::gageT1NeedsTolerance, dl::vddNeedsSpec, dl::acdNeedsLimit, dl::tpdNeedsLimit, dl::pcdNeedsLimit];
+
+/// Whether a text is one of these, in the language now.
+fn is_one_of(tool: Tool, label: &str, words: &[Localized]) -> bool {
+    words.iter().any(|word| word.get(tool.app.lang.get_untracked()) == label)
+}
+
+/// Whether a list of columns must have some chosen: neither its label nor its hint calls it
+/// optional, and it is not one of a pair where either will do.
+fn must_choose(tool: Tool, label: &str, hint: &str) -> bool {
+    let words = format!("{label} {hint}").to_lowercase();
+    !["optional", "opcional"].iter().any(|word| words.contains(word)) && !is_one_of(tool, label, &[dl::frContinuous, dl::frCategorical])
+}
+
+/// Whether a text box that starts empty must be filled: the dialog already marks it as missing, or
+/// it is one of the few that only keep the dialog waiting.
+fn must_fill(tool: Tool, label: &str, hint: Option<String>, invalid: bool) -> bool {
+    invalid && !hint.is_some_and(|hint| is_one_of(tool, &hint, &EITHER))
+        || is_one_of(tool, label, &[dl::ccSubgroupSize, dl::ccSizes, dl::meansSigmaField])
+}
+
+/// "(required)" after a label, for the eye: the control says so itself, with `aria-required`.
+fn needed(tool: Tool, needed: bool) -> impl IntoView {
+    needed.then(|| {
+        view! {
+            <span class="field__needed" aria-hidden="true">
+                " "
+                {tool.t(brushing::required)}
+            </span>
+        }
+    })
 }
 
 /// A hint under a field, in the language now.
@@ -298,11 +394,24 @@ fn column_choice_of(
     allow_none: bool,
     hint: Hint,
 ) -> AnyView {
+    let filled = !allow_none;
+    // A saved column that no longer suits (it holds text now) gives way to the choice the list shows.
+    if tool.restored() {
+        let listed = columns.get_untracked();
+        let saved = value.get_untracked();
+        if !usize::try_from(saved).is_ok_and(|saved| listed.contains(&saved)) && !(saved < 0 && allow_none) {
+            let usual = if allow_none { None } else { listed.first() };
+            let usual = usual.map_or(-1, |&index| index as i64);
+            if usual != saved {
+                set(usual);
+            }
+        }
+    }
     field_of(
         tool,
         label,
         hint,
-        "",
+        if filled { "field--needed" } else { "" },
         Box::new(move |id, described_by| {
             let options = move || {
                 columns
@@ -315,7 +424,12 @@ fn column_choice_of(
                     .collect_view()
             };
             view! {
-                <select id=id aria-describedby=described_by on:change=move |event| set(event_target_value(&event).parse().unwrap_or(-1))>
+                <select
+                    id=id
+                    aria-describedby=described_by
+                    aria-required=filled.then_some("true")
+                    on:change=move |event| set(event_target_value(&event).parse().unwrap_or(-1))
+                >
                     {allow_none.then(|| view! { <option value="-1" prop:selected=move || value.get() == -1>{tool.t(ui::none)}</option> })}
                     {options}
                 </select>
@@ -361,7 +475,15 @@ fn column_picks_of(
     hint: Hint,
     invalid: Signal<bool>,
 ) -> AnyView {
+    if tool.restored() {
+        let (listed, saved) = (columns.get_untracked(), value.get_untracked());
+        let fit: Vec<usize> = saved.iter().copied().filter(|index| listed.contains(index)).collect();
+        if fit.len() < saved.len() {
+            set(fit);
+        }
+    }
     let hint = hint.unwrap_or_else(|| Box::new(move || tool.t(ui::severalHint)().to_owned()));
+    let filled = must_choose(tool, &untrack(&label), &untrack(&hint));
     let id = tool.field_id();
     let hint_id = format!("{id}-hint");
     let options = move || {
@@ -378,10 +500,12 @@ fn column_picks_of(
         <div class=move || if invalid.get() { "field field--error" } else { "field " }>
             <label for=id.clone() class="field__label">
                 {move || label()}
+                {needed(tool, filled)}
             </label>
             <select
                 id=id
                 multiple
+                aria-required=filled.then_some("true")
                 aria-invalid=move || invalid.get().then_some("true")
                 size=move || columns.with(|columns| columns.len().clamp(3, 8))
                 aria-describedby=hint_id.clone()
@@ -414,6 +538,7 @@ fn live_field_of(
     label: Words,
     hint: Maybe,
     class: Words,
+    filled: bool,
     control: Box<dyn FnOnce(String, Signal<Option<String>>) -> AnyView>,
 ) -> AnyView {
     let id = tool.field_id();
@@ -427,6 +552,7 @@ fn live_field_of(
         <div class=move || format!("field {}", class())>
             <label for=id.clone() class="field__label">
                 {move || label()}
+                {needed(tool, filled)}
             </label>
             {control(id, described_by)}
             {move || hint.get().map(|hint| view! { <span id=hint_id.clone() class="field__hint">{hint}</span> })}
@@ -458,11 +584,13 @@ fn text_box_of(
     class: Words,
     mode: Option<&'static str>,
 ) -> AnyView {
+    let filled = text.with_untracked(String::is_empty) && must_fill(tool, &untrack(&label), untrack(&hint), invalid.get_untracked());
     live_field_of(
         tool,
         label,
         hint,
         class,
+        filled,
         Box::new(move |id, described_by| {
             view! {
                 <input
@@ -470,6 +598,7 @@ fn text_box_of(
                     inputmode=mode
                     aria-describedby=move || described_by.get()
                     aria-invalid=move || invalid.get().then_some("true")
+                    aria-required=filled.then_some("true")
                     use:shows=move || text.get()
                     on:input=move |event| text.set(event_target_value(&event))
                 />
@@ -573,6 +702,7 @@ fn choice_of(
         Box::new(move || tool.t(label)().to_owned()),
         hint,
         Box::new(String::new),
+        false,
         Box::new(move |id, described_by| {
             view! {
             <select
@@ -614,6 +744,7 @@ pub(crate) fn pick(
         Box::new(label),
         Box::new(hint),
         Box::new(String::new),
+        false,
         Box::new(move |id, described_by| {
             view! {
                 <select
@@ -661,6 +792,14 @@ fn help_links(tool: Tool) -> impl IntoView {
                 {formulas.map(|path| view! { <a href=path target="_blank" rel="noopener">{ui::formulasLink.get(lang)} {new_tab()}</a> })}
             </p>
         })
+    }
+}
+
+/// Submit the form with this id, as its submit button does.
+fn submit_form(id: &str) {
+    let form = document().get_element_by_id(id).and_then(|form| form.dyn_into::<web_sys::HtmlFormElement>().ok());
+    if let Some(form) = form {
+        _ = form.request_submit();
     }
 }
 
@@ -746,6 +885,7 @@ const TOOLS: &[(&str, Build)] = &[
     ("stat.tables.tally", super::tables_dialogs::tally),
     ("stat.tables.cross-tabulation", super::tables_dialogs::cross_tabulation),
     ("stat.tables.chi-square-fit", super::tables_dialogs::chi_square_fit),
+    ("stat.tables.tabulated", super::advanced_graph_dialogs::tabulated),
     ("stat.nonparametrics.sign", super::nonparametrics_dialogs::sign),
     ("stat.nonparametrics.wilcoxon", super::nonparametrics_dialogs::wilcoxon),
     ("stat.nonparametrics.mann-whitney", super::nonparametrics_dialogs::mann_whitney),
@@ -789,6 +929,13 @@ const TOOLS: &[(&str, Build)] = &[
     ("graph.3d.contour", super::surface_dialogs::contour_plot),
     ("graph.3d.surface", super::surface_dialogs::surface_3d_plot),
     ("graph.3d.wireframe", super::surface_dialogs::wireframe_plot),
+    ("graph.builder", super::graph_builder::graph_builder),
+    ("graph.advanced.heatmap", super::advanced_graph_dialogs::heatmap),
+    ("graph.advanced.correlogram", super::advanced_graph_dialogs::correlogram),
+    // P10: the parallel coordinates, binned scatter and wafer plots.
+    ("graph.advanced.parallel", super::advanced_dialogs::parallel),
+    ("graph.advanced.binned-scatterplot", super::advanced_dialogs::binned_scatterplot),
+    ("graph.advanced.wafer", super::advanced_dialogs::wafer),
     ("stat.control-charts.subgroups.xbar-r", super::control_dialogs::xbar_r),
     ("stat.control-charts.subgroups.xbar-s", super::control_dialogs::xbar_s),
     ("stat.control-charts.subgroups.xbar", super::control_dialogs::xbar),
@@ -868,11 +1015,25 @@ impl Drop for Open {
     }
 }
 
-/// Opens tool `id`'s dialog on the worksheet as it is; false if `id` has none.
+/// Opens tool `id`'s dialog on the worksheet as it is, with its last settings of this session while
+/// they still fit; false if `id` has none.
 pub(crate) fn open(app: App, id: &str) -> bool {
+    if super::assistant::open(app, id) {
+        return true;
+    }
+    open_from(app, id, super::remember::last(app, id))
+}
+
+/// Opens tool `id`'s dialog with its choices as `start` says; false if `id` has none.
+pub(crate) fn open_from(app: App, id: &str, start: Start) -> bool {
     let Some(&(id, build)) = TOOLS.iter().find(|(each, _)| *each == id) else { return false };
-    open_form(app, id, Box::new(build));
+    open_with(app, id, start, Box::new(move |tool| (build(tool), None)));
     true
+}
+
+/// Whether a command opens a dialog of `TOOLS`.
+pub(crate) fn has_dialog(id: &str) -> bool {
+    TOOLS.iter().any(|(each, _)| *each == id)
 }
 
 /// Opens a dialog built by `build` as tool `id`'s (its title and Learn links).
@@ -885,6 +1046,12 @@ pub(crate) type BuildLabelled = Box<dyn FnOnce(Tool) -> (Form, Option<Signal<Str
 
 /// `open_form` for a dialog whose submit button's words follow its choices, when `build` gives them.
 pub(crate) fn open_labelled(app: App, id: &'static str, build: BuildLabelled) {
+    open_with(app, id, Start::default(), build);
+}
+
+fn open_with(app: App, id: &'static str, start: Start, build: BuildLabelled) {
+    let Start { settings, edits, missing, unread } = start;
+    let (filled, editing) = (settings.is_some(), edits.is_some());
     let base = app.with_shell(|shell| {
         shell.next_id += 1;
         format!("tool{}", shell.next_id)
@@ -901,21 +1068,67 @@ pub(crate) fn open_labelled(app: App, id: &'static str, build: BuildLabelled) {
         id: StoredValue::new(id),
         serial: StoredValue::new((base.clone(), 0)),
         refusal: RwSignal::new(None),
+        start: StoredValue::new_local(settings.map(Rc::new)),
+        choices: StoredValue::new_local(Choices::default()),
+        edits: StoredValue::new(edits),
+        as_new: RwSignal::new(false),
+        waits: RwSignal::new(brushing::requiredWaits),
     });
     let (form, words) = owner.with(|| build(tool));
     let form_id = format!("{base}-form");
     let (can_submit, submit) = (form.can_submit, form.submit);
     let label = form.submit_label;
     let footer = {
-        let form_id = form_id.clone();
+        let (form_id, waits_id) = (form_id.clone(), format!("{base}-waits"));
         Box::new(move || {
+            let new_form = form_id.clone();
+            let submit_waits = waits_id.clone();
             view! {
                 {help_links(tool)}
+                // Back to the defaults, when the dialog opened with other settings.
+                {filled
+                    .then(|| {
+                        view! {
+                            <button type="button" class="button" title=tool.t(pf::resetTitle) on:click=move |_| tool.reset()>
+                                {tool.t(pf::reset)}
+                            </button>
+                        }
+                    })}
                 <button type="button" class="button" on:click=move |_| tool.close()>
                     {tool.t(ui::cancel)}
                 </button>
-                <button type="submit" form=form_id class="button button--primary" disabled=move || !can_submit.get()>
-                    {move || match words { Some(words) => words.get(), None => tool.t(label.unwrap_or(ui::ok))().to_owned() }}
+                <span id=waits_id.clone() class="tool__waits">{move || (!can_submit.get()).then(|| tool.waits.get().get(tool.lang.get()))}</span>
+                {editing
+                    .then(|| {
+                        view! {
+                            // Not a submit button: Enter presses a form's first one, and it updates.
+                            <button
+                                type="button"
+                                class="button"
+                                aria-describedby=waits_id.clone()
+                                disabled=move || !can_submit.get()
+                                on:click=move |_| {
+                                    tool.as_new.set(true);
+                                    submit_form(&new_form);
+                                }
+                            >
+                                {tool.t(pf::addNew)}
+                            </button>
+                        }
+                    })}
+                <button
+                    type="submit"
+                    form=form_id
+                    class="button button--primary"
+                    aria-describedby=submit_waits
+                    disabled=move || !can_submit.get()
+                    on:click=move |_| tool.as_new.set(false)
+                >
+                    {move || match words {
+                        Some(words) => words.get(),
+                        None if editing => tool.t(pf::update)().to_owned(),
+                        None => tool.t(label.unwrap_or(ui::ok))().to_owned(),
+                    }}
                 </button>
             }
             .into_any()
@@ -923,6 +1136,21 @@ pub(crate) fn open_labelled(app: App, id: &'static str, build: BuildLabelled) {
     };
     let body = form.body;
     let body = Box::new(move || {
+        // An edited result that reads columns the worksheet no longer has starts from the defaults.
+        let notice = unread.then(|| {
+            view! {
+                <p class="tool__notice">
+                    {move || {
+                        if missing.is_empty() {
+                            tool.t(pf::unreadSettings)().to_owned()
+                        } else {
+                            let names = missing.iter().map(|name| format!("“{name}”")).collect::<Vec<_>>().join(", ");
+                            tool.say(pf::missingColumns, &[("columns", &names)])
+                        }
+                    }}
+                </p>
+            }
+        });
         view! {
             <form
                 id=form_id
@@ -935,6 +1163,7 @@ pub(crate) fn open_labelled(app: App, id: &'static str, build: BuildLabelled) {
                     }
                 }
             >
+                {notice}
                 {body()}
                 {move || tool.refusal.get().map(|why| view! { <p class="tool__refusal" role="alert">{why}</p> })}
             </form>

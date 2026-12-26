@@ -62,7 +62,9 @@ fn every_step(referee: &mut Referee) -> Result<()> {
         }
     }
     check(failures.is_empty(), || failures.join("; "))?;
-    // The examples use every command (as the build checks), so this covers every builder's Python.
-    let missing: Vec<&str> = ANALYSES.iter().map(|(id, _)| *id).filter(|id| !seen.iter().any(|seen| seen == id)).collect();
+    // The examples use every command (as the build checks), so this covers every builder's Python but
+    // the report cards', each held on its own seeded sets in assistant.rs.
+    let missing: Vec<&str> =
+        ANALYSES.iter().map(|(id, _)| *id).filter(|id| !id.starts_with("assistant.") && !seen.iter().any(|seen| seen == id)).collect();
     check(missing.is_empty(), || format!("no example runs {}", missing.join(", ")))
 }

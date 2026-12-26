@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "Four suppliers and a response that leans strongly to one side. What does Kruskal-Wallis replace?", "es": "Cuatro proveedores y una respuesta muy cargada a un lado. ¿A qué reemplaza Kruskal-Wallis?"},
+      "options": [
+        {"text": {"en": "The chi-square test", "es": "A la prueba chi-cuadrada"},
+         "why": {"en": "That works on counts in categories.", "es": "Esa trabaja con conteos en categorías."}},
+        {"right": true, "text": {"en": "One-way ANOVA", "es": "Al ANOVA de un factor"},
+         "why": {"en": "The same question over several groups, asked of the ranks.", "es": "La misma pregunta sobre varios grupos, hecha a los rangos."}},
+        {"text": {"en": "The paired t-test", "es": "A la prueba t pareada"},
+         "why": {"en": "That compares two columns of the same units.", "es": "Esa compara dos columnas de las mismas unidades."}}
+      ]
+    },
+    {
+      "text": {"en": "The test gives p = 0.01 with four suppliers. What is still open?", "es": "La prueba da p = 0.01 con cuatro proveedores. ¿Qué falta por saber?"},
+      "options": [
+        {"text": {"en": "Whether the data follow a normal curve", "es": "Si los datos siguen una curva normal"},
+         "why": {"en": "It wasn't asked, and isn't needed.", "es": "No se preguntó, y no hace falta."}},
+        {"text": {"en": "Whether there is any difference at all", "es": "Si hay alguna diferencia"},
+         "why": {"en": "That is what the test answered.", "es": "Eso es lo que la prueba contestó."}},
+        {"right": true, "text": {"en": "Which of the suppliers differs", "es": "Cuál de los proveedores difiere"},
+         "why": {"en": "Look at the medians and mean ranks, and compare pairs with care for the number of comparisons.", "es": "Mira las medianas y los rangos medios, y compara pares cuidando cuántas comparaciones haces."}}
+      ]
+    },
+    {
+      "text": {"en": "The same eight operators tried each of three tools. Is Kruskal-Wallis right?", "es": "Los mismos ocho operadores probaron cada una de tres herramientas. ¿Kruskal-Wallis es correcta?"},
+      "options": [
+        {"text": {"en": "Yes, since there are three groups to compare", "es": "Sí, porque hay tres grupos que comparar"},
+         "why": {"en": "It would treat 24 values as 24 different people.", "es": "Trataría 24 valores como 24 personas distintas."}},
+        {"text": {"en": "Yes, if none of the times is repeated", "es": "Sí, si ningún tiempo se repite"},
+         "why": {"en": "Ties are a small matter. The linked values are the real one.", "es": "Los empates son lo de menos. Lo importante son los valores ligados."}},
+        {"right": true, "text": {"en": "No: use Friedman's test", "es": "No: usa la prueba de Friedman"},
+         "why": {"en": "The values are linked through the operators. Friedman compares the tools within each person.", "es": "Los valores están ligados por los operadores. Friedman compara las herramientas dentro de cada persona."}}
+      ]
+    }
+  ]
+}

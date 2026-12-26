@@ -115,6 +115,12 @@ fn order() -> Text {
     )
 }
 
+fn heatmap_order() -> Text {
+    n(
+        "\"data\" for the categories as they first appear, \"natural\" for numbers rising and text in order, \"mean\" for the highest mean first, or \"cluster\" to put lines alike side by side.",
+        "\"data\" para las categorías como aparecen por primera vez, \"natural\" para los números de menor a mayor y el texto en orden, \"mean\" para la media más alta primero, o \"cluster\" para poner juntas las líneas parecidas.",
+    )
+}
 fn subgroup_chart() -> Notes {
     vec![
         (
@@ -1308,6 +1314,31 @@ pub fn notes(id: &str) -> Notes {
                 n("true to show the standardized and adjusted residuals.", "true para mostrar los residuos estandarizados y ajustados."),
             ),
         ],
+        "stat.tables.tabulated" => vec![
+            ("rowVariable", n("The column whose levels are the tables' rows.", "La columna cuyos niveles son las filas de las tablas.")),
+            (
+                "columnVariable",
+                n(
+                    "A column whose levels are the tables' columns; null for one table with a column for each statistic.",
+                    "Una columna cuyos niveles son las columnas de las tablas; null para una tabla con una columna por estadístico.",
+                ),
+            ),
+            (
+                "layerVariable",
+                n(
+                    "A third factor, with a table for each of its levels and one for all of them; null for none.",
+                    "Un tercer factor, con una tabla por cada uno de sus niveles y otra para todos; null para ninguno.",
+                ),
+            ),
+            ("columns", numeric_columns("one to 20", "de una a 20")),
+            (
+                "statistics",
+                n(
+                    "One or more of \"count\", \"missing\", \"sum\", \"mean\", \"stdev\", \"variance\", \"minimum\", \"q1\", \"median\", \"q3\", \"maximum\", and the counts' percents \"rowPercent\", \"columnPercent\" and \"totalPercent\".",
+                    "Uno o más de \"count\", \"missing\", \"sum\", \"mean\", \"stdev\", \"variance\", \"minimum\", \"q1\", \"median\", \"q3\", \"maximum\", y los porcentajes de los conteos \"rowPercent\" (fila), \"columnPercent\" (columna) y \"totalPercent\" (total).",
+                ),
+            ),
+        ],
         "stat.tables.chi-square-fit" => vec![
             (
                 "column",
@@ -1782,6 +1813,335 @@ pub fn notes(id: &str) -> Notes {
                 n(
                     "0 (the default) for round contour levels chosen by themselves, or 1 to 6 levels spaced evenly between the lowest and highest Z; the wireframe draws none.",
                     "0 (por omisión) para niveles de contorno redondos elegidos solos, o de 1 a 6 niveles repartidos por igual entre la Z más baja y la más alta; la malla no dibuja ninguno.",
+                ),
+            ),
+        ],
+        "graph.advanced.heatmap" => vec![
+            (
+                "rowVariable",
+                n(
+                    "The column whose categories go down the side, numbers, text or dates, at most 200.",
+                    "La columna cuyas categorías van a un lado, números, texto o fechas, 200 como máximo.",
+                ),
+            ),
+            (
+                "columnVariable",
+                n("The column whose categories go across, at most 200.", "La columna cuyas categorías van a lo ancho, 200 como máximo."),
+            ),
+            (
+                "value",
+                n(
+                    "The numeric column the cells summarize; null to count the rows of each pairing.",
+                    "La columna numérica que resumen las celdas; null para contar las filas de cada combinación.",
+                ),
+            ),
+            (
+                "statistic",
+                n(
+                    "What each cell holds: \"mean\", \"median\", \"sum\", \"count\", \"minimum\", \"maximum\" or \"stdev\".",
+                    "Lo que lleva cada celda: \"mean\" (media), \"median\" (mediana), \"sum\" (suma), \"count\" (conteo), \"minimum\", \"maximum\" o \"stdev\" (desviación estándar).",
+                ),
+            ),
+            ("rowOrder", heatmap_order()),
+            ("columnOrder", heatmap_order()),
+            (
+                "scale",
+                n(
+                    "\"sequential\", one color, or \"diverging\", two colors either side of \"center\", for values with a natural middle such as a target or 0.",
+                    "\"sequential\", un solo color, o \"diverging\", dos colores a cada lado de \"center\", para valores con un medio natural como un objetivo o 0.",
+                ),
+            ),
+            (
+                "center",
+                n(
+                    "The diverging scale's middle; null with a sequential one.",
+                    "El medio de la escala divergente; null con una secuencial.",
+                ),
+            ),
+            (
+                "low",
+                n(
+                    "The scale's low end, so one extreme cell does not wash out the rest; null for the lowest cell.",
+                    "El extremo bajo de la escala, para que una celda extrema no apague las demás; null para la celda más baja.",
+                ),
+            ),
+            ("high", n("The scale's high end; null for the highest cell.", "El extremo alto de la escala; null para la celda más alta.")),
+            (
+                "show",
+                n("true to write the values in the cells where they fit.", "true para escribir los valores en las celdas donde quepan."),
+            ),
+        ],
+        "graph.builder" => vec![
+            (
+                "type",
+                n(
+                    "The picture: \"histogram\", \"dotplot\", \"boxplot\", \"individual\" (every value), \"interval\" (means with 95% intervals), \"bar\", \"scatter\", \"series\" (in row order), \"means\" (points of a statistic, joined with \"connect\") or \"map\" (a heat map of two factors).",
+                    "La gráfica: \"histogram\", \"dotplot\" (puntos apilados), \"boxplot\", \"individual\" (cada valor), \"interval\" (medias con intervalos del 95%), \"bar\", \"scatter\" (dispersión), \"series\" (en el orden de las filas), \"means\" (puntos de un estadístico, unidos con \"connect\") o \"map\" (un mapa de calor de dos factores).",
+                ),
+            ),
+            (
+                "ys",
+                n(
+                    "The numeric columns for Y, up to 12, each in panels of its own; none to count the rows with \"bar\", \"means\" or \"map\".",
+                    "Las columnas numéricas para Y, hasta 12, cada una en sus propios paneles; ninguna para contar las filas con \"bar\", \"means\" o \"map\".",
+                ),
+            ),
+            (
+                "x",
+                n(
+                    "The column across: groups, or numbers with \"scatter\"; with \"series\", what the axis shows under the rows. Null for none; \"histogram\" takes none.",
+                    "La columna a lo ancho: grupos, o números con \"scatter\"; con \"series\", lo que muestra el eje bajo las filas. Null para ninguna; \"histogram\" no lleva.",
+                ),
+            ),
+            (
+                "color",
+                n(
+                    "The column whose groups take a color each, at most 7 for filled marks; the rows of a \"map\". Null for none.",
+                    "La columna cuyos grupos llevan un color cada uno, 7 como máximo en marcas rellenas; las filas de un \"map\". Null para ninguna.",
+                ),
+            ),
+            (
+                "panel",
+                n(
+                    "The column whose groups get a panel each, at most 24 panels in all. Null for none.",
+                    "La columna cuyos grupos llevan un panel cada uno, 24 paneles como máximo en total. Null para ninguna.",
+                ),
+            ),
+            (
+                "size",
+                n(
+                    "With \"scatter\", a numeric column that sets each point's size; null for none.",
+                    "Con \"scatter\", una columna numérica que fija el tamaño de cada punto; null para ninguna.",
+                ),
+            ),
+            (
+                "statistic",
+                n(
+                    "What \"bar\", \"means\" and \"map\" show of each group: \"mean\", \"median\", \"sum\", \"count\", \"minimum\", \"maximum\" or \"stdev\".",
+                    "Lo que \"bar\", \"means\" y \"map\" muestran de cada grupo: \"mean\" (media), \"median\" (mediana), \"sum\" (suma), \"count\" (conteo), \"minimum\", \"maximum\" o \"stdev\" (desviación estándar).",
+                ),
+            ),
+            (
+                "overlay",
+                n(
+                    "true to draw several Y columns on the same axes, a color each, for columns in the same units.",
+                    "true para dibujar varias columnas Y en los mismos ejes, un color cada una, para columnas en las mismas unidades.",
+                ),
+            ),
+            (
+                "connect",
+                n(
+                    "true to join the groups' means (or what \"means\" shows) across X, or a scatterplot's points in the order of X.",
+                    "true para unir las medias de los grupos (o lo que muestra \"means\") a lo largo de X, o los puntos de una dispersión en el orden de X.",
+                ),
+            ),
+            ("means", show_mean()),
+            (
+                "fit",
+                n(
+                    "With \"scatter\", true to draw each group's least-squares line.",
+                    "Con \"scatter\", true para dibujar la línea de mínimos cuadrados de cada grupo.",
+                ),
+            ),
+            (
+                "shared",
+                n(
+                    "true (the default) for the same scales in every panel, so heights compare; false for scales of their own.",
+                    "true (por omisión) para las mismas escalas en cada panel, así las alturas se comparan; false para escalas propias.",
+                ),
+            ),
+            (
+                "filter",
+                n(
+                    "The rows to draw: {\"column\", \"levels\", \"low\", \"high\"} with \"levels\" a list of the column's values as text, or \"low\" and \"high\" a range of numbers (either null); null for every row.",
+                    "Las filas por dibujar: {\"column\", \"levels\", \"low\", \"high\"} con \"levels\" una lista de valores de la columna como texto, o \"low\" y \"high\" un rango de números (cualquiera null); null para todas las filas.",
+                ),
+            ),
+            (
+                "title",
+                n("The title, or \"\" for one from the columns' names.", "El título, o \"\" para uno con los nombres de las columnas."),
+            ),
+        ],
+        "graph.advanced.correlogram" => vec![
+            ("columns", numeric_columns("2 to 50; every pair is correlated", "de 2 a 50; se correlaciona cada par")),
+            (
+                "method",
+                n(
+                    "\"pearson\" for straight-line relationships, or \"spearman\" (on the ranks) for any rising or falling one, and for data with outliers.",
+                    "\"pearson\" para relaciones en línea recta, o \"spearman\" (sobre los rangos) para cualquiera que suba o baje, y para datos con valores atípicos.",
+                ),
+            ),
+            ("level", means_level()),
+            (
+                "order",
+                n(
+                    "\"given\" for the columns as listed, or \"cluster\" to put those that rise together side by side.",
+                    "\"given\" para las columnas como se listan, o \"cluster\" para poner juntas las que suben a la vez.",
+                ),
+            ),
+            (
+                "shape",
+                n(
+                    "\"triangle\", each pair once, or \"square\", each pair both ways.",
+                    "\"triangle\", cada par una vez, o \"square\", cada par en los dos sentidos.",
+                ),
+            ),
+        ],
+        // P10: the parallel coordinates, binned scatter and wafer plots.
+        "graph.advanced.parallel" => vec![
+            (
+                "columns",
+                n(
+                    "2 to 20 numeric columns, one axis each, in the order drawn. Only neighbours are easy to compare, so put side by side the ones you want to compare.",
+                    "De 2 a 20 columnas numéricas, un eje cada una, en el orden en que se dibujan. Solo los vecinos se comparan con facilidad, así que pon juntos los que quieras comparar.",
+                ),
+            ),
+            (
+                "scale",
+                n(
+                    "\"range\" (default): each axis from its column's smallest value to its largest; \"z\": each in standard deviations from its mean; \"common\": all on one scale, only for columns in the same units.",
+                    "\"range\" (por omisión): cada eje del valor más pequeño de su columna al más grande; \"z\": cada uno en desviaciones estándar desde su media; \"common\": todos en una misma escala, solo para columnas en las mismas unidades.",
+                ),
+            ),
+            (
+                "flipped",
+                n(
+                    "Those of \"columns\" drawn upside down, their largest value at the bottom, which turns crossing lines into parallel ones; [] for none.",
+                    "Las de \"columns\" que se dibujan al revés, con su valor más grande abajo, lo que convierte líneas que se cruzan en paralelas; [] para ninguna.",
+                ),
+            ),
+            ("group", n("A column whose groups (up to 7) color the lines.", "Una columna cuyos grupos (hasta 7) dan color a las líneas.")),
+            (
+                "top",
+                n(
+                    "The group drawn last, over the others, as its text (\"No\"); null for the last one. Put the group being looked for on top.",
+                    "El grupo que se dibuja al final, sobre los demás, como su texto (\"No\"); null para el último. Pon encima el grupo que se busca.",
+                ),
+            ),
+        ],
+        "graph.advanced.binned-scatterplot" => vec![
+            ("y", n("The numeric column for the vertical axis.", "La columna numérica del eje vertical.")),
+            ("x", n("The numeric column for the horizontal axis.", "La columna numérica del eje horizontal.")),
+            ("shape", n("\"rectangles\" (default) or \"hexagons\".", "\"rectangles\" (por omisión) o \"hexagons\" (hexágonos).")),
+            (
+                "rule",
+                n(
+                    "\"auto\" (default) picks round bin widths from the spread and the number of rows; \"count\" takes \"xBins\" and \"yBins\", 1 to 100 each; \"width\" takes \"xWidth\" and \"yWidth\".",
+                    "\"auto\" (por omisión) elige anchos redondos según la dispersión y el número de filas; \"count\" toma \"xBins\" y \"yBins\", de 1 a 100 cada uno; \"width\" toma \"xWidth\" y \"yWidth\".",
+                ),
+            ),
+            ("xBins", n("With \"count\", the bins along X.", "Con \"count\", las celdas a lo largo de X.")),
+            ("yBins", n("With \"count\", the bins along Y.", "Con \"count\", las celdas a lo largo de Y.")),
+            ("xWidth", n("With \"width\", each bin's width along X.", "Con \"width\", el ancho de cada celda en X.")),
+            ("yWidth", n("With \"width\", each bin's height along Y.", "Con \"width\", el alto de cada celda en Y.")),
+            (
+                "xStart",
+                n(
+                    "With \"width\", a value of X where a bin starts; null for multiples of the width.",
+                    "Con \"width\", un valor de X donde empieza una celda; null para múltiplos del ancho.",
+                ),
+            ),
+            (
+                "yStart",
+                n(
+                    "With \"width\", a value of Y where a bin starts; null for multiples of the height.",
+                    "Con \"width\", un valor de Y donde empieza una celda; null para múltiplos del alto.",
+                ),
+            ),
+            (
+                "means",
+                n(
+                    "Also draw the mean of Y in each strip of X, with its standard error.",
+                    "Dibuja también la media de Y en cada franja de X, con su error estándar.",
+                ),
+            ),
+            (
+                "scale",
+                n(
+                    "Color by the count, \"linear\" (default), or by its logarithm, \"log\", which shows the thin bins beside very full ones.",
+                    "El color según el conteo, \"linear\" (por omisión), o según su logaritmo, \"log\", que deja ver las celdas con pocas filas junto a otras muy llenas.",
+                ),
+            ),
+        ],
+        "graph.advanced.wafer" => vec![
+            (
+                "x",
+                n(
+                    "The numeric column of each site's position in mm to the right of the wafer's center.",
+                    "La columna numérica con la posición de cada sitio en mm a la derecha del centro de la oblea.",
+                ),
+            ),
+            (
+                "y",
+                n(
+                    "The numeric column of each site's position in mm above the wafer's center.",
+                    "La columna numérica con la posición de cada sitio en mm por encima del centro de la oblea.",
+                ),
+            ),
+            (
+                "measure",
+                n(
+                    "\"value\" (default) for a measurement such as a thickness; \"code\" for pass or fail, or a bin code, of each die.",
+                    "\"value\" (por omisión) para una medición como un espesor; \"code\" para pasa o falla, o un código, de cada dado.",
+                ),
+            ),
+            ("value", n("The column of values or codes.", "La columna de valores o de códigos.")),
+            (
+                "pass",
+                n(
+                    "With \"code\", the codes that mean the die passes, separated by semicolons (\"1; 2\"); null for the first code in order.",
+                    "Con \"code\", los códigos que significan que el dado pasa, separados por punto y coma (\"1; 2\"); null para el primer código en orden.",
+                ),
+            ),
+            ("wafer", n("A column that names each row's wafer.", "Una columna que nombra la oblea de cada fila.")),
+            (
+                "layout",
+                n(
+                    "With \"wafer\", \"each\" (default) draws a map for each wafer, up to 25; \"stack\" one map with each site's mean, or its percent passing, over the wafers.",
+                    "Con \"wafer\", \"each\" (por omisión) dibuja un mapa por oblea, hasta 25; \"stack\" un solo mapa con la media de cada sitio, o su porcentaje que pasa, entre las obleas.",
+                ),
+            ),
+            (
+                "diameter",
+                n(
+                    "The wafer's diameter in mm; null for the smallest of 100, 125, 150, 200 and 300 that holds every site. Better given.",
+                    "El diámetro de la oblea en mm; null para el menor de 100, 125, 150, 200 y 300 que contiene todos los sitios. Mejor darlo.",
+                ),
+            ),
+            (
+                "notch",
+                n(
+                    "Where the notch is: \"bottom\" (default), \"top\", \"left\" or \"right\".",
+                    "Dónde está la muesca: \"bottom\" (abajo, por omisión), \"top\" (arriba), \"left\" (izquierda) o \"right\" (derecha).",
+                ),
+            ),
+            (
+                "exclusion",
+                n(
+                    "The width in mm of the edge left out of the numbers; its sites are still drawn, hollow.",
+                    "El ancho en mm del borde que queda fuera de los números; sus sitios se dibujan de todos modos, huecos.",
+                ),
+            ),
+            (
+                "rings",
+                n(
+                    "1 to 10 rings of equal width for the profile from center to edge (3 by default).",
+                    "De 1 a 10 anillos de igual ancho para el perfil del centro al borde (3 por omisión).",
+                ),
+            ),
+            (
+                "scale",
+                n(
+                    "\"sequential\" (default), one color growing stronger with the value; \"diverging\", two colors on either side of \"target\".",
+                    "\"sequential\" (por omisión), un color cada vez más intenso con el valor; \"diverging\", dos colores a cada lado de \"target\".",
+                ),
+            ),
+            ("target", n("The value aimed at.", "El valor que se busca.")),
+            (
+                "smooth",
+                n(
+                    "Shade between the sites by the inverse-distance mean of their values; the sites are always drawn.",
+                    "Sombrea entre los sitios con la media de sus valores ponderada por el inverso de la distancia; los sitios siempre se dibujan.",
                 ),
             ),
         ],
@@ -4166,6 +4526,41 @@ pub fn notes(id: &str) -> Notes {
                 ),
             ),
         ],
+        // P10: the Assistant's report cards.
+        id if id.starts_with("assistant.") => {
+            let commands = statlab_data::assistant::commands_of(id).unwrap_or_default().iter().map(|command| format!("\"{command}\""));
+            let commands = commands.collect::<Vec<_>>().join(", ");
+            let mut notes = vec![(
+                "analysis",
+                Text {
+                    en: format!(
+                        "The analysis whose data the card checks, as a step of its own: {{ \"command\", \"settings\" }}, with the same settings as the step before it. The command is one of {commands}."
+                    ),
+                    es: format!(
+                        "El análisis cuyos datos revisa la boleta, como un paso propio: {{ \"command\", \"settings\" }}, con los mismos ajustes que el paso anterior. El comando es uno de {commands}."
+                    ),
+                },
+            )];
+            if matches!(id, "assistant.tests" | "assistant.doe") {
+                notes.push((
+                    "difference",
+                    n(
+                        "The smallest difference that would matter to the person, in the data's units (a share, such as 0.05, for proportions), so the card says how likely these data were to notice it; null (the default) leaves that out. Ask for it; never make it up.",
+                        "La diferencia más chica que le importaría a la persona, en las unidades de los datos (una proporción, como 0.05, para proporciones), para que la boleta diga qué tan probable era que estos datos la notaran; null (por omisión) la omite. Pregúntala; nunca la inventes.",
+                    ),
+                ));
+            }
+            if matches!(id, "assistant.tests" | "assistant.regression" | "assistant.capability") {
+                notes.push((
+                    "inOrder",
+                    n(
+                        "true if the rows are in the order the values were taken, so the card checks that nothing drifted; true by default for capability, false for the others.",
+                        "true si las filas están en el orden en que se tomaron los valores, para que la boleta revise que nada se movió; true por omisión para la capacidad, false para los demás.",
+                    ),
+                ));
+            }
+            notes
+        }
         // P9: Winters' method.
         "stat.time-series.winters" => vec![
             (
@@ -4411,6 +4806,18 @@ pub fn rules(id: &str) -> Option<Text> {
             "The row, column and frequency columns are all different.",
             "Las columnas de filas, de columnas y de frecuencias son todas distintas.",
         ),
+        "stat.tables.tabulated" => n(
+            "The row, column and layer columns are all different, a layer goes only with a column variable, and each statistic is given once.",
+            "Las columnas de filas, de columnas y de capas son todas distintas, una capa va solo con una variable de columnas, y cada estadístico se da una vez.",
+        ),
+        "graph.advanced.heatmap" => n(
+            "The row, column and value columns are all different. \"diverging\" needs \"center\", and \"low\" is below \"high\" when both are given.",
+            "Las columnas de filas, de columnas y de valores son todas distintas. \"diverging\" necesita \"center\", y \"low\" es menor que \"high\" cuando se dan los dos.",
+        ),
+        "graph.builder" => n(
+            "A column has one role. \"scatter\" needs numbers for \"x\", \"bar\", \"means\" and \"map\" need \"x\", and \"map\" \"color\" too. \"overlay\" with several \"ys\" takes no \"color\". A filter gives \"levels\" or a range, not both.",
+            "Una columna tiene un solo papel. \"scatter\" necesita números en \"x\"; \"bar\", \"means\" y \"map\" necesitan \"x\", y \"map\" también \"color\". \"overlay\" con varias \"ys\" no lleva \"color\". Un filtro da \"levels\" o un rango, no ambos.",
+        ),
         "stat.tables.chi-square-fit" => n(
             "\"specific\" and \"historical\" need \"proportions\", a column other than \"column\"; \"names\" goes only with summarized counts and is neither of them. Specific proportions add up to 1.",
             "\"specific\" e \"historical\" necesitan \"proportions\", una columna distinta de \"column\"; \"names\" va solo con conteos resumidos y no es ninguna de las dos. Las proporciones específicas suman 1.",
@@ -4458,6 +4865,19 @@ pub fn rules(id: &str) -> Option<Text> {
         "graph.3d.contour" | "graph.3d.surface" | "graph.3d.wireframe" => n(
             "\"z\", \"y\" and \"x\" are three different columns; at least 3 rows have all three, with at least 2 values of X and 2 of Y.",
             "\"z\", \"y\" y \"x\" son tres columnas distintas; al menos 3 filas tienen las tres, con al menos 2 valores de X y 2 de Y.",
+        ),
+        // P10: the parallel coordinates, binned scatter and wafer plots.
+        "graph.advanced.parallel" => n(
+            "Each column is given once, \"group\" is not one of them, \"flipped\" names some of \"columns\", and \"top\" goes with a \"group\".",
+            "Cada columna se da una sola vez, \"group\" no es una de ellas, \"flipped\" nombra algunas de \"columns\" y \"top\" va con un \"group\".",
+        ),
+        "graph.advanced.binned-scatterplot" => n(
+            "\"x\" and \"y\" are different columns with at least 2 rows that have both. \"count\" needs both numbers of bins, and \"width\" both widths, above 0 and wide enough for at most 100 bins along an axis.",
+            "\"x\" y \"y\" son columnas distintas con al menos 2 filas que tienen las dos. \"count\" necesita los dos números de celdas, y \"width\" los dos anchos, mayores que 0 y suficientes para como máximo 100 celdas por eje.",
+        ),
+        "graph.advanced.wafer" => n(
+            "\"x\", \"y\", \"value\" and \"wafer\" are different columns; the positions are in mm from the wafer's center and at least 3 rows have a position and a value. \"diverging\" needs a \"target\", and the diameter holds every site and is more than twice \"exclusion\".",
+            "\"x\", \"y\", \"value\" y \"wafer\" son columnas distintas; las posiciones van en mm desde el centro de la oblea y al menos 3 filas tienen posición y valor. \"diverging\" necesita un \"target\", y el diámetro contiene todos los sitios y es más del doble de \"exclusion\".",
         ),
         "graph.pie" => n(
             "\"table\" pies need the \"categories\" column, and \"counts\" pies take none. \"combine\" is between 0 and 100.",
@@ -4563,6 +4983,11 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.dominant-cause.b-vs-c" => n(
             "Two different columns, each with at least one value; at most 100 units in all.",
             "Dos columnas distintas, cada una con al menos un valor; a lo sumo 100 unidades en total.",
+        ),
+        // P10: the Assistant's report cards.
+        id if id.starts_with("assistant.") => n(
+            "An analysis that could run on these data; \"difference\" above 0, and only for the means, the proportions and the 2-level factorial. Put the card right after the step it checks.",
+            "Un análisis que se pueda correr con estos datos; \"difference\" mayor que 0, y solo para las medias, las proporciones y el factorial de 2 niveles. Pon la boleta justo después del paso que revisa.",
         ),
         // P9: Winters' method.
         "stat.time-series.winters" => n(

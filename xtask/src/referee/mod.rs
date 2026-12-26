@@ -65,6 +65,8 @@ mod sample_size;
 mod special_charts;
 mod spread_graphs;
 mod surface_grid;
+// P10: the parallel coordinates, binned scatter and wafer plots.
+mod advanced_plots;
 mod tables;
 mod taguchi;
 mod time_series_trend;
@@ -72,14 +74,18 @@ mod time_weighted;
 mod tolerance_sampling;
 mod vda5_acceptance;
 // P5: the multi-vari and variability charts, the measurement agreement plot and the tolerance parallelogram.
+mod advanced_graphs;
 mod agreement_tolerance;
 mod multi_vari;
 // P9: cluster observations and cluster variables.
 mod cluster;
+mod graph_builder;
 // P9: moving average, single and double exponential smoothing.
 mod smoothing;
 // P9: Winters' method.
 mod winters;
+// P10: the Assistant's report cards.
+pub mod assistant;
 
 use std::io::{BufRead, BufReader, Write};
 use std::panic::AssertUnwindSafe;
@@ -511,6 +517,9 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(spread_graphs::TESTS);
     tests.extend_from_slice(relation_graphs::TESTS);
     tests.extend_from_slice(surface_grid::TESTS);
+    tests.extend_from_slice(advanced_graphs::TESTS);
+    tests.extend_from_slice(advanced_plots::TESTS);
+    tests.extend_from_slice(graph_builder::TESTS);
     tests.extend_from_slice(category_graphs::TESTS);
     tests.extend_from_slice(pareto::TESTS);
     tests.extend_from_slice(quality_tools::TESTS);
@@ -529,6 +538,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(multivariate_pca_item::TESTS);
     // P9: Winters' method.
     tests.extend_from_slice(winters::TESTS);
+    tests.extend_from_slice(assistant::TESTS);
     tests.extend_from_slice(end_count::TESTS);
     tests.extend_from_slice(probability_plot::TESTS);
     tests.extend_from_slice(distribution_plot::TESTS);

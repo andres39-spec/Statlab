@@ -74,6 +74,12 @@ Two settings split the batches. All three failed batches ran hot, 84 to 86 degre
 - **Parallel segments** between neighboring axes mean a positive relationship; **crossing segments** mean a negative one.
 - **A lone line** that leaves the bundle on one axis is an unusual item worth checking.
 
+## Drawing it in StatLab
+
+Choose **Graph › Advanced plots › Parallel coordinates plot**, tick 2 to 20 numeric columns and put them in order with the up and down buttons; **Upside down** turns an axis over. The axes can run from each column's minimum to its maximum, in standard deviations from each column's mean, or all on one common scale. Choose a group column (up to 7 groups) to color the lines, and the group to draw last, on top.
+
+Beside the picture, the result gives each axis's range, the correlation of every pair of neighboring axes and, for the group on top, whether its values stay apart from everyone else's on each axis and the share of pairs of rows in which its value is the higher. With the batches above and Fail on top, the failed batches stay apart on temperature, pH and viscosity (shares of 1, 0 and 1) and mix with the rest on mix time and catalyst (0.667 and 0.433). With 3 failed batches among 8 and five axes, luck alone could keep the groups apart on at least one axis with a chance of up to 0.179, so even a clean split here is a lead to check, not a finding. A row with a missing value is drawn in the pieces that exist, and counted.
+
 ## Common mistakes
 
 - **Reading relationships between axes that are not neighbors.** Reorder the axes to compare a different pair.

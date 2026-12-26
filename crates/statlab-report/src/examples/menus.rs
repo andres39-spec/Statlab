@@ -97,6 +97,7 @@ const FILE: MenuEntry = submenu(
         SEP,
         command("run-recipe", "Run recipe…", "Ejecutar receta…"),
         command("save-recipe", "Save recipe…", "Guardar receta…"),
+        command("history", "Command history…", "Historial de comandos…"),
         SEP,
         command("import", "Import data…", "Importar datos…"),
         submenu(
@@ -105,6 +106,8 @@ const FILE: MenuEntry = submenu(
             "Exportar datos",
             &[command("csv", "CSV file…", "Archivo CSV…"), command("xlsx", "Excel workbook (.xlsx)…", "Libro de Excel (.xlsx)…")],
         ),
+        SEP,
+        command("preferences", "Preferences…", "Preferencias…"),
     ],
 );
 
@@ -127,6 +130,8 @@ const DATA: MenuEntry = submenu(
         command("delete-rows", "Delete rows", "Eliminar filas"),
         command("insert-columns", "Insert columns", "Insertar columnas"),
         command("delete-columns", "Delete columns", "Eliminar columnas"),
+        SEP,
+        command("plant-floor", "Plant-floor data entry…", "Captura en planta…"),
     ],
 );
 
@@ -488,6 +493,7 @@ const STAT: MenuEntry = submenu(
                 command("tally", "Tally individual variables…", "Recuento de variables individuales…"),
                 command("cross-tabulation", "Cross tabulation and chi-square…", "Tabulación cruzada y chi-cuadrada…"),
                 command("chi-square-fit", "Chi-square goodness-of-fit test…", "Prueba de bondad de ajuste de chi-cuadrada…"),
+                command("tabulated", "Tabulated statistics…", "Estadísticas tabuladas…"),
             ],
         ),
         SEP,
@@ -600,15 +606,32 @@ const GRAPH: MenuEntry = submenu(
             "Advanced plots",
             "Gráficas avanzadas",
             &[
-                leaf("heatmap", "Heatmap", "Mapa de calor", "P10"),
-                leaf("parallel", "Parallel coordinates plot", "Gráfica de coordenadas paralelas", "P10"),
-                leaf("correlogram", "Correlogram", "Correlograma", "P10"),
-                leaf("binned-scatterplot", "Binned scatterplot", "Gráfica de dispersión agrupada", "P10"),
-                leaf("wafer", "Wafer plot", "Gráfica de oblea", "P10"),
+                command("heatmap", "Heatmap…", "Mapa de calor…"),
+                command("parallel", "Parallel coordinates plot…", "Gráfica de coordenadas paralelas…"),
+                command("correlogram", "Correlogram…", "Correlograma…"),
+                command("binned-scatterplot", "Binned scatterplot…", "Gráfica de dispersión agrupada…"),
+                command("wafer", "Wafer plot…", "Gráfica de oblea…"),
             ],
         ),
         SEP,
-        leaf("builder", "Graph builder", "Generador de gráficas", "P10"),
+        command("builder", "Graph builder…", "Generador de gráficas…"),
+    ],
+);
+
+const ASSISTANT: MenuEntry = submenu(
+    "assistant",
+    "Assistant",
+    "Asistente",
+    &[
+        command("msa", "Check a measurement system…", "Comprobar un sistema de medición…"),
+        command("capability", "Check whether a process meets its limits…", "Comprobar si un proceso cumple sus límites…"),
+        SEP,
+        command("graphs", "Choose a graph…", "Elegir una gráfica…"),
+        command("tests", "Compare with a target, two groups or more…", "Comparar con un objetivo, dos grupos o más…"),
+        command("regression", "Relate one thing to another…", "Relacionar una cosa con otra…"),
+        command("doe", "Plan and analyze an experiment…", "Planear y analizar un experimento…"),
+        SEP,
+        command("control-charts", "Choose a control chart…", "Elegir una gráfica de control…"),
     ],
 );
 
@@ -720,15 +743,17 @@ const HELP: MenuEntry = submenu(
     &[
         command("guide", "How to use StatLab", "Cómo usar StatLab"),
         command("examples", "Examples…", "Ejemplos…"),
+        command("simulators", "Simulators…", "Simuladores…"),
         command("shortcuts", "Keyboard shortcuts", "Atajos de teclado"),
         command("learn", "Learn statistics (articles)", "Aprende estadística (artículos)"),
+        command("paths", "Learning paths", "Rutas de aprendizaje"),
         command("ai-assistants", "StatLab for AI assistants…", "StatLab para asistentes de IA…"),
         SEP,
         command("about", "About StatLab", "Acerca de StatLab"),
     ],
 );
 /// The menu bar, left to right, in the conventional order for statistics software.
-pub const MENUS: &[MenuEntry] = &[FILE, DATA, CALC, STAT, GRAPH, PROJECT, HELP];
+pub const MENUS: &[MenuEntry] = &[FILE, DATA, CALC, STAT, GRAPH, ASSISTANT, PROJECT, HELP];
 
 /// `allLeaves`: every leaf with its dotted id (file.save, stat.basic.descriptive...).
 pub fn all_leaves() -> Vec<(String, MenuLeaf)> {
@@ -766,6 +791,21 @@ pub struct Title {
 /// without its "…". Titles for commands whose menu label only makes sense inside its submenu come
 /// from `TITLES`.
 pub fn command_title(id: &str) -> Title {
+    let (en, es) = command_label(id).map_or((id, id), |label| (label.en, label.es));
+    Title { en: en.to_owned(), es: es.to_owned() }
+}
+
+/// What a command's result is called where results and steps are listed: its title, or "Report
+/// card" for the Assistant's cards, whose menu entries name what the person set out to do.
+pub fn result_title(id: &str) -> Title {
+    if id.starts_with("assistant.") {
+        return Title { en: "Report card".to_owned(), es: "Boleta de revisión".to_owned() };
+    }
+    command_title(id)
+}
+
+/// The same as a text of both languages, or none for a command the menus do not have.
+pub fn command_label(id: &str) -> Option<Localized> {
     let titled = match id {
         "stat.quality.capability.normal" => Some(ui::capNormalTitle),
         "stat.quality.capability.nonnormal" => Some(ui::capNonnormalTitle),
@@ -776,9 +816,9 @@ pub fn command_title(id: &str) -> Title {
         "stat.quality.capability.poisson" => Some(ui::capPoissonTitle),
         _ => None,
     };
-    let label = titled.or_else(|| all_leaves().into_iter().find(|(known, _)| known == id).map(|(_, leaf)| leaf.label));
-    let (en, es) = label.map_or((id, id), |label| (label.en, label.es));
-    Title { en: without_ellipsis(en), es: without_ellipsis(es) }
+    let label = titled.or_else(|| all_leaves().into_iter().find(|(known, _)| known == id).map(|(_, leaf)| leaf.label))?;
+    let bare = |text: &'static str| text.strip_suffix('…').unwrap_or(text);
+    Some(Localized { en: bare(label.en), es: bare(label.es) })
 }
 
 #[cfg(test)]
@@ -821,9 +861,9 @@ mod tests {
 
     // v1's src/app/menus.test.ts.
     #[test]
-    fn has_file_data_calc_stat_graph_project_and_help_in_the_menu_bar() {
+    fn has_file_data_calc_stat_graph_assistant_project_and_help_in_the_menu_bar() {
         let ids: Vec<&str> = MENUS.iter().map(|menu| if let MenuEntry::Submenu(menu) = menu { menu.id } else { "" }).collect();
-        assert_eq!(ids, ["file", "data", "calc", "stat", "graph", "project", "help"]);
+        assert_eq!(ids, ["file", "data", "calc", "stat", "graph", "assistant", "project", "help"]);
     }
 
     #[test]

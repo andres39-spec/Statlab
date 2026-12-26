@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "A process is in control, and 4% of its parts are out of specification. What does that tell you?", "es": "Un proceso está en control y 4% de sus piezas salen fuera de especificación. ¿Qué te dice eso?"},
+      "options": [
+        {"text": {"en": "The operators should adjust it after each bad part", "es": "Los operadores deberían ajustarlo después de cada pieza mala"},
+         "why": {"en": "Adjusting a steady process for each bad part adds variation.", "es": "Ajustar un proceso estable por cada pieza mala agrega variación."}},
+        {"right": true, "text": {"en": "It will go on making about 4% until it is changed", "es": "Seguirá haciendo cerca de 4% hasta que se cambie"},
+         "why": {"en": "Being in control means being predictable, not good. Only a change to the process itself will help.", "es": "Estar en control es ser predecible, no ser bueno. Solo ayudará un cambio al proceso mismo."}},
+        {"text": {"en": "The control chart must be wrong, or the 4% would show on it", "es": "La gráfica de control debe estar mal, o el 4% se vería en ella"},
+         "why": {"en": "The chart doesn't know the specification. It only watches for change.", "es": "La gráfica no conoce la especificación. Solo vigila los cambios."}}
+      ]
+    },
+    {
+      "text": {"en": "Capability was computed on a week in which the chart showed three out-of-control points. What is the result worth?", "es": "Se calculó la capacidad con una semana en que la gráfica mostró tres puntos fuera de control. ¿Cuánto vale el resultado?"},
+      "options": [
+        {"text": {"en": "The same as ever, if there are more than 100 parts", "es": "Lo mismo de siempre, si hay más de 100 piezas"},
+         "why": {"en": "More parts from an unsteady process don't make it steady.", "es": "Más piezas de un proceso inestable no lo vuelven estable."}},
+        {"text": {"en": "More than usual, because it includes the bad moments", "es": "Más de lo normal, porque incluye los malos momentos"},
+         "why": {"en": "It includes three accidents, which may come back tomorrow or never.", "es": "Incluye tres accidentes, que pueden volver mañana o nunca."}},
+        {"right": true, "text": {"en": "Little: next week may be a different process", "es": "Poco: la próxima semana puede ser otro proceso"},
+         "why": {"en": "Capability predicts, and only a steady process can be predicted. Find those causes first.", "es": "La capacidad predice, y solo se puede predecir un proceso estable. Primero encuentra esas causas."}}
+      ]
+    },
+    {
+      "text": {"en": "What does a capability study compare?", "es": "¿Qué compara un estudio de capacidad?"},
+      "options": [
+        {"text": {"en": "The control limits with the specification limits", "es": "Los límites de control con los de especificación"},
+         "why": {"en": "Control limits of an Xbar chart are for averages. Setting them beside limits for single parts misleads.", "es": "Los límites de una gráfica Xbarra son para promedios. Ponerlos junto a límites para piezas sueltas engaña."}},
+        {"text": {"en": "This month's average with last month's average", "es": "El promedio de este mes con el del mes pasado"},
+         "why": {"en": "That is a comparison of two samples, and says nothing about the limits.", "es": "Esa es una comparación de dos muestras, y no dice nada de los límites."}},
+        {"right": true, "text": {"en": "The spread of the process with the specification", "es": "La variación del proceso con la especificación"},
+         "why": {"en": "What it does against what is asked of it.", "es": "Lo que hace contra lo que se le pide."}}
+      ]
+    }
+  ]
+}

@@ -52,9 +52,9 @@ struct Draws {
 
 impl Draws {
     fn new(tool: Tool) -> Self {
-        let resamples_text = RwSignal::new("10000".to_owned());
-        let seed_text = RwSignal::new("2026".to_owned());
-        let level_text = RwSignal::new("95".to_owned());
+        let resamples_text = tool.start("resamples", "10000".to_owned());
+        let seed_text = tool.start("seed", "2026".to_owned());
+        let level_text = tool.start_level("level");
         Draws {
             resamples_text,
             resamples: read(tool, resamples_text, |value| value.fract() == 0.0 && (1.0..=1e6).contains(&value), dl::rsResamplesInvalid),
@@ -83,9 +83,9 @@ impl Draws {
 /// The 1-sample bootstrap: a statistic of each column, with its percentile interval.
 pub(crate) fn bootstrap_one(tool: Tool) -> Form {
     let usable = numeric_columns(&tool.worksheet().worksheet);
-    let chosen = RwSignal::new(initial_columns(&usable, tool));
-    let statistic = RwSignal::new("mean");
-    let interval = RwSignal::new("two-sided");
+    let chosen = tool.start("columns", initial_columns(&usable, tool));
+    let statistic = tool.start("statistic", "mean");
+    let interval = tool.start("interval", "two-sided");
     let draws = Draws::new(tool);
     let ready = draws.ready(true);
     let can_submit = Signal::derive(move || chosen.with(|chosen| !chosen.is_empty()) && ready.get());
@@ -124,8 +124,9 @@ pub(crate) fn bootstrap_one(tool: Tool) -> Form {
 /// Two different numeric columns to compare, the first two chosen if any.
 fn two_columns(usable: &[usize], tool: Tool) -> (RwSignal<i64>, RwSignal<i64>) {
     let initial = initial_columns(usable, tool);
-    let first = RwSignal::new(initial.first().or(usable.first()).map_or(-1, |&index| index as i64));
-    let second = RwSignal::new(
+    let first = tool.start("first", initial.first().or(usable.first()).map_or(-1, |&index| index as i64));
+    let second = tool.start(
+        "second",
         initial
             .get(1)
             .copied()
@@ -144,8 +145,8 @@ fn second_hint(tool: Tool, same: Signal<bool>) -> Option<Box<dyn Fn() -> String 
 pub(crate) fn bootstrap_two(tool: Tool) -> Form {
     let usable = numeric_columns(&tool.worksheet().worksheet);
     let (first, second) = two_columns(&usable, tool);
-    let statistic = RwSignal::new("mean");
-    let interval = RwSignal::new("two-sided");
+    let statistic = tool.start("statistic", "mean");
+    let interval = tool.start("interval", "two-sided");
     let draws = Draws::new(tool);
     let ready = draws.ready(true);
     let same = Signal::derive(move || first.get() >= 0 && first.get() == second.get());
@@ -190,9 +191,9 @@ pub(crate) fn bootstrap_two(tool: Tool) -> Form {
 pub(crate) fn randomization(tool: Tool) -> Form {
     let usable = numeric_columns(&tool.worksheet().worksheet);
     let (first, second) = two_columns(&usable, tool);
-    let statistic = RwSignal::new("mean");
-    let alternative = RwSignal::new("not-equal");
-    let method = RwSignal::new("auto");
+    let statistic = tool.start("statistic", "mean");
+    let alternative = tool.start("alternative", "not-equal");
+    let method = tool.start("method", "auto");
     let draws = Draws::new(tool);
     let ready = draws.ready(false);
     let same = Signal::derive(move || first.get() >= 0 && first.get() == second.get());

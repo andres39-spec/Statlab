@@ -1,12 +1,15 @@
 //! v1's `src/recipes/runSteps.ts`: running a recipe where there is no Output pane to show each
 //! result as it comes (the examples, the command line and its MCP server). Each step that passed its
 //! check runs in turn and becomes the entry the app would log for it: an analysis with its result,
-//! or a note.
+//! a Data or Calc command with what it did to the worksheet, which the steps after it work on, or a note.
 //!
 //! What v1 takes from its surroundings is a parameter here: the engine (in the browser the
 //! WebAssembly's caller hands it over, on the command line `statlab_engine`), each new entry's id
 //! (v1's `newEntryId` is random) and the time.
 
+use std::borrow::Cow;
+
+use statlab_data::data_steps::{Orders, change, plain_orders};
 use statlab_data::js;
 use statlab_data::json::{Js, to_serde};
 use statlab_data::recipe::StepCheck;
@@ -15,7 +18,10 @@ use statlab_data::worksheet::Worksheet;
 
 use super::Natural;
 use super::analyses::{ANALYSES, AnalysisRun, analysis_run};
-use crate::examples::menus::command_title;
+use super::data_log::data_log;
+use crate::examples::menus::{command_title, result_title};
+use crate::examples::recipe_texts::change_text;
+use crate::i18n::Lang;
 
 /// Runs one analysis in the engine: its output, or the error the engine stopped with.
 pub type Engine<'a> = dyn FnMut(&AnalysisRun) -> Result<Js, String> + 'a;
@@ -55,7 +61,7 @@ fn stamp(id: &str, options: &StepRunOptions) -> Result<Vec<(String, Js)>, String
 
 /// `runAnalysisEntry`: one analysis, run to the end: done with its result, or failed with the reason.
 pub fn run_analysis_entry(id: &str, settings: &Js, options: &StepRunOptions, engine: &mut Engine, entry_id: &str) -> Result<Js, String> {
-    let title = command_title(id);
+    let title = result_title(id);
     let run = match analysis_run(id, options.worksheet, &to_serde(settings), options.regional, options.natural) {
         Ok(run) => run,
         // Refused before it could start, for a reason in the data (a factor of 51 levels): a
@@ -103,7 +109,7 @@ pub fn run_analysis_entry(id: &str, settings: &Js, options: &StepRunOptions, eng
 }
 
 /// `runSteps`: the steps that passed their check, in recipe order: each analysis run to the end,
-/// each note as it was written. `new_id` gives each entry its id, in the order they are made, and
+/// each Data or Calc command done, each note as it was written; and the worksheet they leave. `new_id` gives each entry its id, in the order they are made, and
 /// `on_entry` hears of each entry as it is made, to say how the run is going.
 pub fn run_steps(
     checks: &[StepCheck],
@@ -111,8 +117,9 @@ pub fn run_steps(
     engine: &mut Engine,
     new_id: &mut dyn FnMut() -> String,
     on_entry: &mut dyn FnMut(&Js),
-) -> Result<Vec<Js>, String> {
+) -> Result<(Vec<Js>, Worksheet), String> {
     let mut entries = Vec::new();
+    let mut worksheet = Cow::Borrowed(options.worksheet);
     for check in checks {
         let entry = match check {
             StepCheck::Bad { .. } => continue,
@@ -121,12 +128,36 @@ pub fn run_steps(
                 fields.extend([("kind".to_owned(), s("note")), ("text".to_owned(), s(text))]);
                 Js::Object(fields)
             }
-            StepCheck::Analysis { id, settings, .. } => run_analysis_entry(id, settings, options, engine, &new_id())?,
+            StepCheck::Analysis { id, settings, .. } => {
+                let options = StepRunOptions { worksheet: &worksheet, ..*options };
+                run_analysis_entry(id, settings, &options, engine, &new_id())?
+            }
+            StepCheck::Data { id, settings, .. } => {
+                let orders = Orders { natural: options.natural, ..plain_orders() };
+                let mut fields = stamp(&new_id(), options)?;
+                let title = command_title(id);
+                let (said, tone) = match change(id, settings, &worksheet, orders) {
+                    Ok(change) => {
+                        let said = data_log(id, settings, &worksheet, &change, options.regional);
+                        worksheet = Cow::Owned(change.worksheet);
+                        (said, "info")
+                    }
+                    // Not after a check, unless a step before it failed: the worksheet stays as it is.
+                    Err(problem) => ([Lang::En, Lang::Es].map(|lang| change_text(&problem, lang)), "error"),
+                };
+                fields.extend([
+                    ("kind".to_owned(), s("message")),
+                    ("title".to_owned(), Js::Object(vec![("en".to_owned(), s(&title.en)), ("es".to_owned(), s(&title.es))])),
+                    ("text".to_owned(), Js::Object(vec![("en".to_owned(), s(&said[0])), ("es".to_owned(), s(&said[1]))])),
+                    ("tone".to_owned(), s(tone)),
+                ]);
+                Js::Object(fields)
+            }
         };
         on_entry(&entry);
         entries.push(entry);
     }
-    Ok(entries)
+    Ok((entries, worksheet.into_owned()))
 }
 
 #[cfg(test)]

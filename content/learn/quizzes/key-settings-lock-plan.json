@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "Which lock is the strongest?", "es": "¿Cuál es el candado más fuerte?"},
+      "options": [
+        {"text": {"en": "A sign asking not to touch the knob", "es": "Un letrero que pide no tocar la perilla"},
+         "why": {"en": "Signs are read for a week.", "es": "Los letreros se leen una semana."}},
+        {"text": {"en": "A green mark painted on the gauge", "es": "Una marca verde pintada en el manómetro"},
+         "why": {"en": "It shows that the setting moved. It doesn't stop it.", "es": "Muestra que el ajuste se movió. No lo impide."}},
+        {"right": true, "text": {"en": "An interlock that stops the machine off its setting", "es": "Un enclavamiento que para la máquina fuera del ajuste"},
+         "why": {"en": "It takes the choice away. The others count on somebody looking.", "es": "Quita la posibilidad de elegir. Los otros dependen de que alguien mire."}}
+      ]
+    },
+    {
+      "text": {"en": "Where should the tolerance of a key setting come from?", "es": "¿De dónde debe salir la tolerancia de un ajuste clave?"},
+      "options": [
+        {"right": true, "text": {"en": "From what it does to the output", "es": "De lo que le hace al resultado"},
+         "why": {"en": "A tolerance parallelogram gives the range that keeps the parts good.", "es": "Un paralelogramo de tolerancia da el rango que mantiene buenas las piezas."}},
+        {"text": {"en": "From the range used last year", "es": "Del rango que se usó el año pasado"},
+         "why": {"en": "That is the range that made the bad parts too.", "es": "Ese es el rango que también hizo las piezas malas."}},
+        {"text": {"en": "From the machine's catalog", "es": "Del catálogo de la máquina"},
+         "why": {"en": "The catalog says what the machine can do, not what your part needs.", "es": "El catálogo dice lo que la máquina puede, no lo que tu pieza necesita."}}
+      ]
+    },
+    {
+      "text": {"en": "A check finds the pressure off its setting. What does the plan ask for besides putting it back?", "es": "Una revisión encuentra la presión fuera de su ajuste. ¿Qué pide el plan además de regresarla?"},
+      "options": [
+        {"text": {"en": "Nothing, once the pressure is right again", "es": "Nada, en cuanto la presión vuelva a estar bien"},
+         "why": {"en": "The parts made in the meantime are on their way to the customer.", "es": "Las piezas hechas entre tanto van camino al cliente."}},
+        {"right": true, "text": {"en": "Checking the parts made since the last good check", "es": "Revisar las piezas hechas desde la última revisión buena"},
+         "why": {"en": "Nobody knows when it moved, so all of those are in doubt.", "es": "Nadie sabe cuándo se movió, así que todas esas están en duda."}},
+        {"text": {"en": "A new study to find the dominant cause", "es": "Un nuevo estudio para encontrar la causa dominante"},
+         "why": {"en": "The cause is known: it is this setting.", "es": "La causa ya se conoce: es este ajuste."}}
+      ]
+    }
+  ]
+}

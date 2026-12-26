@@ -1,0 +1,32 @@
+{
+  "questions": [
+    {
+      "text": {"en": "Why read the R chart before the Xbar chart?", "es": "¿Por qué leer la gráfica R antes que la Xbarra?"},
+      "options": [
+        {"right": true, "text": {"en": "The Xbar limits are built from the ranges", "es": "Los límites Xbarra se construyen con los rangos"},
+         "why": {"en": "If the spread isn't steady, those limits mean nothing yet.", "es": "Si la variación no es estable, esos límites todavía no significan nada."}},
+        {"text": {"en": "The Xbar chart only makes sense once an hour", "es": "La gráfica Xbarra solo tiene sentido una vez por hora"},
+         "why": {"en": "The rhythm of the samples has nothing to do with the order of reading.", "es": "El ritmo de las muestras no tiene que ver con el orden de lectura."}},
+        {"text": {"en": "The R chart shows defects, and those are urgent", "es": "La gráfica R muestra defectos, y esos son urgentes"},
+         "why": {"en": "It shows how much the pieces of a sample differ, good or bad.", "es": "Muestra cuánto difieren las piezas de una muestra, buenas o malas."}}
+      ]
+    },
+    {
+      "text": {"en": "How should the 5 parts of each sample be chosen?", "es": "¿Cómo se deben elegir las 5 piezas de cada muestra?"},
+      "options": [
+        {"text": {"en": "The five that look most typical of that hour", "es": "Las cinco que parezcan más típicas de esa hora"},
+         "why": {"en": "Choosing by eye removes the very variation the chart needs.", "es": "Elegir a ojo quita justo la variación que la gráfica necesita."}},
+        {"right": true, "text": {"en": "Five in a row, then wait until the next sample", "es": "Cinco seguidas, y luego esperar a la siguiente muestra"},
+         "why": {"en": "Neighbors share the same conditions, so what differs between samples stands out.", "es": "Las vecinas comparten las mismas condiciones, así que resalta lo que cambia entre muestras."}},
+        {"text": {"en": "One from each of the five machines", "es": "Una de cada una de las cinco máquinas"},
+         "why": {"en": "Then the differences between machines hide inside the ranges and the limits grow too wide.", "es": "Entonces las diferencias entre máquinas se esconden en los rangos y los límites se ensanchan de más."}}
+      ]
+    },
+    {
+      "text": {"en": "Samples of 5 have a grand mean of 50.0 and an average range of 2.0. With A₂ = 0.577, what is the upper limit of the Xbar chart?", "es": "Las muestras de 5 tienen una media general de 50.0 y un rango promedio de 2.0. Con A₂ = 0.577, ¿cuál es el límite superior de la gráfica Xbarra?"},
+      "answer": 51.15, "tolerance": 0.01,
+      "why": {"en": "50.0 + 0.577 × 2.0 = 51.154.", "es": "50.0 + 0.577 × 2.0 = 51.154."},
+      "hint": {"en": "Add A₂ times the average range to the grand mean.", "es": "Suma a la media general A₂ por el rango promedio."}
+    }
+  ]
+}

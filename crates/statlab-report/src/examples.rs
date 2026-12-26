@@ -18,6 +18,8 @@ pub mod menus;
 pub mod molding_defects;
 pub mod notes;
 pub mod number_format;
+// P10: the wafer plot and the binned scatterplot.
+pub mod oxide_film;
 pub mod pump_noise;
 pub mod recipe_strings;
 pub mod recipe_texts;
@@ -38,6 +40,7 @@ pub fn examples() -> Vec<Example> {
         spot_welding::spot_welding(),
         pump_noise::pump_noise(),
         coffee_roastery::coffee_roastery(),
+        oxide_film::oxide_film(),
     ]
 }
 

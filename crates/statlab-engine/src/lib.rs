@@ -16,11 +16,13 @@ use serde::de::DeserializeOwned;
 pub mod acceptance_chart;
 pub mod anom;
 pub mod anova;
+pub mod assistant;
 pub mod association;
 pub mod attribute_agreement;
 pub mod attribute_gage;
 pub mod basic_tests;
 pub mod binary_factorial;
+pub mod binned_scatter;
 pub mod calc;
 pub mod capability;
 pub mod capability_more;
@@ -28,6 +30,7 @@ pub mod category_graphs;
 pub mod cluster;
 pub mod concentration;
 pub mod control_charts;
+pub mod correlation_map;
 pub mod descriptive;
 pub mod design_power;
 pub mod distribution_plot;
@@ -43,8 +46,10 @@ pub mod gage;
 pub mod gage_accuracy;
 pub mod gage_run;
 pub mod glm;
+pub mod graph_builder;
 pub mod graphical_summary;
 pub mod graphs;
+pub mod heatmap;
 pub mod item_analysis;
 pub mod means_tests;
 pub mod measurement_agreement;
@@ -57,6 +62,7 @@ pub mod oee;
 // P9: autocorrelation, partial autocorrelation and cross correlation.
 pub mod correlogram;
 pub mod optimizer;
+pub mod parallel_plot;
 pub mod pareto;
 pub mod parts;
 pub mod power;
@@ -75,6 +81,7 @@ pub mod special_charts;
 pub mod spread_graphs;
 pub mod surface_grid;
 pub mod tables;
+pub mod tabulated;
 pub mod taguchi;
 pub mod time_weighted;
 pub mod tolerance_parallelogram;
@@ -84,6 +91,7 @@ pub mod decomposition;
 pub mod trend_analysis;
 pub mod vda5;
 // P9: Winters' method.
+pub mod wafer;
 pub mod winters;
 
 /// Why a command gave no result: its input was not of its shape, or the command does not exist.
@@ -124,6 +132,13 @@ pub const COMMANDS: &[&str] = &[
     "graph.3d.contour",
     "graph.3d.surface",
     "graph.3d.wireframe",
+    "graph.advanced.heatmap",
+    "graph.advanced.correlogram",
+    // P10: advanced graphs.
+    "graph.advanced.parallel",
+    "graph.advanced.binned-scatterplot",
+    "graph.advanced.wafer",
+    "graph.builder",
     "stat.basic.descriptive",
     "stat.basic.graphical-summary",
     "stat.basic.normality",
@@ -149,6 +164,7 @@ pub const COMMANDS: &[&str] = &[
     "stat.tables.tally",
     "stat.tables.cross-tabulation",
     "stat.tables.chi-square-fit",
+    "stat.tables.tabulated",
     "stat.nonparametrics.sign",
     "stat.nonparametrics.wilcoxon",
     "stat.nonparametrics.mann-whitney",
@@ -273,6 +289,14 @@ pub const COMMANDS: &[&str] = &[
     "stat.dominant-cause.product-process-search",
     // P9: Winters' method.
     "stat.time-series.winters",
+    // P10: the Assistant's report cards.
+    "assistant.msa",
+    "assistant.capability",
+    "assistant.graphs",
+    "assistant.tests",
+    "assistant.regression",
+    "assistant.doe",
+    "assistant.control-charts",
 ];
 
 /// The P8 charts that are not one of R3's control charts, though their ids share its families.
@@ -302,6 +326,13 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "graph.scatterplot" => run_with(input, |input| Ok(relation_graphs::scatterplot(&input))),
         "graph.time-series" => run_with(input, |input| Ok(graphs::time_series_graph(&input))),
         "graph.3d.contour" | "graph.3d.surface" | "graph.3d.wireframe" => run_with(input, |input| surface_grid::surface_grid(&input)),
+        "graph.builder" => run_with(input, |input| graph_builder::graph_builder(&input)),
+        "graph.advanced.heatmap" => run_with(input, |input| heatmap::heatmap(&input)),
+        "graph.advanced.correlogram" => run_with(input, |input| correlation_map::correlation_map(&input)),
+        // P10: advanced graphs.
+        "graph.advanced.parallel" => run_with(input, |input| parallel_plot::parallel_plot(&input)),
+        "graph.advanced.binned-scatterplot" => run_with(input, |input| binned_scatter::binned_scatterplot(&input)),
+        "graph.advanced.wafer" => run_with(input, |input| wafer::wafer_plot(&input)),
         "stat.basic.descriptive" => run_with(input, |input| Ok(descriptive::descriptive_statistics(&input))),
         "stat.basic.graphical-summary" => run_with(input, |input| graphical_summary::graphical_summary(&input)),
         "stat.basic.normality" => run_with(input, |input: normality::NormalityInput| {
@@ -330,6 +361,7 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.tables.tally" => run_with(input, |input| tables::tally(&input)),
         "stat.tables.cross-tabulation" => run_with(input, |input| tables::cross_tabulation(&input)),
         "stat.tables.chi-square-fit" => run_with(input, |input| tables::chi_square_fit(&input)),
+        "stat.tables.tabulated" => run_with(input, |input| tabulated::tabulated(&input)),
         "stat.nonparametrics.sign" => run_with(input, |input| nonparametrics::sign(&input)),
         "stat.nonparametrics.wilcoxon" => run_with(input, |input| nonparametrics::wilcoxon(&input)),
         "stat.nonparametrics.mann-whitney" => run_with(input, |input| nonparametrics::mann_whitney(&input)),
@@ -493,6 +525,8 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.dominant-cause.concentration" => run_with(input, |input| concentration::concentration(&input)),
         // P9: Winters' method.
         "stat.time-series.winters" => run_with(input, |input| winters::winters(&input)),
+        // P10: the Assistant's report cards.
+        area if area.starts_with("assistant.") && COMMANDS.contains(&area) => run_with(input, |input| assistant::report_card(area, &input)),
         _ => Err(EngineError::new(format!("The Rust engine has no command named {command}."))),
     }
 }

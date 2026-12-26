@@ -52,6 +52,14 @@ const SCRIPTS: &[(&str, &str)] = &[
     ("mixture.py", "src/analyses/references/mixture.json"),
     ("taguchi.py", "src/analyses/references/taguchi.json"),
     ("surfacePlots.py", "src/analyses/references/surface-plots.json"),
+    ("heatmap.py", "src/analyses/references/heatmap.json"),
+    ("graphBuilder.py", "src/analyses/references/graph-builder.json"),
+    ("correlationMap.py", "src/analyses/references/correlation-map.json"),
+    ("tabulated.py", "src/analyses/references/tabulated.json"),
+    // P10: the parallel coordinates, binned scatter and wafer plots.
+    ("parallelCoordinates.py", "src/analyses/references/parallel-coordinates.json"),
+    ("binnedScatterplot.py", "src/analyses/references/binned-scatterplot.json"),
+    ("waferPlot.py", "src/analyses/references/wafer-plot.json"),
     ("timeWeighted.py", "src/analyses/references/time-weighted.json"),
     ("specialCharts.py", "src/analyses/references/special-charts.json"),
     ("rareEvents.py", "src/analyses/references/rare-events.json"),
@@ -80,6 +88,8 @@ const SCRIPTS: &[(&str, &str)] = &[
     ("smoothing.py", "src/analyses/references/smoothing.json"),
     // P9: Winters' method.
     ("winters.py", "src/analyses/references/winters.json"),
+    // P10: the Assistant's report cards.
+    ("assistant.py", "src/analyses/references/assistant.json"),
 ];
 
 fn script(name: &str) -> Result<()> {
@@ -158,6 +168,10 @@ scripts!(
     "binaryFactorial.py",
     "responseSurface.py",
     "surfacePlots.py",
+    "heatmap.py",
+    "graphBuilder.py",
+    "correlationMap.py",
+    "tabulated.py",
     "mixture.py",
     "taguchi.py",
     "timeWeighted.py",
@@ -184,5 +198,11 @@ scripts!(
     "decomposition.py",
     "smoothing.py",
     // P9: Winters' method.
-    "winters.py"
+    "winters.py",
+    // P10: the parallel coordinates, binned scatter and wafer plots.
+    "parallelCoordinates.py",
+    "binnedScatterplot.py",
+    "waferPlot.py",
+    // P10: the Assistant's report cards.
+    "assistant.py"
 );

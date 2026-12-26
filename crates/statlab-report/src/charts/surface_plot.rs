@@ -14,6 +14,7 @@
 //! walls.
 
 use super::axes::{AxisSpec, Decimal, FrameOptions, clip, format_tick, frame, nice_ticks, text_width};
+use super::levels::{Mesh, fill, lines, refine};
 use super::shapes::{Anchor, ColorRole, Drawing, Point, RAMP, Shape};
 
 /// Which of the three plots.
@@ -126,77 +127,6 @@ fn key(shapes: &mut Vec<Shape>, input: &SurfaceChartInput, left: f64, top: f64, 
     }
 }
 
-/// The part of a polygon whose interpolated value lies within [lo, hi]: Sutherland and Hodgman's
-/// clipping against each bound in turn, the value linear along each edge.
-fn clip_band(polygon: &[(Point, f64)], lo: f64, hi: f64) -> Vec<(Point, f64)> {
-    let cut = |points: Vec<(Point, f64)>, inside: &dyn Fn(f64) -> bool, bound: f64| -> Vec<(Point, f64)> {
-        let mut out = Vec::new();
-        for k in 0..points.len() {
-            let (a, b) = (points[k], points[(k + 1) % points.len()]);
-            let (ia, ib) = (inside(a.1), inside(b.1));
-            if ia {
-                out.push(a);
-            }
-            if ia != ib {
-                let t = (bound - a.1) / (b.1 - a.1);
-                out.push(([a.0[0] + t * (b.0[0] - a.0[0]), a.0[1] + t * (b.0[1] - a.0[1])], bound));
-            }
-        }
-        out
-    };
-    let mut points = polygon.to_vec();
-    if lo.is_finite() {
-        points = cut(points, &|v| v >= lo, lo);
-    }
-    if hi.is_finite() && points.len() >= 3 {
-        points = cut(points, &|v| v <= hi, hi);
-    }
-    points
-}
-
-/// Fill a cell (four corners, each a point and its value) band by band.
-fn fill_cell(shapes: &mut Vec<Shape>, corners: [(Point, f64); 4], levels: &[f64]) {
-    let bands = levels.len() + 1;
-    let first = band_of(levels, corners[0].1);
-    if corners.iter().all(|c| band_of(levels, c.1) == first) {
-        let color = band_color(first, bands);
-        shapes.push(Shape::polygon(corners.iter().map(|c| c.0).collect(), color, color, 0.6).part("band"));
-        return;
-    }
-    for triangle in [[corners[0], corners[1], corners[2]], [corners[0], corners[2], corners[3]]] {
-        let low = triangle.iter().map(|c| band_of(levels, c.1)).min().unwrap_or(0);
-        let high = triangle.iter().map(|c| band_of(levels, c.1)).max().unwrap_or(0);
-        for band in low..=high {
-            let lo = if band == 0 { f64::NEG_INFINITY } else { levels[band - 1] };
-            let hi = if band == levels.len() { f64::INFINITY } else { levels[band] };
-            let piece = clip_band(&triangle, lo, hi);
-            if piece.len() >= 3 {
-                let color = band_color(band, bands);
-                shapes.push(Shape::polygon(piece.iter().map(|c| c.0).collect(), color, color, 0.6).part("band"));
-            }
-        }
-    }
-}
-
-/// Where each level crosses a cell's two triangles, as segments.
-fn contour_segments(corners: [(Point, f64); 4], level: f64) -> Vec<(Point, Point)> {
-    let mut segments = Vec::new();
-    for triangle in [[corners[0], corners[1], corners[2]], [corners[0], corners[2], corners[3]]] {
-        let mut crossing = Vec::new();
-        for k in 0..3 {
-            let (a, b) = (triangle[k], triangle[(k + 1) % 3]);
-            if (a.1 >= level) != (b.1 >= level) {
-                let t = (level - a.1) / (b.1 - a.1);
-                crossing.push([a.0[0] + t * (b.0[0] - a.0[0]), a.0[1] + t * (b.0[1] - a.0[1])]);
-            }
-        }
-        if crossing.len() == 2 {
-            segments.push((crossing[0], crossing[1]));
-        }
-    }
-    segments
-}
-
 fn span(values: impl Iterator<Item = f64>) -> (f64, f64) {
     values.fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), v| (lo.min(v), hi.max(v)))
 }
@@ -215,19 +145,26 @@ fn contour(input: &SurfaceChartInput) -> Drawing {
     options.right_room = Some(KEY_ROOM);
     let f = frame(&options);
     let mut shapes = Vec::new();
-    let node = |i: usize, j: usize| ([f.x(input.xs[i]), f.y(input.ys[j])], input.z[j][i]);
-    for j in 0..input.ys.len().saturating_sub(1) {
-        for i in 0..input.xs.len().saturating_sub(1) {
-            fill_cell(&mut shapes, [node(i, j), node(i + 1, j), node(i + 1, j + 1), node(i, j + 1)], input.levels);
-        }
-    }
+    // An interpolated mesh is drawn finer than its nodes; a grid of the rows' own is as they gave it.
+    let cells = input.xs.len().min(input.ys.len()).saturating_sub(1).max(1);
+    let times = if input.points.is_empty() { 1 } else { 96usize.div_ceil(cells).min(8) };
+    let finer = |axis: &[f64]| -> Vec<f64> {
+        let between = |k: usize| {
+            let (cell, step) = (k / times, (k % times) as f64 / times as f64);
+            if step == 0.0 { axis[cell] } else { axis[cell] + (axis[cell + 1] - axis[cell]) * step }
+        };
+        (0..=axis.len().saturating_sub(1) * times).map(between).collect()
+    };
+    let xs: Vec<f64> = finer(input.xs).into_iter().map(|x| f.x(x)).collect();
+    let ys: Vec<f64> = finer(input.ys).into_iter().map(|y| f.y(y)).collect();
+    let z = refine(input.z, times);
+    let mesh = Mesh { xs: &xs, ys: &ys, z: &z };
+    let bands = input.levels.len() + 1;
+    let colors: Vec<ColorRole> = (0..bands).map(|band| band_color(band, bands)).collect();
+    fill(&mut shapes, &mesh, input.levels, &colors, None, "band");
     for &level in input.levels {
-        for j in 0..input.ys.len().saturating_sub(1) {
-            for i in 0..input.xs.len().saturating_sub(1) {
-                for (a, b) in contour_segments([node(i, j), node(i + 1, j), node(i + 1, j + 1), node(i, j + 1)], level) {
-                    shapes.push(Shape::line(a[0], a[1], b[0], b[1], ColorRole::Paper, 1.2).part("contour"));
-                }
-            }
+        for path in lines(&mesh, level) {
+            shapes.push(Shape::path(path, ColorRole::Paper, 1.2).part("contour"));
         }
     }
     // The frame's axes over the bands.

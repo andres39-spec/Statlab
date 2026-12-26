@@ -9,6 +9,7 @@ use statlab_report::i18n::dialogs as dl;
 use statlab_report::scripts::tables::{MOST_CELLS, MOST_LEVELS};
 
 use super::analyses::{group_count, hint, numeric_columns, selected, variable_name, words};
+use super::remember::either;
 use super::tools::{Form, Tool, check, choice, column_choice, column_list, empty, radio};
 
 /// The columns in use, the selected ones first chosen.
@@ -20,9 +21,9 @@ fn starting(tool: Tool, used: &[usize]) -> Vec<usize> {
 /// Tally individual variables: each column's counts by category.
 pub(crate) fn tally(tool: Tool) -> Form {
     let used = tool.used_columns();
-    let chosen = RwSignal::new(starting(tool, &used));
-    let percents = RwSignal::new(true);
-    let cumulative = RwSignal::new(false);
+    let chosen = tool.start("columns", starting(tool, &used));
+    let percents = tool.start("percents", true);
+    let cumulative = tool.start("cumulative", false);
     let can_submit = Signal::derive(move || chosen.with(|chosen| !chosen.is_empty()));
     Form {
         wide: false,
@@ -57,13 +58,13 @@ pub(crate) fn cross_tabulation(tool: Tool) -> Form {
     let start = starting(tool, &used);
     let first = start.first().copied().or(used.first().copied());
     let second = start.get(1).copied().or_else(|| used.iter().copied().find(|&index| Some(index) != first));
-    let rows = RwSignal::new(first.map_or(-1, |index| index as i64));
-    let columns = RwSignal::new(second.map_or(-1, |index| index as i64));
-    let frequencies = RwSignal::new(-1_i64);
-    let percents = RwSignal::new("none");
-    let expected = RwSignal::new(true);
-    let contributions = RwSignal::new(false);
-    let residuals = RwSignal::new(false);
+    let rows = tool.start("rowVariable", first.map_or(-1, |index| index as i64));
+    let columns = tool.start("columnVariable", second.map_or(-1, |index| index as i64));
+    let frequencies = tool.start("frequencies", -1_i64);
+    let percents = tool.start("percents", "none");
+    let expected = tool.start("expected", true);
+    let contributions = tool.start("contributions", false);
+    let residuals = tool.start("residuals", false);
     let same = Signal::derive(move || {
         let (rows, columns, frequencies) = (rows.get(), columns.get(), frequencies.get());
         (rows >= 0 && rows == columns) || (frequencies >= 0 && (frequencies == rows || frequencies == columns))
@@ -142,11 +143,13 @@ pub(crate) fn chi_square_fit(tool: Tool) -> Form {
     let numeric = numeric_columns(&tool.worksheet().worksheet);
     let start = starting(tool, &used);
     let summarized_start = start.first().is_none_or(|index| numeric.contains(index));
-    let data = RwSignal::new(if summarized_start { "summarized" } else { "raw" });
-    let column = RwSignal::new(start.first().map_or(-1, |&index| index as i64));
-    let names = RwSignal::new(-1_i64);
-    let test = RwSignal::new("equal");
-    let proportions = RwSignal::new(-1_i64);
+    let data = tool.start_from(if summarized_start { "summarized" } else { "raw" }, |saved| {
+        either(saved.get("summarized")?.as_bool()?, "summarized", "raw")
+    });
+    let column = tool.start("column", start.first().map_or(-1, |&index| index as i64));
+    let names = tool.start("names", -1_i64);
+    let test = tool.start("test", "equal");
+    let proportions = tool.start("proportions", -1_i64);
     let summarized = Signal::derive(move || data.get() == "summarized");
     // The counts must be numbers; categories may be anything.
     let column_ok = {

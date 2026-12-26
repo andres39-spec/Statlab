@@ -1,0 +1,33 @@
+{
+  "questions": [
+    {
+      "text": {"en": "R² is 95%, and the residuals bend like a U against the fits. What do you do?", "es": "R² es 95%, y los residuos forman una U contra los ajustes. ¿Qué haces?"},
+      "options": [
+        {"right": true, "text": {"en": "Try a curve instead of a straight line", "es": "Probar una curva en lugar de una recta"},
+         "why": {"en": "The line is wrong in a regular way: too low at the ends and too high in the middle, or the other way.", "es": "La recta se equivoca de forma regular: muy baja en los extremos y muy alta en medio, o al revés."}},
+        {"text": {"en": "Nothing, since 95% is a very good fit", "es": "Nada, porque 95% es un ajuste muy bueno"},
+         "why": {"en": "A high R² and a wrong shape can live together, and predictions suffer at the ends.", "es": "Un R² alto y una forma equivocada pueden convivir, y las predicciones sufren en los extremos."}},
+        {"text": {"en": "Remove the points at both ends", "es": "Quitar los puntos de los dos extremos"},
+         "why": {"en": "They are what shows the curve.", "es": "Son los que muestran la curva."}}
+      ]
+    },
+    {
+      "text": {"en": "Which band answers \"where will the next single part fall\"?", "es": "¿Qué banda contesta \"dónde caerá la siguiente pieza\"?"},
+      "options": [
+        {"text": {"en": "Either of them, since both are at 95%", "es": "Cualquiera, porque las dos son al 95%"},
+         "why": {"en": "They answer different questions, and one is much wider.", "es": "Contestan preguntas distintas, y una es mucho más ancha."}},
+        {"right": true, "text": {"en": "The prediction band, the wider one", "es": "La banda de predicción, la más ancha"},
+         "why": {"en": "It adds the scatter of single parts to the doubt about the line.", "es": "Suma la dispersión de las piezas a la duda sobre la línea."}},
+        {"text": {"en": "The confidence band, the narrower one", "es": "La banda de confianza, la más angosta"},
+         "why": {"en": "That one says where the average of many parts lies.", "es": "Esa dice dónde está el promedio de muchas piezas."}}
+      ]
+    },
+    {
+      "text": {"en": "The line is torque = 2.0 + 0.5 × pressure. How much more torque do 6 more units of pressure give?", "es": "La línea es par = 2.0 + 0.5 × presión. ¿Cuánto par más dan 6 unidades más de presión?"},
+      "answer": 3, "tolerance": 0.01,
+      "why": {"en": "0.5 × 6 = 3. The constant, 2.0, plays no part in a change.", "es": "0.5 × 6 = 3. La constante, 2.0, no interviene en un cambio."},
+      "hint": {"en": "The slope is the change in torque for each unit of pressure.", "es": "La pendiente es el cambio del par por cada unidad de presión."},
+      "traps": [{"value": 5, "why": {"en": "That is the torque at a pressure of 6. The question asks for the change.", "es": "Ese es el par con una presión de 6. La pregunta pide el cambio."}}]
+    }
+  ]
+}

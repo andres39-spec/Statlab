@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "Strength should go up and cost should go down, and they pull apart. What does the optimizer look for?", "es": "La resistencia debe subir y el costo bajar, y tiran en sentidos opuestos. ¿Qué busca el optimizador?"},
+      "options": [
+        {"text": {"en": "The settings where both are at their best", "es": "Los ajustes donde los dos están en su mejor valor"},
+         "why": {"en": "If those existed there would be no conflict.", "es": "Si existieran no habría conflicto."}},
+        {"right": true, "text": {"en": "The settings with the best compromise you defined", "es": "Los ajustes con el mejor equilibrio que tú definiste"},
+         "why": {"en": "You give the limits, the weights and the importance. It does the arithmetic.", "es": "Tú das los límites, los pesos y la importancia. Él hace las cuentas."}},
+        {"text": {"en": "The settings with the highest strength", "es": "Los ajustes con la mayor resistencia"},
+         "why": {"en": "Only if you leave the cost out.", "es": "Solo si dejas fuera el costo."}}
+      ]
+    },
+    {
+      "text": {"en": "The composite desirability comes out at 0. What does it mean?", "es": "La deseabilidad compuesta sale en 0. ¿Qué significa?"},
+      "options": [
+        {"text": {"en": "All of the responses are exactly on their targets", "es": "Todas las respuestas están justo en su objetivo"},
+         "why": {"en": "That would give 1.", "es": "Eso daría 1."}},
+        {"text": {"en": "The models explain none of the variation", "es": "Los modelos no explican nada de la variación"},
+         "why": {"en": "That shows in their R², not here.", "es": "Eso se ve en su R², no aquí."}},
+        {"right": true, "text": {"en": "At least one response misses its limits everywhere", "es": "Al menos una respuesta queda fuera de límites en todas partes"},
+         "why": {"en": "The scores are multiplied, so a single 0 gives 0. Relax a limit or try other settings.", "es": "Las calificaciones se multiplican, así que un solo 0 da 0. Afloja un límite o prueba otros ajustes."}}
+      ]
+    },
+    {
+      "text": {"en": "The optimizer gives settings with D = 0.95. What do you do before changing the process?", "es": "El optimizador da ajustes con D = 0.95. ¿Qué haces antes de cambiar el proceso?"},
+      "options": [
+        {"right": true, "text": {"en": "Make a few parts there and compare", "es": "Hacer ahí unas piezas y comparar"},
+         "why": {"en": "The settings come from models. Check that the parts fall inside the predicted ranges.", "es": "Los ajustes salen de modelos. Revisa que las piezas caigan en los rangos previstos."}},
+        {"text": {"en": "Raise the importances until D reaches 1", "es": "Subir las importancias hasta que D llegue a 1"},
+         "why": {"en": "That changes the score and not the parts.", "es": "Eso cambia la calificación y no las piezas."}},
+        {"text": {"en": "Nothing more, since 0.95 is almost perfect", "es": "Nada más, porque 0.95 es casi perfecto"},
+         "why": {"en": "D measures how well the model's predictions meet your goals, not whether the model is right.", "es": "D mide qué tan bien cumplen tus metas las predicciones, no si el modelo acierta."}}
+      ]
+    }
+  ]
+}

@@ -261,6 +261,7 @@ fn content(workspace: Js) -> ProjectContent {
         output: js("[]"),
         report: js(r#"{"toggled":[],"paper":"auto"}"#),
         workspace,
+        plant_floor: Js::Null,
     }
 }
 
@@ -281,7 +282,7 @@ fn a_project_with_a_workspace_is_version_3_and_one_without_stays_version_2() {
     // Without the entry in the output, its link goes when the project is read.
     let text = project_to_json(&content(workspace.clone()), 0.0, "", "test").unwrap();
     assert_eq!(parse_project(&text).ok().unwrap().content.workspace.get("links"), Some(&js("[]")));
-    let newer = text.replace(r#""version":3"#, r#""version":4"#);
+    let newer = text.replace(r#""version":3"#, r#""version":5"#);
     assert!(parse_project(&newer).is_err());
 }
 

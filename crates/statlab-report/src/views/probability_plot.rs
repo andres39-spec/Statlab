@@ -179,7 +179,7 @@ pub fn probability_plot_view(result: &ProbabilityPlotResult, regional: Regional,
         list_format(&items, lang)
     };
     let mut graphs: Vec<ViewGraph> = Vec::new();
-    for column in &fitted {
+    for (plot, column) in fitted.iter().enumerate() {
         let p = format_p(column.p.as_ref(), regional);
         let parameters_words = parameters_text(column);
         let ad_text = ad(column);
@@ -237,7 +237,7 @@ pub fn probability_plot_view(result: &ProbabilityPlotResult, regional: Regional,
             None => t.v(results::ppKey, &[("distribution", &lower_name)]),
             Some(_) => t.v(results::ppKeyBand, &[("distribution", &lower_name), ("level", &level_text)]),
         };
-        graphs.push(ViewGraph { title: t.v(results::normalityPlotTitle, &vars), drawing, parts: Vec::new(), key: Some(key) });
+        graphs.push(ViewGraph { title: t.v(results::normalityPlotTitle, &vars), drawing, parts: Vec::new(), key: Some(key) }.as_plot(plot));
     }
 
     let mut explain: Vec<String> = result

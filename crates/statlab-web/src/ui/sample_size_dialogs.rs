@@ -42,8 +42,8 @@ fn single(memo: One) -> Signal<Option<String>> {
 }
 
 pub(crate) fn estimation(tool: Tool) -> Form {
-    let parameter = RwSignal::new("mean");
-    let planning_text = RwSignal::new(String::new());
+    let parameter = tool.start("parameter", "mean");
+    let planning_text = tool.start("planning", String::new());
     let planning = Memo::new(move |_| {
         let proportion = parameter.get() == "proportion";
         planning_text.with(|text| {
@@ -57,20 +57,20 @@ pub(crate) fn estimation(tool: Tool) -> Form {
             }
         })
     });
-    let known = RwSignal::new(false);
-    let length_text = RwSignal::new("1".to_owned());
+    let known = tool.start("known", false);
+    let length_text = tool.start("length", "1".to_owned());
     let length = read_one(tool, length_text, positive, dl::basicPositiveInvalid);
-    let margins_text = RwSignal::new(String::new());
+    let margins_text = tool.start("margins", String::new());
     let margins = read_list(tool, margins_text, positive, dl::ssMarginInvalid);
-    let sizes_text = RwSignal::new(String::new());
+    let sizes_text = tool.start("sizes", String::new());
     let least = Memo::new(move |_| match parameter.get() {
         "mean" if !known.get() => 2.0,
         "stdev" | "variance" => 2.0,
         _ => 1.0,
     });
     let sizes = read_list(tool, sizes_text, move |value| value.fract() == 0.0 && value >= least.get() && value <= 1e9, dl::pwSizeInvalid2);
-    let interval = RwSignal::new("two-sided");
-    let level_text = RwSignal::new("95".to_owned());
+    let interval = tool.start("interval", "two-sided");
+    let level_text = tool.start_level("level");
     let level = read_one(tool, level_text, level_ok, dl::ssLevelInvalid);
 
     let given = Signal::derive(move || [margins, sizes].iter().filter(|list| list.with(|(values, _)| values.is_some())).count());
@@ -146,21 +146,21 @@ pub(crate) fn estimation(tool: Tool) -> Form {
 }
 
 pub(crate) fn tolerance_intervals(tool: Tool) -> Form {
-    let coverage_text = RwSignal::new("95".to_owned());
+    let coverage_text = tool.start("coverage", "95".to_owned());
     let coverage = read_one(tool, coverage_text, |value| value > 0.0 && value < 100.0, dl::tiCoverageInvalid);
-    let targets_text = RwSignal::new(String::new());
+    let targets_text = tool.start("targets", String::new());
     let targets = read_list(
         tool,
         targets_text,
         move |value| coverage.with(|(minimum, _)| minimum.is_none_or(|minimum| value > minimum) && value < 100.0),
         dl::tiTargetInvalid,
     );
-    let sizes_text = RwSignal::new(String::new());
+    let sizes_text = tool.start("sizes", String::new());
     let sizes = read_list(tool, sizes_text, |value| value.fract() == 0.0 && (2.0..=1e7).contains(&value), dl::tiSizeInvalid);
-    let interval = RwSignal::new("two-sided");
-    let level_text = RwSignal::new("95".to_owned());
+    let interval = tool.start("interval", "two-sided");
+    let level_text = tool.start_level("level");
     let level = read_one(tool, level_text, level_ok, dl::ssLevelInvalid);
-    let chance_text = RwSignal::new("0.05".to_owned());
+    let chance_text = tool.start("probability", "0.05".to_owned());
     let chance = Memo::new(move |_| {
         let confidence = level.with(|(level, _)| level.unwrap_or(100.0)) / 100.0;
         chance_text.with(|text| {

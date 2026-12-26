@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "What does this study add up that a gage R&R leaves out?", "es": "¿Qué suma este estudio que un gage R&R deja fuera?"},
+      "options": [
+        {"text": {"en": "The variation of the process between shifts", "es": "La variación del proceso entre turnos"},
+         "why": {"en": "That is about the product. This is about the measurement.", "es": "Eso es del producto. Esto es de la medición."}},
+        {"right": true, "text": {"en": "Doubts such as the master's and the temperature's", "es": "Dudas como la del patrón y la de la temperatura"},
+         "why": {"en": "It is a budget of every source, some measured and some taken from certificates or known limits.", "es": "Es un presupuesto de todas las fuentes, unas medidas y otras tomadas de certificados o límites conocidos."}},
+        {"text": {"en": "The cost of measuring each of the parts", "es": "El costo de medir cada una de las piezas"},
+         "why": {"en": "The budget is of doubt, not of money.", "es": "El presupuesto es de dudas, no de dinero."}}
+      ]
+    },
+    {
+      "text": {"en": "The three standard uncertainties are 3, 4 and 0.5 µm. Which improvement helps most?", "es": "Las tres incertidumbres estándar son 3, 4 y 0.5 µm. ¿Qué mejora ayuda más?"},
+      "options": [
+        {"text": {"en": "Removing the one of 0.5", "es": "Eliminar la de 0.5"},
+         "why": {"en": "It is 0.25 out of 25.25. Nobody would notice.", "es": "Es 0.25 de 25.25. Nadie lo notaría."}},
+        {"text": {"en": "Any of them, since all are added", "es": "Cualquiera, porque todas se suman"},
+         "why": {"en": "Squares make the large ones count far more.", "es": "Los cuadrados hacen que las grandes pesen mucho más."}},
+        {"right": true, "text": {"en": "Halving the one of 4", "es": "Bajar a la mitad la de 4"},
+         "why": {"en": "They add as squares, 9 + 16 + 0.25, so the largest rules the total.", "es": "Se suman como cuadrados, 9 + 16 + 0.25, así que la mayor manda en el total."}}
+      ]
+    },
+    {
+      "text": {"en": "A part reads just inside the upper limit, closer to it than the expanded uncertainty. Is it proven good?", "es": "Una pieza lee apenas dentro del límite superior, más cerca que la incertidumbre expandida. ¿Está probado que es buena?"},
+      "options": [
+        {"text": {"en": "Yes: a reading inside the limits is what counts", "es": "Sí: lo que cuenta es una lectura dentro de los límites"},
+         "why": {"en": "The reading carries a doubt as large as its distance to the limit.", "es": "La lectura trae una duda tan grande como su distancia al límite."}},
+        {"text": {"en": "Yes, provided that the gauge passed its study", "es": "Sí, siempre que el calibrador haya pasado su estudio"},
+         "why": {"en": "Passing means the doubt is small beside the tolerance, not that it is 0.", "es": "Pasar significa que la duda es chica frente a la tolerancia, no que sea 0."}},
+        {"right": true, "text": {"en": "No: its true size could be past the limit", "es": "No: su tamaño real podría pasar el límite"},
+         "why": {"en": "Between the conformance zone and the limit neither good nor bad is proven. Agree beforehand on what to do with such parts.", "es": "Entre la zona de conformidad y el límite no se prueba ni bueno ni malo. Acuerden antes qué hacer con esas piezas."}}
+      ]
+    }
+  ]
+}

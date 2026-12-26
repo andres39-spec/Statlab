@@ -3,9 +3,11 @@
 //! and Calc operations, and the text files it reads and writes (`src/files/`). Every operation
 //! takes a worksheet and gives a new one, as v1's do.
 
+pub mod assistant;
 pub mod collate;
 mod collate_data;
 pub mod commands;
+pub mod data_steps;
 pub mod delimited;
 pub mod doe_design;
 pub mod doe_mixture;
@@ -22,6 +24,7 @@ pub mod json;
 pub mod menu_leaves;
 pub mod operations;
 pub mod parse;
+pub mod plant_floor;
 pub mod recipe;
 pub mod recipe_data;
 pub mod recipe_json;
@@ -30,6 +33,7 @@ pub mod report_settings;
 pub mod results;
 pub mod settings;
 pub mod shape;
+pub mod simulators;
 pub mod source;
 pub mod storage;
 pub mod worksheet;

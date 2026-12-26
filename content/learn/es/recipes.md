@@ -3,9 +3,9 @@ title: Recetas: repite análisis o deja que una IA arme tu proyecto
 description: Cómo las recetas de StatLab guardan las opciones de tus resultados y los repiten con datos nuevos, y cómo un asistente de IA puede entrevistarte y darte un proyecto completo, listo para el reporte.
 slug: recetas
 category: data
-tools: file.run-recipe, file.save-recipe, help.ai-assistants
+tools: file.run-recipe, file.save-recipe, file.history, help.ai-assistants
 related: project-files, project-reports, i-mr-chart, cp-cpk-pp-ppk
-updated: 2026-12-13
+updated: 2026-12-26
 ---
 
 Una **receta** es una lista corta de comandos de StatLab, cada uno con sus opciones, que nombra las columnas por su nombre. StatLab escribe una a partir de los resultados que ya tienes y la ejecuta con los datos que tenga la hoja en ese momento: el lote de la próxima semana, otra línea, otro turno. Una receta también puede llevar un proyecto completo: los datos, un título y una descripción, y notas entre los análisis. Como una receta es texto simple, puede escribirla un asistente de IA. Le das al asistente un archivo que explica StatLab, te pregunta qué necesitas y te pide tus datos, y te entrega un proyecto que StatLab abre y ejecuta, haciendo todos los cálculos.
@@ -29,6 +29,12 @@ Una receta es una lista escrita corta de pasos de StatLab, cada uno con sus ajus
 Haz tus análisis como siempre y elige **Archivo › Guardar receta…**. El cuadro de diálogo lista cada resultado del panel Resultados, todos marcados; desmarca los que la receta no debe llevar y ponle un nombre. La vista previa muestra la receta tal como se guardará. **Guardar** escribe un archivo `.recipe.json` y **Copiar** pone el texto en el portapapeles.
 
 Una receta guarda el comando de cada resultado y las opciones con que se ejecutó, con las columnas por nombre. No lleva valores de la hoja.
+
+### Guardar todo lo que hiciste como un guion
+
+**Archivo › Guardar receta…** anota los análisis. Cuando los datos también necesitan la misma preparación cada vez (quitar las piezas de prueba, restar la tara, apilar cuatro cabezales en una columna), guarda el trabajo completo desde **Archivo › Historial de comandos…**. Lista cada comando que ejecutaste desde que abriste el proyecto, en orden: los de los menús **Datos** y **Calc** con lo que hicieron, y los de **Estadísticas** y **Gráfica** con las columnas que leyeron. Marca los que son parte del trabajo, ponle un nombre y elige **Guardar como receta…**. El mismo cuadro de diálogo vuelve a ejecutar los comandos marcados en la hoja como está ahora.
+
+Un guion puede llevar estos comandos de Datos y Calc: ordenar, subconjunto, apilar, desapilar, recodificar, cambiar el tipo de datos, extraer de fecha y hora, la calculadora, datos con patrón, datos aleatorios y distribuciones de probabilidad. No incluye lo que escribiste, pegaste o importaste, ni las filas y columnas que insertaste o eliminaste a mano; el historial marca dónde ocurrió.
 
 ### Ejecutar una receta
 
@@ -56,7 +62,24 @@ El botón dice cuántos pasos se ejecutarán, como **Ejecutar 3 pasos** o **Ejec
 }
 ```
 
-Cada paso nombra un comando por su identificador (`graph.histogram` es **Gráfica › Histograma**) y da sus opciones. Las opciones omitidas toman los valores con que empieza el cuadro de diálogo del comando. Los nombres de columna coinciden sin importar mayúsculas, y una columna sin nombre es `C1`, `C2`, etc., según su lugar. Las recetas ejecutan los comandos de los menús Estadísticas y Gráfica; los de Datos y Calc, que cambian la hoja, se hacen a mano.
+Cada paso nombra un comando por su identificador (`graph.histogram` es **Gráfica › Histograma**) y da sus opciones. Las opciones omitidas toman los valores con que empieza el cuadro de diálogo del comando. Los nombres de columna coinciden sin importar mayúsculas, y una columna sin nombre es `C1`, `C2`, etc., según su lugar. 
+
+Una receta que también prepara los datos lleva `"version": 3`, y sus pasos de Datos y Calc cambian la hoja para los pasos que siguen:
+
+```json
+{
+  "format": "statlab-recipe",
+  "version": 3,
+  "name": "Pesos netos del día",
+  "steps": [
+    { "command": "data.subset", "settings": { "condition": "'Tara' > 0", "keep": true } },
+    { "command": "calc.calculator", "settings": { "formula": "'Bruto' - 'Tara'", "name": "Neto" } },
+    { "command": "stat.control-charts.individuals.i-mr", "settings": { "columns": ["Neto"] } }
+  ]
+}
+```
+
+Esta elimina las filas sin tara, calcula el peso neto de cada frasco y lo grafica. Cada paso se revisa con la hoja como la dejan los pasos anteriores, así que la gráfica encuentra la columna `Neto` que crea la calculadora. En la app, un paso que cambió la hoja se deshace con <kbd>Ctrl</kbd>+<kbd>Z</kbd>; en la línea de comandos, el proyecto lleva la hoja como la dejó el último paso, y tu archivo de datos queda como estaba.
 
 ### Un proyecto completo en un archivo
 
@@ -98,14 +121,14 @@ El archivo lista cada comando que StatLab puede ejecutar con cada opción, sus v
 La línea de comandos de StatLab ejecuta una receta sobre un archivo de datos sin abrir la app, lo que conviene para un archivo que llega cada turno o un banco de pruebas que escribe uno por lote. Con [Node.js](https://nodejs.org/) 22 o posterior instalado:
 
 ```
-npx -y https://statlab.cc/cli/statlab-2.5.0.tgz run semanal.recipe.json lote-12.csv -o lote-12.pdf -o lote-12.statlab
+npx -y https://statlab.cc/cli/statlab-2.6.0.tgz run semanal.recipe.json lote-12.csv -o lote-12.pdf -o lote-12.statlab
 ```
 
 Lee archivos CSV, de texto y de Excel y proyectos `.statlab`, revisa cada paso como lo hace **Archivo › Ejecutar receta…**, los ejecuta con los mismos cálculos que la app y escribe el reporte como PDF, página web, Markdown o ZIP, además del proyecto y un cuaderno con el código si los pides. Una receta que trae sus propios datos no necesita archivo de datos. `statlab check` solo revisa los pasos y `statlab ai-file` escribe el archivo para asistentes de IA. El estado de salida dice si todos los pasos se ejecutaron, para que un script dé una alarma cuando no. Los datos se quedan en la computadora y no se descarga nada más: la línea de comandos es el código propio de StatLab en Rust, sin Python. Sin Node.js, la misma línea de comandos es un programa para Windows, macOS y Linux en [las versiones de StatLab en GitHub](https://github.com/andres39-spec/Statlab/releases/latest). `statlab help --lang es` lista todas las opciones, y la guía de la app (**Ayuda › Cómo usar StatLab**) las explica.
 
 ### Apps de IA en tu computadora (MCP)
 
-Las apps de IA compatibles con el Model Context Protocol, como Claude y Codex, pueden ejecutar StatLab por su cuenta con `statlab mcp`. Agrégalo una vez, por ejemplo con `claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.5.0.tgz mcp`, y la app obtiene cuatro herramientas: la guía, una descripción de un archivo de datos (columnas, tipos y estadísticas de resumen, nunca los valores), una revisión y una ejecución que escribe el reporte y el proyecto `.statlab`. La app te entrevista como dice el archivo para asistentes de IA, ejecuta el proyecto en tu computadora y te explica el reporte con los números de StatLab.
+Las apps de IA compatibles con el Model Context Protocol, como Claude y Codex, pueden ejecutar StatLab por su cuenta con `statlab mcp`. Agrégalo una vez, por ejemplo con `claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.6.0.tgz mcp`, y la app obtiene cuatro herramientas: la guía, una descripción de un archivo de datos (columnas, tipos y estadísticas de resumen, nunca los valores), una revisión y una ejecución que escribe el reporte y el proyecto `.statlab`. La app te entrevista como dice el archivo para asistentes de IA, ejecuta el proyecto en tu computadora y te explica el reporte con los números de StatLab.
 
 En Claude Code, el plugin de StatLab lo configura por ti: ejecuta `claude plugin marketplace add andres39-spec/Statlab` y luego `claude plugin install statlab@statlab`. La sección de la guía de uso sobre conectar una app de IA tiene los comandos para otras apps y cómo actualizar.
 
@@ -133,6 +156,7 @@ Antes de que corra nada, la lista de pasos muestra una marca junto a cada paso q
 
 ## Errores comunes
 
+- **Ejecutar un guion dos veces en la misma hoja.** Un guion que ordena y toma subconjuntos no hace daño la segunda vez, pero uno que calcula o apila columnas las agrega otra vez. Ejecútalo con datos recién importados.
 - **Ejecutar una receta con datos que tienen otros nombres de columna.** Una receta encuentra las columnas por su nombre. Cambia el nombre de las columnas, o los nombres en la receta, en lugar de renombrar cualquier columna para que los pasos funcionen.
 - **Conservar opciones que ya no aplican.** Una receta guardada con subgrupos de 5 sigue usando 5 aunque los datos nuevos se hayan tomado en subgrupos de 4. Lee los pasos antes de ejecutarlos.
 - **Creerle al asistente los resultados.** El asistente escribe la receta sin ver tus datos; StatLab calcula los números. Lee tú los resultados y revisa que el análisis responda tu pregunta.

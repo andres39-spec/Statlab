@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "A stable line makes between 2% and 6% scrap every day. Today was 5.5% and the manager asks for a report on what went wrong. What will the report find?", "es": "Una línea estable hace entre 2% y 6% de merma todos los días. Hoy fue 5.5% y el gerente pide un reporte de qué salió mal. ¿Qué va a encontrar el reporte?"},
+      "options": [
+        {"text": {"en": "That the process needs its settings adjusted before tomorrow", "es": "Que hay que ajustar el proceso antes de mañana"},
+         "why": {"en": "Adjusting a stable process after each result adds variation instead of removing it.", "es": "Ajustar un proceso estable después de cada resultado agrega variación en lugar de quitarla."}},
+        {"right": true, "text": {"en": "Nothing special: today belongs to the usual range", "es": "Nada especial: hoy está dentro de lo normal"},
+         "why": {"en": "The causes of 5.5% are the ones of every other day. Lower scrap needs a change to the process, not a report on Tuesday.", "es": "Las causas de 5.5% son las mismas de todos los días. Para bajar la merma hay que cambiar el proceso, no investigar el martes."}},
+        {"text": {"en": "The mistake that made today different from the others", "es": "El error que hizo que hoy fuera distinto a los demás"},
+         "why": {"en": "It will find something that happened today, and it will blame it wrongly.", "es": "Encontrará algo que pasó hoy, y le echará la culpa sin razón."}}
+      ]
+    },
+    {
+      "text": {"en": "An operator resets the filler every time a bottle is 1 mL off target, and the bottles vary more than before. Why?", "es": "Un operador ajusta la llenadora cada vez que una botella sale 1 mL fuera del objetivo, y las botellas varían más que antes. ¿Por qué?"},
+      "options": [
+        {"text": {"en": "The operator should reset it by 0.5 mL instead of 1 mL", "es": "El operador debería ajustarla 0.5 mL en lugar de 1 mL"},
+         "why": {"en": "Smaller moves do less harm, and still chase chance.", "es": "Movimientos menores dañan menos, y siguen persiguiendo el azar."}},
+        {"right": true, "text": {"en": "Each reset adds its own move to the usual variation", "es": "Cada ajuste suma su propio movimiento a la variación normal"},
+         "why": {"en": "The 1 mL was chance, so correcting it moves a centered filler off center. A control chart says when an adjustment is due.", "es": "Ese 1 mL era azar, así que corregirlo descentra una llenadora centrada. Una gráfica de control dice cuándo toca ajustar."}},
+        {"text": {"en": "The filler is worn out and must be replaced by a new one", "es": "La llenadora está gastada y hay que cambiarla por una nueva"},
+         "why": {"en": "Nothing says so yet. Leave it alone for a day and see how it runs.", "es": "Nada lo indica todavía. Déjala sin tocar un día y mira cómo trabaja."}}
+      ]
+    },
+    {
+      "text": {"en": "Who can usually remove a common cause, such as a gauge everyone reads differently?", "es": "¿Quién puede quitar normalmente una causa común, como un calibrador que cada quien lee distinto?"},
+      "options": [
+        {"right": true, "text": {"en": "Management, by changing the system", "es": "La gerencia, al cambiar el sistema"},
+         "why": {"en": "Common causes are built into the equipment, the methods and the materials, which the people at the machine rarely decide.", "es": "Las causas comunes están en el equipo, los métodos y los materiales, que la gente de la máquina casi nunca decide."}},
+        {"text": {"en": "Nobody, since common causes can't ever be removed", "es": "Nadie, porque las causas comunes nunca se pueden quitar"},
+         "why": {"en": "They can: with better gauges, methods or machines. It takes a project rather than a quick fix.", "es": "Sí se puede: con mejores calibradores, métodos o máquinas. Requiere un proyecto y no un arreglo rápido."}},
+        {"text": {"en": "The operator on duty when a bad value appears", "es": "El operador en turno cuando aparece un mal valor"},
+         "why": {"en": "That person works inside the system that produces the variation.", "es": "Esa persona trabaja dentro del sistema que produce la variación."}}
+      ]
+    }
+  ]
+}

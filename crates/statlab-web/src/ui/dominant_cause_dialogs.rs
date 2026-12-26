@@ -22,10 +22,10 @@ fn search(tool: Tool, variables: bool) -> Form {
     let numeric = numeric_columns(&tool.worksheet().worksheet);
     let used = tool.used_columns();
     let at = |i: usize| numeric.get(i).map_or(-1, |&index| index as i64);
-    let stage = RwSignal::new(at(0));
-    let best = RwSignal::new(at(1));
-    let worst = RwSignal::new(at(2));
-    let name = RwSignal::new(used.iter().copied().find(|index| !numeric.contains(index)).map_or(-1, |index| index as i64));
+    let stage = tool.start("stage", at(0));
+    let best = tool.start("best", at(1));
+    let worst = tool.start("worst", at(2));
+    let name = tool.start("name", used.iter().copied().find(|index| !numeric.contains(index)).map_or(-1, |index| index as i64));
     let can_submit = Signal::derive(move || {
         let columns = [stage.get(), name.get(), best.get(), worst.get()];
         columns.iter().all(|&c| c >= 0) && columns.iter().enumerate().all(|(i, a)| columns[i + 1..].iter().all(|b| a != b))
@@ -92,19 +92,23 @@ fn whole_in(text: RwSignal<String>, min: f64, max: f64) -> Memo<Option<f64>> {
 pub(crate) fn concentration(tool: Tool) -> Form {
     let numeric = numeric_columns(&tool.worksheet().worksheet);
     let used = tool.used_columns();
-    let grid = RwSignal::new(false);
+    let grid = tool.start_from(false, |saved| Some(saved.get("layout")? == "grid"));
     let first_text = used.iter().copied().find(|index| !numeric.contains(index));
-    let zones = RwSignal::new(first_text.or_else(|| used.first().copied()).map_or(-1, |index| index as i64));
-    let x = RwSignal::new(numeric.first().map_or(-1, |&index| index as i64));
-    let y = RwSignal::new(numeric.get(1).map_or(-1, |&index| index as i64));
-    let counts = RwSignal::new(-1i64);
-    let areas = RwSignal::new(-1i64);
-    let columns_text = RwSignal::new("4".to_owned());
-    let rows_text = RwSignal::new("3".to_owned());
-    let seed_text = RwSignal::new("1".to_owned());
-    let simulations_text = RwSignal::new("10000".to_owned());
-    let (x_from_text, x_to_text, y_from_text, y_to_text) =
-        (RwSignal::new(String::new()), RwSignal::new(String::new()), RwSignal::new(String::new()), RwSignal::new(String::new()));
+    let zones = tool.start("zones", first_text.or_else(|| used.first().copied()).map_or(-1, |index| index as i64));
+    let x = tool.start("x", numeric.first().map_or(-1, |&index| index as i64));
+    let y = tool.start("y", numeric.get(1).map_or(-1, |&index| index as i64));
+    let counts = tool.start("counts", -1i64);
+    let areas = tool.start("areas", -1i64);
+    let columns_text = tool.start("columns", "4".to_owned());
+    let rows_text = tool.start("rows", "3".to_owned());
+    let seed_text = tool.start("seed", "1".to_owned());
+    let simulations_text = tool.start("simulations", "10000".to_owned());
+    let (x_from_text, x_to_text, y_from_text, y_to_text) = (
+        tool.start("xFrom", String::new()),
+        tool.start("xTo", String::new()),
+        tool.start("yFrom", String::new()),
+        tool.start("yTo", String::new()),
+    );
     let (x_from, x_to, y_from, y_to) = (
         number_reader(tool, x_from_text, any),
         number_reader(tool, x_to_text, any),

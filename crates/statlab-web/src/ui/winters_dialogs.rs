@@ -30,16 +30,16 @@ fn level_ok(value: f64) -> bool {
 /// Winters' method.
 pub(crate) fn winters(tool: Tool) -> Form {
     let numeric = numeric_columns(&tool.worksheet().worksheet);
-    let column = RwSignal::new(initial_columns(&numeric, tool).first().map_or(-1, |&c| c as i64));
-    let length_text = RwSignal::new("12".to_owned());
-    let model = RwSignal::new("multiplicative");
-    let level_text = RwSignal::new("0.2".to_owned());
-    let trend_text = RwSignal::new("0.2".to_owned());
-    let seasonal_text = RwSignal::new("0.2".to_owned());
-    let optimize = RwSignal::new(false);
-    let forecasts_text = RwSignal::new("0".to_owned());
-    let origin_text = RwSignal::new(String::new());
-    let confidence_text = RwSignal::new("95".to_owned());
+    let column = tool.start("column", initial_columns(&numeric, tool).first().map_or(-1, |&c| c as i64));
+    let length_text = tool.start("length", "12".to_owned());
+    let model = tool.start("model", "multiplicative");
+    let level_text = tool.start("level", "0.2".to_owned());
+    let trend_text = tool.start("trend", "0.2".to_owned());
+    let seasonal_text = tool.start("seasonal", "0.2".to_owned());
+    let optimize = tool.start("optimize", false);
+    let forecasts_text = tool.start("forecasts", "0".to_owned());
+    let origin_text = tool.start("origin", String::new());
+    let confidence_text = tool.start_level("confidence");
     let level = read_one(tool, level_text, weight_ok, dl::windWeightInvalid);
     let trend = read_one(tool, trend_text, weight_ok, dl::windWeightInvalid);
     let seasonal = read_one(tool, seasonal_text, weight_ok, dl::windWeightInvalid);

@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "The square root of the data looks normal. What must be transformed along with the data?", "es": "La raíz cuadrada de los datos se ve normal. ¿Qué hay que transformar junto con los datos?"},
+      "options": [
+        {"right": true, "text": {"en": "The specification limits", "es": "Los límites de especificación"},
+         "why": {"en": "A limit of 25 becomes 5. Data and limits must be on the same scale.", "es": "Un límite de 25 se vuelve 5. Datos y límites deben estar en la misma escala."}},
+        {"text": {"en": "The sizes of the subgroups", "es": "Los tamaños de los subgrupos"},
+         "why": {"en": "A count of parts doesn't change scale.", "es": "Un conteo de piezas no cambia de escala."}},
+        {"text": {"en": "Nothing else, since only the data matter", "es": "Nada más, porque solo importan los datos"},
+         "why": {"en": "Then you would compare roots with plain millimeters.", "es": "Entonces compararías raíces con milímetros simples."}}
+      ]
+    },
+    {
+      "text": {"en": "The best λ is 0.43, with an interval from 0.1 to 0.7. Which do you use?", "es": "La mejor λ es 0.43, con un intervalo de 0.1 a 0.7. ¿Cuál usas?"},
+      "options": [
+        {"right": true, "text": {"en": "0.5, the square root", "es": "0.5, la raíz cuadrada"},
+         "why": {"en": "It lies inside the interval and somebody can explain it.", "es": "Está dentro del intervalo y alguien puede explicarla."}},
+        {"text": {"en": "1, which leaves the data as they are", "es": "1, que deja los datos como están"},
+         "why": {"en": "1 is outside the interval, so the data do need a transformation.", "es": "1 está fuera del intervalo, así que los datos sí necesitan transformarse."}},
+        {"text": {"en": "0.43, since it is the exact one", "es": "0.43, porque es la exacta"},
+         "why": {"en": "The data can't tell it from 0.5.", "es": "Los datos no la distinguen de 0.5."}}
+      ]
+    },
+    {
+      "text": {"en": "The histogram has two separate humps. Will Box-Cox help?", "es": "El histograma tiene dos montañas separadas. ¿Ayudará Box-Cox?"},
+      "options": [
+        {"text": {"en": "Yes, with a λ close to 0", "es": "Sí, con una λ cercana a 0"},
+         "why": {"en": "The logarithm moves the humps. There are still two.", "es": "El logaritmo mueve las montañas. Siguen siendo dos."}},
+        {"right": true, "text": {"en": "No: find out why there are two groups", "es": "No: averigua por qué hay dos grupos"},
+         "why": {"en": "A power bends a tail. It can't join two processes into one.", "es": "Una potencia dobla una cola. No puede unir dos procesos en uno."}},
+        {"text": {"en": "Yes, if all of the values are positive", "es": "Sí, si todos los valores son positivos"},
+         "why": {"en": "That is needed to use it, and isn't enough here.", "es": "Eso hace falta para usarla, y aquí no basta."}}
+      ]
+    }
+  ]
+}

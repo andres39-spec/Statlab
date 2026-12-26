@@ -12,6 +12,7 @@ use statlab_report::i18n::dialogs as dl;
 use super::analyses::{hint, initial_columns, numeric_columns, whole_number, words};
 use super::means_dialogs::Summary;
 use super::power_dialogs::{List, field, read_list, read_one};
+use super::remember::{either, given};
 use super::tools::{Form, Tool, column_list, empty, radio, radios};
 
 type One = Memo<(Option<f64>, Option<String>)>;
@@ -31,14 +32,15 @@ fn percent_ok(value: f64) -> bool {
 /// Tolerance intervals: columns, or one sample's summary, the coverage, the confidence and the side.
 pub(crate) fn tolerance_intervals(tool: Tool) -> Form {
     let numeric = numeric_columns(&tool.worksheet().worksheet);
-    let source = RwSignal::new(if numeric.is_empty() { "summary" } else { "columns" });
-    let chosen = RwSignal::new(initial_columns(&numeric, tool));
-    let summary = Summary::new(tool, 2.0, true);
-    let coverage_text = RwSignal::new("95".to_owned());
+    let source = tool
+        .start_from(if numeric.is_empty() { "summary" } else { "columns" }, |saved| either(given(saved, "summary"), "summary", "columns"));
+    let chosen = tool.start("columns", initial_columns(&numeric, tool));
+    let summary = Summary::new(tool, "summary", 2.0, true);
+    let coverage_text = tool.start_scaled("coverage", "95".to_owned(), 100.0);
     let coverage = read_one(tool, coverage_text, percent_ok, dl::tlLevelInvalid);
-    let level_text = RwSignal::new("95".to_owned());
+    let level_text = tool.start_level("confidence");
     let level = read_one(tool, level_text, percent_ok, dl::tlLevelInvalid);
-    let interval = RwSignal::new("two-sided");
+    let interval = tool.start("interval", "two-sided");
     let can_submit = Signal::derive(move || {
         let data = if source.get() == "summary" { summary.ok() } else { !chosen.with(Vec::is_empty) };
         data && coverage.with(|(value, _)| value.is_some()) && level.with(|(value, _)| value.is_some())
@@ -99,12 +101,12 @@ pub(crate) fn tolerance_intervals(tool: Tool) -> Form {
 
 /// Acceptance sampling: attributes or variables, a plan created or plans compared.
 pub(crate) fn acceptance_sampling(tool: Tool) -> Form {
-    let kind = RwSignal::new("attributes");
-    let mode = RwSignal::new("create");
-    let distribution = RwSignal::new("binomial");
-    let sigma = RwSignal::new("unknown");
-    let aql_text = RwSignal::new("1".to_owned());
-    let rql_text = RwSignal::new("5".to_owned());
+    let kind = tool.start("kind", "attributes");
+    let mode = tool.start("mode", "create");
+    let distribution = tool.start("distribution", "binomial");
+    let sigma = tool.start("sigma", "unknown");
+    let aql_text = tool.start_scaled("aql", "1".to_owned(), 100.0);
+    let rql_text = tool.start_scaled("rql", "5".to_owned(), 100.0);
     let level_ok = |value: f64| (0.0001..=99.9).contains(&value);
     let aql = read_one(tool, aql_text, level_ok, dl::asLevelInvalid);
     let rql = read_one(tool, rql_text, level_ok, dl::asLevelInvalid);
@@ -113,11 +115,11 @@ pub(crate) fn acceptance_sampling(tool: Tool) -> Form {
         _ => None,
     });
     let risk_ok = |value: f64| value > 0.0 && value < 0.5;
-    let alpha_text = RwSignal::new("0.05".to_owned());
-    let beta_text = RwSignal::new("0.1".to_owned());
+    let alpha_text = tool.start("alpha", "0.05".to_owned());
+    let beta_text = tool.start("beta", "0.1".to_owned());
     let alpha = read_one(tool, alpha_text, risk_ok, dl::asRiskInvalid);
     let beta = read_one(tool, beta_text, risk_ok, dl::asRiskInvalid);
-    let lot_text = RwSignal::new(String::new());
+    let lot_text = tool.start("lot", String::new());
     let lot = Memo::new(move |_| {
         lot_text.with(|text| {
             if trim(text).is_empty() {
@@ -136,9 +138,9 @@ pub(crate) fn acceptance_sampling(tool: Tool) -> Form {
                 .then(|| tool.t(dl::asLotNeeded)().to_owned())
         })
     });
-    let sizes_text = RwSignal::new(String::new());
+    let sizes_text = tool.start("sizes", String::new());
     let sizes = read_list(tool, sizes_text, |value| value.fract() == 0.0 && (1.0..=1e9).contains(&value), dl::asSizeInvalid);
-    let acceptance_text = RwSignal::new(String::new());
+    let acceptance_text = tool.start("acceptance", String::new());
     let acceptance = read_list(tool, acceptance_text, |value| (0.0..=1e9).contains(&value), dl::asCriticalInvalid);
     // What the lists must also keep: as many acceptance numbers as sizes, whole and below their size
     // by attributes, sizes of 2 or more by variables, and sizes within the lot.

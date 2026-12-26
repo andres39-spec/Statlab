@@ -5,15 +5,20 @@
 
 pub(crate) mod cdp;
 mod page;
+mod plant_floor;
 mod power;
 
+// P10: heatmap, correlogram and tabulated statistics.
+mod advanced_graphs;
 mod analyses;
 mod anom;
 mod anova;
 mod app;
+mod assistant;
 mod association;
 mod autosave;
 mod basic;
+mod brushing;
 mod calc;
 mod capability_more;
 mod correlogram;
@@ -27,8 +32,12 @@ mod equivalence;
 mod factor_plots;
 mod files;
 mod gage;
+mod graph_builder;
 mod graphs;
+// P10: the parallel coordinates, binned scatter and wafer plots.
+mod advanced_plots;
 mod grid;
+mod learning;
 mod live;
 mod means;
 mod menubar;
@@ -45,8 +54,13 @@ mod quality;
 mod rare_multivariate;
 mod recipes;
 mod regression;
+// P10: dialogs that remember and Edit settings.
+mod history;
+mod preferences;
+mod remember;
 mod resampling;
 mod shell;
+mod simulators;
 mod smoothing;
 mod special_charts;
 mod tables;
@@ -249,8 +263,13 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(analyses::TESTS);
     tests.extend_from_slice(means::TESTS);
     tests.extend_from_slice(basic::TESTS);
+    tests.extend_from_slice(brushing::TESTS);
     tests.extend_from_slice(association::TESTS);
     tests.extend_from_slice(regression::TESTS);
+    // P10: dialogs that remember and Edit settings.
+    tests.extend_from_slice(remember::TESTS);
+    tests.extend_from_slice(preferences::TESTS);
+    tests.extend_from_slice(history::TESTS);
     tests.extend_from_slice(special_charts::TESTS);
     tests.extend_from_slice(rare_multivariate::TESTS);
     tests.extend_from_slice(capability_more::TESTS);
@@ -272,6 +291,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(correlogram::TESTS);
     // P9: Winters' method.
     tests.extend_from_slice(winters::TESTS);
+    tests.extend_from_slice(assistant::TESTS);
     tests.extend_from_slice(anom::TESTS);
     tests.extend_from_slice(equal_variances::TESTS);
     tests.extend_from_slice(gage::TESTS);
@@ -280,9 +300,13 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(nonparametrics::TESTS);
     tests.extend_from_slice(resampling::TESTS);
     tests.extend_from_slice(equivalence::TESTS);
+    tests.extend_from_slice(plant_floor::TESTS);
     tests.extend_from_slice(power::TESTS);
     tests.extend_from_slice(anova::TESTS);
     tests.extend_from_slice(graphs::TESTS);
+    tests.extend_from_slice(graph_builder::TESTS);
+    tests.extend_from_slice(advanced_graphs::TESTS);
+    tests.extend_from_slice(advanced_plots::TESTS);
     tests.extend_from_slice(quality::TESTS);
     tests.extend_from_slice(live::TESTS);
     tests.extend_from_slice(recipes::TESTS);
@@ -292,6 +316,8 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(tools::TESTS);
     tests.extend_from_slice(autosave::TESTS);
     tests.extend_from_slice(demos::TESTS);
+    tests.extend_from_slice(learning::TESTS);
+    tests.extend_from_slice(simulators::TESTS);
     tests.extend_from_slice(engine::TESTS);
     tests.extend_from_slice(shell::TESTS);
     tests.extend_from_slice(updates::TESTS);

@@ -1,0 +1,61 @@
+{
+  "slug": {"en": "two-proportions-nozzle", "es": "dos-proporciones-boquilla"},
+  "title": {"en": "Fewer runs with the new nozzle?", "es": "¿Menos escurridos con la boquilla nueva?"},
+  "description": {"en": "Practice a test of two proportions on 1,600 painted panels and turn the result into what it is worth in a year.", "es": "Practica una prueba de dos proporciones con 1,600 paneles pintados y convierte el resultado en lo que vale al año."},
+  "article": "two-proportions-test",
+  "story": {"en": "A paint line sprayed 800 panels with the current nozzle and 800 with a new one, alternating them through the week. The table counts the panels with runs. Each run costs 12 dollars of rework, and the line paints 60,000 panels a year. The new nozzles cost 4,000 dollars a year more.", "es": "Una línea de pintura pintó 800 paneles con la boquilla actual y 800 con una nueva, alternándolas durante la semana. La tabla cuenta los paneles con escurrido. Cada escurrido cuesta 12 dólares de retrabajo, y la línea pinta 60,000 paneles al año. Las boquillas nuevas cuestan 4,000 dólares más al año."},
+  "columns": [
+    {"key": "nozzle", "name": {"en": "Nozzle", "es": "Boquilla"}, "values": {"en": ["Current", "New"], "es": ["Actual", "Nueva"]}, "text": true},
+    {"key": "panels", "name": {"en": "Panels", "es": "Paneles"}, "values": [800, 800]},
+    {"key": "runs", "name": {"en": "With runs", "es": "Con escurrido"}, "values": [46, 25]}
+  ],
+  "task": {"en": "Does the new nozzle leave fewer runs, and is it worth its price?", "es": "¿La boquilla nueva deja menos escurridos, y vale lo que cuesta?"},
+  "run": [
+    {"en": "Open {menu:stat.basic.two-proportions} and type the counts as summarized data: 46 events in 800 trials for the first sample, 25 in 800 for the second.", "es": "Abre {menu:stat.basic.two-proportions} y escribe los conteos como datos resumidos: 46 eventos en 800 ensayos para la primera muestra, 25 en 800 para la segunda."}
+  ],
+  "steps": [
+    {"command": "stat.basic.two-proportions", "settings": {"summary": {"first": {"events": 46, "trials": 800}, "second": {"events": 25, "trials": 800}}}}
+  ],
+  "questions": [
+    {
+      "text": {"en": "By how many percentage points did the runs fall?", "es": "¿Cuántos puntos porcentuales bajaron los escurridos?"},
+      "answer": 2.6, "tolerance": 0.05, "from": "100*1:/tables/1/rows/0/0",
+      "why": {"en": "From 5.75% to 3.125% of the panels: 2.625 points.", "es": "De 5.75% a 3.125% de los paneles: 2.625 puntos."},
+      "hint": {"en": "The difference is given as a proportion. Multiply it by 100.", "es": "La diferencia viene como proporción. Multiplícala por 100."},
+      "traps": [{"value": 0.026, "why": {"en": "That is the proportion. In percentage points it is a hundred times larger.", "es": "Esa es la proporción. En puntos porcentuales es cien veces mayor."}},
+        {"value": 45.7, "why": {"en": "That is how much smaller the second rate is compared with the first. In points of percent it is 2.6.", "es": "Eso es cuánto menor es la segunda tasa respecto a la primera. En puntos porcentuales son 2.6."}}]
+    },
+    {
+      "text": {"en": "What is the p-value of the normal approximation?", "es": "¿Cuál es el valor p de la aproximación normal?"},
+      "answer": 0.011, "tolerance": 0.001, "from": "1:/tables/2/rows/0/2",
+      "why": {"en": "If both nozzles were alike, a gap like this would come up about once in 100 studies.", "es": "Si las dos boquillas fueran iguales, una brecha así saldría como una vez en 100 estudios."},
+      "hint": {"en": "Read the row Normal approximation; the exact test is on the row below.", "es": "Lee el renglón Aproximación normal; la prueba exacta está en el siguiente."},
+      "traps": [{"value": 0.015, "why": {"en": "That is Fisher's exact test, on the next row. It agrees.", "es": "Esa es la prueba exacta de Fisher, en el siguiente renglón. Coincide."}}]
+    },
+    {
+      "text": {"en": "The interval for the drop goes from 0.6 to 4.6 points. What does it say about the money?", "es": "El intervalo de la baja va de 0.6 a 4.6 puntos. ¿Qué dice del dinero?"},
+      "options": [
+        {"right": true, "text": {"en": "It probably pays, and it might just miss", "es": "Probablemente se paga, aunque podría quedarse corta"},
+         "why": {"en": "At 0.6 points it saves about 4,400 dollars a year, just above the price; at the observed 2.6 points, about 18,900.", "es": "Con 0.6 puntos ahorra unos 4,400 dólares al año, apenas más que el precio; con los 2.6 observados, unos 18,900."}},
+        {"text": {"en": "Nothing, because a test has nothing to do with money", "es": "Nada, porque una prueba no tiene que ver con dinero"},
+         "why": {"en": "The ends of the interval, times the panels and the cost of a run, are what the decision needs.", "es": "Los extremos del intervalo, por los paneles y el costo de un escurrido, son lo que la decisión necesita."}},
+        {"text": {"en": "It is certain to save almost 19,000 dollars a year", "es": "Es seguro que ahorra casi 19,000 dólares al año"},
+         "why": {"en": "That is the best single guess, not a promise. The true drop could be a quarter of it.", "es": "Esa es la mejor estimación, no una promesa. La baja real podría ser la cuarta parte."}}
+      ]
+    },
+    {
+      "text": {"en": "Why did they alternate the nozzles through the week?", "es": "¿Por qué alternaron las boquillas durante la semana?"},
+      "options": [
+        {"right": true, "text": {"en": "So the weather and the paint lots touch both alike", "es": "Para que el clima y los lotes de pintura toquen igual a las dos"},
+         "why": {"en": "With one nozzle first and the other after, a humid Thursday could pass for a bad nozzle.", "es": "Con una boquilla primero y la otra después, un jueves húmedo podría pasar por una mala boquilla."}},
+        {"text": {"en": "So that both nozzles would paint exactly the same number of panels", "es": "Para que las dos pintaran exactamente la misma cantidad de paneles"},
+         "why": {"en": "Equal numbers help a little. That can be had in any order.", "es": "Cantidades iguales ayudan un poco. Eso se logra en cualquier orden."}},
+        {"text": {"en": "So the painters would not notice which of the nozzles they had", "es": "Para que los pintores no notaran qué boquilla tenían"},
+         "why": {"en": "They surely noticed. Alternating doesn't hide it.", "es": "Seguro lo notaron. Alternar no lo esconde."}}
+      ]
+    }
+  ],
+  "givens": ["0.02625", "0.0575", "0.03125", "2.625", "2.6", "0.6", "4.6", "4,400", "18,900", "19,000", "33,400", "60,000", "4,000", "5.75", "3.125"],
+  "plain": {"en": "With the current nozzle about 6 panels in 100 had runs; with the new one, about 3. If the two were the same, luck would give a gap that large only about once in 100 weeks like this, so the data give good reason to conclude that the new nozzle leaves fewer runs.\n\nThe gain is less certain than the fact that there is one. At worst it barely covers the extra price, and at the middle estimate it saves several times that. Changing makes sense; keep counting runs for the first months to see which it is.", "es": "Con la boquilla actual unos 6 paneles de cada 100 tuvieron escurrido; con la nueva, unos 3. Si las dos fueran iguales, la suerte daría una brecha así solo como una vez en 100 semanas como esta, así que los datos dan buenas razones para concluir que la boquilla nueva deja menos escurridos.\n\nCuánto se gana es menos seguro que el hecho de que se gana. En el peor caso apenas cubre el precio extra, y con la estimación central ahorra varias veces eso. Cambiar tiene sentido; sigue contando escurridos los primeros meses para saber cuál de los dos es."},
+  "details": {"en": "p̂₁ = 0.0575 and p̂₂ = 0.03125; the difference is 0.02625 with a 95% interval from 0.006111 to 0.046389, z = 2.55 and p = 0.011 without pooling. Fisher's exact test gives p = 0.015.\n\nA year's saving is 60,000 × 12 × the difference: 18,900 dollars at the estimate, between 4,400 and 33,400 at the interval's ends, against 4,000 dollars of cost.", "es": "p̂₁ = 0.0575 y p̂₂ = 0.03125; la diferencia es 0.02625 con un intervalo de 95% de 0.006111 a 0.046389, z = 2.55 y p = 0.011 sin combinar. La prueba exacta de Fisher da p = 0.015.\n\nEl ahorro de un año es 60,000 × 12 × la diferencia: 18,900 dólares con la estimación, entre 4,400 y 33,400 en los extremos del intervalo, contra 4,000 dólares de costo."}
+}

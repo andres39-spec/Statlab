@@ -10,6 +10,7 @@ use statlab_report::i18n::{Localized, dialogs as dl};
 
 use super::analyses::{initial_columns, numeric_columns, words};
 use super::gage_dialogs::{number_box, number_reader};
+use super::remember::{either, given};
 use super::tools::{Form, Tool, column_choice, empty, radios};
 
 fn any(_: f64) -> Option<Localized> {
@@ -27,10 +28,10 @@ fn positive(value: f64) -> Option<Localized> {
 /// Pre-Control: the readings and the specification, with the target for one limit.
 pub(crate) fn pre_control(tool: Tool) -> Form {
     let numeric = numeric_columns(&tool.worksheet().worksheet);
-    let column = RwSignal::new(initial_columns(&numeric, tool).first().map_or(-1, |&c| c as i64));
-    let lower_text = RwSignal::new(String::new());
-    let upper_text = RwSignal::new(String::new());
-    let target_text = RwSignal::new(String::new());
+    let column = tool.start("column", initial_columns(&numeric, tool).first().map_or(-1, |&c| c as i64));
+    let lower_text = tool.start("lsl", String::new());
+    let upper_text = tool.start("usl", String::new());
+    let target_text = tool.start("target", String::new());
     let lower = number_reader(tool, lower_text, any);
     let upper = number_reader(tool, upper_text, any);
     let target = number_reader(tool, target_text, any);
@@ -99,8 +100,9 @@ struct Typed {
     read: Read,
 }
 
-fn typed(tool: Tool, check: fn(f64) -> Option<Localized>) -> Typed {
-    let text = RwSignal::new(String::new());
+/// `path` is where the settings keep it.
+fn typed(tool: Tool, path: &str, check: fn(f64) -> Option<Localized>) -> Typed {
+    let text = tool.start(path, String::new());
     Typed { text, read: number_reader(tool, text, check) }
 }
 
@@ -117,17 +119,38 @@ impl Typed {
 pub(crate) fn oee(tool: Tool) -> Form {
     let numeric = numeric_columns(&tool.worksheet().worksheet);
     let all = (0..tool.worksheet().worksheet.columns.len()).collect::<Vec<usize>>();
-    let entry = RwSignal::new(if numeric.is_empty() { "numbers" } else { "columns" });
-    let split = RwSignal::new("one");
-    let time_unit = RwSignal::new("minutes");
-    let cycle_unit = RwSignal::new("seconds");
-    let col = || RwSignal::new(-1_i64);
-    let (labels, planned, downtime, breakdowns, setups, small_stops, cycle, total, good, startup) =
-        (col(), col(), col(), col(), col(), col(), col(), col(), col(), col());
-    let cycle_value = typed(tool, positive);
-    let (t_planned, t_downtime, t_breakdowns, t_setups, t_small) =
-        (typed(tool, positive), typed(tool, not_negative), typed(tool, not_negative), typed(tool, not_negative), typed(tool, not_negative));
-    let (t_total, t_good, t_startup) = (typed(tool, positive), typed(tool, not_negative), typed(tool, not_negative));
+    let entry = tool.start("entry", if numeric.is_empty() { "numbers" } else { "columns" });
+    let split = tool.start_from("one", |saved| {
+        either(["breakdowns", "setups", "numbers.breakdowns", "numbers.setups"].iter().any(|path| given(saved, path)), "split", "one")
+    });
+    let time_unit = tool.start("timeUnit", "minutes");
+    let cycle_unit = tool.start("cycleUnit", "seconds");
+    let col = |path: &str| tool.start(path, -1_i64);
+    let (labels, planned, downtime, breakdowns, setups, small_stops, cycle, total, good, startup) = (
+        col("labels"),
+        col("planned"),
+        col("downtime"),
+        col("breakdowns"),
+        col("setups"),
+        col("smallStops"),
+        col("cycle"),
+        col("total"),
+        col("good"),
+        col("startupRejects"),
+    );
+    let cycle_value = typed(tool, "cycleValue", positive);
+    let (t_planned, t_downtime, t_breakdowns, t_setups, t_small) = (
+        typed(tool, "numbers.planned", positive),
+        typed(tool, "numbers.downtime", not_negative),
+        typed(tool, "numbers.breakdowns", not_negative),
+        typed(tool, "numbers.setups", not_negative),
+        typed(tool, "numbers.smallStops", not_negative),
+    );
+    let (t_total, t_good, t_startup) = (
+        typed(tool, "numbers.total", positive),
+        typed(tool, "numbers.good", not_negative),
+        typed(tool, "numbers.startupRejects", not_negative),
+    );
     let cycle_error = Memo::new(move |_| {
         cycle_value.read.with(|(_, error)| error.clone()).or_else(|| {
             let has = cycle_value.read.with(|(value, _)| value.is_some());

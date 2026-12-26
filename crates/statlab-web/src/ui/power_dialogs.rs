@@ -93,11 +93,19 @@ fn power(tool: Tool, test: &'static str) -> Form {
     let proportion = test.contains("proportion");
     let variance = test.contains("variance");
     let anova = test == "one-way";
+    // Where the settings keep the effects.
+    let key = if proportion {
+        "proportions"
+    } else if variance {
+        "ratios"
+    } else {
+        "differences"
+    };
     let least = if matches!(test, "one-z" | "one-proportion" | "two-proportions") { 1.0 } else { 2.0 };
 
-    let sizes_text = RwSignal::new(String::new());
-    let effects_text = RwSignal::new(String::new());
-    let powers_text = RwSignal::new(String::new());
+    let sizes_text = tool.start("sizes", String::new());
+    let effects_text = tool.start(key, String::new());
+    let powers_text = tool.start("powers", String::new());
     let sizes = read_list(
         tool,
         sizes_text,
@@ -116,16 +124,16 @@ fn power(tool: Tool, test: &'static str) -> Form {
     let effects = read_list(tool, effects_text, effect_check, effect_problem);
     let powers = read_list(tool, powers_text, between, dl::pwPowerInvalid);
 
-    let sigma_text = RwSignal::new(if proportion || variance { String::new() } else { "1".to_owned() });
+    let sigma_text = tool.start("sigma", if proportion || variance { String::new() } else { "1".to_owned() });
     let sigma = read_one(tool, sigma_text, positive, dl::basicPositiveInvalid);
-    let proportion_text = RwSignal::new(String::new());
+    let proportion_text = tool.start(if test == "two-proportions" { "baseline" } else { "hypothesized" }, String::new());
     let other = read_one(tool, proportion_text, between, dl::pwOneProportionInvalid);
-    let levels_text = RwSignal::new("3".to_owned());
+    let levels_text = tool.start("levels", "3".to_owned());
     let levels = read_one(tool, levels_text, |value| value.fract() == 0.0 && (2.0..=1000.0).contains(&value), dl::pwLevelsInvalid);
-    let scale = RwSignal::new("stdev");
-    let method = RwSignal::new("f");
-    let alternative = RwSignal::new("not-equal");
-    let alpha_text = RwSignal::new("0.05".to_owned());
+    let scale = tool.start("scale", "stdev");
+    let method = tool.start("method", "f");
+    let alternative = tool.start("alternative", "not-equal");
+    let alpha_text = tool.start("alpha", "0.05".to_owned());
     let alpha = read_one(tool, alpha_text, between, dl::pwAlphaInvalid);
 
     let given = Signal::derive(move || [sizes, effects, powers].iter().filter(|list| list.with(|(values, _)| values.is_some())).count());
@@ -148,13 +156,6 @@ fn power(tool: Tool, test: &'static str) -> Form {
         can_submit,
         submit: Rc::new(move || {
             let list = |memo: Memo<List>| memo.get_untracked().0.unwrap_or_default();
-            let key = if proportion {
-                "proportions"
-            } else if variance {
-                "ratios"
-            } else {
-                "differences"
-            };
             let mut settings = json!({ "sizes": list(sizes), key: list(effects), "powers": list(powers) });
             let one = |memo: Memo<(Option<f64>, Option<String>)>| memo.get_untracked().0;
             match test {

@@ -44,7 +44,13 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
             en: "Correlation, covariance, outliers and Poisson fit",
             es: "Correlación, covarianza, valores atípicos y ajuste de Poisson",
         },
-        tools: &["stat.basic.correlation", "stat.basic.covariance", "stat.basic.outlier", "stat.basic.poisson-fit"],
+        tools: &[
+            "stat.basic.correlation",
+            "stat.basic.covariance",
+            "stat.basic.outlier",
+            "stat.basic.poisson-fit",
+            "graph.advanced.correlogram",
+        ],
     },
     FormulaSection { heading: Localized { en: "One-way ANOVA", es: "ANOVA de un factor" }, tools: &["stat.anova.one-way"] },
     FormulaSection { heading: Localized { en: "Analysis of means", es: "Análisis de medias" }, tools: &["stat.anova.means"] },
@@ -58,7 +64,7 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
     },
     FormulaSection {
         heading: Localized { en: "Tables", es: "Tablas" },
-        tools: &["stat.tables.tally", "stat.tables.cross-tabulation", "stat.tables.chi-square-fit"],
+        tools: &["stat.tables.tally", "stat.tables.cross-tabulation", "stat.tables.chi-square-fit", "stat.tables.tabulated"],
     },
     FormulaSection {
         heading: Localized { en: "Nonparametric tests", es: "Pruebas no paramétricas" },
@@ -294,6 +300,16 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         heading: Localized { en: "Contour, surface and wireframe plots", es: "Gráficas de contorno, de superficie y de malla" },
         tools: &["graph.3d.contour", "graph.3d.surface", "graph.3d.wireframe"],
     },
+    // P10: the parallel coordinates, binned scatter and wafer plots.
+    FormulaSection {
+        heading: Localized { en: "Parallel coordinates plot", es: "Gráfica de coordenadas paralelas" },
+        tools: &["graph.advanced.parallel"],
+    },
+    FormulaSection {
+        heading: Localized { en: "Binned scatterplot", es: "Gráfica de dispersión agrupada" },
+        tools: &["graph.advanced.binned-scatterplot"],
+    },
+    FormulaSection { heading: Localized { en: "Wafer plot", es: "Gráfica de oblea" }, tools: &["graph.advanced.wafer"] },
     FormulaSection {
         heading: Localized { en: "End-count and B vs C tests", es: "Pruebas de conteo de extremos y B vs C" },
         tools: &[
@@ -321,7 +337,28 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
     FormulaSection { heading: Localized { en: "Probability plots", es: "Gráficas de probabilidad" }, tools: &["graph.probability"] },
     FormulaSection {
         heading: Localized { en: "Graphs", es: "Gráficas" },
-        tools: &["graph.histogram", "graph.interval", "graph.scatterplot", "graph.matrix", "graph.bar", "graph.pie"],
+        tools: &[
+            "graph.histogram",
+            "graph.interval",
+            "graph.scatterplot",
+            "graph.matrix",
+            "graph.bar",
+            "graph.pie",
+            "graph.advanced.heatmap",
+            "graph.builder",
+        ],
+    },
+    // P10: the Assistant's report cards.
+    FormulaSection {
+        heading: Localized { en: "The Assistant's report cards", es: "Las boletas de revisión del Asistente" },
+        tools: &[
+            "assistant.msa",
+            "assistant.capability",
+            "assistant.tests",
+            "assistant.regression",
+            "assistant.doe",
+            "assistant.control-charts",
+        ],
     },
 ];
 

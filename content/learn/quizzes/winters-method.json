@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "Sales double every summer, and the summer rise grows as the business grows. Which model?", "es": "Las ventas se duplican cada verano, y el aumento crece con el negocio. ¿Qué modelo?"},
+      "options": [
+        {"right": true, "text": {"en": "Multiplicative", "es": "Multiplicativo"},
+         "why": {"en": "The season is a percentage of the level, so it grows with it.", "es": "La temporada es un porcentaje del nivel, así que crece con él."}},
+        {"text": {"en": "Either one, since both have a season", "es": "Cualquiera, porque los dos tienen temporada"},
+         "why": {"en": "They part company as the level moves.", "es": "Se separan en cuanto el nivel se mueve."}},
+        {"text": {"en": "Additive", "es": "Aditivo"},
+         "why": {"en": "That would add the same number of units every summer.", "es": "Ese sumaría las mismas unidades cada verano."}}
+      ]
+    },
+    {
+      "text": {"en": "What do the three weights control?", "es": "¿Qué controlan los tres pesos?"},
+      "options": [
+        {"right": true, "text": {"en": "How fast level, trend and season follow new data", "es": "Qué tan rápido siguen a los datos el nivel, la tendencia y la temporada"},
+         "why": {"en": "Near 1 they jump with each value; near 0 they hardly learn.", "es": "Cerca de 1 saltan con cada valor; cerca de 0 casi no aprenden."}},
+        {"text": {"en": "How much each of the three adds to the forecast", "es": "Cuánto aporta cada uno de los tres al pronóstico"},
+         "why": {"en": "All three always enter in full. The weights decide how they are updated.", "es": "Los tres siempre entran completos. Los pesos deciden cómo se actualizan."}},
+        {"text": {"en": "How many months ahead the forecast will reach", "es": "Cuántos meses adelante llegará el pronóstico"},
+         "why": {"en": "You choose that separately.", "es": "Eso se elige aparte."}}
+      ]
+    },
+    {
+      "text": {"en": "The method fits four years very well. Where should you still be careful?", "es": "El método se ajusta muy bien a cuatro años. ¿Dónde hay que tener cuidado aún?"},
+      "options": [
+        {"right": true, "text": {"en": "With forecasts far ahead, and with changes it can't know", "es": "Con pronósticos lejanos y con cambios que no puede conocer"},
+         "why": {"en": "A new competitor isn't in the past. Check each new month against its range.", "es": "Un competidor nuevo no está en el pasado. Compara cada mes nuevo con su rango."}},
+        {"text": {"en": "With the summer months, since they are the largest of the year", "es": "Con los meses de verano, porque son los más grandes del año"},
+         "why": {"en": "The method expects them; they are its strong point.", "es": "El método los espera; son su punto fuerte."}},
+        {"text": {"en": "Nowhere: a good fit to the past makes the future certain", "es": "En ninguno: un buen ajuste al pasado asegura el futuro"},
+         "why": {"en": "It fits what happened. The future hasn't.", "es": "Se ajusta a lo que pasó. El futuro no ha pasado."}}
+      ]
+    }
+  ]
+}

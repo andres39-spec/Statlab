@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "The control plan says: \"Check the torque regularly.\" What will happen on the night shift?", "es": "El plan de control dice: \"Revisar el par regularmente\". ¿Qué va a pasar en el turno de noche?"},
+      "options": [
+        {"text": {"en": "The torque will stay right, because it is now in the plan", "es": "El par se mantendrá bien, porque ya está en el plan"},
+         "why": {"en": "Paper holds nothing. What holds the torque is the check and the reaction.", "es": "El papel no sostiene nada. Lo que sostiene el par es la revisión y la reacción."}},
+        {"right": true, "text": {"en": "Each person will check it at a different pace, or not at all", "es": "Cada quien lo revisará a su ritmo, o nadie"},
+         "why": {"en": "A plan works when it says which tool, how many pieces, how often and what to do if they fail.", "es": "Un plan funciona cuando dice con qué herramienta, cuántas piezas, cada cuánto y qué hacer si fallan."}},
+        {"text": {"en": "Everyone will check it every hour, as good practice asks", "es": "Todos lo revisarán cada hora, como pide la buena práctica"},
+         "why": {"en": "Good practice isn't written on the sheet, and the night is busy.", "es": "La buena práctica no está escrita en la hoja, y la noche es pesada."}}
+      ]
+    },
+    {
+      "text": {"en": "Which line of a control plan is most often missing and matters most at 3 a.m.?", "es": "¿Qué renglón de un plan de control falta más seguido y es el que más importa a las 3 a.m.?"},
+      "options": [
+        {"text": {"en": "The history of the changes to the drawing of the part", "es": "El historial de cambios del plano de la pieza"},
+         "why": {"en": "It belongs with the drawing.", "es": "Va con el plano."}},
+        {"right": true, "text": {"en": "What to do when the check fails", "es": "Qué hacer cuando la revisión falla"},
+         "why": {"en": "The reaction plan says whom to call, what to hold and when to stop, so nobody has to invent it in the middle of the night.", "es": "El plan de reacción dice a quién llamar, qué retener y cuándo parar, para que nadie tenga que inventarlo a media noche."}},
+        {"text": {"en": "The name of the engineer who wrote the document", "es": "El nombre del ingeniero que escribió el documento"},
+         "why": {"en": "Useful for revisions, and little help while bad parts are coming out.", "es": "Sirve para las revisiones, y ayuda poco mientras salen piezas malas."}}
+      ]
+    },
+    {
+      "text": {"en": "How should a team choose what goes into the control plan?", "es": "¿Cómo debe elegir un equipo lo que va en el plan de control?"},
+      "options": [
+        {"text": {"en": "The checks that take the least time, so that they do get done", "es": "Las revisiones que toman menos tiempo, para que sí se hagan"},
+         "why": {"en": "Ease matters after importance. A quick check of something harmless protects nobody.", "es": "La facilidad va después de la importancia. Revisar rápido algo inofensivo no protege a nadie."}},
+        {"right": true, "text": {"en": "The few inputs shown to drive the result, and the key results", "es": "Las pocas entradas que mueven el resultado, y los resultados clave"},
+         "why": {"en": "Holding the inputs prevents defects; checking only the results finds them late. A long list gets no attention.", "es": "Sostener las entradas evita defectos; revisar solo los resultados los encuentra tarde. A una lista larga nadie le hace caso."}},
+        {"text": {"en": "Every dimension on the drawing, so that nothing is ever left out", "es": "Todas las dimensiones del plano, para que nunca quede nada fuera"},
+         "why": {"en": "With eighty checks a shift, people fill in the form without measuring.", "es": "Con ochenta revisiones por turno, la gente llena el formato sin medir."}}
+      ]
+    }
+  ]
+}

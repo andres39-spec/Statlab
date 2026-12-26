@@ -274,6 +274,13 @@ pub fn build_example(example: &Example, lang: Lang, run_step: &mut RunStep, now:
         now,
     };
     let workspace = super::workspace::example_workspace(example.id, lang, &output, &created_at);
-    let content = ProjectContent { worksheet, info, output: Js::Array(output), report: example_report_settings(&report), workspace };
+    let content = ProjectContent {
+        worksheet,
+        info,
+        output: Js::Array(output),
+        report: example_report_settings(&report),
+        workspace,
+        plant_floor: Js::Null,
+    };
     Ok(BuiltExample { content, report })
 }

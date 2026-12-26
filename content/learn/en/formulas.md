@@ -145,7 +145,14 @@ S₁ = Q(w),   S₂ = Q(w)(2Q(v) − Q(w)),   w = u + (v − u)/(1 − r),   Q =
 Eⱼ = N · P(category j),   χ² = Σ (Oⱼ − Eⱼ)² / Eⱼ
 ```
 
-See [correlation](learn:correlation), [covariance](learn:covariance), the [outlier test](learn:outlier-test) and the [goodness-of-fit test for Poisson](learn:poisson-goodness-of-fit-test).
+- **Correlogram**: every pair of k columns, m = k(k − 1)/2 tests. The critical |r| is the smallest that n rows tell from 0 for one pair alone; with no correlation anywhere, m·α pairs pass by chance. Holm's p-values, taken with the p-values sorted, hold the chance of even one false finding among the m at α whatever the dependence among the pairs. The clustered order is the dendrogram's, by average linkage on 1 − r.
+
+```formula
+r* = t / √(t² + n − 2),   t = t(1 − α/2; n − 2),   expected by chance: m · α
+p̃₍ᵢ₎ = max over j ≤ i of min( (m − j + 1) · p₍ⱼ₎, 1 )
+```
+
+See [correlation](learn:correlation), the [correlogram](learn:correlogram), [covariance](learn:covariance), the [outlier test](learn:outlier-test) and the [goodness-of-fit test for Poisson](learn:poisson-goodness-of-fit-test).
 
 ## One-way ANOVA
 
@@ -258,7 +265,9 @@ Goodness of fit:       Eᵢ = N · wᵢ / Σw,   χ² = Σ (Oᵢ − Eᵢ)² / E
 - **The test proportions wᵢ** are 1 for equal proportions, the proportions given (which must add up to 1) or the historical counts, each divided by their total.
 - **The reading warns** when the chi-square approximation may be rough: in a cross tabulation when any expected count is below 5, and again when one is below 1; in the goodness-of-fit test when more than 20% of them are below 5.
 
-See [tally](learn:tally), [cross tabulation and chi-square](learn:cross-tabulation-chi-square) and [chi-square goodness-of-fit test](learn:chi-square-goodness-of-fit-test).
+- **Tabulated statistics** gives each combination of one to three factors the statistics of its own values, as Descriptive statistics does (n − 1 in the standard deviation, quartiles at rank (n + 1)p). A margin takes all its rows together, so its mean weighs each cell by its count, Σnᵢx̄ᵢ/Σnᵢ, and is not the mean of the cells' means. The percents are of the values present: a cell's N over its row's, its column's or its table's.
+
+See [tally](learn:tally), [tabulated statistics](learn:tabulated-statistics), [cross tabulation and chi-square](learn:cross-tabulation-chi-square) and [chi-square goodness-of-fit test](learn:chi-square-goodness-of-fit-test).
 
 ## Nonparametric tests
 
@@ -1114,6 +1123,47 @@ dᵢ² = (uᵢ − u)² + (vᵢ − v)²,   wᵢ = 1/dᵢ²
 
 Every ẑ lies between the smallest and largest Z, and the surface passes through each row. The contour levels are the multiples of the smallest step 1, 2, 2.5 or 5 × 10ᵏ that puts at most 6 levels strictly between the lowest and highest node, or the number asked for spaced evenly between them. StatLab takes every sum with a correctly rounded sum and each weight as the nearest row's d² over this row's, so none overflows. See the [contour plot](learn:contour-plot).
 
+## Parallel coordinates plot
+
+Each axis runs over its own column's range, over all the columns' common range, or in standard deviations from the column's mean, and a flipped axis takes 1 less its place:
+
+```formula
+place = (x − x_min)/(x_max − x_min)          by each column's range
+z = (x − x̄)/s                               by z-scores, all axes on one scale
+```
+
+Each pair of neighboring axes is compared by Pearson's r over the rows with both values, with its t test on N − 2 degrees of freedom; a pattern is named only when p < 0.05/(axes − 1). For a group of k rows against the other n − k, each axis gives the share of pairs in which the group's row is the higher, ties counting a half (Mann-Whitney's U over k(n − k)), and whether the two ranges stay apart. Luck alone keeps them apart on one axis unrelated to the groups with probability
+
+```formula
+P = 2 / C(n, k)
+```
+
+and the sum of these over the axes bounds the chance that at least one does. See [parallel coordinates plots](learn:parallel-coordinates-plot).
+
+## Binned scatterplot
+
+Automatic bins take Scott's width for two variables on each axis, rounded down to 1, 2, 2.5 or 5 × 10ᵏ, with the edges at its whole multiples:
+
+```formula
+h = 3.5·s / n^(1/4)
+bin of x = ⌊(x − start)/h⌋
+nearest hexagon: least (Δx/w)² + ¾(Δy/h)²
+```
+
+A value on an edge, or within a billionth of a width of it, belongs to the bin above. Hexagons' centers stand in rows h apart, every second row half a width w along. The correlation, the least-squares line and each strip's mean and standard error s/√n come from the points themselves, not from the bins. See [binned scatterplots](learn:binned-scatterplot).
+
+## Wafer plot
+
+With the sites' values v at (x, y) mm from the wafer's center, r their distance from it and R the wafer's radius:
+
+```formula
+Non-uniformity by range = (v_max − v_min)/(2·v̄) × 100%,   by σ = s/v̄ × 100%
+v = b₀ + b₁(x/R) + b₂(y/R) + b₃(r/R)²
+edge less center = b₃,   side to side = 2√(b₁² + b₂²) toward atan2(b₂, b₁)
+```
+
+The bowl and the tilt are fitted together by least squares, each tested by the F test of what the fit loses without it, and named only when p < 0.05 over the patterns looked at (two for each map). The rings have equal widths, and a site on a border belongs to the outer one. For dies, the yield is the passing dies over all of them; the lowest ring and the lowest quadrant are each compared with the rest of the wafer by Fisher's exact test, its p-value multiplied by how many rings or quadrants were compared. The shading is Shepard's inverse-distance mean of the sites, as for the contour plot. See [wafer plots](learn:wafer-plot).
+
 ## End-count and B vs C tests
 
 Tukey's end count compares two groups of n₁ and n₂ values. The group holding the highest value alone (its maximum above the other's) is the high group, provided the other holds the lowest value alone; otherwise the count is 0. With the high group's values xᵢ and the other's yⱼ:
@@ -1296,7 +1346,25 @@ R-sq = 1 − SSE / Σ(y − ȳ)² = r²
 
 - **Bar chart**: a percent of all bars is a bar's value divided by the total of every bar; a percent within a category divides by that category's total, so each category's bars add up to 100%.
 - **Pie chart**: each slice's angle is 360° × its value / the pie's total.
+- **Graph builder**: its pictures use the formulas of the graphs above. To tell what stands out from luck, it tests the means of one factor at a time by Welch's test (see [One-way ANOVA](learn:one-way-anova)), counts by Pearson's chi-square where every expected count is at least 5, and a numeric X by one slope for every group, b = Σ(x − x̄ᵢ)(y − ȳᵢ) / Σ(x − x̄ᵢ)² with x̄ᵢ and ȳᵢ each group's own means, by Student's t on N − g − 1 degrees of freedom for g groups. With m tests in one picture, each is read against 0.05/m.
+- **Heatmap**: each cell is the chosen statistic of its rows; the mean of a row, a column or the map is the mean of its cells, every cell alike. The color bands part at multiples of the smallest round step (1, 2, 2.5 or 5 × a power of 10) that puts at most 6 breaks strictly between the lowest and the highest cell, or, with a center, at even steps either side of it. Clustered lines follow average linkage on the distances between their cells.
 - **Histogram**: about √N bars of equal width, from 5 to 25, centred on round numbers and never narrower than the data's resolution.
+
+## The Assistant's report cards
+
+Each check runs the command it names on the data; these are the numbers a card adds. A check of k hypothesis tests cautions when k·(smallest p) < 0.01. Of N points, up to 1 + ⌊N/50⌋ outside the limits are allowed; 3 or more that make over a tenth of them say Stop.
+
+```formula
+margin of a standard deviation (95%)     1.96/√(2(n − 1))
+farthest residual                        tᵢ = rᵢ√((ν − 1)/(ν − rᵢ²)),   p = 2·m·P(t(ν − 1) > |tᵢ|)
+Cook's distance                          Dᵢ = rᵢ²/p · hᵢ/(1 − hᵢ)
+points that follow one another           r₁ > 2.576/√n
+between subgroups                        σ̂(means)/(σ̂(within)/√n̄) above max(1.5, 1 + 2.6·0.91/√k)
+                                         or below min(0.6, 1 − 2.6·0.91/√k)
+two samples as one size                  n = ⌊2/(1/n₁ + 1/n₂)⌋
+```
+
+rᵢ is the standardized residual of m rows, ν the error's degrees of freedom, p the number of coefficients, hᵢ the leverage, n̄ the mean size of k subgroups. The other thresholds are in [the Assistant and its report cards](learn:assistant-report-cards).
 
 ## Frequently asked questions
 

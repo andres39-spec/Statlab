@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "Someone suggests turning on all eight tests, to miss nothing. What is the price?", "es": "Alguien propone activar las ocho pruebas, para que no se escape nada. ¿Cuál es el precio?"},
+      "options": [
+        {"text": {"en": "Wider control limits on the chart", "es": "Límites de control más anchos en la gráfica"},
+         "why": {"en": "The limits don't depend on the tests.", "es": "Los límites no dependen de las pruebas."}},
+        {"right": true, "text": {"en": "Many more false alarms", "es": "Muchas más falsas alarmas"},
+         "why": {"en": "Each test signals now and then by chance, and together they do so often. Begin with test 1 and add what you need.", "es": "Cada prueba da una señal de vez en cuando por azar, y juntas lo hacen seguido. Empieza con la prueba 1 y agrega lo que necesites."}},
+        {"text": {"en": "None: more tests are always better", "es": "Ninguno: más pruebas siempre es mejor"},
+         "why": {"en": "After ten alarms with no cause, people stop looking at the chart.", "es": "Tras diez alarmas sin causa, la gente deja de mirar la gráfica."}}
+      ]
+    },
+    {
+      "text": {"en": "Nine points in a row fall on the same side of the center line, all inside the limits. What does that usually mean?", "es": "Nueve puntos seguidos caen del mismo lado de la línea central, todos dentro de los límites. ¿Qué suele significar?"},
+      "options": [
+        {"right": true, "text": {"en": "The average has moved a little", "es": "El promedio se movió un poco"},
+         "why": {"en": "A new lot of material or a changed setting is typical: small, and there to stay.", "es": "Es típico de un lote nuevo o un ajuste cambiado: pequeño, y que llegó para quedarse."}},
+        {"text": {"en": "One part was measured wrong", "es": "Una pieza se midió mal"},
+         "why": {"en": "One bad reading makes one odd point, not nine alike.", "es": "Una lectura mala hace un punto raro, no nueve parecidos."}},
+        {"text": {"en": "The spread has become larger", "es": "La variación creció"},
+         "why": {"en": "Then points would scatter on both sides, farther out.", "es": "Entonces los puntos se dispersarían a ambos lados, más lejos."}}
+      ]
+    },
+    {
+      "text": {"en": "Fifteen points in a row hug the center line. Should the team celebrate?", "es": "Quince puntos seguidos se pegan a la línea central. ¿El equipo debe festejar?"},
+      "options": [
+        {"right": true, "text": {"en": "First check how the samples are taken", "es": "Primero revisar cómo se toman las muestras"},
+         "why": {"en": "Often each sample mixes two machines or two cavities, which makes the limits too wide. It can also be good news.", "es": "A menudo cada muestra mezcla dos máquinas o dos cavidades, y eso ensancha los límites. También puede ser buena noticia."}},
+        {"text": {"en": "Yes: the process has become much more even", "es": "Sí: el proceso se volvió mucho más parejo"},
+         "why": {"en": "Perhaps. Mixed samples give the same picture, so check before you say so.", "es": "Tal vez. Las muestras mezcladas dan la misma imagen, así que revisa antes de decirlo."}},
+        {"text": {"en": "No: it means that the process is about to fail", "es": "No: significa que el proceso está por fallar"},
+         "why": {"en": "The pattern predicts nothing of the kind.", "es": "El patrón no predice nada parecido."}}
+      ]
+    }
+  ]
+}

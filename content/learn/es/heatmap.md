@@ -5,7 +5,7 @@ slug: mapa-de-calor
 category: graphs
 tools: graph.advanced.heatmap
 related: correlogram, contour-plot, wafer-plot, multi-vari-chart, cross-tabulation-chi-square, bar-chart
-updated: 2026-12-02
+updated: 2026-12-25
 ---
 
 Un **mapa de calor** muestra una tabla de números como una cuadrícula de celdas de color: filas para una categoría, columnas para otra y un color para cada valor. Las celdas más oscuras o intensas representan valores mayores, así que el ojo encuentra los puntos calientes, las franjas y los bloques en segundos, incluso en una tabla demasiado grande para leerla celda por celda. Sirve para cualquier tabla de dos entradas: tasa de defectos por máquina y hora, tiempo muerto por línea y semana, o las correlaciones entre muchas variables.
@@ -43,9 +43,9 @@ Una planta registra los rechazos por cada 1,000 piezas en cuatro prensas de esta
 | P2 | 3.9 | 3.1 | 3.3 | 3.4 | 3.0 | 4.9 | 3.60 |
 | P3 | 8.4 | 3.5 | 3.0 | 2.6 | 3.3 | 2.8 | 3.93 |
 | P4 | 4.2 | 3.2 | 3.6 | 3.6 | 2.9 | 3.0 | 3.42 |
-| Media | 5.18 | 3.22 | 3.18 | 3.05 | 2.88 | 3.42 | 3.49 |
+| Media | 5.18 | 3.23 | 3.18 | 3.05 | 2.88 | 3.43 | 3.49 |
 
-Dibujado como mapa de calor con una escala secuencial de 2 a 9, aparecen tres rasgos a la vez:
+Dibujado como mapa de calor con una escala secuencial, aparecen tres rasgos a la vez:
 
 1. **Una celda muy oscura:** P3 el lunes, con 8.4 rechazos por mil, más del doble del promedio de la planta de 3.49.
 2. **Una columna del lunes más oscura.** Todas las prensas empeoran el lunes: 4.2, 3.9 y 4.2 para P1, P2 y P4, frente a sus promedios de martes a sábado de 2.76, 3.54 y 3.26. Eso apunta al arranque después del paro de fin de semana, como troqueles fríos o lubricación seca.
@@ -75,6 +75,10 @@ Saltan a la vista tres cosas. Una celda muy oscura: la prensa P3 los lunes, con 
 - **Mezclar denominadores muy distintos.** Una celda con 50 piezas y otra con 50,000 merecen distinta confianza. Señala las celdas de bajo volumen.
 
 ## Preguntas frecuentes
+
+### ¿Qué dibuja StatLab con esta tabla?
+
+Gráfica › Gráficas avanzadas › Mapa de calor toma los 24 promedios como filas de Prensa, Día y Tasa de rechazo. Cada celda es la media de sus filas (o su mediana, suma, cantidad, mínimo, máximo o desviación estándar; sin columna de valor, cuántas filas caen en ella), escrita en la celda cuando cabe, y las bandas de color se separan en números redondos. Junto al mapa da la media de cada fila y columna, la celda más alta, P3 el lunes con 8.4, con el promedio del resto de la fila de P3 (3.04) y del resto de la columna del lunes (4.1), para distinguir una celda caliente de una columna caliente, y la más baja, P1 el viernes con 2.3. Avisa que aquí cada celda tiene un solo valor; una celda con menos de 5 valores lleva un punto cuando otras tienen más. Una escala divergente alrededor de un centro que tú das, topes para los colores, y filas y columnas en el orden de los datos, ordenadas, por media o agrupadas son opciones del diálogo. El mapa no prueba nada: sigue con una [tabulación cruzada y chi-cuadrada](learn:cross-tabulation-chi-square) sobre los conteos.
 
 ### ¿Para qué se usa un mapa de calor en manufactura?
 

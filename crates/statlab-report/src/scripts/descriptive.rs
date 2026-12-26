@@ -26,13 +26,20 @@ fn decimals_of(value: f64) -> f64 {
     js::max(0.0, decimals as f64 - exponent)
 }
 
-/// `dataDecimals`: the most decimals any value has (at 6 significant digits), up to 10.
+/// `dataDecimals`: the most decimals any value has (at 6 significant digits), up to 10. A value that
+/// is a whole number of the units of the last decimal found so far has no more of them, and is told
+/// without writing it out, which 100,000 rows would feel.
 pub fn data_decimals<'a>(values: impl IntoIterator<Item = &'a CellValue>) -> usize {
+    const UNITS: [f64; 11] = [1.0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10];
     let mut most = 0.0;
     for value in values {
-        if let Some(x) = finite(value) {
-            most = js::max(most, decimals_of(x));
+        let Some(x) = finite(value) else { continue };
+        let Some(unit) = UNITS.get(most as usize) else { break };
+        let whole = (x * unit).round();
+        if whole.abs() < 1e15 && whole / unit == x {
+            continue;
         }
+        most = js::max(most, decimals_of(x));
     }
     js::min(most, 10.0) as usize
 }
@@ -119,6 +126,13 @@ print("Variable".ljust(16) + "".join(name.rjust(12) for name in statistics))
 for name, stats in result.items():
     print(name[:15].ljust(16) + "".join(f"{stats[s]:12.6g}" for s in statistics))
 "#;
+
+/// The Python function `describe`, for the commands that take Descriptive statistics' own numbers.
+pub(super) fn describe_code() -> &'static str {
+    let from = CODE.find("def describe").unwrap_or(0);
+    let to = CODE.find("\n\nresult = ").unwrap_or(CODE.len());
+    CODE[from..to].trim_end()
+}
 
 /// `descriptiveScript`: the Python that computes descriptive statistics of numeric columns, with
 /// their data written in, and the same data for the Rust engine. The meta is v1's `variables`.

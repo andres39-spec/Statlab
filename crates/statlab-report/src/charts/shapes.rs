@@ -43,10 +43,23 @@ pub enum ColorRole {
     Ramp5,
     Ramp6,
     Ramp7,
+    /// A diverging ramp of two hues about a neutral middle (Div5): blue below, orange above, each
+    /// arm receding to the middle, which sits near the background in light and dark alike.
+    Div1,
+    Div2,
+    Div3,
+    Div4,
+    Div5,
+    Div6,
+    Div7,
+    Div8,
+    Div9,
+    /// Dark in both modes, for text on the middle of the sequential ramp (Ramp4).
+    RampInk,
 }
 
 /// A color for each role, in the order of `ColorRole`.
-pub struct ChartPalette([&'static str; 25]);
+pub struct ChartPalette([&'static str; 35]);
 
 impl ChartPalette {
     pub fn color(&self, role: ColorRole) -> &'static str {
@@ -96,16 +109,43 @@ pub const APP_PALETTE: ChartPalette = ChartPalette([
     "var(--chart-ramp-5)",
     "var(--chart-ramp-6)",
     "var(--chart-ramp-7)",
+    "var(--chart-div-1)",
+    "var(--chart-div-2)",
+    "var(--chart-div-3)",
+    "var(--chart-div-4)",
+    "var(--chart-div-5)",
+    "var(--chart-div-6)",
+    "var(--chart-div-7)",
+    "var(--chart-div-8)",
+    "var(--chart-div-9)",
+    "var(--chart-ramp-ink)",
 ]);
 
 /// The sequential ramp, lowest first.
 pub const RAMP: [ColorRole; 7] =
     [ColorRole::Ramp1, ColorRole::Ramp2, ColorRole::Ramp3, ColorRole::Ramp4, ColorRole::Ramp5, ColorRole::Ramp6, ColorRole::Ramp7];
 
+/// The diverging ramp, lowest first: four steps, the neutral middle and four steps.
+pub const DIVERGING: [ColorRole; 9] = [
+    ColorRole::Div1,
+    ColorRole::Div2,
+    ColorRole::Div3,
+    ColorRole::Div4,
+    ColorRole::Div5,
+    ColorRole::Div6,
+    ColorRole::Div7,
+    ColorRole::Div8,
+    ColorRole::Div9,
+];
+
+/// The diverging ramp in seven steps (the wafer plot's), its middle and its ends the same.
+pub const DIVERGING_7: [ColorRole; 7] =
+    [ColorRole::Div1, ColorRole::Div3, ColorRole::Div4, ColorRole::Div5, ColorRole::Div6, ColorRole::Div7, ColorRole::Div9];
+
 pub const PRINT_PALETTE: ChartPalette = ChartPalette([
     "#1f4fbf", "#e3eafa", "#b42318", "#1b1f24", "#57606b", "#b8bec7", "#ffffff", "#e8eaed", "#b42318", "#1f4fbf", "#c2410c", "#0d9488",
     "#7e22ce", "#a16207", "#db2777", "#65a30d", "#15803d", "#b42318", "#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac",
-    "#0e3d7e",
+    "#0e3d7e", "#0e3d7e", "#2068c0", "#64a5ee", "#b3d3f8", "#eeefee", "#fac9ab", "#ec9259", "#bb4d14", "#722405", "#1b1f24",
 ]);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -181,6 +221,18 @@ pub enum Kind {
     },
 }
 
+/// A data point a shape stands for: which one it is (its plot in the result, its series in the
+/// plot and its place in the series, as `brush::rows` maps them to worksheet rows) and where it
+/// sits in the drawing.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Mark {
+    pub plot: u32,
+    pub series: u32,
+    pub index: u32,
+    pub x: f64,
+    pub y: f64,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Shape {
     /// Names a shape for tests and styling; it draws nothing.
@@ -189,13 +241,17 @@ pub struct Shape {
     /// What the mark shows, as a tooltip on screen (an SVG title); not drawn in PDFs.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tip: Option<String>,
+    /// The data points it stands for, so they can be selected on screen: its own and, in a graph of
+    /// many thousands, those hidden under it. For the screen only: never in a file or a saved result.
+    #[serde(skip)]
+    pub marks: Vec<Mark>,
     #[serde(flatten)]
     pub kind: Kind,
 }
 
 impl From<Kind> for Shape {
     fn from(kind: Kind) -> Shape {
-        Shape { part: None, tip: None, kind }
+        Shape { part: None, tip: None, marks: Vec::new(), kind }
     }
 }
 
@@ -264,6 +320,13 @@ impl Shape {
         self
     }
 
+    /// The data points it stands for, each the `index`th of `series`, at (x, y).
+    pub fn stands_for(mut self, series: usize, points: impl IntoIterator<Item = (usize, f64, f64)>) -> Shape {
+        let marks = points.into_iter().map(|(index, x, y)| Mark { plot: 0, series: series as u32, index: index as u32, x, y });
+        self.marks.extend(marks);
+        self
+    }
+
     /// `shape.part === part`.
     pub fn is_part(&self, part: &str) -> bool {
         self.part.as_deref() == Some(part)
@@ -280,6 +343,31 @@ pub struct Drawing {
     /// Text size in drawing units.
     pub font_size: f64,
     pub shapes: Vec<Shape>,
+}
+
+impl Drawing {
+    /// Its data points as those of the result's `plot`th plot (each drawing starts as the first).
+    pub fn as_plot(mut self, plot: usize) -> Drawing {
+        for mark in self.shapes.iter_mut().flat_map(|shape| &mut shape.marks) {
+            mark.plot = plot as u32;
+        }
+        self
+    }
+
+    /// How many data points it stands for, and how many of them are drawn: fewer when a graph of
+    /// many thousands leaves out those hidden under others.
+    pub fn drawn(&self) -> (usize, usize) {
+        self.shapes.iter().fold((0, 0), |(all, drawn), shape| {
+            let here = shape.marks.len();
+            let shown = match &shape.kind {
+                Kind::Path { points, .. } => points.len().min(here),
+                // A dot of a dotplot stands for the values its key says.
+                _ if shape.is_part("dot") => here,
+                _ => here.min(1),
+            };
+            (all + here, drawn + shown)
+        })
+    }
 }
 
 pub const FONT_FAMILY: &str = "system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
@@ -398,20 +486,34 @@ pub fn drawing_to_svg(drawing: &Drawing, palette: &ChartPalette) -> String {
     svg
 }
 
-fn moved(shape: &Shape, dy: f64) -> Shape {
+/// The shape moved right by dx and down by dy.
+pub(crate) fn moved(shape: &Shape, dx: f64, dy: f64) -> Shape {
     let mut shape = shape.clone();
+    for mark in &mut shape.marks {
+        mark.x += dx;
+        mark.y += dy;
+    }
     match &mut shape.kind {
-        Kind::Line { y1, y2, .. } => {
+        Kind::Line { x1, y1, x2, y2, .. } => {
+            *x1 += dx;
+            *x2 += dx;
             *y1 += dy;
             *y2 += dy;
         }
         Kind::Polygon { points, .. } | Kind::Path { points, .. } => {
             for point in points {
+                point[0] += dx;
                 point[1] += dy;
             }
         }
-        Kind::Circle { cy, .. } => *cy += dy,
-        Kind::Rect { y, .. } | Kind::Text { y, .. } => *y += dy,
+        Kind::Circle { cx, cy, .. } => {
+            *cx += dx;
+            *cy += dy;
+        }
+        Kind::Rect { x, y, .. } | Kind::Text { x, y, .. } => {
+            *x += dx;
+            *y += dy;
+        }
     }
     shape
 }
@@ -426,7 +528,7 @@ pub fn stack_drawings(drawings: &[Drawing], label: &str) -> Option<Drawing> {
             let mut shapes = Vec::new();
             let mut width = f64::NEG_INFINITY;
             for drawing in drawings {
-                shapes.extend(drawing.shapes.iter().map(|shape| moved(shape, top)));
+                shapes.extend(drawing.shapes.iter().map(|shape| moved(shape, 0.0, top)));
                 top += drawing.height;
                 width = js::max(width, drawing.width);
             }

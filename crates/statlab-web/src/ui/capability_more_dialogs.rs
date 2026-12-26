@@ -43,8 +43,8 @@ struct Limits {
 }
 
 fn limits(tool: Tool, required: bool) -> Limits {
-    let lsl_text = RwSignal::new(String::new());
-    let usl_text = RwSignal::new(String::new());
+    let lsl_text = tool.start("lsl", String::new());
+    let usl_text = tool.start("usl", String::new());
     let lsl = number_reader(tool, lsl_text, any);
     let usl = number_reader(tool, usl_text, any);
     let problem = Memo::new(move |_| {
@@ -83,7 +83,7 @@ impl Limits {
 
 /// One numeric column.
 fn one_column(tool: Tool, numeric: &[usize]) -> RwSignal<Vec<usize>> {
-    RwSignal::new(initial_columns(numeric, tool).into_iter().take(1).collect::<Vec<usize>>())
+    tool.start("columns", initial_columns(numeric, tool).into_iter().take(1).collect::<Vec<usize>>())
 }
 
 fn column_field(tool: Tool, label: Localized, numeric: Vec<usize>, chosen: RwSignal<Vec<usize>>) -> AnyView {
@@ -105,7 +105,7 @@ pub(crate) fn nonnormal(tool: Tool) -> Form {
     let numeric = numeric_columns(&tool.worksheet().worksheet);
     let chosen = one_column(tool, &numeric);
     let spec = limits(tool, true);
-    let distribution = RwSignal::new("lognormal");
+    let distribution = tool.start("distribution", "lognormal");
     let can = spec;
     let can_submit = Signal::derive(move || chosen.with(Vec::len) == 1 && can.ok());
     let submit_spec = spec;
@@ -150,7 +150,7 @@ pub(crate) fn nonparametric(tool: Tool) -> Form {
     let numeric = numeric_columns(&tool.worksheet().worksheet);
     let chosen = one_column(tool, &numeric);
     let spec = limits(tool, true);
-    let level_text = RwSignal::new("95".to_owned());
+    let level_text = tool.start_level("confidence");
     let level = number_reader(tool, level_text, level_range);
     let can = spec;
     let can_submit = Signal::derive(move || chosen.with(Vec::len) == 1 && can.ok() && level.with(|r| r.0.is_some()));
@@ -186,8 +186,8 @@ pub(crate) fn box_cox(tool: Tool) -> Form {
     let numeric = numeric_columns(&tool.worksheet().worksheet);
     let chosen = one_column(tool, &numeric);
     let spec = limits(tool, false);
-    let lambda_choice = RwSignal::new("rounded");
-    let lambda_text = RwSignal::new(String::new());
+    let lambda_choice = tool.start("lambdaChoice", "rounded");
+    let lambda_text = tool.start("lambda", String::new());
     let lambda = number_reader(tool, lambda_text, lambda_range);
     let can = spec;
     let can_submit = Signal::derive(move || {
@@ -241,14 +241,14 @@ pub(crate) fn box_cox(tool: Tool) -> Form {
 /// or one subgroup a row across columns; the limits; and, for between/within, the estimate within.
 fn grouped(tool: Tool, batch: bool) -> Form {
     let numeric = numeric_columns(&tool.worksheet().worksheet);
-    let layout = RwSignal::new("column");
+    let layout = tool.start("layout", "column");
     let chosen = one_column(tool, &numeric);
-    let size_mode = RwSignal::new(if batch { "column" } else { "number" });
-    let size_text = RwSignal::new(String::new());
-    let size_column = RwSignal::new(-1);
+    let size_mode = tool.start("subgroup.kind", if batch { "column" } else { "number" });
+    let size_text = tool.start("subgroup.value", String::new());
+    let size_column = tool.start("subgroup.column", -1);
     let spec = limits(tool, true);
-    let method = RwSignal::new("pooled");
-    let unbiased = RwSignal::new(true);
+    let method = tool.start("method", "pooled");
+    let unbiased = tool.start("unbiased", true);
     let size_number = Memo::new(move |_| size_text.with(|text| whole_number(text, 2.0)));
     let size_ok = Signal::derive(move || {
         layout.get() == "rows" || if size_mode.get() == "number" { size_number.get().is_some() } else { size_column.get() >= 0 }
@@ -382,12 +382,12 @@ pub(crate) fn batch(tool: Tool) -> Form {
 fn rates(tool: Tool, poisson: bool) -> Form {
     let numeric = numeric_columns(&tool.worksheet().worksheet);
     let chosen = one_column(tool, &numeric);
-    let size_mode = RwSignal::new("column");
-    let size_text = RwSignal::new(String::new());
-    let size_column = RwSignal::new(-1);
-    let level_text = RwSignal::new("95".to_owned());
+    let size_mode = tool.start("size.kind", "column");
+    let size_text = tool.start("size.value", String::new());
+    let size_column = tool.start("size.column", -1);
+    let level_text = tool.start_level("confidence");
     let level = number_reader(tool, level_text, level_range);
-    let opportunities_text = RwSignal::new(String::new());
+    let opportunities_text = tool.start("opportunities", String::new());
     let opportunities = number_reader(tool, opportunities_text, positive);
     let size_value = Memo::new(move |_| {
         size_text.with(|text| if poisson { number(tool, text).filter(|v| *v > 0.0 && v.is_finite()) } else { whole_number(text, 1.0) })

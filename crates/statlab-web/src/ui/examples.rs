@@ -9,7 +9,7 @@ use leptos::prelude::*;
 use leptos::task::spawn_local;
 use statlab_report::examples::example::{Example, ExampleItem, example_path};
 use statlab_report::examples::examples;
-use statlab_report::examples::menus::command_title;
+use statlab_report::examples::menus::{command_title, result_title};
 use statlab_report::examples::recipe_strings as words;
 use statlab_report::i18n::{Lang, strings as ui};
 use wasm_bindgen::prelude::*;
@@ -81,7 +81,7 @@ pub(crate) fn open(app: App) {
                     let tools: Vec<String> = commands_of(&example)
                         .into_iter()
                         .map(|command| {
-                            let title = command_title(command);
+                            let title = result_title(command);
                             if lang_now == Lang::Es { title.es } else { title.en }
                         })
                         .collect();

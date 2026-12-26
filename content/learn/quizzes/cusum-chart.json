@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "What does the upper CUSUM add up?", "es": "¿Qué suma la CUSUM superior?"},
+      "options": [
+        {"text": {"en": "All the values since the start of the shift", "es": "Todos los valores desde el inicio del turno"},
+         "why": {"en": "That sum would only grow. This one starts from the target and goes back to 0.", "es": "Esa suma solo crecería. Esta parte del objetivo y regresa a 0."}},
+        {"right": true, "text": {"en": "How far the values run above target, less an allowance", "es": "Cuánto pasan los valores del objetivo, menos una holgura"},
+         "why": {"en": "Ordinary ups and downs cancel out. A steady excess keeps climbing.", "es": "Las subidas y bajadas normales se cancelan. Un exceso constante sigue subiendo."}},
+        {"text": {"en": "The number of values that were above the target", "es": "El número de valores que quedaron arriba del objetivo"},
+         "why": {"en": "It adds distances, so a large excess counts for more.", "es": "Suma distancias, así que un exceso grande cuenta más."}}
+      ]
+    },
+    {
+      "text": {"en": "The CUSUM crosses its limit at sample 23, and the climb began at sample 15. Where do you look for the cause?", "es": "La CUSUM cruza su límite en la muestra 23 y empezó a subir en la 15. ¿Dónde buscas la causa?"},
+      "options": [
+        {"right": true, "text": {"en": "Around sample 15", "es": "Alrededor de la muestra 15"},
+         "why": {"en": "The change came there. The chart needed eight samples to be sure of it.", "es": "Ahí llegó el cambio. La gráfica necesitó ocho muestras para estar segura."}},
+        {"text": {"en": "At sample 23", "es": "En la muestra 23"},
+         "why": {"en": "That is when the evidence was enough, not when it happened.", "es": "Ahí la evidencia fue suficiente, no fue cuando pasó."}},
+        {"text": {"en": "At the largest single value", "es": "En el valor más grande"},
+         "why": {"en": "A small steady shift may not make any single value stand out.", "es": "Un cambio pequeño y constante puede no destacar ningún valor."}}
+      ]
+    },
+    {
+      "text": {"en": "Why does a CUSUM need a target?", "es": "¿Por qué una CUSUM necesita un objetivo?"},
+      "options": [
+        {"text": {"en": "It needs it to work out the capability", "es": "Lo necesita para calcular la capacidad"},
+         "why": {"en": "Capability has its own report and its own limits.", "es": "La capacidad tiene su propio reporte y sus límites."}},
+        {"right": true, "text": {"en": "It measures drift away from that value", "es": "Mide la deriva respecto a ese valor"},
+         "why": {"en": "Give the value the process ought to hold. With last month's mean it only finds change since then.", "es": "Da el valor que el proceso debería tener. Con la media del mes pasado solo encuentra cambios desde entonces."}},
+        {"text": {"en": "The chart can't be drawn without a center line", "es": "La gráfica no se puede dibujar sin línea central"},
+         "why": {"en": "Its lines start at 0. The target enters through the distances.", "es": "Sus líneas parten de 0. El objetivo entra en las distancias."}}
+      ]
+    }
+  ]
+}

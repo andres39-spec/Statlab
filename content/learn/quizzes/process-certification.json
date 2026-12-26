@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "24 of the 25 items are ready. May production start?", "es": "24 de los 25 puntos están listos. ¿Puede arrancar la producción?"},
+      "options": [
+        {"text": {"en": "Yes: 96% is well above any usual limit", "es": "Sí: 96% está muy arriba de cualquier límite usual"},
+         "why": {"en": "This isn't an average. Each item is there because it can cause trouble alone.", "es": "Esto no es un promedio. Cada punto está ahí porque puede causar problemas por sí solo."}},
+        {"right": true, "text": {"en": "Not yet: every item that applies must be ready", "es": "Todavía no: todo punto que aplica debe estar listo"},
+         "why": {"en": "One missing item, such as an unchecked gauge, is enough to make bad parts.", "es": "Un solo punto faltante, como un calibrador sin revisar, basta para hacer piezas malas."}},
+        {"text": {"en": "Yes, if the missing one is done during the week", "es": "Sí, si el que falta se hace durante la semana"},
+         "why": {"en": "Then the parts of that week are made without it.", "es": "Entonces las piezas de esa semana se hacen sin él."}}
+      ]
+    },
+    {
+      "text": {"en": "What makes \"ready\" worth something?", "es": "¿Qué hace que \"listo\" valga algo?"},
+      "options": [
+        {"right": true, "text": {"en": "Someone went to see it, and can show it", "es": "Alguien fue a verlo y lo puede mostrar"},
+         "why": {"en": "A certificate, a study, a photo. A checklist filled in at a desk certifies the desk.", "es": "Un certificado, un estudio, una foto. Una lista llenada en un escritorio certifica el escritorio."}},
+        {"text": {"en": "It was ready the last time too", "es": "La vez pasada también estaba listo"},
+         "why": {"en": "Things change. That is why there is a list.", "es": "Las cosas cambian. Por eso hay una lista."}},
+        {"text": {"en": "The manager signed the whole list", "es": "El gerente firmó toda la lista"},
+         "why": {"en": "A signature says who answers for it. It isn't evidence.", "es": "Una firma dice quién responde. No es evidencia."}}
+      ]
+    },
+    {
+      "text": {"en": "When should a certified process be certified again?", "es": "¿Cuándo se debe volver a certificar un proceso?"},
+      "options": [
+        {"right": true, "text": {"en": "After a move, a rebuild or a long stop", "es": "Tras una mudanza, una reconstrucción o un paro largo"},
+         "why": {"en": "Any of them can undo what was ready.", "es": "Cualquiera puede deshacer lo que estaba listo."}},
+        {"text": {"en": "After every part that is out of specification", "es": "Después de cada pieza fuera de especificación"},
+         "why": {"en": "That calls for the reaction plan first.", "es": "Eso pide primero el plan de reacción."}},
+        {"text": {"en": "Never: once it is certified it stays so", "es": "Nunca: una vez certificado, así se queda"},
+         "why": {"en": "The certificate describes one day.", "es": "El certificado describe un día."}}
+      ]
+    }
+  ]
+}

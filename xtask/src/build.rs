@@ -37,9 +37,11 @@ use statlab_report::writers::document::{AnalysisEntry, LearnLink, OutputEntry, P
 use statlab_report::writers::html::{Paper, report_html};
 use statlab_report::writers::pdf::report_pdf;
 use statlab_site::articles::ToolLink;
+use statlab_site::learning::read_lesson_sources;
 use statlab_site::site::{build_site, read_formula_links, read_sources, read_tool_links};
 
 use crate::limits::{ASSET_LIMITS, ASSET_WARNING, AssetFile, asset_problems, asset_summary, asset_warnings, github_report};
+use crate::practice::practice_files;
 use crate::tarball::{TarFile, tar_gz};
 use crate::{Result, cli_version, root, sha256};
 
@@ -239,7 +241,7 @@ fn from_js<T: serde::de::DeserializeOwned>(value: &Js, what: &str) -> Result<T> 
 }
 
 /// The analyses run as the app runs them, in the Rust engine.
-fn engine(run: &AnalysisRun) -> Result<Js> {
+pub(crate) fn engine(run: &AnalysisRun) -> Result<Js> {
     let input = json::stringify(&json::from_serde(&run.input));
     let output = statlab_engine::run(&run.command, &input).map_err(|error| error.to_string())?;
     json::parse(&output).map_err(|error| format!("The engine's output: {error}"))
@@ -618,8 +620,9 @@ pub fn build(args: &[String]) -> Result<()> {
     );
     let worker = site.asset("engine-worker", "js", worker.into_bytes())?;
 
-    // The Learn site, with its demos' script if a page has a demo.
+    // The Learn site, with the script of its demos, quizzes and progress if a page has one.
     let sources = io(&root.join("content/learn"), read_sources(&root.join("content/learn")))?;
+    let lesson_sources = io(&root.join("content/learn"), read_lesson_sources(&root.join("content/learn")))?;
     let learn_css = site.asset("learn", "css", read(&root.join("src/site/learn.css"))?)?;
     let (learn_glue, learn_wasm) = {
         let folder = root.join("src/site/rust");
@@ -634,7 +637,7 @@ pub fn build(args: &[String]) -> Result<()> {
         &learn_wasm["assets/".len()..]
     );
     let demos_path = format!("assets/learn-demos-{}.js", &hex(&sha256(demos.as_bytes()))[..8]);
-    let learn = build_site(&sources, &format!("/{learn_css}"), &date, Some(&format!("/{demos_path}")));
+    let learn = build_site(&sources, &lesson_sources, &format!("/{learn_css}"), &date, Some(&format!("/{demos_path}")));
     if !learn.problems.is_empty() {
         return Err(format!(
             "The Learn articles have {} problem(s):\n{}",
@@ -642,12 +645,15 @@ pub fn build(args: &[String]) -> Result<()> {
             learn.problems.iter().map(|problem| format!("  - {problem}")).collect::<Vec<_>>().join("\n")
         ));
     }
-    if learn.files.iter().any(|file| file.source.contains("data-demo=")) {
+    if learn.files.iter().any(|file| file.source.contains(&demos_path)) {
         wasm_pair(&mut site, "src/site/rust", "statlab_learn")?;
         site.write(&demos_path, demos.into_bytes())?;
     }
     for file in learn.files {
         site.write(&file.file_name, file.source.into_bytes())?;
+    }
+    for (path, data) in practice_files(&learn.lessons, &app)? {
+        site.write(&path, data)?;
     }
 
     // The page, which starts the interface with the Learn links and the guides.

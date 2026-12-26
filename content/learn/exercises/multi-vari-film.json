@@ -1,0 +1,60 @@
+{
+  "slug": {"en": "multi-vari-film", "es": "multi-vari-pelicula"},
+  "title": {"en": "Where does the thickness change?", "es": "¿Dónde cambia el espesor?"},
+  "description": {"en": "Practice a multi-vari chart on plastic film measured by hour, roll and position, and say where the search should go next.", "es": "Practica una gráfica multi-vari con película plástica medida por hora, rollo y posición, y di hacia dónde debe seguir la búsqueda."},
+  "article": "multi-vari-chart",
+  "story": {"en": "A film line must keep 50 ± 3 µm. Every two hours an operator took 3 rolls in a row and measured each at the left, center and right. The team already has a list of 20 suspects, from the resin's moisture to the room temperature.", "es": "Una línea de película debe mantener 50 ± 3 µm. Cada dos horas un operador tomó 3 rollos seguidos y midió cada uno a la izquierda, al centro y a la derecha. El equipo ya tiene una lista de 20 sospechosos, desde la humedad de la resina hasta la temperatura del cuarto."},
+  "columns": [
+    {"key": "hour", "name": {"en": "Hour", "es": "Hora"}, "values": [8, 8, 8, 8, 8, 8, 8, 8, 8, 10, 10, 10, 10, 10, 10, 10, 10, 10, 12, 12, 12, 12, 12, 12, 12, 12, 12, 14, 14, 14, 14, 14, 14, 14, 14, 14, 16, 16, 16, 16, 16, 16, 16, 16, 16]},
+    {"key": "roll", "name": {"en": "Roll", "es": "Rollo"}, "values": [1, 1, 1, 2, 2, 2, 3, 3, 3, 1, 1, 1, 2, 2, 2, 3, 3, 3, 1, 1, 1, 2, 2, 2, 3, 3, 3, 1, 1, 1, 2, 2, 2, 3, 3, 3, 1, 1, 1, 2, 2, 2, 3, 3, 3]},
+    {"key": "position", "name": {"en": "Position", "es": "Posición"}, "values": {"en": ["Left", "Center", "Right", "Left", "Center", "Right", "Left", "Center", "Right", "Left", "Center", "Right", "Left", "Center", "Right", "Left", "Center", "Right", "Left", "Center", "Right", "Left", "Center", "Right", "Left", "Center", "Right", "Left", "Center", "Right", "Left", "Center", "Right", "Left", "Center", "Right", "Left", "Center", "Right", "Left", "Center", "Right", "Left", "Center", "Right"], "es": ["Izquierda", "Centro", "Derecha", "Izquierda", "Centro", "Derecha", "Izquierda", "Centro", "Derecha", "Izquierda", "Centro", "Derecha", "Izquierda", "Centro", "Derecha", "Izquierda", "Centro", "Derecha", "Izquierda", "Centro", "Derecha", "Izquierda", "Centro", "Derecha", "Izquierda", "Centro", "Derecha", "Izquierda", "Centro", "Derecha", "Izquierda", "Centro", "Derecha", "Izquierda", "Centro", "Derecha", "Izquierda", "Centro", "Derecha", "Izquierda", "Centro", "Derecha", "Izquierda", "Centro", "Derecha"]}, "text": true},
+    {"key": "thickness", "name": {"en": "Thickness (µm)", "es": "Espesor (µm)"}, "values": [51.4, 49.4, 46.7, 51.1, 49.2, 46.6, 50.2, 49.5, 46.6, 52.1, 50.5, 48.4, 51.7, 49.7, 47.3, 51.6, 50.1, 47.0, 52.6, 50.4, 47.5, 52.5, 50.1, 48.2, 52.0, 50.7, 48.3, 52.1, 50.3, 47.9, 52.7, 50.9, 48.0, 52.2, 50.7, 48.1, 52.3, 50.9, 47.9, 51.6, 50.3, 47.2, 52.0, 50.6, 47.6]}
+  ],
+  "task": {"en": "Does the thickness change most over time, from roll to roll, or across the roll?", "es": "¿El espesor cambia más con el tiempo, de rollo a rollo o a lo ancho del rollo?"},
+  "run": [
+    {"en": "Open {menu:stat.quality.multi-vari} with **Thickness (µm)** as the response. Add the factors from the largest group to the smallest: **Hour**, **Roll**, **Position**.", "es": "Abre {menu:stat.quality.multi-vari} con **Espesor (µm)** como respuesta. Agrega los factores del grupo más grande al más chico: **Hora**, **Rollo**, **Posición**."}
+  ],
+  "steps": [
+    {"command": "stat.quality.multi-vari", "settings": {"response": "$thickness", "factors": ["$hour", "$roll", "$position"]}}
+  ],
+  "questions": [
+    {
+      "text": {"en": "How far apart are the positions of a roll on average, in µm?", "es": "¿Qué tan separadas están en promedio las posiciones de un rollo, en µm?"},
+      "answer": 4.32, "tolerance": 0.03, "unit": {"en": "µm", "es": "µm"}, "from": "1:/tables/0/rows/2/1",
+      "why": {"en": "It is by far the widest swing of the three.", "es": "Es por mucho la mayor oscilación de las tres."},
+      "hint": {"en": "Read the average range in the row Position.", "es": "Lee el rango promedio en el renglón Posición."},
+      "traps": [{"value": 1.36, "why": {"en": "That is the hours.", "es": "Esas son las horas."}},
+        {"value": 0.49, "why": {"en": "That is the rolls within an hour.", "es": "Esos son los rollos dentro de una hora."}}]
+    },
+    {
+      "text": {"en": "What percent of the variation comes from the position?", "es": "¿Qué porcentaje de la variación viene de la posición?"},
+      "answer": 94.6, "tolerance": 0.3, "unit": {"en": "%", "es": "%"}, "from": "1:/tables/1/rows/2/5",
+      "why": {"en": "Hours and rolls share the few percent left.", "es": "Las horas y los rollos se reparten el poco porcentaje que queda."},
+      "hint": {"en": "Read % of total in the row Position.", "es": "Lee % del total en el renglón Posición."}
+    },
+    {
+      "text": {"en": "Which side of the roll is thin?", "es": "¿Qué lado del rollo es delgado?"},
+      "options": [
+        {"text": {"en": "The center, with both of the sides alike", "es": "El centro, con los dos lados iguales"},
+         "why": {"en": "The center lies between the two.", "es": "El centro queda entre los dos."}},
+        {"right": true, "text": {"en": "The right, in every roll", "es": "El derecho, en todos los rollos"},
+         "why": {"en": "Always the same side points to something fixed in the machine, across its width.", "es": "Siempre el mismo lado apunta a algo fijo en la máquina, a lo ancho."}},
+        {"text": {"en": "The left in some rolls and the right in others", "es": "El izquierdo en unos rollos y el derecho en otros"},
+         "why": {"en": "The 15 rolls show the same slope, from thick on the left to thin on the right.", "es": "Los 15 rollos muestran la misma pendiente, de grueso a la izquierda a delgado a la derecha."}}
+      ]
+    },
+    {
+      "text": {"en": "Which suspect is worth checking first?", "es": "¿Qué sospechoso vale la pena revisar primero?"},
+      "options": [
+        {"right": true, "text": {"en": "The gap of the die lips from left to right", "es": "La abertura del dado de izquierda a derecha"},
+         "why": {"en": "It can make one side thin on every roll at every hour.", "es": "Puede dejar delgado un lado en todos los rollos y a todas horas."}},
+        {"text": {"en": "The temperature of the room, which climbs through the afternoon", "es": "La temperatura del cuarto, que sube durante la tarde"},
+         "why": {"en": "That would show as a drift from hour to hour, on both sides at once.", "es": "Eso se vería como una deriva de hora en hora, en los dos lados a la vez."}},
+        {"text": {"en": "The resin's moisture, which changes from one lot to the next", "es": "La humedad de la resina, que cambia de un lote al siguiente"},
+         "why": {"en": "A lot would change the whole roll and show between the hours.", "es": "Un lote cambiaría el rollo completo y se vería entre las horas."}}
+      ]
+    }
+  ],
+  "plain": {"en": "The thickness hardly changes from one roll to the next, and only a little through the day. Almost all of the change happens inside every roll: the left side is thick and the right side thin, always the same way.\n\nThat clears most of the suspects at once. The resin, the room and the shift would change whole rolls. Look instead for something that differs from left to right in the machine, such as the opening of the die or a roller that isn't parallel.", "es": "El espesor casi no cambia de un rollo al siguiente, y solo un poco durante el día. Casi todo el cambio ocurre dentro de cada rollo: el lado izquierdo es grueso y el derecho delgado, siempre igual.\n\nEso descarta de una vez a la mayoría de los sospechosos. La resina, el cuarto y el turno cambiarían rollos completos. Busca algo que sea distinto de izquierda a derecha en la máquina, como la abertura del dado o un rodillo que no está paralelo."},
+  "details": {"en": "Average ranges: 1.3556 µm between hours, 0.4867 between rolls within an hour and 4.3200 between positions within a roll. The nested variance components are 0.273519, 0 and 4.82689 µm², so position holds 94.64% and hour 5.36%.\n\nPosition is a fixed factor here, the same three places on each roll; the variability chart with a crossed model would treat it so. The conclusion is the same: the dominant cause acts across the web.", "es": "Rangos promedio: 1.3556 µm entre horas, 0.4867 entre rollos dentro de una hora y 4.3200 entre posiciones dentro de un rollo. Los componentes de varianza anidados son 0.273519, 0 y 4.82689 µm², así que la posición tiene 94.64% y la hora 5.36%.\n\nAquí la posición es un factor fijo, los mismos tres lugares de cada rollo; la gráfica de variabilidad con un modelo cruzado la trataría así. La conclusión es la misma: la causa dominante actúa a lo ancho de la película."}
+}

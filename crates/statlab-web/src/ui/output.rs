@@ -16,17 +16,18 @@ use leptos::prelude::*;
 use serde_json::Value;
 use statlab_data::json::{self, Js};
 use statlab_data::regional::Regional;
-use statlab_report::charts::shapes::{APP_PALETTE, drawing_to_svg};
+use statlab_report::charts::shapes::{APP_PALETTE, Drawing, drawing_to_svg};
 use statlab_report::i18n::engine_errors::engine_error;
-use statlab_report::i18n::{Lang, Localized, strings as ui, translate};
+use statlab_report::i18n::{Lang, Localized, preferences as pf, strings as ui, translate};
 use statlab_report::scripts::rust_program::rust_program;
 use statlab_report::views::result_strings as results;
 use statlab_report::views::results::AnalysisResult;
-use statlab_report::views::{ResultView, ViewGraph, ViewTable, result_view};
+use statlab_report::views::{ResultView, ViewGraph, ViewTable, is_long, result_view};
 use statlab_report::writers::notebook::{NotebookResult, notebook, notebook_name};
 use wasm_bindgen::prelude::*;
 
 use super::app::{App, now_iso, text as text_js, with_field};
+use super::brush::Source;
 use super::live::Freshness;
 use super::tools::shows;
 use super::{download, t};
@@ -214,6 +215,8 @@ struct Pane {
     freshness: RwSignal<HashMap<String, Freshness>>,
     /// How many entries the last removal took out, while Undo can put them back.
     removed: Memo<usize>,
+    /// Whether Edit settings last changed a result, while Undo can put it back.
+    edited: Memo<bool>,
     follow: RwSignal<bool>,
     from_top: RwSignal<u32>,
     mac: bool,
@@ -285,6 +288,7 @@ pub(crate) fn mount(app: App, parent: web_sys::HtmlElement) -> Box<dyn Any> {
             entries,
             freshness: app.freshness,
             removed: Memo::new(move |_| app.output.with(|output| output.removed.len())),
+            edited: Memo::new(move |_| app.output.with(|output| !output.edited.is_empty())),
             follow: app.follow,
             from_top: app.from_top,
             mac: app.mac,
@@ -295,6 +299,25 @@ pub(crate) fn mount(app: App, parent: web_sys::HtmlElement) -> Box<dyn Any> {
     Box::new((handle, owner))
 }
 
+/// The log's last entry, to tell a new one and one whose result has arrived.
+#[derive(Default)]
+struct Newest {
+    count: usize,
+    id: Option<String>,
+    running: bool,
+    composing: bool,
+}
+
+/// Scroll the pane once the page has been drawn, and keep where it came to rest.
+fn to_view(target: impl Fn() -> Option<(web_sys::HtmlDivElement, i32)> + 'static, placed: StoredValue<i32>) {
+    request_animation_frame(move || {
+        if let Some((body, top)) = target() {
+            body.set_scroll_top(top);
+            _ = placed.try_set_value(body.scroll_top());
+        }
+    });
+}
+
 fn view(pane: Pane) -> impl IntoView {
     let lang = pane.lang;
     let title_id = pane.id("title");
@@ -303,13 +326,37 @@ fn view(pane: Pane) -> impl IntoView {
     let composing = RwSignal::new(false);
     let editing = RwSignal::new(None::<String>);
 
-    // Keep the newest entry, or the note being written, in view.
-    Effect::new(move |_| {
-        pane.entries.with(Vec::len);
-        composing.get();
-        if let Some(body) = body_ref.get_untracked() {
-            body.set_scroll_top(body.scroll_height());
+    // Bring the newest entry into view from its start: when it is added, and again when its result
+    // arrives, unless the reader has scrolled meanwhile. The note being written stays at the end.
+    let placed = StoredValue::new(0);
+    Effect::new(move |before: Option<Newest>| {
+        let newest = pane.entries.with(|entries| Newest {
+            count: entries.len(),
+            id: entries.last().map(|entry| entry.0.id.clone()),
+            running: entries.last().is_some_and(|entry| matches!(&entry.0.kind, Kind::Analysis { status: Status::Running, .. })),
+            composing: composing.get(),
+        });
+        let was = before.unwrap_or_default();
+        let body = move || body_ref.get_untracked();
+        if newest.composing && !was.composing {
+            to_view(move || body().map(|body| (body.clone(), body.scroll_height())), placed);
+        } else if let Some(id) = newest.id.clone() {
+            let added = newest.count > was.count && newest.id != was.id;
+            let arrived = newest.id == was.id && was.running && !newest.running;
+            let still = body().is_some_and(|body| (body.scroll_top() - placed.get_value()).abs() <= 2);
+            if added || (arrived && still) {
+                to_view(
+                    move || {
+                        let body = body()?;
+                        let entry = body.query_selector(&format!("[data-entry=\"{id}\"]")).ok()??;
+                        let above = entry.get_bounding_client_rect().top() - body.get_bounding_client_rect().top();
+                        Some((body.clone(), body.scroll_top() + above as i32 - 8))
+                    },
+                    placed,
+                );
+            }
         }
+        newest
     });
     // Or start from the first entry, to read a project from its beginning (after the effect above).
     Effect::new(move |previous: Option<u32>| {
@@ -337,7 +384,7 @@ fn view(pane: Pane) -> impl IntoView {
 
     let (labelled, section_label) = (title_id.clone(), title_id.clone());
     view! {
-        <section class="pane" aria-labelledby=section_label>
+        <section class="pane pane--output" aria-labelledby=section_label>
             <header class="pane__header">
                 <h2 id=title_id class="pane__title">{t(ui::output, lang)}</h2>
                 <span class="pane__actions">
@@ -407,7 +454,30 @@ fn view(pane: Pane) -> impl IntoView {
                             }
                         })
                 }}
+                {move || {
+                    pane.edited
+                        .get()
+                        .then(|| {
+                            view! {
+                                <span>{t(pf::edited, lang)}</span>
+                                <button type="button" class="link-button" on:click=move |_| pane.app.undo_edit()>
+                                    {t(ui::undoRemove, lang)}
+                                </button>
+                                <button
+                                    type="button"
+                                    class="output__dismiss"
+                                    aria-label=t(ui::dismiss, lang)
+                                    on:click=move |_| pane.app.dismiss_removed()
+                                >
+                                    "×"
+                                </button>
+                            }
+                        })
+                }}
             </div>
+            // The panel of the rows selected goes after the results, so that a graph stays where it is as
+            // its points are selected.
+            <div class="output__main">
             <div node_ref=body_ref class="pane__body output" role="log" aria-labelledby=labelled tabindex="0">
                 {move || {
                     (pane.entries.with(Vec::is_empty) && !composing.get())
@@ -438,6 +508,8 @@ fn view(pane: Pane) -> impl IntoView {
                             }
                         })
                 }}
+            </div>
+            {super::brush::panel(pane.app)}
             </div>
         </section>
     }
@@ -753,7 +825,7 @@ fn analysis_view(pane: Pane, entry: EntryMemo) -> impl IntoView {
         })
     });
     let id = entry.with_untracked(|entry| entry.as_ref().map(|entry| entry.0.id.clone()).unwrap_or_default());
-    let code_entry = id.clone();
+    let (code_entry, body_entry) = (id.clone(), id.clone());
     let freshness = move || {
         let freshness = pane.freshness.with(|freshness| freshness.get(&id).cloned())?;
         let lang = lang.get();
@@ -801,7 +873,7 @@ fn analysis_view(pane: Pane, entry: EntryMemo) -> impl IntoView {
                 </p>
             }
             .into_any(),
-            Status::Done(result) => result_body(pane, result, analysis).into_any(),
+            Status::Done(result) => result_body(pane, body_entry.clone(), result, analysis).into_any(),
         })
     };
     view! {
@@ -958,9 +1030,34 @@ fn ShowCode(pane: Pane, parts: Memo<Option<AnalysisParts>>, entry: String) -> im
         download(&notebook(&[result], lang, None, offset), "application/x-ipynb+json", &notebook_name(&parts.file_name));
     };
     let controls = id.clone();
+    // Edit settings opens the command's dialog with the result's own; once it has a result to change.
+    let editable = Memo::new(move |_| {
+        parts
+            .with(|parts| parts.as_ref().is_some_and(|parts| parts.status != Status::Running && super::remember::editable(&parts.analysis)))
+    });
+    let edit_label = move || {
+        let title = parts.with(|parts| parts.as_ref().map(|parts| parts.title.say(lang.get(), &[])).unwrap_or_default());
+        translate(&pf::editSettingsOf, lang.get(), &[("title", &title)])
+    };
     view! {
         <div class="code">
             <div class="code__actions">
+                {move || {
+                    editable
+                        .get()
+                        .then(|| {
+                            view! {
+                                <button
+                                    type="button"
+                                    class="link-button code__edit"
+                                    title=edit_label
+                                    on:click=move |_| entry.with_value(|entry| super::remember::edit(pane.app, entry))
+                                >
+                                    {t(pf::editSettings, lang)}
+                                </button>
+                            }
+                        })
+                }}
                 <button
                     type="button"
                     class="link-button"
@@ -1078,16 +1175,17 @@ fn ShowCode(pane: Pane, parts: Memo<Option<AnalysisParts>>, entry: String) -> im
 }
 
 /// A finished result: its tables, graphs and reading, in the reader's language and numbers.
-fn result_body(pane: Pane, result: Value, analysis: String) -> impl IntoView {
-    let result = AnalysisResult::from_value(&result).ok();
+fn result_body(pane: Pane, id: String, result: Value, analysis: String) -> impl IntoView {
+    let result = AnalysisResult::from_value(&result).ok().map(Arc::new);
+    let source = result.clone().map(|result| Source::new(pane.app, id, result));
     move || {
         let Some(view) = result.as_ref().map(|result| Arc::new(result_view(result, pane.regional.get(), pane.lang.get()))) else {
             return view! { <p class="output__text output__failure" role="alert">{t(ui::analysisBadResult, pane.lang)}</p> }.into_any();
         };
         let ResultView { tables, graphs, .. } = &*view;
         view! {
-            {tables.iter().map(|table| stats_table(pane, table.clone())).collect_view()}
-            {graphs.iter().map(|graph| graph_view(graph.clone())).collect_view()}
+            {tables.iter().map(|table| stats_table(pane.lang, table.clone())).collect_view()}
+            {graphs.iter().zip(std::iter::repeat(source)).map(|(graph, source)| graph_view(graph.clone(), source)).collect_view()}
             {explanation(pane, view.clone(), analysis.clone())}
         }
         .into_any()
@@ -1095,9 +1193,9 @@ fn result_body(pane: Pane, result: Value, analysis: String) -> impl IntoView {
 }
 
 /// A results table: the first column names the rows; headings with a meaning explain it on hover.
-fn stats_table(pane: Pane, view: ViewTable) -> impl IntoView {
+pub(super) fn stats_table(lang: RwSignal<Lang>, view: ViewTable) -> impl IntoView {
     let ViewTable { table, titles, caption } = view;
-    let label = caption.clone().unwrap_or_else(|| results::analysisTable.get(pane.lang.get_untracked()).to_owned());
+    let label = caption.clone().unwrap_or_else(|| results::analysisTable.get(lang.get_untracked()).to_owned());
     let numeric = table.numeric.clone();
     view! {
         <div class="stats" role="region" aria-label=label tabindex="0">
@@ -1137,7 +1235,8 @@ fn stats_table(pane: Pane, view: ViewTable) -> impl IntoView {
                                         .enumerate()
                                         .map(|(i, cell)| {
                                             let numeric = numeric.get(i + 1) == Some(&true);
-                                            view! { <td class=(!numeric).then_some("stats__text")>{cell}</td> }
+                                            let long = !numeric && is_long(&cell);
+                                            view! { <td class=(!numeric).then_some("stats__text") class:stats__long=long>{cell}</td> }
                                         })
                                         .collect_view()}
                                 </tr>
@@ -1151,18 +1250,21 @@ fn stats_table(pane: Pane, view: ViewTable) -> impl IntoView {
 }
 
 /// A graph in the app's colors, in pieces when it has them so each scales on its own; with how to read it.
-fn graph_view(graph: ViewGraph) -> impl IntoView {
+pub(super) fn graph_view(graph: ViewGraph, source: Option<Source>) -> impl IntoView {
     let pieces = if graph.parts.is_empty() { vec![graph.drawing] } else { graph.parts };
+    let picture = |piece: &Drawing| {
+        // drawing_to_svg escapes every piece of text it writes.
+        let svg = drawing_to_svg(piece, &APP_PALETTE);
+        view! { <div class="chart__picture" style=format!("max-width: {0}px; --chart-width: {0}px;", piece.width) inner_html=svg></div> }
+            .into_any()
+    };
+    let pieces = match source {
+        Some(source) => super::brush::graph(source, graph.title.clone(), pieces, picture),
+        None => pieces.iter().map(picture).collect_view().into_any(),
+    };
     view! {
         <figure class="chart">
-            {pieces
-                .into_iter()
-                .map(|piece| {
-                    // drawing_to_svg escapes every piece of text it writes.
-                    let svg = drawing_to_svg(&piece, &APP_PALETTE);
-                    view! { <div class="chart__picture" style=format!("max-width: {}px;", piece.width) inner_html=svg></div> }
-                })
-                .collect_view()}
+            {pieces}
             {graph.key.map(|key| {
                 view! {
                     <figcaption class="chart__key">

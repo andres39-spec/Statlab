@@ -8,6 +8,7 @@
 use super::axes::{AxisSpec, Decimal, FrameOptions, Tick, format_tick, frame, max_of, min_of, pow10};
 use super::geometry::{Box, clip_line, clip_path};
 use super::shapes::{ColorRole, Drawing, Point, Shape};
+use super::thin::{self, Dot};
 use statlab_core::distributions::normal_inv;
 use statlab_data::js;
 
@@ -194,22 +195,20 @@ pub fn probability_plot_drawing(input: &ProbabilityPlotInput) -> Drawing {
         let fit: Vec<Option<f64>> = fitted.fit.iter().map(|value| Some(*value)).collect();
         trace(&mut shapes, &fit, "fit", false, 1.5);
     }
-    for (i, value) in input.sorted.iter().enumerate() {
-        if input.log_x && value.partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater) {
-            continue;
-        }
+    let plotted = |value: &f64| !input.log_x || value.partial_cmp(&0.0) == Some(std::cmp::Ordering::Greater);
+    let places: Vec<usize> = (0..input.sorted.len()).filter(|&i| plotted(&input.sorted[i])).collect();
+    let dots: Vec<Dot> = places
+        .iter()
+        .map(|&i| Dot { x: f.x(to_x(input.sorted[i])), y: f.y(ys.get(i).copied().unwrap_or(f64::NAN)), covers: 3.2, reach: 3.2 })
+        .collect();
+    for one in thin::seen(&dots, width, height) {
+        let i = places[one.dot];
         let percent = input.percent.get(i).copied().unwrap_or(f64::NAN);
         shapes.push(
-            Shape::circle(
-                f.x(to_x(*value)),
-                f.y(ys.get(i).copied().unwrap_or(f64::NAN)),
-                3.2,
-                Some(ColorRole::Point),
-                ColorRole::Paper,
-                0.75,
-            )
-            .part("point")
-            .tip((input.tip)(*value, percent)),
+            Shape::circle(dots[one.dot].x, dots[one.dot].y, 3.2, Some(ColorRole::Point), ColorRole::Paper, 0.75)
+                .part("point")
+                .tip((input.tip)(input.sorted[i], percent))
+                .stands_for(0, one.stands_for.iter().map(|&other| (places[other], dots[other].x, dots[other].y))),
         );
     }
     Drawing { width, height, label: input.label.clone(), font_size, shapes }

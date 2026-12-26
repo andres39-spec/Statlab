@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "With 15 values, the test gives p = 0.30. Are the data normal?", "es": "Con 15 valores, la prueba da p = 0.30. ¿Los datos son normales?"},
+      "options": [
+        {"text": {"en": "Yes: a p-value above 0.05 proves that they are normal", "es": "Sí: un valor p mayor que 0.05 prueba que son normales"},
+         "why": {"en": "No test proves it. It only fails to find a departure.", "es": "Ninguna prueba lo demuestra. Solo no encuentra una desviación."}},
+        {"right": true, "text": {"en": "There is no sign against it, and 15 say little", "es": "No hay señal en contra, y 15 dicen poco"},
+         "why": {"en": "A small sample seldom shows a departure. Look at the probability plot too.", "es": "Una muestra chica rara vez muestra una desviación. Mira también la gráfica de probabilidad."}},
+        {"text": {"en": "Yes, with a certainty of 30 percent", "es": "Sí, con una certeza de 30 por ciento"},
+         "why": {"en": "The p-value isn't the chance of being normal.", "es": "El valor p no es la probabilidad de ser normal."}}
+      ]
+    },
+    {
+      "text": {"en": "With 5,000 values, the test gives p < 0.005, and the points of the probability plot follow the line closely. What now?", "es": "Con 5,000 valores la prueba da p < 0.005, y los puntos de la gráfica de probabilidad siguen de cerca la recta. ¿Y ahora?"},
+      "options": [
+        {"text": {"en": "No method that assumes normal data can be used any more", "es": "Ya no se puede usar ningún método que suponga normalidad"},
+         "why": {"en": "Averages and t-tests hardly notice such a departure.", "es": "Los promedios y las pruebas t casi no notan una desviación así."}},
+        {"text": {"en": "Take 30 of the values, so that the test comes out well", "es": "Tomar 30 de los valores, para que la prueba salga bien"},
+         "why": {"en": "That blinds the test. The data stay as they are.", "es": "Eso ciega a la prueba. Los datos siguen iguales."}},
+        {"right": true, "text": {"en": "The departure is real and may be too small to matter", "es": "La desviación es real y quizá demasiado pequeña para importar"},
+         "why": {"en": "With thousands of values the test sees trifles. Ask what you need normality for.", "es": "Con miles de valores la prueba ve minucias. Pregúntate para qué necesitas la normalidad."}}
+      ]
+    },
+    {
+      "text": {"en": "The points bend away from the line only at the top right. What could it be?", "es": "Los puntos se separan de la recta solo arriba a la derecha. ¿Qué podría ser?"},
+      "options": [
+        {"right": true, "text": {"en": "A longer tail of large values", "es": "Una cola más larga de valores grandes"},
+         "why": {"en": "Times, flatness and runout do that. It matters for capability at an upper limit.", "es": "Los tiempos, la planicidad y el descentrado hacen eso. Importa en la capacidad con límite superior."}},
+        {"text": {"en": "An average that is above the target", "es": "Un promedio arriba del objetivo"},
+         "why": {"en": "That moves the whole line without bending it.", "es": "Eso mueve toda la recta sin doblarla."}},
+        {"text": {"en": "Values rounded to too few digits", "es": "Valores redondeados a muy pocas cifras"},
+         "why": {"en": "That makes steps, all along the line.", "es": "Eso hace escalones, a lo largo de toda la recta."}}
+      ]
+    }
+  ]
+}

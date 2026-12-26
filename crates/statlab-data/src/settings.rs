@@ -43,6 +43,33 @@ pub const ANOM_DISTRIBUTIONS: &[&str] = &["normal", "binomial", "poisson"];
 pub const TABLE_PERCENTS: &[&str] = &["none", "row", "column", "total"];
 /// The test proportions of a chi-square goodness-of-fit test.
 pub const FIT_TESTS: &[&str] = &["equal", "specific", "historical"];
+/// Tabulated statistics' statistics, in the order its tables take them.
+pub const TABULATED_STATISTICS: &[&str] = &[
+    "count",
+    "missing",
+    "sum",
+    "mean",
+    "stdev",
+    "variance",
+    "minimum",
+    "q1",
+    "median",
+    "q3",
+    "maximum",
+    "rowPercent",
+    "columnPercent",
+    "totalPercent",
+];
+/// What a heatmap's cells hold, the orders of its lines and its scales.
+pub const HEATMAP_STATISTICS: &[&str] = &["mean", "median", "sum", "count", "minimum", "maximum", "stdev"];
+pub const HEATMAP_ORDERS: &[&str] = &["data", "natural", "mean", "cluster"];
+pub const HEATMAP_SCALES: &[&str] = &["sequential", "diverging"];
+/// The Graph builder's kinds of picture, those that show a statistic of each group, and the most
+/// columns it takes for Y.
+pub const BUILDER_KINDS: &[&str] =
+    &["histogram", "dotplot", "boxplot", "individual", "interval", "bar", "scatter", "series", "means", "map"];
+pub const BUILDER_SUMMARIES: &[&str] = &["bar", "means", "map"];
+pub const MOST_BUILDER_COLUMNS: usize = 12;
 /// Gage R&R's methods of analysis.
 pub const GAGE_METHODS: &[&str] = &["anova", "xbarR"];
 /// How gage linearity and bias estimates the repeatability behind its bias tests.
@@ -209,6 +236,31 @@ fn chart_valid(kind: &str, s: &Js) -> bool {
 
 /// What a bar chart's settings must hold together: the columns each kind of bar needs, and
 /// percents only of values that add up.
+fn valid_builder(s: &Js) -> bool {
+    let kind = word(s, "type");
+    let ys = items(s, "ys").len();
+    let summary = BUILDER_SUMMARIES.contains(&kind);
+    let x = is_column(s, "x");
+    // A column has one role.
+    let mut used: Vec<f64> = items(s, "ys").iter().filter_map(maybe).collect();
+    used.extend(["x", "color", "panel", "size"].iter().filter(|role| is_column(s, role)).map(|role| n(s, role)));
+    let count = used.len();
+    used.sort_by(f64::total_cmp);
+    used.dedup();
+    let filter = field(s, "filter");
+    let one = |key| maybe(field(filter, key)).is_some();
+    used.len() == count
+        && (ys > 0 || (summary && word(s, "statistic") == "count"))
+        && (x || !(summary || kind == "scatter"))
+        && (kind != "histogram" || !x)
+        && (kind != "map" || is_column(s, "color"))
+        && (kind == "scatter" || !is_column(s, "size"))
+        && !(ys > 1 && matches!(field(s, "overlay"), Js::Bool(true)) && (is_column(s, "color") || kind == "map"))
+        && (matches!(filter, Js::Null)
+            || (!items(filter, "levels").is_empty() != (one("low") || one("high"))
+                && !matches!((maybe(field(filter, "low")), maybe(field(filter, "high"))), (Some(low), Some(high)) if low > high)))
+}
+
 fn valid_bar_chart(s: &Js) -> bool {
     let bars = word(s, "bars");
     let (ys, categories) = (items(s, "ys").len(), items(s, "categories").len());
@@ -597,6 +649,42 @@ fn cluster_ok(s: &Js) -> bool {
     let labels_apart = !is_column(s, "labels") || !chosen.contains(&n(s, "labels"));
     let level = word(s, "partition") != "similarity" || maybe(field(s, "similarity")).is_some_and(f64::is_finite);
     distinct && labels_apart && level
+}
+
+/// A parallel coordinates plot (P10): each column once and not the groups', each flipped axis one of
+/// them, and a group to put on top only when there are groups.
+fn parallel_ok(s: &Js) -> bool {
+    let of = |key: &str| -> Vec<f64> { items(s, key).iter().filter_map(maybe).collect() };
+    let (chosen, flipped) = (of("columns"), of("flipped"));
+    let once = |list: &[f64]| list.iter().enumerate().all(|(i, c)| !list[..i].contains(c));
+    once(&chosen)
+        && once(&flipped)
+        && flipped.iter().all(|c| chosen.contains(c))
+        && !chosen.contains(&n(s, "group"))
+        && (is_column(s, "group") || matches!(field(s, "top"), Js::Null))
+}
+
+/// A binned scatterplot (P10): two columns, and the numbers of bins or the widths its rule needs.
+fn binned_ok(s: &Js) -> bool {
+    let given = |key: &str| maybe(field(s, key)).is_some_and(|v| v > 0.0);
+    n(s, "x") != n(s, "y")
+        && match word(s, "rule") {
+            "count" => given("xBins") && given("yBins"),
+            "width" => given("xWidth") && given("yWidth"),
+            _ => true,
+        }
+}
+
+/// A wafer plot (P10): a column for each part, a diameter above twice the edge exclusion, and a
+/// target when the colors part from it.
+fn wafer_ok(s: &Js) -> bool {
+    let mut used = vec![n(s, "x"), n(s, "y"), n(s, "value")];
+    if is_column(s, "wafer") {
+        used.push(n(s, "wafer"));
+    }
+    let apart = used.iter().enumerate().all(|(i, c)| !used[..i].contains(c));
+    let target = word(s, "measure") == "code" || word(s, "scale") != "diverging" || maybe(field(s, "target")).is_some();
+    apart && target && maybe(field(s, "diameter")).is_none_or(|d| d > 2.0 * n(s, "exclusion"))
 }
 
 /// The units of its ideal cycle time.
@@ -1595,6 +1683,8 @@ pub fn shape_of(id: &str) -> Option<Shape> {
         }
         // P9: Winters' method.
         "stat.time-series.winters" => winters_shape(),
+        // P10: the Assistant's report cards.
+        id if id.starts_with("assistant.") => return crate::assistant::shape(id),
         "stat.basic.descriptive" => obj(vec![("columns", columns(1, MANY))]),
         "stat.basic.graphical-summary" => obj(vec![("columns", columns(1, MANY)), ("confidence", Shape::Percent { min: 1.0, max: 99.99 })]),
         "stat.basic.normality" => obj(vec![("column", Shape::Column), ("test", choice(NORMALITY_TESTS))]),
@@ -1675,6 +1765,13 @@ pub fn shape_of(id: &str) -> Option<Shape> {
             ("names", Shape::OptionalColumn),
             ("test", choice(FIT_TESTS)),
             ("proportions", Shape::OptionalColumn),
+        ]),
+        "stat.tables.tabulated" => obj(vec![
+            ("rowVariable", Shape::Column),
+            ("columnVariable", Shape::OptionalColumn),
+            ("layerVariable", Shape::OptionalColumn),
+            ("columns", columns(1, 20)),
+            ("statistics", list(choice(TABULATED_STATISTICS), 1, TABULATED_STATISTICS.len())),
         ]),
         "stat.nonparametrics.sign" | "stat.nonparametrics.wilcoxon" => obj(vec![
             ("columns", columns(1, MANY)),
@@ -1775,6 +1872,91 @@ pub fn shape_of(id: &str) -> Option<Shape> {
             ("x", Shape::Column),
             ("mesh", whole(2.0, 100.0)),
             ("levels", whole(0.0, 6.0)),
+        ]),
+        "graph.advanced.heatmap" => obj(vec![
+            ("rowVariable", Shape::Column),
+            ("columnVariable", Shape::Column),
+            ("value", Shape::OptionalColumn),
+            ("statistic", choice(HEATMAP_STATISTICS)),
+            ("rowOrder", choice(HEATMAP_ORDERS)),
+            ("columnOrder", choice(HEATMAP_ORDERS)),
+            ("scale", choice(HEATMAP_SCALES)),
+            ("center", nullable(num())),
+            ("low", nullable(num())),
+            ("high", nullable(num())),
+            ("show", Shape::Bool),
+        ]),
+        "graph.advanced.correlogram" => obj(vec![
+            ("columns", columns(2, 50)),
+            ("method", choice(CORRELATION_METHODS)),
+            ("level", means_level()),
+            ("order", choice(&["given", "cluster"])),
+            ("shape", choice(&["triangle", "square"])),
+        ]),
+        // P10: the parallel coordinates, binned scatter and wafer plots.
+        "graph.advanced.parallel" => obj(vec![
+            ("columns", columns(2, 20)),
+            ("scale", choice(&["range", "z", "common"])),
+            ("flipped", columns(0, 20)),
+            ("group", Shape::OptionalColumn),
+            ("top", nullable(Shape::Text(200))),
+        ]),
+        "graph.advanced.binned-scatterplot" => {
+            let bins = || nullable(whole(1.0, 100.0));
+            obj(vec![
+                ("y", Shape::Column),
+                ("x", Shape::Column),
+                ("shape", choice(&["rectangles", "hexagons"])),
+                ("rule", choice(&["auto", "count", "width"])),
+                ("xBins", bins()),
+                ("yBins", bins()),
+                ("xWidth", nullable(num())),
+                ("yWidth", nullable(num())),
+                ("xStart", nullable(num())),
+                ("yStart", nullable(num())),
+                ("means", Shape::Bool),
+                ("scale", choice(&["linear", "log"])),
+            ])
+        }
+        "graph.advanced.wafer" => obj(vec![
+            ("x", Shape::Column),
+            ("y", Shape::Column),
+            ("measure", choice(&["value", "code"])),
+            ("value", Shape::Column),
+            ("pass", nullable(Shape::Text(500))),
+            ("wafer", Shape::OptionalColumn),
+            ("layout", choice(&["each", "stack"])),
+            ("diameter", nullable(num())),
+            ("notch", choice(&["bottom", "top", "left", "right"])),
+            ("exclusion", num_from(0.0, 1e6)),
+            ("rings", whole(1.0, 10.0)),
+            ("scale", choice(&["sequential", "diverging"])),
+            ("target", nullable(num())),
+            ("smooth", Shape::Bool),
+        ]),
+        "graph.builder" => obj(vec![
+            ("type", choice(BUILDER_KINDS)),
+            ("ys", columns(0, MOST_BUILDER_COLUMNS)),
+            ("x", Shape::OptionalColumn),
+            ("color", Shape::OptionalColumn),
+            ("panel", Shape::OptionalColumn),
+            ("size", Shape::OptionalColumn),
+            ("statistic", choice(HEATMAP_STATISTICS)),
+            ("overlay", Shape::Bool),
+            ("connect", Shape::Bool),
+            ("means", Shape::Bool),
+            ("fit", Shape::Bool),
+            ("shared", Shape::Bool),
+            (
+                "filter",
+                nullable(obj(vec![
+                    ("column", Shape::Column),
+                    ("levels", nullable(list(Shape::Text(1000), 1, 200))),
+                    ("low", nullable(num())),
+                    ("high", nullable(num())),
+                ])),
+            ),
+            ("title", Shape::Text(200)),
         ]),
         "graph.bubble" => obj(vec![
             ("y", Shape::Column),
@@ -2049,6 +2231,7 @@ pub fn valid(id: &str, s: &Js) -> bool {
         return capability_more_ok(analysis, s);
     }
     match id {
+        id if id.starts_with("assistant.") => crate::assistant::ok(s),
         "stat.quality.tolerance-intervals" => tolerance_interval_ok(s),
         "stat.quality.acceptance-sampling" => acceptance_ok(s),
         "stat.quality.gage.vda-5" => vda5_ok(s),
@@ -2106,6 +2289,18 @@ pub fn valid(id: &str, s: &Js) -> bool {
                     || names < 0.0
                     || (matches!(field(s, "summarized"), Js::Bool(true)) && names != column && names != proportions))
                 && proportions != column
+        }
+        "stat.tables.tabulated" => {
+            // The factors are different columns, layers only over columns, each statistic once.
+            let factors: Vec<f64> = ["rowVariable", "columnVariable", "layerVariable"]
+                .into_iter()
+                .filter(|key| is_column(s, key))
+                .map(|key| n(s, key))
+                .collect();
+            let words: Vec<&str> = items(s, "statistics").iter().filter_map(|name| crate::json::text(Some(name))).collect();
+            (is_column(s, "columnVariable") || !is_column(s, "layerVariable"))
+                && factors.iter().enumerate().all(|(i, a)| !factors[..i].contains(a))
+                && words.iter().enumerate().all(|(i, a)| !words[..i].contains(a))
         }
         "stat.nonparametrics.mann-whitney" | "stat.resampling.bootstrap-two" | "stat.resampling.randomization" => {
             n(s, "first") != n(s, "second")
@@ -2202,9 +2397,22 @@ pub fn valid(id: &str, s: &Js) -> bool {
                 && (!is_column(s, "standard") || ![rating, sample, appraiser].contains(&standard))
         }
         "stat.quality.pareto" => combine_ok(field(s, "combine")),
+        // P10: the parallel coordinates, binned scatter and wafer plots.
+        "graph.advanced.parallel" => parallel_ok(s),
+        "graph.advanced.binned-scatterplot" => binned_ok(s),
+        "graph.advanced.wafer" => wafer_ok(s),
         "graph.3d.contour" | "graph.3d.surface" | "graph.3d.wireframe" => {
             let (z, y, x) = (n(s, "z"), n(s, "y"), n(s, "x"));
             z != y && z != x && y != x
+        }
+        "graph.builder" => valid_builder(s),
+        "graph.advanced.heatmap" => {
+            let (rows, columns) = (n(s, "rowVariable"), n(s, "columnVariable"));
+            let (center, low, high) = (maybe(field(s, "center")), maybe(field(s, "low")), maybe(field(s, "high")));
+            rows != columns
+                && (!is_column(s, "value") || ![rows, columns].contains(&n(s, "value")))
+                && (word(s, "scale") != "diverging" || center.is_some())
+                && !matches!((low, high), (Some(low), Some(high)) if low >= high)
         }
         "stat.doe.factorial.analyze" | "stat.doe.response-surface.analyze" => {
             let mut used: Vec<f64> = items(s, "factors").iter().filter_map(maybe).collect();

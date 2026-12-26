@@ -285,8 +285,9 @@ pub fn graphical_summary_view(result: &GraphicalSummaryResult, regional: Regiona
     let graphs = result
         .rows
         .iter()
-        .filter_map(|row| {
-            let drawing = summary_drawing(row, result.confidence, regional, lang)?;
+        .enumerate()
+        .filter_map(|(plot, row)| {
+            let drawing = summary_drawing(row, result.confidence, regional, lang)?.as_plot(plot);
             Some(ViewGraph {
                 title: t.v(results::summaryTitle, &[("name", &row.name)]),
                 drawing,

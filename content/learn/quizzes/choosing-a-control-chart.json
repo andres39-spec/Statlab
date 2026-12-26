@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "You count the scratches on each car door; a door can have several. Which chart?", "es": "Cuentas los rayones en cada puerta de coche; una puerta puede tener varios. ¿Qué gráfica?"},
+      "options": [
+        {"right": true, "text": {"en": "A C chart", "es": "Una gráfica C"},
+         "why": {"en": "You count defects, not defective doors, on units of the same size.", "es": "Cuentas defectos, no puertas defectuosas, en unidades del mismo tamaño."}},
+        {"text": {"en": "An I-MR chart", "es": "Una gráfica I-MR"},
+         "why": {"en": "That is for a measured value, such as the paint's thickness.", "es": "Esa es para un valor medido, como el espesor de la pintura."}},
+        {"text": {"en": "A P chart", "es": "Una gráfica P"},
+         "why": {"en": "That counts how many doors are bad, once each.", "es": "Esa cuenta cuántas puertas están mal, una vez cada una."}}
+      ]
+    },
+    {
+      "text": {"en": "A furnace makes one batch a day, and the hardness of the batch is measured once. Which chart?", "es": "Un horno hace un lote al día y se mide una vez la dureza del lote. ¿Qué gráfica?"},
+      "options": [
+        {"right": true, "text": {"en": "An I-MR chart", "es": "Una gráfica I-MR"},
+         "why": {"en": "One measured value a day: there is no sample to average.", "es": "Un valor medido al día: no hay muestra que promediar."}},
+        {"text": {"en": "A U chart", "es": "Una gráfica U"},
+         "why": {"en": "That counts defects over areas or times that change.", "es": "Esa cuenta defectos en áreas o tiempos que cambian."}},
+        {"text": {"en": "An Xbar-R chart", "es": "Una gráfica Xbarra-R"},
+         "why": {"en": "Five readings on the same batch would only show how the tester varies.", "es": "Cinco lecturas del mismo lote solo mostrarían cómo varía el durómetro."}}
+      ]
+    },
+    {
+      "text": {"en": "You could measure a dimension or just check it with a go/no-go gauge. Which data give the chart more power?", "es": "Podrías medir una dimensión o solo revisarla con un calibrador pasa/no pasa. ¿Qué datos le dan más fuerza a la gráfica?"},
+      "options": [
+        {"text": {"en": "Both give the same, for the same number of parts", "es": "Las dos dan lo mismo, con la misma cantidad de piezas"},
+         "why": {"en": "A measurement says how near the limit a part is. A pass/fail check throws that away.", "es": "Una medición dice qué tan cerca del límite está la pieza. El pasa/no pasa tira eso."}},
+        {"right": true, "text": {"en": "The measurements, with only a few parts", "es": "Las mediciones, con solo unas pocas piezas"},
+         "why": {"en": "Five measured parts show a shift that would take hundreds of pass/fail checks.", "es": "Cinco piezas medidas muestran un cambio que necesitaría cientos de revisiones pasa/no pasa."}},
+        {"text": {"en": "The pass/fail checks, since they are simpler", "es": "Las revisiones pasa/no pasa, por ser más simples"},
+         "why": {"en": "They only say something once parts are already bad.", "es": "Solo dicen algo cuando ya hay piezas malas."}}
+      ]
+    }
+  ]
+}

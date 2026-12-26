@@ -52,15 +52,15 @@ pub(crate) fn field_of(
 
 /// The confidence level, in percent: its text and its value.
 pub(crate) fn level_of(tool: Tool) -> (RwSignal<String>, Memo<Read>) {
-    let text = RwSignal::new("95".to_owned());
+    let text = tool.start_level("level");
     (text, read(tool, text, |value| (1.0..=99.99).contains(&value), dl::meansLevelInvalid))
 }
 
 /// Correlation and Covariance: columns, every pair of them.
 fn pairs(tool: Tool, correlation: bool) -> Form {
     let usable = numeric_columns(&tool.worksheet().worksheet);
-    let chosen = RwSignal::new(initial_columns(&usable, tool));
-    let method = RwSignal::new("pearson");
+    let chosen = tool.start("columns", initial_columns(&usable, tool));
+    let method = tool.start("method", "pearson");
     let least = if correlation { 2 } else { 1 };
     let too_few = Signal::derive(move || chosen.with(|chosen| !chosen.is_empty() && chosen.len() < least));
     let (level_text, level) = level_of(tool);
@@ -114,9 +114,9 @@ pub(crate) fn covariance(tool: Tool) -> Form {
 /// value.
 pub(crate) fn outlier(tool: Tool) -> Form {
     let usable = numeric_columns(&tool.worksheet().worksheet);
-    let chosen = RwSignal::new(initial_columns(&usable, tool));
-    let method = RwSignal::new("grubbs");
-    let alternative = RwSignal::new("either");
+    let chosen = tool.start("columns", initial_columns(&usable, tool));
+    let method = tool.start("method", "grubbs");
+    let alternative = tool.start("alternative", "either");
     let (level_text, level) = level_of(tool);
     let can_submit = Signal::derive(move || chosen.with(|chosen| !chosen.is_empty()) && level.with(|(value, _)| value.is_some()));
     Form {
@@ -164,9 +164,9 @@ pub(crate) fn outlier(tool: Tool) -> Form {
 pub(crate) fn poisson_fit(tool: Tool) -> Form {
     let usable = numeric_columns(&tool.worksheet().worksheet);
     let initial = initial_columns(&usable, tool);
-    let column = RwSignal::new(initial.first().map_or(-1, |&index| index as i64));
-    let frequencies = RwSignal::new(initial.get(1).map_or(-1, |&index| index as i64));
-    let historical_text = RwSignal::new(String::new());
+    let column = tool.start("column", initial.first().map_or(-1, |&index| index as i64));
+    let frequencies = tool.start("frequencies", initial.get(1).map_or(-1, |&index| index as i64));
+    let historical_text = tool.start("historical", String::new());
     let historical = read(tool, historical_text, |value| value > 0.0 && value.is_finite(), dl::basicPositiveInvalid);
     let same = Signal::derive(move || column.get() >= 0 && column.get() == frequencies.get());
     let can_submit = Signal::derive(move || column.get() >= 0 && !same.get() && historical.with(|(_, error)| error.is_none()));

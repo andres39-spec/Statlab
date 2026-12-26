@@ -22,6 +22,7 @@ fn carries_files(event: &web_sys::DragEvent) -> bool {
 /// Draw the app in `parent`; what keeps it there.
 pub(crate) fn mount(app: App, parent: web_sys::HtmlElement) -> Box<dyn Any> {
     let lang = app.lang;
+    let sim = super::app::host();
     let (app_bar, status_bar, output, grid, pad, project) =
         (super::app::host(), super::app::host(), super::app::host(), super::app::host(), super::app::host(), super::app::host());
     let (shell_project, shell_update, shell_listeners, mac) =
@@ -32,6 +33,7 @@ pub(crate) fn mount(app: App, parent: web_sys::HtmlElement) -> Box<dyn Any> {
     });
     let title_id = format!("{id_base}-worksheet");
     let dropping = RwSignal::new(false);
+    let share = super::splitter::share();
     let commit = app.env.with_value(|env| env.commit.clone());
     let worksheet_title = title_id.clone();
     let grid_title = title_id.clone();
@@ -65,9 +67,13 @@ pub(crate) fn mount(app: App, parent: web_sys::HtmlElement) -> Box<dyn Any> {
                     if app.pad.with(|(open, _)| *open) {
                         class.push_str(" workspace--with-pad");
                     }
+                    if app.sim.with(|(open, _)| *open) {
+                        class.push_str(" workspace--with-sim");
+                    }
                     class
-                }>
+                } style=super::splitter::rows(share)>
                     <div class="shell-part" node_ref=output></div>
+                    {super::splitter::view(app, share)}
                     <section
                         class=move || if dropping.get() { "pane pane--dropping" } else { "pane" }
                         aria-labelledby=worksheet_title.clone()
@@ -111,6 +117,7 @@ pub(crate) fn mount(app: App, parent: web_sys::HtmlElement) -> Box<dyn Any> {
                     </section>
                     <div class="shell-part" node_ref=project></div>
                     <div class="shell-part" node_ref=pad></div>
+                    <div class="shell-part" node_ref=sim></div>
                 </main>
                 <div class="shell-part" node_ref=status_bar>
                     {super::status_bar(lang, shell_update, commit.clone(), check, apply)}
@@ -141,6 +148,21 @@ pub(crate) fn mount(app: App, parent: web_sys::HtmlElement) -> Box<dyn Any> {
             if let Some(mut closed) = closed {
                 closed.unmount();
             }
+        }
+    });
+    // Help › Simulators' panel, likewise.
+    let simulators: StoredValue<Option<super::simulators::Panel>, LocalStorage> = StoredValue::new_local(None);
+    Effect::new(move |_| {
+        let (open, _) = app.sim.get();
+        let Some(parent) = sim.get() else { return };
+        let mounted = simulators.with_value(Option::is_some);
+        if open && !mounted {
+            let next = super::simulators::mount(app, parent.into());
+            simulators.set_value(Some(next));
+        } else if open {
+            simulators.with_value(|panel| panel.as_ref().map(super::simulators::Panel::focus));
+        } else if mounted && let Some(mut closed) = simulators.try_update_value(Option::take).flatten() {
+            closed.unmount();
         }
     });
     // The project workspace's pane, while it is open. Closing it puts focus back on the Output pane
@@ -191,6 +213,7 @@ pub(crate) fn mount(app: App, parent: web_sys::HtmlElement) -> Box<dyn Any> {
     }
     parts.push(Box::new(Stop(stop_updates)));
     parts.push(Box::new(calc));
+    parts.push(Box::new(simulators));
     parts.push(Box::new(workspace_pane));
     Box::new(parts)
 }

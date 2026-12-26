@@ -3,9 +3,9 @@ title: Recipes: rerun analyses on new data, or have an AI build your project
 description: How StatLab recipes keep the settings behind your results and run them again on new data, and how an AI assistant can interview you and hand you a whole project, ready for a report.
 slug: recipes
 category: data
-tools: file.run-recipe, file.save-recipe, help.ai-assistants
+tools: file.run-recipe, file.save-recipe, file.history, help.ai-assistants
 related: project-files, project-reports, i-mr-chart, cp-cpk-pp-ppk
-updated: 2026-12-13
+updated: 2026-12-26
 ---
 
 A **recipe** is a short list of StatLab commands, each with its settings, that names columns by their names. StatLab writes one from results you already have, and runs one on whatever data the worksheet holds now: next week's lot, another line, another shift. A recipe can also carry a whole project: the data, a title and description, and notes between the analyses. Because a recipe is plain text, an AI assistant can write one. You give the assistant a file that explains StatLab, it asks you what you need and for your data, and it hands you a project that StatLab opens and runs, doing every calculation itself.
@@ -29,6 +29,12 @@ A recipe is a short written list of StatLab steps, each with its settings, that 
 Run your analyses as usual, then choose **File › Save recipe…**. The dialog lists every result in the Output pane, each ticked; untick the ones the recipe should leave out and give it a name. The preview shows the recipe as it will be saved. **Save** writes a `.recipe.json` file, and **Copy** puts the text on the clipboard.
 
 A recipe keeps each result's command and the settings it ran with, columns by name. It holds no values from the worksheet.
+
+### Save everything you did as a script
+
+**File › Save recipe…** writes down the analyses. When the data also need the same preparation every time (delete the test pieces, subtract the tare, stack four heads into one column), save the whole job from **File › Command history…**. It lists every command you ran since you opened the project, in order: the ones from the **Data** and **Calc** menus with what they did, and the ones from **Stat** and **Graph** with the columns they read. Tick the ones that belong to the job, give it a name and choose **Save as recipe…**. The same dialog runs the ticked commands again on the worksheet as it is now.
+
+A script can hold these Data and Calc commands: sort, subset, stack, unstack, recode, change data type, extract from date/time, the calculator, patterned data, random data and probability distributions. It leaves out what you typed, pasted or imported, and rows and columns you inserted or deleted by hand; the history marks where that happened.
 
 ### Run a recipe
 
@@ -56,7 +62,24 @@ The button says how many steps will run, such as **Run 3 steps** or **Run 2 of 3
 }
 ```
 
-Each step names a command by its id (`graph.histogram` is **Graph › Histogram**) and gives its settings. Settings left out take the values the command's dialog starts with. Column names match in any case, and a column without a name is `C1`, `C2` and so on by its place. Recipes run the Stat and Graph commands; Data and Calc commands, which change the worksheet, are done by hand.
+Each step names a command by its id (`graph.histogram` is **Graph › Histogram**) and gives its settings. Settings left out take the values the command's dialog starts with. Column names match in any case, and a column without a name is `C1`, `C2` and so on by its place. 
+
+A recipe that also prepares the data has `"version": 3`, and its Data and Calc steps change the worksheet for the steps after them:
+
+```json
+{
+  "format": "statlab-recipe",
+  "version": 3,
+  "name": "Net weights of the day",
+  "steps": [
+    { "command": "data.subset", "settings": { "condition": "'Tare' > 0", "keep": true } },
+    { "command": "calc.calculator", "settings": { "formula": "'Gross' - 'Tare'", "name": "Net" } },
+    { "command": "stat.control-charts.individuals.i-mr", "settings": { "columns": ["Net"] } }
+  ]
+}
+```
+
+This one deletes the rows without a tare, works out the net weight of each jar and charts it. Each step is checked against the worksheet as the steps before it leave it, so the chart finds the column `Net` that the calculator makes. In the app, a step that changed the worksheet can be undone with <kbd>Ctrl</kbd>+<kbd>Z</kbd>; on the command line, the project holds the worksheet as the last step left it, and your data file stays as it was.
 
 ### A whole project in one file
 
@@ -98,14 +121,14 @@ The file lists every command StatLab can run with each setting, its values and d
 StatLab's command line runs a recipe on a data file without opening the app, which suits a file that arrives every shift or a test bench that writes one per lot. With [Node.js](https://nodejs.org/) 22 or later installed:
 
 ```
-npx -y https://statlab.cc/cli/statlab-2.5.0.tgz run weekly.recipe.json lot-12.csv -o lot-12.pdf -o lot-12.statlab
+npx -y https://statlab.cc/cli/statlab-2.6.0.tgz run weekly.recipe.json lot-12.csv -o lot-12.pdf -o lot-12.statlab
 ```
 
 It reads CSV, text and Excel files and `.statlab` projects, checks every step as **File › Run recipe…** does, runs them with the same calculations as the app and writes the report as a PDF, a web page, Markdown or a ZIP, plus the project and a notebook of the code if you ask. A recipe that brings its own data needs no data file. `statlab check` only checks the steps, and `statlab ai-file` writes the file for AI assistants. The exit status says whether every step ran, so a script can raise an alarm when one did not. The data stays on the computer, and nothing else is downloaded: the command line is StatLab's own Rust code, with no Python. Without Node.js, the same command line is a program for Windows, macOS and Linux on [StatLab's releases on GitHub](https://github.com/andres39-spec/Statlab/releases/latest). `statlab help` lists every option, and the app's guide (**Help › How to use StatLab**) explains them.
 
 ### AI apps on your computer (MCP)
 
-AI apps that support the Model Context Protocol, such as Claude and Codex, can run StatLab themselves through `statlab mcp`. Add it once, for example with `claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.5.0.tgz mcp`, and the app gets four tools: the guide, a description of a data file (columns, types and summary statistics, never the values), a check and a run that writes the report and the `.statlab` project. The app interviews you as the file for AI assistants says, runs the project on your computer and explains the report, quoting StatLab's numbers.
+AI apps that support the Model Context Protocol, such as Claude and Codex, can run StatLab themselves through `statlab mcp`. Add it once, for example with `claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.6.0.tgz mcp`, and the app gets four tools: the guide, a description of a data file (columns, types and summary statistics, never the values), a check and a run that writes the report and the `.statlab` project. The app interviews you as the file for AI assistants says, runs the project on your computer and explains the report, quoting StatLab's numbers.
 
 In Claude Code, StatLab's plugin sets this up for you: run `claude plugin marketplace add andres39-spec/Statlab`, then `claude plugin install statlab@statlab`. The user guide's section on connecting an AI app has the commands for other apps and how to update.
 
@@ -133,6 +156,7 @@ Before anything runs, the list of steps shows a check mark beside each step that
 
 ## Common mistakes
 
+- **Running a script twice on the same worksheet.** A script that sorts and subsets does no harm the second time, but one that calculates or stacks columns adds them again. Run it on freshly imported data.
 - **Running a recipe on data with other column names.** A recipe finds columns by name. Rename the columns, or edit the names in the recipe, rather than renaming them to whatever makes the steps run.
 - **Keeping settings that no longer fit.** A recipe saved with subgroups of 5 still uses 5 when the new data were collected in subgroups of 4. Read the steps before you run them.
 - **Taking an assistant's word for the results.** The assistant writes the recipe without seeing your data; StatLab computes the numbers. Read the results yourself, and check that the analysis answers your question.

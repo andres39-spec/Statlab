@@ -12,11 +12,12 @@ use statlab_data::recipe::{RecipeError, StepCheck, parse_recipe, recipe_from_ent
 use statlab_data::recipe_data::{PreparedRecipe, prepare_recipe};
 use statlab_data::worksheet::{ColumnType, Worksheet, row_count};
 use statlab_report::examples::ai_file::{AiFileOptions, LearnSummary, Via, ai_file};
-use statlab_report::examples::menus::command_title;
+use statlab_report::examples::menus::{command_title, result_title};
 use statlab_report::examples::recipe_strings as words;
-use statlab_report::examples::recipe_texts::{data_problem_text, error_text, problem_text, recipe_log, recipe_start_log};
+use statlab_report::examples::recipe_texts::{change_text, data_problem_text, error_text, problem_text, recipe_log, recipe_start_log};
+use statlab_report::i18n::engine_errors::engine_error;
 use statlab_report::i18n::{Lang, Localized, plural, strings as ui};
-use statlab_report::scripts::analyses::{AnalysisRun, analysis_run};
+use statlab_report::scripts::analyses::analysis_run;
 use wasm_bindgen::prelude::*;
 
 use super::app::{App, info_text, text, title_of};
@@ -36,7 +37,7 @@ fn text_kind(app: App) -> FileKind {
 }
 
 /// A Copy button that copies some text and says whether it could.
-fn copy_button(tool: Tool, copy: Rc<dyn Fn() -> String>) -> AnyView {
+pub(super) fn copy_button(tool: Tool, copy: Rc<dyn Fn() -> String>) -> AnyView {
     let state = RwSignal::new(0u8);
     let serial = StoredValue::new(0u32);
     let on_copy = move |_| {
@@ -72,36 +73,56 @@ fn copy_button(tool: Tool, copy: Rc<dyn Fn() -> String>) -> AnyView {
     .into_any()
 }
 
-/// What a recipe puts in the Output pane, in order: notes, and analyses to run.
-enum RecipeItem {
+/// What a recipe runs, in order: notes, analyses, and Data and Calc commands, with their settings by
+/// position on the worksheet as the ones before leave it.
+pub(super) enum RecipeItem {
     Note(String),
-    Analysis(String, Box<AnalysisRun>),
+    Analysis(String, Js),
+    Data(String, Js),
 }
 
-/// The checks to run, in order: each note as written, each analysis with its script made for the
-/// worksheet it runs on.
-fn items_of(checks: &[StepCheck], worksheet: &Worksheet, app: App) -> Vec<RecipeItem> {
-    let regional = app.regional.get_untracked();
+/// The checks to run, in order.
+pub(super) fn items_of(checks: &[StepCheck]) -> Vec<RecipeItem> {
+    let item = |check: &StepCheck| match check {
+        StepCheck::Note(note) => Some(RecipeItem::Note(note.clone())),
+        StepCheck::Analysis { id, settings, .. } => Some(RecipeItem::Analysis(id.clone(), settings.clone())),
+        StepCheck::Data { id, settings, .. } => Some(RecipeItem::Data(id.clone(), settings.clone())),
+        StepCheck::Bad { .. } => None,
+    };
+    checks.iter().filter_map(item).collect()
+}
+
+/// Run a recipe's items: each analysis with its script made for the worksheet as it is then, each
+/// Data or Calc command as an undo step of its own.
+pub(super) fn run_items(app: App, items: Vec<RecipeItem>) {
     let natural = super::sheet::natural_order();
-    checks
-        .iter()
-        .filter_map(|check| match check {
-            StepCheck::Note(note) => Some(RecipeItem::Note(note.clone())),
-            StepCheck::Analysis { id, settings, .. } => analysis_run(id, worksheet, &json::to_serde(settings), regional, &natural)
-                .ok()
-                .map(|run| RecipeItem::Analysis(id.clone(), Box::new(run))),
-            StepCheck::Bad { .. } => None,
-        })
-        .collect()
-}
-
-fn run_items(app: App, items: Vec<RecipeItem>) {
     for item in items {
         match item {
             RecipeItem::Note(note) => _ = app.log(vec![("kind", text("note")), ("text", text(note))]),
-            RecipeItem::Analysis(id, run) => app.run_analysis(&id, *run),
+            RecipeItem::Analysis(id, settings) => {
+                let regional = app.regional.get_untracked();
+                match analysis_run(&id, &app.worksheet(), &json::to_serde(&settings), regional, &natural) {
+                    Ok(run) => app.run_analysis(&id, run),
+                    Err(error) => refused(app, &id, [Lang::En, Lang::Es].map(|lang| engine_error(&error, lang))),
+                }
+            }
+            RecipeItem::Data(id, settings) => {
+                if let Err(problem) = app.run_step(&id, &settings) {
+                    refused(app, &id, [Lang::En, Lang::Es].map(|lang| change_text(&problem, lang)));
+                }
+            }
         }
     }
+}
+
+/// Say in the Output pane why a step did not run.
+fn refused(app: App, id: &str, [en, es]: [String; 2]) {
+    app.log(vec![
+        ("kind", text("message")),
+        ("title", title_of(&command_title(id))),
+        ("text", super::app::fields(vec![("en", text(en)), ("es", text(es))])),
+        ("tone", text("error")),
+    ]);
 }
 
 fn log_line(app: App, (words, vars): (Localized, Vec<(&'static str, String)>)) {
@@ -130,21 +151,21 @@ fn step_item(tool: Tool, check: &StepCheck, step: Option<&Js>, index: usize) -> 
     }
     let command = step.and_then(|step| json::text(step.get("command"))).unwrap_or_default().to_owned();
     let id = match check {
-        StepCheck::Analysis { id, .. } => Some(id.clone()),
+        StepCheck::Analysis { id, .. } | StepCheck::Data { id, .. } => Some(id.clone()),
         StepCheck::Bad { id, .. } => id.clone(),
         StepCheck::Note(_) => None,
     };
-    let ok = matches!(check, StepCheck::Analysis { .. });
+    let ok = matches!(check, StepCheck::Analysis { .. } | StepCheck::Data { .. });
     let name = move || match &id {
         Some(id) => {
-            let title = command_title(id);
+            let title = result_title(id);
             if lang.get() == Lang::Es { title.es } else { title.en }
         }
         None if !command.is_empty() => command.clone(),
         None => tool.say(words::runRecipeUnnamedStep, &[("number", &(index + 1).to_string())]),
     };
     let detail = match check {
-        StepCheck::Analysis { columns, .. } => {
+        StepCheck::Analysis { columns, .. } | StepCheck::Data { columns, .. } => {
             (!columns.is_empty()).then(|| view! { <span class="recipe__columns">{columns.join(", ")}</span> }.into_any())
         }
         StepCheck::Bad { id, problems } => {
@@ -257,7 +278,7 @@ fn run_dialog(tool: Tool, initial: Option<(String, String)>) -> (Form, Option<Si
         let prepared = &held.0;
         let (count, ready, _) = prepared.counts;
         let log = recipe_log(&recipe.name, ready, count);
-        let items = items_of(&prepared.checks, &prepared.worksheet, app);
+        let items = items_of(&prepared.checks);
         tool.close();
         match &prepared.data {
             Some(data) => {
@@ -432,6 +453,33 @@ impl PartialEq for PreparedHolder {
     }
 }
 
+/// The name a recipe starts with: the project file's, or "My recipe".
+pub(super) fn default_recipe_name(app: App) -> String {
+    let name = app.project.with_untracked(|project| project.as_ref().map(|project| project.name.clone())).unwrap_or_default();
+    let stem = if name.to_lowercase().ends_with(".statlab") { name[..name.len() - 8].to_owned() } else { name };
+    if stem.is_empty() { app.say(&words::saveRecipeDefaultName, &[]) } else { stem }
+}
+
+/// Save a recipe's text as a file, say so as command `id`, and close the dialog.
+pub(super) fn save_recipe_file(tool: Tool, id: &'static str, text: String, name: String) {
+    let app = tool.app;
+    let trimmed = name.trim().to_owned();
+    let file_name = format!("{}.recipe.json", if trimmed.is_empty() { app.say(&words::saveRecipeDefaultName, &[]) } else { trimmed });
+    spawn_local(async move {
+        let result = save_file(text.as_bytes(), &file_name, &json_kind(app), &JsValue::NULL).await;
+        let title = title_of(&command_title(id));
+        match result {
+            SaveResult::Cancelled => return,
+            SaveResult::Failed => app.message(title, &words::saveRecipeFailed, &[], "error", true),
+            SaveResult::Saved { name, downloaded, .. } => {
+                let words = if downloaded { words::saveRecipeDownloaded } else { words::saveRecipeSaved };
+                app.message(title, &words, &[("name", name)], "info", true);
+            }
+        }
+        tool.close();
+    });
+}
+
 /// File › Save recipe: choose results, name the recipe and save it as a file.
 pub(crate) fn save(app: App) {
     open_form(app, "file.save-recipe", Box::new(save_dialog));
@@ -446,10 +494,7 @@ fn save_dialog(tool: Tool) -> Form {
     let some_old = usable.len() < results.len();
     let id_of = |entry: &Js| json::text(entry.get("id")).unwrap_or_default().to_owned();
     let chosen = RwSignal::new(usable.iter().map(|entry| id_of(entry)).collect::<Vec<String>>());
-    let project_name = app.project.with_untracked(|project| project.as_ref().map(|project| project.name.clone())).unwrap_or_default();
-    let stem =
-        if project_name.to_lowercase().ends_with(".statlab") { project_name[..project_name.len() - 8].to_owned() } else { project_name };
-    let name = RwSignal::new(if stem.is_empty() { app.say(&words::saveRecipeDefaultName, &[]) } else { stem });
+    let name = RwSignal::new(default_recipe_name(app));
     let usable = Arc::new(usable);
     let recipe_text_now = {
         let usable = Arc::clone(&usable);
@@ -463,21 +508,7 @@ fn save_dialog(tool: Tool) -> Form {
     let can_submit = Signal::derive(move || recipe_text_now.with(|(steps, _)| *steps > 0));
     let submit = Rc::new(move || {
         let text = recipe_text_now.with_untracked(|(_, text)| text.clone());
-        let trimmed = name.get_untracked().trim().to_owned();
-        let file_name = format!("{}.recipe.json", if trimmed.is_empty() { app.say(&words::saveRecipeDefaultName, &[]) } else { trimmed });
-        spawn_local(async move {
-            let result = save_file(text.as_bytes(), &file_name, &json_kind(app), &JsValue::NULL).await;
-            let title = title_of(&command_title("file.save-recipe"));
-            match result {
-                SaveResult::Cancelled => return,
-                SaveResult::Failed => app.message(title, &words::saveRecipeFailed, &[], "error", true),
-                SaveResult::Saved { name, downloaded, .. } => {
-                    let words = if downloaded { words::saveRecipeDownloaded } else { words::saveRecipeSaved };
-                    app.message(title, &words, &[("name", name)], "info", true);
-                }
-            }
-            tool.close();
-        });
+        save_recipe_file(tool, "file.save-recipe", text, name.get_untracked());
     });
     let body = Box::new(move || {
         if usable.is_empty() {

@@ -6,6 +6,7 @@
 
 use super::axes::{AxisSpec, Decimal, FrameOptions, Tick, frame, max_of, nice_ticks, text_width};
 use super::shapes::{Anchor, ColorRole, Drawing, Point, Shape};
+use super::thin::{self, Dot};
 use statlab_data::js;
 use std::cmp::Ordering;
 
@@ -57,9 +58,16 @@ pub struct ControlChartInput<'a> {
     pub decimal: Decimal,
 }
 
-const WIDTH: f64 = 680.0;
-const PANEL_HEIGHT: f64 = 290.0;
-const FONT: f64 = 12.0;
+/// How large a chart is drawn: its width, each panel's height without the title, and the text.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ChartSize {
+    pub width: f64,
+    pub panel_height: f64,
+    pub font: f64,
+}
+
+/// The size of a chart in the Output pane and in reports.
+pub const USUAL_SIZE: ChartSize = ChartSize { width: 680.0, panel_height: 290.0, font: 12.0 };
 
 /// Runs of consecutive points [from, to) inside one stage with a value for `at`.
 fn runs(length: usize, stage_starts: &[usize], has: impl Fn(usize) -> bool) -> Vec<(usize, usize)> {
@@ -108,7 +116,14 @@ struct Margins {
     right: f64,
 }
 
-fn panel_drawing(input: &ControlChartInput, panel: &ControlPanel, first: bool, margins: Option<Margins>) -> (Drawing, Margins) {
+fn panel_drawing(
+    input: &ControlChartInput,
+    panel: &ControlPanel,
+    first: bool,
+    margins: Option<Margins>,
+    size: ChartSize,
+) -> (Drawing, Margins) {
+    let ChartSize { width, panel_height, font } = size;
     let length = js::max(1.0, panel.values.len() as f64);
     let stage_starts: Vec<usize> = input.stages.iter().map(|stage| stage.start).collect();
     let mut lo = f64::INFINITY;
@@ -131,7 +146,7 @@ fn panel_drawing(input: &ControlChartInput, panel: &ControlPanel, first: bool, m
         (lo, hi) = (0.0, 1.0);
     }
     let (d_lo, d_hi) = (0.5 - js::max(0.0, length * 0.01), length + 0.5 + js::max(0.0, length * 0.01));
-    let count = js::max(3.0, js::round(WIDTH / if input.x_labels.is_some() { 110.0 } else { 80.0 }));
+    let count = js::max(3.0, js::round(width / (if input.x_labels.is_some() { 110.0 } else { 80.0 } * font / 12.0)));
     let ticks: Vec<Tick> = nice_ticks(1.0, length, count, true)
         .ticks
         .into_iter()
@@ -146,13 +161,13 @@ fn panel_drawing(input: &ControlChartInput, panel: &ControlPanel, first: bool, m
         .collect();
     let labels: Vec<&String> = [&panel.labels.ucl, &panel.labels.center, &panel.labels.lcl].into_iter().flatten().collect();
     let right_room =
-        if labels.is_empty() { 0.0 } else { max_of(f64::NEG_INFINITY, labels.iter().map(|text| text_width(text, FONT * 0.92))) + 12.0 };
+        if labels.is_empty() { 0.0 } else { max_of(f64::NEG_INFINITY, labels.iter().map(|text| text_width(text, font * 0.92))) + 12.0 };
     let subtitle = input.subtitle.as_deref().filter(|subtitle| !subtitle.is_empty());
-    let height = PANEL_HEIGHT + if first { FONT * 2.4 + if subtitle.is_some() { FONT * 1.3 } else { 0.0 } } else { 0.0 };
+    let height = panel_height + if first { font * 2.4 + if subtitle.is_some() { font * 1.3 } else { 0.0 } } else { 0.0 };
     let mut options = FrameOptions::new(
-        WIDTH,
+        width,
         height,
-        FONT,
+        font,
         AxisSpec::Custom { lo: d_lo, hi: d_hi, ticks },
         AxisSpec::linear(lo, hi, 0.08),
         input.decimal,
@@ -185,10 +200,10 @@ fn panel_drawing(input: &ControlChartInput, panel: &ControlPanel, first: bool, m
         let end = input.stages.get(k + 1).map_or(length, |next| next.start as f64);
         let middle = (x(start - 0.5) + x(end - 0.5)) / 2.0;
         shapes.push(
-            Shape::text(middle, f.top + FONT, stage.name.clone(), ColorRole::Muted)
+            Shape::text(middle, f.top + font, stage.name.clone(), ColorRole::Muted)
                 .part("stage-name")
                 .anchor(Anchor::Middle)
-                .size(FONT * 0.92),
+                .size(font * 0.92),
         );
     }
 
@@ -208,7 +223,7 @@ fn panel_drawing(input: &ControlChartInput, panel: &ControlPanel, first: bool, m
                     }
                 }
             }
-            shapes.push(Shape::path(points, color, if color == ColorRole::Limit { 1.4 } else { 1.6 }).part(part));
+            shapes.push(Shape::path(thin::line(&points), color, if color == ColorRole::Limit { 1.4 } else { 1.6 }).part(part));
         }
     };
     line(&mut shapes, &panel.ucl, "ucl", ColorRole::Limit);
@@ -217,11 +232,14 @@ fn panel_drawing(input: &ControlChartInput, panel: &ControlPanel, first: bool, m
 
     // The observations behind each point, small and muted.
     if let Some(observations) = &panel.observations {
-        for (i, values) in observations.iter().enumerate() {
-            for value in values.iter().flatten() {
-                shapes
-                    .push(Shape::circle(x(i as f64), f.y(*value), 1.5, Some(ColorRole::Muted), ColorRole::Muted, 0.0).part("observation"));
-            }
+        let at = |(i, values): (usize, &Vec<Option<f64>>)| {
+            let cx = x(i as f64);
+            values.iter().flatten().map(|value| Dot { x: cx, y: f.y(*value), covers: 1.5, reach: 1.5 }).collect::<Vec<_>>()
+        };
+        let dots: Vec<Dot> = observations.iter().enumerate().flat_map(at).collect();
+        for one in thin::seen(&dots, width, height) {
+            let Dot { x, y, .. } = dots[one.dot];
+            shapes.push(Shape::circle(x, y, 1.5, Some(ColorRole::Muted), ColorRole::Muted, 0.0).part("observation"));
         }
     }
 
@@ -229,24 +247,32 @@ fn panel_drawing(input: &ControlChartInput, panel: &ControlPanel, first: bool, m
     for (from, to) in runs(panel.values.len(), &stage_starts, |i| panel.values[i].is_some()) {
         if to - from > 1 {
             let points: Vec<Point> = (from..to).map(|i| [x(i as f64), f.y(panel.values[i].unwrap_or(f64::NAN))]).collect();
-            shapes.push(Shape::path(points, ColorRole::Muted, 1.0).part("line"));
+            shapes.push(Shape::path(thin::line(&points), ColorRole::Muted, 1.0).part("line"));
         }
     }
-    let r = js::max(1.6, js::min(3.2, ((f.right - f.left) / length) * 0.3));
-    for (i, value) in panel.values.iter().enumerate() {
-        let Some(value) = *value else { continue };
+    let r = js::max(1.6, js::min(3.2 * font / 12.0, ((f.right - f.left) / length) * 0.3));
+    let shown: Vec<(usize, f64)> = panel.values.iter().enumerate().filter_map(|(i, value)| Some((i, (*value)?))).collect();
+    let dots: Vec<Dot> = shown.iter().map(|&(i, value)| Dot { x: x(i as f64), y: f.y(value), covers: r, reach: 1.2 * (r + 0.8) }).collect();
+    for one in thin::seen(&dots, width, height) {
+        let (i, value) = shown[one.dot];
         let failed = panel.failures.get(i).map_or(&[][..], |failed| &failed[..]);
-        let cx = x(i as f64);
-        let cy = f.y(value);
+        let (cx, cy) = (dots[one.dot].x, dots[one.dot].y);
+        let marks = one.stands_for.iter().map(|&other| (shown[other].0, dots[other].x, dots[other].y));
         if failed.is_empty() {
-            shapes.push(Shape::circle(cx, cy, r, Some(ColorRole::Point), ColorRole::Paper, 0.6).part("point").tip((panel.tip)(i, value)));
+            shapes.push(
+                Shape::circle(cx, cy, r, Some(ColorRole::Point), ColorRole::Paper, 0.6)
+                    .part("point")
+                    .tip((panel.tip)(i, value))
+                    .stands_for(0, marks),
+            );
             continue;
         }
         let s = r + 0.8;
         shapes.push(
             Shape::rect(cx - s, cy - s, 2.0 * s, 2.0 * s, Some(ColorRole::Limit), ColorRole::Paper, 0.6)
                 .part("alarm")
-                .tip((panel.tip)(i, value)),
+                .tip((panel.tip)(i, value))
+                .stands_for(0, marks),
         );
         let tests: Vec<String> = failed.iter().filter(|test| **test != 0.0).map(|test| js::number_to_string(*test)).collect();
         if !tests.is_empty() {
@@ -254,7 +280,7 @@ fn panel_drawing(input: &ControlChartInput, panel: &ControlPanel, first: bool, m
                 Shape::text(cx, cy - s - 3.0, tests.join(","), ColorRole::Limit)
                     .part("alarm-tests")
                     .anchor(Anchor::Middle)
-                    .size(FONT * 0.85),
+                    .size(font * 0.85),
             );
         }
     }
@@ -269,17 +295,22 @@ fn panel_drawing(input: &ControlChartInput, panel: &ControlPanel, first: bool, m
     .into_iter()
     .filter_map(|(text, value, color)| Some((text.as_ref()?, value?, color)))
     .collect();
-    let ys = spread(&ends.iter().map(|(_, value, _)| f.y(*value) + FONT * 0.35).collect::<Vec<_>>(), FONT * 1.05);
+    let ys = spread(&ends.iter().map(|(_, value, _)| f.y(*value) + font * 0.35).collect::<Vec<_>>(), font * 1.05);
     for (k, (text, _, color)) in ends.iter().enumerate() {
-        shapes.push(Shape::text(f.right + 6.0, ys[k], (*text).clone(), *color).part("limit-label").anchor(Anchor::Start).size(FONT * 0.92));
+        shapes.push(Shape::text(f.right + 6.0, ys[k], (*text).clone(), *color).part("limit-label").anchor(Anchor::Start).size(font * 0.92));
     }
-    (Drawing { width: WIDTH, height, label: input.label.clone(), font_size: FONT, shapes }, Margins { left: f.left, right: right_room })
+    (Drawing { width, height, label: input.label.clone(), font_size: font, shapes }, Margins { left: f.left, right: right_room })
 }
 
 /// Each panel as its own drawing, the first with the title; stack them for the whole chart.
 pub fn control_chart_panels(input: &ControlChartInput) -> Vec<Drawing> {
+    control_chart_panels_sized(input, USUAL_SIZE)
+}
+
+/// The same chart at another size, such as the plant floor's screen.
+pub fn control_chart_panels_sized(input: &ControlChartInput, size: ChartSize) -> Vec<Drawing> {
     let drafts: Vec<(Drawing, Margins)> =
-        input.panels.iter().enumerate().map(|(k, panel)| panel_drawing(input, panel, k == 0, None)).collect();
+        input.panels.iter().enumerate().map(|(k, panel)| panel_drawing(input, panel, k == 0, None, size)).collect();
     if drafts.len() < 2 {
         return drafts.into_iter().map(|(drawing, _)| drawing).collect();
     }
@@ -288,5 +319,5 @@ pub fn control_chart_panels(input: &ControlChartInput) -> Vec<Drawing> {
         left: max_of(f64::NEG_INFINITY, drafts.iter().map(|(_, margins)| margins.left)),
         right: max_of(f64::NEG_INFINITY, drafts.iter().map(|(_, margins)| margins.right)),
     };
-    input.panels.iter().enumerate().map(|(k, panel)| panel_drawing(input, panel, k == 0, Some(margins)).0).collect()
+    input.panels.iter().enumerate().map(|(k, panel)| panel_drawing(input, panel, k == 0, Some(margins), size).0).collect()
 }

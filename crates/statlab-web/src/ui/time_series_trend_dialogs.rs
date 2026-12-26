@@ -31,16 +31,16 @@ fn first_check(value: f64) -> Option<Localized> {
 /// The column, read from the dialog's selection when it opened.
 fn series_column(tool: Tool) -> (Vec<usize>, RwSignal<i64>) {
     let numeric = numeric_columns(&tool.worksheet().worksheet);
-    let column = RwSignal::new(initial_columns(&numeric, tool).first().map_or(-1, |&c| c as i64));
+    let column = tool.start("column", initial_columns(&numeric, tool).first().map_or(-1, |&c| c as i64));
     (numeric, column)
 }
 
 /// Trend analysis: the series, the model, the forecasts and their origin.
 pub(crate) fn trend(tool: Tool) -> Form {
     let (numeric, column) = series_column(tool);
-    let model = RwSignal::new("linear");
-    let forecasts_text = RwSignal::new("0".to_owned());
-    let origin_text = RwSignal::new(String::new());
+    let model = tool.start("model", "linear");
+    let forecasts_text = tool.start("forecasts", "0".to_owned());
+    let origin_text = tool.start("origin", String::new());
     let forecasts = number_reader(tool, forecasts_text, forecasts_check);
     let origin = number_reader(tool, origin_text, origin_check);
     let can_submit = Signal::derive(move || {
@@ -94,12 +94,12 @@ fn model_hint(model: &str) -> Localized {
 /// place in the season, the forecasts and their origin.
 pub(crate) fn decomposition(tool: Tool) -> Form {
     let (numeric, column) = series_column(tool);
-    let model = RwSignal::new("multiplicative");
-    let components = RwSignal::new("trend");
-    let length_text = RwSignal::new("12".to_owned());
-    let first_text = RwSignal::new("1".to_owned());
-    let forecasts_text = RwSignal::new("0".to_owned());
-    let origin_text = RwSignal::new(String::new());
+    let model = tool.start("model", "multiplicative");
+    let components = tool.start("components", "trend");
+    let length_text = tool.start("length", "12".to_owned());
+    let first_text = tool.start("first", "1".to_owned());
+    let forecasts_text = tool.start("forecasts", "0".to_owned());
+    let origin_text = tool.start("origin", String::new());
     let length = number_reader(tool, length_text, length_check);
     let first = number_reader(tool, first_text, first_check);
     let forecasts = number_reader(tool, forecasts_text, forecasts_check);

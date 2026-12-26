@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "Why can't a recipe of three ingredients be studied with an ordinary factorial?", "es": "¿Por qué una receta de tres ingredientes no se estudia con un factorial normal?"},
+      "options": [
+        {"text": {"en": "Three factors are too few for a factorial", "es": "Tres factores son muy pocos para un factorial"},
+         "why": {"en": "A 2³ is the most common design there is.", "es": "Un 2³ es el diseño más común que hay."}},
+        {"text": {"en": "The ingredients always work together", "es": "Los ingredientes siempre trabajan juntos"},
+         "why": {"en": "Interactions are what a factorial is good at.", "es": "Las interacciones son lo que un factorial hace bien."}},
+        {"right": true, "text": {"en": "The shares must add up to 100%", "es": "Las partes deben sumar 100%"},
+         "why": {"en": "Raising one lowers another, so they can't all be set freely.", "es": "Subir una baja otra, así que no se pueden fijar libremente todas."}}
+      ]
+    },
+    {
+      "text": {"en": "In the fitted model, ingredient A has the coefficient 52. What is that?", "es": "En el modelo ajustado, el ingrediente A tiene el coeficiente 52. ¿Qué es eso?"},
+      "options": [
+        {"right": true, "text": {"en": "The result expected from A alone", "es": "El resultado esperado de A solo"},
+         "why": {"en": "At 100% A, all other terms vanish.", "es": "Con 100% de A, todos los demás términos desaparecen."}},
+        {"text": {"en": "What one more percent of A adds", "es": "Lo que suma un uno por ciento más de A"},
+         "why": {"en": "More A means less of something else, and the effect depends on what.", "es": "Más A es menos de otra cosa, y el efecto depende de cuál."}},
+        {"text": {"en": "The share of A in the best recipe", "es": "La parte de A en la mejor receta"},
+         "why": {"en": "The coefficients are results, not shares.", "es": "Los coeficientes son resultados, no partes."}}
+      ]
+    },
+    {
+      "text": {"en": "A and B alone give 50 and 46. Half and half they give 51. What did you find?", "es": "A y B solos dan 50 y 46. Mitad y mitad dan 51. ¿Qué encontraste?"},
+      "options": [
+        {"text": {"en": "Nothing: 51 is close to 50", "es": "Nada: 51 está cerca de 50"},
+         "why": {"en": "Compare it with 48, what the two give without helping each other.", "es": "Compáralo con 48, lo que dan los dos si no se ayudan."}},
+        {"right": true, "text": {"en": "They blend better than their average", "es": "Mezclados dan más que su promedio"},
+         "why": {"en": "The straight line gives 48 at the middle. The extra 3 comes from blending them.", "es": "La línea recta da 48 a la mitad. Los 3 extra salen de mezclarlos."}},
+        {"text": {"en": "A does all the work, and B only dilutes it", "es": "A hace todo el trabajo y B solo lo diluye"},
+         "why": {"en": "Then the blend would fall below A's 50.", "es": "Entonces la mezcla quedaría abajo del 50 de A."}}
+      ]
+    }
+  ]
+}

@@ -11,6 +11,7 @@ use statlab_data::worksheet::{ColumnType, Value as Cell, Worksheet};
 use statlab_report::i18n::dialogs as dl;
 
 use super::analyses::{hint, initial_columns, numeric_columns, words};
+use super::remember::{either, given};
 use super::tools::{Form, Tool, column_choice, column_list, empty, marked, radio, text_box};
 
 /// A column's index as the dialogs keep it, -1 for none.
@@ -30,16 +31,19 @@ pub(crate) fn end_count(tool: Tool) -> Form {
     let numeric = numeric_columns(sheet);
     let all_columns: Vec<usize> = (0..sheet.columns.len()).collect();
     let (start_first, start_second) = two_columns(tool, &numeric);
-    let layout = RwSignal::new("columns");
-    let first = RwSignal::new(start_first);
-    let second = RwSignal::new(start_second);
-    let samples = RwSignal::new(index(numeric.first()));
-    let groups = RwSignal::new(index(
-        all_columns
-            .iter()
-            .find(|&&i| sheet.columns[i].kind == ColumnType::Text)
-            .or(all_columns.iter().find(|&&i| Some(&i) != numeric.first())),
-    ));
+    let layout = tool.start_from("columns", |saved| either(given(saved, "samples"), "stacked", "columns"));
+    let first = tool.start("first", start_first);
+    let second = tool.start("second", start_second);
+    let samples = tool.start("samples", index(numeric.first()));
+    let groups = tool.start(
+        "groups",
+        index(
+            all_columns
+                .iter()
+                .find(|&&i| sheet.columns[i].kind == ColumnType::Text)
+                .or(all_columns.iter().find(|&&i| Some(&i) != numeric.first())),
+        ),
+    );
     let same = Signal::derive(move || first.get() >= 0 && first.get() == second.get());
     let stacked_same = Signal::derive(move || samples.get() >= 0 && samples.get() == groups.get());
     let can_submit = Signal::derive(move || {
@@ -104,9 +108,9 @@ pub(crate) fn end_count(tool: Tool) -> Form {
 pub(crate) fn b_vs_c(tool: Tool) -> Form {
     let numeric = numeric_columns(&tool.worksheet().worksheet);
     let (start_better, start_current) = two_columns(tool, &numeric);
-    let better = RwSignal::new(start_better);
-    let current = RwSignal::new(start_current);
-    let direction = RwSignal::new("higher");
+    let better = tool.start("better", start_better);
+    let current = tool.start("current", start_current);
+    let direction = tool.start("direction", "higher");
     let same = Signal::derive(move || better.get() >= 0 && better.get() == current.get());
     let can_submit = Signal::derive(move || better.get() >= 0 && current.get() >= 0 && !same.get());
     Form {
@@ -172,12 +176,12 @@ fn search(tool: Tool, process: bool) -> Form {
     let sheet = tool.worksheet();
     let numeric = numeric_columns(&sheet.worksheet);
     let all_columns: Vec<usize> = (0..sheet.worksheet.columns.len()).collect();
-    let status = RwSignal::new(index(all_columns.iter().find(|&&i| sheet.worksheet.columns[i].kind == ColumnType::Text)));
-    let chosen = RwSignal::new({
+    let status = tool.start("status", index(all_columns.iter().find(|&&i| sheet.worksheet.columns[i].kind == ColumnType::Text)));
+    let chosen = tool.start("columns", {
         let initial = initial_columns(&numeric, tool);
         if initial.is_empty() { numeric.clone() } else { initial }
     });
-    let good = RwSignal::new(guess_good(&sheet.worksheet, status.get_untracked()));
+    let good = tool.start("good", guess_good(&sheet.worksheet, status.get_untracked()));
     let among = Signal::derive(move || chosen.with(|chosen| usize::try_from(status.get()).is_ok_and(|s| chosen.contains(&s))));
     let good_empty = Signal::derive(move || good.with(|text| trim(text).is_empty()));
     let can_submit =

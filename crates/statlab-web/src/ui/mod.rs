@@ -7,13 +7,17 @@
 //! `src/app/App.tsx` (the header, footer, shortcuts and title), `src/i18n/I18nProvider.tsx` and
 //! `src/i18n/i18n.ts`; the menu bar is `menubar.rs`.
 
+mod advanced_dialogs;
+mod advanced_graph_dialogs;
 mod analyses;
 mod anom_dialogs;
 mod anova_dialogs;
 mod app;
+mod assistant;
 mod association_dialogs;
 mod autosave;
 mod basic_dialogs;
+mod brush;
 mod calc_tools;
 mod capability_dialogs;
 mod capability_more_dialogs;
@@ -35,18 +39,25 @@ mod factor_plots_dialogs;
 mod file_access;
 mod file_dialogs;
 mod gage_dialogs;
+mod graph_builder;
 mod graph_dialogs;
 mod grid;
 mod guide;
+mod history_dialog;
 mod layout;
 mod live;
 mod means_dialogs;
 mod menubar;
 mod mixture_dialogs;
 mod nonparametrics_dialogs;
+mod open_link;
 mod output;
+mod plant_floor;
+mod plant_floor_setup;
 mod power_dialogs;
 mod pre_control_oee_dialogs;
+mod preferences_dialog;
+mod remember;
 // P9: trend analysis and decomposition.
 // P9: the correlograms.
 mod correlogram_dialogs;
@@ -60,8 +71,10 @@ mod report_dialog;
 mod resampling_dialogs;
 mod sample_size_dialogs;
 mod sheet;
+mod simulators;
 mod smoothing_dialogs;
 mod special_charts_dialogs;
+mod splitter;
 mod super_calc;
 mod surface_dialogs;
 mod tables_dialogs;

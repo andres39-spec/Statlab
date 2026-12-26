@@ -1,7 +1,8 @@
 //! The engine's refusals in Spanish. `statlab-engine` refuses an input with a message in English
 //! (`EngineError`), which a failed Output entry keeps as it is (`steps.rs`), so a project saved in
 //! one language reads in the other; the message is translated where it is shown, by
-//! [`engine_error`], against [`ENGINE_ERRORS`]: one pair of templates for each message the engine
+//! [`engine_error`], against [`ENGINE_ERRORS`] (and
+//! the builders' own refusals, `builder_errors.rs`): one pair of templates for each message the engine
 //! can give, each `{}` a slot that takes any text (a column's name, a number), filled into the
 //! Spanish in the same order. A message no template matches, such as one the engine gains after
 //! this table, comes back as it is. `tests/engine_errors.rs` reads the engine's source and fails
@@ -10,6 +11,7 @@
 use std::sync::OnceLock;
 
 use super::Lang;
+use super::builder_errors::{BUILDER_ERRORS, BUILDER_WORDS};
 
 /// The engine's message in `lang`: its Spanish template filled with what the English message
 /// holds in its slots, the most specific template (the most literal text) winning where several
@@ -37,7 +39,7 @@ fn templates() -> &'static [Template] {
     static TEMPLATES: OnceLock<Vec<Template>> = OnceLock::new();
     TEMPLATES.get_or_init(|| {
         let mut templates: Vec<Template> =
-            ENGINE_ERRORS.iter().map(|&(en, es)| Template { segments: en.split("{}").collect(), es }).collect();
+            ENGINE_ERRORS.iter().chain(BUILDER_ERRORS).map(|&(en, es)| Template { segments: en.split("{}").collect(), es }).collect();
         templates.sort_by_key(|template| std::cmp::Reverse(template.segments.iter().map(|segment| segment.len()).sum::<usize>()));
         templates
     })
@@ -77,7 +79,7 @@ fn fill(es: &str, pieces: &[&str]) -> String {
 
 /// A word the engine puts in a slot (a distribution's name) in Spanish, or the piece as it is.
 fn word(piece: &str) -> &str {
-    WORDS.iter().find(|(en, _)| *en == piece).map_or(piece, |(_, es)| es)
+    WORDS.iter().chain(BUILDER_WORDS).find(|(en, _)| *en == piece).map_or(piece, |(_, es)| es)
 }
 
 /// The words the engine fills into its messages that read differently in Spanish: the
@@ -1185,6 +1187,66 @@ pub const ENGINE_ERRORS: &[(&str, &str)] = &[
     ),
     ("σ_z must be above 0.", "σ_z debe ser mayor que 0."),
     ("σ_z needs two subgroups in a row with counts.", "σ_z necesita dos subgrupos seguidos con conteos."),
+    // graph_builder.rs, and the filter's refusal by its builder.
+    ("This graph needs a column of numbers for Y.", "Esta gráfica necesita una columna de números para Y."),
+    ("The graph builder takes at most {} columns for Y.", "El generador de gráficas toma como máximo {} columnas para Y."),
+    ("A scatterplot needs a column of numbers for X.", "Una gráfica de dispersión necesita una columna de números para X."),
+    ("A heat map needs a column for X and one for the color.", "Un mapa de calor necesita una columna para X y otra para el color."),
+    ("This graph needs a column for X.", "Esta gráfica necesita una columna para X."),
+    ("No row has a value for every column chosen.", "Ninguna fila tiene un valor en cada columna elegida."),
+    (
+        "X has {} different values, and this graph takes at most {} along its axis.",
+        "X tiene {} valores distintos, y esta gráfica admite como máximo {} a lo largo de su eje.",
+    ),
+    (
+        "The color column has {} different values, and this graph takes at most {}.",
+        "La columna del color tiene {} valores distintos, y esta gráfica admite como máximo {}.",
+    ),
+    (
+        "An individual value plot takes at most {} values: draw a boxplot or a histogram of so many.",
+        "Una gráfica de valores individuales admite como máximo {} valores: para tantos, dibuja una gráfica de caja o un histograma.",
+    ),
+    (
+        "Points with a size of their own are readable up to {}: take the size away.",
+        "Los puntos con tamaño propio se leen bien hasta {}: quita el tamaño.",
+    ),
+    ("The filter leaves no rows to draw.", "El filtro no deja filas para dibujar."),
+    // heatmap.rs
+    (
+        "A heatmap takes at most {} categories on each axis; these data have {}.",
+        "Un mapa de calor toma como máximo {} categorías en cada eje; estos datos tienen {}.",
+    ),
+    ("The scale's center and ends must be finite numbers.", "El centro y los extremos de la escala deben ser números finitos."),
+    ("The low end of the scale must be below the high end.", "El extremo bajo de la escala debe ser menor que el alto."),
+    ("No row has a row category, a column category and a value.", "Ninguna fila tiene categoría de fila, categoría de columna y valor."),
+    (
+        "A standard deviation needs at least two values in a cell, and no cell has two.",
+        "Una desviación estándar necesita al menos dos valores en una celda, y ninguna tiene dos.",
+    ),
+    ("The values are too large to work out.", "Los valores son demasiado grandes para calcularlos."),
+    // correlation_map.rs
+    ("A correlogram takes 2 to {} columns.", "Un correlograma toma de 2 a {} columnas."),
+    (
+        "No pair of columns has two rows with different values in both.",
+        "Ningún par de columnas tiene dos filas con valores distintos en ambas.",
+    ),
+    // tabulated.rs
+    ("Tabulated statistics take one to three factors.", "Las estadísticas tabuladas toman de uno a tres factores."),
+    ("Choose at least one variable and one statistic.", "Elige al menos una variable y un estadístico."),
+    ("No row has a level of every factor.", "Ninguna fila tiene un nivel de cada factor."),
+    (
+        "Tabulated statistics take at most {} rows, {} columns and {} layers.",
+        "Las estadísticas tabuladas toman como máximo {} filas, {} columnas y {} capas.",
+    ),
+    (
+        "The tables would have more than {} cells; choose fewer factors or variables.",
+        "Las tablas tendrían más de {} celdas; elige menos factores o variables.",
+    ),
+    (
+        "These choices make {} tables, and a result holds at most {}; choose fewer.",
+        "Estas opciones hacen {} tablas, y un resultado lleva {} como máximo; elige menos.",
+    ),
+    ("The values are too large to add up.", "Los valores son demasiado grandes para sumarlos."),
     // surface_grid.rs
     ("Give at least 3 rows with X, Y and Z.", "Indica al menos 3 filas con X, Y y Z."),
     ("Give at most {} contour levels.", "Indica como máximo {} niveles de contorno."),
@@ -1708,4 +1770,43 @@ pub const ENGINE_ERRORS: &[(&str, &str)] = &[
         "The smoothing ran past the numbers a computer can hold; check the data or use the additive model.",
         "El suavizado se salió de los números que una computadora puede guardar; revisa los datos o usa el modelo aditivo.",
     ),
+    // P10: the parallel coordinates, binned scatter and wafer plots.
+    ("Choose from {} to {} columns.", "Elige de {} a {} columnas."),
+    ("The group column must have at most {} different values.", "La columna de grupos debe tener como máximo {} valores distintos."),
+    ("Each column needs at least one number.", "Cada columna necesita al menos un número."),
+    ("Give at least 2 rows with both X and Y.", "Da al menos 2 filas con X y Y."),
+    ("Give from 1 to {} bins along each axis.", "Indica de 1 a {} celdas en cada eje."),
+    ("Each bin width must be a number above 0.", "Cada ancho de celda debe ser un número mayor que 0."),
+    (
+        "These widths make more than {} bins along an axis: give wider ones.",
+        "Estos anchos dan más de {} celdas en un eje: da unos más grandes.",
+    ),
+    ("Give a column of values or a column of codes.", "Da una columna de valores o una columna de códigos."),
+    ("Give from 1 to {} rings.", "Indica de 1 a {} anillos."),
+    ("Give at least 3 rows with a position and a value.", "Da al menos 3 filas con posición y valor."),
+    ("The diameter must be a number above 0, in mm.", "El diámetro debe ser un número mayor que 0, en mm."),
+    (
+        "A site lies outside the wafer: give a larger diameter, with positions in mm from the wafer's center.",
+        "Un sitio queda fuera de la oblea: da un diámetro mayor, con las posiciones en mm desde el centro de la oblea.",
+    ),
+    (
+        "A site lies past the edge of a 300 mm wafer: give the diameter, with positions in mm from the wafer's center.",
+        "Un sitio queda más allá del borde de una oblea de 300 mm: da el diámetro, con las posiciones en mm desde el centro de la oblea.",
+    ),
+    (
+        "The edge exclusion must be from 0 to less than the wafer's radius.",
+        "La exclusión del borde debe ir de 0 a menos que el radio de la oblea.",
+    ),
+    (
+        "Draw at most {} wafers one by one, or stack them on one map.",
+        "Dibuja como máximo {} obleas una por una, o apílalas en un solo mapa.",
+    ),
+    (
+        "Too many different sites to draw: at most {} on a wafer and {} on all of them.",
+        "Demasiados sitios distintos para dibujar: como máximo {} en una oblea y {} entre todas.",
+    ),
+    ("The edge exclusion leaves no site on a wafer.", "La exclusión del borde no deja ningún sitio en una oblea."),
+    // P10: the Assistant's report cards (assistant.rs).
+    ("The report card needs its {} section.", "La boleta de revisión necesita su sección {}."),
+    ("A report card cannot check another report card.", "Una boleta de revisión no puede revisar otra boleta."),
 ];

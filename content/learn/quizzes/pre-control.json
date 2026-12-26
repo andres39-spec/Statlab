@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "A part falls in the yellow zone. What does the rule say?", "es": "Una pieza cae en la zona amarilla. ¿Qué dice la regla?"},
+      "options": [
+        {"text": {"en": "Go on, since yellow is still good", "es": "Seguir, porque el amarillo todavía es bueno"},
+         "why": {"en": "The part is good. The question is where the process is going.", "es": "La pieza es buena. La cuestión es hacia dónde va el proceso."}},
+        {"text": {"en": "Stop the process and correct it now", "es": "Parar el proceso y corregirlo ya"},
+         "why": {"en": "That is the rule for red.", "es": "Esa es la regla del rojo."}},
+        {"right": true, "text": {"en": "Check the next part before deciding", "es": "Revisar la siguiente pieza antes de decidir"},
+         "why": {"en": "One yellow is common. Two in a row are not: then stop and correct.", "es": "Un amarillo es común. Dos seguidos no: entonces para y corrige."}}
+      ]
+    },
+    {
+      "text": {"en": "How does a run begin?", "es": "¿Cómo empieza una corrida?"},
+      "options": [
+        {"text": {"en": "With 25 samples to work out limits", "es": "Con 25 muestras para calcular límites"},
+         "why": {"en": "That is a control chart. Here the zones come from the specification.", "es": "Eso es una gráfica de control. Aquí las zonas salen de la especificación."}},
+        {"text": {"en": "With one part inside the specification", "es": "Con una pieza dentro de la especificación"},
+         "why": {"en": "One good part can come from a poor setup.", "es": "Una pieza buena puede salir de una mala preparación."}},
+        {"right": true, "text": {"en": "With five greens in a row", "es": "Con cinco verdes seguidos"},
+         "why": {"en": "That qualifies the setup. A yellow starts the count again.", "es": "Eso califica la preparación. Un amarillo reinicia el conteo."}}
+      ]
+    },
+    {
+      "text": {"en": "For which process is Pre-Control a poor choice?", "es": "¿Para qué proceso es mala opción el Pre-Control?"},
+      "options": [
+        {"right": true, "text": {"en": "One that barely fits its tolerance", "es": "Uno que apenas cabe en su tolerancia"},
+         "why": {"en": "Its yellows come all the time, so it stops for nothing. Improve it first.", "es": "Sus amarillos salen todo el tiempo, así que para por nada. Mejóralo primero."}},
+        {"text": {"en": "One with a wide margin to its limits", "es": "Uno con mucho margen a sus límites"},
+         "why": {"en": "That is what it was made for.", "es": "Para eso se hizo."}},
+        {"text": {"en": "One with very short runs", "es": "Uno con corridas muy cortas"},
+         "why": {"en": "That suits it well: there is no need for 25 samples.", "es": "Le va muy bien: no hacen falta 25 muestras."}}
+      ]
+    }
+  ]
+}

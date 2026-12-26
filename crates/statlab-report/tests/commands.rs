@@ -232,6 +232,31 @@ fn sample(id: &str) -> Json {
         "stat.time-series.double-exponential" => {
             json!({ "column": 0, "optimal": false, "alpha": 0.3, "gamma": 0.1, "forecasts": 3, "origin": 8 })
         }
+        // P10: a report card holds the analysis it checks.
+        id if id.starts_with("assistant.") => {
+            let command = match id {
+                "assistant.msa" => "stat.quality.gage.type-1",
+                "assistant.capability" => "stat.quality.capability.normal",
+                "assistant.graphs" => "graph.histogram",
+                "assistant.tests" => "stat.basic.one-t",
+                "assistant.regression" => "stat.regression.fitted-line",
+                "assistant.doe" => "stat.doe.factorial.analyze",
+                _ => "stat.control-charts.individuals.i-mr",
+            };
+            // A card checks one column at a time.
+            let mut checked = sample(command);
+            if let Some(columns) = checked.get_mut("columns").and_then(Json::as_array_mut) {
+                columns.truncate(1);
+            }
+            let mut card = json!({ "analysis": { "command": command, "settings": checked } });
+            if matches!(id, "assistant.tests" | "assistant.doe") {
+                card["difference"] = json!(0.5);
+            }
+            if matches!(id, "assistant.tests" | "assistant.regression" | "assistant.capability") {
+                card["inOrder"] = json!(true);
+            }
+            card
+        }
         "stat.time-series.winters" => json!({
             "column": 0, "length": 2, "model": "multiplicative", "level": 0.2, "trend": 0.2, "seasonal": 0.2, "optimize": false,
             "forecasts": 4, "origin": null, "confidence": 0.95,
@@ -318,6 +343,22 @@ fn sample(id: &str) -> Json {
             "rowVariable": 5, "columnVariable": 2, "frequencies": 6, "percents": "row", "expected": true, "contributions": true, "residuals": true,
         }),
         "stat.tables.chi-square-fit" => json!({ "column": 6, "summarized": true, "names": 5, "test": "historical", "proportions": 3 }),
+        "stat.tables.tabulated" => json!({
+            "rowVariable": 5, "columnVariable": 2, "layerVariable": -1, "columns": [0, 1],
+            "statistics": ["count", "mean", "stdev", "median", "rowPercent"],
+        }),
+        "graph.advanced.heatmap" => json!({
+            "rowVariable": 5, "columnVariable": 2, "value": 0, "statistic": "mean", "rowOrder": "cluster", "columnOrder": "mean",
+            "scale": "diverging", "center": 10.5, "low": null, "high": 11, "show": true,
+        }),
+        "graph.builder" => json!({
+            "type": "individual", "ys": [0, 1], "x": 2, "color": -1, "panel": 5, "size": -1, "statistic": "mean", "overlay": false,
+            "connect": true, "means": true, "fit": false, "shared": true, "title": "By mold",
+            "filter": { "column": 6, "levels": ["0", "1", "2"], "low": null, "high": null },
+        }),
+        "graph.advanced.correlogram" => {
+            json!({ "columns": [0, 1, 6], "method": "spearman", "level": 0.9, "order": "cluster", "shape": "square" })
+        }
         "stat.nonparametrics.sign" => json!({ "columns": [0, 1], "hypothesized": 10, "alternative": "greater", "level": 0.9 }),
         "stat.nonparametrics.wilcoxon" => json!({ "columns": [0], "hypothesized": null, "alternative": "not-equal", "level": 0.95 }),
         "stat.nonparametrics.mann-whitney" => {
@@ -396,6 +437,15 @@ fn sample(id: &str) -> Json {
         "graph.bar" => {
             json!({ "bars": "function", "ys": [0], "stat": "mean", "categories": [2, 5], "layout": "cluster", "percent": "none", "order": "alphabetical", "labels": true })
         }
+        "graph.advanced.parallel" => json!({ "columns": [0, 1, 6], "scale": "range", "flipped": [1], "group": 2, "top": "A" }),
+        "graph.advanced.binned-scatterplot" => json!({
+            "y": 0, "x": 1, "shape": "hexagons", "rule": "count", "xBins": 4, "yBins": 5, "xWidth": null, "yWidth": null,
+            "xStart": null, "yStart": null, "means": true, "scale": "log",
+        }),
+        "graph.advanced.wafer" => json!({
+            "x": 0, "y": 6, "measure": "value", "value": 1, "pass": null, "wafer": 2, "layout": "each", "diameter": 100, "notch": "top",
+            "exclusion": 3, "rings": 4, "scale": "diverging", "target": 181, "smooth": true,
+        }),
         "graph.3d.contour" | "graph.3d.surface" | "graph.3d.wireframe" => json!({ "z": 0, "y": 1, "x": 6, "mesh": 12, "levels": 4 }),
         "graph.pie" => {
             json!({ "pies": "table", "columns": [6], "categories": 5, "by": 2, "order": "decreasing", "combine": 5, "labels": "both" })
@@ -459,7 +509,7 @@ fn changed(id: &str, change: Json) -> Outcome {
 
 #[test]
 fn keep_their_settings_by_column_name_and_run_them_again_wherever_the_columns_moved() {
-    assert_eq!(ANALYSES.len(), 156);
+    assert_eq!(ANALYSES.len(), 170);
     let (sheet, moved) = (sheet(), moved());
     for (id, _) in ANALYSES {
         let first = first_run(id, &sheet);

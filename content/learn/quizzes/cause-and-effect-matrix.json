@@ -1,0 +1,33 @@
+{
+  "questions": [
+    {
+      "text": {"en": "The outputs weigh 10 and 6. An input scores 9 on the first and 1 on the second. What is its total?", "es": "Las salidas pesan 10 y 6. Una entrada saca 9 en la primera y 1 en la segunda. ¿Cuánto es su total?"},
+      "answer": 96, "tolerance": 0,
+      "why": {"en": "10 × 9 + 6 × 1 = 96.", "es": "10 × 9 + 6 × 1 = 96."},
+      "hint": {"en": "Multiply each score by the weight of its output, then add.", "es": "Multiplica cada calificación por el peso de su salida y suma."},
+      "traps": [{"value": 160, "why": {"en": "The weights and the scores were added before multiplying. Multiply each pair first.", "es": "Se sumaron pesos y calificaciones antes de multiplicar. Multiplica primero cada par."}}]
+    },
+    {
+      "text": {"en": "After scoring, the team's favorite cause is in seventh place. Someone proposes raising the weight of one output. What do you say?", "es": "Después de calificar, la causa favorita del equipo queda en séptimo lugar. Alguien propone subir el peso de una salida. ¿Qué dices?"},
+      "options": [
+        {"text": {"en": "Better to raise that cause's own scores instead", "es": "Mejor subir las calificaciones de esa causa"},
+         "why": {"en": "The same trick by another door.", "es": "El mismo truco por otra puerta."}},
+        {"text": {"en": "Fine, as long as the whole team votes for it", "es": "Está bien, si todo el equipo vota por ello"},
+         "why": {"en": "A vote doesn't change what the customer needs.", "es": "Una votación no cambia lo que el cliente necesita."}},
+        {"right": true, "text": {"en": "The weights come from the customer and are set first", "es": "Los pesos vienen del cliente y se fijan primero"},
+         "why": {"en": "Changing them to get the ranking one wanted makes the matrix decoration.", "es": "Cambiarlos para lograr el orden deseado convierte la matriz en adorno."}}
+      ]
+    },
+    {
+      "text": {"en": "What does a high total in the matrix show?", "es": "¿Qué muestra un total alto en la matriz?"},
+      "options": [
+        {"text": {"en": "That the input is out of its specification", "es": "Que esa entrada está fuera de especificación"},
+         "why": {"en": "The matrix knows nothing about its present state.", "es": "La matriz no sabe nada de su estado actual."}},
+        {"right": true, "text": {"en": "That the team suspects this input the most", "es": "Que el equipo sospecha más de esa entrada"},
+         "why": {"en": "It ranks opinions, to decide where to collect data first.", "es": "Ordena opiniones, para decidir dónde juntar datos primero."}},
+        {"text": {"en": "That the input causes most of the defects", "es": "Que esa entrada causa casi todos los defectos"},
+         "why": {"en": "Nobody has measured anything yet.", "es": "Nadie ha medido nada todavía."}}
+      ]
+    }
+  ]
+}

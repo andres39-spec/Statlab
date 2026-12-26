@@ -10,7 +10,7 @@ use std::collections::HashSet;
 use crate::js;
 use crate::json::{self, Js};
 use crate::parse::parse_date;
-use crate::recipe::{Recipe, StepCheck, check_step, count_steps};
+use crate::recipe::{Recipe, StepCheck, check_steps, count_steps};
 use crate::regional::DateOrder;
 use crate::worksheet::{CellValue, Column, ColumnType, Value, Worksheet};
 
@@ -251,7 +251,7 @@ pub fn prepare_recipe(recipe: &Recipe, current: &Worksheet) -> PreparedRecipe {
         (Some(_), Some(data)) => data.clone(),
         (Some(_), None) => Worksheet::default(),
     };
-    let checks: Vec<StepCheck> = recipe.steps.iter().map(|step| check_step(step, &worksheet)).collect();
+    let checks = check_steps(&recipe.steps, &worksheet);
     let counts = count_steps(&checks);
     PreparedRecipe { data, data_problems, worksheet, checks, counts }
 }

@@ -1,0 +1,50 @@
+{
+  "slug": {"en": "pareto-molding-scrap", "es": "pareto-merma-inyeccion"},
+  "title": {"en": "Which scrap should the molding shop attack first?", "es": "¿Qué merma debe atacar primero el taller de inyección?"},
+  "description": {"en": "Practice a Pareto chart by count and by cost on a month of molding scrap, and decide where a team should start.", "es": "Practica una gráfica de Pareto por cantidad y por costo con un mes de merma de inyección, y decide por dónde debe empezar un equipo."},
+  "article": "pareto-chart",
+  "story": {"en": "A molding shop scrapped or reworked 310 pieces last month. The supervisor wants a team on scratches, because everyone sees them. A light scratch is polished out in seconds; a cracked piece is thrown away with its metal insert. The plant's goal for the year is to lower the **cost** of scrap.", "es": "Un taller de inyección desechó o retrabajó 310 piezas el mes pasado. El supervisor quiere un equipo para los rayones, porque son los que todos ven. Un rayón leve se pule en segundos; una pieza agrietada se tira con todo y su inserto metálico. La meta del año en la planta es bajar el **costo** de la merma."},
+  "columns": [
+    {"key": "defect", "name": {"en": "Defect", "es": "Defecto"}, "values": {"en": ["Scratch", "Short shot", "Flash", "Sink mark", "Wrong color", "Crack"], "es": ["Rayón", "Pieza incompleta", "Rebaba", "Rechupe", "Color equivocado", "Grieta"]}, "text": true},
+    {"key": "pieces", "name": {"en": "Pieces", "es": "Piezas"}, "values": [148, 62, 51, 23, 9, 17]},
+    {"key": "cost", "name": {"en": "Cost ($)", "es": "Costo ($)"}, "values": [59.2, 434, 61.2, 115, 81, 510]}
+  ],
+  "task": {"en": "Draw one Pareto chart by pieces and another by cost. Does the order change, and where should the team start?", "es": "Haz una gráfica de Pareto por piezas y otra por costo. ¿Cambia el orden, y por dónde debe empezar el equipo?"},
+  "run": [
+    {"en": "Open {menu:stat.quality.pareto}. Take **Defect** as the defects and **Pieces** as the frequencies.", "es": "Abre {menu:stat.quality.pareto}. Toma **Defecto** como los defectos y **Piezas** como las frecuencias."},
+    {"en": "Run it again with **Cost ($)** as the frequencies.", "es": "Córrela otra vez con **Costo ($)** como las frecuencias."}
+  ],
+  "steps": [
+    {"command": "stat.quality.pareto", "settings": {"defects": "$defect", "frequencies": "$pieces"}},
+    {"command": "stat.quality.pareto", "settings": {"defects": "$defect", "frequencies": "$cost"}}
+  ],
+  "questions": [
+    {
+      "text": {"en": "What percent of the pieces are scratches?", "es": "¿Qué porcentaje de las piezas son rayones?"},
+      "answer": 47.7, "tolerance": 0.3, "unit": {"en": "%", "es": "%"}, "from": "1:/groups/0/bars/0/percent",
+      "why": {"en": "148 of the 310 pieces. By count, scratches are clearly first.", "es": "148 de las 310 piezas. Por cantidad, los rayones van claramente primero."},
+      "hint": {"en": "Read the first bar of the chart by pieces, in the Percent column.", "es": "Lee la primera barra de la gráfica por piezas, en la columna Porcentaje."}
+    },
+    {
+      "text": {"en": "What percent of the cost do cracks and short shots add up to?", "es": "¿Qué porcentaje del costo suman las grietas y las piezas incompletas?"},
+      "answer": 74.9, "tolerance": 0.3, "unit": {"en": "%", "es": "%"}, "from": "2:/groups/0/bars/1/cumulative",
+      "why": {"en": "Two of the six defects carry three quarters of the money.", "es": "Dos de los seis defectos cargan tres cuartas partes del dinero."},
+      "hint": {"en": "On the chart by cost, read the cumulative percent at the second bar.", "es": "En la gráfica por costo, lee el porcentaje acumulado en la segunda barra."},
+      "traps": [{"value": 40.5, "why": {"en": "That is cracks alone. Add the second bar.", "es": "Eso son solo las grietas. Suma la segunda barra."}}]
+    },
+    {
+      "text": {"en": "Where should the team start?", "es": "¿Por dónde debe empezar el equipo?"},
+      "options": [
+        {"text": {"en": "With scratches, the largest group of pieces", "es": "Por los rayones, el grupo con más piezas"},
+         "why": {"en": "Removing every scratch would save 4.7% of the cost.", "es": "Eliminar todos los rayones ahorraría 4.7% del costo."}},
+        {"text": {"en": "With all six defects at once, to miss nothing", "es": "Por los seis defectos a la vez, para no dejar nada"},
+         "why": {"en": "A team spread over six problems finishes none. Two of them hold most of the money.", "es": "Un equipo repartido en seis problemas no termina ninguno. Dos de ellos tienen casi todo el dinero."}},
+        {"right": true, "text": {"en": "With cracks, then short shots", "es": "Por las grietas y luego las piezas incompletas"},
+         "why": {"en": "The goal is cost, and those two bring 74.9% of it with only 79 pieces between them.", "es": "La meta es el costo, y esas dos traen 74.9% de él con solo 79 piezas entre ambas."}}
+      ]
+    }
+  ],
+  "givens": ["0.40"],
+  "plain": {"en": "Counting pieces, scratches come first: nearly half of everything set aside. Counting money, they come last, because polishing one costs very little. Cracks are few and expensive, and together with the pieces that came out incomplete they make up about three of every four dollars lost.\n\nSo the team should start with the cracks. The supervisor is right about what people see every day, and the plant asked for something else: to lose less money. The lesson is to choose what to count before drawing the bars.", "es": "Contando piezas, los rayones van primero: casi la mitad de todo lo apartado. Contando dinero van al final, porque pulir uno cuesta muy poco. Las grietas son pocas y caras, y junto con las piezas que salieron incompletas suman unos tres de cada cuatro pesos perdidos.\n\nAsí que el equipo debe empezar por las grietas. El supervisor tiene razón en lo que la gente ve todos los días, y la planta pidió otra cosa: perder menos dinero. La lección es elegir qué contar antes de dibujar las barras."},
+  "details": {"en": "By pieces the order is scratch 47.7%, short shot 20.0%, flash 16.5%, and three categories reach 84.2%. By cost it is crack 40.5%, short shot 34.4%, sink mark 9.1%, with 74.9% in the first two and 84.0% in three; scratch falls to 4.7%.\n\nThe weights are each category's total cost for the month, not the cost of a piece: a crack costs 30 dollars a piece (510 for 17) and a scratch 0.40. Before starting, check that the ranking holds in other months, since 17 cracks could come from one bad lot.", "es": "Por piezas el orden es rayón 47.7%, pieza incompleta 20.0%, rebaba 16.5%, y tres categorías llegan a 84.2%. Por costo es grieta 40.5%, pieza incompleta 34.4%, rechupe 9.1%, con 74.9% en las dos primeras y 84.0% en tres; el rayón baja a 4.7%.\n\nLos pesos son el costo total de cada categoría en el mes, no el costo por pieza: una grieta cuesta 30 dólares por pieza (510 entre 17) y un rayón 0.40. Antes de empezar, revisa que el orden se repita en otros meses, porque 17 grietas podrían venir de un solo lote malo."}
+}

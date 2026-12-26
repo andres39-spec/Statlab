@@ -4,6 +4,10 @@
 use crate::Lang;
 use crate::articles::{Article, Library, ToolLink, article_path, check_articles, hub_path, parse_article, tool_links};
 use crate::formula_sections::{FormulaLinks, formula_links};
+use crate::learning::pages::{
+    exercise_page, exercise_page_path, path_page, path_page_path, paths_index, paths_path, practice_index, practice_path,
+};
+use crate::learning::{LessonSource, Lessons, check_lessons, parse_lessons};
 use crate::pages::{article_page, hub_page, not_found_page, robots, sitemap};
 
 pub struct ArticleSource {
@@ -23,6 +27,7 @@ pub struct SiteFile {
 pub struct Site {
     pub files: Vec<SiteFile>,
     pub library: Library,
+    pub lessons: Lessons,
     /// Everything that stops the site from building, one line each.
     pub problems: Vec<String>,
 }
@@ -48,8 +53,9 @@ fn index_file(path: &str) -> String {
 }
 
 /// `css` is the stylesheet's URL; `today` (YYYY-MM-DD) dates the home page in the sitemap;
-/// `demo_script` is the URL of the script behind the interactive demos.
-pub fn build_site(sources: &[ArticleSource], css: &str, today: &str, demo_script: Option<&str>) -> Site {
+/// `demo_script` is the URL of the script behind the interactive demos, the quizzes and the learning
+/// paths' progress.
+pub fn build_site(sources: &[ArticleSource], lessons: &[LessonSource], css: &str, today: &str, demo_script: Option<&str>) -> Site {
     let mut problems = Vec::new();
     let mut articles = Vec::new();
     for source in sources {
@@ -61,20 +67,42 @@ pub fn build_site(sources: &[ArticleSource], css: &str, today: &str, demo_script
     problems.extend(check_articles(&articles));
     problems.extend(formula_links(&articles).1);
     let library = Library::new(articles);
+    let (lessons, lesson_problems) = parse_lessons(lessons);
+    problems.extend(lesson_problems);
+    problems.extend(check_lessons(&lessons, &library));
 
     let mut files = Vec::new();
     for article in &library.articles {
-        let (html, page_problems) = article_page(article, &library, css, demo_script);
+        let (html, page_problems) = article_page(article, &library, &lessons, css, demo_script);
         files.push(SiteFile { file_name: index_file(&article_path(article)), source: html });
         problems.extend(page_problems);
     }
     for lang in [Lang::En, Lang::Es] {
-        files.push(SiteFile { file_name: index_file(hub_path(lang)), source: hub_page(lang, &library, css) });
+        files.push(SiteFile { file_name: index_file(hub_path(lang)), source: hub_page(lang, &library, &lessons, css) });
+        if !lessons.paths.is_empty() {
+            files.push(SiteFile {
+                file_name: index_file(&paths_path(lang)),
+                source: paths_index(&lessons, &library, css, demo_script, lang),
+            });
+        }
+        for path in &lessons.paths {
+            let source = path_page(path, &lessons, &library, css, demo_script, lang);
+            files.push(SiteFile { file_name: index_file(&path_page_path(path, lang)), source });
+        }
+        if !lessons.exercises.is_empty() {
+            let source = practice_index(&lessons, &library, css, demo_script, lang);
+            files.push(SiteFile { file_name: index_file(&practice_path(lang)), source });
+        }
+        for exercise in &lessons.exercises {
+            let (source, page_problems) = exercise_page(exercise, &library, css, demo_script, lang);
+            files.push(SiteFile { file_name: index_file(&exercise_page_path(exercise, lang)), source });
+            problems.extend(page_problems);
+        }
     }
     files.push(SiteFile { file_name: "404.html".to_owned(), source: not_found_page(css) });
-    files.push(SiteFile { file_name: "sitemap.xml".to_owned(), source: sitemap(&library, today) });
+    files.push(SiteFile { file_name: "sitemap.xml".to_owned(), source: sitemap(&library, &lessons, today) });
     files.push(SiteFile { file_name: "robots.txt".to_owned(), source: robots() });
-    Site { files, library, problems }
+    Site { files, library, lessons, problems }
 }
 
 /// The article sources under `content/learn` (each language's folder), in file-name order.
@@ -101,6 +129,7 @@ pub fn read_sources(root: &std::path::Path) -> std::io::Result<Vec<ArticleSource
 mod tests {
     use super::*;
     use crate::formula_sections::FORMULA_SECTIONS;
+    use crate::names::{has_word, trademark};
     use statlab_report::examples::menus::all_leaves;
 
     fn sources() -> Vec<ArticleSource> {
@@ -119,9 +148,13 @@ mod tests {
     fn builds_the_learn_site_without_problems() {
         let sources = sources();
         assert!(sources.len() > 400);
-        let site = build_site(&sources, "/assets/learn.css", "2026-12-13", Some("/assets/demos.js"));
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/learn");
+        let lessons = crate::learning::read_lesson_sources(&root).unwrap();
+        let site = build_site(&sources, &lessons, "/assets/learn.css", "2026-12-13", Some("/assets/demos.js"));
         assert_eq!(site.problems, Vec::<String>::new());
-        assert_eq!(site.files.len(), sources.len() + 5);
+        // The hubs, 404, sitemap and robots.txt; and the paths and exercises with a list of each.
+        let pages = 2 * (site.lessons.paths.len() + 1 + site.lessons.exercises.len() + 1);
+        assert_eq!(site.files.len(), sources.len() + 5 + pages);
         let demos = site.files.iter().filter(|f| f.source.contains("<figure class=\"demo ")).count();
         assert!(demos >= 8, "{demos} pages with demos");
     }
@@ -135,46 +168,6 @@ mod tests {
 
     fn utf16_len(text: &str) -> usize {
         text.encode_utf16().count()
-    }
-
-    /// Whether `text` holds `word` with a word boundary at both ends, as `\b` reads them.
-    fn has_word(text: &str, word: &str) -> bool {
-        let is_word = |c: char| c.is_ascii_alphanumeric() || c == '_';
-        text.match_indices(word).any(|(at, _)| {
-            !text[..at].chars().next_back().is_some_and(is_word) && !text[at + word.len()..].chars().next().is_some_and(is_word)
-        })
-    }
-
-    /// v1's `TRADEMARKS`: the trademark in `text`, if any (CLAUDE.md, "Naming and legal").
-    fn trademark(text: &str) -> Option<String> {
-        let lower = text.to_lowercase();
-        for name in [
-            concat!("mini", "tab"),
-            "shainin",
-            "isoplot",
-            "sixpack",
-            "rolling top 5",
-            "gemba kaizen",
-            "gembakaizen",
-            "blitz qfd",
-            "global 8d",
-            "treenet",
-        ] {
-            if lower.contains(name) {
-                return Some(name.to_owned());
-            }
-        }
-        for name in ["redx", "red x", "red-x", "greeny", "green y", "green-y"] {
-            if has_word(&lower, name) {
-                return Some(name.to_owned());
-            }
-        }
-        for name in ["CART", "MARS"] {
-            if has_word(text, name) {
-                return Some(name.to_owned());
-            }
-        }
-        ["Random Forests", "®", "™"].into_iter().find(|name| text.contains(name)).map(str::to_owned)
     }
 
     #[test]

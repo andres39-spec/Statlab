@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "Which data call for a paired t-test?", "es": "¿Qué datos piden una prueba t pareada?"},
+      "options": [
+        {"right": true, "text": {"en": "Twelve batches, each split and tested in two labs", "es": "Doce lotes, cada uno dividido y probado en dos laboratorios"},
+         "why": {"en": "Each batch gives a pair, and the batches' own differences drop out.", "es": "Cada lote da un par, y las diferencias propias de los lotes salen de la cuenta."}},
+        {"text": {"en": "Twelve batches tested once, against a value of 5.0", "es": "Doce lotes probados una vez, contra un valor de 5.0"},
+         "why": {"en": "That is a 1-sample t-test.", "es": "Esa es una prueba t de 1 muestra."}},
+        {"text": {"en": "Twelve batches tested in one lab and twelve others in another", "es": "Doce lotes probados en un laboratorio y otros doce en otro"},
+         "why": {"en": "Nothing ties a batch of one lab to a batch of the other.", "es": "Nada une un lote de un laboratorio con uno del otro."}}
+      ]
+    },
+    {
+      "text": {"en": "What must look roughly normal in a paired t-test?", "es": "¿Qué debe verse más o menos normal en una prueba t pareada?"},
+      "options": [
+        {"right": true, "text": {"en": "The differences within the pairs", "es": "Las diferencias dentro de los pares"},
+         "why": {"en": "The test works on that one column and forgets the rest.", "es": "La prueba trabaja con esa sola columna y olvida lo demás."}},
+        {"text": {"en": "The averages of the pairs", "es": "Los promedios de los pares"},
+         "why": {"en": "The averages play no part in the test.", "es": "Los promedios no intervienen en la prueba."}},
+        {"text": {"en": "Each of the two columns by itself", "es": "Cada una de las dos columnas por separado"},
+         "why": {"en": "The columns can have any shape, if their differences behave.", "es": "Las columnas pueden tener cualquier forma si sus diferencias se portan bien."}}
+      ]
+    },
+    {
+      "text": {"en": "Everyone was timed first with the old tool and then with the new one. The new one came out faster. What weakens the conclusion?", "es": "A todos se les tomó el tiempo primero con la herramienta vieja y luego con la nueva. La nueva salió más rápida. ¿Qué debilita la conclusión?"},
+      "options": [
+        {"text": {"en": "Paired tests can't be used with times", "es": "Las pruebas pareadas no se usan con tiempos"},
+         "why": {"en": "They work on any measured value.", "es": "Sirven con cualquier valor medido."}},
+        {"right": true, "text": {"en": "They may have been faster from practice", "es": "Quizá fueron más rápidos por la práctica"},
+         "why": {"en": "Give half of them the new tool first, chosen at random.", "es": "Dales a la mitad primero la herramienta nueva, elegidos al azar."}},
+        {"text": {"en": "The same people were used twice", "es": "Se usó dos veces a las mismas personas"},
+         "why": {"en": "That is the strength of the design.", "es": "Esa es la fuerza del diseño."}}
+      ]
+    }
+  ]
+}

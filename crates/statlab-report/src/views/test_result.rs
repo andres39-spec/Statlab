@@ -29,8 +29,8 @@ use serde_json::{Map, Value};
 
 use super::descriptive::statistic as stat_text;
 use super::results::{
-    CorrelogramChart, CurveName, CurvePlot, DendrogramPlot, EffectsPlot, HeatmapPlot, MeansPlot, SurfacePlot, TestBars, TestChart,
-    TestHistogram, TestMessage, TestResult, TestTable, ZonesChart,
+    BinnedPlot, BuilderPlot, CategoryMap, CorrelogramChart, CurveName, CurvePlot, DendrogramPlot, EffectsPlot, HeatmapPlot, MeansPlot,
+    ParallelPlot, SurfacePlot, TestBars, TestChart, TestHistogram, TestMessage, TestResult, TestTable, WaferPlot, ZonesChart,
 };
 use super::results::{VariationLine, VariationPanel, VariationPlot};
 use super::{
@@ -38,7 +38,9 @@ use super::{
     text_column, tick,
 };
 use crate::charts::bar_chart::{BarChartInput, BarSeries as BarSeriesInput, bar_chart_drawing};
+use crate::charts::category_map::{CategoryMapInput, MapCell, category_map_drawing};
 use crate::charts::control_chart::{ControlChartInput, ControlPanel, LineLabels, control_chart_panels};
+use crate::charts::correlation_map::{CorrelationMapInput, correlation_map_drawing};
 use crate::charts::correlogram::{CorrelogramInput, correlogram_drawing};
 use crate::charts::effects_plot::{EffectsInput, EffectsKind, effects_drawing};
 use crate::charts::histogram::{Bins, HistogramInput, histogram_panel};
@@ -1034,6 +1036,10 @@ words! {
 
 /// A text by its key, from this view's, the means tests' or the results' texts.
 pub fn word(key: &str) -> Option<Localized> {
+    // A command by its menu label: `menu:stat.basic.one-t` (the report cards name the command they check).
+    if let Some(id) = key.strip_prefix("menu:") {
+        return crate::examples::menus::command_label(id);
+    }
     WORDS
         .iter()
         .chain(super::means_test::ALL)
@@ -1115,6 +1121,12 @@ pub fn known(result: &TestResult) -> bool {
             && lines_known(&plot.lines)
             && plot.lower.iter().all(|lower| message_known(&lower.y_title) && lines_known(&lower.lines))
     }) && result.dendrograms.iter().all(|plot| message_known(&plot.title) && message_known(&plot.y_title) && message_known(&plot.key))
+        && result.parallels.iter().all(|plot| message_known(&plot.title) && message_known(&plot.key))
+        && result
+            .binned
+            .iter()
+            .all(|plot| [&plot.title, &plot.x_title, &plot.y_title, &plot.key_title, &plot.key].into_iter().all(message_known))
+        && result.wafers.iter().all(|plot| [&plot.title, &plot.key_title, &plot.key].into_iter().all(message_known))
         && result.zones.iter().all(|chart| {
             message_known(&chart.title)
                 && message_known(&chart.x_title)
@@ -1126,6 +1138,15 @@ pub fn known(result: &TestResult) -> bool {
             .correlograms
             .iter()
             .all(|chart| [&chart.title, &chart.x_title, &chart.y_title, &chart.key, &chart.limit_line].into_iter().all(message_known))
+        && result
+            .maps
+            .iter()
+            .all(|map| [&map.title, &map.row_title, &map.column_title, &map.key_title, &map.key].into_iter().all(message_known))
+        && result.panels.iter().all(|plot| {
+            [&plot.title, &plot.key].into_iter().all(message_known)
+                && [&plot.x_title, &plot.color_title, &plot.size_title].into_iter().flatten().all(message_known)
+                && plot.panels.iter().all(|panel| message_known(&panel.y_title) && panel.title.as_ref().is_none_or(message_known))
+        })
         && result.readings.iter().all(message_known)
         && result.plain.iter().all(message_known)
         && result.details.iter().all(message_known)
@@ -1642,6 +1663,422 @@ fn heatmap_view(writer: &Writer, plot: &HeatmapPlot) -> Option<ViewGraph> {
     Some(ViewGraph { title, drawing, parts: Vec::new(), key: Some(writer.message(&plot.key)) })
 }
 
+/// A heatmap of categories or a correlogram: each cell in its band's color, with its value.
+fn map_view(writer: &Writer, map: &CategoryMap) -> Option<ViewGraph> {
+    let (nr, nc) = (map.rows.len(), map.columns.len());
+    fn fits<T>(grid: &[Vec<T>], nr: usize, nc: usize) -> bool {
+        grid.len() == nr && grid.iter().all(|row| row.len() == nc)
+    }
+    if !fits(&map.values, nr, nc)
+        || !map.counts.as_ref().is_none_or(|grid| fits(grid, nr, nc))
+        || !map.p.as_ref().is_none_or(|grid| fits(grid, nr, nc))
+        || ![&map.bold, &map.dots].into_iter().flatten().all(|grid| fits(grid, nr, nc))
+    {
+        return None;
+    }
+    let title = writer.message(&map.title);
+    let (row_title, column_title, key_title) =
+        (writer.message(&map.row_title), writer.message(&map.column_title), writer.message(&map.key_title));
+    let written = |value: f64| writer.number(&map.format, Some(value)).replace('-', "\u{2212}");
+    let bands = band_names(writer, &map.breaks, || map.values.iter().flatten().flatten().next().map_or_else(String::new, |v| written(*v)));
+    let marked = |grid: &Option<Vec<Vec<bool>>>, i: usize, j: usize| grid.as_ref().is_some_and(|grid| grid[i][j]);
+    let said = |i: usize, j: usize| {
+        let mut said = match map.values[i][j] {
+            Some(value) => format!("{key_title} {}", written(value)),
+            None => writer.say.t(crate::views::plain::heatmap::hmEmptyCell).to_owned(),
+        };
+        if let Some(counts) = &map.counts {
+            said.push_str(&format!(", N = {}", js::number_to_string(counts[i][j])));
+        }
+        if let Some(p) = map.p.as_ref().and_then(|p| p[i][j]) {
+            said.push_str(&format!(", p = {}", writer.number(if p > 0.0 && p < 0.001 { "sig2" } else { "p" }, Some(p))));
+        }
+        said
+    };
+    let drawing = if map.kind == "table" {
+        let cells = (0..nr)
+            .map(|i| {
+                (0..nc)
+                    .map(|j| MapCell {
+                        value: map.values[i][j],
+                        text: map.values[i][j].filter(|_| map.show).map(written).unwrap_or_default(),
+                        bold: marked(&map.bold, i, j),
+                        dotted: marked(&map.dots, i, j),
+                        tip: Some(format!("{row_title} {}, {column_title} {}: {}", map.rows[i], map.columns[j], said(i, j))),
+                        blank: false,
+                    })
+                    .collect()
+            })
+            .collect();
+        category_map_drawing(&CategoryMapInput {
+            title: title.clone(),
+            label: title.clone(),
+            row_title: row_title.clone(),
+            column_title: column_title.clone(),
+            key_title: key_title.clone(),
+            rows: &map.rows,
+            columns: &map.columns,
+            cells,
+            breaks: &map.breaks,
+            diverging: map.diverging,
+            bands,
+        })?
+    } else {
+        correlation_map_drawing(&CorrelationMapInput {
+            title: title.clone(),
+            label: title.clone(),
+            key_title: key_title.clone(),
+            names: &map.rows,
+            r: &map.values,
+            triangle: map.kind == "triangle",
+            bands,
+            text: &|r| if map.show { written(r) } else { String::new() },
+            bold: &|i, j| marked(&map.bold, i, j),
+            dotted: &|i, j| marked(&map.dots, i, j),
+            tip: &|i, j| format!("{} – {}: {}", map.rows[i], map.columns[j], said(i, j)),
+        })?
+    };
+    Some(ViewGraph { title, drawing, parts: Vec::new(), key: Some(writer.message(&map.key)) })
+}
+
+/// A chart's own words with values already written.
+fn say(writer: &Writer, key: &str, values: &[(&str, String)]) -> String {
+    writer.message(&TestMessage {
+        key: key.to_owned(),
+        values: values.iter().map(|(name, value)| ((*name).to_owned(), Value::String(value.clone()))).collect(),
+    })
+}
+
+/// A parallel coordinates plot (P10): each row a line across the axes.
+fn parallel_view(writer: &Writer, plot: &ParallelPlot) -> ViewGraph {
+    use crate::charts::parallel::{ParallelAxis, ParallelInput, ParallelLine, parallel_drawing};
+    let title = writer.message(&plot.title);
+    let end = |v: f64| writer.number("sig6", Some(v));
+    let drawing = parallel_drawing(&ParallelInput {
+        title: title.clone(),
+        label: title.clone(),
+        axes: plot.axes.iter().map(|axis| ParallelAxis { name: axis.name.clone(), top: end(axis.top), bottom: end(axis.bottom) }).collect(),
+        lines: plot
+            .lines
+            .iter()
+            .map(|line| {
+                let row = ("row", js::number_to_string(line.row));
+                let tip = match plot.groups.get(line.group) {
+                    Some(group) => say(writer, "paxRowTipGroup", &[row, ("group", group.clone())]),
+                    None => say(writer, "paxRowTip", &[row]),
+                };
+                ParallelLine { group: line.group, at: line.at.clone(), tip: Some(tip) }
+            })
+            .collect(),
+        group_title: plot.group_title.clone(),
+        groups: plot.groups.clone(),
+        top: plot.top,
+    });
+    ViewGraph { title, drawing, parts: Vec::new(), key: Some(writer.message(&plot.key)) }
+}
+
+/// A binned scatterplot (P10).
+fn binned_view(writer: &Writer, plot: &BinnedPlot) -> ViewGraph {
+    let title = writer.message(&plot.title);
+    let (x_title, y_title) = (writer.message(&plot.x_title), writer.message(&plot.y_title));
+    let n = |v: f64| writer.number("sig6", Some(v));
+    let names = [("x", x_title.clone()), ("y", y_title.clone())];
+    let tip = |k: usize| {
+        let (x, y, count) = plot.cells[k];
+        let mut values = names.to_vec();
+        values.push(("count", js::number_to_string(count)));
+        if plot.hexagons {
+            values.extend([("cx", n(x)), ("cy", n(y))]);
+            return say(writer, "bspHexTip", &values);
+        }
+        let (w, h) = (plot.x_width / 2.0, plot.y_width / 2.0);
+        values.extend([("from", n(x - w)), ("to", n(x + w)), ("low", n(y - h)), ("high", n(y + h))]);
+        say(writer, "bspBinTip", &values)
+    };
+    let mean_tip = |k: usize| {
+        let mut values = names.to_vec();
+        values.extend([("cx", n(plot.means[k].0)), ("mean", writer.number("sig4", Some(plot.means[k].1)))]);
+        say(writer, "bspMeanTip", &values)
+    };
+    let drawing = crate::charts::binned::binned_drawing(&crate::charts::binned::BinnedInput {
+        title: title.clone(),
+        x_title: x_title.clone(),
+        y_title: y_title.clone(),
+        key_title: writer.message(&plot.key_title),
+        label: title.clone(),
+        hexagons: plot.hexagons,
+        log: plot.log,
+        x_width: plot.x_width,
+        y_width: plot.y_width,
+        cells: &plot.cells,
+        line: plot.line,
+        means: &plot.means,
+        decimal: chart_decimal(writer.regional),
+        tip: &tip,
+        mean_tip: &mean_tip,
+    });
+    ViewGraph { title, drawing, parts: Vec::new(), key: Some(writer.message(&plot.key)) }
+}
+
+/// A wafer plot (P10): each wafer's sites or dies at their places.
+fn wafer_view(writer: &Writer, plot: &WaferPlot) -> ViewGraph {
+    use crate::charts::wafer::{WaferColors, WaferInput, WaferPanel, WaferSite, wafer_drawing};
+    let title = writer.message(&plot.title);
+    let colors = match (plot.kind.as_str(), plot.target) {
+        ("codes", _) => WaferColors::Codes { names: plot.codes.clone(), passes: plot.passes.clone(), other: say(writer, "wfOther", &[]) },
+        ("diverging", Some(target)) => WaferColors::Diverging { target, reach: (target - plot.low).abs().max((plot.high - target).abs()) },
+        _ => WaferColors::Sequential { low: plot.low, high: plot.high },
+    };
+    // The key's steps are written to two digits of a step.
+    let step = match &colors {
+        WaferColors::Diverging { reach, .. } => 2.0 * reach / 7.0,
+        _ => (plot.high - plot.low) / 7.0,
+    };
+    let digits = if step > 0.0 { 1.0 - step.log10().floor() } else { 0.0 };
+    let number = |v: f64| {
+        if (0.0..=9.0).contains(&digits.max(0.0)) && v.abs() < 1e9 {
+            writer.number(&format!("fixed{}", digits.max(0.0)), Some(v))
+        } else {
+            writer.number("sig4", Some(v))
+        }
+    };
+    let place = |v: f64| writer.number("sig4", Some(v));
+    let panels = plot
+        .maps
+        .iter()
+        .map(|map| WaferPanel {
+            name: map.name.clone(),
+            sites: map
+                .sites
+                .iter()
+                .map(|&(x, y, value, code, excluded)| {
+                    let shown = writer.number(&plot.format, Some(value));
+                    let text = match code.and_then(|code| plot.codes.get(code)) {
+                        Some(code) => code.clone(),
+                        None if plot.kind == "codes" => format!("{shown}%"),
+                        None => shown.clone(),
+                    };
+                    let told = match code {
+                        None if plot.kind == "codes" => say(writer, "wfPercentPass", &[("value", shown)]),
+                        _ => text.clone(),
+                    };
+                    let tip = say(
+                        writer,
+                        if excluded { "wfSiteTipOut" } else { "wfSiteTip" },
+                        &[("x", place(x)), ("y", place(y)), ("value", told)],
+                    );
+                    WaferSite { x, y, value, text, code, excluded, tip }
+                })
+                .collect(),
+            shading: &map.shading,
+        })
+        .collect();
+    let drawing = wafer_drawing(&WaferInput {
+        title: title.clone(),
+        label: title.clone(),
+        key_title: writer.message(&plot.key_title),
+        diameter: plot.diameter,
+        exclusion: plot.exclusion,
+        notch: plot.notch.clone(),
+        colors,
+        panels,
+        number: &number,
+    });
+    ViewGraph { title, drawing, parts: Vec::new(), key: Some(writer.message(&plot.key)) }
+}
+
+/// The Graph builder's picture alone, in its words: what the app draws while a graph is built.
+pub fn builder_graph(plot: &BuilderPlot, regional: Regional, lang: Lang) -> Option<ViewGraph> {
+    builder_view(&Writer { say: Say(lang), regional, decimals: 0.0 }, plot)
+}
+
+/// The Graph builder's picture: its panels, with a tip on every mark. A map in one panel is drawn as
+/// the heatmap's, with its key beside it.
+fn builder_view(writer: &Writer, plot: &BuilderPlot) -> Option<ViewGraph> {
+    use crate::charts::panels::{Mark, PanelGroup, PanelInput, PanelsInput, panels_drawing};
+    use crate::views::plain::graph_builder as words;
+    let title = writer.message(&plot.title);
+    let maybe = |message: &Option<TestMessage>| message.as_ref().map(|message| writer.message(message)).unwrap_or_default();
+    let (mut x_title, color_title) = (maybe(&plot.x_title), maybe(&plot.color_title));
+    if x_title.is_empty() && plot.labels.is_empty() && !matches!(plot.kind.as_str(), "histogram" | "scatter" | "series" | "dotplot") {
+        x_title.clone_from(&color_title);
+    }
+    let titles: Vec<String> = plot.panels.iter().map(|panel| maybe(&panel.title)).collect();
+    let y_titles: Vec<String> = plot.panels.iter().map(|panel| writer.message(&panel.y_title)).collect();
+    // A group by its panel, X label and color.
+    let name = |at: usize, group: &PanelGroup| {
+        let x = group.x.and_then(|x| plot.labels.get(x)).map(String::as_str);
+        let color = group.color.and_then(|color| plot.colors.get(color)).map(String::as_str);
+        let parts: Vec<&str> = [Some(titles[at].as_str()), x, color].into_iter().flatten().filter(|part| !part.is_empty()).collect();
+        if parts.is_empty() { y_titles[at].clone() } else { parts.join(", ") }
+    };
+    let data = |value: Option<f64>| writer.number("number", value);
+    let tip = |at: usize, group: &PanelGroup, mark: Mark| {
+        let panel = &plot.panels[at];
+        let own = name(at, group);
+        let shown = |value: Option<f64>| writer.number(&panel.format, value);
+        let n = data(Some(group.n));
+        match mark {
+            Mark::Value(value) => format!("{own}: {}", data(Some(value))),
+            Mark::Mean => writer.say.v(words::gbTipN, &[("group", &own), ("value", &shown(group.mean)), ("n", &n)]),
+            Mark::Line => match group.line {
+                Some(line) => writer.say.v(
+                    words::gbTipLine,
+                    &[
+                        ("group", &own),
+                        ("y", &y_titles[at]),
+                        ("intercept", &writer.number("sig5", Some(line.intercept))),
+                        ("sign", if line.slope < 0.0 { "\u{2212}" } else { "+" }),
+                        ("slope", &writer.number("sig4", Some(line.slope.abs()))),
+                        ("x", &x_title),
+                    ],
+                ),
+                None => own,
+            },
+            Mark::Bar(i) => {
+                let count = data(group.counts.get(i).copied());
+                let (from, to) = if plot.kind == "histogram" {
+                    (panel.edges.get(i).copied(), panel.edges.get(i + 1).copied())
+                } else {
+                    let center = group.centers.get(i).copied();
+                    (center, None)
+                };
+                match to {
+                    Some(_) => writer.say.v(
+                        words::gbTipBar,
+                        &[("group", &own), ("n", &count), ("from", &writer.number("sig6", from)), ("to", &writer.number("sig6", to))],
+                    ),
+                    None => format!("{own}: {} × {count}", writer.number("sig6", from)),
+                }
+            }
+            Mark::Point(i) => {
+                let point = group.points.get(i);
+                let at_axis = |i: usize| point.and_then(|point| point.get(i)).copied().flatten();
+                if plot.kind == "series" {
+                    format!("{own}: {} ({})", data(at_axis(1)), data(at_axis(0)))
+                } else {
+                    let size = at_axis(2).map(|size| format!(", {} {}", maybe(&plot.size_title), data(Some(size)))).unwrap_or_default();
+                    let own = if plot.colors.is_empty() && titles[at].is_empty() { String::new() } else { format!("{own}: ") };
+                    format!("{own}{x_title} {}, {} {}{size}", data(at_axis(0)), y_titles[at], data(at_axis(1)))
+                }
+            }
+            Mark::Group => match plot.kind.as_str() {
+                "histogram" => writer.say.v(words::gbTipCount, &[("group", &own), ("n", &n)]),
+                "boxplot" => writer.say.v(
+                    words::gbTipBox,
+                    &[("group", &own), ("q1", &shown(group.q1)), ("median", &shown(group.median)), ("q3", &shown(group.q3)), ("n", &n)],
+                ),
+                "interval" if group.low.is_some() => writer.say.v(
+                    words::gbTipInterval,
+                    &[("group", &own), ("mean", &shown(group.mean)), ("low", &shown(group.low)), ("high", &shown(group.high)), ("n", &n)],
+                ),
+                "interval" => writer.say.v(words::gbTipN, &[("group", &own), ("value", &shown(group.mean)), ("n", &n)]),
+                "series" => own,
+                _ => writer.say.v(words::gbTipN, &[("group", &own), ("value", &shown(group.value)), ("n", &n)]),
+            },
+        }
+    };
+    let text = |at: usize, value: f64| writer.number(&plot.panels[at].format, Some(value)).replace('-', "\u{2212}");
+    let key = |per_dot: f64| {
+        let mut said = vec![writer.message(&plot.key)];
+        if plot.kind == "dotplot" && per_dot > 1.0 {
+            let width = writer.number("sig6", plot.panels.first().map(|panel| panel.width));
+            said = vec![writer.say.v(super::result_strings::dotKeyMany, &[("width", &width), ("n", &data(Some(per_dot)))])];
+        }
+        if plot.means && matches!(plot.kind.as_str(), "boxplot" | "individual" | "dotplot") {
+            said.push(writer.say.t(words::gbMeanMark));
+        }
+        if plot.size_title.is_some() {
+            said.push(writer.say.v(words::gbSizeKey, &[("name", &maybe(&plot.size_title))]));
+        }
+        said.join(" ")
+    };
+    if let ("map", [panel]) = (plot.kind.as_str(), plot.panels.as_slice()) {
+        let mut cells = vec![vec![MapCell::default(); plot.labels.len()]; plot.colors.len()];
+        for group in &panel.groups {
+            if let (Some(x), Some(color)) = (group.x, group.color)
+                && let Some(cell) = cells.get_mut(color).and_then(|row| row.get_mut(x))
+            {
+                *cell = MapCell {
+                    value: group.value,
+                    text: group.value.map(|value| text(0, value)).unwrap_or_default(),
+                    tip: Some(tip(0, group, Mark::Group)),
+                    ..MapCell::default()
+                };
+            }
+        }
+        let bands =
+            band_names(writer, &panel.breaks, || panel.groups.iter().find_map(|group| group.value).map_or(String::new(), |v| text(0, v)));
+        let drawing = category_map_drawing(&CategoryMapInput {
+            title: title.clone(),
+            label: title.clone(),
+            row_title: color_title,
+            column_title: x_title.clone(),
+            key_title: y_titles[0].clone(),
+            rows: &plot.colors,
+            columns: &plot.labels,
+            cells,
+            breaks: &panel.breaks,
+            diverging: false,
+            bands,
+        })?;
+        return Some(ViewGraph { title, drawing, parts: Vec::new(), key: Some(key(1.0)) });
+    }
+    let ticks = plot
+        .ticks
+        .as_ref()
+        .map(|ticks| ticks.iter().map(|(at, label)| crate::charts::axes::Tick { at: *at, label: label.clone() }).collect::<Vec<_>>());
+    let (drawing, per_dot) = panels_drawing(&PanelsInput {
+        kind: &plot.kind,
+        title: title.clone(),
+        label: title.clone(),
+        x_title: x_title.clone(),
+        color_title,
+        labels: &plot.labels,
+        colors: &plot.colors,
+        count_title: writer.say.t(words::gbValues),
+        shared: plot.shared,
+        connect: plot.connect,
+        means: plot.means,
+        fit: plot.fit,
+        decimal: chart_decimal(writer.regional),
+        length: plot.length,
+        ticks,
+        panels: plot
+            .panels
+            .iter()
+            .zip(&y_titles)
+            .zip(&titles)
+            .map(|((panel, y_title), title)| PanelInput {
+                title: Some(title.clone()).filter(|title| !title.is_empty()),
+                y_title: y_title.clone(),
+                y: panel.y,
+                edges: &panel.edges,
+                width: panel.width,
+                breaks: &panel.breaks,
+                groups: &panel.groups,
+            })
+            .collect(),
+        text: &text,
+        tip: &tip,
+    })?;
+    Some(ViewGraph { title, drawing, parts: Vec::new(), key: Some(key(per_dot)) })
+}
+
+/// A map's bands by their ranges: below the first break, from each to the next and from the last up;
+/// `one` writes the only value when there is no break.
+fn band_names(writer: &Writer, breaks: &[f64], one: impl Fn() -> String) -> Vec<String> {
+    let edge = |value: f64| writer.number("sig6", Some(value)).replace('-', "\u{2212}");
+    let range = |from: String, to: String| writer.say.v(crate::views::plain::heatmap::hmBand, &[("from", &from), ("to", &to)]);
+    match (breaks.first(), breaks.last()) {
+        (Some(first), Some(last)) => std::iter::once(format!("< {}", edge(*first)))
+            .chain(breaks.windows(2).map(|w| range(edge(w[0]), edge(w[1]))))
+            .chain(std::iter::once(format!("≥ {}", edge(*last))))
+            .collect(),
+        _ => vec![one()],
+    }
+}
+
 /// A dendrogram: each join a bracket at its distance, the final clusters in their colors.
 fn dendrogram_view(writer: &Writer, plot: &DendrogramPlot) -> Option<ViewGraph> {
     let title = writer.message(&plot.title);
@@ -1764,20 +2201,27 @@ pub fn test_view(result: &TestResult, regional: Regional, lang: Lang) -> ResultV
     let explain: Vec<String> = result.readings.iter().map(|message| writer.message(message)).filter(|text| !text.is_empty()).collect();
     let glossary: Vec<GlossaryEntry> =
         result.glossary.iter().map(|(term, text)| entry(writer.message(term), writer.message(text))).collect();
+    use crate::brush::{CHARTS, CURVES, PARALLELS, WAFERS, ZONES};
     let graphs = result
         .charts
         .iter()
-        .filter_map(|chart| chart_view(&writer, chart))
+        .enumerate()
+        .filter_map(|(k, chart)| Some(chart_view(&writer, chart)?.as_plot(CHARTS + k)))
         .chain(result.effects.iter().filter_map(|plot| effects_view(&writer, plot)))
         .chain(result.surfaces.iter().filter_map(|plot| surface_view(&writer, plot)))
         .chain(result.heatmaps.iter().filter_map(|plot| heatmap_view(&writer, plot)))
+        .chain(result.maps.iter().filter_map(|map| map_view(&writer, map)))
+        .chain(result.parallels.iter().enumerate().map(|(k, plot)| parallel_view(&writer, plot).as_plot(PARALLELS + k)))
+        .chain(result.binned.iter().map(|plot| binned_view(&writer, plot)))
+        .chain(result.wafers.iter().enumerate().map(|(k, plot)| wafer_view(&writer, plot).as_plot(WAFERS + k)))
+        .chain(result.panels.iter().filter_map(|plot| builder_view(&writer, plot)))
         .chain(result.dendrograms.iter().filter_map(|plot| dendrogram_view(&writer, plot)))
         .chain(result.plots.iter().filter_map(|plot| plot_view(&writer, plot)))
         .chain(result.variation.iter().filter_map(|plot| variation_view(&writer, plot)))
-        .chain(result.curves.iter().filter_map(|curve| curve_view(&writer, curve)))
+        .chain(result.curves.iter().enumerate().filter_map(|(k, curve)| Some(curve_view(&writer, curve)?.as_plot(CURVES + k))))
         .chain(result.histograms.iter().filter_map(|histogram| histogram_view(&writer, histogram)))
         .chain(result.bars.iter().filter_map(|bars| bars_view(&writer, bars)))
-        .chain(result.zones.iter().filter_map(|chart| zones_view(&writer, chart)))
+        .chain(result.zones.iter().enumerate().filter_map(|(k, chart)| Some(zones_view(&writer, chart)?.as_plot(ZONES + k))))
         .chain(result.correlograms.iter().filter_map(|chart| correlogram_view(&writer, chart)))
         .collect();
     let paragraphs = |messages: &[TestMessage]| -> Vec<String> {

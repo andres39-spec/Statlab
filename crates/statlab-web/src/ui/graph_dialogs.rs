@@ -16,8 +16,8 @@ use super::tools::{Form, Tool, check, column_choice, column_list, empty, marked,
 /// Graph › Histogram: numeric columns, one histogram each, with or without a normal curve.
 pub(crate) fn histogram(tool: Tool) -> Form {
     let numeric = numeric_columns(&tool.worksheet().worksheet);
-    let chosen = RwSignal::new(initial_columns(&numeric, tool));
-    let fit = RwSignal::new(false);
+    let chosen = tool.start("columns", initial_columns(&numeric, tool));
+    let fit = tool.start("fit", false);
     Form {
         wide: false,
         can_submit: Signal::derive(move || chosen.with(|chosen| !chosen.is_empty())),
@@ -41,9 +41,9 @@ pub(crate) fn histogram(tool: Tool) -> Form {
 fn grouped_graph(tool: Tool) -> Form {
     let worksheet = &tool.worksheet().worksheet;
     let numeric = numeric_columns(worksheet);
-    let chosen = RwSignal::new(initial_columns(&numeric, tool));
-    let group = RwSignal::new(-1);
-    let show_mean = RwSignal::new(false);
+    let chosen = tool.start("columns", initial_columns(&numeric, tool));
+    let group = tool.start("group", -1);
+    let show_mean = tool.start("showMean", false);
     let too_many = Memo::new(move |_| group_count(&tool.worksheet().worksheet, group.get()) > MAX_BOXES);
     Form {
         wide: false,
@@ -79,11 +79,11 @@ pub(crate) fn individual_value(tool: Tool) -> Form {
 pub(crate) fn time_series(tool: Tool) -> Form {
     let worksheet = &tool.worksheet().worksheet;
     let numeric = numeric_columns(worksheet);
-    let chosen = RwSignal::new(initial_columns(&numeric, tool));
+    let chosen = tool.start("columns", initial_columns(&numeric, tool));
     // A date column is the usual time stamp; start with the first one.
     let dates = worksheet.columns.iter().position(|column| column.kind == ColumnType::Date && !column.values.is_empty());
-    let stamp = RwSignal::new(dates.map_or(-1, |index| index as i64));
-    let overlay = RwSignal::new(false);
+    let stamp = tool.start("stamp", dates.map_or(-1, |index| index as i64));
+    let overlay = tool.start("overlay", false);
     Form {
         wide: false,
         can_submit: Signal::derive(move || chosen.with(|chosen| !chosen.is_empty())),
@@ -118,8 +118,8 @@ pub(crate) fn time_series(tool: Tool) -> Form {
 /// Graph › Dotplot: numeric columns as stacks of dots, optionally split by a group column.
 pub(crate) fn dotplot(tool: Tool) -> Form {
     let numeric = numeric_columns(&tool.worksheet().worksheet);
-    let chosen = RwSignal::new(initial_columns(&numeric, tool));
-    let group = RwSignal::new(-1);
+    let chosen = tool.start("columns", initial_columns(&numeric, tool));
+    let group = tool.start("group", -1);
     Form {
         wide: false,
         can_submit: Signal::derive(move || {
@@ -144,12 +144,12 @@ pub(crate) fn dotplot(tool: Tool) -> Form {
 /// group.
 pub(crate) fn interval_plot(tool: Tool) -> Form {
     let numeric = numeric_columns(&tool.worksheet().worksheet);
-    let chosen = RwSignal::new(initial_columns(&numeric, tool));
-    let group = RwSignal::new(-1);
-    let bars = RwSignal::new("ci");
-    let level_text = RwSignal::new("95".to_owned());
-    let pooled = RwSignal::new(false);
-    let show_data = RwSignal::new(false);
+    let chosen = tool.start("columns", initial_columns(&numeric, tool));
+    let group = tool.start("group", -1);
+    let bars = tool.start("bars", "ci");
+    let level_text = tool.start_level("level");
+    let pooled = tool.start("pooled", false);
+    let show_data = tool.start("showData", false);
     let pooled_hint = format!("{}-hint", tool.field_id());
     let level = Memo::new(move |_| level_text.with(|text| number(tool, text)));
     let level_ok = Signal::derive(move || bars.get() == "se" || level.get().is_some_and(|level| (50.0..=99.9).contains(&level)));

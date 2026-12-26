@@ -100,7 +100,7 @@ pub(crate) fn whole_number(text: &str, min: f64) -> Option<f64> {
 /// default statistics.
 pub(crate) fn descriptive(tool: Tool) -> Form {
     let numeric = numeric_columns(&tool.worksheet().worksheet);
-    let chosen = RwSignal::new(initial_columns(&numeric, tool));
+    let chosen = tool.start("columns", initial_columns(&numeric, tool));
     Form {
         wide: false,
         can_submit: Signal::derive(move || chosen.with(|chosen| !chosen.is_empty())),
@@ -119,8 +119,8 @@ pub(crate) fn descriptive(tool: Tool) -> Form {
 pub(crate) fn normality(tool: Tool) -> Form {
     let numeric = numeric_columns(&tool.worksheet().worksheet);
     let first = numeric.iter().copied().find(|&index| selected(tool, index)).or(numeric.first().copied());
-    let column = RwSignal::new(first.map_or(-1, |index| index as i64));
-    let test = RwSignal::new("ad");
+    let column = tool.start("column", first.map_or(-1, |index| index as i64));
+    let test = tool.start("test", "ad");
     Form {
         wide: false,
         can_submit: Signal::derive(move || column.get() >= 0),
@@ -147,8 +147,8 @@ const CONFIDENCE_LEVELS: [f64; 3] = [0.9, 0.95, 0.99];
 /// intervals.
 pub(crate) fn graphical_summary(tool: Tool) -> Form {
     let numeric = numeric_columns(&tool.worksheet().worksheet);
-    let chosen = RwSignal::new(initial_columns(&numeric, tool));
-    let confidence = RwSignal::new(0.95);
+    let chosen = tool.start("columns", initial_columns(&numeric, tool));
+    let confidence = tool.start("confidence", 0.95);
     // 95% where the region writes 0.5, 95 % where it writes 0,5.
     let comma = tool.regional.decimal == statlab_data::regional::Decimal::Comma;
     let percent = move |level: f64| format!("{}{}", (level * 100.0).round(), if comma { " %" } else { "%" });

@@ -147,8 +147,9 @@ pub fn horizontal_box(x: &dyn Fn(f64) -> f64, y: f64, half: f64, values: &BoxVal
             .part("box"),
         Shape::line(x(values.median), y - half, x(values.median), y + half, ColorRole::Box, 2.5).part("median"),
     ];
-    for value in values.outliers {
-        shapes.push(Shape::circle(x(*value), y, 3.5, None, ColorRole::Mean, 1.5).part("outlier").tip(tip(*value)));
+    for (i, value) in values.outliers.iter().enumerate() {
+        let circle = Shape::circle(x(*value), y, 3.5, None, ColorRole::Mean, 1.5).part("outlier").tip(tip(*value));
+        shapes.push(circle.stands_for(0, [(i, x(*value), y)]));
     }
     shapes
 }

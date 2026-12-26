@@ -45,6 +45,7 @@ pub const ANALYSIS_IDS: &[&str] = &[
     "stat.tables.tally",
     "stat.tables.cross-tabulation",
     "stat.tables.chi-square-fit",
+    "stat.tables.tabulated",
     "stat.nonparametrics.sign",
     "stat.nonparametrics.wilcoxon",
     "stat.nonparametrics.mann-whitney",
@@ -137,6 +138,13 @@ pub const ANALYSIS_IDS: &[&str] = &[
     "graph.3d.contour",
     "graph.3d.surface",
     "graph.3d.wireframe",
+    "graph.advanced.heatmap",
+    "graph.advanced.correlogram",
+    // P10: the parallel coordinates, binned scatter and wafer plots.
+    "graph.advanced.parallel",
+    "graph.advanced.binned-scatterplot",
+    "graph.advanced.wafer",
+    "graph.builder",
     "stat.quality.capability.normal",
     "stat.quality.capability.summary",
     "stat.quality.capability.nonnormal",
@@ -185,6 +193,14 @@ pub const ANALYSIS_IDS: &[&str] = &[
     "stat.time-series.double-exponential",
     // P9: Winters' method.
     "stat.time-series.winters",
+    // P10: the Assistant's report cards.
+    "assistant.msa",
+    "assistant.capability",
+    "assistant.graphs",
+    "assistant.tests",
+    "assistant.regression",
+    "assistant.doe",
+    "assistant.control-charts",
 ];
 
 /// `isAnalysisId`.

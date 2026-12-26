@@ -317,6 +317,7 @@ pub fn run(command: &str, input: &str, order: &TextOrder) -> Result<String, Stri
                 "skipped": opened.skipped,
                 "workspaceLost": opened.workspace_loss.lost,
                 "skippedTools": opened.workspace_loss.tools,
+                "stationLost": opened.station_lost,
             }),
         },
         "project.toJson" => {
@@ -329,6 +330,7 @@ pub fn run(command: &str, input: &str, order: &TextOrder) -> Result<String, Stri
                 output: part("output"),
                 report: part("report"),
                 workspace: crate::workspace::read_workspace(Some(&part("workspace"))),
+                plant_floor: crate::plant_floor::checked_station(Some(&part("plantFloor"))).0,
             };
             json!(project_to_json(&content, field(&input, "now")?, &field::<String>(&input, "savedBy")?, &field::<String>(&input, "app")?)?)
         }

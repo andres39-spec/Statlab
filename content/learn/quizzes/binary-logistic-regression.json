@@ -1,0 +1,33 @@
+{
+  "questions": [
+    {
+      "text": {"en": "Why not fit a straight line to pass = 1 and fail = 0?", "es": "¿Por qué no ajustar una recta a pasa = 1 y falla = 0?"},
+      "options": [
+        {"text": {"en": "It would need many more parts to be tested", "es": "Necesitaría probar muchas más piezas"},
+         "why": {"en": "The number of parts isn't the problem.", "es": "El problema no es el número de piezas."}},
+        {"right": true, "text": {"en": "It would give chances below 0 and above 1", "es": "Daría probabilidades menores que 0 y mayores que 1"},
+         "why": {"en": "The logistic curve flattens at both ends, as chances do.", "es": "La curva logística se aplana en los dos extremos, como las probabilidades."}},
+        {"text": {"en": "A line can't be worked out with only two values", "es": "Una recta no se puede calcular con solo dos valores"},
+         "why": {"en": "It can be. It makes no sense at the ends.", "es": "Sí se puede. No tiene sentido en los extremos."}}
+      ]
+    },
+    {
+      "text": {"en": "The odds ratio for temperature is 1.20 per °C. What does one more degree do?", "es": "La razón de momios de la temperatura es 1.20 por °C. ¿Qué hace un grado más?"},
+      "options": [
+        {"text": {"en": "It adds 20 percentage points to the failure rate", "es": "Suma 20 puntos porcentuales a la tasa de falla"},
+         "why": {"en": "Then five degrees would add 100 points.", "es": "Entonces cinco grados sumarían 100 puntos."}},
+        {"text": {"en": "It adds 1.20 failures for every 100 parts", "es": "Suma 1.20 fallas por cada 100 piezas"},
+         "why": {"en": "How many are added depends on where you start.", "es": "Cuántas se suman depende de dónde empiezas."}},
+        {"right": true, "text": {"en": "It multiplies the odds of a failure by 1.20", "es": "Multiplica por 1.20 los momios de falla"},
+         "why": {"en": "Two degrees multiply them by 1.44.", "es": "Dos grados los multiplican por 1.44."}}
+      ]
+    },
+    {
+      "text": {"en": "The odds of a leak are 1 to 4. What is the chance of a leak, in percent?", "es": "Los momios de una fuga son 1 a 4. ¿Cuál es la probabilidad de fuga, en porcentaje?"},
+      "answer": 20, "tolerance": 0.1, "unit": {"en": "%", "es": "%"},
+      "why": {"en": "One leak for every four good ones is 1 in 5.", "es": "Una fuga por cada cuatro buenas es 1 de 5."},
+      "hint": {"en": "Add both sides of the odds to get the total.", "es": "Suma los dos lados de los momios para tener el total."},
+      "traps": [{"value": 25, "why": {"en": "That is 1 divided by 4, the odds themselves. The chance is 1 of the 5.", "es": "Eso es 1 entre 4, los propios momios. La probabilidad es 1 de las 5."}}]
+    }
+  ]
+}

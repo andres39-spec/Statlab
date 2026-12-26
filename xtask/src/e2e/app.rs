@@ -18,7 +18,7 @@ fn shows_the_app(site: &Site) -> Result<()> {
     let mut page = site.open(Setup::default())?;
     let menubar = page.find(None, "menubar", Name::Is("Main menu"))?;
     let items = page.all(Some(menubar), "menuitem", Name::Any)?;
-    assert_eq!(page.texts(&items)?, ["File", "Data", "Calc", "Stat", "Graph", "Project", "Help"]);
+    assert_eq!(page.texts(&items)?, ["File", "Data", "Calc", "Stat", "Graph", "Assistant", "Project", "Help"]);
     let log = page.find(None, "log", Name::Is("Output"))?;
     assert!(page.text(log)?.contains("Choose an analysis"));
     page.find(None, "grid", Name::Is("Worksheet"))?;
@@ -29,14 +29,14 @@ fn shows_the_app(site: &Site) -> Result<()> {
 
 fn logs_a_planned_command(site: &Site) -> Result<()> {
     let mut page = site.open(Setup::default())?;
-    page.menu(&["Graph", "Graph builder"])?;
+    page.menu(&["Stat", "Regression", "Orthogonal regression"])?;
     let log = page.find(None, "log", Name::Is("Output"))?;
-    page.wait_eq("Graph › Graph builder".to_owned(), |page| {
+    page.wait_eq("Stat › Regression › Orthogonal regression".to_owned(), |page| {
         let heading = page.css_one(Some(log), "h3")?.ok_or("no heading")?;
         page.text(heading)
     })?;
     let text = page.text(log)?;
-    assert!(text.contains("It is planned for phase P10."), "{text}");
+    assert!(text.contains("It is planned for phase P11."), "{text}");
     assert!(text.contains("Read about this tool:"), "{text}");
     let lesson = page.find(Some(log), "link", Name::Ends("(opens in a new tab)"))?;
     let href = page.attr(lesson, "href")?.unwrap_or_default();
@@ -50,7 +50,7 @@ fn logs_a_planned_command(site: &Site) -> Result<()> {
 
 fn switches_to_spanish(site: &Site) -> Result<()> {
     let mut page = site.open(Setup::default())?;
-    page.menu(&["Graph", "Graph builder"])?;
+    page.menu(&["Stat", "Regression", "Orthogonal regression"])?;
     let language = page.find(None, "combobox", Name::Is("Language"))?;
     page.select(language, "es")?;
     page.wait_eq(serde_json::json!("es"), |page| page.eval("document.documentElement.lang"))?;
@@ -59,8 +59,8 @@ fn switches_to_spanish(site: &Site) -> Result<()> {
     page.find(None, "combobox", Name::Is("Idioma"))?;
     let log = page.find(None, "log", Name::Is("Resultados"))?;
     let heading = page.css_one(Some(log), "h3")?.ok_or("no heading")?;
-    assert_eq!(page.text(heading)?, "Gráfica › Generador de gráficas");
-    assert!(page.text(log)?.contains("Está prevista para la fase P10."));
+    assert_eq!(page.text(heading)?, "Estadísticas › Regresión › Regresión ortogonal");
+    assert!(page.text(log)?.contains("Está prevista para la fase P11."));
     // It stays Spanish on the next visit.
     page.reload()?;
     page.find(None, "menuitem", Name::Is("Estadísticas"))?;

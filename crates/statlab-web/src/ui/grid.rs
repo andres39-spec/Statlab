@@ -7,6 +7,7 @@
 //! as it draws and makes each edit with statlab-data's operations, as v1's `WorksheetPane` did.
 
 use std::any::Any;
+use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use js_sys::{Array, Function, Reflect};
@@ -21,7 +22,7 @@ use statlab_data::regional::Regional;
 use statlab_data::worksheet::{
     CellValue, Column, ColumnType, EditError, EditResult, Fill, Value, Worksheet, clear_range, paste_block, rename_column, write_block,
 };
-use statlab_report::i18n::{Lang, strings as ui, translate};
+use statlab_report::i18n::{Lang, brushing, strings as ui, translate};
 use wasm_bindgen::prelude::*;
 
 use super::app::{App, undo_keys};
@@ -474,6 +475,7 @@ impl State {
             active,
             selection: self.selection(),
             editing: self.editing.get(),
+            brushed: self.app.brush.state.with(|brush| brush.rows.clone()),
             rows: visible_range(rows_shown, ROW_HEIGHT, HEADER_HEIGHT, top, height, ROW_OVERSCAN),
             cols: visible_range(cols_shown, COL_WIDTH, ROW_HEADER_WIDTH, left, width, COL_OVERSCAN),
             width: ROW_HEADER_WIDTH as i64 + cols_shown as i64 * COL_WIDTH as i64,
@@ -604,6 +606,21 @@ fn view(state: State, labelled_by: String) -> impl IntoView {
         state.read_scroll();
     });
 
+    // A row selected in a graph, brought into view with the current cell where it is.
+    Effect::new(move |asked: Option<u32>| {
+        let (count, row) = state.app.brush.show_row.get();
+        if asked.is_some_and(|asked| asked != count)
+            && let Some(grid) = state.grid.get_untracked()
+        {
+            let height = f64::from(grid.client_height());
+            let row = Cell { row: i64::from(row), col: 0 };
+            let (top, _) = scroll_into_view(row, f64::from(grid.scroll_top()), 0.0, height, f64::from(grid.client_width()));
+            grid.set_scroll_top(top as i32);
+            state.read_scroll();
+        }
+        count
+    });
+
     // The grid's size, now and whenever it changes.
     let observer: StoredValue<Option<Observer>, LocalStorage> = StoredValue::new_local(None);
     state.grid.on_load(move |grid| {
@@ -716,6 +733,8 @@ struct Frame {
     active: Cell,
     selection: Range,
     editing: Option<Editing>,
+    /// The rows selected in the graphs (P10).
+    brushed: Arc<BTreeSet<u32>>,
     rows: Option<(usize, usize)>,
     cols: Option<(usize, usize)>,
     width: i64,
@@ -727,6 +746,7 @@ impl Frame {
             && (self.regional, self.lang, self.active, self.selection, self.rows, self.cols, self.width)
                 == (other.regional, other.lang, other.active, other.selection, other.rows, other.cols, other.width)
             && self.editing == other.editing
+            && Arc::ptr_eq(&self.brushed, &other.brushed)
     }
 
     fn editing_at(&self, row: i64, col: i64) -> Option<&Editing> {
@@ -906,6 +926,8 @@ struct RowNode {
     element: web_sys::HtmlElement,
     head: Node,
     width: i64,
+    /// Whether it shows as selected in a graph, and in which language it says so.
+    brushed: Option<(bool, Lang)>,
     cells: Vec<(i64, Node)>,
 }
 
@@ -1021,7 +1043,7 @@ impl Painted {
                     Node::new(div(&[("role", "rowheader"), ("aria-colindex", "1"), ("data-row", &row.to_string()), ("data-col", "-1")]));
                 head.set_text((row + 1).to_string());
                 _ = element.append_child(&head.element);
-                RowNode { element, head, width: -1, cells: Vec::new() }
+                RowNode { element, head, width: -1, brushed: None, cells: Vec::new() }
             },
         );
         for &mut (row, ref mut node) in &mut self.rows {
@@ -1031,6 +1053,17 @@ impl Painted {
             }
             let marked = row >= frame.selection.top && row <= frame.selection.bottom;
             node.head.set_class(if marked { "ws__rowhead is-marked" } else { "ws__rowhead" }.to_owned());
+            let brushed = frame.brushed.contains(&(row as u32));
+            if node.brushed != Some((brushed, frame.lang)) {
+                node.element.set_class_name(if brushed { "ws__row is-brushed" } else { "ws__row" });
+                _ = if brushed {
+                    let label = translate(&brushing::rowSelected, frame.lang, &[("row", &(row + 1).to_string())]);
+                    node.head.element.set_attribute("aria-label", &label)
+                } else {
+                    node.head.element.remove_attribute("aria-label")
+                };
+                node.brushed = Some((brushed, frame.lang));
+            }
             keep(
                 &mut node.cells,
                 frame.cols(),
