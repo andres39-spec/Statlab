@@ -415,7 +415,7 @@ Data you give an AI assistant go to the company that runs it, so whether you may
 To run a recipe without opening the app, for example on each new file a test bench writes, use StatLab's command line. It needs [Node.js](https://nodejs.org/) 22 or later; npm, which comes with Node.js, gets it from statlab.cc:
 
 ```
-npx -y https://statlab.cc/cli/statlab-2.5.0.tgz run weekly.recipe.json lot-12.csv -o lot-12.pdf
+npx -y https://statlab.cc/cli/statlab-2.6.0.tgz run weekly.recipe.json lot-12.csv -o lot-12.pdf
 ```
 
 Or install it once with `npm install -g https://statlab.cc/cli/statlab.tgz` and type `statlab` (run the install again to update it).
@@ -447,11 +447,11 @@ Plugins from this repository don't update by themselves unless you turn that on 
 In other apps, add the server yourself:
 
 ```
-claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.5.0.tgz mcp
-codex mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.5.0.tgz mcp
+claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.6.0.tgz mcp
+codex mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.6.0.tgz mcp
 ```
 
-Other apps take the same command in their settings: `npx` with the arguments `-y`, `https://statlab.cc/cli/statlab-2.5.0.tgz` and `mcp`. Add `--lang es` for Spanish reports. `npx` keeps the copy it first downloads from an address, so the address carries the version: when a new version comes out, this guide shows its address, and you add the server again with it. To keep up without that, install the command line once with `npm install -g https://statlab.cc/cli/statlab.tgz` (run it again to update) and add `statlab mcp` as the server, for example `claude mcp add statlab -- statlab mcp`.
+Other apps take the same command in their settings: `npx` with the arguments `-y`, `https://statlab.cc/cli/statlab-2.6.0.tgz` and `mcp`. Add `--lang es` for Spanish reports. `npx` keeps the copy it first downloads from an address, so the address carries the version: when a new version comes out, this guide shows its address, and you add the server again with it. To keep up without that, install the command line once with `npm install -g https://statlab.cc/cli/statlab.tgz` (run it again to update) and add `statlab mcp` as the server, for example `claude mcp add statlab -- statlab mcp`.
 
 Then ask the app to use StatLab with your question. It gets four tools:
 
@@ -1846,6 +1846,18 @@ The tables give the fullest bins with their share of the points, the correlation
 - **Colors** go from low to high, or below and above a target. **Shade between the sites** fills the wafer with a smooth guess from the sites around each place; the sites stay drawn, since only they were measured.
 
 For measurements the tables give the mean, both usual measures of non-uniformity, by the range and by the standard deviation, each ring's mean, and two patterns: the center against the edge, and the lean from one side to the other. For codes they give the yield, by ring and by quadrant. The reading names a pattern, a ring or a quadrant only when luck would hardly give it. The [Learn article](https://statlab.cc/learn/wafer-plot/) works an example.
+
+### Graph builder {#graph-builder}
+
+**Graph › Graph builder…** is for looking at data before you know which graph you want. Put columns in roles and the picture draws itself as you go, with a table of each group's count, mean, median and standard deviation beneath.
+
+- **Roles.** **Y** takes the numbers to draw, up to 12 columns, each in panels of its own; **X** goes across, as groups or, for a scatterplot, numbers; **Color** gives each of its values a color; **Panel** gives each of its values a small picture, up to 24 in all, and says which ones did not fit; **Size**, for a scatterplot, makes larger numbers larger points. A column has one role at a time.
+- **To put a column in a role,** drag it there (on a touch screen, by the dots at its left), or press it and choose from its menu, or choose it from the role's own list; the **×** beside the list empties the role. With the keyboard, <kbd>Tab</kbd> to a column, <kbd>Enter</kbd> opens its menu, the arrows move in it and <kbd>Enter</kbd> chooses. <kbd>Ctrl</kbd>+<kbd>Z</kbd> and <kbd>Ctrl</kbd>+<kbd>Y</kbd>, or the buttons, undo and redo each step.
+- **Kind of picture.** Histogram, dotplot, boxplot, individual values, interval (means with their 95% confidence intervals), bars, line of means, scatterplot, time series and heat map (X across and Color down). Until you choose one, StatLab draws the plainest that fits. A kind that does not fit is dimmed; press it to read what it needs. Bars, the line of means and the heat map count rows when Y is empty.
+- **Options** follow the picture: which statistic to show of each group, several Y columns on the same axes, a line joining the groups or the points, marks for the means, a fitted line for each group, the same scales in every panel (on to start, so that heights compare), and a title. **Filter the rows by** a column to keep only chosen values or a range.
+- **Keep it** puts the picture in the output, where it works like any other result: it draws again when the data change, saves with the project, and goes into reports, recipes and Show code. **Open in** turns it into the result of the command made for that graph, when one draws the same picture, with more options.
+
+The explanations of a kept picture say that groups differ, or that two columns rise together, only where a check supports it, and allow for how many comparisons the picture makes; everything else the picture suggests is a lead to confirm with new data. The [Learn article](https://statlab.cc/learn/graph-builder/) follows an engineer through coating thickness by line, shift and oven temperature.
 
 ### Time series plot {#time-series-plot}
 

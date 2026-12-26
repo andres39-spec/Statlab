@@ -541,14 +541,18 @@ fn build_site_shows_where_each_tool_is_in_the_menus_and_whether_it_works_yet() {
     assert!(en.contains("Stat › Control Charts › Variables charts for subgroups › Xbar-R chart"));
     assert!(en.contains("Available now"));
     assert!(file(&site, "es/aprende/grafica-xbarra-r/index.html").contains("Disponible"));
-    // A tool still to be built names its phase (the graph builder until P10).
+    // A tool still to be built names its phase (orthogonal regression until P11).
     let planned = build_site(
         &[
-            source(Lang::En, "graph-builder", format!("{}Body.", front(&[("slug", "graph-builder"), ("tools", "graph.builder")]))),
+            source(
+                Lang::En,
+                "orthogonal-regression",
+                format!("{}Body.", front(&[("slug", "orthogonal-regression"), ("tools", "stat.regression.orthogonal")])),
+            ),
             source(
                 Lang::Es,
-                "graph-builder",
-                format!("{}Cuerpo.", front(&[("slug", "generador-de-graficas"), ("tools", "graph.builder")])),
+                "orthogonal-regression",
+                format!("{}Cuerpo.", front(&[("slug", "regresion-ortogonal"), ("tools", "stat.regression.orthogonal")])),
             ),
         ],
         &[],
@@ -556,8 +560,8 @@ fn build_site_shows_where_each_tool_is_in_the_menus_and_whether_it_works_yet() {
         "2026-12-02",
         None,
     );
-    assert!(file(&planned, "learn/graph-builder/index.html").contains("Coming in phase P10"));
-    assert!(file(&planned, "es/aprende/generador-de-graficas/index.html").contains("Llega en la fase P10"));
+    assert!(file(&planned, "learn/orthogonal-regression/index.html").contains("Coming in phase P11"));
+    assert!(file(&planned, "es/aprende/regresion-ortogonal/index.html").contains("Llega en la fase P11"));
     assert!(!file(&site, "learn/what-is-spc/index.html").contains("class=\"toolbox\""));
 }
 

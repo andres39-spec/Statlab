@@ -53,6 +53,7 @@ const SCRIPTS: &[(&str, &str)] = &[
     ("taguchi.py", "src/analyses/references/taguchi.json"),
     ("surfacePlots.py", "src/analyses/references/surface-plots.json"),
     ("heatmap.py", "src/analyses/references/heatmap.json"),
+    ("graphBuilder.py", "src/analyses/references/graph-builder.json"),
     ("correlationMap.py", "src/analyses/references/correlation-map.json"),
     ("tabulated.py", "src/analyses/references/tabulated.json"),
     // P10: the parallel coordinates, binned scatter and wafer plots.
@@ -168,6 +169,7 @@ scripts!(
     "responseSurface.py",
     "surfacePlots.py",
     "heatmap.py",
+    "graphBuilder.py",
     "correlationMap.py",
     "tabulated.py",
     "mixture.py",

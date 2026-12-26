@@ -19,6 +19,7 @@ pub fn module_of(command: &str) -> Option<&'static str> {
         "graph.advanced.binned-scatterplot" => "binned_scatter",
         "graph.advanced.wafer" => "wafer",
         "graph.3d.contour" | "graph.3d.surface" | "graph.3d.wireframe" => "surface_grid",
+        "graph.builder" => "graph_builder",
         "graph.advanced.heatmap" => "heatmap",
         "graph.advanced.correlogram" => "correlation_map",
         "stat.tables.tabulated" => "tabulated",

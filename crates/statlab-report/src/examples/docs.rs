@@ -1871,6 +1871,97 @@ pub fn notes(id: &str) -> Notes {
                 n("true to write the values in the cells where they fit.", "true para escribir los valores en las celdas donde quepan."),
             ),
         ],
+        "graph.builder" => vec![
+            (
+                "type",
+                n(
+                    "The picture: \"histogram\", \"dotplot\", \"boxplot\", \"individual\" (every value), \"interval\" (means with 95% intervals), \"bar\", \"scatter\", \"series\" (in row order), \"means\" (points of a statistic, joined with \"connect\") or \"map\" (a heat map of two factors).",
+                    "La gráfica: \"histogram\", \"dotplot\" (puntos apilados), \"boxplot\", \"individual\" (cada valor), \"interval\" (medias con intervalos del 95%), \"bar\", \"scatter\" (dispersión), \"series\" (en el orden de las filas), \"means\" (puntos de un estadístico, unidos con \"connect\") o \"map\" (un mapa de calor de dos factores).",
+                ),
+            ),
+            (
+                "ys",
+                n(
+                    "The numeric columns for Y, up to 12, each in panels of its own; none to count the rows with \"bar\", \"means\" or \"map\".",
+                    "Las columnas numéricas para Y, hasta 12, cada una en sus propios paneles; ninguna para contar las filas con \"bar\", \"means\" o \"map\".",
+                ),
+            ),
+            (
+                "x",
+                n(
+                    "The column across: groups, or numbers with \"scatter\"; with \"series\", what the axis shows under the rows. Null for none; \"histogram\" takes none.",
+                    "La columna a lo ancho: grupos, o números con \"scatter\"; con \"series\", lo que muestra el eje bajo las filas. Null para ninguna; \"histogram\" no lleva.",
+                ),
+            ),
+            (
+                "color",
+                n(
+                    "The column whose groups take a color each, at most 7 for filled marks; the rows of a \"map\". Null for none.",
+                    "La columna cuyos grupos llevan un color cada uno, 7 como máximo en marcas rellenas; las filas de un \"map\". Null para ninguna.",
+                ),
+            ),
+            (
+                "panel",
+                n(
+                    "The column whose groups get a panel each, at most 24 panels in all. Null for none.",
+                    "La columna cuyos grupos llevan un panel cada uno, 24 paneles como máximo en total. Null para ninguna.",
+                ),
+            ),
+            (
+                "size",
+                n(
+                    "With \"scatter\", a numeric column that sets each point's size; null for none.",
+                    "Con \"scatter\", una columna numérica que fija el tamaño de cada punto; null para ninguna.",
+                ),
+            ),
+            (
+                "statistic",
+                n(
+                    "What \"bar\", \"means\" and \"map\" show of each group: \"mean\", \"median\", \"sum\", \"count\", \"minimum\", \"maximum\" or \"stdev\".",
+                    "Lo que \"bar\", \"means\" y \"map\" muestran de cada grupo: \"mean\" (media), \"median\" (mediana), \"sum\" (suma), \"count\" (conteo), \"minimum\", \"maximum\" o \"stdev\" (desviación estándar).",
+                ),
+            ),
+            (
+                "overlay",
+                n(
+                    "true to draw several Y columns on the same axes, a color each, for columns in the same units.",
+                    "true para dibujar varias columnas Y en los mismos ejes, un color cada una, para columnas en las mismas unidades.",
+                ),
+            ),
+            (
+                "connect",
+                n(
+                    "true to join the groups' means (or what \"means\" shows) across X, or a scatterplot's points in the order of X.",
+                    "true para unir las medias de los grupos (o lo que muestra \"means\") a lo largo de X, o los puntos de una dispersión en el orden de X.",
+                ),
+            ),
+            ("means", show_mean()),
+            (
+                "fit",
+                n(
+                    "With \"scatter\", true to draw each group's least-squares line.",
+                    "Con \"scatter\", true para dibujar la línea de mínimos cuadrados de cada grupo.",
+                ),
+            ),
+            (
+                "shared",
+                n(
+                    "true (the default) for the same scales in every panel, so heights compare; false for scales of their own.",
+                    "true (por omisión) para las mismas escalas en cada panel, así las alturas se comparan; false para escalas propias.",
+                ),
+            ),
+            (
+                "filter",
+                n(
+                    "The rows to draw: {\"column\", \"levels\", \"low\", \"high\"} with \"levels\" a list of the column's values as text, or \"low\" and \"high\" a range of numbers (either null); null for every row.",
+                    "Las filas por dibujar: {\"column\", \"levels\", \"low\", \"high\"} con \"levels\" una lista de valores de la columna como texto, o \"low\" y \"high\" un rango de números (cualquiera null); null para todas las filas.",
+                ),
+            ),
+            (
+                "title",
+                n("The title, or \"\" for one from the columns' names.", "El título, o \"\" para uno con los nombres de las columnas."),
+            ),
+        ],
         "graph.advanced.correlogram" => vec![
             ("columns", numeric_columns("2 to 50; every pair is correlated", "de 2 a 50; se correlaciona cada par")),
             (
@@ -4722,6 +4813,10 @@ pub fn rules(id: &str) -> Option<Text> {
         "graph.advanced.heatmap" => n(
             "The row, column and value columns are all different. \"diverging\" needs \"center\", and \"low\" is below \"high\" when both are given.",
             "Las columnas de filas, de columnas y de valores son todas distintas. \"diverging\" necesita \"center\", y \"low\" es menor que \"high\" cuando se dan los dos.",
+        ),
+        "graph.builder" => n(
+            "A column has one role. \"scatter\" needs numbers for \"x\", \"bar\", \"means\" and \"map\" need \"x\", and \"map\" \"color\" too. \"overlay\" with several \"ys\" takes no \"color\". A filter gives \"levels\" or a range, not both.",
+            "Una columna tiene un solo papel. \"scatter\" necesita números en \"x\"; \"bar\", \"means\" y \"map\" necesitan \"x\", y \"map\" también \"color\". \"overlay\" con varias \"ys\" no lleva \"color\". Un filtro da \"levels\" o un rango, no ambos.",
         ),
         "stat.tables.chi-square-fit" => n(
             "\"specific\" and \"historical\" need \"proportions\", a column other than \"column\"; \"names\" goes only with summarized counts and is neither of them. Specific proportions add up to 1.",

@@ -302,6 +302,10 @@ fn settings(id: &str) -> Value {
             "rowVariable": 1, "columnVariable": 3, "value": 0, "statistic": "median", "rowOrder": "data", "columnOrder": "natural",
             "scale": "sequential", "center": null, "low": null, "high": null, "show": false,
         }),
+        "graph.builder" => json!({
+            "type": "scatter", "ys": [0], "x": 2, "color": 1, "panel": -1, "size": -1, "statistic": "mean", "overlay": false,
+            "connect": false, "means": false, "fit": true, "shared": true, "title": "", "filter": null,
+        }),
         "graph.advanced.correlogram" => {
             json!({ "columns": [0, 2, 3], "method": "pearson", "level": 0.95, "order": "given", "shape": "triangle" })
         }
@@ -434,7 +438,7 @@ fn settings(id: &str) -> Value {
 
 #[test]
 fn every_command_builds_its_python_and_engine_input() {
-    assert_eq!(ANALYSES.len(), 169);
+    assert_eq!(ANALYSES.len(), 170);
     for (id, file_name) in ANALYSES {
         let output = call(
             "build.run",

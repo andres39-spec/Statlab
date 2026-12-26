@@ -415,7 +415,7 @@ Los datos que le das a un asistente de IA van a la empresa que lo opera, así qu
 Para ejecutar una receta sin abrir la app, por ejemplo con cada archivo nuevo que escribe un banco de pruebas, usa la línea de comandos de StatLab. Necesita [Node.js](https://nodejs.org/) 22 o posterior; npm, que viene con Node.js, la obtiene de statlab.cc:
 
 ```
-npx -y https://statlab.cc/cli/statlab-2.5.0.tgz run semanal.recipe.json lote-12.csv -o lote-12.pdf
+npx -y https://statlab.cc/cli/statlab-2.6.0.tgz run semanal.recipe.json lote-12.csv -o lote-12.pdf
 ```
 
 O instálala una vez con `npm install -g https://statlab.cc/cli/statlab.tgz` y escribe `statlab` (vuelve a instalarla para actualizarla).
@@ -447,11 +447,11 @@ Los plugins de este repositorio no se actualizan solos a menos que lo actives en
 En otras apps, agrega el servidor tú mismo:
 
 ```
-claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.5.0.tgz mcp --lang es
-codex mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.5.0.tgz mcp --lang es
+claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.6.0.tgz mcp --lang es
+codex mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.6.0.tgz mcp --lang es
 ```
 
-Otras apps aceptan el mismo comando en su configuración: `npx` con los argumentos `-y`, `https://statlab.cc/cli/statlab-2.5.0.tgz`, `mcp`, `--lang` y `es` (sin `--lang es`, los reportes salen en el idioma de la computadora). `npx` conserva la copia que descarga la primera vez de una dirección, así que la dirección lleva la versión: cuando salga una nueva, esta guía mostrará su dirección y tendrás que agregar el servidor de nuevo con ella. Para estar al día sin eso, instala la línea de comandos una vez con `npm install -g https://statlab.cc/cli/statlab.tgz` (vuelve a ejecutarlo para actualizar) y agrega `statlab mcp` como servidor, por ejemplo `claude mcp add statlab -- statlab mcp --lang es`.
+Otras apps aceptan el mismo comando en su configuración: `npx` con los argumentos `-y`, `https://statlab.cc/cli/statlab-2.6.0.tgz`, `mcp`, `--lang` y `es` (sin `--lang es`, los reportes salen en el idioma de la computadora). `npx` conserva la copia que descarga la primera vez de una dirección, así que la dirección lleva la versión: cuando salga una nueva, esta guía mostrará su dirección y tendrás que agregar el servidor de nuevo con ella. Para estar al día sin eso, instala la línea de comandos una vez con `npm install -g https://statlab.cc/cli/statlab.tgz` (vuelve a ejecutarlo para actualizar) y agrega `statlab mcp` como servidor, por ejemplo `claude mcp add statlab -- statlab mcp --lang es`.
 
 Luego pide a la app que use StatLab con tu pregunta. Recibe cuatro herramientas:
 
@@ -1848,6 +1848,18 @@ Las tablas dan las celdas más llenas con su proporción de los puntos, la corre
 - Los **Colores** van de bajo a alto, o por debajo y por encima de un objetivo. **Sombrear entre los sitios** llena la oblea con una suposición suave a partir de los sitios alrededor de cada lugar; los sitios quedan dibujados, porque solo ellos se midieron.
 
 Para mediciones, las tablas dan la media, las dos medidas usuales de no uniformidad, por el rango y por la desviación estándar, la media de cada anillo, y dos patrones: el centro contra el borde, y la inclinación de un lado al otro. Para códigos dan el rendimiento, por anillo y por cuadrante. La lectura nombra un patrón, un anillo o un cuadrante solo cuando el azar difícilmente lo daría. El [artículo de Aprende](https://statlab.cc/es/aprende/grafica-de-oblea/) trabaja un ejemplo.
+
+### Generador de gráficas {#graph-builder}
+
+**Gráfica › Generador de gráficas…** es para ver los datos antes de saber qué gráfica quieres. Pon columnas en papeles y la gráfica se dibuja sola mientras avanzas, con una tabla del conteo, la media, la mediana y la desviación estándar de cada grupo debajo.
+
+- **Papeles.** **Y** lleva los números por dibujar, hasta 12 columnas, cada una en sus propios paneles; **X** va a lo ancho, como grupos o, en una dispersión, números; **Color** da un color a cada uno de sus valores; **Panel** da una gráfica pequeña a cada uno de sus valores, 24 como máximo en total, y dice cuáles no cupieron; **Tamaño**, en una dispersión, hace más grandes los puntos de los números más grandes. Una columna tiene un solo papel a la vez.
+- **Para poner una columna en un papel,** arrástrala ahí (en pantalla táctil, por los puntos de su izquierda), u oprímela y elige en su menú, o elígela en la lista del propio papel; la **×** junto a la lista vacía el papel. Con el teclado, <kbd>Tab</kbd> hasta una columna, <kbd>Enter</kbd> abre su menú, las flechas se mueven en él y <kbd>Enter</kbd> elige. <kbd>Ctrl</kbd>+<kbd>Z</kbd> y <kbd>Ctrl</kbd>+<kbd>Y</kbd>, o los botones, deshacen y rehacen cada paso.
+- **Tipo de gráfica.** Histograma, gráfica de puntos, gráfica de caja, valores individuales, intervalos (medias con sus intervalos de confianza del 95%), barras, línea de medias, dispersión, serie de tiempo y mapa de calor (X a lo ancho y Color hacia abajo). Mientras no elijas uno, StatLab dibuja el más sencillo que va. Un tipo que no va se ve atenuado; oprímelo para leer qué le falta. Las barras, la línea de medias y el mapa de calor cuentan filas cuando Y está vacío.
+- **Opciones** según la gráfica: qué estadístico mostrar de cada grupo, varias columnas Y en los mismos ejes, una línea que une los grupos o los puntos, marcas de las medias, una línea ajustada para cada grupo, las mismas escalas en todos los paneles (activado al empezar, para que las alturas se comparen) y un título. **Filtrar las filas por** una columna conserva solo los valores elegidos o un rango.
+- **Conservarla** pone la gráfica en los resultados, donde funciona como cualquier otro: se vuelve a dibujar cuando cambian los datos, se guarda con el proyecto y entra en los reportes, las recetas y Mostrar código. **Abrir en** la convierte en el resultado del comando hecho para esa gráfica, cuando uno dibuja la misma imagen, con más opciones.
+
+Las explicaciones de una gráfica conservada dicen que los grupos difieren, o que dos columnas suben juntas, solo donde una comprobación lo respalda, y toman en cuenta cuántas comparaciones hace la gráfica; todo lo demás que sugiera es una pista por confirmar con datos nuevos. El [artículo de Aprende](https://statlab.cc/es/aprende/generador-de-graficas/) sigue a un ingeniero por el espesor de un recubrimiento por línea, turno y temperatura del horno.
 
 ### Gráfica de series de tiempo {#time-series-plot}
 

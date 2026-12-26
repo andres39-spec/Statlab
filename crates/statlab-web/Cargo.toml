@@ -37,7 +37,8 @@ web-sys = { version = "0.3.107", optional = true, default-features = false, feat
 [dev-dependencies]
 # The shell's menu logic (`shell.rs`) is tested natively, with the menus it walks, and the super
 # calculator's memory (`calc_pad.rs`) with the formula values it keeps; the preferences
-# (`preferences.rs`) with their JSON.
+# (`preferences.rs`) with their JSON; the graph builder's logic (`builder.rs`) with the JSON of its
+# settings.
 serde_json.workspace = true
 statlab-data.workspace = true
 statlab-report.workspace = true

@@ -235,7 +235,7 @@ pub const MENU_LEAVES: &[(&str, Option<&str>)] = &[
     ("graph.advanced.correlogram", None),
     ("graph.advanced.binned-scatterplot", None),
     ("graph.advanced.wafer", None),
-    ("graph.builder", Some("P10")),
+    ("graph.builder", None),
     ("assistant.msa", None),
     ("assistant.capability", None),
     ("assistant.graphs", None),

@@ -86,6 +86,36 @@ fn descriptive_results_refuse_anything_else() {
 }
 
 #[test]
+fn a_columns_decimals_are_the_most_any_value_writes_at_six_significant_digits() {
+    use statlab_data::js;
+    // Each value written out, as the shortcut for values with no more decimals than those before must
+    // agree with: values of every size, whole numbers of a decimal unit and not.
+    let written = |x: f64| -> usize {
+        let text = js::number_to_string(js::number(&js::to_precision(x, 6)));
+        let (mantissa, exponent) = text.split_once('e').unwrap_or((&text, "0"));
+        let decimals = mantissa.split_once('.').map_or(0, |(_, fraction)| fraction.len());
+        (decimals as f64 - js::number(exponent)).clamp(0.0, 10.0) as usize
+    };
+    let mut state = 20261226_u64;
+    let mut next = || {
+        state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        state >> 33
+    };
+    for _ in 0..3000 {
+        let values: Vec<f64> = (0..5)
+            .map(|_| {
+                let unit = 10_f64.powi((next() % 12) as i32);
+                let whole = (next() % 10_u64.pow((next() % 9) as u32 + 1)) as f64;
+                let sign = if next() % 2 == 0 { 1.0 } else { -1.0 };
+                sign * if next() % 4 == 0 { whole / unit / 3.0 } else { whole / unit }
+            })
+            .collect();
+        let expected = values.iter().map(|x| written(*x)).max().unwrap();
+        assert_eq!(data_decimals(&values.iter().map(|x| Some(Cell::Number(*x))).collect::<Vec<_>>()), expected, "{values:?}");
+    }
+}
+
+#[test]
 fn descriptive_results_use_two_more_decimals_than_the_data_has() {
     let numbers = |values: &[Option<f64>]| values.iter().map(|v| v.map(Cell::Number)).collect::<Vec<_>>();
     assert_eq!(data_decimals(&numbers(&[Some(10.2), Some(9.85), None, Some(10.0)])), 2);

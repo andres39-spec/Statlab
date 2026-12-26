@@ -144,6 +144,7 @@ pub const ANALYSIS_IDS: &[&str] = &[
     "graph.advanced.parallel",
     "graph.advanced.binned-scatterplot",
     "graph.advanced.wafer",
+    "graph.builder",
     "stat.quality.capability.normal",
     "stat.quality.capability.summary",
     "stat.quality.capability.nonnormal",

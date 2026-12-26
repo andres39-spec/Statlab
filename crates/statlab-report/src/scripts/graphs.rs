@@ -248,15 +248,15 @@ pub struct GroupIndex {
 
 /// A value as a key of JavaScript's `Set` and `Map` (SameValueZero: 0 and −0 are one key).
 #[derive(PartialEq, Eq, Hash)]
-enum Key {
+enum Key<'a> {
     Number(u64),
-    Text(String),
+    Text(&'a str),
 }
 
-fn key_of(value: &Cell) -> Key {
+fn key_of(value: &Cell) -> Key<'_> {
     match value {
         Cell::Number(x) => Key::Number(if *x == 0.0 { 0 } else { x.to_bits() }),
-        Cell::Text(text) => Key::Text(text.clone()),
+        Cell::Text(text) => Key::Text(text),
     }
 }
 
@@ -291,7 +291,7 @@ pub(crate) fn sign_order(difference: f64) -> Ordering {
 pub fn group_index(worksheet: &Worksheet, group_column: Option<usize>, regional: Regional, natural: Natural) -> Option<GroupIndex> {
     let group = worksheet.columns.get(group_column?)?;
     let mut keys: Vec<&Cell> = Vec::new();
-    let mut seen: HashMap<Key, ()> = HashMap::new();
+    let mut seen: HashMap<Key<'_>, ()> = HashMap::new();
     for value in group.values.iter().flatten() {
         if seen.insert(key_of(value), ()).is_none() {
             keys.push(value);
@@ -302,7 +302,7 @@ pub fn group_index(worksheet: &Worksheet, group_column: Option<usize>, regional:
     } else {
         keys.sort_by(|a, b| sign_order(number_of(a) - number_of(b)));
     }
-    let position: HashMap<Key, usize> = keys.iter().enumerate().map(|(i, key)| (key_of(key), i)).collect();
+    let position: HashMap<Key<'_>, usize> = keys.iter().enumerate().map(|(i, key)| (key_of(key), i)).collect();
     Some(GroupIndex {
         name: variable_name(worksheet, group_column?),
         labels: keys.iter().map(|key| display_value(&Some((*key).clone()), group.kind, regional)).collect(),

@@ -20,6 +20,7 @@ pub mod histogram;
 pub mod levels;
 pub mod matrix_plot;
 pub mod means_plot;
+pub mod panels;
 // P10: the parallel coordinates plot.
 pub mod parallel;
 pub mod pareto;

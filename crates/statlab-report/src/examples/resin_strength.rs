@@ -330,6 +330,16 @@ pub fn resin_strength() -> Example {
                 ])
             }),
             N::parallel,
+            step("graph.builder", |c, _| {
+                object([
+                    ("type", text("scatter")),
+                    ("ys", names(c, ["strength"])),
+                    ("x", text(c("moisture"))),
+                    ("color", text(c("supplier"))),
+                    ("fit", statlab_data::json::Js::Bool(true)),
+                ])
+            }),
+            N::builder,
             N::conclusion,
         ],
     }

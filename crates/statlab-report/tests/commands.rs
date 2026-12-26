@@ -351,6 +351,11 @@ fn sample(id: &str) -> Json {
             "rowVariable": 5, "columnVariable": 2, "value": 0, "statistic": "mean", "rowOrder": "cluster", "columnOrder": "mean",
             "scale": "diverging", "center": 10.5, "low": null, "high": 11, "show": true,
         }),
+        "graph.builder" => json!({
+            "type": "individual", "ys": [0, 1], "x": 2, "color": -1, "panel": 5, "size": -1, "statistic": "mean", "overlay": false,
+            "connect": true, "means": true, "fit": false, "shared": true, "title": "By mold",
+            "filter": { "column": 6, "levels": ["0", "1", "2"], "low": null, "high": null },
+        }),
         "graph.advanced.correlogram" => {
             json!({ "columns": [0, 1, 6], "method": "spearman", "level": 0.9, "order": "cluster", "shape": "square" })
         }
@@ -504,7 +509,7 @@ fn changed(id: &str, change: Json) -> Outcome {
 
 #[test]
 fn keep_their_settings_by_column_name_and_run_them_again_wherever_the_columns_moved() {
-    assert_eq!(ANALYSES.len(), 169);
+    assert_eq!(ANALYSES.len(), 170);
     let (sheet, moved) = (sheet(), moved());
     for (id, _) in ANALYSES {
         let first = first_run(id, &sheet);

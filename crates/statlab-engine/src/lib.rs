@@ -46,6 +46,7 @@ pub mod gage;
 pub mod gage_accuracy;
 pub mod gage_run;
 pub mod glm;
+pub mod graph_builder;
 pub mod graphical_summary;
 pub mod graphs;
 pub mod heatmap;
@@ -137,6 +138,7 @@ pub const COMMANDS: &[&str] = &[
     "graph.advanced.parallel",
     "graph.advanced.binned-scatterplot",
     "graph.advanced.wafer",
+    "graph.builder",
     "stat.basic.descriptive",
     "stat.basic.graphical-summary",
     "stat.basic.normality",
@@ -324,6 +326,7 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "graph.scatterplot" => run_with(input, |input| Ok(relation_graphs::scatterplot(&input))),
         "graph.time-series" => run_with(input, |input| Ok(graphs::time_series_graph(&input))),
         "graph.3d.contour" | "graph.3d.surface" | "graph.3d.wireframe" => run_with(input, |input| surface_grid::surface_grid(&input)),
+        "graph.builder" => run_with(input, |input| graph_builder::graph_builder(&input)),
         "graph.advanced.heatmap" => run_with(input, |input| heatmap::heatmap(&input)),
         "graph.advanced.correlogram" => run_with(input, |input| correlation_map::correlation_map(&input)),
         // P10: advanced graphs.

@@ -372,6 +372,65 @@ fn is_category_map(plot: Option<&Js>) -> bool {
         && breaks.is_some_and(|breaks| breaks.len() <= 8 && breaks.windows(2).all(|w| w[0] < w[1]))
 }
 
+/// The Graph builder's picture (P10): one of ten kinds in at most 24 panels, each with its groups:
+/// where each stands (a place among X's labels and among the colors), its count and the numbers its
+/// marks need, every list a sensible length.
+fn is_panels(plot: Option<&Js>) -> bool {
+    let kind = text(get(plot, "kind")).unwrap_or_default();
+    let names = |key: &str, most: usize| {
+        let names = array(get(plot, key)).unwrap_or_default();
+        names.iter().all(|name| is_text(Some(name))).then_some(names.len()).filter(|n| *n <= most)
+    };
+    let (Some(labels), Some(colors)) = (names("labels", 50), names("colors", 50)) else { return false };
+    let maybe =
+        |of: Option<&Js>, key: &str, test: &dyn Fn(Option<&Js>) -> bool| get(of, key).is_none_or(|v| is_null(Some(v)) || test(Some(v)));
+    let numbers = |most: usize| move |v: Option<&Js>| array(v).is_some_and(|v| v.len() <= most) && every(v, is_number);
+    let place = |among: usize| move |v: Option<&Js>| is_count(v) && number(v).is_some_and(|at| at < among as f64);
+    let line = |v: Option<&Js>| is_object(v) && ["intercept", "slope", "from", "to"].iter().all(|key| is_number(get(v, key)));
+    let is_group = |group: Option<&Js>| {
+        is_object(group)
+            && is_count(get(group, "N"))
+            && maybe(group, "x", &place(labels))
+            && maybe(group, "color", &place(colors))
+            && ["mean", "value", "median", "q1", "q3", "low", "high"].iter().all(|key| maybe(group, key, &is_number))
+            && maybe(group, "values", &numbers(5000))
+            && maybe(group, "centers", &numbers(5000))
+            && maybe(group, "counts", &numbers(5000))
+            && maybe(group, "line", &line)
+            && maybe(group, "points", &|v| {
+                let wide = |point: Option<&Js>| {
+                    array(point).is_some_and(|p| (2..=3).contains(&p.len()) && is_number(p.first())) && every(point, is_stat)
+                };
+                array(v).is_some_and(|v| v.len() <= 20_000) && every(v, wide)
+            })
+    };
+    let is_panel = |panel: Option<&Js>| {
+        is_object(panel)
+            && maybe(panel, "title", &|v| is_message(v, 0))
+            && is_message(get(panel, "yTitle"), 0)
+            && is_count(get(panel, "y"))
+            && text(get(panel, "format")).is_some_and(is_format)
+            && maybe(panel, "edges", &numbers(2000))
+            && maybe(panel, "breaks", &numbers(8))
+            && maybe(panel, "width", &is_number)
+            && array(get(panel, "groups")).is_some_and(|groups| groups.len() <= 2500)
+            && every(get(panel, "groups"), is_group)
+    };
+    is_object(plot)
+        && crate::settings::BUILDER_KINDS.contains(&kind)
+        && is_message(get(plot, "title"), 0)
+        && is_message(get(plot, "key"), 0)
+        && ["xTitle", "colorTitle"].iter().all(|key| maybe(plot, key, &|v| is_message(v, 0)))
+        && ["shared", "connect", "means", "fit"].iter().all(|key| is_bool(get(plot, key)))
+        && maybe(plot, "length", &is_count)
+        && maybe(plot, "ticks", &|v| {
+            array(v).is_some_and(|v| v.len() <= 50)
+                && every(v, |tick| array(tick).is_some_and(|t| t.len() == 2 && is_number(t.first()) && is_text(t.get(1))))
+        })
+        && array(get(plot, "panels")).is_some_and(|panels| (1..=24).contains(&panels.len()))
+        && every(get(plot, "panels"), is_panel)
+}
+
 /// A dendrogram (P9's cluster analyses): 2 to 2,000 items' names, one join fewer, each of two
 /// nodes made before it (the items, then the joins in order) at a finite height, each node joined
 /// once; each item's final cluster if given, and the cut's height.
@@ -580,6 +639,7 @@ pub fn is_test_result(value: Option<&Js>) -> bool {
         && (v("surfaces").is_none() || every(v("surfaces"), is_surface))
         && (v("heatmaps").is_none() || every(v("heatmaps"), is_heatmap))
         && (v("maps").is_none() || every(v("maps"), is_category_map))
+        && (v("panels").is_none() || every(v("panels"), is_panels))
         && (v("zones").is_none() || every(v("zones"), is_zones))
         && (v("variation").is_none() || every(v("variation"), is_variation))
         && (v("dendrograms").is_none() || every(v("dendrograms"), is_dendrogram))

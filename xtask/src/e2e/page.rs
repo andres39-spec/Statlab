@@ -592,6 +592,22 @@ impl Page {
         self.mouse("mouseReleased", end, 1, 0)
     }
 
+    /// Press on one element and carry it over another, still holding it.
+    pub fn drag_over(&mut self, from: El, to: El) -> Result<()> {
+        let start = self.center(from)?;
+        self.mouse("mouseMoved", start, 0, 0)?;
+        self.mouse("mousePressed", start, 1, 0)?;
+        let end = self.center(to)?;
+        self.send("Input.dispatchMouseEvent", json!({ "type": "mouseMoved", "x": end.0, "y": end.1, "button": "left", "buttons": 1 }))?;
+        Ok(())
+    }
+
+    /// Let go of the mouse over an element.
+    pub fn let_go(&mut self, over: El) -> Result<()> {
+        let end = self.center(over)?;
+        self.mouse("mouseReleased", end, 1, 0)
+    }
+
     /// Click a place on the page, with modifier keys held.
     pub fn click_at(&mut self, at: (f64, f64), keys: &str) -> Result<()> {
         self.drag_at(at, at, keys)
@@ -625,6 +641,20 @@ impl Page {
     /// Tap a place on the page with a finger.
     pub fn tap_at(&mut self, (x, y): (f64, f64)) -> Result<()> {
         self.send("Input.dispatchTouchEvent", json!({ "type": "touchStart", "touchPoints": [{ "x": x, "y": y }] }))?;
+        self.send("Input.dispatchTouchEvent", json!({ "type": "touchEnd", "touchPoints": [] }))?;
+        Ok(())
+    }
+
+    /// Put a finger on one element, slide it to another and lift it.
+    pub fn touch_drag(&mut self, from: El, to: El) -> Result<()> {
+        let start = self.center(from)?;
+        let end = self.center(to)?;
+        self.send("Input.dispatchTouchEvent", json!({ "type": "touchStart", "touchPoints": [{ "x": start.0, "y": start.1 }] }))?;
+        for step in 1..=4 {
+            let part = f64::from(step) / 4.0;
+            let at = (start.0 + (end.0 - start.0) * part, start.1 + (end.1 - start.1) * part);
+            self.send("Input.dispatchTouchEvent", json!({ "type": "touchMove", "touchPoints": [{ "x": at.0, "y": at.1 }] }))?;
+        }
         self.send("Input.dispatchTouchEvent", json!({ "type": "touchEnd", "touchPoints": [] }))?;
         Ok(())
     }

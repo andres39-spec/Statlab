@@ -1476,6 +1476,7 @@ pub fn read(id: &str, meta: &Js, value: Option<&Js>) -> Option<Js> {
         "graph.bubble" => read_bubble(value, meta),
         "graph.3d.contour" | "graph.3d.surface" | "graph.3d.wireframe" => super::surface_grid::read_surface_plot(meta, value),
         "graph.advanced.heatmap" => super::heatmap::read_heatmap(meta, value),
+        "graph.builder" => super::graph_builder::read_graph_builder(meta, value),
         "graph.advanced.correlogram" => super::correlation_map::read_correlation_map(meta, value),
         "stat.tables.tabulated" => super::tabulated::read_tabulated(meta, value),
         // P10: the parallel coordinates, binned scatter and wafer plots.

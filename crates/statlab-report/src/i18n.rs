@@ -5,6 +5,7 @@
 //! `workspace.rs` holds the project workspace's words (P4).
 
 pub mod brushing;
+pub mod builder;
 pub mod builder_errors;
 pub mod dialogs;
 pub mod engine_errors;

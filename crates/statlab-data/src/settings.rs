@@ -64,6 +64,12 @@ pub const TABULATED_STATISTICS: &[&str] = &[
 pub const HEATMAP_STATISTICS: &[&str] = &["mean", "median", "sum", "count", "minimum", "maximum", "stdev"];
 pub const HEATMAP_ORDERS: &[&str] = &["data", "natural", "mean", "cluster"];
 pub const HEATMAP_SCALES: &[&str] = &["sequential", "diverging"];
+/// The Graph builder's kinds of picture, those that show a statistic of each group, and the most
+/// columns it takes for Y.
+pub const BUILDER_KINDS: &[&str] =
+    &["histogram", "dotplot", "boxplot", "individual", "interval", "bar", "scatter", "series", "means", "map"];
+pub const BUILDER_SUMMARIES: &[&str] = &["bar", "means", "map"];
+pub const MOST_BUILDER_COLUMNS: usize = 12;
 /// Gage R&R's methods of analysis.
 pub const GAGE_METHODS: &[&str] = &["anova", "xbarR"];
 /// How gage linearity and bias estimates the repeatability behind its bias tests.
@@ -230,6 +236,31 @@ fn chart_valid(kind: &str, s: &Js) -> bool {
 
 /// What a bar chart's settings must hold together: the columns each kind of bar needs, and
 /// percents only of values that add up.
+fn valid_builder(s: &Js) -> bool {
+    let kind = word(s, "type");
+    let ys = items(s, "ys").len();
+    let summary = BUILDER_SUMMARIES.contains(&kind);
+    let x = is_column(s, "x");
+    // A column has one role.
+    let mut used: Vec<f64> = items(s, "ys").iter().filter_map(maybe).collect();
+    used.extend(["x", "color", "panel", "size"].iter().filter(|role| is_column(s, role)).map(|role| n(s, role)));
+    let count = used.len();
+    used.sort_by(f64::total_cmp);
+    used.dedup();
+    let filter = field(s, "filter");
+    let one = |key| maybe(field(filter, key)).is_some();
+    used.len() == count
+        && (ys > 0 || (summary && word(s, "statistic") == "count"))
+        && (x || !(summary || kind == "scatter"))
+        && (kind != "histogram" || !x)
+        && (kind != "map" || is_column(s, "color"))
+        && (kind == "scatter" || !is_column(s, "size"))
+        && !(ys > 1 && matches!(field(s, "overlay"), Js::Bool(true)) && (is_column(s, "color") || kind == "map"))
+        && (matches!(filter, Js::Null)
+            || (!items(filter, "levels").is_empty() != (one("low") || one("high"))
+                && !matches!((maybe(field(filter, "low")), maybe(field(filter, "high"))), (Some(low), Some(high)) if low > high)))
+}
+
 fn valid_bar_chart(s: &Js) -> bool {
     let bars = word(s, "bars");
     let (ys, categories) = (items(s, "ys").len(), items(s, "categories").len());
@@ -1903,6 +1934,30 @@ pub fn shape_of(id: &str) -> Option<Shape> {
             ("target", nullable(num())),
             ("smooth", Shape::Bool),
         ]),
+        "graph.builder" => obj(vec![
+            ("type", choice(BUILDER_KINDS)),
+            ("ys", columns(0, MOST_BUILDER_COLUMNS)),
+            ("x", Shape::OptionalColumn),
+            ("color", Shape::OptionalColumn),
+            ("panel", Shape::OptionalColumn),
+            ("size", Shape::OptionalColumn),
+            ("statistic", choice(HEATMAP_STATISTICS)),
+            ("overlay", Shape::Bool),
+            ("connect", Shape::Bool),
+            ("means", Shape::Bool),
+            ("fit", Shape::Bool),
+            ("shared", Shape::Bool),
+            (
+                "filter",
+                nullable(obj(vec![
+                    ("column", Shape::Column),
+                    ("levels", nullable(list(Shape::Text(1000), 1, 200))),
+                    ("low", nullable(num())),
+                    ("high", nullable(num())),
+                ])),
+            ),
+            ("title", Shape::Text(200)),
+        ]),
         "graph.bubble" => obj(vec![
             ("y", Shape::Column),
             ("x", Shape::Column),
@@ -2350,6 +2405,7 @@ pub fn valid(id: &str, s: &Js) -> bool {
             let (z, y, x) = (n(s, "z"), n(s, "y"), n(s, "x"));
             z != y && z != x && y != x
         }
+        "graph.builder" => valid_builder(s),
         "graph.advanced.heatmap" => {
             let (rows, columns) = (n(s, "rowVariable"), n(s, "columnVariable"));
             let (center, low, high) = (maybe(field(s, "center")), maybe(field(s, "low")), maybe(field(s, "high")));

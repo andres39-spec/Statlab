@@ -12,6 +12,7 @@ use statlab_data::worksheet::ColumnType;
 use statlab_report::examples::docs::{notes, rules};
 use statlab_report::examples::recipe_strings::RECIPES;
 use statlab_report::examples::recipe_texts::{data_problem_text, problem_text};
+use statlab_report::i18n::builder::BUILDER;
 use statlab_report::i18n::dialogs::DIALOGS;
 use statlab_report::i18n::strings::UI;
 use statlab_report::i18n::{Lang, Localized, plural, translate};
@@ -53,7 +54,7 @@ fn plural_uses_the_singular_for_exactly_one() {
 
 #[test]
 fn every_string_exists_in_both_languages_with_the_same_placeholders() {
-    for (key, text) in UI.iter().chain(RESULTS).chain(DIALOGS).chain(RECIPES) {
+    for (key, text) in UI.iter().chain(RESULTS).chain(DIALOGS).chain(BUILDER).chain(RECIPES) {
         for lang in [Lang::En, Lang::Es] {
             assert!(!text.get(lang).trim().is_empty(), "{key} ({lang:?})");
             assert_eq!(placeholders(text.get(lang)), placeholders(text.en), "{key} ({lang:?}) placeholders");

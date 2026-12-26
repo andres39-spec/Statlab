@@ -602,6 +602,53 @@ pub struct WaferPlot {
     pub key: TestMessage,
 }
 
+/// The Graph builder's picture (P10): one kind of picture in as many as 24 panels. The words are
+/// messages, X's labels and the colors' names texts; a group stands at its places among them.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BuilderPlot {
+    pub kind: String,
+    pub title: TestMessage,
+    #[serde(default)]
+    pub x_title: Option<TestMessage>,
+    #[serde(default)]
+    pub color_title: Option<TestMessage>,
+    #[serde(default)]
+    pub size_title: Option<TestMessage>,
+    pub labels: Vec<String>,
+    pub colors: Vec<String>,
+    pub shared: bool,
+    pub connect: bool,
+    pub means: bool,
+    pub fit: bool,
+    /// What a series' axis shows at some of its rows.
+    #[serde(default)]
+    pub ticks: Option<Vec<(f64, String)>>,
+    #[serde(default)]
+    pub length: f64,
+    pub panels: Vec<BuilderPanel>,
+    pub key: TestMessage,
+}
+
+/// One panel: its Y column's place, name and format, and its groups.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BuilderPanel {
+    #[serde(default)]
+    pub title: Option<TestMessage>,
+    pub y_title: TestMessage,
+    pub y: usize,
+    /// How its values are written.
+    pub format: String,
+    #[serde(default)]
+    pub edges: Vec<f64>,
+    #[serde(default)]
+    pub width: f64,
+    #[serde(default)]
+    pub breaks: Vec<f64>,
+    pub groups: Vec<crate::charts::panels::PanelGroup>,
+}
+
 /// A dendrogram (P9's cluster analyses): the items' names in the order drawn, each join's two
 /// nodes (the items by place, then the joins in order) and height, each item's final cluster and
 /// the height of the cut into them.
@@ -712,6 +759,9 @@ pub struct TestResult {
     /// Maps of categories: the heatmap and the correlogram (P10).
     #[serde(default)]
     pub maps: Vec<CategoryMap>,
+    /// The Graph builder's picture.
+    #[serde(default)]
+    pub panels: Vec<BuilderPlot>,
     /// Dendrograms of hierarchical clusterings (P9).
     #[serde(default)]
     pub dendrograms: Vec<DendrogramPlot>,

@@ -345,6 +345,7 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
             "graph.bar",
             "graph.pie",
             "graph.advanced.heatmap",
+            "graph.builder",
         ],
     },
     // P10: the Assistant's report cards.

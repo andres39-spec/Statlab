@@ -1346,6 +1346,7 @@ R-sq = 1 − SSE / Σ(y − ȳ)² = r²
 
 - **Bar chart**: a percent of all bars is a bar's value divided by the total of every bar; a percent within a category divides by that category's total, so each category's bars add up to 100%.
 - **Pie chart**: each slice's angle is 360° × its value / the pie's total.
+- **Graph builder**: its pictures use the formulas of the graphs above. To tell what stands out from luck, it tests the means of one factor at a time by Welch's test (see [One-way ANOVA](learn:one-way-anova)), counts by Pearson's chi-square where every expected count is at least 5, and a numeric X by one slope for every group, b = Σ(x − x̄ᵢ)(y − ȳᵢ) / Σ(x − x̄ᵢ)² with x̄ᵢ and ȳᵢ each group's own means, by Student's t on N − g − 1 degrees of freedom for g groups. With m tests in one picture, each is read against 0.05/m.
 - **Heatmap**: each cell is the chosen statistic of its rows; the mean of a row, a column or the map is the mean of its cells, every cell alike. The color bands part at multiples of the smallest round step (1, 2, 2.5 or 5 × a power of 10) that puts at most 6 breaks strictly between the lowest and the highest cell, or, with a center, at even steps either side of it. Clustered lines follow average linkage on the distances between their cells.
 - **Histogram**: about √N bars of equal width, from 5 to 25, centred on round numbers and never narrower than the data's resolution.
 
