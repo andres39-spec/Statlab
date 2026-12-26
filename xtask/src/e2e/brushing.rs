@@ -225,7 +225,8 @@ fn clicks_and_changes(site: &Site) -> Result<()> {
     grid(&mut page, 0, 1, "12.05")?;
     wait_panel(&mut page, "The selection of 1 row was cleared: the data its graph was drawn from changed")?;
     assert_eq!(marked_rows(&mut page)?, Vec::<String>::new());
-    let said = page.text(output(&mut page)?)?;
+    let log = output(&mut page)?;
+    let said = page.text(log)?;
     assert!(said.contains("its points no longer match the rows"), "{said}");
     press_button(&mut page, None, "Dismiss")?;
     page.wait_eq(String::new(), panel)?;
@@ -310,7 +311,8 @@ fn thinned(site: &Site) -> Result<()> {
     let dialog = open_dialog(&mut page, &["Graph", "Scatterplot"], "Scatterplot")?;
     press_button(&mut page, Some(dialog), "OK")?;
     let entry = finished_entry(&mut page)?;
-    let label = page.attr(page_picture(&mut page, entry)?, "aria-label")?.unwrap_or_default();
+    let picture = page_picture(&mut page, entry)?;
+    let label = page.attr(picture, "aria-label")?.unwrap_or_default();
     assert!(label.contains("20,000 values, ") && label.contains(" drawn."), "{label}");
     let markers = page.eval("document.querySelectorAll('.chart__picture circle').length")?.as_u64().unwrap_or_default();
     assert!(markers > 5_000 && markers < 20_000, "{markers} drawn");

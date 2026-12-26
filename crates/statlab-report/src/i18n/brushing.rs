@@ -66,8 +66,8 @@ pub const markedToo: Localized = w(
 );
 pub const showOnly: Localized = w("Keep only these rows", "Conservar solo estas filas");
 pub const showOnlyTitle: Localized = w(
-    "Take every other row out of the worksheet, as Data › Subset does; {undo} brings them back",
-    "Quita de la hoja de trabajo todas las demás filas, como Datos › Subconjunto; {undo} las recupera",
+    "Take every other row out of the worksheet, as Data › Subset worksheet does; {undo} brings them back",
+    "Quita de la hoja de trabajo todas las demás filas, como Datos › Subconjunto de la hoja; {undo} las recupera",
 );
 pub const kept: Localized = w(
     "The worksheet now holds only {rows}. {undo} brings the others back.",

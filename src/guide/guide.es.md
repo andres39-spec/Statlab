@@ -63,7 +63,7 @@ De arriba abajo:
 3. **Hoja de trabajo.** Tus datos, en columnas C1, C2, C3… como en una hoja de cálculo. Los avisos sobre tus datos (por ejemplo, una columna que cambió de tipo) aparecen al final de su barra de título, a la derecha.
 4. **La barra inferior.** Un recordatorio de que tus datos se quedan en esta computadora, y el número de versión que usas (por ejemplo *Versión 6d7a121*), con **Buscar actualizaciones** al lado (consulta [Actualizaciones](#updates)). Incluye el número de versión cuando reportes un problema.
 
-Un resultado nuevo se muestra desde su inicio: desplázate hacia abajo para ver el resto. Arrastra la barra que está entre **Resultados** y **Hoja de trabajo** para dar más espacio a cualquiera de los dos, o llega a ella con Tab y pulsa las flechas arriba y abajo; Inicio y Fin la llevan a sus extremos, y un doble clic (o Entrar) la devuelve a su lugar. Este navegador recuerda dónde la dejaste. En un teléfono los dos van uno encima del otro y la página se desplaza, así que no hay barra.
+Un resultado nuevo se muestra desde su inicio: desplázate hacia abajo para ver el resto. Arrastra la barra que está entre **Resultados** y **Hoja de trabajo** para dar más espacio a cualquiera de los dos, o llega a ella con Tab y pulsa las flechas arriba y abajo; Inicio y Fin la llevan a sus extremos, y un doble clic (o Enter) la devuelve a su lugar. Este navegador recuerda dónde la dejaste. En un teléfono los dos van uno encima del otro y la página se desplaza, así que no hay barra.
 
 Cuando la [supercalculadora](#super-calculator) está abierta, queda a la derecha de Resultados y de la hoja de trabajo (arriba de ellas en un teléfono).
 
@@ -1646,7 +1646,7 @@ Una gráfica cuyos puntos son filas de la hoja de trabajo tiene encima un botón
 
 - **Haz clic** en un punto para seleccionar su fila, o **arrastra** un recuadro alrededor de varios. Con Mayús o Ctrl, un clic agrega un punto o lo suelta y un recuadro agrega los suyos. Un clic en un lugar vacío quita la selección.
 - **En una pantalla táctil**, toca los puntos para agregarlos o soltarlos, o arrastra un recuadro con el dedo.
-- **Con el teclado**, llega a la gráfica con Tab. Las flechas van de punto en punto, RePág y AvPág avanzan más, e Inicio y Fin van al primero y al último; la barra espaciadora selecciona o suelta el punto, Entrar lo selecciona solo, Mayús con una flecha selecciona al pasar y Ctrl+A los selecciona todos. La fila de cada punto y sus valores se leen en voz alta y se muestran debajo de la gráfica. Escape quita la selección y, si lo pulsas otra vez, sale de la gráfica.
+- **Con el teclado**, llega a la gráfica con Tab. Las flechas van de punto en punto, RePág y AvPág avanzan más, e Inicio y Fin van al primero y al último; la barra espaciadora selecciona o suelta el punto, Enter lo selecciona solo, Mayús con una flecha selecciona al pasar y Ctrl+A los selecciona todos. La fila de cada punto y sus valores se leen en voz alta y se muestran debajo de la gráfica. Escape quita la selección y, si lo pulsas otra vez, sale de la gráfica.
 
 Las filas que seleccionas se rodean con un anillo en todas las gráficas que están al día con la hoja de trabajo, y se marcan en la hoja, que se desplaza hasta la primera. Un panel encima de los resultados dice cuántas son y muestra hasta 100; abre **Columnas que se muestran** para ver a su lado otras columnas, como una máquina o una cavidad, y pulsa el número de una fila para ir a ella. Desde el panel puedes:
 
