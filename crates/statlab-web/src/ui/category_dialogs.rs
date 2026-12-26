@@ -75,6 +75,8 @@ pub(crate) fn bar_chart(tool: Tool) -> Form {
     let ys = tool.start("ys", selected_numbers.iter().copied().take(MAX_BAR_VARIABLES).collect::<Vec<usize>>());
     let stat = tool.start("stat", "mean");
     let start_first = match first_text {
+        // Settings with no category, a table of values by row, keep it so.
+        _ if tool.restored() => -1,
         Some(index) => index as i64,
         None if !selected_numbers.is_empty() => -1,
         None => chosen_now.first().or(used.first()).map_or(-1, |&index| index as i64),

@@ -64,7 +64,7 @@ fn look(site: &Site) -> Result<()> {
     choose(&mut page, dialog, "Decimal separator", ",")?;
     type_into(&mut page, dialog, "Your name", "Ana")?;
     press_button(&mut page, Some(dialog), "Save")?;
-    page.find(None, "grid", Name::Is("Hoja de datos"))?;
+    page.find(None, "grid", Name::Is("Hoja de trabajo"))?;
     page.wait_eq(json!("es"), |page| page.eval("document.documentElement.lang"))?;
     page.wait_eq(json!("rgb(17, 19, 23)"), |page| Ok(json!(background(page)?)))?;
     assert_ne!(light, background(&mut page)?);
@@ -72,7 +72,7 @@ fn look(site: &Site) -> Result<()> {
     assert_eq!(kept(&mut page)?, json!({ "theme": "dark", "textSize": 130, "decimal": "," }));
     assert_eq!(page.eval("localStorage.getItem('statlab.author')")?, "Ana");
     page.reload()?;
-    page.find(None, "grid", Name::Is("Hoja de datos"))?;
+    page.find(None, "grid", Name::Is("Hoja de trabajo"))?;
     assert_eq!(background(&mut page)?, "rgb(17, 19, 23)");
     assert_eq!(page.eval("getComputedStyle(document.documentElement).zoom")?, "1.3");
     page.no_errors()
@@ -214,7 +214,7 @@ fn phone(site: &Site) -> Result<()> {
     for (item, title) in [("Preferences", "Preferences"), ("Command history", "Command history")] {
         let dialog = open_dialog(&mut page, &["File", item], title)?;
         let wide = page.eval(
-            "(() => { const dialog = document.querySelector('[role=dialog]'); const box = dialog.getBoundingClientRect();
+            "(() => { const dialog = document.querySelector('dialog[open]'); const box = dialog.getBoundingClientRect();
              const out = [...dialog.querySelectorAll('button, select, input, p, li')].filter((el) => el.getBoundingClientRect().right > box.right + 0.5);
              return [document.documentElement.scrollWidth <= 360, dialog.scrollWidth - dialog.clientWidth, out.length]; })()",
         )?;
