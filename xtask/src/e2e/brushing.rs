@@ -140,6 +140,8 @@ fn odd_points(site: &Site) -> Result<()> {
     page.click(cavity)?;
     page.wait_eq(json!(["Row C1 Pressure C2 Weight C3 Cavity", "19 680 12.13 3", "23 700 12.19 3"]), |page| page.eval(table))?;
     page.shot("brushing")?;
+    let below = page.eval("document.documentElement.scrollHeight - document.documentElement.clientHeight")?;
+    assert_eq!(below, 0, "the page scrolls under the panes");
 
     // Marked in a new column, in one step.
     let name = page.find(None, "textbox", Name::Is("Its name"))?;
@@ -403,8 +405,13 @@ fn required(site: &Site) -> Result<()> {
     assert_eq!(page.attr(groups, "aria-required")?, None);
     // With none chosen the button waits, and says for what.
     page.pick_options(ys, &["C2 Weight", "C3 Cavity", "C4 Shot"], false)?;
-    page.wait_for("what OK waits for", |page| Ok(page.text(dialog)?.contains("Waiting for a required field, or one marked in red")))?;
+    page.wait_for("what OK waits for", |page| Ok(page.text(dialog)?.contains("Something is missing: fill in the required fields")))?;
     press_button(&mut page, Some(dialog), "Cancel")?;
+
+    // Of two limits where one will do, neither is required by itself.
+    let dialog = open_dialog(&mut page, &["Stat", "Quality Tools", "Capability analysis", "Nonnormal"], "Nonnormal capability analysis")?;
+    let said = page.text(dialog)?;
+    assert!(said.contains("Enter at least one specification limit.") && !said.contains("specification limit (required)"), "{said}");
 
     // A refusal of the builder's, in Spanish: a 2-sample t whose groups column has four groups.
     let mut page = site.open(Setup::default().locale("es-MX").worksheet(shots()))?;

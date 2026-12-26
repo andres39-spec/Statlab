@@ -14,6 +14,7 @@ use statlab_data::formula::{FormulaError, FormulaErrorCode};
 use statlab_data::regional::Regional;
 use statlab_data::worksheet::{ColumnType, Worksheet, used_column_count};
 use statlab_report::examples::menus::command_title;
+use statlab_report::i18n::dialogs as dl;
 use statlab_report::i18n::engine_errors::engine_error;
 use statlab_report::i18n::{Lang, Localized, brushing, strings as ui, translate};
 use statlab_report::scripts::analyses::analysis_run;
@@ -265,23 +266,27 @@ fn field_of(tool: Tool, label: Words, hint: Hint, class: &str, control: Box<dyn 
     .into_any()
 }
 
-/// Whether a label is one of these, in the language now.
-fn is_one_of(tool: Tool, label: &Words, words: &[Localized]) -> bool {
-    let label = untrack(label);
+/// The hints of limits where one of several will do: the dialog waits, but for none in particular.
+const EITHER: [Localized; 6] =
+    [dl::capSpecMissing, dl::gageT1NeedsTolerance, dl::vddNeedsSpec, dl::acdNeedsLimit, dl::tpdNeedsLimit, dl::pcdNeedsLimit];
+
+/// Whether a text is one of these, in the language now.
+fn is_one_of(tool: Tool, label: &str, words: &[Localized]) -> bool {
     words.iter().any(|word| word.get(tool.app.lang.get_untracked()) == label)
 }
 
 /// Whether a list of columns must have some chosen: neither its label nor its hint calls it
 /// optional, and it is not one of a pair where either will do.
-fn must_choose(tool: Tool, label: &Words, hint: String) -> bool {
-    let words = (untrack(label) + " " + &hint).to_lowercase();
+fn must_choose(tool: Tool, label: &str, hint: &str) -> bool {
+    let words = format!("{label} {hint}").to_lowercase();
     !["optional", "opcional"].iter().any(|word| words.contains(word)) && !is_one_of(tool, label, &[dl::frContinuous, dl::frCategorical])
 }
 
 /// Whether a text box that starts empty must be filled: the dialog already marks it as missing, or
 /// it is one of the few that only keep the dialog waiting.
-fn must_fill(tool: Tool, label: &Words, text: RwSignal<String>, invalid: Signal<bool>) -> bool {
-    text.with_untracked(String::is_empty) && (invalid.get_untracked() || is_one_of(tool, label, &[dl::ccSubgroupSize, dl::meansSigmaField]))
+fn must_fill(tool: Tool, label: &str, hint: Option<String>, invalid: bool) -> bool {
+    invalid && !hint.is_some_and(|hint| is_one_of(tool, &hint, &EITHER))
+        || is_one_of(tool, label, &[dl::ccSubgroupSize, dl::ccSizes, dl::meansSigmaField])
 }
 
 /// "(required)" after a label, for the eye: the control says so itself, with `aria-required`.
@@ -406,7 +411,7 @@ fn column_picks_of(
     invalid: Signal<bool>,
 ) -> AnyView {
     let hint = hint.unwrap_or_else(|| Box::new(move || tool.t(ui::severalHint)().to_owned()));
-    let filled = must_choose(tool, &label, untrack(&hint));
+    let filled = must_choose(tool, &untrack(&label), &untrack(&hint));
     let id = tool.field_id();
     let hint_id = format!("{id}-hint");
     let options = move || {
@@ -507,7 +512,7 @@ fn text_box_of(
     class: Words,
     mode: Option<&'static str>,
 ) -> AnyView {
-    let filled = must_fill(tool, &label, text, invalid);
+    let filled = text.with_untracked(String::is_empty) && must_fill(tool, &untrack(&label), untrack(&hint), invalid.get_untracked());
     live_field_of(
         tool,
         label,

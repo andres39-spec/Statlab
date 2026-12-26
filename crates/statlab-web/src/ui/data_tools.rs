@@ -206,13 +206,14 @@ pub(crate) fn subset(tool: Tool) -> Form {
                     tool,
                     move || tool.t(ui::condition)().to_owned(),
                     hint(tool, ui::conditionHint),
-                    "field--wide",
+                    "field--wide field--needed",
                     move |id, described_by| {
                         view! {
                             <input
                                 id=id
                                 data-autofocus=""
                                 aria-describedby=described_by
+                                aria-required="true"
                                 class="tool__code"
                                 spellcheck="false"
                                 use:shows=move || condition.get()

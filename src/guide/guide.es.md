@@ -69,7 +69,7 @@ Cuando la [supercalculadora](#super-calculator) está abierta, queda a la derech
 
 En una ventana de menos de unos 1360 píxeles de ancho (1100 en inglés, cuyas palabras son más cortas) o de menos de 760 de alto, los submenús de un menú se abren dentro de él, con sangría, en lugar de a su lado, y un menú largo se desplaza, para que ningún comando quede fuera de la pantalla.
 
-En un cuadro de diálogo, un campo que hay que llenar dice **(obligatorio)** después de su nombre, y uno que puedes dejar vacío dice (opcional). Mientras falte algo, o haya que corregir un campo en rojo, **Aceptar** espera y el cuadro lo dice a su lado.
+En un cuadro de diálogo, un campo que hay que llenar dice **(obligatorio)** después de su nombre, y uno que puedes dejar vacío dice (opcional); donde basta uno de varios, como cualquiera de los límites de especificación, lo dice la nota bajo ellos. Mientras falte algo, o haya que corregir un campo en rojo, **Aceptar** espera y el cuadro lo dice a su lado.
 
 Cuando pulsas **Aceptar** en un cuadro de diálogo y su configuración no se puede usar con tus datos (por ejemplo, una columna de grupos con tres grupos cuando una t de 2 muestras necesita dos), el cuadro sigue abierto y dice por qué en rojo encima de sus botones, para que cambies lo que pide y lo intentes de nuevo.
 

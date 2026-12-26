@@ -69,7 +69,7 @@ When the [super calculator](#super-calculator) is open, it sits to the right of 
 
 In a window narrower than about 1100 pixels (1360 in Spanish, whose words are longer) or shorter than 760, a menu's submenus open inside it, indented, instead of to its side, and a long menu scrolls, so no command falls off the screen.
 
-In a dialog, a field that has to be filled says **(required)** after its name, and a field you may leave alone says (optional). While something is missing, or a field in red needs correcting, **OK** waits and the dialog says so beside it.
+In a dialog, a field that has to be filled says **(required)** after its name, and a field you may leave alone says (optional); where one of several will do, such as either specification limit, the note under them says so. While something is missing, or a field in red needs correcting, **OK** waits and the dialog says so beside it.
 
 When you press **OK** in a dialog and the settings can't be used with your data (a column of groups that has three groups where a 2-sample t needs two, say), the dialog stays open and says why in red above its buttons, so you can change what it asks and try again.
 

@@ -95,5 +95,7 @@ pub const splitterValue: Localized = w("{share}% of the height", "{share}% de la
 // ---- What a dialog needs --------------------------------------------------------------------------
 
 pub const required: Localized = w("(required)", "(obligatorio)");
-pub const requiredWaits: Localized =
-    w("Waiting for a required field, or one marked in red", "Falta un campo obligatorio, o corregir uno marcado en rojo");
+pub const requiredWaits: Localized = w(
+    "Something is missing: fill in the required fields and see the notes under the others",
+    "Falta algo: llena los campos obligatorios y mira las notas bajo los demás",
+);
