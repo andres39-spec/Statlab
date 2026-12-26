@@ -349,9 +349,12 @@ impl Builder {
     }
 }
 
-/// A value as a set tells it from the others.
-fn level_key(value: &Cell) -> String {
-    level_text(value)
+/// A value as a set tells it from the others: a number by its bits (0 and −0 are one), a text itself.
+fn level_key(value: &Cell) -> (u64, &str) {
+    match value {
+        Cell::Number(x) => (if *x == 0.0 { 0 } else { x.to_bits() }, ""),
+        Cell::Text(text) => (0, text),
+    }
 }
 
 fn focus(id: &str) {

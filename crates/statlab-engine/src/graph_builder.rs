@@ -673,6 +673,13 @@ fn means_check(y: usize, of: &'static str, levels: &[usize], split: Vec<Vec<Opti
     check
 }
 
+/// Each value less the mean, both from the first value, so values a billion off keep their digits.
+fn departures(data: &[f64]) -> Vec<f64> {
+    let from_first: Vec<f64> = data.iter().map(|v| v - data[0]).collect();
+    let mean = fsum(from_first.iter().copied()) / data.len() as f64;
+    from_first.iter().map(|d| d - mean).collect()
+}
+
 /// Whether Y changes with X inside the groups: one slope, each group about its own means.
 fn line_check(input: &GraphBuilderInput, y: usize, held: &[Held]) -> Check {
     let (mut dx, mut dy, mut n, mut groups) = (Vec::new(), Vec::new(), 0, 0);
@@ -684,9 +691,8 @@ fn line_check(input: &GraphBuilderInput, y: usize, held: &[Held]) -> Check {
             })
             .unzip();
         if at.len() > 1 {
-            let (mx, my) = (mean_sd(&at).0, mean_sd(&values).0);
-            dx.extend(at.iter().map(|v| v - mx));
-            dy.extend(values.iter().map(|v| v - my));
+            dx.extend(departures(&at));
+            dy.extend(departures(&values));
             n += at.len();
             groups += 1;
         }

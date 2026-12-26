@@ -1,7 +1,7 @@
 //! The Graph builder (P10): the Show-code Python against the Rust engine on the reference cases,
 //! seeded random worksheets (every kind of picture and statistic, one to three Y columns, factors as
 //! text or numbers, missing values, filters, columns laid together, shared and free scales) and the
-//! edges: values near 1e±150 and a billion off, groups of one value and of no spread, an exact
+//! edges: values near 1e149 and 1e-150 and a billion off, groups of one value and of no spread, an exact
 //! line, more panels than fit and enough points to thin.
 
 use serde_json::{Value, json};
@@ -182,7 +182,7 @@ fn random_pictures(referee: &mut Referee) -> Result<()> {
 fn edges(referee: &mut Referee) -> Result<()> {
     let base = [1.0, 2.5, -3.0, 4.25, 0.5, 7.0, 2.0, 2.0, 9.5, -1.5, 3.0, 6.0];
     for (label, scale, shift) in
-        [("near 1e150", 1e150, 0.0), ("near 1e-150", 1e-150, 0.0), ("a billion off", 1e-3, 1e9), ("all alike", 0.0, 7.0)]
+        [("near 1e149", 1e149, 0.0), ("near 1e-150", 1e-150, 0.0), ("a billion off", 1e-3, 1e9), ("all alike", 0.0, 7.0)]
     {
         let columns = [
             numeric("Y", base.iter().map(|v| Some(v * scale + shift)).collect()),

@@ -268,7 +268,7 @@ fn lists(site: &Site) -> Result<()> {
     page.wait_for("the title on the picture", |page| Ok(page.text(dialog)?.contains("Shifts by line")))?;
     press_button(&mut page, Some(dialog), "Keep it")?;
     let entry = finished_entry(&mut page)?;
-    assert_matches(&last_call(&mut page)?["input"], &json!({ "type": "means", "statistic": "median" }))?;
+    assert_matches(&last_call(&mut page)?["input"], &json!({ "kind": "means", "statistic": "median" }))?;
     let text = page.text(entry)?;
     assert!(text.contains("Shifts by line"), "{text}");
     page.no_errors()
@@ -420,7 +420,6 @@ fn many_rows(site: &Site) -> Result<()> {
              return new Promise((done)=>setTimeout(()=>done(performance.now()-t),0))}",
             &[json!(value)],
         )?;
-        println!("    {role} = {value}: {took}");
         slowest = slowest.max(took.as_f64().unwrap_or(f64::INFINITY));
     }
     println!("    the slowest choice at 100,000 rows held the page {slowest:.0} ms");

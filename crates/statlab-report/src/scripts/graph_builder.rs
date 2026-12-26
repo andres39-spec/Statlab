@@ -459,6 +459,19 @@ def ends(level_values):
 
 const MEANS_CHECK: &str = r#"
 
+def upper_f(f, df1, df2):
+    """The chance of a larger F, from the side that keeps its digits: near 0 one end, far out the other."""
+    if f < 1:
+        return 1 - special.betainc(df1 / 2, df2 / 2, df1 * f / (df2 + df1 * f))
+    return special.betainc(df2 / 2, df1 / 2, df2 / (df2 + df1 * f))
+
+
+def departures(data):
+    """Each value less the mean, both from the first value, so values a billion off keep their digits."""
+    from_first = data - data[0]
+    return from_first - math.fsum(from_first) / data.size
+
+
 def means_check(y, of, factor, levels):
     """Welch's analysis of variance of the levels with two values or more."""
     split = {level: clean([number(ys[y], k) if number(ys[y], k) is not None else nan for k in used if factor[k] == level]) for level in levels}
@@ -471,14 +484,14 @@ def means_check(y, of, factor, levels):
     base = next(iter(means.values()))
     # Each level's mean less the first one's, exactly, so nothing cancels.
     offsets = [math.fsum(list(data) + [-base] * data.size) / data.size for data in split.values()]
-    spread = [math.fsum((data - means[level]) ** 2) / (data.size - 1) for level, data in split.items()]
+    spread = [math.fsum(departures(data) ** 2) / (data.size - 1) for data in split.values()]
     w = [data.size / s2 for data, s2 in zip(split.values(), spread)]
     whole = math.fsum(w)
     center = math.fsum(wi * o for wi, o in zip(w, offsets)) / whole
     between = math.fsum(wi * (o - center) ** 2 for wi, o in zip(w, offsets)) / (k - 1)
     share = math.fsum((1 - wi / whole) ** 2 / (data.size - 1) for wi, data in zip(w, split.values()))
     f, df = between / (1 + 2 * (k - 2) * share / (k * k - 1)), (k * k - 1) / (3 * share)
-    p = special.betainc(df / 2, (k - 1) / 2, df / (df + (k - 1) * f))
+    p = upper_f(f, k - 1, df)
     return check | {"statistic": f, "DF": [k - 1, df], "p": p}
 "#;
 
@@ -491,8 +504,8 @@ def line_check(y):
         rows = [k for k in rows if number(ys[y], k) is not None]
         if len(rows) > 1:
             at_x, at_y = np.array([across[k] for k in rows], dtype=float), np.array([ys[y][k] for k in rows], dtype=float)
-            dx += list(at_x - mean_sd(at_x)[0])
-            dy += list(at_y - mean_sd(at_y)[0])
+            dx += list(departures(at_x))
+            dy += list(departures(at_y))
             n, groups = n + len(rows), groups + 1
     products = lambda a, b: math.fsum(u * v for u, v in zip(a, b))
     sxx, sxy, syy = products(dx, dx), products(dx, dy), products(dy, dy)
@@ -503,7 +516,7 @@ def line_check(y):
     r = min(1.0, max(-1.0, sxy / math.sqrt(sxx * syy)))
     rest = (1 - r) * (1 + r)
     t = r * math.sqrt(df / rest) if rest else None
-    p = special.betainc(df / 2, 0.5, df / (df + t * t)) if rest else 0.0
+    p = upper_f(t * t, 1, df) if rest else 0.0
     return check | {"r": r, "statistic": t, "DF": [df], "p": p}
 "#;
 

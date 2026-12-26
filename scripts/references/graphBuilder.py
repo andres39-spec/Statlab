@@ -382,6 +382,7 @@ few = [0, 0, 1, 2, 2, 2]
 run('Levels of one value and of no spread', 'boxplot', [[1.5, 2.5, 4.0, 3.0, 3.0, 3.0]], [1], x=few)
 run('Points on a line', 'scatter', [[1.0, 2.0, 3.0, 4.0]], [0], across=[2.0, 4.0, 6.0, 8.0])
 run('Values a billion off', 'interval', [[1e9 + round(rng.gauss(0, 1), 3) for _ in range(40)]], [3], x=[k % 4 for k in range(40)])
+run('Points a billion off', 'scatter', [[1e9 + round(rng.gauss(0, 1) + k / 40, 3) for k in range(40)]], [3], across=[1e9 + k / 8 for k in range(40)], color=[k % 2 for k in range(40)])
 
 # A line for each case.
 line = lambda case: json.dumps(case, ensure_ascii=False, allow_nan=False, separators=(',', ':'))

@@ -32,7 +32,7 @@ fn factor(levels: usize, n: usize) -> Value {
 fn reproduce_the_reference_cases() {
     let refs = references("graph-builder");
     let cases = refs["cases"].as_array().unwrap();
-    assert_eq!(cases.len(), 38);
+    assert_eq!(cases.len(), 39);
     for case in cases {
         let name = case["name"].as_str().unwrap();
         let actual = build(&case["input"]).unwrap_or_else(|e| panic!("{name}: {e}"));

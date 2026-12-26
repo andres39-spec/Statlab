@@ -3390,7 +3390,9 @@ select {
   min-height: 0;
 }
 
+/* The announcements' hidden line stays inside the part that scrolls, or the dialog itself would too. */
 .builder {
+  position: relative;
   flex: 1;
   min-height: 0;
   display: grid;
