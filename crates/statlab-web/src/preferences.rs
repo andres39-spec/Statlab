@@ -10,6 +10,7 @@ use serde_json::{Map, Value, json};
 use statlab_data::regional::{DateOrder, Decimal, Regional};
 
 /// Where the browser keeps them.
+#[cfg(feature = "ui")]
 pub(crate) const STORAGE_KEY: &str = "statlab.preferences";
 
 /// Follow the system's light or dark mode, or keep to one.
