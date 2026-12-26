@@ -723,7 +723,8 @@ fn map_marks(input: &PanelsInput, at: usize, f: &Frame, shapes: &mut Vec<Shape>)
                 );
             }
         }
-    }    // Cells all alike have one color and no breaks: the key names their value.
+    }
+    // Cells all alike have one color and no breaks: the key names their value.
     if let Some(value) = panel.groups.iter().find_map(|group| group.value).filter(|_| bands == 0) {
         let text = (input.text)(at, value);
         shapes.push(

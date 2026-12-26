@@ -386,7 +386,8 @@ fn phone(site: &Site) -> Result<()> {
     )?;
     assert_eq!(over, json!([true, 0, []]));
     // Only the body scrolls, so the buttons under it stay in sight.
-    let scrolls = page.eval("(() => { const dialog = document.querySelector('dialog[open]'); return dialog.scrollHeight - dialog.clientHeight; })()")?;
+    let scrolls = page
+        .eval("(() => { const dialog = document.querySelector('dialog[open]'); return dialog.scrollHeight - dialog.clientHeight; })()")?;
     assert_eq!(scrolls, json!(0));
     // Under a finger every control is at least 44 pixels high.
     page.finger()?;
