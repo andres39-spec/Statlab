@@ -363,12 +363,7 @@ fn a_recipe_prepares_the_data_and_the_steps_after_see_what_it_left() {
     assert_eq!(io.run(&["check", "prepare.json"]), 0);
     assert_eq!(
         io.stdout[2..],
-        [
-            "  ✓ 1. Subset the worksheet: Diameter",
-            "  ✓ 2. Calculator: Diameter",
-            "  ✓ 3. Descriptive statistics: Off (µm)",
-            "All 3 steps are ready.",
-        ]
+        ["  ✓ 1. Subset worksheet", "  ✓ 2. Calculator", "  ✓ 3. Descriptive statistics: Off (µm)", "All 3 steps are ready.",]
     );
 
     assert_eq!(io.run(&["run", "prepare.json", "-o", "prepare.statlab", "-o", "prepare.md"]), 0);
