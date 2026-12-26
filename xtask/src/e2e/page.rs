@@ -600,6 +600,12 @@ impl Page {
         self.mouse("mouseReleased", end, 1, 0)
     }
 
+    /// A phone's or a tablet's screen: the pointer is a finger, as `pointer: coarse` asks.
+    pub fn finger(&mut self) -> Result<()> {
+        self.send("Emulation.setTouchEmulationEnabled", json!({ "enabled": true, "maxTouchPoints": 1 }))?;
+        Ok(())
+    }
+
     /// Put a finger on one element, slide it to another and lift it.
     pub fn touch_drag(&mut self, from: El, to: El) -> Result<()> {
         let start = self.center(from)?;

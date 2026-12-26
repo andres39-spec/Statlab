@@ -385,6 +385,18 @@ fn phone(site: &Site) -> Result<()> {
          [...body.querySelectorAll('button,select,input,fieldset,.builder__view')].filter((el) => el.getBoundingClientRect().right > 361).map((el) => el.outerHTML.slice(0, 100))]; })()",
     )?;
     assert_eq!(over, json!([true, 0, []]));
+    // Only the body scrolls, so the buttons under it stay in sight.
+    let scrolls = page.eval("(() => { const dialog = document.querySelector('dialog[open]'); return dialog.scrollHeight - dialog.clientHeight; })()")?;
+    assert_eq!(scrolls, json!(0));
+    // Under a finger every control is at least 44 pixels high.
+    page.finger()?;
+    page.wait_eq(json!(true), |page| page.eval("matchMedia('(pointer: coarse)').matches"))?;
+    let small = page.eval(
+        "[...document.querySelectorAll('.builder button, .builder select, .builder input:not([type=checkbox], [type=radio])')]\
+         .filter((el) => el.offsetParent && el.getBoundingClientRect().height < 43.5)\
+         .map((el) => `${el.className} ${el.textContent.slice(0, 30)} ${el.getBoundingClientRect().height}`)",
+    )?;
+    assert_eq!(small, json!([]));
     page.no_errors()
 }
 
