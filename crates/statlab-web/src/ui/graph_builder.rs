@@ -540,6 +540,18 @@ fn column_item(builder: Builder, column: usize, first: bool) -> AnyView {
             }
         }
     };
+    // Escape with the menu open but the focus still on the button closes the menu, not the builder.
+    let escape = {
+        let id = id.clone();
+        move |event: web_sys::KeyboardEvent| {
+            if event.key() == "Escape" && open.get_untracked() {
+                event.prevent_default();
+                event.stop_propagation();
+                builder.menu.set(None);
+                focus(&id);
+            }
+        }
+    };
     let menu = {
         let (id, menu_id) = (id.clone(), menu_id.clone());
         move || open.get().then(|| column_menu(builder, column, id.clone(), menu_id.clone()))
@@ -549,6 +561,7 @@ fn column_item(builder: Builder, column: usize, first: bool) -> AnyView {
             class="builder__column"
             class:builder__column--used=move || role.with(Option::is_some)
             on:pointerdown=move |event| builder.press(column, &event)
+            on:keydown=escape
         >
             <div class="builder__handle">
                 <span class="builder__grip" aria-hidden="true">"⠿"</span>
@@ -1213,6 +1226,7 @@ fn picture(builder: Builder, settings: Memo<Option<GraphBuilderSettings>>) -> An
 fn open_buttons(builder: Builder, settings: Memo<Option<GraphBuilderSettings>>) -> AnyView {
     let tool = builder.tool;
     let hint = tool.field_id();
+    let name = tool.field_id();
     let found = Memo::new(move |_| settings.with(|settings| settings.as_ref().map(|s| open_in(s, &|column| builder.facts(column)))));
     let body = move || {
         found.get().map(|found| {
@@ -1246,8 +1260,8 @@ fn open_buttons(builder: Builder, settings: Memo<Option<GraphBuilderSettings>>) 
                 })
                 .collect_view();
             view! {
-                <div class="builder__open">
-                    <span class="field__label">{tool.t(words::bldOpenIn)}</span>
+                <div class="builder__open" role="group" aria-labelledby=name.clone()>
+                    <span id=name.clone() class="field__label">{tool.t(words::bldOpenIn)}</span>
                     {buttons}
                 </div>
                 <p id=hint.clone() class="field__hint">{tool.t(words::bldOpenInHint)}</p>

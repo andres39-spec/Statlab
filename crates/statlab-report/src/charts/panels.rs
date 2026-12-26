@@ -723,5 +723,14 @@ fn map_marks(input: &PanelsInput, at: usize, f: &Frame, shapes: &mut Vec<Shape>)
                 );
             }
         }
+    }    // Cells all alike have one color and no breaks: the key names their value.
+    if let Some(value) = panel.groups.iter().find_map(|group| group.value).filter(|_| bands == 0) {
+        let text = (input.text)(at, value);
+        shapes.push(
+            Shape::text(f.left + step / 2.0, top + 9.0 + SMALL, text, ColorRole::Muted)
+                .anchor(Anchor::Middle)
+                .size(SMALL * 0.9)
+                .part("key-label"),
+        );
     }
 }

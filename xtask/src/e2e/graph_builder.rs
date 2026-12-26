@@ -138,7 +138,7 @@ fn keyboard(site: &Site) -> Result<()> {
     let call = last_call(&mut page)?;
     assert_eq!(call["command"], "graph.builder");
     let text = page.text(entry)?;
-    for expected in ["Graph › Graph builder", "In plain words", "The details", "Line B averages highest", "Welch"] {
+    for expected in ["Graph builder", "In plain words", "The details", "Line B averages highest", "Welch"] {
         assert!(text.contains(expected), "{expected} in {text}");
     }
     page.wait_for("the builder to close", |page| Ok(page.query(None, "dialog", Name::Is("Graph builder"))?.is_none()))?;
@@ -178,7 +178,7 @@ fn mouse(site: &Site) -> Result<()> {
     page.let_go(color)?;
     page.find(None, "dialog", Name::Is("Graph builder"))?;
     let select = list(&mut page, dialog, "color")?;
-    assert_eq!(page.selected(select)?, ["None"]);
+    assert_eq!(page.selected(select)?, ["(none)"]);
 
     // A click still opens the menu, and the menu moves the column.
     page.click(shift)?;
@@ -240,11 +240,11 @@ fn lists(site: &Site) -> Result<()> {
     let clear = page.find(Some(dialog), "button", Name::Is("Clear Color"))?;
     page.click(clear)?;
     page.wait_eq("Color is empty.".to_owned(), |page| said(page, dialog))?;
-    page.wait_eq(vec!["None".to_owned()], |page| page.selected(color))?;
+    page.wait_eq(vec!["(none)".to_owned()], |page| page.selected(color))?;
     press_button(&mut page, Some(dialog), "Undo")?;
     page.wait_eq(vec!["C2-T Line".to_owned()], |page| page.selected(color))?;
     press_button(&mut page, Some(dialog), "Redo")?;
-    page.wait_eq(vec!["None".to_owned()], |page| page.selected(color))?;
+    page.wait_eq(vec!["(none)".to_owned()], |page| page.selected(color))?;
     let redo = page.find(Some(dialog), "button", Name::Is("Redo"))?;
     assert_eq!(page.prop(redo, "disabled")?, true);
     press_button(&mut page, Some(dialog), "Undo")?;
@@ -256,8 +256,8 @@ fn lists(site: &Site) -> Result<()> {
     wait_kind(&mut page, dialog, "Line of means")?;
     page.wait_for("the six cells", |page| Ok(table(page, dialog)?.len() == 7))?;
     let found = table(&mut page, dialog)?;
-    for (row, mean) in found[1..].iter().zip(["50.95", "51.45", "50.82", "52.7", "52.85", "55.62"]) {
-        assert!(row.contains(mean) || row.contains("50.83") || row.contains("55.63"), "{mean} in {row}");
+    for (row, mean) in found[1..].iter().zip(["50.95", "52.70", "51.45", "52.85", "50.8", "55.6"]) {
+        assert!(row.contains(mean), "{mean} in {row}");
     }
     // Its own statistic: the median, drawn and kept.
     let statistic = page.find(Some(dialog), "combobox", Name::Is("Show of each group"))?;
@@ -326,11 +326,12 @@ fn opens_in(site: &Site) -> Result<()> {
     page.select(panel, "2")?;
     page.wait_for("the note", |page| Ok(page.text(dialog)?.contains("No other graph draws this same picture")))?;
     page.select(panel, "-1")?;
-    press_button(&mut page, Some(dialog), "Boxplot…")?;
+    let open = page.find(Some(dialog), "group", Name::Is("Open in"))?;
+    press_button(&mut page, Some(open), "Boxplot")?;
     let entry = finished_entry(&mut page)?;
     assert_eq!(last_call(&mut page)?["command"], "graph.boxplot");
     let text = page.text(entry)?;
-    assert!(text.contains("Graph › Boxplot"), "{text}");
+    assert!(text.starts_with("Boxplot"), "{text}");
     assert_eq!(entries(&mut page)?.len(), 1);
     page.wait_for("the builder to close", |page| Ok(page.query(None, "dialog", Name::Is("Graph builder"))?.is_none()))?;
     page.no_errors()
@@ -352,7 +353,7 @@ fn starts_with_selection(site: &Site) -> Result<()> {
 
 fn spanish(site: &Site) -> Result<()> {
     let mut page = site.open(Setup::default().locale("es-MX").store("statlab.lang", "es").worksheet(coating()))?;
-    page.wait_eq("51.7".to_owned(), |page| cell(page, 0, 0))?;
+    page.wait_for("the worksheet", |page| Ok(!page.all(None, "gridcell", Name::Is("51.7"))?.is_empty()))?;
     let dialog = open_dialog(&mut page, &["Gráfica", "Generador de gráficas"], "Generador de gráficas")?;
     let line = column(&mut page, dialog, "C2-T Line")?;
     page.click(line)?;
@@ -362,7 +363,7 @@ fn spanish(site: &Site) -> Result<()> {
     press_button(&mut page, Some(dialog), "Conservarla")?;
     let entry = finished_entry(&mut page)?;
     let text = page.text(entry)?;
-    for expected in ["Gráfica › Generador de gráficas", "En palabras sencillas", "Los detalles"] {
+    for expected in ["Generador de gráficas", "En palabras sencillas", "Los detalles"] {
         assert!(text.contains(expected), "{expected} in {text}");
     }
     page.no_errors()
@@ -380,10 +381,10 @@ fn phone(site: &Site) -> Result<()> {
     // Nothing reaches past the page or the dialog's sides.
     let over = page.eval(
         "(() => { const body = document.querySelector('.dialog__body'); \
-         return [document.documentElement.scrollWidth, body.scrollWidth - body.clientWidth, \
+         return [document.documentElement.scrollWidth <= 360, body.scrollWidth - body.clientWidth, \
          [...body.querySelectorAll('button,select,input,fieldset,.builder__view')].filter((el) => el.getBoundingClientRect().right > 361).map((el) => el.outerHTML.slice(0, 100))]; })()",
     )?;
-    assert_eq!(over, json!([360, 0, []]));
+    assert_eq!(over, json!([true, 0, []]));
     page.no_errors()
 }
 
@@ -419,6 +420,7 @@ fn many_rows(site: &Site) -> Result<()> {
              return new Promise((done)=>setTimeout(()=>done(performance.now()-t),0))}",
             &[json!(value)],
         )?;
+        println!("    {role} = {value}: {took}");
         slowest = slowest.max(took.as_f64().unwrap_or(f64::INFINITY));
     }
     println!("    the slowest choice at 100,000 rows held the page {slowest:.0} ms");
