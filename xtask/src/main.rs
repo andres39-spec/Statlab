@@ -407,6 +407,8 @@ fn locked_version(lock: &str, package: &str) -> Option<String> {
 /// One WebAssembly file of statlab-web: its features, its name and folder, and its budget.
 struct Build {
     what: &'static str,
+    /// Its own feature, with `shared`, every file's dependencies, so that Cargo compiles the crates
+    /// they have in common once.
     features: &'static [&'static str],
     /// wasm-bindgen's target: `web` for the browser, `no-modules` for the service worker (which a
     /// browser may not start as a module), `nodejs` for the npx package.
@@ -420,7 +422,7 @@ struct Build {
 const BUILDS: [Build; 5] = [
     Build {
         what: "The engine's WebAssembly",
-        features: &[],
+        features: &["--no-default-features", "--features", "engine,shared"],
         target: "web",
         name: "statlab_engine",
         folder: "src/engine/rust",
@@ -428,7 +430,7 @@ const BUILDS: [Build; 5] = [
     },
     Build {
         what: "The interface's WebAssembly",
-        features: &["--no-default-features", "--features", "ui"],
+        features: &["--no-default-features", "--features", "ui,shared"],
         target: "web",
         name: "statlab_interface",
         folder: "src/app/rust",
@@ -436,7 +438,7 @@ const BUILDS: [Build; 5] = [
     },
     Build {
         what: "The command line's WebAssembly",
-        features: &["--no-default-features", "--features", "cli"],
+        features: &["--no-default-features", "--features", "cli,shared"],
         target: "nodejs",
         name: "statlab_cli",
         folder: "src/node/rust",
@@ -444,7 +446,7 @@ const BUILDS: [Build; 5] = [
     },
     Build {
         what: "The Learn demos' WebAssembly",
-        features: &["--no-default-features", "--features", "learn"],
+        features: &["--no-default-features", "--features", "learn,shared"],
         target: "web",
         name: "statlab_learn",
         folder: "src/site/rust",
@@ -452,7 +454,7 @@ const BUILDS: [Build; 5] = [
     },
     Build {
         what: "The service worker's WebAssembly",
-        features: &["--no-default-features", "--features", "sw"],
+        features: &["--no-default-features", "--features", "sw,shared"],
         target: "no-modules",
         name: "statlab_sw",
         folder: "src/sw/rust",
@@ -765,7 +767,7 @@ mod tests {
         assert_eq!(cli_version("pub const CLI_VERSION: &str = \"3.1.4\";"), Some("3.1.4".to_owned()));
     }
 
-    use super::{cli_version, fs, locked_version, root, sha256};
+    use super::{BUILDS, cli_version, fs, locked_version, root, sha256};
 
     /// The site's list of the engine's licenses matches Cargo.lock: run `cargo xtask licenses`.
     #[test]
@@ -812,6 +814,23 @@ mod tests {
     }
 
     /// The script that installs the CLI on build machines installs the version Cargo.lock has.
+    /// A dependency missing from `shared` would have Cargo compile StatLab's crates once for each
+    /// WebAssembly file again, and the site's build run past Cloudflare's time limit.
+    #[test]
+    fn gives_every_webassembly_file_the_same_dependencies() {
+        let manifest = include_str!("../../crates/statlab-web/Cargo.toml");
+        let features = manifest.split_once("\n[features]\n").unwrap().1;
+        let (each, shared) = features.split_once("\nshared = [").unwrap();
+        let named = |text: &str| -> std::collections::BTreeSet<String> {
+            text.split('"').filter(|word| word.starts_with("dep:")).map(str::to_owned).collect()
+        };
+        assert!(!named(each).is_empty());
+        assert_eq!(named(shared), named(each));
+        for build in &BUILDS {
+            assert!(build.features.last().is_some_and(|features| features.ends_with(",shared")), "{}", build.what);
+        }
+    }
+
     #[test]
     fn installs_the_wasm_bindgen_cli_the_crate_needs() {
         let root = super::root();

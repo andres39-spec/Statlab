@@ -44,3 +44,8 @@ codegen-units = 1
 [profile.wasm]
 inherits = "release"
 opt-level = "z"
+
+# The interface's own code is the build's longest step, minutes on one core of a build machine; in
+# four parts it takes about half as long, for a file 1.2% larger.
+[profile.wasm.package.statlab-web]
+codegen-units = 4

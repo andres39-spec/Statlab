@@ -58,3 +58,20 @@ cli = ["dep:statlab-cli", "dep:statlab-data", "dep:js-sys"]
 sw = ["dep:web-sys", "dep:js-sys", "dep:wasm-bindgen-futures"]
 learn = ["dep:statlab-site", "dep:statlab-data", "dep:web-sys", "dep:js-sys"]
 ui = ["dep:leptos", "dep:wasm-bindgen-futures", "dep:web-sys", "dep:js-sys", "dep:statlab-core", "dep:statlab-report", "dep:statlab-data", "dep:serde_json"]
+# Every file's dependencies at once, which `cargo xtask wasm` turns on for each of the five: Cargo
+# then compiles statlab-engine, statlab-data and statlab-report once for all of them, where Leptos's
+# and the others' own choices of features had it compile them again for each. A file links only the
+# crates its code uses, so it holds no more than before.
+shared = [
+    "dep:js-sys",
+    "dep:leptos",
+    "dep:serde_json",
+    "dep:statlab-cli",
+    "dep:statlab-core",
+    "dep:statlab-data",
+    "dep:statlab-engine",
+    "dep:statlab-report",
+    "dep:statlab-site",
+    "dep:wasm-bindgen-futures",
+    "dep:web-sys",
+]
