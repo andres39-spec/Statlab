@@ -3,7 +3,9 @@
 
 use serde_json::{Value, json};
 
-use super::{El, Name, Page, Site, Test, column, entries, finished_entry, open_dialog, output, press_button, type_into, us, wait_column};
+use super::{
+    El, Name, Page, Setup, Site, Test, column, entries, finished_entry, open_dialog, output, press_button, type_into, us, wait_column,
+};
 use crate::Result;
 
 pub const TESTS: &[Test] = &[
@@ -15,6 +17,7 @@ pub const TESTS: &[Test] = &[
     ("preferences: dialogs stop remembering when told to", forgets),
     ("preferences: reports take the paper chosen", paper),
     ("preferences: the grid answers clicks and keys with larger text", larger_grid),
+    ("preferences: this dialog and the command history fit a phone 360 pixels wide", phone),
 ];
 
 const KEY: &str = "statlab.preferences";
@@ -202,5 +205,21 @@ fn larger_grid(site: &Site) -> Result<()> {
     page.press("Escape")?;
     page.press("Escape")?;
     _ = (entries(&mut page)?, output(&mut page)?);
+    page.no_errors()
+}
+
+fn phone(site: &Site) -> Result<()> {
+    let mut page = site.open(Setup { width: 360, height: 640, ..us().worksheet(sheet()) })?;
+    page.find(None, "grid", Name::Is("Worksheet"))?;
+    for (item, title) in [("Preferences", "Preferences"), ("Command history", "Command history")] {
+        let dialog = open_dialog(&mut page, &["File", item], title)?;
+        let wide = page.eval(
+            "(() => { const dialog = document.querySelector('[role=dialog]'); const box = dialog.getBoundingClientRect();
+             const out = [...dialog.querySelectorAll('button, select, input, p, li')].filter((el) => el.getBoundingClientRect().right > box.right + 0.5);
+             return [document.documentElement.scrollWidth <= 360, dialog.scrollWidth - dialog.clientWidth, out.length]; })()",
+        )?;
+        assert_eq!(wide, json!([true, 0, 0]), "{title}");
+        press_button(&mut page, Some(dialog), "Cancel")?;
+    }
     page.no_errors()
 }

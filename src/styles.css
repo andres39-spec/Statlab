@@ -3389,3 +3389,16 @@ select {
   padding: 6px 8px 6px 30px;
   color: var(--text-muted);
 }
+
+/* A finger's targets: at least 44 pixels high. */
+@media (pointer: coarse) {
+  .history__pick .link-button,
+  .history__save .button,
+  .preferences__group select,
+  .preferences__group input:not([type='checkbox']),
+  .preferences__group .field--check,
+  .history__list .field--check,
+  .output__undo .link-button {
+    min-height: 44px;
+  }
+}
