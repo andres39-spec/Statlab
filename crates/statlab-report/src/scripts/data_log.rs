@@ -161,9 +161,15 @@ pub fn data_log(id: &str, settings: &Js, before: &Worksheet, change: &Change, re
                 "inverse" => ui::probWhatInverse,
                 _ => ui::probWhatCumulative,
             };
+            // The column's name alone, as the dialog names the new one; its label without a name.
+            let index = number(s, "column") as usize;
+            let source = match before.columns.get(index) {
+                Some(column) if !column.name.is_empty() => column.name.clone(),
+                _ => column_label(index, None),
+            };
             let vars = [
                 ("what", LANGS.map(|lang| what.get(lang).to_owned())),
-                ("source", same(title(before, number(s, "column")))),
+                ("source", same(source)),
                 ("target", target()),
                 ("distribution", distribution()),
             ];
@@ -231,7 +237,7 @@ mod tests {
         );
         let made =
             said("calc.distributions", r#"{"function":"density","distribution":"normal","values":[0,1],"column":"Weight","name":"d"}"#);
-        assert!(made[1].contains("C1 Weight en C3"), "{}", made[1]);
+        assert!(made[1].contains(" Weight en C3") && !made[1].contains("C1"), "{}", made[1]);
         for (id, settings) in [
             ("data.stack", r#"{"columns":["Weight"]}"#),
             ("data.unstack", r#"{"values":"Weight","by":"C2"}"#),
