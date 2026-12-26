@@ -509,7 +509,7 @@ fn overlay(part: Part, title: String) -> impl IntoView {
                     aria-multiselectable="true"
                     aria-label=move || translate(&words::pointsOf, lang.get(), &[("title", &title)])
                     aria-describedby=hint
-                    aria-activedescendant=move || current.get().map(|at| active(at))
+                    aria-activedescendant=move || current.get().map(&active)
                     on:pointerdown=on_down
                     on:pointermove=on_move
                     on:pointerup=on_up
