@@ -182,6 +182,28 @@ fn runs_a_recipe_writes_the_files_and_returns_the_reports_text_without_the_data(
 }
 
 #[test]
+fn runs_a_recipe_that_prepares_the_data_first() {
+    let mut io = FakeIo::new(&[("lot.csv", CSV)]);
+    let sort: Value = json!({ "command": "data.sort", "settings": { "by": [{ "column": "Diameter", "descending": false }] } });
+    let descriptive: Value = serde_json::from_str(DESCRIPTIVE).unwrap();
+    let recipe = json!({ "format": "statlab-recipe", "version": 3, "name": "Lot 12", "steps": [sort, descriptive] });
+    let (ready, error) = call(&mut io, "check_recipe", json!({ "recipe": recipe, "data_file": "lot.csv" }));
+    assert!(!error);
+    assert!(ready.contains("  ✓ 1. Sort: Diameter"), "{ready}");
+    let (ran, error) = call(&mut io, "run_recipe", json!({ "recipe": recipe, "data_file": "lot.csv", "outputs": ["lot.statlab"] }));
+    assert!(!error, "{ran}");
+    let values = &parse_project(&io.text("lot.statlab")).unwrap().content.worksheet.columns;
+    let column = values.iter().find(|column| column.name == "Diameter").unwrap();
+    let numbers: Vec<f64> = column
+        .values
+        .iter()
+        .flatten()
+        .filter_map(|value| if let statlab_data::worksheet::Value::Number(x) = value { Some(*x) } else { None })
+        .collect();
+    assert!(numbers.len() > 2 && numbers.is_sorted(), "{numbers:?}");
+}
+
+#[test]
 fn serves_the_lines_on_standard_input_answering_on_standard_output_and_talking_on_standard_error() {
     let mut io = FakeIo::new(&[("lot.csv", CSV)]);
     io.input.extend([

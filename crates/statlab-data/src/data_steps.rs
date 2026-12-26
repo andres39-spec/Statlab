@@ -14,7 +14,7 @@ use statlab_core::random::{MAX_SEED, create_random};
 
 use crate::format::column_label;
 use crate::formula::{FormulaError, evaluate_formula};
-use crate::json::{self, Js};
+use crate::json::Js;
 use crate::operations::{
     DatePart, Pattern, RecodeRule, SortKey, StackOptions, change_column_type, extract_date_part, filter_rows, parse_row_list,
     patterned_values, recode_column, sort_rows, stack_columns, store_column, unstack_column,
@@ -353,7 +353,8 @@ pub fn change(id: &str, settings: &Js, worksheet: &Worksheet, orders: Orders) ->
         }
         "calc.calculator" => {
             let store = number(s, "store");
-            let result = evaluate_formula(string(s, "formula").unwrap_or_default(), worksheet, orders.text).map_err(ChangeProblem::Formula)?;
+            let result =
+                evaluate_formula(string(s, "formula").unwrap_or_default(), worksheet, orders.text).map_err(ChangeProblem::Formula)?;
             if store < 0.0 {
                 return add(Column { name: string(s, "name").unwrap_or_default().to_owned(), kind: result.kind, values: result.values });
             }
@@ -501,9 +502,4 @@ pub fn data_columns(id: &str, settings: &Js, worksheet: &Worksheet) -> Vec<Strin
 /// Whether a step of a recipe is a data step.
 pub fn is_data_step(step: &Js) -> bool {
     matches!(step.get("command"), Some(Js::String(id)) if DATA_STEPS.contains(&id.as_str()))
-}
-
-/// Settings from serde's JSON, as the dialogs make them.
-pub fn from_dialog(settings: &serde_json::Value) -> Js {
-    json::from_serde(settings)
 }

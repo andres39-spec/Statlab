@@ -68,6 +68,7 @@ fn step_problem_json(problem: &StepProblem) -> Json {
         StepProblem::Columns(names) => json!({ "kind": "columns", "names": names }),
         StepProblem::Setting(problem) => json!({ "kind": "setting", "problem": problem_json(problem) }),
         StepProblem::Rules => json!({ "kind": "rules" }),
+        StepProblem::Change(problem) => json!({ "kind": "change", "problem": format!("{problem:?}") }),
     }
 }
 
@@ -75,6 +76,9 @@ pub fn step_check_json(check: &StepCheck) -> Json {
     match check {
         StepCheck::Analysis { id, settings, columns } => {
             json!({ "ok": true, "kind": "analysis", "id": id, "settings": json::to_serde(settings), "columns": columns })
+        }
+        StepCheck::Data { id, settings, columns } => {
+            json!({ "ok": true, "kind": "data", "id": id, "settings": json::to_serde(settings), "columns": columns })
         }
         StepCheck::Note(text) => json!({ "ok": true, "kind": "note", "text": text }),
         StepCheck::Bad { id, problems } => {

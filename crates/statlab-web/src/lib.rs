@@ -48,6 +48,9 @@ mod control_fields;
 mod preferences;
 
 #[cfg(any(feature = "ui", test))]
+mod session_history;
+
+#[cfg(any(feature = "ui", test))]
 mod grid;
 
 #[cfg(any(feature = "ui", test))]

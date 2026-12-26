@@ -55,10 +55,10 @@ fn look(site: &Site) -> Result<()> {
     let mut page = start(site)?;
     let light = background(&mut page)?;
     let dialog = open(&mut page)?;
-    choose(&mut page, dialog, "Language", "Español")?;
-    choose(&mut page, dialog, "Theme", "Dark")?;
-    choose(&mut page, dialog, "Text size", "130%")?;
-    choose(&mut page, dialog, "Decimal separator", "Comma (1,5)")?;
+    choose(&mut page, dialog, "Language", "es")?;
+    choose(&mut page, dialog, "Theme", "dark")?;
+    choose(&mut page, dialog, "Text size", "130")?;
+    choose(&mut page, dialog, "Decimal separator", ",")?;
     type_into(&mut page, dialog, "Your name", "Ana")?;
     press_button(&mut page, Some(dialog), "Save")?;
     page.find(None, "grid", Name::Is("Hoja de datos"))?;
@@ -83,7 +83,7 @@ fn level(page: &mut Page, dialog: El) -> Result<String> {
 fn offers(site: &Site) -> Result<()> {
     let mut page = start(site)?;
     let dialog = open(&mut page)?;
-    choose(&mut page, dialog, "Confidence level", "99%")?;
+    choose(&mut page, dialog, "Confidence level", "99")?;
     let two = page.find(Some(dialog), "checkbox", Name::Starts("Test 2:"))?;
     page.click(two)?;
     press_button(&mut page, Some(dialog), "Save")?;
@@ -100,7 +100,7 @@ fn offers(site: &Site) -> Result<()> {
     press_button(&mut page, Some(dialog), "Cancel")?;
     // Back to 95%: the result keeps its 99%, and editing it opens at 99.
     let dialog = open(&mut page)?;
-    choose(&mut page, dialog, "Confidence level", "95%")?;
+    choose(&mut page, dialog, "Confidence level", "95")?;
     press_button(&mut page, Some(dialog), "Save")?;
     press_button(&mut page, Some(entry), "Edit settings…")?;
     let dialog = page.find(None, "dialog", Name::Is("1-sample t"))?;
@@ -111,8 +111,8 @@ fn offers(site: &Site) -> Result<()> {
 fn resets(site: &Site) -> Result<()> {
     let mut page = start(site)?;
     let dialog = open(&mut page)?;
-    choose(&mut page, dialog, "Theme", "Dark")?;
-    choose(&mut page, dialog, "Confidence level", "90%")?;
+    choose(&mut page, dialog, "Theme", "dark")?;
+    choose(&mut page, dialog, "Confidence level", "90")?;
     press_button(&mut page, Some(dialog), "Save")?;
     assert_eq!(kept(&mut page)?, json!({ "theme": "dark", "level": 90.0 }));
     let dialog = open(&mut page)?;
@@ -129,8 +129,12 @@ fn cancels(site: &Site) -> Result<()> {
     let before = background(&mut page)?;
     for escape in [false, true] {
         let dialog = open(&mut page)?;
-        choose(&mut page, dialog, "Theme", "Dark")?;
-        if escape { page.press("Escape")? } else { press_button(&mut page, Some(dialog), "Cancel")? }
+        choose(&mut page, dialog, "Theme", "dark")?;
+        if escape {
+            page.press("Escape")?
+        } else {
+            press_button(&mut page, Some(dialog), "Cancel")?
+        }
         page.wait_eq(json!("File"), |page| page.eval("document.activeElement.textContent.trim()"))?;
         assert_eq!(background(&mut page)?, before);
         assert_eq!(kept(&mut page)?, Value::Null);
@@ -172,7 +176,7 @@ fn forgets(site: &Site) -> Result<()> {
 fn paper(site: &Site) -> Result<()> {
     let mut page = start(site)?;
     let dialog = open(&mut page)?;
-    choose(&mut page, dialog, "Paper size", "A4")?;
+    choose(&mut page, dialog, "Paper size", "a4")?;
     press_button(&mut page, Some(dialog), "Save")?;
     let dialog = open_dialog(&mut page, &["File", "Report"], "Report")?;
     let size = page.find(Some(dialog), "combobox", Name::Is("Paper size (PDF and printing)"))?;

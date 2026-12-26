@@ -97,6 +97,7 @@ const FILE: MenuEntry = submenu(
         SEP,
         command("run-recipe", "Run recipe…", "Ejecutar receta…"),
         command("save-recipe", "Save recipe…", "Guardar receta…"),
+        command("history", "Command history…", "Historial de comandos…"),
         SEP,
         command("import", "Import data…", "Importar datos…"),
         submenu(
@@ -105,6 +106,8 @@ const FILE: MenuEntry = submenu(
             "Exportar datos",
             &[command("csv", "CSV file…", "Archivo CSV…"), command("xlsx", "Excel workbook (.xlsx)…", "Libro de Excel (.xlsx)…")],
         ),
+        SEP,
+        command("preferences", "Preferences…", "Preferencias…"),
     ],
 );
 

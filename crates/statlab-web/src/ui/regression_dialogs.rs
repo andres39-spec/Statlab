@@ -90,6 +90,16 @@ pub(crate) fn fitted_line(tool: Tool) -> Form {
     }
 }
 
+/// The alphas to enter and to remove a selection method starts with.
+fn usual_alphas(selection: &str) -> (&'static str, &'static str) {
+    match selection {
+        "stepwise" => ("0.15", "0.15"),
+        "forward" => ("0.25", ""),
+        "backward" => ("", "0.1"),
+        _ => ("", ""),
+    }
+}
+
 pub(crate) fn fit_regression(tool: Tool) -> Form {
     let usable = numeric_columns(&tool.worksheet().worksheet);
     let all: Vec<usize> = {
@@ -106,7 +116,9 @@ pub(crate) fn fit_regression(tool: Tool) -> Form {
     let residuals = tool.start("residuals", true);
     // How the terms are chosen, with each method's alphas filled in when it is picked.
     let selection = tool.start("selection", "none");
-    let (enter_text, remove_text) = (tool.start("alphaEnter", String::new()), tool.start("alphaRemove", String::new()));
+    // Settings that leave an alpha out mean the method's own.
+    let usual = usual_alphas(selection.get_untracked());
+    let (enter_text, remove_text) = (tool.start("alphaEnter", usual.0.to_owned()), tool.start("alphaRemove", usual.1.to_owned()));
     let hierarchical = tool.start("hierarchical", true);
     let predict = tool.start("predict", false);
     let (level_text, level) = level_of(tool);
@@ -240,12 +252,7 @@ pub(crate) fn fit_regression(tool: Tool) -> Form {
                     selection.into(),
                     move |chosen| {
                         selection.set(chosen);
-                        let (entering, leaving) = match chosen {
-                            "stepwise" => ("0.15", "0.15"),
-                            "forward" => ("0.25", ""),
-                            "backward" => ("", "0.1"),
-                            _ => ("", ""),
-                        };
+                        let (entering, leaving) = usual_alphas(chosen);
                         enter_text.set(entering.to_owned());
                         remove_text.set(leaving.to_owned());
                     },

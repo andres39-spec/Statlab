@@ -7,10 +7,10 @@ use std::rc::Rc;
 use leptos::prelude::*;
 use statlab_data::regional::{DateOrder, Decimal};
 use statlab_report::i18n::{Localized, preferences as pf, strings as ui};
-use statlab_report::views::control_chart::test_text;
 use wasm_bindgen::{JsCast, JsValue};
 
 use super::app::{App, MAX_AUTHOR, browser_regional, storage};
+use super::control_dialogs::test_text;
 use super::dialog::{Content, show};
 use super::file_dialogs::DATE_LABELS;
 use super::tools::shows;
@@ -59,11 +59,7 @@ fn show_theme(theme: &str) {
 /// The whole interface larger, its text with it.
 fn show_text_size(size: u32) {
     let Some(root) = document().document_element().and_then(|root| root.dyn_into::<web_sys::HtmlElement>().ok()) else { return };
-    _ = if size == 100 {
-        root.style().remove_property("zoom").map(|_| ())
-    } else {
-        root.style().set_property("zoom", &format!("{size}%"))
-    };
+    _ = if size == 100 { root.style().remove_property("zoom").map(|_| ()) } else { root.style().set_property("zoom", &format!("{size}%")) };
 }
 
 /// Shows the page as the preferences say.
@@ -152,14 +148,10 @@ pub(crate) fn open(app: App) {
         let form_id = form_id.clone();
         Box::new(move || {
             let languages = LANGS.iter().map(|&(_, code, own)| (code.to_owned(), Box::new(move || own.to_owned()) as _)).collect();
-            let language = choices(
-                app,
-                pf::language,
-                None,
-                languages,
-                Signal::derive(move || super::code(lang.get()).to_owned()),
-                move |chosen| lang.set(lang_of(&chosen).unwrap_or_default()),
-            );
+            let language =
+                choices(app, pf::language, None, languages, Signal::derive(move || super::code(lang.get()).to_owned()), move |chosen| {
+                    _ = lang_of(&chosen).map(|chosen| lang.set(chosen))
+                });
             let browser = browser_regional();
             let decimal_name = |decimal: Decimal| if decimal == Decimal::Comma { ui::decimalComma } else { ui::decimalPoint };
             let decimals = vec![
@@ -186,7 +178,8 @@ pub(crate) fn open(app: App) {
                     });
                 },
             );
-            let order_name = |order: DateOrder| DATE_LABELS.iter().find(|(each, ..)| *each == order).map_or(ui::importDates, |(.., label)| *label);
+            let order_name =
+                |order: DateOrder| DATE_LABELS.iter().find(|(each, ..)| *each == order).map_or(ui::importDates, |(.., label)| *label);
             let mut orders = vec![(
                 String::new(),
                 Box::new(move || app.say(&pf::byBrowser, &[("choice", app.t(order_name(browser.date_order))())])) as Box<_>,
@@ -202,7 +195,9 @@ pub(crate) fn open(app: App) {
                     draft.with(|draft| draft.date_order.map_or("", word).to_owned())
                 }),
                 move |chosen| {
-                    draft.update(|draft| draft.date_order = DATE_LABELS.iter().find(|(_, text, _)| *text == chosen).map(|(order, ..)| *order));
+                    draft.update(|draft| {
+                        draft.date_order = DATE_LABELS.iter().find(|(_, text, _)| *text == chosen).map(|(order, ..)| *order)
+                    });
                 },
             );
             let theme = choices(

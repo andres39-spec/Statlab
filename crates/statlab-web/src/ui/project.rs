@@ -271,6 +271,7 @@ pub(crate) fn import_data(app: App) {
 
 /// Read the file's rows into the worksheet, as the Import dialog chose.
 pub(crate) fn apply_import(app: App, name: &str, rows: &[Vec<String>], options: &ImportOptions) {
+    app.announce("file.import", [name.to_owned(), name.to_owned()], None);
     app.edit(|worksheet| import_rows(worksheet, rows, options));
     let (data_rows, columns) = count_data(rows, options.header);
     app.message(

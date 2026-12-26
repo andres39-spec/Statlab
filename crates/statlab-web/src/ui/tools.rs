@@ -10,8 +10,7 @@ use std::sync::Arc;
 
 use leptos::prelude::*;
 use statlab_data::format::column_label;
-use statlab_data::formula::{FormulaError, FormulaErrorCode};
-use statlab_data::regional::Regional;
+use statlab_data::regional::{DateOrder, Decimal, Regional};
 use statlab_data::worksheet::{ColumnType, Worksheet, used_column_count};
 use statlab_report::examples::menus::command_title;
 use statlab_report::i18n::engine_errors::engine_error;
@@ -23,12 +22,26 @@ use super::app::App;
 use super::code;
 use super::dialog::{Content, show};
 use super::remember::{Choices, Start};
+use statlab_report::examples::recipe_texts::change_text;
 
 /// A line for the Output pane, kept in both languages (v1's `LogText`): a text with its
 /// placeholders' values, or one already filled in each language.
 pub(crate) enum LogText {
     Text(Localized, Vec<(&'static str, String)>),
     Filled(String, String),
+}
+
+impl LogText {
+    /// The line in English and Spanish.
+    pub fn said(&self) -> [String; 2] {
+        match self {
+            LogText::Filled(en, es) => [en.clone(), es.clone()],
+            LogText::Text(words, vars) => {
+                let vars: Vec<(&str, &str)> = vars.iter().map(|(name, value)| (*name, value.as_str())).collect();
+                [Lang::En, Lang::Es].map(|lang| translate(words, lang, &vars))
+            }
+        }
+    }
 }
 
 /// The worksheet a dialog works on: as it was when the dialog opened.
@@ -106,6 +119,30 @@ impl Tool {
         self.remember_choices(self.id.get_value());
         self.app.apply_change(self.id.get_value(), change, &log);
         self.close();
+    }
+
+    /// Run this Data or Calc command with its settings by position, as `statlab_data::data_steps` has
+    /// them, so that a recipe can hold it too; say what it did and close, or why it could not.
+    pub fn step(self, settings: serde_json::Value) {
+        let id = self.id.get_value();
+        match self.app.run_step(id, &statlab_data::json::from_serde(&settings)) {
+            Ok(()) => {
+                self.remember_choices(id);
+                self.close();
+            }
+            Err(problem) => self.refuse(change_text(&problem, self.lang.get_untracked())),
+        }
+    }
+
+    /// How texts of numbers and dates read here, in the settings of a data step that reads some.
+    pub fn written(self, mut settings: serde_json::Value) -> serde_json::Value {
+        settings["decimal"] = serde_json::json!(if self.regional.decimal == Decimal::Comma { "," } else { "." });
+        settings["dateOrder"] = serde_json::json!(match self.regional.date_order {
+            DateOrder::Dmy => "dmy",
+            DateOrder::Mdy => "mdy",
+            DateOrder::Ymd => "ymd",
+        });
+        settings
     }
 
     /// Log a result that leaves the worksheet as it is, and close.
@@ -191,36 +228,6 @@ pub(crate) fn type_label(kind: ColumnType) -> Localized {
 /// languages as `to_lowercase` does.
 pub(crate) fn type_name(kind: ColumnType, lang: Lang) -> String {
     type_label(kind).get(lang).to_lowercase()
-}
-
-/// A formula error in words, with where it is (`formulaMessage`): "There is no column named
-/// “Diametr”. (at character 1)"
-pub(crate) fn formula_message(error: &FormulaError, lang: Lang) -> String {
-    use FormulaErrorCode as Code;
-    let text = match error.code {
-        Code::Empty => ui::formulaEmpty,
-        Code::Unexpected => ui::formulaUnexpected,
-        Code::UnexpectedEnd => ui::formulaUnexpectedEnd,
-        Code::Unclosed => ui::formulaUnclosed,
-        Code::UnterminatedText => ui::formulaUnterminated,
-        Code::UnknownColumn => ui::formulaUnknownColumn,
-        Code::UnknownFunction => ui::formulaUnknownFunction,
-        Code::Arguments => ui::formulaArguments,
-        Code::NeedsNumbers => ui::formulaNeedsNumbers,
-        Code::NeedsText => ui::formulaNeedsText,
-        Code::NeedsDates => ui::formulaNeedsDates,
-        Code::CannotCompare => ui::formulaCannotCompare,
-        Code::IfTypes => ui::formulaIfTypes,
-        Code::ReservedName => ui::formulaReservedName,
-        Code::UnknownName => ui::formulaUnknownName,
-        Code::TooComplex => ui::formulaTooComplex,
-    };
-    let message = translate(&text, lang, &[("detail", error.detail.as_deref().unwrap_or_default())]);
-    if error.code == Code::Empty {
-        return message;
-    }
-    let position = (error.position + 1).to_string();
-    translate(&ui::previewAt, lang, &[("message", &message), ("position", &position)])
 }
 
 /// A dialog's form: what `ToolDialog` takes.

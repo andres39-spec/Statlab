@@ -146,6 +146,30 @@ fn changes(shape: &Shape, value: &Value, names: &[String], path: &str) -> Vec<(S
     }
 }
 
+/// Settings a recipe may give that a command does not use, or that its dialog does not offer, by the end
+/// a part of the command and where they are: the dialog leaves them out, which changes nothing it can show.
+const LEFT_OUT: &[(&str, &str, &str)] = &[
+    ("graph.3d.wireframe", "levels", "a wireframe has no levels"),
+    // Charts that take one historical value ignore the other.
+    ("individuals.mr", "historical.mean", "a chart of spread has only sigma"),
+    ("subgroups.r", "historical.mean", "a chart of spread has only sigma"),
+    ("subgroups.s", "historical.mean", "a chart of spread has only sigma"),
+    ("attributes.np", "historical.sigma", "a counts chart has only its proportion or mean"),
+    ("attributes.p", "historical.sigma", "a counts chart has only its proportion or mean"),
+    ("attributes.c", "historical.sigma", "a counts chart has only its proportion or mean"),
+    ("attributes.u", "historical.sigma", "a counts chart has only its proportion or mean"),
+    ("rare-events.t", "p", "a T chart has a scale and a shape"),
+    // One-sided tests use one limit, and a goal its own.
+    ("stat.equivalence.", "hypothesis", "the limit the other side needs"),
+    ("multivariate.cluster-", "similarity", "the partition is by the number of clusters"),
+    ("gage.vda-5", "k", "only an expanded uncertainty has a k, 2 when none is given"),
+    ("gage.vda-5", "kind", "only an expanded uncertainty has a k"),
+    ("gage.vda-5", "components", "only an expanded uncertainty has a k"),
+    ("gage.vda-5", "tolerance", "the limits give the tolerance"),
+    ("box-cox", "lambda", "the lambda is worked out"),
+    ("regression.optimizer", "upper", "a response to maximize has no upper limit"),
+];
+
 /// A result of the sweep: its command, where its settings differ from the example's, and them.
 struct Case {
     id: String,
@@ -203,6 +227,20 @@ fn sweep(site: &Site, part: usize) -> Result<()> {
     Ok(())
 }
 
+/// The names among these a value holds, wherever they are.
+fn columns_in(value: &Value, names: &[String], out: &mut Vec<String>) {
+    match value {
+        Value::String(text) if names.contains(text) => out.push(text.clone()),
+        Value::Array(items) => items.iter().for_each(|item| columns_in(item, names, out)),
+        Value::Object(fields) => fields.values().for_each(|item| columns_in(item, names, out)),
+        _ => {}
+    }
+}
+
+fn repeats(names: &[String]) -> usize {
+    names.len() - names.iter().collect::<BTreeSet<_>>().len()
+}
+
 /// An example's result with each of its choices changed, where the rules still take the settings.
 fn changed_cases(id: &str, settings: &Value, entry: &Value, worksheet: &Worksheet) -> Vec<Case> {
     let Some(shape) = shape_of(id) else { return Vec::new() };
@@ -214,6 +252,13 @@ fn changed_cases(id: &str, settings: &Value, entry: &Value, worksheet: &Workshee
     changes(&shape, settings, &numeric, "")
         .into_iter()
         .filter_map(|(path, changed)| {
+            // One column in two places, which the dialogs do not offer, is no case.
+            let (mut before, mut after) = (Vec::new(), Vec::new());
+            columns_in(settings, &numeric, &mut before);
+            columns_in(&changed, &numeric, &mut after);
+            if repeats(&after) > repeats(&before) {
+                return None;
+            }
             let (_, changed) = asked(id, &changed, worksheet)?;
             if !seen.insert(changed.to_string()) {
                 return None;
@@ -235,7 +280,7 @@ fn run_batch(site: &Site, columns: Value, batch: &[Case], worksheet: &Worksheet,
             let mut entry = case.entry.clone();
             entry["id"] = json!(format!("case-{i}"));
             // The result is not read here, and a small one draws sooner.
-            entry["status"] = json!({ "state": "failed", "reason": "error", "message": "swept" });
+            entry["status"] = json!({ "state": "failed", "reason": "python", "message": "swept" });
             entry
         })
         .collect();
@@ -304,6 +349,10 @@ fn run_batch(site: &Site, columns: Value, batch: &[Case], worksheet: &Worksheet,
         // A choice the others leave without effect may be dropped: what counts is what the engine is asked.
         let (asked_before, asked_after) = (asked(&case.id, before, worksheet), asked(&case.id, &after, worksheet));
         if *before != after && (asked_after.is_none() || asked_before.map(|(input, _)| input) != asked_after.map(|(input, _)| input)) {
+            let left_out = |(id, path, _): &(&str, &str, &str)| !case.path.is_empty() && case.id.contains(id) && case.path.ends_with(path);
+            if LEFT_OUT.iter().any(left_out) && before["hypothesis"] == after["hypothesis"] {
+                continue;
+            }
             failures.insert(format!("{} {place}:\n    {before}\n    {after}", case.id));
         }
     }
@@ -376,9 +425,9 @@ fn column_changed(site: &Site) -> Result<()> {
     run_one_t(&mut page)?;
     let dialog = open_dialog(&mut page, &["Data", "Change data type"], "Change data type")?;
     let column = page.find(Some(dialog), "combobox", Name::Is("Column"))?;
-    page.select(column, "C2 Weight")?;
+    page.select(column, "1")?;
     let to = page.find(Some(dialog), "combobox", Name::Is("Change to"))?;
-    page.select(to, "Text")?;
+    page.select(to, "text")?;
     press_button(&mut page, Some(dialog), "OK")?;
     let dialog = open_dialog(&mut page, ONE_T, "1-sample t")?;
     assert_eq!(value_of(&mut page, dialog, "Confidence level (%)")?, "95");
@@ -391,16 +440,16 @@ fn data_dialogs(site: &Site) -> Result<()> {
     let dialog = open_dialog(&mut page, &["Calc", "Calculator"], "Calculator")?;
     let formula = page.find(Some(dialog), "textbox", Name::Is("Formula"))?;
     page.fill(formula, "'Weight' * 2")?;
-    type_into(&mut page, dialog, "New column name", "Double")?;
+    type_into(&mut page, dialog, "Name of the new column (optional)", "Double")?;
     press_button(&mut page, Some(dialog), "OK")?;
     wait_column(&mut page, 3, &["10", "10.4"])?;
     let dialog = open_dialog(&mut page, &["Calc", "Calculator"], "Calculator")?;
     assert_eq!(value_of(&mut page, dialog, "Formula")?, "'Weight' * 2");
-    assert_eq!(value_of(&mut page, dialog, "New column name")?, "Double");
+    assert_eq!(value_of(&mut page, dialog, "Name of the new column (optional)")?, "Double");
     press_button(&mut page, Some(dialog), "Cancel")?;
     let dialog = open_dialog(&mut page, &["Data", "Sort"], "Sort")?;
     let by = page.find(Some(dialog), "combobox", Name::Is("Sort by"))?;
-    page.select(by, "C2 Weight")?;
+    page.select(by, "1")?;
     press_button(&mut page, Some(dialog), "OK")?;
     page.wait_eq(vec!["4.9".to_owned()], |page| column(page, 1, 1))?;
     let dialog = open_dialog(&mut page, &["Data", "Sort"], "Sort")?;

@@ -6,12 +6,17 @@
 //! project file's settings, and every problem is named, so whoever wrote it can fix it.
 //!
 //! Version 2 lets a recipe be a whole project: a description, notes between the steps, and its
-//! own data (`recipe_data.rs`). Version 1 recipes are version 2 recipes without them. The words
+//! own data (`recipe_data.rs`). Version 1 recipes are version 2 recipes without them. Version 3 adds
+//! the Data and Calc commands (`data_steps.rs`), each of which changes the worksheet the steps after it
+//! work on; a recipe without one is still written as version 2. The words
 //! that explain each problem stay with the interface, in the TypeScript, until R8.
 //!
 //! One difference from v1: a text that is not JSON says why in words of its own, not V8's
 //! (`JSON.parse`'s messages are the browser's).
 
+use std::borrow::Cow;
+
+use crate::data_steps::{ChangeProblem, DATA_STEPS, change, data_columns, is_data_step, plain_orders, read_data};
 use crate::js;
 use crate::json::{self, Js};
 use crate::menu_leaves::menu_leaf;
@@ -22,7 +27,8 @@ use crate::worksheet::Worksheet;
 
 /// What the first line of a recipe file says it is.
 pub const RECIPE_FORMAT: &str = "statlab-recipe";
-pub const RECIPE_VERSION: f64 = 2.0;
+/// The newest version of a recipe, the one with Data and Calc commands.
+pub const RECIPE_VERSION: f64 = 3.0;
 /// The most steps a recipe holds, notes included.
 pub const MAX_STEPS: usize = 200;
 const MAX_NAME: f64 = 200.0;
@@ -242,7 +248,7 @@ fn read_recipe(value: Js) -> Result<Recipe, RecipeError> {
     match value.get("version") {
         Some(Js::Number(version)) if *version > RECIPE_VERSION => return Err(RecipeError::Newer(js::number_to_string(*version))),
         None => {}
-        Some(Js::Number(version)) if *version == 1.0 || *version == 2.0 => {}
+        Some(Js::Number(version)) if [1.0, 2.0, 3.0].contains(version) => {}
         Some(_) => return Err(RecipeError::Shape),
     }
     let data = value.get("data").cloned();
@@ -277,19 +283,26 @@ fn with_steps(recipe: Recipe) -> Result<Recipe, RecipeError> {
 pub enum StepProblem {
     NoCommand,
     UnknownCommand(String),
-    Planned { command: String, phase: String },
+    Planned {
+        command: String,
+        phase: String,
+    },
     NotAnalysis(String),
     StepKey(String),
     NoteText,
     Columns(Vec<String>),
     Setting(Problem),
     Rules,
+    /// A Data or Calc command the worksheet refuses, such as a formula with a mistake.
+    Change(ChangeProblem),
 }
 
-/// A step ready to run, with its settings and the columns it reads, or a note, or what is wrong with it.
+/// A step ready to run, with its settings and the columns it reads (an analysis, or a Data or Calc
+/// command that changes the worksheet), or a note, or what is wrong with it.
 #[derive(Clone, Debug, PartialEq)]
 pub enum StepCheck {
     Analysis { id: String, settings: Js, columns: Vec<String> },
+    Data { id: String, settings: Js, columns: Vec<String> },
     Note(String),
     Bad { id: Option<String>, problems: Vec<StepProblem> },
 }
@@ -314,14 +327,47 @@ fn check_note(entries: &[(String, Js)], step: &Js) -> StepCheck {
 /// How many of the checks are commands, how many of those are ready, and how many are notes.
 pub fn count_steps(checks: &[StepCheck]) -> (usize, usize, usize) {
     let notes = checks.iter().filter(|check| matches!(check, StepCheck::Note(_))).count();
-    let ready = checks.iter().filter(|check| matches!(check, StepCheck::Analysis { .. })).count();
+    let ready = checks.iter().filter(|check| matches!(check, StepCheck::Analysis { .. } | StepCheck::Data { .. })).count();
     let bad = checks.iter().filter(|check| matches!(check, StepCheck::Bad { .. })).count();
     (ready + bad, ready, notes)
+}
+
+/// The version a recipe with these steps is written as: 3 when one is a Data or Calc command, else 2.
+pub fn version_of(steps: &[Js]) -> f64 {
+    if steps.iter().any(is_data_step) { RECIPE_VERSION } else { 2.0 }
+}
+
+/// Each step checked against the worksheet as the steps before it leave it.
+pub fn check_steps(steps: &[Js], worksheet: &Worksheet) -> Vec<StepCheck> {
+    let mut sheet = Cow::Borrowed(worksheet);
+    let mut checks = Vec::with_capacity(steps.len());
+    for step in steps {
+        let (check, after) = check_on(step, &sheet);
+        if let Some(after) = after {
+            sheet = Cow::Owned(after);
+        }
+        checks.push(check);
+    }
+    checks
 }
 
 /// `checkStep`: a step checked against the worksheet as it is now, its defaults filled in and its
 /// columns found by name.
 pub fn check_step(step: &Js, worksheet: &Worksheet) -> StepCheck {
+    check_on(step, worksheet).0
+}
+
+/// A step's check, and the worksheet it leaves when it changes it.
+fn check_on(step: &Js, worksheet: &Worksheet) -> (StepCheck, Option<Worksheet>) {
+    let check = settings_check(step, worksheet);
+    let StepCheck::Data { id, settings, .. } = &check else { return (check, None) };
+    match change(id, settings, worksheet, plain_orders()) {
+        Ok(change) => (check, Some(change.worksheet)),
+        Err(problem) => (StepCheck::Bad { id: Some(id.clone()), problems: vec![StepProblem::Change(problem)] }, None),
+    }
+}
+
+fn settings_check(step: &Js, worksheet: &Worksheet) -> StepCheck {
     let Js::Object(entries) = step else {
         return StepCheck::Bad { id: None, problems: vec![StepProblem::NoCommand] };
     };
@@ -332,7 +378,8 @@ pub fn check_step(step: &Js, worksheet: &Worksheet) -> StepCheck {
         Some(Js::String(command)) if !command.is_empty() => command,
         _ => return StepCheck::Bad { id: None, problems: vec![StepProblem::NoCommand] },
     };
-    if !ANALYSIS_IDS.contains(&command.as_str()) {
+    let data = DATA_STEPS.contains(&command.as_str());
+    if !data && !ANALYSIS_IDS.contains(&command.as_str()) {
         let problem = match menu_leaf(command) {
             Some(Some(phase)) => StepProblem::Planned { command: command.clone(), phase: phase.to_owned() },
             Some(None) => StepProblem::NotAnalysis(command.clone()),
@@ -346,6 +393,12 @@ pub fn check_step(step: &Js, worksheet: &Worksheet) -> StepCheck {
         return StepCheck::Bad { id: Some(id), problems: extra.into_iter().map(StepProblem::StepKey).collect() };
     }
     let given = step.get("settings").cloned().unwrap_or(Js::Object(Vec::new()));
+    if data {
+        return reading_check(read_data(&id, &given, worksheet), id, |id, settings| {
+            let columns = data_columns(id, &settings, worksheet);
+            StepCheck::Data { id: id.to_owned(), settings, columns }
+        });
+    }
     // `{ ...RECIPE_DEFAULTS[id], ...given }`: the step's own settings over the defaults, one field at a time.
     let json = match given {
         Js::Object(given) => {
@@ -360,11 +413,16 @@ pub fn check_step(step: &Js, worksheet: &Worksheet) -> StepCheck {
         }
         other => other,
     };
-    match read_settings(&id, &json, worksheet) {
-        Reading::Settings(settings) => {
-            let columns = write_settings(&id, &settings, worksheet).map(|(_, columns)| columns).unwrap_or_default();
-            StepCheck::Analysis { id, settings, columns }
-        }
+    reading_check(read_settings(&id, &json, worksheet), id, |id, settings| {
+        let columns = write_settings(id, &settings, worksheet).map(|(_, columns)| columns).unwrap_or_default();
+        StepCheck::Analysis { id: id.to_owned(), settings, columns }
+    })
+}
+
+/// A step's check from the reading of its settings: ready, or all that is wrong with them.
+fn reading_check(reading: Reading, id: String, ready: impl FnOnce(&str, Js) -> StepCheck) -> StepCheck {
+    match reading {
+        Reading::Settings(settings) => ready(&id, settings),
         Reading::Wrong { missing, problems, invalid } => {
             let mut out = Vec::new();
             if !missing.is_empty() {
@@ -1079,7 +1137,7 @@ pub fn recipe_text(recipe: &Recipe) -> String {
     let mut out = vec![
         "{".to_owned(),
         format!("  \"format\": {},", quoted(RECIPE_FORMAT)),
-        format!("  \"version\": {},", js::number_to_string(RECIPE_VERSION)),
+        format!("  \"version\": {},", js::number_to_string(version_of(&recipe.steps))),
         format!("  \"name\": {},", quoted(&recipe.name)),
     ];
     if !recipe.description.is_empty() {
@@ -1132,7 +1190,7 @@ mod tests {
         assert_eq!(recipe.name, "Shafts");
         assert_eq!(parse_recipe("  "), Err(RecipeError::Empty));
         assert_eq!(parse_recipe("{\"format\": \"statlab-project\"}"), Err(RecipeError::Project));
-        assert_eq!(parse_recipe("{\"version\": 3, \"steps\": [1]}"), Err(RecipeError::Newer("3".to_owned())));
+        assert_eq!(parse_recipe("{\"version\": 4, \"steps\": [1]}"), Err(RecipeError::Newer("4".to_owned())));
         assert_eq!(parse_recipe("[]"), Err(RecipeError::NoSteps));
         assert!(matches!(parse_recipe("nope"), Err(RecipeError::Json(_))));
     }

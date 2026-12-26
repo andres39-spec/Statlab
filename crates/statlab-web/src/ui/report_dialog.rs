@@ -192,6 +192,9 @@ pub(crate) fn open(app: App) {
             workspace: Some(&*parts.workspace).filter(|workspace| matches!(workspace, Js::Object(_))),
         });
     };
+    // A project that chooses no paper takes the one of the preferences.
+    let preferred = app.preferences.with_untracked(|preferences| preferences.paper);
+    let paper_of = move |paper: &str, languages: &[String]| resolve_paper(if paper == "auto" { preferred } else { paper }, languages);
     let (items, doc, paper, html) = owner.with(|| {
         let items = Memo::new(move |_| {
             let mut items = Vec::new();
@@ -205,14 +208,14 @@ pub(crate) fn open(app: App) {
             doc.expect("the report is built")
         });
         let languages = languages.clone();
-        let paper = Memo::new(move |_| settings.with(|settings| resolve_paper(&settings.paper, &languages)));
+        let paper = Memo::new(move |_| settings.with(|settings| paper_of(&settings.paper, &languages)));
         let html = Memo::new(move |_| {
             let nothing = app.t(ui::reportNothing)();
             doc.with(|doc| report_html(doc, paper.get(), Some(nothing)))
         });
         (items, doc, paper, html)
     });
-    let auto_paper = resolve_paper("auto", &languages);
+    let auto_paper = paper_of("auto", &languages);
     let empty = owner.with(|| Signal::derive(move || doc.with(|doc| doc.blocks.len() <= 1)));
     let base = move || doc.with(|doc| file_slug(&doc.title));
     let change = move |next: ReportSettings| app.set_report(settings_js(&next));

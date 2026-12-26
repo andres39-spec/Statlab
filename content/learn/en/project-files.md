@@ -3,9 +3,9 @@ title: Project files: save, share and back up your work
 description: How StatLab saves your data, results and notes as a .statlab project file, how to share it with a coworker, and why autosave is not a backup.
 slug: project-files
 category: data
-tools: file.new, file.open, file.save, file.save-as, file.share, file.details
+tools: file.new, file.open, file.save, file.save-as, file.share, file.details, file.preferences
 related: import-data, export-data, subset-worksheet, free-statistics-software
-updated: 2026-12-02
+updated: 2026-12-26
 ---
 
 A **project file** is a single file with the extension `.statlab` that holds your whole project: the worksheet (every value, column name and column type), the results and notes in the Output pane, and the project's title and description. You save it wherever you keep your work, open it again later on any computer with a browser, and send it to a coworker, who can add to it and send it back. It is the safe copy of your work; the copy the browser keeps on its own is only a convenience.
@@ -43,6 +43,8 @@ What Save does depends on what your browser allows:
 | Firefox, Safari, others | Downloads a new copy to your Downloads folder each time. Accents are removed from the file name so every browser keeps the name and extension. |
 
 Separately, StatLab saves every change automatically in the browser, so closing the tab loses nothing. That copy lives only in this browser on this computer. Clearing browsing data deletes it, and a private window forgets it when it closes. Use project files for anything you want to keep.
+
+How StatLab itself behaves is not part of a project. **File › Preferences…** holds the language, light or dark theme, text size, decimal separator and order of dates, the confidence level and the tests for special causes that dialogs start with, and the paper size of reports. They stay in your browser, so a project you share opens with your coworker's own preferences and keeps the settings each of its results was made with.
 
 ## Example
 

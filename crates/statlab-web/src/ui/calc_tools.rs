@@ -6,6 +6,7 @@ use std::rc::Rc;
 
 use leptos::html;
 use leptos::prelude::*;
+use serde_json::json;
 use statlab_core::distribution_catalog::{
     DISTRIBUTION_IDS, DistributionId, ParameterKind, parameter_accepts, random_values, valid_parameters,
 };
@@ -13,16 +14,16 @@ use statlab_core::random::{MAX_SEED, create_random, is_seed};
 use statlab_data::format::{column_label, display_number, display_value, format_number};
 use statlab_data::formula::{evaluate_formula, formula_functions};
 use statlab_data::js::is_space;
-use statlab_data::operations::store_column;
 use statlab_data::parse::parse_number;
 use statlab_data::regional::{Decimal, Regional};
-use statlab_data::worksheet::{CellValue, Column, ColumnType, Value, Worksheet, row_count, used_column_count};
+use statlab_data::worksheet::{CellValue, ColumnType, Value, Worksheet, row_count, used_column_count};
 use statlab_report::i18n::{Lang, Localized, plural, strings as ui, translate};
 use statlab_report::views::distribution_text::{describe_distribution, distribution_name, parameter_label};
 use wasm_bindgen::JsCast;
 
 use super::sheet::locale_compare;
-use super::tools::{Form, LogText, Tool, column_select, count_in, field, formula_message, shows, type_label};
+use super::tools::{Form, LogText, Tool, column_select, count_in, field, shows, type_label};
+use statlab_report::examples::recipe_texts::formula_message;
 
 const LANGS: [Lang; 2] = [Lang::En, Lang::Es];
 
@@ -72,22 +73,12 @@ pub(crate) fn calculator(tool: Tool) -> Form {
         wide: true,
         can_submit: Signal::derive(move || outcome.with(|outcome| matches!(outcome, Some(Ok(_))))),
         submit: Rc::new(move || {
-            let Some(Ok(result)) = outcome.get_untracked() else { return };
             let store = store.get_untracked();
-            let target = if store == NEW { next_column } else { store as usize };
-            let name = (store == NEW).then(|| name.get_untracked().trim().to_owned());
-            let log = LogText::Text(
-                ui::logCalculated,
-                vec![("formula", formula.get_untracked().trim().to_owned()), ("target", column_label(target, None))],
-            );
-            tool.apply(
-                move |worksheet| {
-                    let name =
-                        name.clone().unwrap_or_else(|| worksheet.columns.get(target).map(|column| column.name.clone()).unwrap_or_default());
-                    store_column(worksheet, target, Column { name, kind: result.kind, values: result.values.clone() })
-                },
-                log,
-            );
+            tool.step(json!({
+                "formula": formula.get_untracked().trim(),
+                "name": (store == NEW).then(|| name.get_untracked().trim().to_owned()),
+                "store": store,
+            }));
         }),
         submit_label: None,
         body: Box::new(move || {
@@ -150,6 +141,7 @@ pub(crate) fn calculator(tool: Tool) -> Form {
                             spellcheck="false"
                             autocapitalize="off"
                             autocomplete="off"
+                            use:shows=move || formula.get()
                             on:input=move |event| formula.set(event_target_value(&event))
                             on:keydown=move |event: web_sys::KeyboardEvent| {
                                 // Enter runs the formula, as in the other dialogs; Shift+Enter starts a new line.
@@ -530,42 +522,14 @@ pub(crate) fn random_data(tool: Tool) -> Form {
         can_submit: Signal::derive(move || ready().is_some()),
         submit: Rc::new(move || {
             let Some((values, rows, columns, seed)) = untrack(ready) else { return };
-            let id = state.id.get_untracked();
-            let Some(data) = random_columns(id, &values, seed, rows, columns) else { return };
-            let target = used_column_count(&tool.worksheet().worksheet);
-            let name = name.get_untracked().trim().to_owned();
-            let named = move |j: usize| {
-                if name.is_empty() {
-                    String::new()
-                } else if columns > 1 {
-                    format!("{name} {}", j + 1)
-                } else {
-                    name.clone()
-                }
-            };
-            let template = if columns > 1 { ui::logRandomColumns } else { ui::logRandom };
-            let log = fill_all(
-                template,
-                &[
-                    ("rows", count_all(rows as f64)),
-                    ("columns", count_all(columns as f64)),
-                    ("target", same(column_label(target, None))),
-                    ("first", same(column_label(target, None))),
-                    ("last", same(column_label(target + columns - 1, None))),
-                    ("seed", same(seed.to_string())),
-                    ("distribution", describe_all(id, &values, regional)),
-                ],
-            );
-            tool.apply(
-                move |worksheet| {
-                    let at = used_column_count(worksheet);
-                    data.iter().enumerate().fold(worksheet.clone(), |sheet, (j, values)| {
-                        let values = values.iter().map(|x| Some(Value::Number(*x))).collect();
-                        store_column(&sheet, at + j, Column { name: named(j), kind: ColumnType::Numeric, values })
-                    })
-                },
-                log,
-            );
+            tool.step(json!({
+                "distribution": state.id.get_untracked().as_str(),
+                "values": values,
+                "rows": rows,
+                "columns": columns,
+                "name": name.get_untracked().trim(),
+                "seed": seed,
+            }));
         }),
         submit_label: None,
         body: Box::new(move || {
@@ -793,38 +757,21 @@ pub(crate) fn probability(tool: Tool) -> Form {
                     let lines = untrack(|| LANGS.map(|lang| results(lang, &values, &inputs)));
                     tool.report(fill_all(ui::logProbability, &[("distribution", distribution), ("results", lines)]));
                 }
-                Outcome::Column(cells) => {
-                    let target = used_column_count(&tool.worksheet().worksheet);
-                    let kind = untrack(kind);
-                    let what = match kind {
-                        Kind::Pdf => ui::probWhatDensity,
-                        Kind::Pmf => ui::probWhatMass,
-                        Kind::Cdf => ui::probWhatCumulative,
-                        Kind::Inv => ui::probWhatInverse,
-                    };
+                Outcome::Column(_) => {
                     let typed_name = name.get_untracked().trim().to_owned();
                     let column_name = if typed_name.is_empty() { untrack(auto_name) } else { typed_name };
-                    let log = fill_all(
-                        ui::logProbabilityColumn,
-                        &[
-                            ("what", [what.en.to_owned(), what.es.to_owned()]),
-                            ("source", same(untrack(source_name))),
-                            ("target", same(column_label(target, None))),
-                            ("distribution", distribution),
-                        ],
-                    );
-                    let values: Vec<CellValue> = cells.iter().map(|cell| cell.map(Value::Number)).collect();
-                    tool.apply(
-                        move |worksheet| {
-                            let at = used_column_count(worksheet);
-                            store_column(
-                                worksheet,
-                                at,
-                                Column { name: column_name.clone(), kind: ColumnType::Numeric, values: values.clone() },
-                            )
-                        },
-                        log,
-                    );
+                    let function = match mode.get_untracked() {
+                        Mode::Pdf => "density",
+                        Mode::Cdf => "cumulative",
+                        Mode::Inv => "inverse",
+                    };
+                    tool.step(json!({
+                        "function": function,
+                        "distribution": id.as_str(),
+                        "values": values,
+                        "column": column.get_untracked(),
+                        "name": column_name,
+                    }));
                 }
             }
         }),

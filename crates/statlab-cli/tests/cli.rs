@@ -352,6 +352,49 @@ fn a_recipe_with_its_own_data_runs_into_a_project_named_after_the_recipe_file() 
     assert_eq!(named.stdout.last().unwrap(), "Wrote lathe.pdf");
 }
 
+const PREPARE: &str = r#"{"command":"data.subset","settings":{"condition":"'Diameter' > 25"}},
+    {"command":"calc.calculator","settings":{"formula":"('Diameter' - 25) * 1000","name":"Off (µm)"}}"#;
+
+#[test]
+fn a_recipe_prepares_the_data_and_the_steps_after_see_what_it_left() {
+    let steps = format!(r#"{PREPARE},{{"command":"stat.basic.descriptive","settings":{{"columns":["Off (µm)"]}}}}"#);
+    let recipe = own_project(&steps, OWN_DATA).replace("\"version\":2", "\"version\":3");
+    let mut io = FakeIo::new(&[("prepare.json", &recipe)]);
+    assert_eq!(io.run(&["check", "prepare.json"]), 0);
+    assert_eq!(
+        io.stdout[2..],
+        [
+            "  ✓ 1. Subset the worksheet: Diameter",
+            "  ✓ 2. Calculator: Diameter",
+            "  ✓ 3. Descriptive statistics: Off (µm)",
+            "All 3 steps are ready.",
+        ]
+    );
+
+    assert_eq!(io.run(&["run", "prepare.json", "-o", "prepare.statlab", "-o", "prepare.md"]), 0);
+    let made = project(&io, "prepare.statlab");
+    // The project holds the worksheet the steps left, and the report says what they did.
+    assert_eq!(kinds(&made), ["message", "message", "message", "analysis"]);
+    assert_eq!(made.content.worksheet.columns.len(), 2);
+    assert_eq!(made.content.worksheet.columns[1].name, "Off (µm)");
+    let kept = made.content.worksheet.columns[0].values.len();
+    assert!(kept < 5 && made.content.worksheet.columns[1].values.len() == kept);
+    assert!(io.stdout.iter().any(|line| line.starts_with("  ✓ ") && line.contains("* 1000")), "{:?}", io.stdout);
+}
+
+#[test]
+fn a_data_step_that_cannot_run_stops_the_recipe_and_says_why() {
+    let steps = format!(r#"{{"command":"calc.calculator","settings":{{"formula":"'Width' * 2"}}}},{DESCRIPTIVE}"#);
+    let mut io = FakeIo::new(&[("bad.json", &own_project(&steps, OWN_DATA))]);
+    assert_eq!(io.run(&["run", "bad.json"]), 1);
+    assert!(io.stdout.iter().any(|line| line.contains("✕ 1. Calculator")), "{:?}", io.stdout);
+    assert!(io.stdout.iter().any(|line| line.contains("Width")), "{:?}", io.stdout);
+    // A recipe of data steps alone is worth running: it writes the worksheet they left.
+    let mut only = FakeIo::new(&[("only.json", &own_project(PREPARE, OWN_DATA))]);
+    assert_eq!(only.run(&["run", "only.json", "-o", "only.statlab"]), 0, "{:?}", only.stdout);
+    assert_eq!(project(&only, "only.statlab").content.worksheet.columns.len(), 2);
+}
+
 #[test]
 fn a_recipe_with_its_own_data_names_every_problem_with_it_and_runs_nothing() {
     let data = r#"{"columns":[{"name":"Diameter","type":"numeric","values":[25.01,"25,02"]}]}"#;
