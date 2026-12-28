@@ -82,7 +82,9 @@ fn checks_for_updates(site: &Site) -> Result<()> {
     page.click(button)?;
     let status = page.css_one(None, ".statusbar__update")?.ok_or("no update status")?;
     assert_eq!(page.attr(status, "role")?.as_deref(), Some("status"));
-    page.wait_eq("StatLab is up to date.".to_owned(), |page| page.text(status))?;
+    // The browser's answer can take over ten seconds there too.
+    page.wait_until(std::time::Duration::from_secs(90), |page| Ok(page.text(status)? == "StatLab is up to date."))?;
+    assert_eq!(page.text(status)?, "StatLab is up to date.");
     assert_eq!(page.attr(button, "aria-disabled")?.as_deref(), Some("false"));
     page.no_errors()
 }
