@@ -36,6 +36,7 @@ jobs:
       # for the browser, so their lint runs on that target.
       - run: cargo clippy -p statlab-web --no-default-features --features ui --target wasm32-unknown-unknown --locked -- -D warnings
       - run: cargo clippy -p statlab-web --target wasm32-unknown-unknown --locked -- -D warnings
+      - run: cargo clippy -p statlab-web --no-default-features --features first --target wasm32-unknown-unknown --locked -- -D warnings
       - run: cargo clippy -p statlab-web --no-default-features --features sw --target wasm32-unknown-unknown --locked -- -D warnings
       - run: cargo clippy -p statlab-web --no-default-features --features learn --target wasm32-unknown-unknown --locked -- -D warnings
       - run: cargo test --workspace --locked

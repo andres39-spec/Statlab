@@ -2561,31 +2561,97 @@ select {
   display: contents;
 }
 
-/* What the page shows until the interface starts (index.html). It waits a moment before it appears, so
-   that a quick start, as every one after the first visit, doesn't flash it. */
 #root:empty {
   display: none;
 }
 
-.welcome {
+/* What the page says while neither the first screen nor the app is drawn yet. It waits a moment, so that
+   a quick start doesn't flash it. */
+.page-opening {
   max-width: 40rem;
-  margin: 0 auto;
-  padding: calc(var(--safe-top) + 2.5rem) max(20px, var(--safe-right)) 2.5rem max(20px, var(--safe-left));
+  margin: 3rem auto;
+  padding: 0 16px;
+  color: var(--text-muted);
   font-size: 1rem;
-  line-height: 1.6;
-  animation: welcome 0.2s 0.6s both;
+  animation: page-opening 0.2s 0.8s both;
 }
 
-@keyframes welcome {
+@keyframes page-opening {
   from {
     opacity: 0;
   }
 }
 
-.welcome h1 {
+#root:not(:empty) ~ .page-opening,
+.start-failure:not([hidden]) ~ .page-opening,
+[data-statlab] .page-opening {
+  display: none;
+}
+
+/* The welcome page (index.html): the whole window, its words scrolling between the edges and the OK
+   button always in sight under them. */
+.no-welcome .welcome {
+  display: none;
+}
+
+.welcome[open] {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  /* By its edges, not by 100dvh, which larger text (the page's zoom) would take past the window. */
+  width: auto;
+  max-width: none;
+  height: auto;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.no-welcome .welcome[open] {
+  display: none;
+}
+
+/* Only its words scroll, not the app behind it. */
+html:not(.no-welcome):has(.welcome[open]) {
+  overflow: hidden;
+}
+
+.welcome::backdrop {
+  background: var(--bg);
+}
+
+.welcome__text {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: calc(var(--safe-top) + var(--app-top-gap) + 2rem) max(20px, var(--safe-right)) 2rem max(20px, var(--safe-left));
+}
+
+.welcome__text > div {
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+/* The page's words in the language it opens in (start_js in xtask's build.rs). */
+html:not(:lang(es)) :is(.welcome__text > [lang='es'], .welcome__again [lang='es'], .page-opening [lang='es']),
+html:lang(es) :is(.welcome__text > [lang='en'], .welcome__again [lang='en'], .page-opening [lang='en']) {
+  display: none;
+}
+
+.welcome h1,
+.welcome__title {
   margin: 0 0 0.75rem;
   font-family: var(--font-brand);
   font-size: 1.6rem;
+  font-weight: 700;
   line-height: 1.25;
 }
 
@@ -2607,11 +2673,61 @@ select {
   color: var(--accent);
 }
 
-.welcome__status {
-  color: var(--text-muted);
+.welcome__foot {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 24px;
+  padding: 12px max(20px, var(--safe-right)) calc(12px + var(--safe-bottom)) max(20px, var(--safe-left));
+  background: var(--surface);
+  border-top: 1px solid var(--border);
 }
 
-/* The page's message when the interface's WebAssembly could not load (src/main.tsx). */
+.welcome__again {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.welcome__again input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+.welcome__ok {
+  flex: 0 1 16rem;
+  min-height: 48px;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+@media (max-width: 480px) {
+  .welcome__ok {
+    flex: 1 0 100%;
+  }
+}
+
+/* A command chosen in the first seconds that waits for the rest of the app (first/layout.rs). */
+.opening {
+  position: fixed;
+  z-index: 40;
+  bottom: calc(48px + var(--safe-bottom));
+  left: 50%;
+  max-width: calc(100vw - 32px);
+  margin: 0;
+  padding: 8px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 18%);
+  transform: translateX(-50%);
+}
+
+/* The page's message when the interface's WebAssembly could not load (start_js in xtask's build.rs). */
 .start-failure {
   max-width: 40rem;
   margin: 3rem auto;

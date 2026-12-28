@@ -1,6 +1,7 @@
-//! StatLab in the browser, built by `cargo xtask wasm` into five WebAssembly files: with the
+//! StatLab in the browser, built by `cargo xtask wasm` into six WebAssembly files: with the
 //! `engine` feature, the Rust engine and its web worker (`worker.rs`); with `ui`, the interface
-//! (Leptos), which the page loads before it starts; with `learn`, the interactive demos, quizzes and
+//! (Leptos); with `first`, the small first screen a first visit opens with while the interface loads
+//! behind it; with `learn`, the interactive demos, quizzes and
 //! progress of the Learn pages, which load it only when they have one; with `sw`, the service worker that keeps the app
 //! working offline; and with `cli`, the command line for the npx package, which Node runs.
 
@@ -11,10 +12,11 @@ const _: () = assert!(
     (cfg!(feature = "engine") as u8
         + cfg!(feature = "cli") as u8
         + cfg!(feature = "ui") as u8
+        + cfg!(feature = "first") as u8
         + cfg!(feature = "learn") as u8
         + cfg!(feature = "sw") as u8)
         <= 1,
-    "Build statlab-web with one of the engine (the default), `--no-default-features --features cli`, `--features ui`, `--features learn` or `--features sw`."
+    "Build statlab-web with one of the engine (the default), `--no-default-features --features cli`, `--features ui`, `--features first`, `--features learn` or `--features sw`."
 );
 
 #[cfg(feature = "cli")]
@@ -47,7 +49,8 @@ mod calc_pad;
 #[cfg(any(feature = "ui", test))]
 mod control_fields;
 
-#[cfg(any(feature = "ui", test))]
+#[cfg(any(feature = "ui", feature = "first", test))]
+#[cfg_attr(feature = "first", allow(dead_code))]
 mod preferences;
 
 #[cfg(any(feature = "ui", test))]
@@ -56,10 +59,10 @@ mod report_problem;
 #[cfg(any(feature = "ui", test))]
 mod session_history;
 
-#[cfg(any(feature = "ui", test))]
+#[cfg(any(feature = "ui", feature = "first", test))]
 mod grid;
 
-#[cfg(any(feature = "ui", test))]
+#[cfg(any(feature = "ui", feature = "first", test))]
 mod shell;
 
 #[cfg(any(feature = "ui", test))]
@@ -70,6 +73,9 @@ mod points;
 
 #[cfg(feature = "ui")]
 mod ui;
+
+#[cfg(feature = "first")]
+mod first;
 
 /// `statlab` with these arguments, in Node: its exit status.
 #[cfg(feature = "cli")]

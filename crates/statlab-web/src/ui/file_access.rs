@@ -7,11 +7,17 @@ use std::rc::Rc;
 
 use js_sys::{Array, Function, Promise, Uint8Array};
 use leptos::prelude::*;
+use statlab_data::files::project::PROJECT_EXTENSION;
+use statlab_report::i18n::{Localized, strings as ui};
 use statlab_report::writers::normalize::nfd;
 use wasm_bindgen::prelude::*;
 use wasm_bindgen_futures::JsFuture;
 
+use super::app::App;
 use super::{get, object};
+
+pub(crate) const TEXT_EXTENSIONS: [&str; 5] = [".csv", ".tsv", ".txt", ".tab", ".dat"];
+pub(crate) const WORKBOOK_EXTENSIONS: [&str; 2] = [".xlsx", ".xlsm"];
 
 /// A kind of file the pickers offer.
 pub(crate) struct FileKind {
@@ -19,6 +25,28 @@ pub(crate) struct FileKind {
     pub description: String,
     pub mime: &'static str,
     pub extensions: Vec<&'static str>,
+}
+
+/// The kinds of file the pickers offer.
+pub(crate) fn kind(app: App, which: &str) -> FileKind {
+    let description = |words: Localized| app.say(&words, &[]);
+    match which {
+        "project" => {
+            FileKind { description: description(ui::fileKindProject), mime: "application/json", extensions: vec![PROJECT_EXTENSION] }
+        }
+        "data" => FileKind {
+            description: description(ui::fileKindData),
+            mime: "text/plain",
+            extensions: TEXT_EXTENSIONS.iter().chain(&WORKBOOK_EXTENSIONS).copied().collect(),
+        },
+        "csv" => FileKind { description: description(ui::fileKindCsv), mime: "text/csv", extensions: vec![".csv"] },
+        "xlsx" => FileKind {
+            description: description(ui::fileKindXlsx),
+            mime: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            extensions: vec![".xlsx"],
+        },
+        _ => FileKind { description: description(ui::fileKindRecipe), mime: "application/json", extensions: vec![".json"] },
+    }
 }
 
 /// What saving gave.

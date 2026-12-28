@@ -20,12 +20,9 @@ use statlab_report::i18n::{Localized, strings as ui};
 use wasm_bindgen::prelude::*;
 
 use super::app::{App, Project, info_text, localized, undo_keys};
-use super::file_access::{FileKind, SaveResult, choose_file, download, download_name, file_bytes, file_text, save_file};
+use super::file_access::{SaveResult, WORKBOOK_EXTENSIONS, choose_file, download, download_name, file_bytes, file_text, kind, save_file};
 use super::file_dialogs::{ImportSource, Unsaved};
 use super::layout::commit_pending_edit;
-
-const TEXT_EXTENSIONS: [&str; 5] = [".csv", ".tsv", ".txt", ".tab", ".dat"];
-const WORKBOOK_EXTENSIONS: [&str; 2] = [".xlsx", ".xlsm"];
 
 fn extension_of(name: &str) -> String {
     name.rfind('.').map_or(String::new(), |dot| name[dot..].to_lowercase())
@@ -42,28 +39,6 @@ fn project_error(error: ProjectError) -> Localized {
         ProjectError::NotAProject => ui::errorNotProject,
         ProjectError::NewerVersion => ui::errorNewerProject,
         ProjectError::Damaged => ui::errorDamagedProject,
-    }
-}
-
-/// The kinds of file the pickers offer.
-pub(crate) fn kind(app: App, which: &str) -> FileKind {
-    let description = |words: Localized| app.say(&words, &[]);
-    match which {
-        "project" => {
-            FileKind { description: description(ui::fileKindProject), mime: "application/json", extensions: vec![PROJECT_EXTENSION] }
-        }
-        "data" => FileKind {
-            description: description(ui::fileKindData),
-            mime: "text/plain",
-            extensions: TEXT_EXTENSIONS.iter().chain(&WORKBOOK_EXTENSIONS).copied().collect(),
-        },
-        "csv" => FileKind { description: description(ui::fileKindCsv), mime: "text/csv", extensions: vec![".csv"] },
-        "xlsx" => FileKind {
-            description: description(ui::fileKindXlsx),
-            mime: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            extensions: vec![".xlsx"],
-        },
-        _ => FileKind { description: description(ui::fileKindRecipe), mime: "application/json", extensions: vec![".json"] },
     }
 }
 

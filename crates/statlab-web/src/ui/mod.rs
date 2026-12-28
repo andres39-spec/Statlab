@@ -16,6 +16,7 @@ mod app;
 mod assistant;
 mod association_dialogs;
 mod autosave;
+mod bars;
 mod basic_dialogs;
 mod brush;
 mod calc_tools;
@@ -83,10 +84,12 @@ mod simulators;
 mod smoothing_dialogs;
 mod special_charts_dialogs;
 mod splitter;
+mod stores;
 mod super_calc;
 mod surface_dialogs;
 mod tables_dialogs;
 mod taguchi_dialogs;
+mod takeover;
 mod time_series_trend_dialogs;
 // P9: principal components and item analysis.
 mod principal_components_item_dialogs;
@@ -128,71 +131,17 @@ mod fits_dialogs;
 use std::any::Any;
 use std::cell::RefCell;
 use std::rc::Rc;
-use std::sync::OnceLock;
 
-use leptos::ev;
 use leptos::prelude::*;
 use statlab_data::regional::{DateOrder, Decimal, Regional};
-use statlab_report::examples::menus::{MENUS, MenuEntry, Submenu};
-use statlab_report::i18n::{Lang, Localized, report_problem as report_words, strings as ui, translate};
+use statlab_report::i18n::Lang;
 use wasm_bindgen::prelude::*;
 
-use crate::shell::{Keys, is_mac, is_undo_redo, matches_shortcut, shortcuts};
-use menubar::MenuBar;
-
-/// Where the language chosen is kept in the browser, as v1 keeps it.
-const LANG_STORAGE_KEY: &str = "statlab.lang";
-
-const LANGS: [(Lang, &str, &str); 2] = [(Lang::En, "en", "English"), (Lang::Es, "es", "Español")];
-
-fn code(lang: Lang) -> &'static str {
-    LANGS.iter().find(|(each, ..)| *each == lang).map_or("en", |(_, code, _)| code)
-}
-
-fn lang_of(code: &str) -> Option<Lang> {
-    LANGS.iter().find(|(_, each, _)| *each == code).map(|(lang, ..)| *lang)
-}
-
-/// The saved choice first, then the browser's language, then English.
-fn initial_lang() -> Lang {
-    let window = window();
-    // Storage can be blocked (private windows, site policies): fall through.
-    if let Ok(Some(storage)) = window.local_storage()
-        && let Ok(Some(saved)) = storage.get_item(LANG_STORAGE_KEY)
-        && let Some(lang) = lang_of(&saved)
-    {
-        return lang;
-    }
-    if window.navigator().language().is_some_and(|language| language.to_lowercase().starts_with("es")) { Lang::Es } else { Lang::En }
-}
-
-fn save_lang(lang: Lang) {
-    // Not remembering the choice is harmless.
-    if let Ok(Some(storage)) = window().local_storage() {
-        _ = storage.set_item(LANG_STORAGE_KEY, code(lang));
-    }
-}
-
-/// The top menus, as the menu bar walks them.
-fn top_menus() -> &'static [Submenu] {
-    static TOP: OnceLock<Vec<Submenu>> = OnceLock::new();
-    TOP.get_or_init(|| MENUS.iter().filter_map(|entry| if let MenuEntry::Submenu(menu) = entry { Some(*menu) } else { None }).collect())
-}
+use crate::shell::is_mac;
+use bars::*;
 
 fn call(function: &js_sys::Function, value: &str) {
     _ = function.call1(&JsValue::NULL, &JsValue::from_str(value));
-}
-
-pub(crate) fn get(target: &JsValue, key: &str) -> JsValue {
-    js_sys::Reflect::get(target, &JsValue::from_str(key)).unwrap_or(JsValue::UNDEFINED)
-}
-
-pub(crate) fn object(pairs: &[(&str, JsValue)]) -> JsValue {
-    let object = js_sys::Object::new();
-    for (key, value) in pairs {
-        _ = js_sys::Reflect::set(&object, &JsValue::from_str(key), value);
-    }
-    object.into()
 }
 
 pub(crate) fn regional_of(value: &JsValue) -> Regional {
@@ -349,45 +298,72 @@ thread_local! {
 /// The page's start, a translation of v1's `src/main.ts`: when the page holds the build's settings
 /// (`<script type="application/json" id="statlab-start">`, which `cargo xtask build` writes), start
 /// the app in `#root` with them: `commit`, `worker` (the engine's worker script), `serviceWorker`
-/// (whether to register /sw.js, as only the production build has one), `guides`, `learnLinks`,
-/// `formulaLinks`, `learnSummaries` and `rustSource`. Without them (the tests) it does nothing.
+/// (whether to register /sw.js, as only the production build has one) and `more`, the file with
+/// the rest (`guides`, `learnLinks`, `formulaLinks`, `learnSummaries` and `rustSource`), which would
+/// make the page itself slow to load. Without them (the tests) it does nothing. Where the first screen
+/// (`first`) is up, the app takes its place once the person's hands are off it (`takeover.rs`).
 #[wasm_bindgen(start)]
 pub fn start_page() {
     // In Node (the tests) there is no window or document, and outside StatLab's page no settings.
     let Some(page) = web_sys::window().and_then(|window| window.document()) else { return };
     let Some(settings) = page.get_element_by_id("statlab-start") else { return };
-    let Some(root) = page.get_element_by_id("root").and_then(|root| root.dyn_into::<web_sys::HtmlElement>().ok()) else { return };
     let settings = js_sys::JSON::parse(&settings.text_content().unwrap_or_default()).unwrap_or(JsValue::NULL);
-    // The service worker that keeps StatLab working offline exists only in the production build.
+    // Registered while the first screen is still up, so that the status bar is the same once it leaves.
+    let updates = page_updates(&settings);
+    wasm_bindgen_futures::spawn_local(async move {
+        let more = match get(&settings, "more").as_string() {
+            Some(path) => more_settings(&path).await,
+            None => JsValue::NULL,
+        };
+        takeover::begin(page_options(&settings, updates, &more)).await;
+    });
+}
+
+/// The settings kept in a file of their own. The app starts without them if they can't be had, its
+/// links to the lessons and its guide then missing until the next visit.
+async fn more_settings(path: &str) -> JsValue {
+    for wait in [0, 1000, 4000] {
+        if wait > 0 {
+            takeover::pause(wait).await;
+        }
+        if let Ok(text) = examples::fetch_text(path).await
+            && let Ok(more) = js_sys::JSON::parse(&text)
+        {
+            return more;
+        }
+    }
+    JsValue::NULL
+}
+
+/// The service worker that keeps StatLab working offline, which exists only in the production build.
+fn page_updates(settings: &JsValue) -> JsValue {
     let container = get(&window().navigator(), "serviceWorker");
-    let updates = if get(&settings, "serviceWorker").is_truthy() && !container.is_undefined() {
+    if get(settings, "serviceWorker").is_truthy() && !container.is_undefined() {
         JsValue::from(updates::register_updates(container, JsValue::UNDEFINED))
     } else {
         object(&[("status", "off".into())])
-    };
-    let worker = get(&settings, "worker").as_string().unwrap_or_default();
+    }
+}
+
+/// What `start_app` takes, from the page's settings.
+fn page_options(settings: &JsValue, updates: JsValue, more: &JsValue) -> JsValue {
+    let worker = get(settings, "worker").as_string().unwrap_or_default();
     let make_worker = Closure::<dyn Fn() -> JsValue>::new(move || {
         let options = web_sys::WorkerOptions::new();
         options.set_type(web_sys::WorkerType::Module);
         options.set_name("StatLab engine");
         web_sys::Worker::new_with_options(&worker, &options).map(JsValue::from).unwrap_or(JsValue::NULL)
     });
-    let options = object(&[
+    object(&[
         ("updates", updates),
         ("makeWorker", make_worker.into_js_value()),
-        ("guides", get(&settings, "guides")),
-        ("learnLinks", get(&settings, "learnLinks")),
-        ("formulaLinks", get(&settings, "formulaLinks")),
-        ("learnSummaries", get(&settings, "learnSummaries")),
-        ("commit", get(&settings, "commit")),
-        ("rustSource", get(&settings, "rustSource")),
-    ]);
-    // The page's own first screen (index.html) has done its work.
-    if let Some(welcome) = page.get_element_by_id("welcome") {
-        welcome.remove();
-    }
-    let mounted = start_app(root, options);
-    PAGE.with(|page| *page.borrow_mut() = Some(mounted));
+        ("guides", get(more, "guides")),
+        ("learnLinks", get(more, "learnLinks")),
+        ("formulaLinks", get(more, "formulaLinks")),
+        ("learnSummaries", get(more, "learnSummaries")),
+        ("commit", get(settings, "commit")),
+        ("rustSource", get(more, "rustSource")),
+    ])
 }
 
 /// Start the app in `parent`. `options` may hold `store` and `session` (where the worksheet and the
@@ -399,6 +375,10 @@ pub fn start_page() {
 /// the files of each `commands` and where `files` are).
 #[wasm_bindgen(js_name = startApp)]
 pub fn start_app(parent: web_sys::HtmlElement, options: JsValue) -> Mounted {
+    Mounted(Some(mount_app(parent, options).1))
+}
+
+fn mount_app(parent: web_sys::HtmlElement, options: JsValue) -> (app::App, Box<dyn Any>) {
     // A bug's message, in the console, before the WebAssembly stops.
     std::panic::set_hook(Box::new(|info| web_sys::console::error_1(&info.to_string().into())));
     let option = |key: &str| Some(get(&options, key)).filter(|value| !value.is_undefined() && !value.is_null());
@@ -417,226 +397,5 @@ pub fn start_app(parent: web_sys::HtmlElement, options: JsValue) -> Mounted {
         commit: get(&options, "commit").as_string().unwrap_or_default(),
         rust_source: get(&options, "rustSource"),
     };
-    Mounted(Some(app::start(Shell::new(), parent, options)))
-}
-
-/// Listen for the keyboard shortcuts on the whole page: each command's (`on_command` gets its id),
-/// and undo and redo, which go to the worksheet unless focus is in a text field.
-pub(crate) fn listen_keys(mac: bool, on_command: Rc<dyn Fn(&str)>, undo: Rc<dyn Fn()>, redo: Rc<dyn Fn()>) -> impl Any {
-    let commands = shortcuts(MENUS);
-    let handle = window_event_listener(ev::keydown, move |event| {
-        if event.default_prevented() || document().query_selector("dialog[open]").ok().flatten().is_some() {
-            return;
-        }
-        let key = event.key();
-        let keys = Keys { key: &key, ctrl: event.ctrl_key(), meta: event.meta_key(), alt: event.alt_key(), shift: event.shift_key() };
-        if is_undo_redo(keys) {
-            // The grid handles these itself; elsewhere (the menu bar after a command, say) they
-            // still undo the worksheet, unless focus is in a text field, which has its own undo.
-            let target = event.target().and_then(|target| target.dyn_into::<web_sys::HtmlElement>().ok());
-            if target
-                .is_some_and(|target| target.is_content_editable() || target.closest("input, textarea, select").ok().flatten().is_some())
-            {
-                return;
-            }
-            event.prevent_default();
-            if key.to_lowercase() == "y" || event.shift_key() {
-                redo()
-            } else {
-                undo()
-            }
-            return;
-        }
-        let Some((id, _)) = commands.iter().find(|(_, shortcut)| matches_shortcut(keys, *shortcut, mac)) else { return };
-        event.prevent_default(); // Keep the browser's own Save page / Open file dialogs away.
-        on_command(id);
-    });
-    Listener(Some(handle))
-}
-
-/// A window listener, removed when dropped.
-struct Listener(Option<WindowListenerHandle>);
-
-impl Drop for Listener {
-    fn drop(&mut self) {
-        if let Some(handle) = self.0.take() {
-            handle.remove();
-        }
-    }
-}
-
-/// Screen readers and the browser's spell checking and hyphenation follow <html lang>.
-fn show_lang(lang: Lang) {
-    if let Some(root) = document().document_element() {
-        _ = root.set_attribute("lang", code(lang));
-    }
-}
-
-fn set_language(signal: RwSignal<Lang>, lang: Lang, listeners: &Rc<RefCell<Vec<(u32, js_sys::Function)>>>) {
-    signal.set(lang);
-    show_lang(lang);
-    save_lang(lang);
-    // Copied first, so a listener may stop listening.
-    let current: Vec<js_sys::Function> = listeners.borrow().iter().map(|(_, listener)| listener.clone()).collect();
-    for listener in current {
-        _ = listener.call0(&JsValue::NULL);
-    }
-}
-
-fn t(text: Localized, lang: RwSignal<Lang>) -> impl Fn() -> &'static str + Copy {
-    move || text.get(lang.get())
-}
-
-fn app_bar(
-    lang: RwSignal<Lang>,
-    project: RwSignal<(Option<String>, bool)>,
-    mac: bool,
-    id_base: &'static str,
-    on_select: UnsyncCallback<String>,
-    listeners: Rc<RefCell<Vec<(u32, js_sys::Function)>>>,
-) -> impl IntoView {
-    let lang_id = format!("{id_base}-lang");
-    // Memos, so the project's name is drawn again only when it changes.
-    let name = Memo::new(move |_| project.with(|(name, _)| name.clone()));
-    let dirty = Memo::new(move |_| project.with(|(_, dirty)| *dirty));
-    view! {
-        <header class="appbar">
-            <h1 class="brand">
-                <img class="brand__logo" src="/favicon.svg" alt="" width="24" height="24" />
-                <span class="brand__name">{t(ui::appName, lang)}</span>
-                <span class="brand__edition">{t(ui::appEdition, lang)}</span>
-            </h1>
-            <button
-                type="button"
-                class="brand__beta"
-                title=t(report_words::betaTitle, lang)
-                aria-label=t(report_words::betaTitle, lang)
-                on:click=move |_| on_select.run("help.report".to_owned())
-            >
-                {t(report_words::betaLabel, lang)}
-            </button>
-            <MenuBar menus=top_menus() label=Signal::derive(move || t(ui::mainMenu, lang)().to_owned()) lang=lang.into() mac=mac id_base=id_base on_select=on_select />
-            <div class="appbar__tools">
-                {move || {
-                    name
-                        .get()
-                        .map(|name| {
-                            view! {
-                                <span class="appbar__project" title=name.clone()>
-                                    {name.clone()}
-                                    {move || {
-                                        dirty
-                                            .get()
-                                            .then(|| {
-                                                view! {
-                                                    <span class="appbar__dirty" aria-hidden="true">"•"</span>
-                                                    <span class="sr-only">", " {t(ui::unsavedChanges, lang)}</span>
-                                                }
-                                            })
-                                    }}
-                                </span>
-                            }
-                        })
-                }}
-                <label for=lang_id.clone() class="sr-only">{t(ui::language, lang)}</label>
-                <select
-                    id=lang_id
-                    class="lang-select"
-                    on:change=move |event| {
-                        if let Some(next) = lang_of(&event_target_value(&event)) {
-                            set_language(lang, next, &listeners);
-                        }
-                    }
-                >
-                    {LANGS
-                        .iter()
-                        .map(|(each, code, name)| {
-                            let each = *each;
-                            view! { <option value=*code lang=*code prop:selected=move || lang.get() == each>{*name}</option> }
-                        })
-                        .collect_view()}
-                </select>
-            </div>
-        </header>
-    }
-}
-
-fn status_bar(
-    lang: RwSignal<Lang>,
-    update: RwSignal<String>,
-    commit: String,
-    check: js_sys::Function,
-    apply: js_sys::Function,
-    on_select: UnsyncCallback<String>,
-) -> impl IntoView {
-    let message = move || {
-        Some(match update.get().as_str() {
-            "checking" => ui::updateChecking,
-            "downloading" => ui::updateDownloading,
-            "latest" => ui::updateLatest,
-            "failed" => ui::updateFailed,
-            _ => return None,
-        })
-        .map(|text| text.get(lang.get()))
-    };
-    // Memos, so the Reload and Check buttons stay put (and keep focus) while the status changes.
-    let ready = Memo::new(move |_| update.with(|status| status == "ready"));
-    let busy = move || update.with(|status| status == "checking" || status == "downloading");
-    let show_check = Memo::new(move |_| update.with(|status| status != "off" && status != "ready"));
-    view! {
-        <footer class="statusbar">
-            <span>{t(ui::dataStaysLocal, lang)}</span>
-            <span class="statusbar__end">
-                <span role="status" class="statusbar__update">
-                    {move || {
-                        if ready.get() {
-                            let apply = apply.clone();
-                            view! {
-                                {t(ui::updateReady, lang)}
-                                " "
-                                <button
-                                    type="button"
-                                    class="statusbar__reload"
-                                    title=t(ui::updateReloadTitle, lang)
-                                    on:click=move |_| {
-                                        _ = apply.call0(&JsValue::NULL);
-                                    }
-                                >
-                                    {t(ui::updateReload, lang)}
-                                </button>
-                            }
-                                .into_any()
-                        } else {
-                            message().into_any()
-                        }
-                    }}
-                </span>
-                <span class="statusbar__build">{move || translate(&ui::build, lang.get(), &[("commit", &commit)])}</span>
-                // Stays put while a check runs, so keyboard focus is not lost; the status says what is happening.
-                {move || {
-                    show_check
-                        .get()
-                        .then(|| {
-                            let check = check.clone();
-                            view! {
-                                <button
-                                    type="button"
-                                    class="statusbar__check"
-                                    title=t(ui::updateCheckTitle, lang)
-                                    aria-disabled=move || busy().to_string()
-                                    on:click=move |_| {
-                                        _ = check.call0(&JsValue::NULL);
-                                    }
-                                >
-                                    {t(ui::updateCheck, lang)}
-                                </button>
-                            }
-                        })
-                }}
-                <button type="button" class="statusbar__check" on:click=move |_| on_select.run("help.report".to_owned())>
-                    {t(report_words::button, lang)}
-                </button>
-            </span>
-        </footer>
-    }
+    app::start(Shell::new(), parent, options)
 }

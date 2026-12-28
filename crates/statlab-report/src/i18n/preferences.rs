@@ -40,6 +40,8 @@ pub const decimal: Localized = w("Decimal separator", "Separador decimal");
 pub const dates: Localized = w("Order of dates", "Orden de las fechas");
 pub const byBrowser: Localized = w("As your browser: {choice}", "Como el navegador: {choice}");
 pub const groupDialogs: Localized = w("What dialogs offer", "Lo que ofrecen los diálogos");
+pub const welcome: Localized =
+    w("Show the welcome page each time StatLab opens", "Mostrar la página de bienvenida cada vez que se abre StatLab");
 pub const remember: Localized = w("Remember each dialog’s last settings", "Recordar los últimos ajustes de cada diálogo");
 pub const rememberHint: Localized = w(
     "A command opens with the settings it last ran with in this project, while its columns are there.",

@@ -586,6 +586,12 @@ pub const updateCheckTitle: Localized = Localized {
 pub const updateChecking: Localized = Localized { en: "Checking for updates…", es: "Buscando actualizaciones…" };
 pub const updateDownloading: Localized = Localized { en: "Downloading the new version…", es: "Descargando la versión nueva…" };
 pub const updateLatest: Localized = Localized { en: "StatLab is up to date.", es: "StatLab está al día." };
+pub const openingCommand: Localized = Localized { en: "Opening {name}…", es: "Abriendo {name}…" };
+pub const openingMore: Localized = Localized { en: "One moment…", es: "Un momento…" };
+pub const openingFailed: Localized = Localized {
+    en: "Couldn’t reach statlab.cc. StatLab keeps trying, and opens this as soon as you’re online.",
+    es: "No se pudo conectar con statlab.cc. StatLab sigue intentando y abrirá esto en cuanto tengas conexión.",
+};
 pub const updateFailed: Localized = Localized {
     en: "Couldn’t reach statlab.cc. Try again when you’re online.",
     es: "No se pudo conectar con statlab.cc. Inténtalo de nuevo cuando tengas conexión.",

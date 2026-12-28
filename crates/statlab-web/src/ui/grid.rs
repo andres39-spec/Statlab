@@ -516,6 +516,45 @@ impl State {
     }
 }
 
+/// Where the person is in the grid: what the interface takes over from its first screen.
+#[derive(Clone, Copy)]
+pub(crate) struct GridPlace(State);
+
+impl GridPlace {
+    /// The current cell, the selection's other corner and the scroll position (top, left).
+    #[cfg_attr(feature = "ui", allow(dead_code))]
+    pub fn now(self) -> [f64; 6] {
+        let (active, anchor, scroll) = (self.0.active.get_untracked(), self.0.anchor.get_untracked(), self.0.scroll.get_untracked());
+        [active.row as f64, active.col as f64, anchor.row as f64, anchor.col as f64, scroll.0, scroll.1]
+    }
+
+    /// Whether a cell is being edited or cells are being dragged over.
+    #[cfg_attr(feature = "ui", allow(dead_code))]
+    pub fn busy(self) -> bool {
+        self.0.editing.with_untracked(Option::is_some) || self.0.dragging.get_value()
+    }
+
+    /// Select what `now` gave.
+    #[cfg_attr(feature = "first", allow(dead_code))]
+    pub fn select(self, place: [f64; 6]) {
+        self.0.anchor.set(Cell { row: place[2] as i64, col: place[3] as i64 });
+        self.0.active.set(Cell { row: place[0] as i64, col: place[1] as i64 });
+    }
+
+    /// Scroll where `now` found it, once the selection is drawn, and draw the cells in view there.
+    #[cfg_attr(feature = "first", allow(dead_code))]
+    pub fn scroll(self, place: [f64; 6]) {
+        if let Some(grid) = self.0.grid.get_untracked() {
+            grid.set_scroll_top(place[4] as i32);
+            grid.set_scroll_left(place[5] as i32);
+            untrack(|| {
+                self.0.read_scroll();
+                self.0.paint();
+            });
+        }
+    }
+}
+
 /// Draw the grid in `parent`, labelled by the pane's title, for as long as what this returns is
 /// kept.
 pub(crate) fn mount(app: App, parent: web_sys::HtmlElement, labelled_by: String) -> Box<dyn Any> {
@@ -542,6 +581,7 @@ pub(crate) fn mount(app: App, parent: web_sys::HtmlElement, labelled_by: String)
         body: NodeRef::new(),
         painted: StoredValue::new_local(Painted::default()),
     });
+    app.grid.set_value(Some(GridPlace(state)));
     let handle = owner.with(|| leptos::mount::mount_to(parent, move || view(state, labelled_by)));
     // Drawn at once, as v1's React drew it, rather than on the next tick as Leptos would.
     untrack(|| {
@@ -655,12 +695,12 @@ fn view(state: State, labelled_by: String) -> impl IntoView {
         listener("beforepaste", enable_command),
     ]);
     let pointer_up = window_event_listener(ev::pointerup, move |_| state.dragging.set_value(false));
-    let pointer_up = StoredValue::new_local(Some(pointer_up));
+    // A finger that turned out to scroll the grid ends so.
+    let pointer_cancel = window_event_listener(ev::pointercancel, move |_| state.dragging.set_value(false));
+    let pointer_ends = StoredValue::new_local(vec![pointer_up, pointer_cancel]);
     on_cleanup(move || {
         listeners.update_value(Vec::clear);
-        if let Some(Some(handle)) = pointer_up.try_update_value(Option::take) {
-            handle.remove();
-        }
+        pointer_ends.try_update_value(std::mem::take).into_iter().flatten().for_each(WindowListenerHandle::remove);
         if let Some(Some((resize, _))) = observer.try_update_value(Option::take) {
             resize.disconnect();
         }

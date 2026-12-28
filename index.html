@@ -64,40 +64,76 @@
     <script type="application/ld+json">
       { "@context": "https://schema.org", "@type": "WebSite", "name": "StatLab SPC", "alternateName": "StatLab", "url": "https://statlab.cc/" }
     </script>
-    <noscript><style>#welcome-status { display: none; }</style></noscript>
+    <noscript><style>.welcome__foot, .page-opening { display: none !important; }</style></noscript>
   </head>
   <body>
     <div id="root"></div>
-    <!-- What people see while the app loads, and all that search engines read of this page: they don't
-         fetch files the interface's size. The interface removes it when it starts (start_page). -->
-    <main id="welcome" class="welcome">
-      <h1>StatLab SPC: free statistics software for engineers</h1>
-      <p id="welcome-status" class="welcome__status">Opening StatLab… · <span lang="es">Abriendo StatLab…</span></p>
-      <noscript><p>StatLab runs in your browser and needs JavaScript turned on.</p></noscript>
-      <p>
-        Control charts, process capability, measurement systems, hypothesis tests, regression, designed experiments and
-        reliability, in your browser. No account and nothing to install, and your data stay on your device. It works offline
-        after the first visit, and it is open source.
-      </p>
-      <h2>Learn the methods, with worked examples</h2>
-      <ul>
-        <li><a href="/learn/control-charts-explained/">Control charts (SPC)</a></li>
-        <li><a href="/learn/process-capability-explained/">Process capability: Cp, Cpk, Pp and Ppk</a></li>
-        <li><a href="/learn/gage-rr-crossed/">Gage R&amp;R and measurement systems</a></li>
-        <li><a href="/learn/hypothesis-testing-explained/">Hypothesis tests</a></li>
-        <li><a href="/learn/one-way-anova/">One-way ANOVA</a></li>
-        <li><a href="/learn/regression-analysis/">Regression analysis</a></li>
-        <li><a href="/learn/doe-explained/">Design of experiments (DOE)</a></li>
-        <li><a href="/learn/reliability-distribution-analysis/">Reliability and life data</a></li>
-        <li><a href="/learn/free-statistics-software/">Choosing free statistics software</a></li>
-        <li><a href="/learn/">All the articles</a></li>
-      </ul>
-      <p lang="es">
-        StatLab también está en español: software de estadística gratis para ingeniería, en tu navegador.
-        <a href="/es/aprende/">Aprende estadística para ingeniería</a>
-      </p>
-      <p><a href="https://github.com/andres39-spec/Statlab">Source code on GitHub</a></p>
-    </main>
-    <!-- statlab:start: cargo xtask build writes the interface's settings and the lines that load it here. -->
+    <!-- Shown while nothing else is, after a moment (styles.css). -->
+    <p class="page-opening"><span lang="en">Opening StatLab…</span><span lang="es">Abriendo StatLab…</span></p>
+    <!-- The welcome page, which stays until OK, and all that search engines read of this page: they don't
+         fetch files the interface's size. The browser closes it by itself, so OK works while the app is still
+         loading behind it. Whether it shows each time is a preference (start_js in xtask's build.rs reads it). -->
+    <dialog id="welcome" class="welcome" aria-label="StatLab SPC" open>
+      <div class="welcome__text">
+        <div lang="en">
+          <h1>StatLab SPC: free statistics software for engineers</h1>
+          <noscript><p>StatLab runs in your browser and needs JavaScript turned on.</p></noscript>
+          <p>
+            Control charts, process capability, measurement systems, hypothesis tests, regression, designed experiments and
+            reliability, in your browser. No account and nothing to install, and your data stay on your device. It works
+            offline after the first visit, and it is open source.
+          </p>
+          <h2>Learn the methods, with worked examples</h2>
+          <ul>
+            <li><a href="/learn/control-charts-explained/">Control charts (SPC)</a></li>
+            <li><a href="/learn/process-capability-explained/">Process capability: Cp, Cpk, Pp and Ppk</a></li>
+            <li><a href="/learn/gage-rr-crossed/">Gage R&amp;R and measurement systems</a></li>
+            <li><a href="/learn/hypothesis-testing-explained/">Hypothesis tests</a></li>
+            <li><a href="/learn/one-way-anova/">One-way ANOVA</a></li>
+            <li><a href="/learn/regression-analysis/">Regression analysis</a></li>
+            <li><a href="/learn/doe-explained/">Design of experiments (DOE)</a></li>
+            <li><a href="/learn/reliability-distribution-analysis/">Reliability and life data</a></li>
+            <li><a href="/learn/free-statistics-software/">Choosing free statistics software</a></li>
+            <li><a href="/learn/">All the articles</a></li>
+          </ul>
+          <p lang="es">
+            StatLab también está en español: software de estadística gratis para ingeniería, en tu navegador.
+            <a href="/es/aprende/">Aprende estadística para ingeniería</a>
+          </p>
+          <p><a href="https://github.com/andres39-spec/Statlab">Source code on GitHub</a></p>
+        </div>
+        <div lang="es">
+          <p class="welcome__title" role="heading" aria-level="1">StatLab SPC: software de estadística gratis para ingeniería</p>
+          <p>
+            Gráficas de control, capacidad del proceso, sistemas de medición, pruebas de hipótesis, regresión, diseño de
+            experimentos y confiabilidad, en tu navegador. Sin cuenta ni instalación, y tus datos se quedan en tu
+            dispositivo. Funciona sin conexión después de la primera visita y es de código abierto.
+          </p>
+          <h2>Aprende los métodos, con ejemplos resueltos</h2>
+          <ul>
+            <li><a href="/es/aprende/graficas-de-control/">Gráficas de control (SPC)</a></li>
+            <li><a href="/es/aprende/capacidad-de-proceso/">Capacidad del proceso: Cp, Cpk, Pp y Ppk</a></li>
+            <li><a href="/es/aprende/estudio-rr-cruzado/">Gage R&amp;R y sistemas de medición</a></li>
+            <li><a href="/es/aprende/pruebas-de-hipotesis/">Pruebas de hipótesis</a></li>
+            <li><a href="/es/aprende/anova-de-un-factor/">ANOVA de un factor</a></li>
+            <li><a href="/es/aprende/analisis-de-regresion/">Análisis de regresión</a></li>
+            <li><a href="/es/aprende/diseno-de-experimentos/">Diseño de experimentos (DOE)</a></li>
+            <li><a href="/es/aprende/analisis-de-distribucion-de-confiabilidad/">Confiabilidad y datos de vida</a></li>
+            <li><a href="/es/aprende/software-de-estadistica-gratis/">Cómo elegir software de estadística gratis</a></li>
+            <li><a href="/es/aprende/">Todos los artículos</a></li>
+          </ul>
+          <p><a href="https://github.com/andres39-spec/Statlab">Código fuente en GitHub</a></p>
+        </div>
+      </div>
+      <form method="dialog" class="welcome__foot">
+        <label class="welcome__again">
+          <input type="checkbox" checked />
+          <span lang="en">Show this page each time</span>
+          <span lang="es">Mostrar esta página cada vez</span>
+        </label>
+        <button class="button button--primary welcome__ok" autofocus>OK</button>
+      </form>
+    </dialog>
+    <!-- statlab:start: cargo xtask build writes the app's settings here, and the script that loads it into the head. -->
   </body>
 </html>
