@@ -14,6 +14,11 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # No debug information in the test builds: without a cache they filled a runner's disk.
+  # A failing test still says its file and line.
+  CARGO_PROFILE_DEV_DEBUG: 0
+
 jobs:
   check:
     name: Lint, test, build
