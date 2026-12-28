@@ -382,6 +382,10 @@ pub fn start_page() {
         ("commit", get(&settings, "commit")),
         ("rustSource", get(&settings, "rustSource")),
     ]);
+    // The page's own first screen (index.html) has done its work.
+    if let Some(welcome) = page.get_element_by_id("welcome") {
+        welcome.remove();
+    }
     let mounted = start_app(root, options);
     PAGE.with(|page| *page.borrow_mut() = Some(mounted));
 }

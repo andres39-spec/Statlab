@@ -211,3 +211,30 @@ fn show_code_names_no_other_product() {
     }
     assert!(found.is_empty(), "{}", found.join("\n"));
 }
+
+/// Search engines don't load the interface (its file is larger than they fetch), so what they know of
+/// the app is what index.html says itself.
+#[test]
+fn the_page_tells_search_engines_what_statlab_is() {
+    let page = text("index.html");
+    let blocks: Vec<Value> = page
+        .split("<script type=\"application/ld+json\">")
+        .skip(1)
+        .map(|rest| serde_json::from_str(rest.split("</script>").next().unwrap()).expect("structured data in JSON"))
+        .collect();
+    let app = blocks.iter().find(|block| block["@type"] == "WebApplication").expect("the app");
+    assert!(text("Cargo.toml").contains("license = \"AGPL-3.0-only\""));
+    assert_eq!(app["license"], "https://www.gnu.org/licenses/agpl-3.0.html");
+    assert!(blocks.iter().any(|block| block["@type"] == "WebSite" && block["name"] == "StatLab SPC"));
+
+    let welcome = page.split("<main id=\"welcome\"").nth(1).and_then(|rest| rest.split("</main>").next()).expect("the first screen");
+    assert_eq!(page.matches("<h1>").count(), 1);
+    let articles: Vec<&str> =
+        welcome.split("href=\"/learn/").skip(1).map(|rest| rest.split('"').next().unwrap()).filter(|slug| !slug.is_empty()).collect();
+    assert!(articles.len() >= 8, "{articles:?}");
+    for slug in articles {
+        let slug = slug.strip_suffix('/').unwrap_or_else(|| panic!("/learn/{slug} has no final slash"));
+        let article = text(&format!("content/learn/en/{slug}.md"));
+        assert!(article.contains(&format!("\nslug: {slug}\n")), "{slug}");
+    }
+}

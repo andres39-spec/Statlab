@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <!-- viewport-fit=cover lets the app bar run under the iPhone status bar; styles.css keeps its content clear of it. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>StatLab SPC</title>
+    <title>StatLab SPC: free statistics software for engineers</title>
     <meta
       name="description"
       content="Free, open-source statistics for engineers. SPC, capability, quality tools and more, running entirely in your browser."
@@ -54,22 +54,50 @@
         "browserRequirements": "Requires JavaScript and WebAssembly",
         "inLanguage": ["en", "es"],
         "isAccessibleForFree": true,
-        "license": "https://opensource.org/license/mit",
+        "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+        "sameAs": "https://github.com/andres39-spec/Statlab",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
         "image": "https://statlab.cc/og-image.jpg"
       }
     </script>
+    <!-- The site's name in search results. -->
+    <script type="application/ld+json">
+      { "@context": "https://schema.org", "@type": "WebSite", "name": "StatLab SPC", "alternateName": "StatLab", "url": "https://statlab.cc/" }
+    </script>
+    <noscript><style>#welcome-status { display: none; }</style></noscript>
   </head>
   <body>
-    <noscript>
-      <h1>StatLab SPC: free statistics for engineers</h1>
-      <p>StatLab is a free, open-source statistics app that runs in your browser. It needs JavaScript turned on.</p>
-      <p>
-        Read the articles: <a href="/learn/">Learn statistics for engineering</a> ·
-        <a href="/es/aprende/" lang="es">Aprende estadística para ingeniería</a>
-      </p>
-    </noscript>
     <div id="root"></div>
+    <!-- What people see while the app loads, and all that search engines read of this page: they don't
+         fetch files the interface's size. The interface removes it when it starts (start_page). -->
+    <main id="welcome" class="welcome">
+      <h1>StatLab SPC: free statistics software for engineers</h1>
+      <p id="welcome-status" class="welcome__status">Opening StatLab… · <span lang="es">Abriendo StatLab…</span></p>
+      <noscript><p>StatLab runs in your browser and needs JavaScript turned on.</p></noscript>
+      <p>
+        Control charts, process capability, measurement systems, hypothesis tests, regression, designed experiments and
+        reliability, in your browser. No account and nothing to install, and your data stay on your device. It works offline
+        after the first visit, and it is open source.
+      </p>
+      <h2>Learn the methods, with worked examples</h2>
+      <ul>
+        <li><a href="/learn/control-charts-explained/">Control charts (SPC)</a></li>
+        <li><a href="/learn/process-capability-explained/">Process capability: Cp, Cpk, Pp and Ppk</a></li>
+        <li><a href="/learn/gage-rr-crossed/">Gage R&amp;R and measurement systems</a></li>
+        <li><a href="/learn/hypothesis-testing-explained/">Hypothesis tests</a></li>
+        <li><a href="/learn/one-way-anova/">One-way ANOVA</a></li>
+        <li><a href="/learn/regression-analysis/">Regression analysis</a></li>
+        <li><a href="/learn/doe-explained/">Design of experiments (DOE)</a></li>
+        <li><a href="/learn/reliability-distribution-analysis/">Reliability and life data</a></li>
+        <li><a href="/learn/free-statistics-software/">Choosing free statistics software</a></li>
+        <li><a href="/learn/">All the articles</a></li>
+      </ul>
+      <p lang="es">
+        StatLab también está en español: software de estadística gratis para ingeniería, en tu navegador.
+        <a href="/es/aprende/">Aprende estadística para ingeniería</a>
+      </p>
+      <p><a href="https://github.com/andres39-spec/Statlab">Source code on GitHub</a></p>
+    </main>
     <!-- statlab:start: cargo xtask build writes the interface's settings and the lines that load it here. -->
   </body>
 </html>
