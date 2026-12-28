@@ -26,6 +26,7 @@ fn shows_the_app(site: &Site) -> Result<()> {
     page.find(None, "grid", Name::Is("Worksheet"))?;
     let heading = page.css_one(None, "h1")?.ok_or("no h1")?;
     assert!(page.text(heading)?.contains("StatLab"));
+    assert!(page.css_one(None, "#welcome")?.is_none(), "the page's first screen stays behind the app");
     page.no_errors()
 }
 

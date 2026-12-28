@@ -518,7 +518,7 @@ fn write_service_worker(site: &mut Site, root: &Path) -> Result<()> {
 /// script, the settings, which is data and never runs.
 fn start_js(glue: &str, wasm: &str) -> String {
     format!(
-        "import init from \"/{glue}\";\ninit({{ module_or_path: \"/{wasm}\" }}).catch((error) => {{ console.error(error); document.getElementById(\"start-failure\").hidden = false; }});\n"
+        "import init from \"/{glue}\";\ninit({{ module_or_path: \"/{wasm}\" }}).catch((error) => {{ console.error(error); document.getElementById(\"welcome-status\")?.remove(); document.getElementById(\"start-failure\").hidden = false; }});\n"
     )
 }
 

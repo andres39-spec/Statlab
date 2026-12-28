@@ -2561,6 +2561,56 @@ select {
   display: contents;
 }
 
+/* What the page shows until the interface starts (index.html). It waits a moment before it appears, so
+   that a quick start, as every one after the first visit, doesn't flash it. */
+#root:empty {
+  display: none;
+}
+
+.welcome {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: calc(var(--safe-top) + 2.5rem) max(20px, var(--safe-right)) 2.5rem max(20px, var(--safe-left));
+  font-size: 1rem;
+  line-height: 1.6;
+  animation: welcome 0.2s 0.6s both;
+}
+
+@keyframes welcome {
+  from {
+    opacity: 0;
+  }
+}
+
+.welcome h1 {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-brand);
+  font-size: 1.6rem;
+  line-height: 1.25;
+}
+
+.welcome h2 {
+  margin: 1.75rem 0 0.5rem;
+  font-size: 1.1rem;
+}
+
+.welcome ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.welcome li {
+  padding: 3px 0;
+}
+
+.welcome a {
+  color: var(--accent);
+}
+
+.welcome__status {
+  color: var(--text-muted);
+}
+
 /* The page's message when the interface's WebAssembly could not load (src/main.tsx). */
 .start-failure {
   max-width: 40rem;
