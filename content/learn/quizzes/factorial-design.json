@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "The interaction between speed and pressure is large. What can you say about speed's main effect?", "es": "La interacción entre velocidad y presión es grande. ¿Qué puedes decir del efecto principal de la velocidad?"},
+      "options": [
+        {"text": {"en": "It can be used by itself, as the plan was balanced", "es": "Se puede usar solo, porque el plan estaba balanceado"},
+         "why": {"en": "Balance makes the estimate clean. It doesn't make one number enough.", "es": "El balance deja limpia la estimación. No hace que un número baste."}},
+        {"text": {"en": "It must be 0, as the interaction took it all", "es": "Debe ser 0, porque la interacción se lo llevó todo"},
+         "why": {"en": "Both can be large at once.", "es": "Los dos pueden ser grandes a la vez."}},
+        {"right": true, "text": {"en": "It depends on the pressure, so look at both", "es": "Depende de la presión, así que mira las dos"},
+         "why": {"en": "The main effect averages two different stories. The interaction plot tells them apart.", "es": "El efecto principal promedia dos historias distintas. La gráfica de interacción las separa."}}
+      ]
+    },
+    {
+      "text": {"en": "What do a few runs at the middle of all the settings add?", "es": "¿Qué agregan unas corridas en el punto medio de todos los ajustes?"},
+      "options": [
+        {"right": true, "text": {"en": "A check on whether the response bends", "es": "Una revisión de si la respuesta se curva"},
+         "why": {"en": "Two levels can only draw straight lines. If the middle comes out off the line, there is a curve.", "es": "Dos niveles solo pueden dibujar rectas. Si el centro se sale de la recta, hay una curva."}},
+        {"text": {"en": "The best settings, halfway between the extremes", "es": "Los mejores ajustes, a la mitad de los extremos"},
+         "why": {"en": "Only if the best point happened to be there.", "es": "Solo si el mejor punto resultara estar ahí."}},
+        {"right": true, "text": {"en": "An idea of the scatter between equal runs", "es": "Una idea de la dispersión entre corridas iguales"},
+         "why": {"en": "They are repeats of the same settings.", "es": "Son repeticiones de los mismos ajustes."}}
+      ]
+    },
+    {
+      "text": {"en": "Each of the 8 combinations was run once, and two parts from each run were measured. Are there two replicates?", "es": "Cada una de las 8 combinaciones se corrió una vez, y se midieron dos piezas de cada corrida. ¿Hay dos réplicas?"},
+      "options": [
+        {"right": true, "text": {"en": "No: the two parts share the same setup", "es": "No: las dos piezas comparten la misma preparación"},
+         "why": {"en": "A replicate sets everything up again. Two parts of one run hide the scatter from run to run, so noise passes for effects.", "es": "Una réplica vuelve a preparar todo. Dos piezas de una corrida esconden la dispersión entre corridas, y el ruido pasa por efecto."}},
+        {"text": {"en": "Yes, if both parts were measured with the same gauge", "es": "Sí, si las dos piezas se midieron con el mismo calibrador"},
+         "why": {"en": "The gauge doesn't change it.", "es": "El calibrador no lo cambia."}},
+        {"text": {"en": "Yes: there are 16 values, two for each combination", "es": "Sí: hay 16 valores, dos por combinación"},
+         "why": {"en": "Sixteen values, eight setups. The setups are what counts.", "es": "Dieciséis valores, ocho preparaciones. Las preparaciones son las que cuentan."}}
+      ]
+    }
+  ]
+}

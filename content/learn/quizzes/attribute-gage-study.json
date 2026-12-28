@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "You study a snap gauge with eight shafts, and each is accepted 0 or 20 times out of 20. What is missing?", "es": "Estudias un calibrador de herradura con ocho flechas, y cada una se acepta 0 o 20 veces de 20. ¿Qué falta?"},
+      "options": [
+        {"text": {"en": "More checks of the same eight shafts", "es": "Más revisiones de las mismas ocho flechas"},
+         "why": {"en": "They would go on giving 0 and 20.", "es": "Seguirían dando 0 y 20."}},
+        {"right": true, "text": {"en": "Shafts near the limit, accepted some of the time", "es": "Flechas cerca del límite, aceptadas a veces"},
+         "why": {"en": "The width of the doubtful zone shows only where the gauge changes its mind.", "es": "El ancho de la zona dudosa solo se ve donde el calibrador cambia de opinión."}},
+        {"text": {"en": "Nothing: a gauge that never wavers is perfect", "es": "Nada: un calibrador que nunca duda es perfecto"},
+         "why": {"en": "The shafts were too easy. Between two of them, the gauge may waver a good deal.", "es": "Las flechas fueron muy fáciles. Entre dos de ellas el calibrador puede dudar bastante."}}
+      ]
+    },
+    {
+      "text": {"en": "The gauge accepts half of the shafts of 24.947 mm, and the lower limit is 24.950. What does it do in production?", "es": "El calibrador acepta la mitad de las flechas de 24.947 mm y el límite inferior es 24.950. ¿Qué hace en producción?"},
+      "options": [
+        {"text": {"en": "It rejects some shafts that are large enough", "es": "Rechaza algunas flechas que sí miden bastante"},
+         "why": {"en": "That would happen if its switch point were above the limit.", "es": "Eso pasaría si su punto de cambio estuviera arriba del límite."}},
+        {"right": true, "text": {"en": "It lets some shafts through that are too small", "es": "Deja pasar algunas flechas demasiado chicas"},
+         "why": {"en": "It changes its mind 0.003 mm below the limit instead of on it: that is its bias.", "es": "Cambia de opinión 0.003 mm abajo del límite en lugar de justo en él: ese es su sesgo."}},
+        {"text": {"en": "It works well, since a half is what one expects", "es": "Funciona bien, porque la mitad es lo esperado"},
+         "why": {"en": "Half would be right for a shaft exactly on the limit.", "es": "La mitad sería correcta en una flecha justo en el límite."}}
+      ]
+    },
+    {
+      "text": {"en": "Why must the reference sizes come from a much better instrument?", "es": "¿Por qué los tamaños de referencia deben venir de un instrumento mucho mejor?"},
+      "options": [
+        {"text": {"en": "An auditor requires it for each go/no-go gauge", "es": "Un auditor lo exige para cada calibrador pasa/no pasa"},
+         "why": {"en": "The reason is in the arithmetic, audit or not.", "es": "La razón está en las cuentas, con auditoría o sin ella."}},
+        {"text": {"en": "The gauge would wear out against rough parts", "es": "El calibrador se gastaría con piezas rugosas"},
+         "why": {"en": "Wear is a different matter.", "es": "El desgaste es otro asunto."}},
+        {"right": true, "text": {"en": "Their errors would look like the gauge's own", "es": "Sus errores parecerían del propio calibrador"},
+         "why": {"en": "The curve is drawn against those sizes. A doubtful scale gives a doubtful curve.", "es": "La curva se dibuja contra esos tamaños. Una escala dudosa da una curva dudosa."}}
+      ]
+    }
+  ]
+}

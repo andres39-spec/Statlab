@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "A gage R&R study gives 33% of the study variation. Repeatability is 16% and reproducibility is 29%. Where do you start?", "es": "Un estudio R&R da 33% de la variación del estudio. La repetibilidad es 16% y la reproducibilidad 29%. ¿Por dónde empiezas?"},
+      "options": [
+        {"text": {"en": "Buy an instrument with a finer scale", "es": "Comprar un instrumento con escala más fina"},
+         "why": {"en": "The instrument repeats itself well. The same people would read the new one just as differently.", "es": "El instrumento se repite bien. Las mismas personas leerían el nuevo igual de distinto."}},
+        {"right": true, "text": {"en": "Agree on one way to hold and read the gauge", "es": "Acordar una sola forma de sostener y leer el instrumento"},
+         "why": {"en": "The larger share is the difference between people, and a common method is what removes it.", "es": "La parte mayor es la diferencia entre personas, y un método común es lo que la quita."}},
+        {"text": {"en": "Take more readings of every part from now on", "es": "Tomar más lecturas de cada pieza de ahora en adelante"},
+         "why": {"en": "Averaging one person's readings shrinks the smaller share and leaves the larger one untouched.", "es": "Promediar las lecturas de una persona reduce la parte menor y deja intacta la mayor."}}
+      ]
+    },
+    {
+      "text": {"en": "Your gage R&R is 5%, an excellent result. The customer measures the same pins and gets numbers 0.006 mm smaller. Can both be true?", "es": "Tu R&R es 5%, un resultado excelente. El cliente mide los mismos pernos y obtiene números 0.006 mm menores. ¿Pueden ser ciertas las dos cosas?"},
+      "options": [
+        {"right": true, "text": {"en": "Yes: your gauge may be wrong by the same amount every time", "es": "Sí: tu instrumento puede equivocarse siempre por lo mismo"},
+         "why": {"en": "The study compares readings with each other, so an error they all share never shows. Read a pin of known size.", "es": "El estudio compara lecturas entre sí, así que un error que todas comparten nunca aparece. Lee un perno de tamaño conocido."}},
+        {"text": {"en": "No: with 5% the readings must be right", "es": "No: con 5% las lecturas tienen que estar bien"},
+         "why": {"en": "5% says they agree with each other. They can agree on the wrong number.", "es": "5% dice que coinciden entre sí. Pueden coincidir en el número equivocado."}},
+        {"text": {"en": "No: the customer's gauge must be the worse one", "es": "No: el instrumento del cliente tiene que ser el malo"},
+         "why": {"en": "Maybe, but nothing here says so. Only a reference both can measure settles it.", "es": "Quizá, pero nada aquí lo dice. Solo lo resuelve una referencia que ambos puedan medir."}}
+      ]
+    },
+    {
+      "text": {"en": "Why hand the pins to each person in random order?", "es": "¿Por qué entregar los pernos a cada persona en orden aleatorio?"},
+      "options": [
+        {"text": {"en": "It makes the study quicker to run", "es": "Hace más rápido el estudio"},
+         "why": {"en": "It takes a little longer. The reason is what people remember.", "es": "Toma un poco más. La razón es lo que las personas recuerdan."}},
+        {"right": true, "text": {"en": "So that nobody can repeat the number they remember", "es": "Para que nadie pueda repetir el número que recuerda"},
+         "why": {"en": "In a fixed order, the second reading leans toward the first and the gauge looks better than it is.", "es": "En un orden fijo, la segunda lectura se acerca a la primera y el instrumento parece mejor de lo que es."}},
+        {"text": {"en": "To spread the large pins evenly among the people", "es": "Para repartir los pernos grandes entre las personas"},
+         "why": {"en": "Everyone measures every pin anyway, whatever the order.", "es": "De todos modos cada persona mide todos los pernos, en cualquier orden."}}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "A call center handles 8,000 calls a day, and 20 of 30 days are outside the P chart's limits. What should you try?", "es": "Un centro de llamadas atiende 8,000 llamadas al día y 20 de 30 días están fuera de los límites de la gráfica P. ¿Qué debes probar?"},
+      "options": [
+        {"right": true, "text": {"en": "A Laney P′ chart", "es": "Una gráfica P′ de Laney"},
+         "why": {"en": "It measures how much the rate really moves from day to day and sets the limits by that.", "es": "Mide cuánto se mueve de verdad la tasa de un día a otro y fija los límites con eso."}},
+        {"text": {"en": "Samples of 50 calls a day", "es": "Muestras de 50 llamadas al día"},
+         "why": {"en": "That hides the movement under noise and throws away what you know.", "es": "Eso esconde el movimiento bajo el ruido y tira lo que ya sabes."}},
+        {"text": {"en": "Twenty investigations", "es": "Veinte investigaciones"},
+         "why": {"en": "If two thirds of the days are \"special\", the limits are the problem.", "es": "Si dos tercios de los días son \"especiales\", el problema son los límites."}}
+      ]
+    },
+    {
+      "text": {"en": "The chart gives σ_z = 3.2. What does it say?", "es": "La gráfica da σ_z = 3.2. ¿Qué dice?"},
+      "options": [
+        {"right": true, "text": {"en": "The days vary about 3 times more than chance alone would", "es": "Los días varían unas 3 veces más que por puro azar"},
+         "why": {"en": "With σ_z near 1, the ordinary P chart would do.", "es": "Con σ_z cerca de 1 bastaría la gráfica P normal."}},
+        {"text": {"en": "A signal appears 3.2 standard deviations from the center line", "es": "Una señal aparece a 3.2 desviaciones estándar del centro"},
+         "why": {"en": "The limits stay at three, of a larger standard deviation.", "es": "Los límites siguen a tres, de una desviación estándar más grande."}},
+        {"text": {"en": "The process has 3.2 times more defectives than it should have", "es": "El proceso tiene 3.2 veces más defectuosas de las que debería"},
+         "why": {"en": "It speaks of how much the rate moves, not how high it is.", "es": "Habla de cuánto se mueve la tasa, no de qué tan alta es."}}
+      ]
+    },
+    {
+      "text": {"en": "After the change to the P′ chart no day is outside. Is the work done?", "es": "Después de cambiar a la gráfica P′ ningún día queda fuera. ¿Ya terminó el trabajo?"},
+      "options": [
+        {"text": {"en": "Yes: the process has been shown to be good", "es": "Sí: quedó demostrado que el proceso es bueno"},
+         "why": {"en": "It has been shown to be predictable, at whatever rate it has.", "es": "Quedó demostrado que es predecible, con la tasa que tenga."}},
+        {"right": true, "text": {"en": "No: the daily swings are still there to reduce", "es": "No: los vaivenes diarios siguen ahí, por reducir"},
+         "why": {"en": "The chart stopped the false alarms. If the swings cost money, they are the next project.", "es": "La gráfica quitó las falsas alarmas. Si los vaivenes cuestan dinero, son el siguiente proyecto."}},
+        {"text": {"en": "No: go back to the P chart, which is stricter", "es": "No: hay que volver a la gráfica P, que es más estricta"},
+         "why": {"en": "Strict and wrong is no help.", "es": "Estricta y equivocada no ayuda."}}
+      ]
+    }
+  ]
+}

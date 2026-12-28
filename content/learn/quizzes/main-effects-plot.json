@@ -1,0 +1,34 @@
+{
+  "questions": [
+    {
+      "text": {"en": "A line on the main effects plot is nearly flat. What can you say about that factor?", "es": "Una línea de la gráfica de efectos principales es casi plana. ¿Qué puedes decir de ese factor?"},
+      "options": [
+        {"right": true, "text": {"en": "On average it changes little; check its interactions", "es": "En promedio cambia poco; revisa sus interacciones"},
+         "why": {"en": "It could raise the result in one oven and lower it in the other, and look flat.", "es": "Podría subir el resultado en un horno y bajarlo en el otro, y verse plano."}},
+        {"text": {"en": "It has no influence and can be forgotten", "es": "No influye y se puede olvidar"},
+         "why": {"en": "Not before looking at the interaction plot.", "es": "No antes de ver la gráfica de interacción."}},
+        {"text": {"en": "Its two levels were set the wrong way round", "es": "Sus dos niveles se pusieron al revés"},
+         "why": {"en": "That would turn the slope round, not flatten it.", "es": "Eso invertiría la pendiente, no la aplanaría."}}
+      ]
+    },
+    {
+      "text": {"en": "The line for speed is steep on the plot. Does that prove that speed matters?", "es": "La línea de la velocidad se ve empinada en la gráfica. ¿Eso prueba que la velocidad importa?"},
+      "options": [
+        {"right": true, "text": {"en": "No: compare the change with the noise", "es": "No: compara el cambio con el ruido"},
+         "why": {"en": "The scale can make anything look steep. A test sets the effect against the scatter between equal runs.", "es": "La escala puede hacer empinado cualquier cosa. Una prueba compara el efecto con la dispersión entre corridas iguales."}},
+        {"text": {"en": "Yes: the steepest line is always significant", "es": "Sí: la línea más empinada siempre es significativa"},
+         "why": {"en": "In an experiment where nothing matters, one line is still the steepest.", "es": "En un experimento donde nada importa, alguna línea sigue siendo la más empinada."}},
+        {"text": {"en": "Yes, if it crosses the line of the mean", "es": "Sí, si cruza la línea de la media"},
+         "why": {"en": "Every line does.", "es": "Todas la cruzan."}}
+      ]
+    },
+    {
+      "text": {"en": "The average strength is 41 at 150 °C and 47 at 170 °C. What is the main effect of temperature?", "es": "La resistencia promedio es 41 a 150 °C y 47 a 170 °C. ¿Cuál es el efecto principal de la temperatura?"},
+      "answer": 6, "tolerance": 0.01,
+      "why": {"en": "47 − 41 = 6, for the change of 20 °C.", "es": "47 − 41 = 6, por el cambio de 20 °C."},
+      "hint": {"en": "Subtract the average at the low level from the one at the high level.", "es": "Resta el promedio del nivel bajo al del nivel alto."},
+      "traps": [{"value": 3, "why": {"en": "That is the coefficient, half the effect.", "es": "Ese es el coeficiente, la mitad del efecto."}},
+        {"value": 0.3, "why": {"en": "That is the change per degree. The effect goes from the low level to the high one.", "es": "Ese es el cambio por grado. El efecto va del nivel bajo al alto."}}]
+    }
+  ]
+}

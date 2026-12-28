@@ -1,0 +1,34 @@
+# Asks GitHub to propose newer versions once a month, one pull request for each kind, which CI checks
+# like any other. Left out, since they move by hand: wasm-bindgen and binaryen, whose versions
+# scripts/rust/cargo.sh installs too, and the referee's Python, whose exact versions the reference
+# files were written with. Alerts about security holes don't depend on this file.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: monthly
+    ignore:
+      - dependency-name: "wasm-bindgen*"
+      - dependency-name: js-sys
+      - dependency-name: web-sys
+    groups:
+      libraries:
+        patterns: ["*"]
+        update-types: [minor, patch]
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    ignore:
+      - dependency-name: binaryen
+    groups:
+      tools:
+        patterns: ["*"]

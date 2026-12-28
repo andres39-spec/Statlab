@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "What is a robust setting?", "es": "¿Qué es un ajuste robusto?"},
+      "options": [
+        {"text": {"en": "One that the operators can't change", "es": "Uno que los operadores no pueden cambiar"},
+         "why": {"en": "That is a locked setting, a different and useful idea.", "es": "Eso es un ajuste con candado, otra idea útil."}},
+        {"right": true, "text": {"en": "One that works well whatever the conditions", "es": "Uno que funciona bien en cualquier condición"},
+         "why": {"en": "Hot or cold, new tip or worn: the product comes out nearly the same.", "es": "Con calor o frío, punta nueva o gastada: el producto sale casi igual."}},
+        {"text": {"en": "One that gives the highest average result", "es": "Uno que da el promedio más alto"},
+         "why": {"en": "A high average can come with wide swings.", "es": "Un promedio alto puede traer grandes vaivenes."}}
+      ]
+    },
+    {
+      "text": {"en": "The outer array repeats each run with new and with worn tips. Why not simply always use new tips?", "es": "El arreglo externo repite cada corrida con puntas nuevas y gastadas. ¿Por qué no usar siempre puntas nuevas?"},
+      "options": [
+        {"text": {"en": "Worn tips give a better weld on average", "es": "Las puntas gastadas sueldan mejor en promedio"},
+         "why": {"en": "That isn't assumed. The wear is noise to be withstood.", "es": "Eso no se supone. El desgaste es ruido que hay que aguantar."}},
+        {"right": true, "text": {"en": "In production the tips will wear", "es": "En producción las puntas se van a gastar"},
+         "why": {"en": "The experiment looks for settings that stand it.", "es": "El experimento busca ajustes que lo aguanten."}},
+        {"text": {"en": "To save on the number of new tips used", "es": "Para ahorrar puntas nuevas"},
+         "why": {"en": "It is done on purpose, and it costs runs.", "es": "Se hace a propósito, y cuesta corridas."}}
+      ]
+    },
+    {
+      "text": {"en": "The best level of each factor was picked from the tables, and that exact combination was never run. What is needed?", "es": "Se eligió de las tablas el mejor nivel de cada factor, y esa combinación exacta nunca se corrió. ¿Qué hace falta?"},
+      "options": [
+        {"text": {"en": "Nothing: the array guarantees the best one", "es": "Nada: el arreglo garantiza la mejor"},
+         "why": {"en": "It guarantees balance, not the absence of interactions.", "es": "Garantiza balance, no que no haya interacciones."}},
+        {"right": true, "text": {"en": "Confirmation runs at that combination", "es": "Corridas de confirmación en esa combinación"},
+         "why": {"en": "The prediction adds up separate effects. If the factors interact, it can be far off.", "es": "La predicción suma efectos separados. Si los factores interactúan, puede fallar por mucho."}},
+        {"text": {"en": "A larger array with the same factors", "es": "Un arreglo más grande con los mismos factores"},
+         "why": {"en": "A few confirmation runs settle it at a fraction of the cost.", "es": "Unas corridas de confirmación lo resuelven por una fracción del costo."}}
+      ]
+    }
+  ]
+}

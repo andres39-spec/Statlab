@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "Why does the search for one dominant cause make sense when twenty things vary?", "es": "¿Por qué tiene sentido buscar una causa dominante cuando varían veinte cosas?"},
+      "options": [
+        {"text": {"en": "Because only one thing at a time can really go wrong", "es": "Porque solo una cosa a la vez puede salir mal"},
+         "why": {"en": "Many go wrong a little. One usually does most of the harm.", "es": "Muchas salen un poco mal. Una casi siempre hace la mayor parte del daño."}},
+        {"right": true, "text": {"en": "Causes add as squares, so the largest rules", "es": "Las causas se suman como cuadrados, así que manda la mayor"},
+         "why": {"en": "A cause of 10 and one of 3 give 10.4 together. Removing the 3 leaves 10; removing the 10 leaves 3.", "es": "Una causa de 10 y una de 3 dan juntas 10.4. Quitar la de 3 deja 10; quitar la de 10 deja 3."}},
+        {"text": {"en": "Because the other nineteen can be left out of control", "es": "Porque las otras diecinueve se pueden descuidar"},
+         "why": {"en": "They still need their usual controls. They just don't explain this problem.", "es": "Siguen necesitando sus controles normales. Solo que no explican este problema."}}
+      ]
+    },
+    {
+      "text": {"en": "The team has 25 ideas from a brainstorm. What does this approach do first?", "es": "El equipo tiene 25 ideas de una lluvia de ideas. ¿Qué hace primero este enfoque?"},
+      "options": [
+        {"text": {"en": "Tests all 25 in one large experiment", "es": "Prueba las 25 en un gran experimento"},
+         "why": {"en": "It costs dozens of runs, and the real cause may not be on the list.", "es": "Cuesta docenas de corridas, y la causa real puede no estar en la lista."}},
+        {"right": true, "text": {"en": "Asks the parts where and when the problem shows", "es": "Pregunta a las piezas dónde y cuándo aparece el problema"},
+         "why": {"en": "One clue, such as \"always on the left side\", clears most of the list at once.", "es": "Una pista, como \"siempre del lado izquierdo\", descarta de golpe casi toda la lista."}},
+        {"text": {"en": "Has the team vote, and tests the top three", "es": "Pone a votar al equipo y prueba las tres primeras"},
+         "why": {"en": "If the cause were well known, it would have been fixed already.", "es": "Si la causa fuera conocida, ya estaría arreglada."}}
+      ]
+    },
+    {
+      "text": {"en": "Before the search, the gauge is checked. What would happen with a poor one?", "es": "Antes de la búsqueda se revisa el calibrador. ¿Qué pasaría con uno malo?"},
+      "options": [
+        {"text": {"en": "The search would take somewhat longer than planned", "es": "La búsqueda tomaría algo más de lo planeado"},
+         "why": {"en": "It would lead to the wrong place, however long it took.", "es": "Llevaría al lugar equivocado, sin importar cuánto tomara."}},
+        {"text": {"en": "Nothing, since the search looks only at differences", "es": "Nada, porque la búsqueda solo mira diferencias"},
+         "why": {"en": "A constant bias does cancel out. The scatter doesn't.", "es": "Un sesgo constante sí se cancela. La dispersión no."}},
+        {"right": true, "text": {"en": "Good and bad parts would change places at random", "es": "Las piezas buenas y malas cambiarían de lugar al azar"},
+         "why": {"en": "The clues come from comparing them. If the labels are wrong, so are the clues.", "es": "Las pistas salen de compararlas. Si las etiquetas están mal, las pistas también."}}
+      ]
+    }
+  ]
+}

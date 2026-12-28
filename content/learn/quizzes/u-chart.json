@@ -1,0 +1,33 @@
+{
+  "questions": [
+    {
+      "text": {"en": "Rolls of fabric have between 80 and 300 m². What should you plot?", "es": "Los rollos de tela tienen entre 80 y 300 m². ¿Qué debes graficar?"},
+      "options": [
+        {"right": true, "text": {"en": "Defects per square meter of each roll", "es": "Defectos por metro cuadrado de cada rollo"},
+         "why": {"en": "A U chart divides by the size and gives larger rolls tighter limits.", "es": "Una gráfica U divide entre el tamaño y da límites más cerrados a los rollos grandes."}},
+        {"text": {"en": "Defects on each roll, as they are counted", "es": "Defectos por rollo, tal como se cuentan"},
+         "why": {"en": "Large rolls would look bad only for being large.", "es": "Los rollos grandes se verían mal solo por ser grandes."}},
+        {"text": {"en": "The share of rolls with at least one defect", "es": "La fracción de rollos con al menos un defecto"},
+         "why": {"en": "Nearly every large roll has one, so that says little.", "es": "Casi todos los rollos grandes tienen uno, así que eso dice poco."}}
+      ]
+    },
+    {
+      "text": {"en": "A roll of 250 m² has 15 defects. How many defects per 100 m² is that?", "es": "Un rollo de 250 m² tiene 15 defectos. ¿Cuántos defectos por 100 m² son?"},
+      "answer": 6, "tolerance": 0.01,
+      "why": {"en": "15 / 250 × 100 = 6.", "es": "15 / 250 × 100 = 6."},
+      "hint": {"en": "How many times do 100 m² fit in 250?", "es": "¿Cuántas veces caben 100 m² en 250?"},
+      "traps": [{"value": 0.06, "why": {"en": "That is per square meter. The question asks for 100 m².", "es": "Eso es por metro cuadrado. La pregunta pide 100 m²."}}]
+    },
+    {
+      "text": {"en": "Two rolls have the same rate, 0.09 defects per m². The small one is inside its limits and the large one outside. Is the chart wrong?", "es": "Dos rollos tienen la misma tasa, 0.09 defectos por m². El chico está dentro de sus límites y el grande fuera. ¿La gráfica está mal?"},
+      "options": [
+        {"text": {"en": "Yes: the same rate must give the same verdict", "es": "Sí: la misma tasa debe dar el mismo veredicto"},
+         "why": {"en": "The rate is the same; how sure we are of it isn't.", "es": "La tasa es la misma; lo seguros que estamos de ella, no."}},
+        {"right": true, "text": {"en": "No: a large roll gives stronger evidence", "es": "No: un rollo grande da evidencia más fuerte"},
+         "why": {"en": "On few square meters a high rate is easily luck. On many, it isn't.", "es": "En pocos metros cuadrados una tasa alta fácilmente es suerte. En muchos, no."}},
+        {"text": {"en": "Yes: a U chart needs rolls of equal size", "es": "Sí: la gráfica U necesita rollos del mismo tamaño"},
+         "why": {"en": "Rolls of different sizes are exactly what it is for.", "es": "Justo sirve para rollos de tamaños distintos."}}
+      ]
+    }
+  ]
+}

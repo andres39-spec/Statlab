@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "The 95% confidence interval for a mean fill is 499.2 to 500.4 mL. How do you read it?", "es": "El intervalo de confianza de 95% para la media de llenado es 499.2 a 500.4 mL. ¿Cómo lo lees?"},
+      "options": [
+        {"text": {"en": "95% of the next samples will have their mean in there", "es": "95% de las siguientes muestras tendrá su media ahí"},
+         "why": {"en": "The next means scatter too, and around the true mean rather than this one.", "es": "Las siguientes medias también se dispersan, y alrededor de la media real, no de esta."}},
+        {"right": true, "text": {"en": "The process's mean is likely somewhere in there", "es": "La media del proceso está probablemente ahí dentro"},
+         "why": {"en": "The method behind it catches the true mean for 95 of every 100 samples.", "es": "El método que lo produce atrapa la media real en 95 de cada 100 muestras."}},
+        {"text": {"en": "95% of the bottles hold between 499.2 and 500.4 mL", "es": "95% de las botellas trae entre 499.2 y 500.4 mL"},
+         "why": {"en": "That would be a range for single bottles, which is much wider.", "es": "Ese sería un rango para botellas sueltas, que es mucho más ancho."}}
+      ]
+    },
+    {
+      "text": {"en": "You want an interval half as wide. About how many times more data do you need?", "es": "Quieres un intervalo de la mitad de ancho. ¿Cuántas veces más datos necesitas, más o menos?"},
+      "options": [
+        {"right": true, "text": {"en": "Four times", "es": "Cuatro veces"},
+         "why": {"en": "The width falls with the square root of the number of values.", "es": "El ancho baja con la raíz cuadrada del número de valores."}},
+        {"text": {"en": "Half", "es": "La mitad"},
+         "why": {"en": "Fewer data make it wider.", "es": "Con menos datos se ensancha."}},
+        {"text": {"en": "Twice", "es": "Dos veces"},
+         "why": {"en": "Twice the data makes it only about 30% narrower.", "es": "Con el doble de datos solo se cierra cerca de 30%."}}
+      ]
+    },
+    {
+      "text": {"en": "The interval for the time saved by a new method runs from −0.5 to 6 minutes. What is a fair summary?", "es": "El intervalo del tiempo ahorrado con un método nuevo va de −0.5 a 6 minutos. ¿Cuál es un resumen justo?"},
+      "options": [
+        {"text": {"en": "It saves 2.75 minutes, the middle of the interval", "es": "Ahorra 2.75 minutos, el centro del intervalo"},
+         "why": {"en": "That is the best single guess. Quoted alone, it hides how unsure it is.", "es": "Esa es la mejor estimación. Citada sola, esconde lo incierta que es."}},
+        {"right": true, "text": {"en": "It may save a lot or nothing, so get more data", "es": "Puede ahorrar mucho o nada: hacen falta más datos"},
+         "why": {"en": "0 is inside, and so are gains well worth having. The study was too small to settle it.", "es": "El 0 está dentro, y también ganancias que valen la pena. El estudio fue muy chico para resolverlo."}},
+        {"text": {"en": "The new method makes no difference", "es": "El método nuevo no hace diferencia"},
+         "why": {"en": "0 is only one of the values that fit the data, and 5 fits as well.", "es": "El 0 es solo uno de los valores que concuerdan con los datos, y el 5 también."}}
+      ]
+    }
+  ]
+}

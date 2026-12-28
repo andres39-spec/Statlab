@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "When is it time for a response surface design?", "es": "¿Cuándo es momento de un diseño de superficie de respuesta?"},
+      "options": [
+        {"right": true, "text": {"en": "When two or three factors matter and the best point is near", "es": "Cuando importan dos o tres factores y el mejor punto está cerca"},
+         "why": {"en": "It spends more runs per factor to see the curve around the optimum.", "es": "Gasta más corridas por factor para ver la curva alrededor del óptimo."}},
+        {"text": {"en": "When a straight line explains the results well", "es": "Cuando una recta explica bien los resultados"},
+         "why": {"en": "Then follow the slope first; the best point is somewhere else.", "es": "Entonces sigue primero la pendiente; el mejor punto está en otro lado."}},
+        {"text": {"en": "At the start, with all of the factors that anyone suspects", "es": "Al principio, con todos los factores que alguien sospeche"},
+         "why": {"en": "With eight factors it needs far too many runs. Screen first.", "es": "Con ocho factores necesita demasiadas corridas. Filtra primero."}}
+      ]
+    },
+    {
+      "text": {"en": "The analysis gives a saddle point. What is it?", "es": "El análisis da un punto silla. ¿Qué es?"},
+      "options": [
+        {"right": true, "text": {"en": "A top in one direction and a bottom in another", "es": "Una cima en una dirección y un fondo en otra"},
+         "why": {"en": "Like a mountain pass. The best settings lie on an edge of the region, not at that point.", "es": "Como un paso entre montañas. Los mejores ajustes están en un borde de la región, no en ese punto."}},
+        {"text": {"en": "A sign that the data hold a mistake", "es": "Una señal de que los datos tienen un error"},
+         "why": {"en": "It is one of the shapes a surface can have.", "es": "Es una de las formas que puede tener una superficie."}},
+        {"text": {"en": "The best combination of the settings tried", "es": "La mejor combinación de los ajustes probados"},
+         "why": {"en": "From a saddle you can always climb further.", "es": "Desde una silla siempre se puede subir más."}}
+      ]
+    },
+    {
+      "text": {"en": "The model puts the maximum at 230 °C, and the runs covered 180 to 210 °C. What do you do?", "es": "El modelo pone el máximo en 230 °C y las corridas cubrieron de 180 a 210 °C. ¿Qué haces?"},
+      "options": [
+        {"text": {"en": "Discard the model, since it left the region", "es": "Desechar el modelo, porque se salió de la región"},
+         "why": {"en": "Inside the region it may be very good.", "es": "Dentro de la región puede ser muy bueno."}},
+        {"right": true, "text": {"en": "Move the next runs that way and look", "es": "Mover hacia allá las siguientes corridas y ver"},
+         "why": {"en": "The formula knows nothing beyond 210 °C. Take it as a direction.", "es": "La fórmula no sabe nada más allá de 210 °C. Tómalo como una dirección."}},
+        {"text": {"en": "Set the process at 230 °C, as the model says", "es": "Poner el proceso a 230 °C, como dice el modelo"},
+         "why": {"en": "That is a guess outside the data, and 230 °C may burn the part.", "es": "Eso es adivinar fuera de los datos, y 230 °C puede quemar la pieza."}}
+      ]
+    }
+  ]
+}

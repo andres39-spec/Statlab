@@ -1,0 +1,45 @@
+# Builds the site for Cloudflare Workers Builds, which starts from nothing each time and stops a
+# build that takes too long: here the compiled libraries stay between builds. The site goes on the
+# release site-builds as site-<commit>.tar.gz with its SHA-256, and Workers Builds, building the
+# same commit, takes it from there (scripts/rust/cargo.sh) and deploys it. This workflow deploys
+# nothing and holds no Cloudflare token. `cargo xtask site-publish` does the work.
+name: Site
+
+on:
+  push:
+    branches: ['**']
+
+permissions:
+  contents: write
+
+jobs:
+  site:
+    name: Build the site for Cloudflare
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      # The commit the site says it is, as in a build of Cloudflare's own.
+      WORKERS_CI_COMMIT_SHA: ${{ github.sha }}
+    steps:
+      # Tells Workers Builds, which may be waiting already, that the site is on its way.
+      - run: |
+          gh release view site-builds >/dev/null 2>&1 || gh release create site-builds --prerelease --title "Site builds" --notes "The site as GitHub Actions builds it from each commit, for Cloudflare to deploy. Not a release of StatLab." || true
+          echo started > "site-$GITHUB_SHA.started"
+          gh release upload site-builds "site-$GITHUB_SHA.started" --clobber
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: sh scripts/rust/cargo.sh --version
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - run: npm run build
+      - run: cargo xtask site-publish "$GITHUB_SHA"
+      # Workers Builds then builds the site itself rather than wait.
+      - if: failure() || cancelled()
+        run: |
+          echo failed > "site-$GITHUB_SHA.failed"
+          gh release upload site-builds "site-$GITHUB_SHA.failed" --clobber

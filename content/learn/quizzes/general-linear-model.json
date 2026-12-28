@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "Three machines are compared, and the bars they cut have different diameters. What does a covariate do?", "es": "Se comparan tres máquinas y las barras que cortan tienen distinto diámetro. ¿Qué hace una covariable?"},
+      "options": [
+        {"text": {"en": "Shows which diameter is the best for each machine", "es": "Muestra qué diámetro es mejor en cada máquina"},
+         "why": {"en": "For that you would need the interaction as well.", "es": "Para eso haría falta también la interacción."}},
+        {"text": {"en": "Leaves out the bars with an unusual diameter", "es": "Deja fuera las barras de diámetro raro"},
+         "why": {"en": "All the bars stay in.", "es": "Todas las barras se quedan."}},
+        {"right": true, "text": {"en": "Compares the machines as if all bars were alike", "es": "Compara las máquinas como si las barras fueran iguales"},
+         "why": {"en": "Part of the difference came from the bars. The model takes it out before comparing.", "es": "Parte de la diferencia venía de las barras. El modelo la quita antes de comparar."}}
+      ]
+    },
+    {
+      "text": {"en": "One machine has 12 parts and another 4. Why look at fitted means and not plain averages?", "es": "Una máquina tiene 12 piezas y otra 4. ¿Por qué mirar las medias ajustadas y no los promedios simples?"},
+      "options": [
+        {"text": {"en": "Fitted ones are always closer to the target", "es": "Las ajustadas siempre quedan más cerca del objetivo"},
+         "why": {"en": "They know nothing of a target.", "es": "No saben nada de un objetivo."}},
+        {"text": {"en": "Plain ones can't be worked out from 4 parts", "es": "Los simples no se pueden calcular con 4 piezas"},
+         "why": {"en": "They can. They compare unlike things.", "es": "Sí se puede. Comparan cosas distintas."}},
+        {"right": true, "text": {"en": "Plain ones mix in what else differed", "es": "Los simples mezclan lo demás que difería"},
+         "why": {"en": "If the four came mostly from the easy material, their average flatters the machine.", "es": "Si las cuatro fueron casi todas de material fácil, su promedio favorece a la máquina."}}
+      ]
+    },
+    {
+      "text": {"en": "The interaction machine × material is significant. Which comparison is useful?", "es": "La interacción máquina × material es significativa. ¿Qué comparación sirve?"},
+      "options": [
+        {"text": {"en": "The overall averages of the machines", "es": "Los promedios generales de las máquinas"},
+         "why": {"en": "They hide that the ranking changes with the material.", "es": "Esconden que el orden cambia con el material."}},
+        {"text": {"en": "The overall averages of the materials", "es": "Los promedios generales de los materiales"},
+         "why": {"en": "The same trouble from the other side.", "es": "El mismo problema del otro lado."}},
+        {"right": true, "text": {"en": "The machines within each material", "es": "Las máquinas dentro de cada material"},
+         "why": {"en": "The best machine isn't the same for all of them.", "es": "La mejor máquina no es la misma para todos."}}
+      ]
+    }
+  ]
+}

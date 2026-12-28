@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "A pump stopped because its fuse blew, because the bearing seized, because it had no oil, because the oil line was clogged with chips. Where should the team aim?", "es": "Una bomba paró porque se fundió el fusible, porque se amarró el balero, porque no tenía aceite, porque la línea de aceite se tapó con rebaba. ¿A qué debe apuntar el equipo?"},
+      "options": [
+        {"right": true, "text": {"en": "To keeping chips out of the oil line", "es": "A que no entre rebaba a la línea de aceite"},
+         "why": {"en": "It is the deepest cause found so far that the team can act on, and stopping it prevents all the steps above.", "es": "Es la causa más profunda encontrada hasta ahora sobre la que el equipo puede actuar, y al detenerla se evitan todos los pasos de arriba."}},
+        {"text": {"en": "To a new bearing, since the old one was the part that failed", "es": "A un balero nuevo, porque el viejo fue la pieza que falló"},
+         "why": {"en": "A new bearing without oil seizes as well.", "es": "Un balero nuevo sin aceite también se amarra."}},
+        {"text": {"en": "To a stronger fuse, which would stop it from blowing again", "es": "A un fusible más fuerte, para que no se vuelva a fundir"},
+         "why": {"en": "The bearing would still seize, now with nothing to protect the motor.", "es": "El balero se seguiría amarrando, y ahora sin nada que proteja el motor."}}
+      ]
+    },
+    {
+      "text": {"en": "The fifth answer is \"because the operator was careless\". What is wrong with stopping there?", "es": "La quinta respuesta es \"porque el operador se descuidó\". ¿Qué tiene de malo detenerse ahí?"},
+      "options": [
+        {"text": {"en": "It should name the operator, so the plant can train that person", "es": "Debería nombrar al operador, para que la planta lo capacite"},
+         "why": {"en": "The next person at the same station would make the same slip.", "es": "La siguiente persona en la misma estación tendría el mismo descuido."}},
+        {"right": true, "text": {"en": "It blames a person and gives nothing to change", "es": "Culpa a una persona y no da nada que cambiar"},
+         "why": {"en": "Ask what let one slip become a defect: a missing stop, a hidden label, a rushed changeover. That can be changed.", "es": "Pregunta qué permitió que un descuido se volviera defecto: un tope que falta, una etiqueta escondida, un cambio con prisa. Eso sí se puede cambiar."}},
+        {"text": {"en": "Nothing, because it is the fifth answer and five is the rule", "es": "Nada, porque es la quinta respuesta y la regla es cinco"},
+         "why": {"en": "Five is a habit, not a rule. Stop when you reach something the team can act on.", "es": "Cinco es una costumbre, no una regla. Detente cuando llegues a algo sobre lo que el equipo pueda actuar."}}
+      ]
+    },
+    {
+      "text": {"en": "How do you know that a \"because\" in the chain is true?", "es": "¿Cómo sabes que un \"porque\" de la cadena es cierto?"},
+      "options": [
+        {"right": true, "text": {"en": "Go and check it on the machine or in the data", "es": "Ir a comprobarlo en la máquina o en los datos"},
+         "why": {"en": "The technique produces ideas quickly, and each link is only an idea until someone looks.", "es": "La técnica produce ideas rápido, y cada eslabón es solo una idea hasta que alguien va a ver."}},
+        {"text": {"en": "The chain reads well from the bottom back to the top", "es": "La cadena se lee bien de abajo hacia arriba"},
+         "why": {"en": "That shows it is consistent. A consistent story can still be false.", "es": "Eso muestra que es coherente. Una historia coherente también puede ser falsa."}},
+        {"text": {"en": "The most experienced person in the room agrees with it", "es": "La persona con más experiencia de la sala está de acuerdo"},
+         "why": {"en": "Experience is a good place to look first, and it is often wrong about a problem that has lasted for months.", "es": "La experiencia sirve para saber dónde ver primero, y muchas veces se equivoca en un problema que lleva meses."}}
+      ]
+    }
+  ]
+}

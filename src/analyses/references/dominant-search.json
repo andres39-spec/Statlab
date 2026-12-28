@@ -1,0 +1,3919 @@
+{
+ "source": "scripts/references/dominantSearch.py (exact fractions and mpmath at 40 digits)",
+ "cases": [
+  {
+   "name": "The gear pumps (the components search article)",
+   "command": "components",
+   "input": {
+    "kind": "components",
+    "runs": [
+     {
+      "stage": 1,
+      "name": "Start",
+      "best": 4.82,
+      "worst": 4.31
+     },
+     {
+      "stage": 1,
+      "name": "Reassembly 1",
+      "best": 4.79,
+      "worst": 4.35
+     },
+     {
+      "stage": 1,
+      "name": "Reassembly 2",
+      "best": 4.83,
+      "worst": 4.33
+     },
+     {
+      "stage": 2,
+      "name": "Relief valve",
+      "best": 4.81,
+      "worst": 4.34
+     },
+     {
+      "stage": 2,
+      "name": "Shaft seal",
+      "best": 4.8,
+      "worst": 4.32
+     },
+     {
+      "stage": 2,
+      "name": "Idler gear",
+      "best": 4.63,
+      "worst": 4.51
+     },
+     {
+      "stage": 2,
+      "name": "End cover",
+      "best": 4.53,
+      "worst": 4.62
+     },
+     {
+      "stage": 2,
+      "name": "Housing",
+      "best": 4.84,
+      "worst": 4.3
+     },
+     {
+      "stage": 2,
+      "name": "Drive gear and shaft",
+      "best": 4.79,
+      "worst": 4.36
+     },
+     {
+      "stage": 3,
+      "name": "Idler gear + End cover",
+      "best": 4.34,
+      "worst": 4.8
+     }
+    ]
+   },
+   "output": {
+    "kind": "components",
+    "readings": 3,
+    "best": [
+     4.82,
+     4.79,
+     4.83
+    ],
+    "worst": [
+     4.31,
+     4.35,
+     4.33
+    ],
+    "medianBest": 4.82,
+    "medianWorst": 4.33,
+    "rangeBest": 0.04,
+    "rangeWorst": 0.04,
+    "higherBetter": true,
+    "bigD": 0.49,
+    "smallD": 0.04,
+    "ratio": 12.25,
+    "ratioNeeded": 1.25,
+    "separated": true,
+    "passes": true,
+    "d2": 1.8053774760309116,
+    "df": 4,
+    "t": 2.7764451051977943,
+    "sigma": 0.022156031373527073,
+    "halfWidth": 0.061515004857638014,
+    "bestLimits": [
+     4.758484995142362,
+     4.881515004857638
+    ],
+    "worstLimits": [
+     4.268484995142362,
+     4.391515004857638
+    ],
+    "bandsOverlap": false,
+    "swaps": [
+     {
+      "row": 3,
+      "stage": 2,
+      "name": "Relief valve",
+      "members": [
+       0
+      ],
+      "best": 4.81,
+      "worst": 4.34,
+      "bestPlace": "inside",
+      "worstPlace": "inside",
+      "verdict": "unimportant"
+     },
+     {
+      "row": 4,
+      "stage": 2,
+      "name": "Shaft seal",
+      "members": [
+       1
+      ],
+      "best": 4.8,
+      "worst": 4.32,
+      "bestPlace": "inside",
+      "worstPlace": "inside",
+      "verdict": "unimportant"
+     },
+     {
+      "row": 5,
+      "stage": 2,
+      "name": "Idler gear",
+      "members": [
+       2
+      ],
+      "best": 4.63,
+      "worst": 4.51,
+      "bestPlace": "toward",
+      "worstPlace": "toward",
+      "verdict": "important"
+     },
+     {
+      "row": 6,
+      "stage": 2,
+      "name": "End cover",
+      "members": [
+       3
+      ],
+      "best": 4.53,
+      "worst": 4.62,
+      "bestPlace": "toward",
+      "worstPlace": "toward",
+      "verdict": "important"
+     },
+     {
+      "row": 7,
+      "stage": 2,
+      "name": "Housing",
+      "members": [
+       4
+      ],
+      "best": 4.84,
+      "worst": 4.3,
+      "bestPlace": "inside",
+      "worstPlace": "inside",
+      "verdict": "unimportant"
+     },
+     {
+      "row": 8,
+      "stage": 2,
+      "name": "Drive gear and shaft",
+      "members": [
+       5
+      ],
+      "best": 4.79,
+      "worst": 4.36,
+      "bestPlace": "inside",
+      "worstPlace": "inside",
+      "verdict": "unimportant"
+     },
+     {
+      "row": 9,
+      "stage": 3,
+      "name": "Idler gear + End cover",
+      "members": [
+       2,
+       3
+      ],
+      "best": 4.34,
+      "worst": 4.8,
+      "bestPlace": "toward",
+      "worstPlace": "toward",
+      "verdict": "dominant"
+     }
+    ],
+    "items": [
+     "Relief valve",
+     "Shaft seal",
+     "Idler gear",
+     "End cover",
+     "Housing",
+     "Drive gear and shaft"
+    ],
+    "itemVerdicts": [
+     "unimportant",
+     "unimportant",
+     "important",
+     "important",
+     "unimportant",
+     "unimportant"
+    ],
+    "important": [
+     2,
+     3
+    ],
+    "dominant": [],
+    "factorial": {
+     "factors": [
+      2,
+      3
+     ],
+     "tooMany": false,
+     "complete": true,
+     "cells": [
+      {
+       "levels": [
+        false,
+        false
+       ],
+       "n": 8,
+       "mean": 4.33125
+      },
+      {
+       "levels": [
+        true,
+        false
+       ],
+       "n": 2,
+       "mean": 4.52
+      },
+      {
+       "levels": [
+        false,
+        true
+       ],
+       "n": 2,
+       "mean": 4.625
+      },
+      {
+       "levels": [
+        true,
+        true
+       ],
+       "n": 8,
+       "mean": 4.81
+      }
+     ],
+     "missing": 0,
+     "leftOut": 0,
+     "effects": [
+      {
+       "term": [
+        0
+       ],
+       "effect": 0.186875,
+       "se": 0.012385598065706143,
+       "t": 15.08808852092728,
+       "p": 0.00011246102856153262
+      },
+      {
+       "term": [
+        1
+       ],
+       "effect": 0.291875,
+       "se": 0.012385598065706143,
+       "t": 23.56567671997672,
+       "p": 1.9223654441108095e-05
+      },
+      {
+       "term": [
+        0,
+        1
+       ],
+       "effect": -0.001875,
+       "se": 0.012385598065706143,
+       "t": -0.15138550355445432,
+       "p": 0.8869997229528516
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "The pouch seals (the variables search article)",
+   "command": "variables",
+   "input": {
+    "kind": "variables",
+    "runs": [
+     {
+      "stage": 1,
+      "name": null,
+      "best": 18.2,
+      "worst": 9.6
+     },
+     {
+      "stage": 1,
+      "name": null,
+      "best": 17.8,
+      "worst": 10.3
+     },
+     {
+      "stage": 1,
+      "name": null,
+      "best": 18.4,
+      "worst": 10.0
+     },
+     {
+      "stage": 2,
+      "name": "A + B + C + D",
+      "best": 15.6,
+      "worst": 12.0
+     },
+     {
+      "stage": 2,
+      "name": "E + F + G + H",
+      "best": 12.1,
+      "worst": 15.5
+     },
+     {
+      "stage": 2,
+      "name": "A + B",
+      "best": 18.0,
+      "worst": 10.2
+     },
+     {
+      "stage": 2,
+      "name": "C + D",
+      "best": 15.5,
+      "worst": 12.1
+     },
+     {
+      "stage": 2,
+      "name": "C",
+      "best": 15.7,
+      "worst": 11.9
+     },
+     {
+      "stage": 2,
+      "name": "E + F",
+      "best": 12.0,
+      "worst": 15.4
+     },
+     {
+      "stage": 2,
+      "name": "E",
+      "best": 11.9,
+      "worst": 15.7
+     },
+     {
+      "stage": 3,
+      "name": "C + E",
+      "best": 10.1,
+      "worst": 18.0
+     }
+    ]
+   },
+   "output": {
+    "kind": "variables",
+    "readings": 3,
+    "best": [
+     18.2,
+     17.8,
+     18.4
+    ],
+    "worst": [
+     9.6,
+     10.3,
+     10.0
+    ],
+    "medianBest": 18.2,
+    "medianWorst": 10.0,
+    "rangeBest": 0.6,
+    "rangeWorst": 0.7,
+    "higherBetter": true,
+    "bigD": 8.2,
+    "smallD": 0.65,
+    "ratio": 12.615384615384615,
+    "ratioNeeded": 1.25,
+    "separated": true,
+    "passes": true,
+    "d2": 1.8053774760309116,
+    "df": 4,
+    "t": 2.7764451051977943,
+    "sigma": 0.36003550981981497,
+    "halfWidth": 0.9996188289366177,
+    "bestLimits": [
+     17.200381171063384,
+     19.199618828936618
+    ],
+    "worstLimits": [
+     9.000381171063383,
+     10.999618828936617
+    ],
+    "bandsOverlap": false,
+    "swaps": [
+     {
+      "row": 3,
+      "stage": 2,
+      "name": "A + B + C + D",
+      "members": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "best": 15.6,
+      "worst": 12.0,
+      "bestPlace": "toward",
+      "worstPlace": "toward",
+      "verdict": "important"
+     },
+     {
+      "row": 4,
+      "stage": 2,
+      "name": "E + F + G + H",
+      "members": [
+       4,
+       5,
+       6,
+       7
+      ],
+      "best": 12.1,
+      "worst": 15.5,
+      "bestPlace": "toward",
+      "worstPlace": "toward",
+      "verdict": "important"
+     },
+     {
+      "row": 5,
+      "stage": 2,
+      "name": "A + B",
+      "members": [
+       0,
+       1
+      ],
+      "best": 18.0,
+      "worst": 10.2,
+      "bestPlace": "inside",
+      "worstPlace": "inside",
+      "verdict": "unimportant"
+     },
+     {
+      "row": 6,
+      "stage": 2,
+      "name": "C + D",
+      "members": [
+       2,
+       3
+      ],
+      "best": 15.5,
+      "worst": 12.1,
+      "bestPlace": "toward",
+      "worstPlace": "toward",
+      "verdict": "important"
+     },
+     {
+      "row": 7,
+      "stage": 2,
+      "name": "C",
+      "members": [
+       2
+      ],
+      "best": 15.7,
+      "worst": 11.9,
+      "bestPlace": "toward",
+      "worstPlace": "toward",
+      "verdict": "important"
+     },
+     {
+      "row": 8,
+      "stage": 2,
+      "name": "E + F",
+      "members": [
+       4,
+       5
+      ],
+      "best": 12.0,
+      "worst": 15.4,
+      "bestPlace": "toward",
+      "worstPlace": "toward",
+      "verdict": "important"
+     },
+     {
+      "row": 9,
+      "stage": 2,
+      "name": "E",
+      "members": [
+       4
+      ],
+      "best": 11.9,
+      "worst": 15.7,
+      "bestPlace": "toward",
+      "worstPlace": "toward",
+      "verdict": "important"
+     },
+     {
+      "row": 10,
+      "stage": 3,
+      "name": "C + E",
+      "members": [
+       2,
+       4
+      ],
+      "best": 10.1,
+      "worst": 18.0,
+      "bestPlace": "toward",
+      "worstPlace": "toward",
+      "verdict": "dominant"
+     }
+    ],
+    "items": [
+     "A",
+     "B",
+     "C",
+     "D",
+     "E",
+     "F",
+     "G",
+     "H"
+    ],
+    "itemVerdicts": [
+     "cleared",
+     "cleared",
+     "important",
+     "cleared",
+     "important",
+     "cleared",
+     "cleared",
+     "cleared"
+    ],
+    "important": [
+     2,
+     4
+    ],
+    "dominant": [],
+    "factorial": {
+     "factors": [
+      2,
+      4
+     ],
+     "tooMany": false,
+     "complete": true,
+     "cells": [
+      {
+       "levels": [
+        false,
+        false
+       ],
+       "n": 5,
+       "mean": 10.04
+      },
+      {
+       "levels": [
+        true,
+        false
+       ],
+       "n": 6,
+       "mean": 12.0
+      },
+      {
+       "levels": [
+        false,
+        true
+       ],
+       "n": 6,
+       "mean": 15.566666666666666
+      },
+      {
+       "levels": [
+        true,
+        true
+       ],
+       "n": 5,
+       "mean": 18.08
+      }
+     ],
+     "missing": 0,
+     "leftOut": 0,
+     "effects": [
+      {
+       "term": [
+        0
+       ],
+       "effect": 2.236666666666667,
+       "se": 0.15415799534045987,
+       "t": 14.508924183445433,
+       "p": 0.00013121403776608417
+      },
+      {
+       "term": [
+        1
+       ],
+       "effect": 5.803333333333334,
+       "se": 0.15415799534045987,
+       "t": 37.645360660772724,
+       "p": 2.973480885776833e-06
+      },
+      {
+       "term": [
+        0,
+        1
+       ],
+       "effect": 0.27666666666666667,
+       "se": 0.15415799534045987,
+       "t": 1.794695539830061,
+       "p": 0.14714398556643207
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Noise, lower is better, a dominant motor",
+   "command": "components",
+   "input": {
+    "kind": "components",
+    "runs": [
+     {
+      "stage": 1,
+      "name": null,
+      "best": 61.2,
+      "worst": 68.9
+     },
+     {
+      "stage": 1,
+      "name": null,
+      "best": 61.8,
+      "worst": 69.4
+     },
+     {
+      "stage": 1,
+      "name": null,
+      "best": 61.5,
+      "worst": 68.6
+     },
+     {
+      "stage": 2,
+      "name": "Impeller",
+      "best": 61.6,
+      "worst": 68.8
+     },
+     {
+      "stage": 2,
+      "name": "Bearing",
+      "best": 62.0,
+      "worst": 69.1
+     },
+     {
+      "stage": 2,
+      "name": "Motor",
+      "best": 68.4,
+      "worst": 62.1
+     },
+     {
+      "stage": 2,
+      "name": "Seal",
+      "best": 61.4,
+      "worst": 69.0
+     },
+     {
+      "stage": 2,
+      "name": "Housing",
+      "best": 61.9,
+      "worst": 68.7
+     },
+     {
+      "stage": 3,
+      "name": "Motor",
+      "best": 68.7,
+      "worst": 61.7
+     }
+    ]
+   },
+   "output": {
+    "kind": "components",
+    "readings": 3,
+    "best": [
+     61.2,
+     61.8,
+     61.5
+    ],
+    "worst": [
+     68.9,
+     69.4,
+     68.6
+    ],
+    "medianBest": 61.5,
+    "medianWorst": 68.9,
+    "rangeBest": 0.6,
+    "rangeWorst": 0.8,
+    "higherBetter": false,
+    "bigD": 7.4,
+    "smallD": 0.7,
+    "ratio": 10.571428571428571,
+    "ratioNeeded": 1.25,
+    "separated": true,
+    "passes": true,
+    "d2": 1.8053774760309116,
+    "df": 4,
+    "t": 2.7764451051977943,
+    "sigma": 0.3877305490367238,
+    "halfWidth": 1.0765125850086652,
+    "bestLimits": [
+     60.423487414991335,
+     62.576512585008665
+    ],
+    "worstLimits": [
+     67.82348741499133,
+     69.97651258500866
+    ],
+    "bandsOverlap": false,
+    "swaps": [
+     {
+      "row": 3,
+      "stage": 2,
+      "name": "Impeller",
+      "members": [
+       0
+      ],
+      "best": 61.6,
+      "worst": 68.8,
+      "bestPlace": "inside",
+      "worstPlace": "inside",
+      "verdict": "unimportant"
+     },
+     {
+      "row": 4,
+      "stage": 2,
+      "name": "Bearing",
+      "members": [
+       1
+      ],
+      "best": 62.0,
+      "worst": 69.1,
+      "bestPlace": "inside",
+      "worstPlace": "inside",
+      "verdict": "unimportant"
+     },
+     {
+      "row": 5,
+      "stage": 2,
+      "name": "Motor",
+      "members": [
+       2
+      ],
+      "best": 68.4,
+      "worst": 62.1,
+      "bestPlace": "toward",
+      "worstPlace": "toward",
+      "verdict": "dominant"
+     },
+     {
+      "row": 6,
+      "stage": 2,
+      "name": "Seal",
+      "members": [
+       3
+      ],
+      "best": 61.4,
+      "worst": 69.0,
+      "bestPlace": "inside",
+      "worstPlace": "inside",
+      "verdict": "unimportant"
+     },
+     {
+      "row": 7,
+      "stage": 2,
+      "name": "Housing",
+      "members": [
+       4
+      ],
+      "best": 61.9,
+      "worst": 68.7,
+      "bestPlace": "inside",
+      "worstPlace": "inside",
+      "verdict": "unimportant"
+     },
+     {
+      "row": 8,
+      "stage": 3,
+      "name": "Motor",
+      "members": [
+       2
+      ],
+      "best": 68.7,
+      "worst": 61.7,
+      "bestPlace": "toward",
+      "worstPlace": "toward",
+      "verdict": "dominant"
+     }
+    ],
+    "items": [
+     "Impeller",
+     "Bearing",
+     "Motor",
+     "Seal",
+     "Housing"
+    ],
+    "itemVerdicts": [
+     "unimportant",
+     "unimportant",
+     "dominant",
+     "unimportant",
+     "unimportant"
+    ],
+    "important": [
+     2
+    ],
+    "dominant": [
+     2
+    ],
+    "factorial": {
+     "factors": [
+      2
+     ],
+     "tooMany": false,
+     "complete": true,
+     "cells": [
+      {
+       "levels": [
+        false
+       ],
+       "n": 9,
+       "mean": 68.84444444444445
+      },
+      {
+       "levels": [
+        true
+       ],
+       "n": 9,
+       "mean": 61.68888888888889
+      }
+     ],
+     "missing": 0,
+     "leftOut": 0,
+     "effects": [
+      {
+       "term": [
+        0
+       ],
+       "effect": -7.155555555555556,
+       "se": 0.1827779336647004,
+       "t": -39.14890278102261,
+       "p": 2.5432329100793723e-06
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Two important, interacting",
+   "command": "components",
+   "input": {
+    "kind": "components",
+    "runs": [
+     {
+      "stage": 1,
+      "name": null,
+      "best": 50.0,
+      "worst": 40.0
+     },
+     {
+      "stage": 1,
+      "name": null,
+      "best": 50.6,
+      "worst": 40.4
+     },
+     {
+      "stage": 1,
+      "name": null,
+      "best": 49.8,
+      "worst": 39.9
+     },
+     {
+      "stage": 2,
+      "name": "P",
+      "best": 46.0,
+      "worst": 41.5
+     },
+     {
+      "stage": 2,
+      "name": "Q",
+      "best": 47.5,
+      "worst": 43.0
+     },
+     {
+      "stage": 2,
+      "name": "R",
+      "best": 50.2,
+      "worst": 40.1
+     },
+     {
+      "stage": 3,
+      "name": "P; Q",
+      "best": 40.5,
+      "worst": 49.7
+     }
+    ]
+   },
+   "output": {
+    "kind": "components",
+    "readings": 3,
+    "best": [
+     50.0,
+     50.6,
+     49.8
+    ],
+    "worst": [
+     40.0,
+     40.4,
+     39.9
+    ],
+    "medianBest": 50.0,
+    "medianWorst": 40.0,
+    "rangeBest": 0.8,
+    "rangeWorst": 0.5,
+    "higherBetter": true,
+    "bigD": 10.0,
+    "smallD": 0.65,
+    "ratio": 15.384615384615385,
+    "ratioNeeded": 1.25,
+    "separated": true,
+    "passes": true,
+    "d2": 1.8053774760309116,
+    "df": 4,
+    "t": 2.7764451051977943,
+    "sigma": 0.36003550981981497,
+    "halfWidth": 0.9996188289366177,
+    "bestLimits": [
+     49.00038117106338,
+     50.99961882893662
+    ],
+    "worstLimits": [
+     39.00038117106338,
+     40.99961882893662
+    ],
+    "bandsOverlap": false,
+    "swaps": [
+     {
+      "row": 3,
+      "stage": 2,
+      "name": "P",
+      "members": [
+       0
+      ],
+      "best": 46.0,
+      "worst": 41.5,
+      "bestPlace": "toward",
+      "worstPlace": "toward",
+      "verdict": "important"
+     },
+     {
+      "row": 4,
+      "stage": 2,
+      "name": "Q",
+      "members": [
+       1
+      ],
+      "best": 47.5,
+      "worst": 43.0,
+      "bestPlace": "toward",
+      "worstPlace": "toward",
+      "verdict": "important"
+     },
+     {
+      "row": 5,
+      "stage": 2,
+      "name": "R",
+      "members": [
+       2
+      ],
+      "best": 50.2,
+      "worst": 40.1,
+      "bestPlace": "inside",
+      "worstPlace": "inside",
+      "verdict": "unimportant"
+     },
+     {
+      "row": 6,
+      "stage": 3,
+      "name": "P; Q",
+      "members": [
+       0,
+       1
+      ],
+      "best": 40.5,
+      "worst": 49.7,
+      "bestPlace": "toward",
+      "worstPlace": "toward",
+      "verdict": "dominant"
+     }
+    ],
+    "items": [
+     "P",
+     "Q",
+     "R"
+    ],
+    "itemVerdicts": [
+     "important",
+     "important",
+     "unimportant"
+    ],
+    "important": [
+     0,
+     1
+    ],
+    "dominant": [],
+    "factorial": {
+     "factors": [
+      0,
+      1
+     ],
+     "tooMany": false,
+     "complete": true,
+     "cells": [
+      {
+       "levels": [
+        false,
+        false
+       ],
+       "n": 5,
+       "mean": 40.18
+      },
+      {
+       "levels": [
+        true,
+        false
+       ],
+       "n": 2,
+       "mean": 44.5
+      },
+      {
+       "levels": [
+        false,
+        true
+       ],
+       "n": 2,
+       "mean": 44.5
+      },
+      {
+       "levels": [
+        true,
+        true
+       ],
+       "n": 5,
+       "mean": 50.06
+      }
+     ],
+     "missing": 0,
+     "leftOut": 0,
+     "effects": [
+      {
+       "term": [
+        0
+       ],
+       "effect": 4.94,
+       "se": 0.21299988008429707,
+       "t": 23.19250131993004,
+       "p": 2.0483176451615736e-05
+      },
+      {
+       "term": [
+        1
+       ],
+       "effect": 4.94,
+       "se": 0.21299988008429707,
+       "t": 23.19250131993004,
+       "p": 2.0483176451615736e-05
+      },
+      {
+       "term": [
+        0,
+        1
+       ],
+       "effect": 0.62,
+       "se": 0.21299988008429707,
+       "t": 2.9107997608009364,
+       "p": 0.04364320515502022
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Stage 1 fails: the readings overlap",
+   "command": "components",
+   "input": {
+    "kind": "components",
+    "runs": [
+     {
+      "stage": 1,
+      "name": null,
+      "best": 10.0,
+      "worst": 9.0
+     },
+     {
+      "stage": 1,
+      "name": null,
+      "best": 9.2,
+      "worst": 9.6
+     },
+     {
+      "stage": 1,
+      "name": null,
+      "best": 10.4,
+      "worst": 8.8
+     },
+     {
+      "stage": 2,
+      "name": "X",
+      "best": 9.9,
+      "worst": 9.1
+     }
+    ]
+   },
+   "output": {
+    "kind": "components",
+    "readings": 3,
+    "best": [
+     10.0,
+     9.2,
+     10.4
+    ],
+    "worst": [
+     9.0,
+     9.6,
+     8.8
+    ],
+    "medianBest": 10.0,
+    "medianWorst": 9.0,
+    "rangeBest": 1.2,
+    "rangeWorst": 0.8,
+    "higherBetter": true,
+    "bigD": 1.0,
+    "smallD": 1.0,
+    "ratio": 1.0,
+    "ratioNeeded": 1.25,
+    "separated": false,
+    "passes": false,
+    "d2": 1.8053774760309116,
+    "df": 4,
+    "t": 2.7764451051977943,
+    "sigma": 0.5539007843381769,
+    "halfWidth": 1.5378751214409503,
+    "bestLimits": [
+     8.462124878559049,
+     11.537875121440951
+    ],
+    "worstLimits": [
+     7.46212487855905,
+     10.537875121440951
+    ],
+    "bandsOverlap": true,
+    "swaps": [
+     {
+      "row": 3,
+      "stage": 2,
+      "name": "X",
+      "members": [
+       0
+      ],
+      "best": 9.9,
+      "worst": 9.1,
+      "bestPlace": "inside",
+      "worstPlace": "inside",
+      "verdict": "unimportant"
+     }
+    ],
+    "items": [
+     "X"
+    ],
+    "itemVerdicts": [
+     "unimportant"
+    ],
+    "important": [],
+    "dominant": [],
+    "factorial": null
+   }
+  },
+  {
+   "name": "Stage 1 fails: D/d below 1.25",
+   "command": "components",
+   "input": {
+    "kind": "components",
+    "runs": [
+     {
+      "stage": 1,
+      "name": null,
+      "best": 10.0,
+      "worst": 8.9
+     },
+     {
+      "stage": 1,
+      "name": null,
+      "best": 10.6,
+      "worst": 8.2
+     },
+     {
+      "stage": 1,
+      "name": null,
+      "best": 9.0,
+      "worst": 7.0
+     },
+     {
+      "stage": 2,
+      "name": "X",
+      "best": 9.5,
+      "worst": 8.6
+     }
+    ]
+   },
+   "output": {
+    "kind": "components",
+    "readings": 3,
+    "best": [
+     10.0,
+     10.6,
+     9.0
+    ],
+    "worst": [
+     8.9,
+     8.2,
+     7.0
+    ],
+    "medianBest": 10.0,
+    "medianWorst": 8.2,
+    "rangeBest": 1.6,
+    "rangeWorst": 1.9,
+    "higherBetter": true,
+    "bigD": 1.8,
+    "smallD": 1.75,
+    "ratio": 1.0285714285714285,
+    "ratioNeeded": 1.25,
+    "separated": true,
+    "passes": false,
+    "d2": 1.8053774760309116,
+    "df": 4,
+    "t": 2.7764451051977943,
+    "sigma": 0.9693263725918095,
+    "halfWidth": 2.6912814625216632,
+    "bestLimits": [
+     7.308718537478337,
+     12.691281462521664
+    ],
+    "worstLimits": [
+     5.508718537478337,
+     10.891281462521663
+    ],
+    "bandsOverlap": true,
+    "swaps": [
+     {
+      "row": 3,
+      "stage": 2,
+      "name": "X",
+      "members": [
+       0
+      ],
+      "best": 9.5,
+      "worst": 8.6,
+      "bestPlace": "inside",
+      "worstPlace": "inside",
+      "verdict": "unimportant"
+     }
+    ],
+    "items": [
+     "X"
+    ],
+    "itemVerdicts": [
+     "unimportant"
+    ],
+    "important": [],
+    "dominant": [],
+    "factorial": null
+   }
+  },
+  {
+   "name": "Four readings each, three important in a complete factorial",
+   "command": "variables",
+   "input": {
+    "kind": "variables",
+    "runs": [
+     {
+      "stage": 1,
+      "name": null,
+      "best": 30.1,
+      "worst": 20.2
+     },
+     {
+      "stage": 1,
+      "name": null,
+      "best": 29.8,
+      "worst": 20.5
+     },
+     {
+      "stage": 1,
+      "name": null,
+      "best": 30.4,
+      "worst": 19.9
+     },
+     {
+      "stage": 1,
+      "name": null,
+      "best": 30.0,
+      "worst": 20.1
+     },
+     {
+      "stage": 2,
+      "name": "Speed",
+      "best": 26.9,
+      "worst": 23.4
+     },
+     {
+      "stage": 2,
+      "name": "Feed",
+      "best": 27.8,
+      "worst": 22.6
+     },
+     {
+      "stage": 2,
+      "name": "Coolant",
+      "best": 28.6,
+      "worst": 21.7
+     },
+     {
+      "stage": 2,
+      "name": "Tool",
+      "best": 30.2,
+      "worst": 20.3
+     },
+     {
+      "stage": 2,
+      "name": "Fixture",
+      "best": 29.9,
+      "worst": 20.0
+     },
+     {
+      "stage": 3,
+      "name": "Speed, Feed, Coolant",
+      "best": 20.4,
+      "worst": 29.7
+     }
+    ]
+   },
+   "output": {
+    "kind": "variables",
+    "readings": 4,
+    "best": [
+     30.1,
+     29.8,
+     30.4,
+     30.0
+    ],
+    "worst": [
+     20.2,
+     20.5,
+     19.9,
+     20.1
+    ],
+    "medianBest": 30.05,
+    "medianWorst": 20.15,
+    "rangeBest": 0.6,
+    "rangeWorst": 0.6,
+    "higherBetter": true,
+    "bigD": 9.9,
+    "smallD": 0.6,
+    "ratio": 16.5,
+    "ratioNeeded": 1.25,
+    "separated": true,
+    "passes": true,
+    "d2": 2.150694276522645,
+    "df": 6,
+    "t": 2.44691185114497,
+    "sigma": 0.27897967951545,
+    "halfWidth": 0.6826386840349802,
+    "bestLimits": [
+     29.36736131596502,
+     30.73263868403498
+    ],
+    "worstLimits": [
+     19.467361315965018,
+     20.83263868403498
+    ],
+    "bandsOverlap": false,
+    "swaps": [
+     {
+      "row": 4,
+      "stage": 2,
+      "name": "Speed",
+      "members": [
+       0
+      ],
+      "best": 26.9,
+      "worst": 23.4,
+      "bestPlace": "toward",
+      "worstPlace": "toward",
+      "verdict": "important"
+     },
+     {
+      "row": 5,
+      "stage": 2,
+      "name": "Feed",
+      "members": [
+       1
+      ],
+      "best": 27.8,
+      "worst": 22.6,
+      "bestPlace": "toward",
+      "worstPlace": "toward",
+      "verdict": "important"
+     },
+     {
+      "row": 6,
+      "stage": 2,
+      "name": "Coolant",
+      "members": [
+       2
+      ],
+      "best": 28.6,
+      "worst": 21.7,
+      "bestPlace": "toward",
+      "worstPlace": "toward",
+      "verdict": "important"
+     },
+     {
+      "row": 7,
+      "stage": 2,
+      "name": "Tool",
+      "members": [
+       3
+      ],
+      "best": 30.2,
+      "worst": 20.3,
+      "bestPlace": "inside",
+      "worstPlace": "inside",
+      "verdict": "unimportant"
+     },
+     {
+      "row": 8,
+      "stage": 2,
+      "name": "Fixture",
+      "members": [
+       4
+      ],
+      "best": 29.9,
+      "worst": 20.0,
+      "bestPlace": "inside",
+      "worstPlace": "inside",
+      "verdict": "unimportant"
+     },
+     {
+      "row": 9,
+      "stage": 3,
+      "name": "Speed, Feed, Coolant",
+      "members": [
+       0,
+       1,
+       2
+      ],
+      "best": 20.4,
+      "worst": 29.7,
+      "bestPlace": "toward",
+      "worstPlace": "toward",
+      "verdict": "dominant"
+     }
+    ],
+    "items": [
+     "Speed",
+     "Feed",
+     "Coolant",
+     "Tool",
+     "Fixture"
+    ],
+    "itemVerdicts": [
+     "important",
+     "important",
+     "important",
+     "unimportant",
+     "unimportant"
+    ],
+    "important": [
+     0,
+     1,
+     2
+    ],
+    "dominant": [],
+    "factorial": {
+     "factors": [
+      0,
+      1,
+      2
+     ],
+     "tooMany": false,
+     "complete": true,
+     "cells": [
+      {
+       "levels": [
+        false,
+        false,
+        false
+       ],
+       "n": 7,
+       "mean": 20.2
+      },
+      {
+       "levels": [
+        true,
+        false,
+        false
+       ],
+       "n": 1,
+       "mean": 23.4
+      },
+      {
+       "levels": [
+        false,
+        true,
+        false
+       ],
+       "n": 1,
+       "mean": 22.6
+      },
+      {
+       "levels": [
+        true,
+        true,
+        false
+       ],
+       "n": 1,
+       "mean": 28.6
+      },
+      {
+       "levels": [
+        false,
+        false,
+        true
+       ],
+       "n": 1,
+       "mean": 21.7
+      },
+      {
+       "levels": [
+        true,
+        false,
+        true
+       ],
+       "n": 1,
+       "mean": 27.8
+      },
+      {
+       "levels": [
+        false,
+        true,
+        true
+       ],
+       "n": 1,
+       "mean": 26.9
+      },
+      {
+       "levels": [
+        true,
+        true,
+        true
+       ],
+       "n": 7,
+       "mean": 30.014285714285716
+      }
+     ],
+     "missing": 0,
+     "leftOut": 0,
+     "effects": [
+      {
+       "term": [
+        0
+       ],
+       "effect": 4.603571428571429,
+       "se": 0.1748597680395815,
+       "t": 26.327219120691947,
+       "p": 1.9817399685397086e-07
+      },
+      {
+       "term": [
+        1
+       ],
+       "effect": 3.7535714285714286,
+       "se": 0.1748597680395815,
+       "t": 21.466180989796147,
+       "p": 6.668441222860625e-07
+      },
+      {
+       "term": [
+        0,
+        1
+       ],
+       "effect": -0.04642857142857143,
+       "se": 0.1748597680395815,
+       "t": -0.26551888950271163,
+       "p": 0.799497081938046
+      },
+      {
+       "term": [
+        2
+       ],
+       "effect": 2.9035714285714285,
+       "se": 0.1748597680395815,
+       "t": 16.60514285890035,
+       "p": 3.0429877688747593e-06
+      },
+      {
+       "term": [
+        0,
+        2
+       ],
+       "effect": 0.0035714285714285713,
+       "se": 0.1748597680395815,
+       "t": 0.020424529961747047,
+       "p": 0.9843669940999831
+      },
+      {
+       "term": [
+        1,
+        2
+       ],
+       "effect": -0.04642857142857143,
+       "se": 0.1748597680395815,
+       "t": -0.26551888950271163,
+       "p": 0.799497081938046
+      },
+      {
+       "term": [
+        0,
+        1,
+        2
+       ],
+       "effect": -1.4464285714285714,
+       "se": 0.1748597680395815,
+       "t": -8.271934634507554,
+       "p": 0.00016894160104198485
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Five important, too many for the factorial",
+   "command": "variables",
+   "input": {
+    "kind": "variables",
+    "runs": [
+     {
+      "stage": 1,
+      "name": null,
+      "best": 30.1,
+      "worst": 20.2
+     },
+     {
+      "stage": 1,
+      "name": null,
+      "best": 29.8,
+      "worst": 20.5
+     },
+     {
+      "stage": 1,
+      "name": null,
+      "best": 30.4,
+      "worst": 19.9
+     },
+     {
+      "stage": 2,
+      "name": "A",
+      "best": 27.0,
+      "worst": 23.0
+     },
+     {
+      "stage": 2,
+      "name": "B",
+      "best": 27.5,
+      "worst": 22.8
+     },
+     {
+      "stage": 2,
+      "name": "C",
+      "best": 28.0,
+      "worst": 22.0
+     },
+     {
+      "stage": 2,
+      "name": "D",
+      "best": 28.2,
+      "worst": 22.2
+     },
+     {
+      "stage": 2,
+      "name": "E",
+      "best": 27.7,
+      "worst": 22.5
+     },
+     {
+      "stage": 2,
+      "name": "F",
+      "best": 30.0,
+      "worst": 20.1
+     }
+    ]
+   },
+   "output": {
+    "kind": "variables",
+    "readings": 3,
+    "best": [
+     30.1,
+     29.8,
+     30.4
+    ],
+    "worst": [
+     20.2,
+     20.5,
+     19.9
+    ],
+    "medianBest": 30.1,
+    "medianWorst": 20.2,
+    "rangeBest": 0.6,
+    "rangeWorst": 0.6,
+    "higherBetter": true,
+    "bigD": 9.9,
+    "smallD": 0.6,
+    "ratio": 16.5,
+    "ratioNeeded": 1.25,
+    "separated": true,
+    "passes": true,
+    "d2": 1.8053774760309116,
+    "df": 4,
+    "t": 2.7764451051977943,
+    "sigma": 0.3323404706029061,
+    "halfWidth": 0.9227250728645702,
+    "bestLimits": [
+     29.17727492713543,
+     31.02272507286457
+    ],
+    "worstLimits": [
+     19.27727492713543,
+     21.12272507286457
+    ],
+    "bandsOverlap": false,
+    "swaps": [
+     {
+      "row": 3,
+      "stage": 2,
+      "name": "A",
+      "members": [
+       0
+      ],
+      "best": 27.0,
+      "worst": 23.0,
+      "bestPlace": "toward",
+      "worstPlace": "toward",
+      "verdict": "important"
+     },
+     {
+      "row": 4,
+      "stage": 2,
+      "name": "B",
+      "members": [
+       1
+      ],
+      "best": 27.5,
+      "worst": 22.8,
+      "bestPlace": "toward",
+      "worstPlace": "toward",
+      "verdict": "important"
+     },
+     {
+      "row": 5,
+      "stage": 2,
+      "name": "C",
+      "members": [
+       2
+      ],
+      "best": 28.0,
+      "worst": 22.0,
+      "bestPlace": "toward",
+      "worstPlace": "toward",
+      "verdict": "important"
+     },
+     {
+      "row": 6,
+      "stage": 2,
+      "name": "D",
+      "members": [
+       3
+      ],
+      "best": 28.2,
+      "worst": 22.2,
+      "bestPlace": "toward",
+      "worstPlace": "toward",
+      "verdict": "important"
+     },
+     {
+      "row": 7,
+      "stage": 2,
+      "name": "E",
+      "members": [
+       4
+      ],
+      "best": 27.7,
+      "worst": 22.5,
+      "bestPlace": "toward",
+      "worstPlace": "toward",
+      "verdict": "important"
+     },
+     {
+      "row": 8,
+      "stage": 2,
+      "name": "F",
+      "members": [
+       5
+      ],
+      "best": 30.0,
+      "worst": 20.1,
+      "bestPlace": "inside",
+      "worstPlace": "inside",
+      "verdict": "unimportant"
+     }
+    ],
+    "items": [
+     "A",
+     "B",
+     "C",
+     "D",
+     "E",
+     "F"
+    ],
+    "itemVerdicts": [
+     "important",
+     "important",
+     "important",
+     "important",
+     "important",
+     "unimportant"
+    ],
+    "important": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "dominant": [],
+    "factorial": {
+     "factors": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "tooMany": true,
+     "leftOut": 0
+    }
+   }
+  },
+  {
+   "name": "Four important, cells missing",
+   "command": "variables",
+   "input": {
+    "kind": "variables",
+    "runs": [
+     {
+      "stage": 1,
+      "name": null,
+      "best": 30.1,
+      "worst": 20.2
+     },
+     {
+      "stage": 1,
+      "name": null,
+      "best": 29.8,
+      "worst": 20.5
+     },
+     {
+      "stage": 1,
+      "name": null,
+      "best": 30.4,
+      "worst": 19.9
+     },
+     {
+      "stage": 2,
+      "name": "A",
+      "best": 27.0,
+      "worst": 23.0
+     },
+     {
+      "stage": 2,
+      "name": "B",
+      "best": 27.5,
+      "worst": 22.8
+     },
+     {
+      "stage": 2,
+      "name": "C",
+      "best": 28.0,
+      "worst": 22.0
+     },
+     {
+      "stage": 2,
+      "name": "D",
+      "best": 28.2,
+      "worst": 22.2
+     },
+     {
+      "stage": 2,
+      "name": "G",
+      "best": 30.0,
+      "worst": 20.1
+     }
+    ]
+   },
+   "output": {
+    "kind": "variables",
+    "readings": 3,
+    "best": [
+     30.1,
+     29.8,
+     30.4
+    ],
+    "worst": [
+     20.2,
+     20.5,
+     19.9
+    ],
+    "medianBest": 30.1,
+    "medianWorst": 20.2,
+    "rangeBest": 0.6,
+    "rangeWorst": 0.6,
+    "higherBetter": true,
+    "bigD": 9.9,
+    "smallD": 0.6,
+    "ratio": 16.5,
+    "ratioNeeded": 1.25,
+    "separated": true,
+    "passes": true,
+    "d2": 1.8053774760309116,
+    "df": 4,
+    "t": 2.7764451051977943,
+    "sigma": 0.3323404706029061,
+    "halfWidth": 0.9227250728645702,
+    "bestLimits": [
+     29.17727492713543,
+     31.02272507286457
+    ],
+    "worstLimits": [
+     19.27727492713543,
+     21.12272507286457
+    ],
+    "bandsOverlap": false,
+    "swaps": [
+     {
+      "row": 3,
+      "stage": 2,
+      "name": "A",
+      "members": [
+       0
+      ],
+      "best": 27.0,
+      "worst": 23.0,
+      "bestPlace": "toward",
+      "worstPlace": "toward",
+      "verdict": "important"
+     },
+     {
+      "row": 4,
+      "stage": 2,
+      "name": "B",
+      "members": [
+       1
+      ],
+      "best": 27.5,
+      "worst": 22.8,
+      "bestPlace": "toward",
+      "worstPlace": "toward",
+      "verdict": "important"
+     },
+     {
+      "row": 5,
+      "stage": 2,
+      "name": "C",
+      "members": [
+       2
+      ],
+      "best": 28.0,
+      "worst": 22.0,
+      "bestPlace": "toward",
+      "worstPlace": "toward",
+      "verdict": "important"
+     },
+     {
+      "row": 6,
+      "stage": 2,
+      "name": "D",
+      "members": [
+       3
+      ],
+      "best": 28.2,
+      "worst": 22.2,
+      "bestPlace": "toward",
+      "worstPlace": "toward",
+      "verdict": "important"
+     },
+     {
+      "row": 7,
+      "stage": 2,
+      "name": "G",
+      "members": [
+       4
+      ],
+      "best": 30.0,
+      "worst": 20.1,
+      "bestPlace": "inside",
+      "worstPlace": "inside",
+      "verdict": "unimportant"
+     }
+    ],
+    "items": [
+     "A",
+     "B",
+     "C",
+     "D",
+     "G"
+    ],
+    "itemVerdicts": [
+     "important",
+     "important",
+     "important",
+     "important",
+     "unimportant"
+    ],
+    "important": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "dominant": [],
+    "factorial": {
+     "factors": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "tooMany": false,
+     "complete": false,
+     "cells": [
+      {
+       "levels": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "n": 4,
+       "mean": 20.175
+      },
+      {
+       "levels": [
+        true,
+        false,
+        false,
+        false
+       ],
+       "n": 1,
+       "mean": 23.0
+      },
+      {
+       "levels": [
+        false,
+        true,
+        false,
+        false
+       ],
+       "n": 1,
+       "mean": 22.8
+      },
+      {
+       "levels": [
+        true,
+        true,
+        false,
+        false
+       ],
+       "n": 0,
+       "mean": null
+      },
+      {
+       "levels": [
+        false,
+        false,
+        true,
+        false
+       ],
+       "n": 1,
+       "mean": 22.0
+      },
+      {
+       "levels": [
+        true,
+        false,
+        true,
+        false
+       ],
+       "n": 0,
+       "mean": null
+      },
+      {
+       "levels": [
+        false,
+        true,
+        true,
+        false
+       ],
+       "n": 0,
+       "mean": null
+      },
+      {
+       "levels": [
+        true,
+        true,
+        true,
+        false
+       ],
+       "n": 1,
+       "mean": 28.2
+      },
+      {
+       "levels": [
+        false,
+        false,
+        false,
+        true
+       ],
+       "n": 1,
+       "mean": 22.2
+      },
+      {
+       "levels": [
+        true,
+        false,
+        false,
+        true
+       ],
+       "n": 0,
+       "mean": null
+      },
+      {
+       "levels": [
+        false,
+        true,
+        false,
+        true
+       ],
+       "n": 0,
+       "mean": null
+      },
+      {
+       "levels": [
+        true,
+        true,
+        false,
+        true
+       ],
+       "n": 1,
+       "mean": 28.0
+      },
+      {
+       "levels": [
+        false,
+        false,
+        true,
+        true
+       ],
+       "n": 0,
+       "mean": null
+      },
+      {
+       "levels": [
+        true,
+        false,
+        true,
+        true
+       ],
+       "n": 1,
+       "mean": 27.5
+      },
+      {
+       "levels": [
+        false,
+        true,
+        true,
+        true
+       ],
+       "n": 1,
+       "mean": 27.0
+      },
+      {
+       "levels": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "n": 4,
+       "mean": 30.075
+      }
+     ],
+     "missing": 6,
+     "leftOut": 0,
+     "effects": []
+    }
+   }
+  },
+  {
+   "name": "No noise in stage 1",
+   "command": "components",
+   "input": {
+    "kind": "components",
+    "runs": [
+     {
+      "stage": 1,
+      "name": null,
+      "best": 5.0,
+      "worst": 3.0
+     },
+     {
+      "stage": 1,
+      "name": null,
+      "best": 5.0,
+      "worst": 3.0
+     },
+     {
+      "stage": 2,
+      "name": "A",
+      "best": 5.0,
+      "worst": 3.0
+     },
+     {
+      "stage": 2,
+      "name": "B",
+      "best": 4.9,
+      "worst": 3.0
+     },
+     {
+      "stage": 3,
+      "name": "B",
+      "best": 3.0,
+      "worst": 5.0
+     }
+    ]
+   },
+   "output": {
+    "kind": "components",
+    "readings": 2,
+    "best": [
+     5.0,
+     5.0
+    ],
+    "worst": [
+     3.0,
+     3.0
+    ],
+    "medianBest": 5.0,
+    "medianWorst": 3.0,
+    "rangeBest": 0.0,
+    "rangeWorst": 0.0,
+    "higherBetter": true,
+    "bigD": 2.0,
+    "smallD": 0.0,
+    "ratio": null,
+    "ratioNeeded": 1.25,
+    "separated": true,
+    "passes": true,
+    "d2": 1.2793044095787292,
+    "df": 2,
+    "t": 4.302652729749464,
+    "sigma": 0.0,
+    "halfWidth": 0.0,
+    "bestLimits": [
+     5.0,
+     5.0
+    ],
+    "worstLimits": [
+     3.0,
+     3.0
+    ],
+    "bandsOverlap": false,
+    "swaps": [
+     {
+      "row": 2,
+      "stage": 2,
+      "name": "A",
+      "members": [
+       0
+      ],
+      "best": 5.0,
+      "worst": 3.0,
+      "bestPlace": "inside",
+      "worstPlace": "inside",
+      "verdict": "unimportant"
+     },
+     {
+      "row": 3,
+      "stage": 2,
+      "name": "B",
+      "members": [
+       1
+      ],
+      "best": 4.9,
+      "worst": 3.0,
+      "bestPlace": "toward",
+      "worstPlace": "inside",
+      "verdict": "important"
+     },
+     {
+      "row": 4,
+      "stage": 3,
+      "name": "B",
+      "members": [
+       1
+      ],
+      "best": 3.0,
+      "worst": 5.0,
+      "bestPlace": "toward",
+      "worstPlace": "toward",
+      "verdict": "dominant"
+     }
+    ],
+    "items": [
+     "A",
+     "B"
+    ],
+    "itemVerdicts": [
+     "unimportant",
+     "important"
+    ],
+    "important": [
+     1
+    ],
+    "dominant": [],
+    "factorial": {
+     "factors": [
+      1
+     ],
+     "tooMany": false,
+     "complete": true,
+     "cells": [
+      {
+       "levels": [
+        false
+       ],
+       "n": 5,
+       "mean": 3.38
+      },
+      {
+       "levels": [
+        true
+       ],
+       "n": 5,
+       "mean": 4.6
+      }
+     ],
+     "missing": 0,
+     "leftOut": 0,
+     "effects": [
+      {
+       "term": [
+        0
+       ],
+       "effect": 1.22,
+       "se": 0.0,
+       "t": null,
+       "p": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "A missing result and a blank row",
+   "command": "components",
+   "input": {
+    "kind": "components",
+    "runs": [
+     {
+      "stage": 1,
+      "name": null,
+      "best": 12.4,
+      "worst": 10.1
+     },
+     {
+      "stage": null,
+      "name": null,
+      "best": null,
+      "worst": null
+     },
+     {
+      "stage": 1,
+      "name": null,
+      "best": 12.6,
+      "worst": 10.4
+     },
+     {
+      "stage": 1,
+      "name": null,
+      "best": 12.5,
+      "worst": 10.2
+     },
+     {
+      "stage": 2,
+      "name": "A",
+      "best": null,
+      "worst": 10.3
+     },
+     {
+      "stage": 2,
+      "name": "B",
+      "best": 11.0,
+      "worst": 11.5
+     },
+     {
+      "stage": 2,
+      "name": "b",
+      "best": 11.1,
+      "worst": 11.4
+     }
+    ]
+   },
+   "output": {
+    "kind": "components",
+    "readings": 3,
+    "best": [
+     12.4,
+     12.6,
+     12.5
+    ],
+    "worst": [
+     10.1,
+     10.4,
+     10.2
+    ],
+    "medianBest": 12.5,
+    "medianWorst": 10.2,
+    "rangeBest": 0.2,
+    "rangeWorst": 0.3,
+    "higherBetter": true,
+    "bigD": 2.3,
+    "smallD": 0.25,
+    "ratio": 9.2,
+    "ratioNeeded": 1.25,
+    "separated": true,
+    "passes": true,
+    "d2": 1.8053774760309116,
+    "df": 4,
+    "t": 2.7764451051977943,
+    "sigma": 0.13847519608454423,
+    "halfWidth": 0.38446878036023757,
+    "bestLimits": [
+     12.115531219639763,
+     12.884468780360237
+    ],
+    "worstLimits": [
+     9.815531219639762,
+     10.584468780360238
+    ],
+    "bandsOverlap": false,
+    "swaps": [
+     {
+      "row": 4,
+      "stage": 2,
+      "name": "A",
+      "members": [
+       0
+      ],
+      "best": null,
+      "worst": 10.3,
+      "bestPlace": "missing",
+      "worstPlace": "inside",
+      "verdict": "unknown"
+     },
+     {
+      "row": 5,
+      "stage": 2,
+      "name": "B",
+      "members": [
+       1
+      ],
+      "best": 11.0,
+      "worst": 11.5,
+      "bestPlace": "toward",
+      "worstPlace": "toward",
+      "verdict": "important"
+     },
+     {
+      "row": 6,
+      "stage": 2,
+      "name": "b",
+      "members": [
+       1
+      ],
+      "best": 11.1,
+      "worst": 11.4,
+      "bestPlace": "toward",
+      "worstPlace": "toward",
+      "verdict": "important"
+     }
+    ],
+    "items": [
+     "A",
+     "B"
+    ],
+    "itemVerdicts": [
+     "unknown",
+     "important"
+    ],
+    "important": [
+     1
+    ],
+    "dominant": [],
+    "factorial": {
+     "factors": [
+      1
+     ],
+     "tooMany": false,
+     "complete": true,
+     "cells": [
+      {
+       "levels": [
+        false
+       ],
+       "n": 5,
+       "mean": 10.56
+      },
+      {
+       "levels": [
+        true
+       ],
+       "n": 5,
+       "mean": 12.08
+      }
+     ],
+     "missing": 0,
+     "leftOut": 1,
+     "effects": [
+      {
+       "term": [
+        0
+       ],
+       "effect": 1.52,
+       "se": 0.087579403813118,
+       "t": 17.355678776296124,
+       "p": 6.46894647674712e-05
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "A billion off",
+   "command": "components",
+   "input": {
+    "kind": "components",
+    "runs": [
+     {
+      "stage": 1,
+      "name": null,
+      "best": 1000000000.82,
+      "worst": 1000000000.31
+     },
+     {
+      "stage": 1,
+      "name": null,
+      "best": 1000000000.79,
+      "worst": 1000000000.35
+     },
+     {
+      "stage": 1,
+      "name": null,
+      "best": 1000000000.83,
+      "worst": 1000000000.33
+     },
+     {
+      "stage": 2,
+      "name": "A",
+      "best": 1000000000.63,
+      "worst": 1000000000.51
+     },
+     {
+      "stage": 2,
+      "name": "B",
+      "best": 1000000000.8,
+      "worst": 1000000000.34
+     },
+     {
+      "stage": 3,
+      "name": "A",
+      "best": 1000000000.34,
+      "worst": 1000000000.8
+     }
+    ]
+   },
+   "output": {
+    "kind": "components",
+    "readings": 3,
+    "best": [
+     1000000000.82,
+     1000000000.79,
+     1000000000.83
+    ],
+    "worst": [
+     1000000000.31,
+     1000000000.35,
+     1000000000.33
+    ],
+    "medianBest": 1000000000.82,
+    "medianWorst": 1000000000.33,
+    "rangeBest": 0.04,
+    "rangeWorst": 0.04,
+    "higherBetter": true,
+    "bigD": 0.49,
+    "smallD": 0.04,
+    "ratio": 12.25,
+    "ratioNeeded": 1.25,
+    "separated": true,
+    "passes": true,
+    "d2": 1.8053774760309116,
+    "df": 4,
+    "t": 2.7764451051977943,
+    "sigma": 0.022156031373527073,
+    "halfWidth": 0.061515004857638014,
+    "bestLimits": [
+     1000000000.758485,
+     1000000000.881515
+    ],
+    "worstLimits": [
+     1000000000.268485,
+     1000000000.391515
+    ],
+    "bandsOverlap": false,
+    "swaps": [
+     {
+      "row": 3,
+      "stage": 2,
+      "name": "A",
+      "members": [
+       0
+      ],
+      "best": 1000000000.63,
+      "worst": 1000000000.51,
+      "bestPlace": "toward",
+      "worstPlace": "toward",
+      "verdict": "important"
+     },
+     {
+      "row": 4,
+      "stage": 2,
+      "name": "B",
+      "members": [
+       1
+      ],
+      "best": 1000000000.8,
+      "worst": 1000000000.34,
+      "bestPlace": "inside",
+      "worstPlace": "inside",
+      "verdict": "unimportant"
+     },
+     {
+      "row": 5,
+      "stage": 3,
+      "name": "A",
+      "members": [
+       0
+      ],
+      "best": 1000000000.34,
+      "worst": 1000000000.8,
+      "bestPlace": "toward",
+      "worstPlace": "toward",
+      "verdict": "dominant"
+     }
+    ],
+    "items": [
+     "A",
+     "B"
+    ],
+    "itemVerdicts": [
+     "important",
+     "unimportant"
+    ],
+    "important": [
+     0
+    ],
+    "dominant": [],
+    "factorial": {
+     "factors": [
+      0
+     ],
+     "tooMany": false,
+     "complete": true,
+     "cells": [
+      {
+       "levels": [
+        false
+       ],
+       "n": 6,
+       "mean": 1000000000.3833333
+      },
+      {
+       "levels": [
+        true
+       ],
+       "n": 6,
+       "mean": 1000000000.7583333
+      }
+     ],
+     "missing": 0,
+     "leftOut": 0,
+     "effects": [
+      {
+       "term": [
+        0
+       ],
+       "effect": 0.375,
+       "se": 0.012791790677679651,
+       "t": 29.315676706181264,
+       "p": 8.061022011473239e-06
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Two readings each and a halved list",
+   "command": "variables",
+   "input": {
+    "kind": "variables",
+    "runs": [
+     {
+      "stage": 1,
+      "name": null,
+      "best": 8.0,
+      "worst": 5.0
+     },
+     {
+      "stage": 1,
+      "name": null,
+      "best": 8.2,
+      "worst": 5.1
+     },
+     {
+      "stage": 2,
+      "name": "A & B & C",
+      "best": 7.9,
+      "worst": 5.2
+     },
+     {
+      "stage": 2,
+      "name": "D & E & F",
+      "best": 5.6,
+      "worst": 7.6
+     },
+     {
+      "stage": 2,
+      "name": "D",
+      "best": 5.4,
+      "worst": 7.8
+     },
+     {
+      "stage": 2,
+      "name": "E & F",
+      "best": 8.1,
+      "worst": 5.0
+     }
+    ]
+   },
+   "output": {
+    "kind": "variables",
+    "readings": 2,
+    "best": [
+     8.0,
+     8.2
+    ],
+    "worst": [
+     5.0,
+     5.1
+    ],
+    "medianBest": 8.1,
+    "medianWorst": 5.05,
+    "rangeBest": 0.2,
+    "rangeWorst": 0.1,
+    "higherBetter": true,
+    "bigD": 3.05,
+    "smallD": 0.15,
+    "ratio": 20.333333333333332,
+    "ratioNeeded": 1.25,
+    "separated": true,
+    "passes": true,
+    "d2": 1.2793044095787292,
+    "df": 2,
+    "t": 4.302652729749464,
+    "sigma": 0.11725121783125451,
+    "halfWidth": 0.5044912724680962,
+    "bestLimits": [
+     7.595508727531904,
+     8.604491272468096
+    ],
+    "worstLimits": [
+     4.545508727531904,
+     5.554491272468097
+    ],
+    "bandsOverlap": false,
+    "swaps": [
+     {
+      "row": 2,
+      "stage": 2,
+      "name": "A & B & C",
+      "members": [
+       0,
+       1,
+       2
+      ],
+      "best": 7.9,
+      "worst": 5.2,
+      "bestPlace": "inside",
+      "worstPlace": "inside",
+      "verdict": "unimportant"
+     },
+     {
+      "row": 3,
+      "stage": 2,
+      "name": "D & E & F",
+      "members": [
+       3,
+       4,
+       5
+      ],
+      "best": 5.6,
+      "worst": 7.6,
+      "bestPlace": "toward",
+      "worstPlace": "toward",
+      "verdict": "important"
+     },
+     {
+      "row": 4,
+      "stage": 2,
+      "name": "D",
+      "members": [
+       3
+      ],
+      "best": 5.4,
+      "worst": 7.8,
+      "bestPlace": "toward",
+      "worstPlace": "toward",
+      "verdict": "dominant"
+     },
+     {
+      "row": 5,
+      "stage": 2,
+      "name": "E & F",
+      "members": [
+       4,
+       5
+      ],
+      "best": 8.1,
+      "worst": 5.0,
+      "bestPlace": "inside",
+      "worstPlace": "inside",
+      "verdict": "unimportant"
+     }
+    ],
+    "items": [
+     "A",
+     "B",
+     "C",
+     "D",
+     "E",
+     "F"
+    ],
+    "itemVerdicts": [
+     "cleared",
+     "cleared",
+     "cleared",
+     "dominant",
+     "cleared",
+     "cleared"
+    ],
+    "important": [
+     3
+    ],
+    "dominant": [
+     3
+    ],
+    "factorial": {
+     "factors": [
+      3
+     ],
+     "tooMany": false,
+     "complete": true,
+     "cells": [
+      {
+       "levels": [
+        false
+       ],
+       "n": 6,
+       "mean": 5.216666666666667
+      },
+      {
+       "levels": [
+        true
+       ],
+       "n": 6,
+       "mean": 7.933333333333334
+      }
+     ],
+     "missing": 0,
+     "leftOut": 0,
+     "effects": [
+      {
+       "term": [
+        0
+       ],
+       "effect": 2.716666666666667,
+       "se": 0.06769502217768623,
+       "t": 40.130966491685996,
+       "p": 0.0006203495817653
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Five readings each, one partial reversal on one side",
+   "command": "components",
+   "input": {
+    "kind": "components",
+    "runs": [
+     {
+      "stage": 1,
+      "name": null,
+      "best": 100.0,
+      "worst": 90.0
+     },
+     {
+      "stage": 1,
+      "name": null,
+      "best": 101.0,
+      "worst": 89.0
+     },
+     {
+      "stage": 1,
+      "name": null,
+      "best": 99.5,
+      "worst": 90.5
+     },
+     {
+      "stage": 1,
+      "name": null,
+      "best": 100.5,
+      "worst": 89.5
+     },
+     {
+      "stage": 1,
+      "name": null,
+      "best": 100.2,
+      "worst": 90.2
+     },
+     {
+      "stage": 2,
+      "name": "A",
+      "best": 97.0,
+      "worst": 90.1
+     },
+     {
+      "stage": 2,
+      "name": "B",
+      "best": 100.3,
+      "worst": 99.0
+     },
+     {
+      "stage": 2,
+      "name": "C",
+      "best": 103.5,
+      "worst": 89.9
+     }
+    ]
+   },
+   "output": {
+    "kind": "components",
+    "readings": 5,
+    "best": [
+     100.0,
+     101.0,
+     99.5,
+     100.5,
+     100.2
+    ],
+    "worst": [
+     90.0,
+     89.0,
+     90.5,
+     89.5,
+     90.2
+    ],
+    "medianBest": 100.2,
+    "medianWorst": 90.0,
+    "rangeBest": 1.5,
+    "rangeWorst": 1.5,
+    "higherBetter": true,
+    "bigD": 10.2,
+    "smallD": 1.5,
+    "ratio": 6.8,
+    "ratioNeeded": 1.25,
+    "separated": true,
+    "passes": true,
+    "d2": 2.404841838513923,
+    "df": 8,
+    "t": 2.3060041352041667,
+    "sigma": 0.6237416432038325,
+    "halfWidth": 1.4383508085270797,
+    "bestLimits": [
+     98.76164919147293,
+     101.63835080852708
+    ],
+    "worstLimits": [
+     88.56164919147292,
+     91.43835080852708
+    ],
+    "bandsOverlap": false,
+    "swaps": [
+     {
+      "row": 5,
+      "stage": 2,
+      "name": "A",
+      "members": [
+       0
+      ],
+      "best": 97.0,
+      "worst": 90.1,
+      "bestPlace": "toward",
+      "worstPlace": "inside",
+      "verdict": "important"
+     },
+     {
+      "row": 6,
+      "stage": 2,
+      "name": "B",
+      "members": [
+       1
+      ],
+      "best": 100.3,
+      "worst": 99.0,
+      "bestPlace": "inside",
+      "worstPlace": "toward",
+      "verdict": "important"
+     },
+     {
+      "row": 7,
+      "stage": 2,
+      "name": "C",
+      "members": [
+       2
+      ],
+      "best": 103.5,
+      "worst": 89.9,
+      "bestPlace": "away",
+      "worstPlace": "inside",
+      "verdict": "important"
+     }
+    ],
+    "items": [
+     "A",
+     "B",
+     "C"
+    ],
+    "itemVerdicts": [
+     "important",
+     "important",
+     "important"
+    ],
+    "important": [
+     0,
+     1,
+     2
+    ],
+    "dominant": [],
+    "factorial": {
+     "factors": [
+      0,
+      1,
+      2
+     ],
+     "tooMany": false,
+     "complete": true,
+     "cells": [
+      {
+       "levels": [
+        false,
+        false,
+        false
+       ],
+       "n": 5,
+       "mean": 89.84
+      },
+      {
+       "levels": [
+        true,
+        false,
+        false
+       ],
+       "n": 1,
+       "mean": 90.1
+      },
+      {
+       "levels": [
+        false,
+        true,
+        false
+       ],
+       "n": 1,
+       "mean": 99.0
+      },
+      {
+       "levels": [
+        true,
+        true,
+        false
+       ],
+       "n": 1,
+       "mean": 103.5
+      },
+      {
+       "levels": [
+        false,
+        false,
+        true
+       ],
+       "n": 1,
+       "mean": 89.9
+      },
+      {
+       "levels": [
+        true,
+        false,
+        true
+       ],
+       "n": 1,
+       "mean": 100.3
+      },
+      {
+       "levels": [
+        false,
+        true,
+        true
+       ],
+       "n": 1,
+       "mean": 97.0
+      },
+      {
+       "levels": [
+        true,
+        true,
+        true
+       ],
+       "n": 5,
+       "mean": 100.24
+      }
+     ],
+     "missing": 0,
+     "leftOut": 0,
+     "effects": [
+      {
+       "term": [
+        0
+       ],
+       "effect": 4.6,
+       "se": 0.39448885280403917,
+       "t": 11.660659020661942,
+       "p": 2.6669013275658816e-06
+      },
+      {
+       "term": [
+        1
+       ],
+       "effect": 7.4,
+       "se": 0.39448885280403917,
+       "t": 18.758451468021384,
+       "p": 6.737336476375717e-08
+      },
+      {
+       "term": [
+        0,
+        1
+       ],
+       "effect": -0.73,
+       "se": 0.39448885280403917,
+       "t": -1.850495888061569,
+       "p": 0.10139944648112124
+      },
+      {
+       "term": [
+        2
+       ],
+       "effect": 1.25,
+       "se": 0.39448885280403917,
+       "t": 3.16865734257118,
+       "p": 0.013221362983846551
+      },
+      {
+       "term": [
+        0,
+        2
+       ],
+       "effect": 2.22,
+       "se": 0.39448885280403917,
+       "t": 5.627535440406415,
+       "p": 0.0004941459011349955
+      },
+      {
+       "term": [
+        1,
+        2
+       ],
+       "effect": -3.88,
+       "se": 0.39448885280403917,
+       "t": -9.835512391340941,
+       "p": 9.605775390470503e-06
+      },
+      {
+       "term": [
+        0,
+        1,
+        2
+       ],
+       "effect": -2.85,
+       "se": 0.39448885280403917,
+       "t": -7.22453874106229,
+       "p": 9.026309169475841e-05
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Overlapping bands: inside its own band is no reversal",
+   "command": "components",
+   "input": {
+    "kind": "components",
+    "runs": [
+     {
+      "stage": 1,
+      "name": null,
+      "best": 20.0,
+      "worst": 17.2
+     },
+     {
+      "stage": 1,
+      "name": null,
+      "best": 21.0,
+      "worst": 18.2
+     },
+     {
+      "stage": 1,
+      "name": null,
+      "best": 22.0,
+      "worst": 19.2
+     },
+     {
+      "stage": 2,
+      "name": "Housing",
+      "best": 21.0,
+      "worst": 18.2
+     },
+     {
+      "stage": 2,
+      "name": "Rotor",
+      "best": 19.5,
+      "worst": 19.6
+     },
+     {
+      "stage": 2,
+      "name": "Gear",
+      "best": 17.5,
+      "worst": 19.0
+     },
+     {
+      "stage": 2,
+      "name": "Shaft",
+      "best": 17.0,
+      "worst": 22.4
+     },
+     {
+      "stage": 3,
+      "name": "Shaft",
+      "best": 17.1,
+      "worst": 22.2
+     }
+    ]
+   },
+   "output": {
+    "kind": "components",
+    "readings": 3,
+    "best": [
+     20.0,
+     21.0,
+     22.0
+    ],
+    "worst": [
+     17.2,
+     18.2,
+     19.2
+    ],
+    "medianBest": 21.0,
+    "medianWorst": 18.2,
+    "rangeBest": 2.0,
+    "rangeWorst": 2.0,
+    "higherBetter": true,
+    "bigD": 2.8,
+    "smallD": 2.0,
+    "ratio": 1.4,
+    "ratioNeeded": 1.25,
+    "separated": true,
+    "passes": true,
+    "d2": 1.8053774760309116,
+    "df": 4,
+    "t": 2.7764451051977943,
+    "sigma": 1.1078015686763538,
+    "halfWidth": 3.0757502428819006,
+    "bestLimits": [
+     17.924249757118098,
+     24.075750242881902
+    ],
+    "worstLimits": [
+     15.124249757118099,
+     21.2757502428819
+    ],
+    "bandsOverlap": true,
+    "swaps": [
+     {
+      "row": 3,
+      "stage": 2,
+      "name": "Housing",
+      "members": [
+       0
+      ],
+      "best": 21.0,
+      "worst": 18.2,
+      "bestPlace": "inside",
+      "worstPlace": "inside",
+      "verdict": "unimportant"
+     },
+     {
+      "row": 4,
+      "stage": 2,
+      "name": "Rotor",
+      "members": [
+       1
+      ],
+      "best": 19.5,
+      "worst": 19.6,
+      "bestPlace": "inside",
+      "worstPlace": "inside",
+      "verdict": "unimportant"
+     },
+     {
+      "row": 5,
+      "stage": 2,
+      "name": "Gear",
+      "members": [
+       2
+      ],
+      "best": 17.5,
+      "worst": 19.0,
+      "bestPlace": "toward",
+      "worstPlace": "inside",
+      "verdict": "important"
+     },
+     {
+      "row": 6,
+      "stage": 2,
+      "name": "Shaft",
+      "members": [
+       3
+      ],
+      "best": 17.0,
+      "worst": 22.4,
+      "bestPlace": "toward",
+      "worstPlace": "toward",
+      "verdict": "dominant"
+     },
+     {
+      "row": 7,
+      "stage": 3,
+      "name": "Shaft",
+      "members": [
+       3
+      ],
+      "best": 17.1,
+      "worst": 22.2,
+      "bestPlace": "toward",
+      "worstPlace": "toward",
+      "verdict": "dominant"
+     }
+    ],
+    "items": [
+     "Housing",
+     "Rotor",
+     "Gear",
+     "Shaft"
+    ],
+    "itemVerdicts": [
+     "unimportant",
+     "unimportant",
+     "important",
+     "dominant"
+    ],
+    "important": [
+     2,
+     3
+    ],
+    "dominant": [
+     3
+    ],
+    "factorial": {
+     "factors": [
+      2,
+      3
+     ],
+     "tooMany": false,
+     "complete": true,
+     "cells": [
+      {
+       "levels": [
+        false,
+        false
+       ],
+       "n": 5,
+       "mean": 18.48
+      },
+      {
+       "levels": [
+        true,
+        false
+       ],
+       "n": 3,
+       "mean": 17.7
+      },
+      {
+       "levels": [
+        false,
+        true
+       ],
+       "n": 3,
+       "mean": 20.7
+      },
+      {
+       "levels": [
+        true,
+        true
+       ],
+       "n": 5,
+       "mean": 20.7
+      }
+     ],
+     "missing": 0,
+     "leftOut": 0,
+     "effects": [
+      {
+       "term": [
+        0
+       ],
+       "effect": -0.39,
+       "se": 0.572066270184796,
+       "t": -0.6817391975828557,
+       "p": 0.5328322681090956
+      },
+      {
+       "term": [
+        1
+       ],
+       "effect": 2.61,
+       "se": 0.572066270184796,
+       "t": 4.562408476131419,
+       "p": 0.010319975845592027
+      },
+      {
+       "term": [
+        0,
+        1
+       ],
+       "effect": 0.39,
+       "se": 0.572066270184796,
+       "t": 0.6817391975828557,
+       "p": 0.5328322681090956
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Overlapping bands, lower is better",
+   "command": "variables",
+   "input": {
+    "kind": "variables",
+    "runs": [
+     {
+      "stage": 1,
+      "name": null,
+      "best": 5.0,
+      "worst": 7.0
+     },
+     {
+      "stage": 1,
+      "name": null,
+      "best": 6.0,
+      "worst": 8.0
+     },
+     {
+      "stage": 1,
+      "name": null,
+      "best": 5.5,
+      "worst": 7.4
+     },
+     {
+      "stage": 2,
+      "name": "A",
+      "best": 6.4,
+      "worst": 6.6
+     },
+     {
+      "stage": 2,
+      "name": "B",
+      "best": 8.9,
+      "worst": 4.0
+     },
+     {
+      "stage": 2,
+      "name": "C",
+      "best": 5.4,
+      "worst": 7.5
+     }
+    ]
+   },
+   "output": {
+    "kind": "variables",
+    "readings": 3,
+    "best": [
+     5.0,
+     6.0,
+     5.5
+    ],
+    "worst": [
+     7.0,
+     8.0,
+     7.4
+    ],
+    "medianBest": 5.5,
+    "medianWorst": 7.4,
+    "rangeBest": 1.0,
+    "rangeWorst": 1.0,
+    "higherBetter": false,
+    "bigD": 1.9,
+    "smallD": 1.0,
+    "ratio": 1.9,
+    "ratioNeeded": 1.25,
+    "separated": true,
+    "passes": true,
+    "d2": 1.8053774760309116,
+    "df": 4,
+    "t": 2.7764451051977943,
+    "sigma": 0.5539007843381769,
+    "halfWidth": 1.5378751214409503,
+    "bestLimits": [
+     3.9621248785590497,
+     7.03787512144095
+    ],
+    "worstLimits": [
+     5.86212487855905,
+     8.93787512144095
+    ],
+    "bandsOverlap": true,
+    "swaps": [
+     {
+      "row": 3,
+      "stage": 2,
+      "name": "A",
+      "members": [
+       0
+      ],
+      "best": 6.4,
+      "worst": 6.6,
+      "bestPlace": "inside",
+      "worstPlace": "inside",
+      "verdict": "unimportant"
+     },
+     {
+      "row": 4,
+      "stage": 2,
+      "name": "B",
+      "members": [
+       1
+      ],
+      "best": 8.9,
+      "worst": 4.0,
+      "bestPlace": "toward",
+      "worstPlace": "toward",
+      "verdict": "dominant"
+     },
+     {
+      "row": 5,
+      "stage": 2,
+      "name": "C",
+      "members": [
+       2
+      ],
+      "best": 5.4,
+      "worst": 7.5,
+      "bestPlace": "inside",
+      "worstPlace": "inside",
+      "verdict": "unimportant"
+     }
+    ],
+    "items": [
+     "A",
+     "B",
+     "C"
+    ],
+    "itemVerdicts": [
+     "unimportant",
+     "dominant",
+     "unimportant"
+    ],
+    "important": [
+     1
+    ],
+    "dominant": [
+     1
+    ],
+    "factorial": {
+     "factors": [
+      1
+     ],
+     "tooMany": false,
+     "complete": true,
+     "cells": [
+      {
+       "levels": [
+        false
+       ],
+       "n": 6,
+       "mean": 7.566666666666666
+      },
+      {
+       "levels": [
+        true
+       ],
+       "n": 6,
+       "mean": 5.383333333333334
+      }
+     ],
+     "missing": 0,
+     "leftOut": 0,
+     "effects": [
+      {
+       "term": [
+        0
+       ],
+       "effect": -2.183333333333333,
+       "se": 0.31979476694199127,
+       "t": -6.827295375128437,
+       "p": 0.0024069159104815815
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "An unknown swap left out of the factorial",
+   "command": "components",
+   "input": {
+    "kind": "components",
+    "runs": [
+     {
+      "stage": 1,
+      "name": null,
+      "best": 50.0,
+      "worst": 40.0
+     },
+     {
+      "stage": 1,
+      "name": null,
+      "best": 50.6,
+      "worst": 40.4
+     },
+     {
+      "stage": 1,
+      "name": null,
+      "best": 49.8,
+      "worst": 39.9
+     },
+     {
+      "stage": 2,
+      "name": "P",
+      "best": 46.0,
+      "worst": 41.5
+     },
+     {
+      "stage": 2,
+      "name": "Q",
+      "best": null,
+      "worst": 43.0
+     },
+     {
+      "stage": 2,
+      "name": "P + Q",
+      "best": 44.0,
+      "worst": 45.0
+     },
+     {
+      "stage": 2,
+      "name": "R + S",
+      "best": 46.5,
+      "worst": 44.0
+     },
+     {
+      "stage": 3,
+      "name": "P + T",
+      "best": 40.5,
+      "worst": 49.7
+     }
+    ]
+   },
+   "output": {
+    "kind": "components",
+    "readings": 3,
+    "best": [
+     50.0,
+     50.6,
+     49.8
+    ],
+    "worst": [
+     40.0,
+     40.4,
+     39.9
+    ],
+    "medianBest": 50.0,
+    "medianWorst": 40.0,
+    "rangeBest": 0.8,
+    "rangeWorst": 0.5,
+    "higherBetter": true,
+    "bigD": 10.0,
+    "smallD": 0.65,
+    "ratio": 15.384615384615385,
+    "ratioNeeded": 1.25,
+    "separated": true,
+    "passes": true,
+    "d2": 1.8053774760309116,
+    "df": 4,
+    "t": 2.7764451051977943,
+    "sigma": 0.36003550981981497,
+    "halfWidth": 0.9996188289366177,
+    "bestLimits": [
+     49.00038117106338,
+     50.99961882893662
+    ],
+    "worstLimits": [
+     39.00038117106338,
+     40.99961882893662
+    ],
+    "bandsOverlap": false,
+    "swaps": [
+     {
+      "row": 3,
+      "stage": 2,
+      "name": "P",
+      "members": [
+       0
+      ],
+      "best": 46.0,
+      "worst": 41.5,
+      "bestPlace": "toward",
+      "worstPlace": "toward",
+      "verdict": "important"
+     },
+     {
+      "row": 4,
+      "stage": 2,
+      "name": "Q",
+      "members": [
+       1
+      ],
+      "best": null,
+      "worst": 43.0,
+      "bestPlace": "missing",
+      "worstPlace": "toward",
+      "verdict": "unknown"
+     },
+     {
+      "row": 5,
+      "stage": 2,
+      "name": "P + Q",
+      "members": [
+       0,
+       1
+      ],
+      "best": 44.0,
+      "worst": 45.0,
+      "bestPlace": "toward",
+      "worstPlace": "toward",
+      "verdict": "important"
+     },
+     {
+      "row": 6,
+      "stage": 2,
+      "name": "R + S",
+      "members": [
+       2,
+       3
+      ],
+      "best": 46.5,
+      "worst": 44.0,
+      "bestPlace": "toward",
+      "worstPlace": "toward",
+      "verdict": "important"
+     },
+     {
+      "row": 7,
+      "stage": 3,
+      "name": "P + T",
+      "members": [
+       0,
+       4
+      ],
+      "best": 40.5,
+      "worst": 49.7,
+      "bestPlace": "toward",
+      "worstPlace": "toward",
+      "verdict": "dominant"
+     }
+    ],
+    "items": [
+     "P",
+     "Q",
+     "R",
+     "S",
+     "T"
+    ],
+    "itemVerdicts": [
+     "important",
+     "unknown",
+     "unresolved",
+     "unresolved",
+     "capping"
+    ],
+    "important": [
+     0
+    ],
+    "dominant": [],
+    "factorial": {
+     "factors": [
+      0
+     ],
+     "tooMany": false,
+     "complete": true,
+     "cells": [
+      {
+       "levels": [
+        false
+       ],
+       "n": 4,
+       "mean": 41.575
+      },
+      {
+       "levels": [
+        true
+       ],
+       "n": 4,
+       "mean": 47.975
+      }
+     ],
+     "missing": 0,
+     "leftOut": 4,
+     "effects": [
+      {
+       "term": [
+        0
+       ],
+       "effect": 6.4,
+       "se": 0.25458355046154696,
+       "t": 25.13909476239579,
+       "p": 1.4865694177082894e-05
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

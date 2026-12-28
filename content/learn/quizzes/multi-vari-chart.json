@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "The largest change is from one piece to the next, within minutes. Which suspect fits?", "es": "El mayor cambio es de una pieza a la siguiente, en minutos. ¿Qué sospechoso encaja?"},
+      "options": [
+        {"text": {"en": "The wear of the tool over the week", "es": "El desgaste de la herramienta en la semana"},
+         "why": {"en": "That would show slowly, over time.", "es": "Eso se vería despacio, con el tiempo."}},
+        {"text": {"en": "The taper of the machine's bed", "es": "La conicidad de la bancada"},
+         "why": {"en": "That would repeat inside every piece.", "es": "Eso se repetiría dentro de cada pieza."}},
+        {"right": true, "text": {"en": "How each piece sits in the fixture", "es": "Cómo se asienta cada pieza en el dispositivo"},
+         "why": {"en": "It changes with every piece.", "es": "Cambia con cada pieza."}}
+      ]
+    },
+    {
+      "text": {"en": "The study took 45 minutes on a quiet morning, and no time-to-time variation showed. What is the weakness?", "es": "El estudio tomó 45 minutos en una mañana tranquila y no se vio variación en el tiempo. ¿Cuál es la debilidad?"},
+      "options": [
+        {"text": {"en": "A multi-vari chart needs at least 300 pieces", "es": "Una gráfica multi-vari necesita al menos 300 piezas"},
+         "why": {"en": "Few pieces are enough if they span the variation.", "es": "Bastan pocas piezas si cubren la variación."}},
+        {"text": {"en": "None: if there had been any, it would have shown", "es": "Ninguna: si hubiera, se habría visto"},
+         "why": {"en": "A cause that acts at night can't show in the morning.", "es": "Una causa que actúa de noche no se ve en la mañana."}},
+        {"right": true, "text": {"en": "It may not have caught the problem at work", "es": "Quizá no atrapó al problema actuando"},
+         "why": {"en": "Sample until the chart covers most of the variation seen in production, over shifts if needed.", "es": "Muestrea hasta que la gráfica cubra casi toda la variación de producción, en varios turnos si hace falta."}}
+      ]
+    },
+    {
+      "text": {"en": "What does a multi-vari chart need that a pile of old inspection data lacks?", "es": "¿Qué necesita una gráfica multi-vari que le falta a un montón de datos viejos de inspección?"},
+      "options": [
+        {"text": {"en": "Values that follow a normal curve", "es": "Valores que sigan una curva normal"},
+         "why": {"en": "It is a picture, and works with any shape.", "es": "Es una imagen, y sirve con cualquier forma."}},
+        {"text": {"en": "The settings of the machine for each piece", "es": "Los ajustes de la máquina para cada pieza"},
+         "why": {"en": "Those come later, once you know which family to look into.", "es": "Esos vienen después, cuando ya sabes qué familia revisar."}},
+        {"right": true, "text": {"en": "Pieces taken by a plan: place, piece and time", "es": "Piezas tomadas con un plan: lugar, pieza y tiempo"},
+         "why": {"en": "Without knowing which pieces were made one after another, the families can't be separated.", "es": "Sin saber qué piezas se hicieron una tras otra, las familias no se pueden separar."}}
+      ]
+    }
+  ]
+}

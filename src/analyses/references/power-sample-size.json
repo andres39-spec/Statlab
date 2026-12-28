@@ -1,0 +1,4113 @@
+{
+ "cases": [
+  {
+   "label": "Cohen, 2-sample t, d = 0.5",
+   "command": "two-t",
+   "input": {
+    "sizes": [],
+    "effects": [
+     0.5
+    ],
+    "powers": [
+     0.8
+    ],
+    "sigma": 1,
+    "alternative": "not-equal",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 64,
+     "effect": 0.5,
+     "target": 0.8,
+     "power": 0.8014595579222541
+    }
+   ]
+  },
+  {
+   "label": "one-z, power, not-equal",
+   "command": "one-z",
+   "input": {
+    "sizes": [
+     5,
+     20,
+     60
+    ],
+    "effects": [
+     0.5,
+     1.5
+    ],
+    "powers": [],
+    "sigma": 2,
+    "alternative": "not-equal",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 5,
+     "effect": 0.5,
+     "target": null,
+     "power": 0.08649971349420778
+    },
+    {
+     "size": 5,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.38875967189941374
+    },
+    {
+     "size": 20,
+     "effect": 0.5,
+     "target": null,
+     "power": 0.2009555512304161
+    },
+    {
+     "size": 20,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.9183620828255177
+    },
+    {
+     "size": 60,
+     "effect": 0.5,
+     "target": null,
+     "power": 0.490685567669969
+    },
+    {
+     "size": 60,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.9999408230740299
+    }
+   ]
+  },
+  {
+   "label": "one-z, size, not-equal",
+   "command": "one-z",
+   "input": {
+    "sizes": [],
+    "effects": [
+     1,
+     0.25
+    ],
+    "powers": [
+     0.8,
+     0.95
+    ],
+    "sigma": 2,
+    "alternative": "not-equal",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 32,
+     "effect": 1,
+     "target": 0.8,
+     "power": 0.8074304194325571
+    },
+    {
+     "size": 52,
+     "effect": 1,
+     "target": 0.95,
+     "power": 0.9500756343278748
+    },
+    {
+     "size": 503,
+     "effect": 0.25,
+     "target": 0.8,
+     "power": 0.8005247583828161
+    },
+    {
+     "size": 832,
+     "effect": 0.25,
+     "target": 0.95,
+     "power": 0.9500756343278748
+    }
+   ]
+  },
+  {
+   "label": "one-z, effect, not-equal",
+   "command": "one-z",
+   "input": {
+    "sizes": [
+     10,
+     40
+    ],
+    "effects": [],
+    "powers": [
+     0.5,
+     0.9
+    ],
+    "sigma": 2,
+    "alternative": "not-equal",
+    "alpha": 0.1
+   },
+   "rows": [
+    {
+     "size": 10,
+     "effect": 1.0394982237639194,
+     "target": null,
+     "power": 0.5
+    },
+    {
+     "size": 10,
+     "effect": 1.8508124168754747,
+     "target": null,
+     "power": 0.9
+    },
+    {
+     "size": 40,
+     "effect": 0.5197491118819597,
+     "target": null,
+     "power": 0.5
+    },
+    {
+     "size": 40,
+     "effect": 0.9254062084377374,
+     "target": null,
+     "power": 0.9
+    }
+   ]
+  },
+  {
+   "label": "one-t, power, not-equal",
+   "command": "one-t",
+   "input": {
+    "sizes": [
+     5,
+     20,
+     60
+    ],
+    "effects": [
+     0.5,
+     1.5
+    ],
+    "powers": [],
+    "sigma": 2,
+    "alternative": "not-equal",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 5,
+     "effect": 0.5,
+     "target": null,
+     "power": 0.07234746299198215
+    },
+    {
+     "size": 5,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.25366087492224226
+    },
+    {
+     "size": 20,
+     "effect": 0.5,
+     "target": null,
+     "power": 0.18589792441147077
+    },
+    {
+     "size": 20,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.8888478173996711
+    },
+    {
+     "size": 60,
+     "effect": 0.5,
+     "target": null,
+     "power": 0.4781133069052801
+    },
+    {
+     "size": 60,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.9999125822200079
+    }
+   ]
+  },
+  {
+   "label": "one-t, size, not-equal",
+   "command": "one-t",
+   "input": {
+    "sizes": [],
+    "effects": [
+     1,
+     0.25
+    ],
+    "powers": [
+     0.8,
+     0.95
+    ],
+    "sigma": 2,
+    "alternative": "not-equal",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 34,
+     "effect": 1,
+     "target": 0.8,
+     "power": 0.807777501279274
+    },
+    {
+     "size": 54,
+     "effect": 1,
+     "target": 0.95,
+     "power": 0.9502120365387465
+    },
+    {
+     "size": 505,
+     "effect": 0.25,
+     "target": 0.8,
+     "power": 0.8005838742026047
+    },
+    {
+     "size": 834,
+     "effect": 0.25,
+     "target": 0.95,
+     "power": 0.9500927351214754
+    }
+   ]
+  },
+  {
+   "label": "one-t, effect, not-equal",
+   "command": "one-t",
+   "input": {
+    "sizes": [
+     10,
+     40
+    ],
+    "effects": [],
+    "powers": [
+     0.5,
+     0.9
+    ],
+    "sigma": 2,
+    "alternative": "not-equal",
+    "alpha": 0.1
+   },
+   "rows": [
+    {
+     "size": 10,
+     "effect": 1.1250969799609094,
+     "target": null,
+     "power": 0.5
+    },
+    {
+     "size": 10,
+     "effect": 2.0096928342794533,
+     "target": null,
+     "power": 0.9
+    },
+    {
+     "size": 40,
+     "effect": 0.5289544844804588,
+     "target": null,
+     "power": 0.5
+    },
+    {
+     "size": 40,
+     "effect": 0.9419456301767342,
+     "target": null,
+     "power": 0.9
+    }
+   ]
+  },
+  {
+   "label": "paired-t, power, not-equal",
+   "command": "paired-t",
+   "input": {
+    "sizes": [
+     5,
+     20,
+     60
+    ],
+    "effects": [
+     0.5,
+     1.5
+    ],
+    "powers": [],
+    "sigma": 2,
+    "alternative": "not-equal",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 5,
+     "effect": 0.5,
+     "target": null,
+     "power": 0.07234746299198215
+    },
+    {
+     "size": 5,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.25366087492224226
+    },
+    {
+     "size": 20,
+     "effect": 0.5,
+     "target": null,
+     "power": 0.18589792441147077
+    },
+    {
+     "size": 20,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.8888478173996711
+    },
+    {
+     "size": 60,
+     "effect": 0.5,
+     "target": null,
+     "power": 0.4781133069052801
+    },
+    {
+     "size": 60,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.9999125822200079
+    }
+   ]
+  },
+  {
+   "label": "paired-t, size, not-equal",
+   "command": "paired-t",
+   "input": {
+    "sizes": [],
+    "effects": [
+     1,
+     0.25
+    ],
+    "powers": [
+     0.8,
+     0.95
+    ],
+    "sigma": 2,
+    "alternative": "not-equal",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 34,
+     "effect": 1,
+     "target": 0.8,
+     "power": 0.807777501279274
+    },
+    {
+     "size": 54,
+     "effect": 1,
+     "target": 0.95,
+     "power": 0.9502120365387465
+    },
+    {
+     "size": 505,
+     "effect": 0.25,
+     "target": 0.8,
+     "power": 0.8005838742026047
+    },
+    {
+     "size": 834,
+     "effect": 0.25,
+     "target": 0.95,
+     "power": 0.9500927351214754
+    }
+   ]
+  },
+  {
+   "label": "paired-t, effect, not-equal",
+   "command": "paired-t",
+   "input": {
+    "sizes": [
+     10,
+     40
+    ],
+    "effects": [],
+    "powers": [
+     0.5,
+     0.9
+    ],
+    "sigma": 2,
+    "alternative": "not-equal",
+    "alpha": 0.1
+   },
+   "rows": [
+    {
+     "size": 10,
+     "effect": 1.1250969799609094,
+     "target": null,
+     "power": 0.5
+    },
+    {
+     "size": 10,
+     "effect": 2.0096928342794533,
+     "target": null,
+     "power": 0.9
+    },
+    {
+     "size": 40,
+     "effect": 0.5289544844804588,
+     "target": null,
+     "power": 0.5
+    },
+    {
+     "size": 40,
+     "effect": 0.9419456301767342,
+     "target": null,
+     "power": 0.9
+    }
+   ]
+  },
+  {
+   "label": "two-t, power, not-equal",
+   "command": "two-t",
+   "input": {
+    "sizes": [
+     5,
+     20,
+     60
+    ],
+    "effects": [
+     0.5,
+     1.5
+    ],
+    "powers": [],
+    "sigma": 2,
+    "alternative": "not-equal",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 5,
+     "effect": 0.5,
+     "target": null,
+     "power": 0.06416538876049031
+    },
+    {
+     "size": 5,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.18215354876999457
+    },
+    {
+     "size": 20,
+     "effect": 0.5,
+     "target": null,
+     "power": 0.12033536773254985
+    },
+    {
+     "size": 20,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.6374017213008898
+    },
+    {
+     "size": 60,
+     "effect": 0.5,
+     "target": null,
+     "power": 0.27410940619669805
+    },
+    {
+     "size": 60,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.9827552515369505
+    }
+   ]
+  },
+  {
+   "label": "two-t, size, not-equal",
+   "command": "two-t",
+   "input": {
+    "sizes": [],
+    "effects": [
+     1,
+     0.25
+    ],
+    "powers": [
+     0.8,
+     0.95
+    ],
+    "sigma": 2,
+    "alternative": "not-equal",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 64,
+     "effect": 1,
+     "target": 0.8,
+     "power": 0.8014595579222541
+    },
+    {
+     "size": 105,
+     "effect": 1,
+     "target": 0.95,
+     "power": 0.9501287033887205
+    },
+    {
+     "size": 1006,
+     "effect": 0.25,
+     "target": 0.8,
+     "power": 0.8001500747729146
+    },
+    {
+     "size": 1665,
+     "effect": 0.25,
+     "target": 0.95,
+     "power": 0.9500799883868839
+    }
+   ]
+  },
+  {
+   "label": "two-t, effect, not-equal",
+   "command": "two-t",
+   "input": {
+    "sizes": [
+     10,
+     40
+    ],
+    "effects": [],
+    "powers": [
+     0.5,
+     0.9
+    ],
+    "sigma": 2,
+    "alternative": "not-equal",
+    "alpha": 0.1
+   },
+   "rows": [
+    {
+     "size": 10,
+     "effect": 1.527888908130635,
+     "target": null,
+     "power": 0.5
+    },
+    {
+     "size": 10,
+     "effect": 2.72247087793422,
+     "target": null,
+     "power": 0.9
+    },
+    {
+     "size": 40,
+     "effect": 0.7414773973732676,
+     "target": null,
+     "power": 0.5
+    },
+    {
+     "size": 40,
+     "effect": 1.3202420888629693,
+     "target": null,
+     "power": 0.9
+    }
+   ]
+  },
+  {
+   "label": "one-proportion, power, not-equal",
+   "command": "one-proportion",
+   "input": {
+    "sizes": [
+     30,
+     200
+    ],
+    "effects": [
+     0.2,
+     0.45
+    ],
+    "powers": [],
+    "hypothesized": 0.3,
+    "alternative": "not-equal",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 30,
+     "effect": 0.2,
+     "target": null,
+     "power": 0.1906342448509889
+    },
+    {
+     "size": 30,
+     "effect": 0.45,
+     "target": null,
+     "power": 0.4391015573991326
+    },
+    {
+     "size": 200,
+     "effect": 0.2,
+     "target": null,
+     "power": 0.9014943035317353
+    },
+    {
+     "size": 200,
+     "effect": 0.45,
+     "target": null,
+     "power": 0.9930265491767137
+    }
+   ]
+  },
+  {
+   "label": "one-proportion, size, not-equal",
+   "command": "one-proportion",
+   "input": {
+    "sizes": [],
+    "effects": [
+     0.2,
+     0.45
+    ],
+    "powers": [
+     0.8,
+     0.9
+    ],
+    "hypothesized": 0.3,
+    "alternative": "not-equal",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 153,
+     "effect": 0.2,
+     "target": 0.8,
+     "power": 0.8014769541188074
+    },
+    {
+     "size": 200,
+     "effect": 0.2,
+     "target": 0.9,
+     "power": 0.9014943035317353
+    },
+    {
+     "size": 78,
+     "effect": 0.45,
+     "target": 0.8,
+     "power": 0.8044168230365312
+    },
+    {
+     "size": 105,
+     "effect": 0.45,
+     "target": 0.9,
+     "power": 0.9004619851770155
+    }
+   ]
+  },
+  {
+   "label": "one-proportion, effect, not-equal",
+   "command": "one-proportion",
+   "input": {
+    "sizes": [
+     50,
+     500
+    ],
+    "effects": [],
+    "powers": [
+     0.8
+    ],
+    "hypothesized": 0.3,
+    "alternative": "not-equal",
+    "alpha": 0.01
+   },
+   "rows": [
+    {
+     "size": 50,
+     "effect": 0.0977242554505078,
+     "target": null,
+     "power": 0.8
+    },
+    {
+     "size": 50,
+     "effect": 0.5263616517648748,
+     "target": null,
+     "power": 0.8
+    },
+    {
+     "size": 500,
+     "effect": 0.23133949293170813,
+     "target": null,
+     "power": 0.8
+    },
+    {
+     "size": 500,
+     "effect": 0.3709705926466069,
+     "target": null,
+     "power": 0.8
+    }
+   ]
+  },
+  {
+   "label": "two-proportions, power, not-equal",
+   "command": "two-proportions",
+   "input": {
+    "sizes": [
+     30,
+     200
+    ],
+    "effects": [
+     0.05,
+     0.18
+    ],
+    "powers": [],
+    "hypothesized": 0.1,
+    "alternative": "not-equal",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 30,
+     "effect": 0.05,
+     "target": null,
+     "power": 0.1126822865659296
+    },
+    {
+     "size": 30,
+     "effect": 0.18,
+     "target": null,
+     "power": 0.14340894703048868
+    },
+    {
+     "size": 200,
+     "effect": 0.05,
+     "target": null,
+     "power": 0.47536339539522116
+    },
+    {
+     "size": 200,
+     "effect": 0.18,
+     "target": null,
+     "power": 0.6360575691891321
+    }
+   ]
+  },
+  {
+   "label": "two-proportions, size, not-equal",
+   "command": "two-proportions",
+   "input": {
+    "sizes": [],
+    "effects": [
+     0.05,
+     0.18
+    ],
+    "powers": [
+     0.8,
+     0.9
+    ],
+    "hypothesized": 0.1,
+    "alternative": "not-equal",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 435,
+     "effect": 0.05,
+     "target": 0.8,
+     "power": 0.8005146549205074
+    },
+    {
+     "size": 582,
+     "effect": 0.05,
+     "target": 0.9,
+     "power": 0.9004497382361231
+    },
+    {
+     "size": 295,
+     "effect": 0.18,
+     "target": 0.8,
+     "power": 0.8011601432290287
+    },
+    {
+     "size": 394,
+     "effect": 0.18,
+     "target": 0.9,
+     "power": 0.9005358165000782
+    }
+   ]
+  },
+  {
+   "label": "two-proportions, effect, not-equal",
+   "command": "two-proportions",
+   "input": {
+    "sizes": [
+     50,
+     500
+    ],
+    "effects": [],
+    "powers": [
+     0.8
+    ],
+    "hypothesized": 0.1,
+    "alternative": "not-equal",
+    "alpha": 0.01
+   },
+   "rows": [
+    {
+     "size": 50,
+     "effect": 0.38966271814302844,
+     "target": null,
+     "power": 0.8
+    },
+    {
+     "size": 500,
+     "effect": 0.0441791488853703,
+     "target": null,
+     "power": 0.8
+    },
+    {
+     "size": 500,
+     "effect": 0.17423900394073788,
+     "target": null,
+     "power": 0.8
+    }
+   ]
+  },
+  {
+   "label": "one-variance, power, not-equal, stdev",
+   "command": "one-variance",
+   "input": {
+    "sizes": [
+     10,
+     50
+    ],
+    "effects": [
+     0.6,
+     1.5
+    ],
+    "powers": [],
+    "scale": "stdev",
+    "alternative": "not-equal",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 10,
+     "effect": 0.6,
+     "target": null,
+     "power": 0.4149029554684592
+    },
+    {
+     "size": 10,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.49024324745492087
+    },
+    {
+     "size": 50,
+     "effect": 0.6,
+     "target": null,
+     "power": 0.9994243263569702
+    },
+    {
+     "size": 50,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.9776292586081686
+    }
+   ]
+  },
+  {
+   "label": "one-variance, power, not-equal, variance",
+   "command": "one-variance",
+   "input": {
+    "sizes": [
+     10,
+     50
+    ],
+    "effects": [
+     0.6,
+     1.5
+    ],
+    "powers": [],
+    "scale": "variance",
+    "alternative": "not-equal",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 10,
+     "effect": 0.6,
+     "target": null,
+     "power": 0.12473517452515512
+    },
+    {
+     "size": 10,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.18329190283243185
+    },
+    {
+     "size": 50,
+     "effect": 0.6,
+     "target": null,
+     "power": 0.6632335058399624
+    },
+    {
+     "size": 50,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.5623137557837791
+    }
+   ]
+  },
+  {
+   "label": "one-variance, size, not-equal",
+   "command": "one-variance",
+   "input": {
+    "sizes": [],
+    "effects": [
+     0.6,
+     1.5
+    ],
+    "powers": [
+     0.8
+    ],
+    "scale": "stdev",
+    "alternative": "not-equal",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 19,
+     "effect": 0.6,
+     "target": 0.8,
+     "power": 0.8040974657971866
+    },
+    {
+     "size": 24,
+     "effect": 1.5,
+     "target": 0.8,
+     "power": 0.81307720789421
+    }
+   ]
+  },
+  {
+   "label": "one-variance, effect, not-equal",
+   "command": "one-variance",
+   "input": {
+    "sizes": [
+     20,
+     100
+    ],
+    "effects": [],
+    "powers": [
+     0.9
+    ],
+    "scale": "variance",
+    "alternative": "not-equal",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 20,
+     "effect": 0.32740247493181146,
+     "target": null,
+     "power": 0.9
+    },
+    {
+     "size": 20,
+     "effect": 2.819621690658256,
+     "target": null,
+     "power": 0.9
+    },
+    {
+     "size": 100,
+     "effect": 0.6248447987574482,
+     "target": null,
+     "power": 0.9
+    },
+    {
+     "size": 100,
+     "effect": 1.576709636630908,
+     "target": null,
+     "power": 0.9
+    }
+   ]
+  },
+  {
+   "label": "two-variances, f, power, not-equal, stdev",
+   "command": "two-variances",
+   "input": {
+    "sizes": [
+     10,
+     50
+    ],
+    "effects": [
+     0.6,
+     1.5
+    ],
+    "powers": [],
+    "scale": "stdev",
+    "alternative": "not-equal",
+    "alpha": 0.05,
+    "method": "f"
+   },
+   "rows": [
+    {
+     "size": 10,
+     "effect": 0.6,
+     "target": null,
+     "power": 0.2952865831697804
+    },
+    {
+     "size": 10,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.20107714333506016
+    },
+    {
+     "size": 50,
+     "effect": 0.6,
+     "target": null,
+     "power": 0.9427174475374496
+    },
+    {
+     "size": 50,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.8023131349923538
+    }
+   ]
+  },
+  {
+   "label": "two-variances, f, power, not-equal, variance",
+   "command": "two-variances",
+   "input": {
+    "sizes": [
+     10,
+     50
+    ],
+    "effects": [
+     0.6,
+     1.5
+    ],
+    "powers": [],
+    "scale": "variance",
+    "alternative": "not-equal",
+    "alpha": 0.05,
+    "method": "f"
+   },
+   "rows": [
+    {
+     "size": 10,
+     "effect": 0.6,
+     "target": null,
+     "power": 0.10708368189641627
+    },
+    {
+     "size": 10,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.08536600564492662
+    },
+    {
+     "size": 50,
+     "effect": 0.6,
+     "target": null,
+     "power": 0.4231899457531445
+    },
+    {
+     "size": 50,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.28796543788099804
+    }
+   ]
+  },
+  {
+   "label": "two-variances, f, size, not-equal",
+   "command": "two-variances",
+   "input": {
+    "sizes": [],
+    "effects": [
+     0.6,
+     1.5
+    ],
+    "powers": [
+     0.8
+    ],
+    "scale": "stdev",
+    "alternative": "not-equal",
+    "alpha": 0.05,
+    "method": "f"
+   },
+   "rows": [
+    {
+     "size": 33,
+     "effect": 0.6,
+     "target": 0.8,
+     "power": 0.8120808412609304
+    },
+    {
+     "size": 50,
+     "effect": 1.5,
+     "target": 0.8,
+     "power": 0.8023131349923538
+    }
+   ]
+  },
+  {
+   "label": "two-variances, f, effect, not-equal",
+   "command": "two-variances",
+   "input": {
+    "sizes": [
+     20,
+     100
+    ],
+    "effects": [],
+    "powers": [
+     0.9
+    ],
+    "scale": "variance",
+    "alternative": "not-equal",
+    "alpha": 0.05,
+    "method": "f"
+   },
+   "rows": [
+    {
+     "size": 20,
+     "effect": 0.2171929807795171,
+     "target": null,
+     "power": 0.9
+    },
+    {
+     "size": 20,
+     "effect": 4.604200358643944,
+     "target": null,
+     "power": 0.9
+    },
+    {
+     "size": 100,
+     "effect": 0.5195168671405254,
+     "target": null,
+     "power": 0.9
+    },
+    {
+     "size": 100,
+     "effect": 1.9248653186259448,
+     "target": null,
+     "power": 0.9
+    }
+   ]
+  },
+  {
+   "label": "two-variances, levene, power, not-equal, stdev",
+   "command": "two-variances",
+   "input": {
+    "sizes": [
+     10,
+     50
+    ],
+    "effects": [
+     0.6,
+     1.5
+    ],
+    "powers": [],
+    "scale": "stdev",
+    "alternative": "not-equal",
+    "alpha": 0.05,
+    "method": "levene"
+   },
+   "rows": [
+    {
+     "size": 10,
+     "effect": 0.6,
+     "target": null,
+     "power": 0.2531423851714435
+    },
+    {
+     "size": 10,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.17415180942493963
+    },
+    {
+     "size": 50,
+     "effect": 0.6,
+     "target": null,
+     "power": 0.8898544178800605
+    },
+    {
+     "size": 50,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.7295155901859285
+    }
+   ]
+  },
+  {
+   "label": "two-variances, levene, power, not-equal, variance",
+   "command": "two-variances",
+   "input": {
+    "sizes": [
+     10,
+     50
+    ],
+    "effects": [
+     0.6,
+     1.5
+    ],
+    "powers": [],
+    "scale": "variance",
+    "alternative": "not-equal",
+    "alpha": 0.05,
+    "method": "levene"
+   },
+   "rows": [
+    {
+     "size": 10,
+     "effect": 0.6,
+     "target": null,
+     "power": 0.08990771266128163
+    },
+    {
+     "size": 10,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.06954720251571654
+    },
+    {
+     "size": 50,
+     "effect": 0.6,
+     "target": null,
+     "power": 0.37587908408702575
+    },
+    {
+     "size": 50,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.25697490391743444
+    }
+   ]
+  },
+  {
+   "label": "two-variances, levene, size, not-equal",
+   "command": "two-variances",
+   "input": {
+    "sizes": [],
+    "effects": [
+     0.6,
+     1.5
+    ],
+    "powers": [
+     0.8
+    ],
+    "scale": "stdev",
+    "alternative": "not-equal",
+    "alpha": 0.05,
+    "method": "levene"
+   },
+   "rows": [
+    {
+     "size": 39,
+     "effect": 0.6,
+     "target": 0.8,
+     "power": 0.8005312810316573
+    },
+    {
+     "size": 60,
+     "effect": 1.5,
+     "target": 0.8,
+     "power": 0.8060128069686521
+    }
+   ]
+  },
+  {
+   "label": "two-variances, levene, effect, not-equal",
+   "command": "two-variances",
+   "input": {
+    "sizes": [
+     20,
+     100
+    ],
+    "effects": [],
+    "powers": [
+     0.9
+    ],
+    "scale": "variance",
+    "alternative": "not-equal",
+    "alpha": 0.05,
+    "method": "levene"
+   },
+   "rows": [
+    {
+     "size": 20,
+     "effect": 0.1589940685620506,
+     "target": null,
+     "power": 0.9
+    },
+    {
+     "size": 20,
+     "effect": 6.289542805238235,
+     "target": null,
+     "power": 0.9
+    },
+    {
+     "size": 100,
+     "effect": 0.4899386084057998,
+     "target": null,
+     "power": 0.9
+    },
+    {
+     "size": 100,
+     "effect": 2.0410720503409143,
+     "target": null,
+     "power": 0.9
+    }
+   ]
+  },
+  {
+   "label": "one-z, power, greater",
+   "command": "one-z",
+   "input": {
+    "sizes": [
+     5,
+     20,
+     60
+    ],
+    "effects": [
+     0.5,
+     1.5
+    ],
+    "powers": [],
+    "sigma": 2,
+    "alternative": "greater",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 5,
+     "effect": 0.5,
+     "target": null,
+     "power": 0.13877563806286827
+    },
+    {
+     "size": 5,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.5128426677221954
+    },
+    {
+     "size": 20,
+     "effect": 0.5,
+     "target": null,
+     "power": 0.29915942204060103
+    },
+    {
+     "size": 20,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.9562975209020742
+    },
+    {
+     "size": 60,
+     "effect": 0.5,
+     "target": null,
+     "power": 0.6147183086406012
+    },
+    {
+     "size": 60,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.9999844065170436
+    }
+   ]
+  },
+  {
+   "label": "one-z, size, greater",
+   "command": "one-z",
+   "input": {
+    "sizes": [],
+    "effects": [
+     1,
+     0.25
+    ],
+    "powers": [
+     0.8,
+     0.95
+    ],
+    "sigma": 2,
+    "alternative": "greater",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 25,
+     "effect": 1,
+     "target": 0.8,
+     "power": 0.8037649400154938
+    },
+    {
+     "size": 44,
+     "effect": 1,
+     "target": 0.95,
+     "power": 0.9527152724079094
+    },
+    {
+     "size": 396,
+     "effect": 0.25,
+     "target": 0.8,
+     "power": 0.8002780908347982
+    },
+    {
+     "size": 693,
+     "effect": 0.25,
+     "target": 0.95,
+     "power": 0.9500932056271576
+    }
+   ]
+  },
+  {
+   "label": "one-z, effect, greater",
+   "command": "one-z",
+   "input": {
+    "sizes": [
+     10,
+     40
+    ],
+    "effects": [],
+    "powers": [
+     0.5,
+     0.9
+    ],
+    "sigma": 2,
+    "alternative": "greater",
+    "alpha": 0.1
+   },
+   "rows": [
+    {
+     "size": 10,
+     "effect": 0.8105243772151005,
+     "target": null,
+     "power": 0.5
+    },
+    {
+     "size": 10,
+     "effect": 1.621048754430201,
+     "target": null,
+     "power": 0.9
+    },
+    {
+     "size": 40,
+     "effect": 0.40526218860755026,
+     "target": null,
+     "power": 0.5
+    },
+    {
+     "size": 40,
+     "effect": 0.8105243772151005,
+     "target": null,
+     "power": 0.9
+    }
+   ]
+  },
+  {
+   "label": "one-t, power, greater",
+   "command": "one-t",
+   "input": {
+    "sizes": [
+     5,
+     20,
+     60
+    ],
+    "effects": [
+     0.5,
+     1.5
+    ],
+    "powers": [],
+    "sigma": 2,
+    "alternative": "greater",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 5,
+     "effect": 0.5,
+     "target": null,
+     "power": 0.12017951172633763
+    },
+    {
+     "size": 5,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.40084702480807344
+    },
+    {
+     "size": 20,
+     "effect": 0.5,
+     "target": null,
+     "power": 0.2855103627930138
+    },
+    {
+     "size": 20,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.94366407818624
+    },
+    {
+     "size": 60,
+     "effect": 0.5,
+     "target": null,
+     "power": 0.6061736120321379
+    },
+    {
+     "size": 60,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.9999790365975926
+    }
+   ]
+  },
+  {
+   "label": "one-t, size, greater",
+   "command": "one-t",
+   "input": {
+    "sizes": [],
+    "effects": [
+     1,
+     0.25
+    ],
+    "powers": [
+     0.8,
+     0.95
+    ],
+    "sigma": 2,
+    "alternative": "greater",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 27,
+     "effect": 1,
+     "target": 0.8,
+     "power": 0.8118315517081681
+    },
+    {
+     "size": 45,
+     "effect": 1,
+     "target": 0.95,
+     "power": 0.9512400452506584
+    },
+    {
+     "size": 398,
+     "effect": 0.25,
+     "target": 0.8,
+     "power": 0.8008429217753342
+    },
+    {
+     "size": 694,
+     "effect": 0.25,
+     "target": 0.95,
+     "power": 0.9500062856663043
+    }
+   ]
+  },
+  {
+   "label": "one-t, effect, greater",
+   "command": "one-t",
+   "input": {
+    "sizes": [
+     10,
+     40
+    ],
+    "effects": [],
+    "powers": [
+     0.5,
+     0.9
+    ],
+    "sigma": 2,
+    "alternative": "greater",
+    "alpha": 0.1
+   },
+   "rows": [
+    {
+     "size": 10,
+     "effect": 0.849989754418664,
+     "target": null,
+     "power": 0.5
+    },
+    {
+     "size": 10,
+     "effect": 1.702608212998726,
+     "target": null,
+     "power": 0.9
+    },
+    {
+     "size": 40,
+     "effect": 0.4095939473120296,
+     "target": null,
+     "power": 0.5
+    },
+    {
+     "size": 40,
+     "effect": 0.8192499910715538,
+     "target": null,
+     "power": 0.9
+    }
+   ]
+  },
+  {
+   "label": "paired-t, power, greater",
+   "command": "paired-t",
+   "input": {
+    "sizes": [
+     5,
+     20,
+     60
+    ],
+    "effects": [
+     0.5,
+     1.5
+    ],
+    "powers": [],
+    "sigma": 2,
+    "alternative": "greater",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 5,
+     "effect": 0.5,
+     "target": null,
+     "power": 0.12017951172633763
+    },
+    {
+     "size": 5,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.40084702480807344
+    },
+    {
+     "size": 20,
+     "effect": 0.5,
+     "target": null,
+     "power": 0.2855103627930138
+    },
+    {
+     "size": 20,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.94366407818624
+    },
+    {
+     "size": 60,
+     "effect": 0.5,
+     "target": null,
+     "power": 0.6061736120321379
+    },
+    {
+     "size": 60,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.9999790365975926
+    }
+   ]
+  },
+  {
+   "label": "paired-t, size, greater",
+   "command": "paired-t",
+   "input": {
+    "sizes": [],
+    "effects": [
+     1,
+     0.25
+    ],
+    "powers": [
+     0.8,
+     0.95
+    ],
+    "sigma": 2,
+    "alternative": "greater",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 27,
+     "effect": 1,
+     "target": 0.8,
+     "power": 0.8118315517081681
+    },
+    {
+     "size": 45,
+     "effect": 1,
+     "target": 0.95,
+     "power": 0.9512400452506584
+    },
+    {
+     "size": 398,
+     "effect": 0.25,
+     "target": 0.8,
+     "power": 0.8008429217753342
+    },
+    {
+     "size": 694,
+     "effect": 0.25,
+     "target": 0.95,
+     "power": 0.9500062856663043
+    }
+   ]
+  },
+  {
+   "label": "paired-t, effect, greater",
+   "command": "paired-t",
+   "input": {
+    "sizes": [
+     10,
+     40
+    ],
+    "effects": [],
+    "powers": [
+     0.5,
+     0.9
+    ],
+    "sigma": 2,
+    "alternative": "greater",
+    "alpha": 0.1
+   },
+   "rows": [
+    {
+     "size": 10,
+     "effect": 0.849989754418664,
+     "target": null,
+     "power": 0.5
+    },
+    {
+     "size": 10,
+     "effect": 1.702608212998726,
+     "target": null,
+     "power": 0.9
+    },
+    {
+     "size": 40,
+     "effect": 0.4095939473120296,
+     "target": null,
+     "power": 0.5
+    },
+    {
+     "size": 40,
+     "effect": 0.8192499910715538,
+     "target": null,
+     "power": 0.9
+    }
+   ]
+  },
+  {
+   "label": "two-t, power, greater",
+   "command": "two-t",
+   "input": {
+    "sizes": [
+     5,
+     20,
+     60
+    ],
+    "effects": [
+     0.5,
+     1.5
+    ],
+    "powers": [],
+    "sigma": 2,
+    "alternative": "greater",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 5,
+     "effect": 0.5,
+     "target": null,
+     "power": 0.09993714903734187
+    },
+    {
+     "size": 5,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.28822456290157683
+    },
+    {
+     "size": 20,
+     "effect": 0.5,
+     "target": null,
+     "power": 0.192610826070331
+    },
+    {
+     "size": 20,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.7531021221300535
+    },
+    {
+     "size": 60,
+     "effect": 0.5,
+     "target": null,
+     "power": 0.3884351084663096
+    },
+    {
+     "size": 60,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.9926433052700292
+    }
+   ]
+  },
+  {
+   "label": "two-t, size, greater",
+   "command": "two-t",
+   "input": {
+    "sizes": [],
+    "effects": [
+     1,
+     0.25
+    ],
+    "powers": [
+     0.8,
+     0.95
+    ],
+    "sigma": 2,
+    "alternative": "greater",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 51,
+     "effect": 1,
+     "target": 0.8,
+     "power": 0.805898599093989
+    },
+    {
+     "size": 88,
+     "effect": 1,
+     "target": 0.95,
+     "power": 0.9514254482775333
+    },
+    {
+     "size": 793,
+     "effect": 0.25,
+     "target": 0.8,
+     "power": 0.8004198214309818
+    },
+    {
+     "size": 1386,
+     "effect": 0.25,
+     "target": 0.95,
+     "power": 0.9500103859890542
+    }
+   ]
+  },
+  {
+   "label": "two-t, effect, greater",
+   "command": "two-t",
+   "input": {
+    "sizes": [
+     10,
+     40
+    ],
+    "effects": [],
+    "powers": [
+     0.5,
+     0.9
+    ],
+    "sigma": 2,
+    "alternative": "greater",
+    "alpha": 0.1
+   },
+   "rows": [
+    {
+     "size": 10,
+     "effect": 1.173271789007068,
+     "target": null,
+     "power": 0.5
+    },
+    {
+     "size": 10,
+     "effect": 2.3474035135629694,
+     "target": null,
+     "power": 0.9
+    },
+    {
+     "size": 40,
+     "effect": 0.5761672054493091,
+     "target": null,
+     "power": 0.5
+    },
+    {
+     "size": 40,
+     "effect": 1.1523559722768442,
+     "target": null,
+     "power": 0.9
+    }
+   ]
+  },
+  {
+   "label": "one-proportion, power, greater",
+   "command": "one-proportion",
+   "input": {
+    "sizes": [
+     30,
+     200
+    ],
+    "effects": [
+     0.45
+    ],
+    "powers": [],
+    "hypothesized": 0.3,
+    "alternative": "greater",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 30,
+     "effect": 0.45,
+     "target": null,
+     "power": 0.5542149431906215
+    },
+    {
+     "size": 200,
+     "effect": 0.45,
+     "target": null,
+     "power": 0.9970100946776376
+    }
+   ]
+  },
+  {
+   "label": "one-proportion, size, greater",
+   "command": "one-proportion",
+   "input": {
+    "sizes": [],
+    "effects": [
+     0.45
+    ],
+    "powers": [
+     0.8,
+     0.9
+    ],
+    "hypothesized": 0.3,
+    "alternative": "greater",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 62,
+     "effect": 0.45,
+     "target": 0.8,
+     "power": 0.8048227839616643
+    },
+    {
+     "size": 87,
+     "effect": 0.45,
+     "target": 0.9,
+     "power": 0.9027158298459177
+    }
+   ]
+  },
+  {
+   "label": "one-proportion, effect, greater",
+   "command": "one-proportion",
+   "input": {
+    "sizes": [
+     50,
+     500
+    ],
+    "effects": [],
+    "powers": [
+     0.8
+    ],
+    "hypothesized": 0.3,
+    "alternative": "greater",
+    "alpha": 0.01
+   },
+   "rows": [
+    {
+     "size": 50,
+     "effect": 0.5102636420982262,
+     "target": null,
+     "power": 0.8
+    },
+    {
+     "size": 500,
+     "effect": 0.36580469301486784,
+     "target": null,
+     "power": 0.8
+    }
+   ]
+  },
+  {
+   "label": "two-proportions, power, greater",
+   "command": "two-proportions",
+   "input": {
+    "sizes": [
+     30,
+     200
+    ],
+    "effects": [
+     0.18
+    ],
+    "powers": [],
+    "hypothesized": 0.1,
+    "alternative": "greater",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 30,
+     "effect": 0.18,
+     "target": null,
+     "power": 0.2245369473955858
+    },
+    {
+     "size": 200,
+     "effect": 0.18,
+     "target": null,
+     "power": 0.7470202834743502
+    }
+   ]
+  },
+  {
+   "label": "two-proportions, size, greater",
+   "command": "two-proportions",
+   "input": {
+    "sizes": [],
+    "effects": [
+     0.18
+    ],
+    "powers": [
+     0.8,
+     0.9
+    ],
+    "hypothesized": 0.1,
+    "alternative": "greater",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 232,
+     "effect": 0.18,
+     "target": 0.8,
+     "power": 0.800648143538939
+    },
+    {
+     "size": 321,
+     "effect": 0.18,
+     "target": 0.9,
+     "power": 0.9005329205608444
+    }
+   ]
+  },
+  {
+   "label": "two-proportions, effect, greater",
+   "command": "two-proportions",
+   "input": {
+    "sizes": [
+     50,
+     500
+    ],
+    "effects": [],
+    "powers": [
+     0.8
+    ],
+    "hypothesized": 0.1,
+    "alternative": "greater",
+    "alpha": 0.01
+   },
+   "rows": [
+    {
+     "size": 50,
+     "effect": 0.36385699841334984,
+     "target": null,
+     "power": 0.8
+    },
+    {
+     "size": 500,
+     "effect": 0.16818162682996304,
+     "target": null,
+     "power": 0.8
+    }
+   ]
+  },
+  {
+   "label": "one-variance, power, greater, stdev",
+   "command": "one-variance",
+   "input": {
+    "sizes": [
+     10,
+     50
+    ],
+    "effects": [
+     1.5
+    ],
+    "powers": [],
+    "scale": "stdev",
+    "alternative": "greater",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 10,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.5831916261029583
+    },
+    {
+     "size": 50,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.9877241154281927
+    }
+   ]
+  },
+  {
+   "label": "one-variance, power, greater, variance",
+   "command": "one-variance",
+   "input": {
+    "sizes": [
+     10,
+     50
+    ],
+    "effects": [
+     1.5
+    ],
+    "powers": [],
+    "scale": "variance",
+    "alternative": "greater",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 10,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.25704794875928055
+    },
+    {
+     "size": 50,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.6667364082409405
+    }
+   ]
+  },
+  {
+   "label": "one-variance, size, greater",
+   "command": "one-variance",
+   "input": {
+    "sizes": [],
+    "effects": [
+     1.5
+    ],
+    "powers": [
+     0.8
+    ],
+    "scale": "stdev",
+    "alternative": "greater",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 19,
+     "effect": 1.5,
+     "target": 0.8,
+     "power": 0.8015250814524101
+    }
+   ]
+  },
+  {
+   "label": "one-variance, effect, greater",
+   "command": "one-variance",
+   "input": {
+    "sizes": [
+     20,
+     100
+    ],
+    "effects": [],
+    "powers": [
+     0.9
+    ],
+    "scale": "variance",
+    "alternative": "greater",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 20,
+     "effect": 2.587225128554465,
+     "target": null,
+     "power": 0.9
+    },
+    {
+     "size": 100,
+     "effect": 1.5129079431839896,
+     "target": null,
+     "power": 0.9
+    }
+   ]
+  },
+  {
+   "label": "two-variances, f, power, greater, stdev",
+   "command": "two-variances",
+   "input": {
+    "sizes": [
+     10,
+     50
+    ],
+    "effects": [
+     1.5
+    ],
+    "powers": [],
+    "scale": "stdev",
+    "alternative": "greater",
+    "alpha": 0.05,
+    "method": "f"
+   },
+   "rows": [
+    {
+     "size": 10,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.30747485658422846
+    },
+    {
+     "size": 50,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.8787201646311732
+    }
+   ]
+  },
+  {
+   "label": "two-variances, f, power, greater, variance",
+   "command": "two-variances",
+   "input": {
+    "sizes": [
+     10,
+     50
+    ],
+    "effects": [
+     1.5
+    ],
+    "powers": [],
+    "scale": "variance",
+    "alternative": "greater",
+    "alpha": 0.05,
+    "method": "f"
+   },
+   "rows": [
+    {
+     "size": 10,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.13925381759080988
+    },
+    {
+     "size": 50,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.40495578897830864
+    }
+   ]
+  },
+  {
+   "label": "two-variances, f, size, greater",
+   "command": "two-variances",
+   "input": {
+    "sizes": [],
+    "effects": [
+     1.5
+    ],
+    "powers": [
+     0.8
+    ],
+    "scale": "stdev",
+    "alternative": "greater",
+    "alpha": 0.05,
+    "method": "f"
+   },
+   "rows": [
+    {
+     "size": 40,
+     "effect": 1.5,
+     "target": 0.8,
+     "power": 0.8051450117086674
+    }
+   ]
+  },
+  {
+   "label": "two-variances, f, effect, greater",
+   "command": "two-variances",
+   "input": {
+    "sizes": [
+     20,
+     100
+    ],
+    "effects": [],
+    "powers": [
+     0.9
+    ],
+    "scale": "variance",
+    "alternative": "greater",
+    "alpha": 0.05,
+    "method": "f"
+   },
+   "rows": [
+    {
+     "size": 20,
+     "effect": 3.9514277063722867,
+     "target": null,
+     "power": 0.9
+    },
+    {
+     "size": 100,
+     "effect": 1.805490321625454,
+     "target": null,
+     "power": 0.9
+    }
+   ]
+  },
+  {
+   "label": "two-variances, levene, power, greater, stdev",
+   "command": "two-variances",
+   "input": {
+    "sizes": [
+     10,
+     50
+    ],
+    "effects": [
+     1.5
+    ],
+    "powers": [],
+    "scale": "stdev",
+    "alternative": "greater",
+    "alpha": 0.05,
+    "method": "levene"
+   },
+   "rows": [
+    {
+     "size": 10,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.2832605623594801
+    },
+    {
+     "size": 50,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.8251722781238702
+    }
+   ]
+  },
+  {
+   "label": "two-variances, levene, power, greater, variance",
+   "command": "two-variances",
+   "input": {
+    "sizes": [
+     10,
+     50
+    ],
+    "effects": [
+     1.5
+    ],
+    "powers": [],
+    "scale": "variance",
+    "alternative": "greater",
+    "alpha": 0.05,
+    "method": "levene"
+   },
+   "rows": [
+    {
+     "size": 10,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.12732752430432978
+    },
+    {
+     "size": 50,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.3706219837574552
+    }
+   ]
+  },
+  {
+   "label": "two-variances, levene, size, greater",
+   "command": "two-variances",
+   "input": {
+    "sizes": [],
+    "effects": [
+     1.5
+    ],
+    "powers": [
+     0.8
+    ],
+    "scale": "stdev",
+    "alternative": "greater",
+    "alpha": 0.05,
+    "method": "levene"
+   },
+   "rows": [
+    {
+     "size": 47,
+     "effect": 1.5,
+     "target": 0.8,
+     "power": 0.8037645174216168
+    }
+   ]
+  },
+  {
+   "label": "two-variances, levene, effect, greater",
+   "command": "two-variances",
+   "input": {
+    "sizes": [
+     20,
+     100
+    ],
+    "effects": [],
+    "powers": [
+     0.9
+    ],
+    "scale": "variance",
+    "alternative": "greater",
+    "alpha": 0.05,
+    "method": "levene"
+   },
+   "rows": [
+    {
+     "size": 20,
+     "effect": 4.93359761097641,
+     "target": null,
+     "power": 0.9
+    },
+    {
+     "size": 100,
+     "effect": 1.896970208214557,
+     "target": null,
+     "power": 0.9
+    }
+   ]
+  },
+  {
+   "label": "one-z, power, less",
+   "command": "one-z",
+   "input": {
+    "sizes": [
+     5,
+     20,
+     60
+    ],
+    "effects": [
+     -0.5,
+     -1.5
+    ],
+    "powers": [],
+    "sigma": 2,
+    "alternative": "less",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 5,
+     "effect": -0.5,
+     "target": null,
+     "power": 0.13877563806286827
+    },
+    {
+     "size": 5,
+     "effect": -1.5,
+     "target": null,
+     "power": 0.5128426677221954
+    },
+    {
+     "size": 20,
+     "effect": -0.5,
+     "target": null,
+     "power": 0.29915942204060103
+    },
+    {
+     "size": 20,
+     "effect": -1.5,
+     "target": null,
+     "power": 0.9562975209020742
+    },
+    {
+     "size": 60,
+     "effect": -0.5,
+     "target": null,
+     "power": 0.6147183086406012
+    },
+    {
+     "size": 60,
+     "effect": -1.5,
+     "target": null,
+     "power": 0.9999844065170436
+    }
+   ]
+  },
+  {
+   "label": "one-z, size, less",
+   "command": "one-z",
+   "input": {
+    "sizes": [],
+    "effects": [
+     -1,
+     -0.25
+    ],
+    "powers": [
+     0.8,
+     0.95
+    ],
+    "sigma": 2,
+    "alternative": "less",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 25,
+     "effect": -1,
+     "target": 0.8,
+     "power": 0.8037649400154938
+    },
+    {
+     "size": 44,
+     "effect": -1,
+     "target": 0.95,
+     "power": 0.9527152724079094
+    },
+    {
+     "size": 396,
+     "effect": -0.25,
+     "target": 0.8,
+     "power": 0.8002780908347982
+    },
+    {
+     "size": 693,
+     "effect": -0.25,
+     "target": 0.95,
+     "power": 0.9500932056271576
+    }
+   ]
+  },
+  {
+   "label": "one-z, effect, less",
+   "command": "one-z",
+   "input": {
+    "sizes": [
+     10,
+     40
+    ],
+    "effects": [],
+    "powers": [
+     0.5,
+     0.9
+    ],
+    "sigma": 2,
+    "alternative": "less",
+    "alpha": 0.1
+   },
+   "rows": [
+    {
+     "size": 10,
+     "effect": -0.8105243772151005,
+     "target": null,
+     "power": 0.5
+    },
+    {
+     "size": 10,
+     "effect": -1.621048754430201,
+     "target": null,
+     "power": 0.9
+    },
+    {
+     "size": 40,
+     "effect": -0.40526218860755026,
+     "target": null,
+     "power": 0.5
+    },
+    {
+     "size": 40,
+     "effect": -0.8105243772151005,
+     "target": null,
+     "power": 0.9
+    }
+   ]
+  },
+  {
+   "label": "one-t, power, less",
+   "command": "one-t",
+   "input": {
+    "sizes": [
+     5,
+     20,
+     60
+    ],
+    "effects": [
+     -0.5,
+     -1.5
+    ],
+    "powers": [],
+    "sigma": 2,
+    "alternative": "less",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 5,
+     "effect": -0.5,
+     "target": null,
+     "power": 0.12017951172633763
+    },
+    {
+     "size": 5,
+     "effect": -1.5,
+     "target": null,
+     "power": 0.40084702480807344
+    },
+    {
+     "size": 20,
+     "effect": -0.5,
+     "target": null,
+     "power": 0.2855103627930138
+    },
+    {
+     "size": 20,
+     "effect": -1.5,
+     "target": null,
+     "power": 0.94366407818624
+    },
+    {
+     "size": 60,
+     "effect": -0.5,
+     "target": null,
+     "power": 0.6061736120321379
+    },
+    {
+     "size": 60,
+     "effect": -1.5,
+     "target": null,
+     "power": 0.9999790365975926
+    }
+   ]
+  },
+  {
+   "label": "one-t, size, less",
+   "command": "one-t",
+   "input": {
+    "sizes": [],
+    "effects": [
+     -1,
+     -0.25
+    ],
+    "powers": [
+     0.8,
+     0.95
+    ],
+    "sigma": 2,
+    "alternative": "less",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 27,
+     "effect": -1,
+     "target": 0.8,
+     "power": 0.8118315517081681
+    },
+    {
+     "size": 45,
+     "effect": -1,
+     "target": 0.95,
+     "power": 0.9512400452506584
+    },
+    {
+     "size": 398,
+     "effect": -0.25,
+     "target": 0.8,
+     "power": 0.8008429217753342
+    },
+    {
+     "size": 694,
+     "effect": -0.25,
+     "target": 0.95,
+     "power": 0.9500062856663043
+    }
+   ]
+  },
+  {
+   "label": "one-t, effect, less",
+   "command": "one-t",
+   "input": {
+    "sizes": [
+     10,
+     40
+    ],
+    "effects": [],
+    "powers": [
+     0.5,
+     0.9
+    ],
+    "sigma": 2,
+    "alternative": "less",
+    "alpha": 0.1
+   },
+   "rows": [
+    {
+     "size": 10,
+     "effect": -0.849989754418664,
+     "target": null,
+     "power": 0.5
+    },
+    {
+     "size": 10,
+     "effect": -1.702608212998726,
+     "target": null,
+     "power": 0.9
+    },
+    {
+     "size": 40,
+     "effect": -0.4095939473120296,
+     "target": null,
+     "power": 0.5
+    },
+    {
+     "size": 40,
+     "effect": -0.8192499910715538,
+     "target": null,
+     "power": 0.9
+    }
+   ]
+  },
+  {
+   "label": "paired-t, power, less",
+   "command": "paired-t",
+   "input": {
+    "sizes": [
+     5,
+     20,
+     60
+    ],
+    "effects": [
+     -0.5,
+     -1.5
+    ],
+    "powers": [],
+    "sigma": 2,
+    "alternative": "less",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 5,
+     "effect": -0.5,
+     "target": null,
+     "power": 0.12017951172633763
+    },
+    {
+     "size": 5,
+     "effect": -1.5,
+     "target": null,
+     "power": 0.40084702480807344
+    },
+    {
+     "size": 20,
+     "effect": -0.5,
+     "target": null,
+     "power": 0.2855103627930138
+    },
+    {
+     "size": 20,
+     "effect": -1.5,
+     "target": null,
+     "power": 0.94366407818624
+    },
+    {
+     "size": 60,
+     "effect": -0.5,
+     "target": null,
+     "power": 0.6061736120321379
+    },
+    {
+     "size": 60,
+     "effect": -1.5,
+     "target": null,
+     "power": 0.9999790365975926
+    }
+   ]
+  },
+  {
+   "label": "paired-t, size, less",
+   "command": "paired-t",
+   "input": {
+    "sizes": [],
+    "effects": [
+     -1,
+     -0.25
+    ],
+    "powers": [
+     0.8,
+     0.95
+    ],
+    "sigma": 2,
+    "alternative": "less",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 27,
+     "effect": -1,
+     "target": 0.8,
+     "power": 0.8118315517081681
+    },
+    {
+     "size": 45,
+     "effect": -1,
+     "target": 0.95,
+     "power": 0.9512400452506584
+    },
+    {
+     "size": 398,
+     "effect": -0.25,
+     "target": 0.8,
+     "power": 0.8008429217753342
+    },
+    {
+     "size": 694,
+     "effect": -0.25,
+     "target": 0.95,
+     "power": 0.9500062856663043
+    }
+   ]
+  },
+  {
+   "label": "paired-t, effect, less",
+   "command": "paired-t",
+   "input": {
+    "sizes": [
+     10,
+     40
+    ],
+    "effects": [],
+    "powers": [
+     0.5,
+     0.9
+    ],
+    "sigma": 2,
+    "alternative": "less",
+    "alpha": 0.1
+   },
+   "rows": [
+    {
+     "size": 10,
+     "effect": -0.849989754418664,
+     "target": null,
+     "power": 0.5
+    },
+    {
+     "size": 10,
+     "effect": -1.702608212998726,
+     "target": null,
+     "power": 0.9
+    },
+    {
+     "size": 40,
+     "effect": -0.4095939473120296,
+     "target": null,
+     "power": 0.5
+    },
+    {
+     "size": 40,
+     "effect": -0.8192499910715538,
+     "target": null,
+     "power": 0.9
+    }
+   ]
+  },
+  {
+   "label": "two-t, power, less",
+   "command": "two-t",
+   "input": {
+    "sizes": [
+     5,
+     20,
+     60
+    ],
+    "effects": [
+     -0.5,
+     -1.5
+    ],
+    "powers": [],
+    "sigma": 2,
+    "alternative": "less",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 5,
+     "effect": -0.5,
+     "target": null,
+     "power": 0.09993714903734187
+    },
+    {
+     "size": 5,
+     "effect": -1.5,
+     "target": null,
+     "power": 0.28822456290157683
+    },
+    {
+     "size": 20,
+     "effect": -0.5,
+     "target": null,
+     "power": 0.192610826070331
+    },
+    {
+     "size": 20,
+     "effect": -1.5,
+     "target": null,
+     "power": 0.7531021221300535
+    },
+    {
+     "size": 60,
+     "effect": -0.5,
+     "target": null,
+     "power": 0.3884351084663096
+    },
+    {
+     "size": 60,
+     "effect": -1.5,
+     "target": null,
+     "power": 0.9926433052700292
+    }
+   ]
+  },
+  {
+   "label": "two-t, size, less",
+   "command": "two-t",
+   "input": {
+    "sizes": [],
+    "effects": [
+     -1,
+     -0.25
+    ],
+    "powers": [
+     0.8,
+     0.95
+    ],
+    "sigma": 2,
+    "alternative": "less",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 51,
+     "effect": -1,
+     "target": 0.8,
+     "power": 0.805898599093989
+    },
+    {
+     "size": 88,
+     "effect": -1,
+     "target": 0.95,
+     "power": 0.9514254482775333
+    },
+    {
+     "size": 793,
+     "effect": -0.25,
+     "target": 0.8,
+     "power": 0.8004198214309818
+    },
+    {
+     "size": 1386,
+     "effect": -0.25,
+     "target": 0.95,
+     "power": 0.9500103859890542
+    }
+   ]
+  },
+  {
+   "label": "two-t, effect, less",
+   "command": "two-t",
+   "input": {
+    "sizes": [
+     10,
+     40
+    ],
+    "effects": [],
+    "powers": [
+     0.5,
+     0.9
+    ],
+    "sigma": 2,
+    "alternative": "less",
+    "alpha": 0.1
+   },
+   "rows": [
+    {
+     "size": 10,
+     "effect": -1.173271789007068,
+     "target": null,
+     "power": 0.5
+    },
+    {
+     "size": 10,
+     "effect": -2.3474035135629694,
+     "target": null,
+     "power": 0.9
+    },
+    {
+     "size": 40,
+     "effect": -0.5761672054493091,
+     "target": null,
+     "power": 0.5
+    },
+    {
+     "size": 40,
+     "effect": -1.1523559722768442,
+     "target": null,
+     "power": 0.9
+    }
+   ]
+  },
+  {
+   "label": "one-proportion, power, less",
+   "command": "one-proportion",
+   "input": {
+    "sizes": [
+     30,
+     200
+    ],
+    "effects": [
+     0.2
+    ],
+    "powers": [],
+    "hypothesized": 0.3,
+    "alternative": "less",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 30,
+     "effect": 0.2,
+     "target": null,
+     "power": 0.30323801841416304
+    },
+    {
+     "size": 200,
+     "effect": 0.2,
+     "target": null,
+     "power": 0.9506426916516434
+    }
+   ]
+  },
+  {
+   "label": "one-proportion, size, less",
+   "command": "one-proportion",
+   "input": {
+    "sizes": [],
+    "effects": [
+     0.2
+    ],
+    "powers": [
+     0.8,
+     0.9
+    ],
+    "hypothesized": 0.3,
+    "alternative": "less",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 119,
+     "effect": 0.2,
+     "target": 0.8,
+     "power": 0.8003190683310218
+    },
+    {
+     "size": 161,
+     "effect": 0.2,
+     "target": 0.9,
+     "power": 0.9010796374152766
+    }
+   ]
+  },
+  {
+   "label": "one-proportion, effect, less",
+   "command": "one-proportion",
+   "input": {
+    "sizes": [
+     50,
+     500
+    ],
+    "effects": [],
+    "powers": [
+     0.8
+    ],
+    "hypothesized": 0.3,
+    "alternative": "less",
+    "alpha": 0.01
+   },
+   "rows": [
+    {
+     "size": 50,
+     "effect": 0.11173790909877046,
+     "target": null,
+     "power": 0.8
+    },
+    {
+     "size": 500,
+     "effect": 0.2363341246803827,
+     "target": null,
+     "power": 0.8
+    }
+   ]
+  },
+  {
+   "label": "two-proportions, power, less",
+   "command": "two-proportions",
+   "input": {
+    "sizes": [
+     30,
+     200
+    ],
+    "effects": [
+     0.05
+    ],
+    "powers": [],
+    "hypothesized": 0.1,
+    "alternative": "less",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 30,
+     "effect": 0.05,
+     "target": null,
+     "power": 0.1804203352983744
+    },
+    {
+     "size": 200,
+     "effect": 0.05,
+     "target": null,
+     "power": 0.6004885508234057
+    }
+   ]
+  },
+  {
+   "label": "two-proportions, size, less",
+   "command": "two-proportions",
+   "input": {
+    "sizes": [],
+    "effects": [
+     0.05
+    ],
+    "powers": [
+     0.8,
+     0.9
+    ],
+    "hypothesized": 0.1,
+    "alternative": "less",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 343,
+     "effect": 0.05,
+     "target": 0.8,
+     "power": 0.8009328327643657
+    },
+    {
+     "size": 474,
+     "effect": 0.05,
+     "target": 0.9,
+     "power": 0.9003171283467691
+    }
+   ]
+  },
+  {
+   "label": "two-proportions, effect, less",
+   "command": "two-proportions",
+   "input": {
+    "sizes": [
+     50,
+     500
+    ],
+    "effects": [],
+    "powers": [
+     0.8
+    ],
+    "hypothesized": 0.1,
+    "alternative": "less",
+    "alpha": 0.01
+   },
+   "rows": [
+    {
+     "size": 50,
+     "effect": null,
+     "target": null,
+     "power": 0.8
+    },
+    {
+     "size": 500,
+     "effect": 0.04767453130465456,
+     "target": null,
+     "power": 0.8
+    }
+   ]
+  },
+  {
+   "label": "one-variance, power, less, stdev",
+   "command": "one-variance",
+   "input": {
+    "sizes": [
+     10,
+     50
+    ],
+    "effects": [
+     0.6
+    ],
+    "powers": [],
+    "scale": "stdev",
+    "alternative": "less",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 10,
+     "effect": 0.6,
+     "target": null,
+     "power": 0.5842572836007482
+    },
+    {
+     "size": 50,
+     "effect": 0.6,
+     "target": null,
+     "power": 0.9998905806066012
+    }
+   ]
+  },
+  {
+   "label": "one-variance, power, less, variance",
+   "command": "one-variance",
+   "input": {
+    "sizes": [
+     10,
+     50
+    ],
+    "effects": [
+     0.6
+    ],
+    "powers": [],
+    "scale": "variance",
+    "alternative": "less",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 10,
+     "effect": 0.6,
+     "target": null,
+     "power": 0.2152498618635063
+    },
+    {
+     "size": 50,
+     "effect": 0.6,
+     "target": null,
+     "power": 0.7862013487820679
+    }
+   ]
+  },
+  {
+   "label": "one-variance, size, less",
+   "command": "one-variance",
+   "input": {
+    "sizes": [],
+    "effects": [
+     0.6
+    ],
+    "powers": [
+     0.8
+    ],
+    "scale": "stdev",
+    "alternative": "less",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 15,
+     "effect": 0.6,
+     "target": 0.8,
+     "power": 0.8044459460964168
+    }
+   ]
+  },
+  {
+   "label": "one-variance, effect, less",
+   "command": "one-variance",
+   "input": {
+    "sizes": [
+     20,
+     100
+    ],
+    "effects": [],
+    "powers": [
+     0.9
+    ],
+    "scale": "variance",
+    "alternative": "less",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 20,
+     "effect": 0.37190018372739503,
+     "target": null,
+     "power": 0.9
+    },
+    {
+     "size": 100,
+     "effect": 0.6562335169156115,
+     "target": null,
+     "power": 0.9
+    }
+   ]
+  },
+  {
+   "label": "two-variances, f, power, less, stdev",
+   "command": "two-variances",
+   "input": {
+    "sizes": [
+     10,
+     50
+    ],
+    "effects": [
+     0.6
+    ],
+    "powers": [],
+    "scale": "stdev",
+    "alternative": "less",
+    "alpha": 0.05,
+    "method": "f"
+   },
+   "rows": [
+    {
+     "size": 10,
+     "effect": 0.6,
+     "target": null,
+     "power": 0.4220238279277784
+    },
+    {
+     "size": 50,
+     "effect": 0.6,
+     "target": null,
+     "power": 0.970853573706553
+    }
+   ]
+  },
+  {
+   "label": "two-variances, f, power, less, variance",
+   "command": "two-variances",
+   "input": {
+    "sizes": [
+     10,
+     50
+    ],
+    "effects": [
+     0.6
+    ],
+    "powers": [],
+    "scale": "variance",
+    "alternative": "less",
+    "alpha": 0.05,
+    "method": "f"
+   },
+   "rows": [
+    {
+     "size": 10,
+     "effect": 0.6,
+     "target": null,
+     "power": 0.175070442700508
+    },
+    {
+     "size": 50,
+     "effect": 0.6,
+     "target": null,
+     "power": 0.5502598762584052
+    }
+   ]
+  },
+  {
+   "label": "two-variances, f, size, less",
+   "command": "two-variances",
+   "input": {
+    "sizes": [],
+    "effects": [
+     0.6
+    ],
+    "powers": [
+     0.8
+    ],
+    "scale": "stdev",
+    "alternative": "less",
+    "alpha": 0.05,
+    "method": "f"
+   },
+   "rows": [
+    {
+     "size": 26,
+     "effect": 0.6,
+     "target": 0.8,
+     "power": 0.8069354178756967
+    }
+   ]
+  },
+  {
+   "label": "two-variances, f, effect, less",
+   "command": "two-variances",
+   "input": {
+    "sizes": [
+     20,
+     100
+    ],
+    "effects": [],
+    "powers": [
+     0.9
+    ],
+    "scale": "variance",
+    "alternative": "less",
+    "alpha": 0.05,
+    "method": "f"
+   },
+   "rows": [
+    {
+     "size": 20,
+     "effect": 0.25307308504906867,
+     "target": null,
+     "power": 0.9
+    },
+    {
+     "size": 100,
+     "effect": 0.5538661647876993,
+     "target": null,
+     "power": 0.9
+    }
+   ]
+  },
+  {
+   "label": "two-variances, levene, power, less, stdev",
+   "command": "two-variances",
+   "input": {
+    "sizes": [
+     10,
+     50
+    ],
+    "effects": [
+     0.6
+    ],
+    "powers": [],
+    "scale": "stdev",
+    "alternative": "less",
+    "alpha": 0.05,
+    "method": "levene"
+   },
+   "rows": [
+    {
+     "size": 10,
+     "effect": 0.6,
+     "target": null,
+     "power": 0.38269548957879373
+    },
+    {
+     "size": 50,
+     "effect": 0.6,
+     "target": null,
+     "power": 0.9393896233163862
+    }
+   ]
+  },
+  {
+   "label": "two-variances, levene, power, less, variance",
+   "command": "two-variances",
+   "input": {
+    "sizes": [
+     10,
+     50
+    ],
+    "effects": [
+     0.6
+    ],
+    "powers": [],
+    "scale": "variance",
+    "alternative": "less",
+    "alpha": 0.05,
+    "method": "levene"
+   },
+   "rows": [
+    {
+     "size": 10,
+     "effect": 0.6,
+     "target": null,
+     "power": 0.16152749547042347
+    },
+    {
+     "size": 50,
+     "effect": 0.6,
+     "target": null,
+     "power": 0.5028930244864291
+    }
+   ]
+  },
+  {
+   "label": "two-variances, levene, size, less",
+   "command": "two-variances",
+   "input": {
+    "sizes": [],
+    "effects": [
+     0.6
+    ],
+    "powers": [
+     0.8
+    ],
+    "scale": "stdev",
+    "alternative": "less",
+    "alpha": 0.05,
+    "method": "levene"
+   },
+   "rows": [
+    {
+     "size": 31,
+     "effect": 0.6,
+     "target": 0.8,
+     "power": 0.8043001640751125
+    }
+   ]
+  },
+  {
+   "label": "two-variances, levene, effect, less",
+   "command": "two-variances",
+   "input": {
+    "sizes": [
+     20,
+     100
+    ],
+    "effects": [],
+    "powers": [
+     0.9
+    ],
+    "scale": "variance",
+    "alternative": "less",
+    "alpha": 0.05,
+    "method": "levene"
+   },
+   "rows": [
+    {
+     "size": 20,
+     "effect": 0.20269184454264597,
+     "target": null,
+     "power": 0.9
+    },
+    {
+     "size": 100,
+     "effect": 0.5271564074489118,
+     "target": null,
+     "power": 0.9
+    }
+   ]
+  },
+  {
+   "label": "One-way, f = 0.25, three levels",
+   "command": "one-way",
+   "input": {
+    "sizes": [],
+    "effects": [
+     0.6123724356957945
+    ],
+    "powers": [
+     0.8
+    ],
+    "levels": 3,
+    "sigma": 1,
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 53,
+     "effect": 0.6123724356957945,
+     "target": 0.8,
+     "power": 0.8048872853010695
+    }
+   ]
+  },
+  {
+   "label": "One-way, power",
+   "command": "one-way",
+   "input": {
+    "sizes": [
+     5,
+     20
+    ],
+    "effects": [
+     1,
+     2.5
+    ],
+    "powers": [],
+    "levels": 4,
+    "sigma": 1.5,
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 5,
+     "effect": 1,
+     "target": null,
+     "power": 0.10717704349212678
+    },
+    {
+     "size": 5,
+     "effect": 2.5,
+     "target": null,
+     "power": 0.47688721660121397
+    },
+    {
+     "size": 20,
+     "effect": 1,
+     "target": null,
+     "power": 0.3770706059040586
+    },
+    {
+     "size": 20,
+     "effect": 2.5,
+     "target": null,
+     "power": 0.9953786245380782
+    }
+   ]
+  },
+  {
+   "label": "One-way, effect",
+   "command": "one-way",
+   "input": {
+    "sizes": [
+     6,
+     30
+    ],
+    "effects": [],
+    "powers": [
+     0.8,
+     0.95
+    ],
+    "levels": 5,
+    "sigma": 2,
+    "alpha": 0.01
+   },
+   "rows": [
+    {
+     "size": 6,
+     "effect": 5.401366583356771,
+     "target": null,
+     "power": 0.8
+    },
+    {
+     "size": 6,
+     "effect": 6.525858737509496,
+     "target": null,
+     "power": 0.95
+    },
+    {
+     "size": 30,
+     "effect": 2.162391651233609,
+     "target": null,
+     "power": 0.8
+    },
+    {
+     "size": 30,
+     "effect": 2.606354407091202,
+     "target": null,
+     "power": 0.95
+    }
+   ]
+  },
+  {
+   "label": "One-way, size, many levels",
+   "command": "one-way",
+   "input": {
+    "sizes": [],
+    "effects": [
+     0.5
+    ],
+    "powers": [
+     0.9
+    ],
+    "levels": 12,
+    "sigma": 1,
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 171,
+     "effect": 0.5,
+     "target": 0.9,
+     "power": 0.9012392363728888
+    }
+   ]
+  },
+  {
+   "label": "1-sample t, the wrong side",
+   "command": "one-t",
+   "input": {
+    "sizes": [
+     30
+    ],
+    "effects": [
+     -3
+    ],
+    "powers": [],
+    "sigma": 1,
+    "alternative": "greater",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 30,
+     "effect": -3,
+     "target": null,
+     "power": 7.97506965613412e-71
+    }
+   ]
+  },
+  {
+   "label": "1-sample Z, a large sample",
+   "command": "one-z",
+   "input": {
+    "sizes": [
+     1000000
+    ],
+    "effects": [
+     0.001,
+     0.01
+    ],
+    "powers": [],
+    "sigma": 1,
+    "alternative": "not-equal",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 1000000,
+     "effect": 0.001,
+     "target": null,
+     "power": 0.17007504575308746
+    },
+    {
+     "size": 1000000,
+     "effect": 0.01,
+     "target": null,
+     "power": 0.9999999999999996
+    }
+   ]
+  },
+  {
+   "label": "2-sample t, a large sample",
+   "command": "two-t",
+   "input": {
+    "sizes": [
+     100000
+    ],
+    "effects": [
+     0.01
+    ],
+    "powers": [],
+    "sigma": 1,
+    "alternative": "not-equal",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 100000,
+     "effect": 0.01,
+     "target": null,
+     "power": 0.6087753619146364
+    }
+   ]
+  },
+  {
+   "label": "1-sample Z, no difference to find",
+   "command": "one-z",
+   "input": {
+    "sizes": [],
+    "effects": [
+     0
+    ],
+    "powers": [
+     0.8
+    ],
+    "sigma": 1,
+    "alternative": "not-equal",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": null,
+     "effect": 0,
+     "target": 0.8,
+     "power": null
+    }
+   ]
+  },
+  {
+   "label": "1 proportion, a target out of reach",
+   "command": "one-proportion",
+   "input": {
+    "sizes": [
+     5
+    ],
+    "effects": [],
+    "powers": [
+     0.999
+    ],
+    "hypothesized": 0.5,
+    "alternative": "greater",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 5,
+     "effect": 0.9918737862903737,
+     "target": null,
+     "power": 0.999
+    }
+   ]
+  },
+  {
+   "label": "1-sample t, three values and a huge effect",
+   "command": "one-t",
+   "input": {
+    "sizes": [
+     3
+    ],
+    "effects": [
+     -40
+    ],
+    "powers": [],
+    "sigma": 1,
+    "alternative": "not-equal",
+    "alpha": 0.001
+   },
+   "rows": [
+    {
+     "size": 3,
+     "effect": -40,
+     "target": null,
+     "power": 0.9917587273595807
+    }
+   ]
+  },
+  {
+   "label": "1-sample t, two values, the effect for power 0.999",
+   "command": "one-t",
+   "input": {
+    "sizes": [
+     2
+    ],
+    "effects": [],
+    "powers": [
+     0.999
+    ],
+    "sigma": 1,
+    "alternative": "not-equal",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 2,
+     "effect": 29.655628119707796,
+     "target": null,
+     "power": 0.999
+    }
+   ]
+  },
+  {
+   "label": "2-sample t, two a group, the effect for power 0.9999",
+   "command": "two-t",
+   "input": {
+    "sizes": [
+     2
+    ],
+    "effects": [],
+    "powers": [
+     0.9999
+    ],
+    "sigma": 1000000,
+    "alternative": "not-equal",
+    "alpha": 1e-06
+   },
+   "rows": [
+    {
+     "size": 2,
+     "effect": 3034854852.731475,
+     "target": null,
+     "power": 0.9999
+    }
+   ]
+  },
+  {
+   "label": "One-way, a large sample",
+   "command": "one-way",
+   "input": {
+    "sizes": [
+     2000
+    ],
+    "effects": [
+     0.1
+    ],
+    "powers": [],
+    "levels": 3,
+    "sigma": 1,
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 2000,
+     "effect": 0.1,
+     "target": null,
+     "power": 0.8152174343033058
+    }
+   ]
+  }
+ ],
+ "distributions": {
+  "nct": [
+   {
+    "t": 2,
+    "nu": 10,
+    "lambda": 1.5,
+    "sf": 0.3408459275578092,
+    "cdf": 0.6591540724421908
+   },
+   {
+    "t": -2,
+    "nu": 10,
+    "lambda": 1.5,
+    "sf": 0.9992652510037456,
+    "cdf": 0.0007347489962543645
+   },
+   {
+    "t": 1.5,
+    "nu": 1,
+    "lambda": 0.5,
+    "sf": 0.3141729710062163,
+    "cdf": 0.6858270289937837
+   },
+   {
+    "t": 3,
+    "nu": 4,
+    "lambda": -2,
+    "sf": 0.00011814597240616213,
+    "cdf": 0.9998818540275939
+   },
+   {
+    "t": 40,
+    "nu": 5,
+    "lambda": 2,
+    "sf": 4.064336302806119e-06,
+    "cdf": 0.9999959356636972
+   },
+   {
+    "t": -1,
+    "nu": 1000000,
+    "lambda": 0.3,
+    "sf": 0.9031994168774682,
+    "cdf": 0.09680058312253179
+   },
+   {
+    "t": 2.5,
+    "nu": 30,
+    "lambda": 12,
+    "sf": 1.0,
+    "cdf": 9.857180694915347e-20
+   },
+   {
+    "t": 0.5,
+    "nu": 2,
+    "lambda": 6,
+    "sf": 0.9999999623550841,
+    "cdf": 3.764491586023255e-08
+   },
+   {
+    "t": 22.327,
+    "nu": 2,
+    "lambda": 50,
+    "sf": 0.9932421982670885,
+    "cdf": 0.006757801732911476
+   },
+   {
+    "t": 318.31,
+    "nu": 1,
+    "lambda": 100,
+    "sf": 0.24659865821381197,
+    "cdf": 0.753401341786188
+   },
+   {
+    "t": 318.31,
+    "nu": 1,
+    "lambda": 30,
+    "sf": 0.07508727276888512,
+    "cdf": 0.9249127272311148
+   },
+   {
+    "t": 10.215,
+    "nu": 3,
+    "lambda": 30,
+    "sf": 0.9999860371633439,
+    "cdf": 1.3962836656097336e-05
+   },
+   {
+    "t": 31.821,
+    "nu": 1,
+    "lambda": 20,
+    "sf": 0.47013076056843245,
+    "cdf": 0.5298692394315675
+   },
+   {
+    "t": -22.327,
+    "nu": 2,
+    "lambda": -50,
+    "sf": 0.006757801732911476,
+    "cdf": 0.9932421982670885
+   }
+  ],
+  "ncf": [
+   {
+    "f": 3,
+    "d1": 2,
+    "d2": 12,
+    "lambda": 0,
+    "sf": 0.0877914951989026
+   },
+   {
+    "f": 3,
+    "d1": 2,
+    "d2": 12,
+    "lambda": 5,
+    "sf": 0.5239095590119297
+   },
+   {
+    "f": 1.5,
+    "d1": 4,
+    "d2": 40,
+    "lambda": 30,
+    "sf": 0.9995297454872519
+   },
+   {
+    "f": 8,
+    "d1": 1,
+    "d2": 3,
+    "lambda": 0.5,
+    "sf": 0.1047561017158991
+   },
+   {
+    "f": 2,
+    "d1": 9,
+    "d2": 990,
+    "lambda": 400,
+    "sf": 1.0
+   },
+   {
+    "f": 50,
+    "d1": 3,
+    "d2": 20,
+    "lambda": 1,
+    "sf": 1.2360176968004214e-08
+   }
+  ]
+ }
+}

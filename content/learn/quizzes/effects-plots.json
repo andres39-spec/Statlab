@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "On a normal plot of the effects, 12 of 15 points lie along a line and 3 lie far from it. What are the 3?", "es": "En una gráfica normal de los efectos, 12 de 15 puntos siguen una recta y 3 quedan lejos. ¿Qué son esos 3?"},
+      "options": [
+        {"text": {"en": "The effects that are too small to matter", "es": "Los efectos demasiado pequeños para importar"},
+         "why": {"en": "Those are the ones on the line, near 0.", "es": "Esos son los que están en la recta, cerca de 0."}},
+        {"right": true, "text": {"en": "The effects likely to be real", "es": "Los efectos probablemente reales"},
+         "why": {"en": "Effects that are only noise fall on a line around 0. The ones that leave it are something more.", "es": "Los efectos que son solo ruido caen en una recta alrededor de 0. Los que se salen son algo más."}},
+        {"text": {"en": "Mistakes in the runs, to be left out", "es": "Errores en las corridas, que hay que quitar"},
+         "why": {"en": "The points are effects, not runs.", "es": "Los puntos son efectos, no corridas."}}
+      ]
+    },
+    {
+      "text": {"en": "Each run was made once, so there is no error to test with. How can effects still be judged?", "es": "Cada corrida se hizo una vez, así que no hay error con qué probar. ¿Cómo se pueden juzgar los efectos?"},
+      "options": [
+        {"text": {"en": "They can't: it needs replicates in any case", "es": "No se puede: hacen falta réplicas en cualquier caso"},
+         "why": {"en": "Replicates are better. Without them there is still a way.", "es": "Las réplicas son mejores. Sin ellas aún hay manera."}},
+        {"right": true, "text": {"en": "By assuming that most of them are noise", "es": "Suponiendo que casi todos son ruido"},
+         "why": {"en": "Lenth's method takes the size of the noise from the smaller effects and marks those well beyond it.", "es": "El método de Lenth saca el tamaño del ruido de los efectos pequeños y marca los que lo superan bastante."}},
+        {"text": {"en": "By calling every effect above the average real", "es": "Llamando real a todo efecto mayor que el promedio"},
+         "why": {"en": "Some are always above the average, even in pure noise.", "es": "Siempre hay algunos arriba del promedio, aun en puro ruido."}}
+      ]
+    },
+    {
+      "text": {"en": "The Pareto chart of effects shows size but no sign. What do you need to add before choosing settings?", "es": "El Pareto de efectos muestra el tamaño pero no el signo. ¿Qué falta para elegir ajustes?"},
+      "options": [
+        {"text": {"en": "The cost of making each of the runs", "es": "El costo de hacer cada una de las corridas"},
+         "why": {"en": "That was settled before the experiment.", "es": "Eso se decidió antes del experimento."}},
+        {"right": true, "text": {"en": "Which way each effect goes", "es": "Hacia dónde va cada efecto"},
+         "why": {"en": "A bar of 5 says that it matters. The main effects plot says whether high is better.", "es": "Una barra de 5 dice que importa. La gráfica de efectos principales dice si conviene el nivel alto."}},
+        {"text": {"en": "The order in which the runs were made", "es": "El orden en que se hicieron las corridas"},
+         "why": {"en": "It helps to check the residuals, not to choose settings.", "es": "Sirve para revisar los residuos, no para elegir ajustes."}}
+      ]
+    }
+  ]
+}

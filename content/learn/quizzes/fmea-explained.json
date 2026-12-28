@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "When does an FMEA help most?", "es": "¿Cuándo ayuda más un AMEF?"},
+      "options": [
+        {"right": true, "text": {"en": "Before the process or product is fixed", "es": "Antes de que el proceso o producto quede fijo"},
+         "why": {"en": "Changes are cheap on paper. After launch, it becomes a record of what went wrong.", "es": "Los cambios son baratos en papel. Después del arranque se vuelve un registro de lo que salió mal."}},
+        {"text": {"en": "On the day before the audit takes place", "es": "Un día antes de la auditoría"},
+         "why": {"en": "A form filled in for an audit prevents nothing.", "es": "Un formato llenado para una auditoría no previene nada."}},
+        {"text": {"en": "After the first customer complaint arrives", "es": "Después de la primera queja del cliente"},
+         "why": {"en": "Then the failure already happened. Update the FMEA, but it came late.", "es": "Entonces la falla ya ocurrió. Actualiza el AMEF, pero llegó tarde."}}
+      ]
+    },
+    {
+      "text": {"en": "A failure would injure someone, is very rare and is always detected. Another is a cosmetic flaw that happens daily. Which gets attention first?", "es": "Una falla lesionaría a alguien, es muy rara y siempre se detecta. Otra es un defecto cosmético diario. ¿Cuál se atiende primero?"},
+      "options": [
+        {"text": {"en": "The one with the larger product of the three ratings", "es": "La que tenga el mayor producto de las tres calificaciones"},
+         "why": {"en": "The product treats a severity of 10 like any other number, which is why action priority replaced it.", "es": "El producto trata una severidad de 10 como cualquier otro número, y por eso la reemplazó la prioridad de acción."}},
+        {"right": true, "text": {"en": "The one that can injure", "es": "La que puede lesionar"},
+         "why": {"en": "Severity comes first. A product of the three ratings can hide it behind a frequent trifle.", "es": "La severidad va primero. El producto de las tres calificaciones puede esconderla detrás de una pequeñez frecuente."}},
+        {"text": {"en": "The one that happens daily", "es": "La que pasa todos los días"},
+         "why": {"en": "It costs money and matters. It doesn't come before safety.", "es": "Cuesta dinero e importa. No va antes que la seguridad."}}
+      ]
+    },
+    {
+      "text": {"en": "What is the best kind of action to write in the FMEA?", "es": "¿Cuál es el mejor tipo de acción para escribir en el AMEF?"},
+      "options": [
+        {"text": {"en": "One that inspects every part at the end", "es": "Una que inspeccione todas las piezas al final"},
+         "why": {"en": "It finds the failure after paying for it, and misses some.", "es": "Encuentra la falla después de pagarla, y se le van algunas."}},
+        {"text": {"en": "One that asks people to be more careful", "es": "Una que pida a la gente más cuidado"},
+         "why": {"en": "Care fades within a week. The process stays the same.", "es": "El cuidado se acaba en una semana. El proceso sigue igual."}},
+        {"right": true, "text": {"en": "One that keeps the cause from happening", "es": "Una que impida que ocurra la causa"},
+         "why": {"en": "A fixture that accepts the part only one way beats any inspection.", "es": "Un dispositivo que acepta la pieza de una sola manera vale más que cualquier inspección."}}
+      ]
+    }
+  ]
+}

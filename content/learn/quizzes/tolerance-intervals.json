@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "You need the range that holds 99% of the tablets' weights, with 95% confidence. Which interval?", "es": "Necesitas el rango que contiene 99% de los pesos de las tabletas, con 95% de confianza. ¿Qué intervalo?"},
+      "options": [
+        {"text": {"en": "The control limits of the I chart", "es": "Los límites de control de la gráfica I"},
+         "why": {"en": "They tell a steady process from a changed one. They make no promise of 99%.", "es": "Distinguen un proceso estable de uno que cambió. No prometen 99%."}},
+        {"text": {"en": "A confidence interval for the mean", "es": "Un intervalo de confianza para la media"},
+         "why": {"en": "It says where the average is, and gets very narrow with many tablets.", "es": "Dice dónde está el promedio, y se vuelve muy angosto con muchas tabletas."}},
+        {"right": true, "text": {"en": "A tolerance interval", "es": "Un intervalo de tolerancia"},
+         "why": {"en": "It speaks of single tablets, for a given share of all of them.", "es": "Habla de tabletas sueltas, para una parte dada de todas."}}
+      ]
+    },
+    {
+      "text": {"en": "The sample grows from 20 to 2,000 values. What happens to the tolerance interval?", "es": "La muestra crece de 20 a 2,000 valores. ¿Qué pasa con el intervalo de tolerancia?"},
+      "options": [
+        {"text": {"en": "It narrows to nothing, like that of the mean", "es": "Se cierra hasta casi nada, como el de la media"},
+         "why": {"en": "The parts go on differing, however many you measure.", "es": "Las piezas siguen difiriendo, midas las que midas."}},
+        {"text": {"en": "It widens, since more values reach farther out", "es": "Se ensancha, porque más valores llegan más lejos"},
+         "why": {"en": "The range of the data does that. The interval gets surer.", "es": "Eso hace el rango de los datos. El intervalo se vuelve más seguro."}},
+        {"right": true, "text": {"en": "It narrows toward the true 99% range and stays there", "es": "Se cierra hacia el rango real de 99% y ahí se queda"},
+         "why": {"en": "More data remove the doubt, not the differences between parts.", "es": "Más datos quitan la duda, no las diferencias entre piezas."}}
+      ]
+    },
+    {
+      "text": {"en": "The data don't follow a bell curve, and there are 30 of them. What does the method without a curve give for 99% coverage?", "es": "Los datos no siguen una campana y son 30. ¿Qué da el método sin curva para cubrir 99%?"},
+      "options": [
+        {"right": true, "text": {"en": "A range with far less confidence than you asked for", "es": "Un rango con mucha menos confianza de la que pediste"},
+         "why": {"en": "It can only use the smallest and largest value. For 95% confidence it takes 473 of them.", "es": "Solo puede usar el menor y el mayor valor. Para 95% de confianza hacen falta 473."}},
+        {"text": {"en": "No range at all: it needs data that are normal", "es": "Ningún rango: necesita datos normales"},
+         "why": {"en": "It is the other one that needs that.", "es": "El que lo necesita es el otro."}},
+        {"text": {"en": "The same range as the normal method, a little wider", "es": "El mismo rango que el método normal, un poco más ancho"},
+         "why": {"en": "It never goes beyond the data; the normal method does.", "es": "Nunca va más allá de los datos; el método normal sí."}}
+      ]
+    }
+  ]
+}

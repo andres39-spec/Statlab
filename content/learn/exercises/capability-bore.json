@@ -1,0 +1,49 @@
+{
+  "slug": {"en": "capability-off-center-bore", "es": "capacidad-barreno-descentrado"},
+  "title": {"en": "A bore that fits, in the wrong place", "es": "Un barreno que cabe, en el lugar equivocado"},
+  "description": {"en": "Practice a capability analysis of 100 bores against 12.00 ± 0.04 mm: read Cp and Cpk and decide what to change.", "es": "Practica un análisis de capacidad con 100 barrenos contra 12.00 ± 0.04 mm: lee Cp y Cpk y decide qué cambiar."},
+  "article": "capability-analysis-normal",
+  "story": {"en": "A machining center bores a hole of 12.00 mm; the drawing allows from 11.96 to 12.04 mm. Five bores were measured every hour for 20 hours, and a control chart shows the process steady. Two of the 100 bores were too large. The buyer is asking for a new machine.", "es": "Un centro de maquinado hace un barreno de 12.00 mm; el plano permite de 11.96 a 12.04 mm. Se midieron cinco barrenos cada hora durante 20 horas, y una gráfica de control muestra el proceso estable. Dos de los 100 barrenos salieron grandes. Compras pide una máquina nueva."},
+  "columns": [
+    {"key": "bore", "name": {"en": "Bore (mm)", "es": "Barreno (mm)"}, "values": [12.025, 12.021, 12.011, 12.029, 12.024, 12.024, 12.023, 12.036, 12.03, 12.033, 12.018, 12.017, 12.012, 12.019, 11.996, 12.036, 12.022, 12.022, 12.029, 12.018, 12.024, 12.028, 12.007, 12.037, 12.023, 12.027, 12.011, 12.015, 12.037, 12.016, 12.017, 12.026, 12.035, 11.998, 12.035, 12.024, 12.03, 12.012, 12.024, 12.036, 12.02, 12.015, 12.017, 12.016, 12.029, 12.023, 12.017, 12.029, 12.011, 12.008, 12.044, 12.015, 12.037, 12.02, 12.019, 12.026, 12.013, 12.013, 12.019, 12.018, 12.028, 12.04, 12.01, 12.013, 12.028, 12.026, 12.032, 12.014, 12.027, 12.021, 12.006, 12.025, 12.006, 12.026, 12.017, 12.019, 12.041, 12.036, 12.025, 12.025, 12.014, 12.033, 12.027, 12.013, 12.005, 12.021, 12.02, 12.029, 12.011, 12.013, 12.025, 12.022, 12.03, 12.032, 12.013, 11.999, 12.022, 12.014, 12.023, 11.996]}
+  ],
+  "task": {"en": "Does the plant need a new machine to meet the drawing?", "es": "¿La planta necesita una máquina nueva para cumplir el plano?"},
+  "run": [
+    {"en": "Open {menu:stat.quality.capability.normal} with **Bore (mm)** in subgroups of 5.", "es": "Abre {menu:stat.quality.capability.normal} con **Barreno (mm)** en subgrupos de 5."},
+    {"en": "Type 11.96 as the lower limit and 12.04 as the upper one.", "es": "Escribe 11.96 como límite inferior y 12.04 como superior."}
+  ],
+  "steps": [
+    {"command": "stat.quality.capability.normal", "settings": {"columns": ["$bore"], "subgroup": {"kind": "number", "value": 5}, "lsl": 11.96, "usl": 12.04}}
+  ],
+  "questions": [
+    {
+      "text": {"en": "What is Cp?", "es": "¿Cuánto vale Cp?"},
+      "answer": 1.39, "tolerance": 0.01, "from": "1:/indices/Cp",
+      "why": {"en": "The room between the limits, 0.08 mm, is 1.39 times the six standard deviations that the process takes.", "es": "El espacio entre los límites, 0.08 mm, es 1.39 veces las seis desviaciones estándar que ocupa el proceso."},
+      "hint": {"en": "Check the subgroups of 5 and both limits, and read the row Cp.", "es": "Revisa los subgrupos de 5 y los dos límites, y lee el renglón Cp."},
+      "traps": [{"value": 1.34, "why": {"en": "That is Pp, which uses the overall standard deviation.", "es": "Ese es Pp, que usa la desviación estándar global."}}]
+    },
+    {
+      "text": {"en": "What is Cpk?", "es": "¿Cuánto vale Cpk?"},
+      "answer": 0.64, "tolerance": 0.01, "from": "1:/indices/Cpk",
+      "why": {"en": "The upper limit is only 1.93 standard deviations from the mean, and Cpk is a third of that.", "es": "El límite superior está a solo 1.93 desviaciones estándar de la media, y Cpk es la tercera parte de eso."},
+      "hint": {"en": "Cpk is the smaller of CPL and CPU.", "es": "Cpk es el menor de CPL y CPU."},
+      "traps": [{"value": 2.13, "why": {"en": "That is CPL, the comfortable side. Cpk takes the worse of the two.", "es": "Ese es CPL, el lado cómodo. Cpk toma el peor de los dos."}},
+        {"value": 0.62, "why": {"en": "That is Ppk, which uses the overall standard deviation.", "es": "Ese es Ppk, que usa la desviación estándar global."}}]
+    },
+    {
+      "text": {"en": "What do you recommend?", "es": "¿Qué recomiendas?"},
+      "options": [
+        {"text": {"en": "Do nothing, since a Cp above 1.33 shows a capable process", "es": "No hacer nada, porque un Cp mayor que 1.33 indica un proceso capaz"},
+         "why": {"en": "Cp ignores where the average is. Today this process makes bores that are too large.", "es": "Cp no toma en cuenta dónde está el promedio. Hoy este proceso hace barrenos demasiado grandes."}},
+        {"right": true, "text": {"en": "Move the bore's average down to 12.00 mm first", "es": "Bajar primero el promedio del barreno a 12.00 mm"},
+         "why": {"en": "Centered, the same machine with the same spread would reach a Cpk close to its Cp of 1.39.", "es": "Centrada, la misma máquina con la misma variación llegaría a un Cpk cercano a su Cp de 1.39."}},
+        {"text": {"en": "Buy the new machine, since a Cpk below 1 is not acceptable", "es": "Comprar la máquina nueva, porque un Cpk menor que 1 no se acepta"},
+         "why": {"en": "The Cpk is poor because of where the average is. An offset costs nothing; a new machine set to the same place would fail in the same way.", "es": "El Cpk es malo por dónde está el promedio. Una compensación no cuesta nada; una máquina nueva ajustada al mismo lugar fallaría igual."}}
+      ]
+    }
+  ],
+  "givens": ["0.08", "1.33", "12.00"],
+  "plain": {"en": "The bores differ little from one another: their whole spread would fit inside the drawing's limits with room to spare. The trouble is where they sit. Their average is 12.02143 mm, about halfway from the middle to the upper limit, so the largest ones go past it.\n\nCorrect the tool's offset by about two hundredths of a millimeter, bore a few more pieces and measure again. Nothing here says that the machine is worn or too rough for the job.", "es": "Los barrenos difieren poco entre sí: toda su variación cabría entre los límites del plano y sobraría espacio. El problema es dónde están. Su promedio es 12.02143 mm, como a la mitad entre el centro y el límite superior, así que los más grandes lo pasan.\n\nCorrige la compensación de la herramienta unas dos centésimas de milímetro, haz unos barrenos más y mide otra vez. Nada aquí dice que la máquina esté gastada o sea demasiado burda para el trabajo."},
+  "details": {"en": "With the pooled standard deviation within subgroups, 0.00961 mm, Cp = 0.08/(6σ) = 1.39, CPL = 2.13 and CPU = 0.64, so Cpk = 0.64; with the overall one, 0.00993 mm, Pp = 1.34 and Ppk = 0.62. The normal curve puts about 30,700 parts per million above the upper limit, against 20,000 observed.\n\nMoving the mean by −0.0214 mm leaves σ alone: Cpk would then approach Cp. Confirm it with a new sample, and check normality, since these estimates rest on the curve's tail.", "es": "Con la desviación estándar combinada dentro de subgrupos, 0.00961 mm, Cp = 0.08/(6σ) = 1.39, CPL = 2.13 y CPU = 0.64, así que Cpk = 0.64; con la global, 0.00993 mm, Pp = 1.34 y Ppk = 0.62. La curva normal pone unas 30,700 partes por millón arriba del límite superior, contra 20,000 observadas.\n\nMover la media −0.0214 mm no cambia σ: Cpk se acercaría entonces a Cp. Confírmalo con una muestra nueva y revisa la normalidad, porque estas estimaciones descansan en la cola de la curva."}
+}

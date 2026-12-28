@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "When is an I-MR chart the natural choice?", "es": "¿Cuándo es natural elegir una gráfica I-MR?"},
+      "options": [
+        {"text": {"en": "When the samples have five parts each", "es": "Cuando las muestras tienen cinco piezas"},
+         "why": {"en": "Then an Xbar-R chart uses the information better.", "es": "Entonces una gráfica Xbarra-R aprovecha mejor la información."}},
+        {"text": {"en": "When the defective pieces are counted", "es": "Cuando se cuentan piezas defectuosas"},
+         "why": {"en": "Counts have charts of their own, such as the P chart.", "es": "Los conteos tienen sus propias gráficas, como la P."}},
+        {"right": true, "text": {"en": "When there is one value at a time", "es": "Cuando hay un solo valor a la vez"},
+         "why": {"en": "One batch, one reading of a bath, one invoice a day: nothing to average.", "es": "Un lote, una lectura de un baño, una factura al día: no hay qué promediar."}}
+      ]
+    },
+    {
+      "text": {"en": "Points 14 and 15 are both beyond the limit on the MR chart, and only point 14 on the I chart. How many events were there, most likely?", "es": "Los puntos 14 y 15 pasan el límite en la gráfica MR, y solo el 14 en la I. ¿Cuántos eventos hubo, lo más probable?"},
+      "options": [
+        {"text": {"en": "Three, one of them on the MR chart only", "es": "Tres, uno de ellos solo en la gráfica MR"},
+         "why": {"en": "The two ranges come from the same value.", "es": "Los dos rangos vienen del mismo valor."}},
+        {"text": {"en": "Two, at points 14 and 15", "es": "Dos, en los puntos 14 y 15"},
+         "why": {"en": "Point 15 is back to normal on the I chart. Its range is large only because of 14.", "es": "El punto 15 ya es normal en la gráfica I. Su rango es grande solo por el 14."}},
+        {"right": true, "text": {"en": "One, at point 14", "es": "Uno, en el punto 14"},
+         "why": {"en": "A moving range is the jump between neighbors: one jump up to 14 and one back down after it.", "es": "Un rango móvil es el salto entre vecinos: uno hacia el 14 y otro de regreso."}}
+      ]
+    },
+    {
+      "text": {"en": "Waiting times lean strongly to the right, and the I chart shows several points above the limit. What should you suspect first?", "es": "Los tiempos de espera se cargan mucho a la derecha y la gráfica I muestra varios puntos arriba del límite. ¿Qué debes sospechar primero?"},
+      "options": [
+        {"text": {"en": "Something special happened at each of those points", "es": "Pasó algo especial en cada uno de esos puntos"},
+         "why": {"en": "It could be. With data this lopsided a steady process gives such points too.", "es": "Podría ser. Con datos tan cargados un proceso estable también da puntos así."}},
+        {"text": {"en": "The limits should be moved to five standard deviations", "es": "Hay que mover los límites a cinco desviaciones estándar"},
+         "why": {"en": "That silences the chart, for real changes too.", "es": "Eso calla a la gráfica, también para los cambios reales."}},
+        {"right": true, "text": {"en": "The shape of the data gives false alarms", "es": "La forma de los datos da falsas alarmas"},
+         "why": {"en": "The limits assume values that spread alike on both sides. Try a transformation or a chart for that shape.", "es": "Los límites suponen valores repartidos igual a ambos lados. Prueba una transformación o una gráfica para esa forma."}}
+      ]
+    }
+  ]
+}

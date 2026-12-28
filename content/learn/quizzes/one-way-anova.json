@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "The F test over five machines gives p = 0.002. What do you know?", "es": "La prueba F de cinco máquinas da p = 0.002. ¿Qué sabes?"},
+      "options": [
+        {"text": {"en": "The machine with the highest mean is the best", "es": "Que la máquina con la media más alta es la mejor"},
+         "why": {"en": "The test doesn't know whether high is good.", "es": "La prueba no sabe si alto es bueno."}},
+        {"text": {"en": "All five machines differ from one another", "es": "Que las cinco máquinas difieren entre sí"},
+         "why": {"en": "It could be a single one.", "es": "Podría ser una sola."}},
+        {"right": true, "text": {"en": "At least one machine's mean differs", "es": "Que la media de al menos una máquina difiere"},
+         "why": {"en": "The comparisons between pairs say which.", "es": "Las comparaciones por pares dicen cuál."}}
+      ]
+    },
+    {
+      "text": {"en": "What does the F-value compare?", "es": "¿Qué compara el valor F?"},
+      "options": [
+        {"right": true, "text": {"en": "Differences between groups with scatter within them", "es": "Las diferencias entre grupos con la dispersión dentro de ellos"},
+         "why": {"en": "Averages far apart count for little if the parts of each group are farther apart still.", "es": "Unos promedios separados cuentan poco si las piezas de cada grupo están aún más separadas."}},
+        {"text": {"en": "The largest group average with the smallest one", "es": "El promedio más grande con el más pequeño"},
+         "why": {"en": "It uses all the averages, not only the extremes.", "es": "Usa todos los promedios, no solo los extremos."}},
+        {"text": {"en": "The data with the specification of the part", "es": "Los datos con la especificación de la pieza"},
+         "why": {"en": "ANOVA never sees the specification.", "es": "El ANOVA nunca ve la especificación."}}
+      ]
+    },
+    {
+      "text": {"en": "In Tukey's grouping, A has the letters \"a\", B \"ab\" and C \"b\". What does it say?", "es": "En la agrupación de Tukey, A tiene la letra \"a\", B \"ab\" y C \"b\". ¿Qué dice?"},
+      "options": [
+        {"text": {"en": "A and B are equal, and so are B and C", "es": "A y B son iguales, y B y C también"},
+         "why": {"en": "Then A and C would be equal too. The data only fail to tell B apart.", "es": "Entonces A y C también serían iguales. Los datos solo no alcanzan a distinguir a B."}},
+        {"text": {"en": "All three differ, B being halfway", "es": "Las tres difieren, y B queda a la mitad"},
+         "why": {"en": "B shares a letter with each of the others.", "es": "B comparte una letra con cada una de las otras."}},
+        {"right": true, "text": {"en": "A and C differ; B can't be told from either", "es": "A y C difieren; B no se distingue de ninguna"},
+         "why": {"en": "Groups that share a letter are not shown to differ.", "es": "De los grupos que comparten letra no se mostró que difieran."}}
+      ]
+    }
+  ]
+}

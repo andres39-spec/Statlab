@@ -1,0 +1,63 @@
+{
+  "slug": {"en": "b-vs-c-lubricant", "es": "b-contra-c-lubricante"},
+  "title": {"en": "Six parts to confirm an improvement", "es": "Seis piezas para confirmar una mejora"},
+  "description": {"en": "Practice a B vs C test with 3 parts made the better way and 3 the current way, and learn when six parts are enough.", "es": "Practica una prueba B contra C con 3 piezas hechas de la manera mejor y 3 de la actual, y aprende cuándo bastan seis piezas."},
+  "article": "b-vs-c-test",
+  "story": {"en": "A dominant-cause search pointed to the drawing lubricant. To confirm it, the press made 3 cups with the new lubricant and 3 with the current one, in random order, going back and forth between the two. The wall roughness was measured on each; lower is better.", "es": "Una búsqueda de la causa dominante apuntó al lubricante de embutido. Para confirmarlo, la prensa hizo 3 copas con el lubricante nuevo y 3 con el actual, en orden aleatorio, yendo y viniendo entre los dos. En cada una se midió la rugosidad de la pared; menos es mejor."},
+  "columns": [
+    {"key": "new", "name": {"en": "New (µm)", "es": "Nuevo (µm)"}, "values": [7.1, 6.4, 7.6]},
+    {"key": "current", "name": {"en": "Current (µm)", "es": "Actual (µm)"}, "values": [9.2, 8.3, 10.1]}
+  ],
+  "task": {"en": "Do these six parts confirm that the new lubricant is better?", "es": "¿Estas seis piezas confirman que el lubricante nuevo es mejor?"},
+  "run": [
+    {"en": "Open {menu:stat.dominant-cause.b-vs-c} with **New (µm)** as the better way and **Current (µm)** as the current one. Say that lower is better.", "es": "Abre {menu:stat.dominant-cause.b-vs-c} con **Nuevo (µm)** como la manera mejor y **Actual (µm)** como la actual. Indica que menor es mejor."}
+  ],
+  "steps": [
+    {"command": "stat.dominant-cause.b-vs-c", "settings": {"better": "$new", "current": "$current", "direction": "lower"}}
+  ],
+  "questions": [
+    {
+      "text": {"en": "If the lubricants were alike, what would be the chance that all three new cups come out best?", "es": "Si los lubricantes fueran iguales, ¿cuál sería la probabilidad de que las tres copas nuevas salieran mejores?"},
+      "answer": 0.05, "tolerance": 0.001, "from": "1:/tables/1/rows/0/1",
+      "why": {"en": "There are 20 ways to choose which 3 of 6 parts rank best, and only one of them is this: 1 in 20.", "es": "Hay 20 maneras de elegir qué 3 de 6 piezas quedan mejores, y solo una es esta: 1 de 20."},
+      "hint": {"en": "Read the chance of that by luck, as a proportion.", "es": "Lee la probabilidad de que sea suerte, como proporción."},
+      "traps": [{"value": 0.125, "why": {"en": "That would be the chance of three heads in a row. Here the six are ranked together.", "es": "Esa sería la probabilidad de tres águilas seguidas. Aquí las seis se ordenan juntas."}}]
+    },
+    {
+      "text": {"en": "Suppose one current cup had come out at 7.3 µm. What then?", "es": "Supón que una copa actual hubiera salido en 7.3 µm. ¿Entonces qué?"},
+      "options": [
+        {"right": true, "text": {"en": "The six parts would no longer confirm it", "es": "Las seis piezas ya no lo confirmarían"},
+         "why": {"en": "The new cup at 7.6 would rank behind it. With three and three, the rule asks for a clean split.", "es": "La copa nueva de 7.6 quedaría detrás. Con tres y tres, la regla pide una separación limpia."}},
+        {"text": {"en": "It would prove that the lubricant makes no difference", "es": "Probaría que el lubricante no hace diferencia"},
+         "why": {"en": "It would only fail to confirm. A longer test could still show one.", "es": "Solo no lo confirmaría. Una prueba más larga aún podría mostrarla."}},
+        {"text": {"en": "Nothing, since the average of the new ones is still lower", "es": "Nada, porque el promedio de las nuevas sigue siendo menor"},
+         "why": {"en": "With six parts, averages move a lot by chance. The test rests on the ranks.", "es": "Con seis piezas, los promedios se mueven mucho por azar. La prueba descansa en el orden."}}
+      ]
+    },
+    {
+      "text": {"en": "Why go back and forth between the two lubricants?", "es": "¿Por qué ir y venir entre los dos lubricantes?"},
+      "options": [
+        {"text": {"en": "To give the press time to cool down between two cups", "es": "Para dar tiempo a que la prensa se enfríe entre dos copas"},
+         "why": {"en": "Any order would allow for that.", "es": "Cualquier orden lo permitiría."}},
+        {"right": true, "text": {"en": "To see the improvement switch off and on again", "es": "Para ver la mejora apagarse y encenderse otra vez"},
+         "why": {"en": "If three new cups were made in the morning and three current ones at night, the hour could be the cause.", "es": "Si se hicieran tres copas nuevas en la mañana y tres actuales en la noche, la hora podría ser la causa."}},
+        {"text": {"en": "To use the same amount of each of the two lubricants", "es": "Para usar la misma cantidad de cada lubricante"},
+         "why": {"en": "That has no bearing on the conclusion.", "es": "Eso no influye en la conclusión."}}
+      ]
+    },
+    {
+      "text": {"en": "What comes after the confirmation?", "es": "¿Qué sigue después de confirmarlo?"},
+      "options": [
+        {"text": {"en": "Repeat it with thirty more parts of each before telling anyone", "es": "Repetirla con treinta piezas más de cada uno antes de avisar"},
+         "why": {"en": "The clean split already keeps the risk at 5 in 100. Spend the parts on finding the limits.", "es": "La separación limpia ya deja el riesgo en 5 de 100. Gasta las piezas en encontrar los límites."}},
+        {"text": {"en": "Go back to the list of suspects and test the next one too", "es": "Volver a la lista de sospechosos y probar también el siguiente"},
+         "why": {"en": "One cause explained the difference. If roughness still falls short, then go back.", "es": "Una causa explicó la diferencia. Si la rugosidad aún no alcanza, entonces vuelve."}},
+        {"right": true, "text": {"en": "Set the lubricant's limits and lock them in", "es": "Fijar los límites del lubricante y asegurarlos"},
+         "why": {"en": "The test says that the change works. Its limits and a control keep it working.", "es": "La prueba dice que el cambio funciona. Sus límites y un control lo mantienen funcionando."}}
+      ]
+    }
+  ],
+  "givens": ["7.3", "7.6", "95"],
+  "plain": {"en": "All three cups made with the new lubricant are smoother than all three made with the current one. If the lubricants were alike, such a clean split would come up by luck only 5 times in 100. That is good reason to conclude that the new lubricant is better.\n\nIt takes so few parts because the improvement is large next to the usual differences between cups. The three middle values, 7.1 against 9.2, only give a rough idea of its size: measure the first week of production to know how much was gained.", "es": "Las tres copas hechas con el lubricante nuevo son más lisas que las tres hechas con el actual. Si los lubricantes fueran iguales, una separación tan limpia saldría por suerte solo 5 veces de cada 100. Es buena razón para concluir que el lubricante nuevo es mejor.\n\nBastan tan pocas piezas porque la mejora es grande frente a las diferencias normales entre copas. Los valores centrales, 7.1 contra 9.2, solo dan una idea aproximada de su tamaño: mide la primera semana de producción para saber cuánto se ganó."},
+  "details": {"en": "Every B outranks every C, so P = 1/C(6, 3) = 0.05, one-sided, which is 95% confidence in Bhote's terms; the worst B, 7.6, is 0.7 µm below the best C, 8.3.\n\nThe test assumes that both ways vary about alike and that the order was random. Its risk of missing a real improvement is large unless the gap is about three standard deviations or more: a split that isn't clean leaves the question open.", "es": "Cada B supera a cada C, así que P = 1/C(6, 3) = 0.05, unilateral, que es 95% de confianza en los términos de Bhote; el peor B, 7.6, está 0.7 µm debajo del mejor C, 8.3.\n\nLa prueba supone que las dos maneras varían más o menos igual y que el orden fue aleatorio. Su riesgo de no ver una mejora real es grande salvo que la brecha sea de unas tres desviaciones estándar o más: una separación que no es limpia deja abierta la pregunta."}
+}

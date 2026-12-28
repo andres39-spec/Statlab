@@ -1,0 +1,35 @@
+{
+  "questions": [
+    {
+      "text": {"en": "Why change several settings at once, in a planned pattern?", "es": "¿Por qué cambiar varios ajustes a la vez, con un patrón planeado?"},
+      "options": [
+        {"right": true, "text": {"en": "Every run helps to estimate every effect", "es": "Cada corrida ayuda a estimar todos los efectos"},
+         "why": {"en": "In a 2³, all 8 runs speak about each of the three settings.", "es": "En un 2³, las 8 corridas hablan de cada uno de los tres ajustes."}},
+        {"right": true, "text": {"en": "It shows whether settings work together", "es": "Muestra si los ajustes trabajan juntos"},
+         "why": {"en": "Changing one at a time can't see that heat only helps when the time is long.", "es": "Cambiar uno a la vez no puede ver que el calor solo ayuda cuando el tiempo es largo."}},
+        {"text": {"en": "It makes the randomizing of the runs unnecessary", "es": "Hace innecesario poner las corridas al azar"},
+         "why": {"en": "The order still has to be random, or a drift during the day passes for an effect.", "es": "El orden aún debe ser aleatorio, o una deriva durante el día pasa por efecto."}},
+        {"text": {"en": "It gives results that need no confirmation", "es": "Da resultados que no necesitan confirmarse"},
+         "why": {"en": "Always run the chosen settings a few times before changing the process.", "es": "Siempre corre unas veces los ajustes elegidos antes de cambiar el proceso."}}
+      ]
+    },
+    {
+      "text": {"en": "Why run the experiment in random order?", "es": "¿Por qué correr el experimento en orden aleatorio?"},
+      "options": [
+        {"text": {"en": "So the experiment takes less time to finish", "es": "Para que el experimento tome menos tiempo"},
+         "why": {"en": "It often takes longer, because settings change more often.", "es": "A menudo toma más, porque los ajustes cambian más veces."}},
+        {"text": {"en": "So operators can't tell which settings they are running", "es": "Para que los operadores no sepan qué ajustes corren"},
+         "why": {"en": "They set the machine, so they know. That needs a different precaution.", "es": "Ellos ajustan la máquina, así que lo saben. Eso pide otra precaución."}},
+        {"right": true, "text": {"en": "So anything that drifts doesn't line up with a setting", "es": "Para que nada que derive coincida con un ajuste"},
+         "why": {"en": "With all the hot runs in the afternoon, the afternoon itself could be the \"effect\" of heat.", "es": "Con todas las corridas calientes en la tarde, la propia tarde podría ser el \"efecto\" del calor."}}
+      ]
+    },
+    {
+      "text": {"en": "How many runs does a full factorial with 4 settings at 2 levels take, each combination once?", "es": "¿Cuántas corridas lleva un factorial completo con 4 ajustes a 2 niveles, cada combinación una vez?"},
+      "answer": 16, "tolerance": 0,
+      "why": {"en": "2 × 2 × 2 × 2 = 16. Each setting more doubles it.", "es": "2 × 2 × 2 × 2 = 16. Cada ajuste más lo duplica."},
+      "hint": {"en": "Multiply the number of levels of each setting.", "es": "Multiplica el número de niveles de cada ajuste."},
+      "traps": [{"value": 8, "why": {"en": "That is 4 × 2. The combinations multiply: 2 × 2 × 2 × 2.", "es": "Eso es 4 × 2. Las combinaciones se multiplican: 2 × 2 × 2 × 2."}}]
+    }
+  ]
+}

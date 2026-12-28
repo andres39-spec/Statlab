@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "Ten castings are weighed before and after shot blasting. Which test?", "es": "Diez fundiciones se pesan antes y después del granallado. ¿Qué prueba?"},
+      "options": [
+        {"right": true, "text": {"en": "The paired t-test", "es": "La t pareada"},
+         "why": {"en": "Each casting is compared with itself, so the differences between castings drop out.", "es": "Cada fundición se compara consigo misma, así que las diferencias entre fundiciones salen de la cuenta."}},
+        {"text": {"en": "The 2-sample t-test", "es": "La t de 2 muestras"},
+         "why": {"en": "The two columns hold the same castings, so they aren't separate samples.", "es": "Las dos columnas son las mismas fundiciones, así que no son muestras separadas."}},
+        {"text": {"en": "One-way ANOVA", "es": "El ANOVA de un factor"},
+         "why": {"en": "That compares groups of different parts, usually three or more.", "es": "Eso compara grupos de piezas distintas, por lo general tres o más."}}
+      ]
+    },
+    {
+      "text": {"en": "You count how many of 400 parts fail with each of two coatings. Which test?", "es": "Cuentas cuántas de 400 piezas fallan con cada uno de dos recubrimientos. ¿Qué prueba?"},
+      "options": [
+        {"text": {"en": "A 2-sample t-test", "es": "Una t de 2 muestras"},
+         "why": {"en": "That is for measured values, such as thickness.", "es": "Esa es para valores medidos, como el espesor."}},
+        {"text": {"en": "Two variances", "es": "Dos varianzas"},
+         "why": {"en": "That asks which coating varies more.", "es": "Esa pregunta cuál recubrimiento varía más."}},
+        {"right": true, "text": {"en": "Two proportions", "es": "Dos proporciones"},
+         "why": {"en": "Each part passes or fails, and you compare two rates.", "es": "Cada pieza pasa o falla, y comparas dos tasas."}}
+      ]
+    },
+    {
+      "text": {"en": "Two machines fill to the same average, and one seems more erratic. Which test answers that?", "es": "Dos máquinas llenan con el mismo promedio, y una parece más errática. ¿Qué prueba contesta eso?"},
+      "options": [
+        {"text": {"en": "A 2-sample t-test", "es": "Una t de 2 muestras"},
+         "why": {"en": "It compares averages, which already agree.", "es": "Compara promedios, que ya coinciden."}},
+        {"text": {"en": "A correlation", "es": "Una correlación"},
+         "why": {"en": "That looks at two measurements on the same unit.", "es": "Eso ve dos mediciones en la misma unidad."}},
+        {"right": true, "text": {"en": "Two variances", "es": "Dos varianzas"},
+         "why": {"en": "The question is about spread, so test the spread.", "es": "La pregunta es sobre la variación, así que prueba la variación."}}
+      ]
+    }
+  ]
+}

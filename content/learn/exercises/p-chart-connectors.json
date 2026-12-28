@@ -1,0 +1,59 @@
+{
+  "slug": {"en": "p-chart-connectors", "es": "grafica-p-conectores"},
+  "title": {"en": "A prize for the best day?", "es": "¿Un premio para el mejor día?"},
+  "description": {"en": "Practice a P chart on 24 days of tested connectors and decide whether the good and bad days mean anything.", "es": "Practica una gráfica P con 24 días de conectores probados y decide si los días buenos y malos significan algo."},
+  "article": "p-chart",
+  "story": {"en": "An electrical test rejects some connectors every day, and the number tested changes with the orders. The manager wants to give a prize to the team of the day with the fewest rejects and to call in the team of the day with the most.", "es": "Una prueba eléctrica rechaza algunos conectores cada día, y la cantidad probada cambia con los pedidos. El gerente quiere premiar al equipo del día con menos rechazos y citar al del día con más."},
+  "columns": [
+    {"key": "day", "name": {"en": "Day", "es": "Día"}, "values": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]},
+    {"key": "tested", "name": {"en": "Tested", "es": "Probados"}, "values": [217, 190, 182, 255, 219, 234, 228, 247, 225, 196, 204, 214, 236, 181, 208, 259, 238, 183, 193, 190, 243, 233, 182, 245]},
+    {"key": "rejected", "name": {"en": "Rejected", "es": "Rechazados"}, "values": [16, 15, 10, 10, 11, 15, 9, 9, 11, 10, 8, 11, 6, 10, 6, 9, 9, 4, 7, 15, 9, 12, 9, 9]}
+  ],
+  "task": {"en": "Do any of the 24 days differ from the rest by more than chance?", "es": "¿Alguno de los 24 días difiere de los demás más de lo que explica el azar?"},
+  "run": [
+    {"en": "Open {menu:stat.control-charts.attributes.p}. The defectives are in **Rejected** and the subgroup sizes in **Tested**.", "es": "Abre {menu:stat.control-charts.attributes.p}. Los defectuosos están en **Rechazados** y los tamaños de subgrupo en **Probados**."}
+  ],
+  "steps": [
+    {"command": "stat.control-charts.attributes.p", "settings": {"columns": ["$rejected"], "subgroup": {"kind": "column", "column": "$tested"}}}
+  ],
+  "questions": [
+    {
+      "text": {"en": "What percent of all the connectors was rejected?", "es": "¿Qué porcentaje de todos los conectores se rechazó?"},
+      "answer": 4.6, "tolerance": 0.1, "unit": {"en": "%", "es": "%"}, "from": "100*1:/rows/0/panels/0/center/0",
+      "why": {"en": "The center line, 0.0461: all the rejects over all the connectors tested.", "es": "La línea central, 0.0461: todos los rechazos entre todos los conectores probados."},
+      "hint": {"en": "Read the center line of the P chart, and turn the proportion into a percent.", "es": "Lee la línea central de la gráfica P y convierte la proporción en porcentaje."},
+      "traps": [{"value": 0.046, "why": {"en": "That is the proportion. As a percent it is a hundred times larger.", "es": "Esa es la proporción. En porcentaje es cien veces mayor."}}]
+    },
+    {
+      "text": {"en": "How many days are beyond the limits?", "es": "¿Cuántos días están fuera de los límites?"},
+      "answer": 0, "tolerance": 0, "from": "1:/rows/0/panels/0/tests/0/points",
+      "why": {"en": "None. The best and the worst day are both within what chance gives with samples of these sizes.", "es": "Ninguno. El mejor y el peor día están dentro de lo que da el azar con muestras de estos tamaños."},
+      "hint": {"en": "Count the points that fail test 1.", "es": "Cuenta los puntos que no pasan la prueba 1."}
+    },
+    {
+      "text": {"en": "What do you tell the manager about the prize?", "es": "¿Qué le dices al gerente sobre el premio?"},
+      "options": [
+        {"text": {"en": "It is a good idea, as long as each day's rate and not its count is used", "es": "Es buena idea, si se usa la tasa de cada día y no el conteo"},
+         "why": {"en": "The rate is the right measure, and the chart already uses it. The days still don't differ.", "es": "La tasa es la medida correcta, y la gráfica ya la usa. Aun así los días no difieren."}},
+        {"text": {"en": "Wait until some day has no rejects, and reward that one instead", "es": "Esperar a que un día no tenga rechazos, y premiar ese"},
+         "why": {"en": "With this process a day with none would also be chance.", "es": "Con este proceso, un día sin rechazos también sería azar."}},
+        {"right": true, "text": {"en": "It would reward luck, and the reprimand would punish it", "es": "Premiaría la suerte, y el regaño la castigaría"},
+         "why": {"en": "Every day comes from the same process. The names of the best and worst teams would change every month with nothing else changing.", "es": "Todos los días salen del mismo proceso. Los nombres del mejor y el peor equipo cambiarían cada mes sin que cambiara nada más."}}
+      ]
+    },
+    {
+      "text": {"en": "How can the plant get below 4.6%?", "es": "¿Cómo puede la planta bajar de 4.6%?"},
+      "options": [
+        {"text": {"en": "Find out what the team of the lowest day did differently from the others", "es": "Averiguar qué hizo distinto el equipo del día más bajo"},
+         "why": {"en": "Nothing special happened on that day, so there is nothing to find.", "es": "Ese día no pasó nada especial, así que no hay nada que encontrar."}},
+        {"text": {"en": "Ask everybody to pay more attention to the test for the coming month", "es": "Pedir a todos que pongan más atención en la prueba el próximo mes"},
+         "why": {"en": "The test finds the bad connectors; it doesn't make them.", "es": "La prueba encuentra los conectores malos; no los produce."}},
+        {"right": true, "text": {"en": "Study the rejects of all the days together", "es": "Estudiar juntos los rechazos de todos los días"},
+         "why": {"en": "A steady process repeats the same causes. Sort all the rejects by kind and attack the largest group.", "es": "Un proceso estable repite las mismas causas. Ordena todos los rechazos por tipo y ataca el grupo más grande."}}
+      ]
+    }
+  ],
+  "givens": ["4.6"],
+  "plain": {"en": "Some days had more rejects than others, and that is what chance does: test a couple of hundred connectors from the same process and the number of bad ones changes every time. None of the 24 days went beyond the control limits, the edges of what ordinary chance reaches.\n\nSo there is no best team and no worst team to find here. The way to fewer rejects is to look at all of them together, see which kind is most common, and change the process that makes the connectors.", "es": "Algunos días tuvieron más rechazos que otros, y eso hace el azar: prueba un par de cientos de conectores del mismo proceso y la cantidad de malos cambia cada vez. Ninguno de los 24 días pasó los límites de control, los bordes de lo que alcanza el azar ordinario.\n\nAsí que aquí no hay mejor ni peor equipo. El camino para tener menos rechazos es verlos todos juntos, encontrar qué tipo es el más común y cambiar el proceso que hace los conectores."},
+  "details": {"en": "p̄ = 0.0461 over the 24 days. The limits p̄ ± 3√(p̄(1 − p̄)/nᵢ) follow each day's size: the upper one runs from 0.0852 on the largest day to 0.0929 on the smallest, and the lower one is 0 on most days. No day fails test 1.\n\nThe binomial model holds here: were the days to vary more than chance, many points would sit near the limits or beyond them, and a Laney P′ chart would be the next thing to try.", "es": "p̄ = 0.0461 en los 24 días. Los límites p̄ ± 3√(p̄(1 − p̄)/nᵢ) siguen el tamaño de cada día: el superior va de 0.0852 en el día más grande a 0.0929 en el más chico, y el inferior es 0 en casi todos. Ningún día falla la prueba 1.\n\nAquí el modelo binomial se sostiene: si los días variaran más que el azar, muchos puntos estarían cerca de los límites o fuera, y lo siguiente sería probar una gráfica P′ de Laney."}
+}

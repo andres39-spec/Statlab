@@ -1,0 +1,3 @@
+[alias]
+# Build tasks written in Rust (xtask/): `cargo xtask wasm` builds the engine's WebAssembly.
+xtask = "run --quiet --package xtask --"

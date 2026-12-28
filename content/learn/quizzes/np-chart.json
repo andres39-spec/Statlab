@@ -1,0 +1,33 @@
+{
+  "questions": [
+    {
+      "text": {"en": "When can you use an NP chart instead of a P chart?", "es": "¿Cuándo puedes usar una gráfica NP en lugar de una P?"},
+      "options": [
+        {"right": true, "text": {"en": "When every sample has the same number of pieces", "es": "Cuando todas las muestras tienen la misma cantidad de piezas"},
+         "why": {"en": "Then \"7 defective\" means the same every day and nobody has to work out percents.", "es": "Entonces \"7 defectuosas\" significa lo mismo todos los días y nadie calcula porcentajes."}},
+        {"text": {"en": "When a piece can have more than one defect", "es": "Cuando una pieza puede tener más de un defecto"},
+         "why": {"en": "That is for counting defects: C or U.", "es": "Eso es para contar defectos: C o U."}},
+        {"text": {"en": "When the samples are small, whatever their sizes", "es": "Cuando las muestras son chicas, sin importar sus tamaños"},
+         "why": {"en": "With changing sizes a count of 7 can be good or bad. Use the P chart.", "es": "Si los tamaños cambian, un conteo de 7 puede ser bueno o malo. Usa la gráfica P."}}
+      ]
+    },
+    {
+      "text": {"en": "Samples of 200 have an average of 8 defective pieces. What is p̄, in percent?", "es": "Las muestras de 200 tienen en promedio 8 piezas defectuosas. ¿Cuánto es p̄, en porcentaje?"},
+      "answer": 4, "tolerance": 0.01, "unit": {"en": "%", "es": "%"},
+      "why": {"en": "8 of 200 is 4%.", "es": "8 de 200 es 4%."},
+      "hint": {"en": "Divide the average count by the size of the sample.", "es": "Divide el conteo promedio entre el tamaño de la muestra."},
+      "traps": [{"value": 0.04, "why": {"en": "That is the proportion. As a percent it is a hundred times larger.", "es": "Esa es la proporción. En porcentaje es cien veces mayor."}}]
+    },
+    {
+      "text": {"en": "A day falls below the lower limit: far fewer defectives than usual. What do you do?", "es": "Un día cae abajo del límite inferior: muchas menos defectuosas que lo normal. ¿Qué haces?"},
+      "options": [
+        {"text": {"en": "Nothing: fewer defectives are good news", "es": "Nada: menos defectuosas es buena noticia"},
+         "why": {"en": "Perhaps, and you would like to know how to repeat it.", "es": "Tal vez, y te gustaría saber cómo repetirlo."}},
+        {"right": true, "text": {"en": "Look for the cause, as for a high point", "es": "Buscar la causa, como con un punto alto"},
+         "why": {"en": "Either something went right and is worth keeping, or the inspection missed things.", "es": "O algo salió bien y vale la pena conservarlo, o la inspección dejó pasar cosas."}},
+        {"text": {"en": "Take it off the chart, so it doesn't lower the average", "es": "Quitarlo de la gráfica, para que no baje el promedio"},
+         "why": {"en": "Not before you know what happened.", "es": "No antes de saber qué pasó."}}
+      ]
+    }
+  ]
+}

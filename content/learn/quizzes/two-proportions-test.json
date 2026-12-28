@@ -1,0 +1,33 @@
+{
+  "questions": [
+    {
+      "text": {"en": "Two lines had 3 and 6 rejects out of 100 each. Line B's rate is double. What can you say?", "es": "Dos líneas tuvieron 3 y 6 rechazos de 100 cada una. La tasa de la línea B es el doble. ¿Qué puedes decir?"},
+      "options": [
+        {"text": {"en": "The two lines are the same", "es": "Las dos líneas son iguales"},
+         "why": {"en": "Not shown either. The interval holds large differences both ways.", "es": "Tampoco se mostró. El intervalo incluye diferencias grandes hacia los dos lados."}},
+        {"right": true, "text": {"en": "Very little: with 100 each, chance easily does this", "es": "Muy poco: con 100 de cada una, el azar da esto fácilmente"},
+         "why": {"en": "Counts this small swing a lot. It takes hundreds of pieces from each line to tell 3% from 6% with confidence.", "es": "Conteos tan chicos se mueven mucho. Hacen falta cientos de piezas por línea para distinguir 3% de 6% con confianza."}},
+        {"text": {"en": "Line B is twice as bad and needs a project", "es": "La línea B es el doble de mala y necesita un proyecto"},
+         "why": {"en": "Tomorrow it could be the other way round.", "es": "Mañana podría ser al revés."}}
+      ]
+    },
+    {
+      "text": {"en": "When is Fisher's exact test the one to read?", "es": "¿Cuándo conviene leer la prueba exacta de Fisher?"},
+      "options": [
+        {"text": {"en": "When the samples are very large", "es": "Cuando las muestras son muy grandes"},
+         "why": {"en": "Then both agree, and either will do.", "es": "Entonces las dos coinciden, y cualquiera sirve."}},
+        {"right": true, "text": {"en": "When there are few rejects in a sample", "es": "Cuando hay pocos rechazos en una muestra"},
+         "why": {"en": "The normal approximation is poor with a handful of events; the exact count holds at any size.", "es": "La aproximación normal es mala con un puñado de eventos; el conteo exacto vale con cualquier tamaño."}},
+        {"text": {"en": "When the values were measured, not counted", "es": "Cuando los valores se midieron, no se contaron"},
+         "why": {"en": "Neither test applies to measurements.", "es": "Ninguna de las dos es para mediciones."}}
+      ]
+    },
+    {
+      "text": {"en": "A rate falls from 4.0% to 3.0%. By what percent did the rejects fall, relative to where they were?", "es": "Una tasa baja de 4.0% a 3.0%. ¿En qué porcentaje bajaron los rechazos respecto a donde estaban?"},
+      "answer": 25, "tolerance": 0.1, "unit": {"en": "%", "es": "%"},
+      "why": {"en": "1 of every 4 rejects is gone: 1.0 / 4.0 = 25%. In percentage points the drop is 1. Say which of the two you mean.", "es": "1 de cada 4 rechazos desapareció: 1.0 / 4.0 = 25%. En puntos porcentuales la baja es 1. Di de cuál de las dos hablas."},
+      "hint": {"en": "Divide the drop by the starting rate.", "es": "Divide la baja entre la tasa inicial."},
+      "traps": [{"value": 1, "why": {"en": "That is the drop in percentage points. The question asks for it relative to 4.0%.", "es": "Esa es la baja en puntos porcentuales. La pregunta la pide respecto a 4.0%."}}]
+    }
+  ]
+}

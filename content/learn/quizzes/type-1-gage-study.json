@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "What does a type 1 study test?", "es": "¿Qué prueba un estudio tipo 1?"},
+      "options": [
+        {"text": {"en": "The process, with 50 parts taken in a row", "es": "El proceso, con 50 piezas seguidas"},
+         "why": {"en": "That is a capability study. Here the part stays the same.", "es": "Eso es un estudio de capacidad. Aquí la pieza es siempre la misma."}},
+        {"text": {"en": "The operators, on ten parts taken from production", "es": "A los operadores, con diez piezas de producción"},
+         "why": {"en": "That is a gage R&R study, which comes next.", "es": "Eso es un estudio gage R&R, que viene después."}},
+        {"right": true, "text": {"en": "The gauge alone, on one part of known value", "es": "El calibrador solo, con una pieza de valor conocido"},
+         "why": {"en": "One person measures one master again and again: is it right, and does it repeat?", "es": "Una persona mide un patrón una y otra vez: ¿acierta y repite?"}}
+      ]
+    },
+    {
+      "text": {"en": "Cg is 1.8 and Cgk is 0.7. What is wrong with the gauge?", "es": "Cg es 1.8 y Cgk es 0.7. ¿Qué tiene el calibrador?"},
+      "options": [
+        {"text": {"en": "Its resolution is too coarse for the tolerance", "es": "Su resolución es muy gruesa para la tolerancia"},
+         "why": {"en": "That is a separate check. It wouldn't part Cg from Cgk.", "es": "Esa es otra revisión. No separaría Cg de Cgk."}},
+        {"text": {"en": "It scatters too much from one reading to the next", "es": "Se dispersa demasiado de una lectura a otra"},
+         "why": {"en": "Then Cg would be low as well.", "es": "Entonces Cg también sería bajo."}},
+        {"right": true, "text": {"en": "It repeats well and reads off by a fixed amount", "es": "Repite bien y lee desviado por una cantidad fija"},
+         "why": {"en": "Cg looks only at the spread; Cgk also counts the bias. Set it against its master.", "es": "Cg solo ve la dispersión; Cgk cuenta también el sesgo. Ajústalo con su patrón."}}
+      ]
+    },
+    {
+      "text": {"en": "The technician leaves the part in the gauge and presses the button 50 times. What is lost?", "es": "El técnico deja la pieza en el calibrador y presiona el botón 50 veces. ¿Qué se pierde?"},
+      "options": [
+        {"right": true, "text": {"en": "The scatter from loading and placing the part", "es": "La dispersión por cargar y colocar la pieza"},
+         "why": {"en": "In real use the part is placed every time, and that is often the larger share.", "es": "En el uso real la pieza se coloca cada vez, y esa suele ser la mayor parte."}},
+        {"text": {"en": "The bias, which can't be found that way", "es": "El sesgo, que así no se puede encontrar"},
+         "why": {"en": "The average still shows it. It is the repeatability that looks too good.", "es": "El promedio todavía lo muestra. Lo que se ve demasiado bien es la repetibilidad."}},
+        {"text": {"en": "Nothing: fifty readings are what the study asks for", "es": "Nada: cincuenta lecturas es lo que pide el estudio"},
+         "why": {"en": "It asks for fifty measurements, each with the part taken out and put back.", "es": "Pide cincuenta mediciones, cada una sacando y volviendo a poner la pieza."}}
+      ]
+    }
+  ]
+}

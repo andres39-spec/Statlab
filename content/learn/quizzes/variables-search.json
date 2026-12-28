@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "Eight suspects. With four at their worst and four at their best, both results stay where they were. What do you do with those four?", "es": "Ocho sospechosos. Con cuatro en su peor nivel y cuatro en el mejor, los dos resultados se quedan donde estaban. ¿Qué haces con esos cuatro?"},
+      "options": [
+        {"text": {"en": "Set them at their worst for the rest of the study", "es": "Dejarlos en su peor nivel el resto del estudio"},
+         "why": {"en": "They make no difference, so set them where it is cheapest.", "es": "No hacen diferencia, así que ponlos donde sea más barato."}},
+        {"text": {"en": "Test each of the four by itself", "es": "Probar cada uno de los cuatro por separado"},
+         "why": {"en": "That spends eight runs on suspects already cleared.", "es": "Eso gasta ocho corridas en sospechosos ya descartados."}},
+        {"right": true, "text": {"en": "Clear all four at once", "es": "Descartar los cuatro de una vez"},
+         "why": {"en": "They were changed together and nothing happened. Half the list is gone in two runs.", "es": "Se cambiaron juntos y no pasó nada. Media lista se fue en dos corridas."}}
+      ]
+    },
+    {
+      "text": {"en": "At the start, all-best and all-worst give nearly the same result. What does it mean?", "es": "Al inicio, todo-mejor y todo-peor dan casi el mismo resultado. ¿Qué significa?"},
+      "options": [
+        {"text": {"en": "All of the suspects matter equally, so test them one by one", "es": "Todos los sospechosos importan igual, así que pruébalos uno por uno"},
+         "why": {"en": "If they mattered, moving all of them would show it.", "es": "Si importaran, moverlos todos lo mostraría."}},
+        {"text": {"en": "The process is already as good as it can be, so the study ends", "es": "El proceso ya es tan bueno como se puede, así que el estudio termina"},
+         "why": {"en": "The bad parts are still being made. Something causes them.", "es": "Las piezas malas se siguen haciendo. Algo las causa."}},
+        {"right": true, "text": {"en": "The real cause isn't on the list, or its levels are too close", "es": "La causa real no está en la lista, o sus niveles están muy cerca"},
+         "why": {"en": "No swapping can find what isn't there. Go back to the clues.", "es": "Ningún intercambio encuentra lo que no está. Regresa a las pistas."}}
+      ]
+    },
+    {
+      "text": {"en": "Why finish with a capping run?", "es": "¿Por qué terminar con una corrida de confirmación?"},
+      "options": [
+        {"right": true, "text": {"en": "To check that the ones found explain it all", "es": "Para revisar que los encontrados lo explican todo"},
+         "why": {"en": "With those at best and all the rest at worst, the result should be as good as all-best.", "es": "Con esos en su mejor nivel y los demás en el peor, el resultado debe ser tan bueno como todo-mejor."}},
+        {"text": {"en": "To reach the number of runs that the method asks for", "es": "Para completar el número de corridas que pide el método"},
+         "why": {"en": "No total is asked for. The reason is the check.", "es": "No se pide un total. La razón es la revisión."}},
+        {"text": {"en": "To give the operators practice with the new settings", "es": "Para que los operadores practiquen con los ajustes nuevos"},
+         "why": {"en": "A useful side effect at most.", "es": "A lo más, un efecto secundario útil."}}
+      ]
+    }
+  ]
+}

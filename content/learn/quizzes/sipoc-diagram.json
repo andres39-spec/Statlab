@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "A team draws its SIPOC with 34 process steps. What is wrong?", "es": "Un equipo dibuja su SIPOC con 34 pasos de proceso. ¿Qué está mal?"},
+      "options": [
+        {"right": true, "text": {"en": "It is too detailed: five to seven steps are enough", "es": "Tiene demasiado detalle: bastan cinco a siete pasos"},
+         "why": {"en": "The SIPOC agrees on where the process starts and ends, on one page. The detail belongs in a process map, later.", "es": "El SIPOC acuerda dónde empieza y termina el proceso, en una página. El detalle va en un mapa de proceso, después."}},
+        {"text": {"en": "Nothing: more detail is always better", "es": "Nada: más detalle siempre es mejor"},
+         "why": {"en": "At 34 steps nobody sees the edges any more, which is the one thing the diagram is for.", "es": "Con 34 pasos ya nadie ve los bordes, que es justo para lo que sirve el diagrama."}},
+        {"text": {"en": "It should list the machines the parts go through instead", "es": "Debería listar las máquinas por las que pasan las piezas"},
+         "why": {"en": "Machines are inputs. The middle column is what happens to the part.", "es": "Las máquinas son entradas. La columna de en medio es lo que le pasa a la pieza."}}
+      ]
+    },
+    {
+      "text": {"en": "Paint arrives from the mixing room and the paint booth uses it. For the booth's SIPOC, the mixing room is…", "es": "La pintura llega del cuarto de mezclas y la cabina la usa. En el SIPOC de la cabina, el cuarto de mezclas es…"},
+      "options": [
+        {"text": {"en": "a customer", "es": "un cliente"},
+         "why": {"en": "A customer receives an output. The mixing room gives the booth something; it receives nothing from it here.", "es": "Un cliente recibe una salida. El cuarto de mezclas le da algo a la cabina; aquí no recibe nada de ella."}},
+        {"text": {"en": "an input", "es": "una entrada"},
+         "why": {"en": "The paint is the input. The mixing room is who provides it.", "es": "La pintura es la entrada. El cuarto de mezclas es quien la da."}},
+        {"right": true, "text": {"en": "a supplier", "es": "un proveedor"},
+         "why": {"en": "A supplier is whoever provides an input, inside or outside the company. Asking the mixing room what it can promise is often where the project starts.", "es": "Proveedor es quien da una entrada, dentro o fuera de la empresa. Preguntarle al cuarto de mezclas qué puede prometer suele ser donde empieza el proyecto."}}
+      ]
+    },
+    {
+      "text": {"en": "Why is it useful to fill in the outputs and customers before the inputs and suppliers?", "es": "¿Por qué conviene llenar las salidas y los clientes antes que las entradas y los proveedores?"},
+      "options": [
+        {"text": {"en": "Suppliers must approve the diagram last", "es": "Los proveedores deben aprobar el diagrama al final"},
+         "why": {"en": "Nobody has to approve it. The order is about thinking from the customer back.", "es": "Nadie tiene que aprobarlo. El orden es para pensar del cliente hacia atrás."}},
+        {"text": {"en": "Outputs are always easier to measure than inputs", "es": "Las salidas siempre son más fáciles de medir que las entradas"},
+         "why": {"en": "Sometimes they are and sometimes not. The reason is what they mean to the customer.", "es": "A veces sí y a veces no. La razón es lo que significan para el cliente."}},
+        {"right": true, "text": {"en": "The customer's needs decide which inputs matter", "es": "Lo que el cliente necesita decide qué entradas importan"},
+         "why": {"en": "Starting from the customer keeps the list short: an input earns its place because it affects an output someone cares about.", "es": "Empezar por el cliente mantiene corta la lista: una entrada se gana su lugar porque afecta una salida que a alguien le importa."}}
+      ]
+    }
+  ]
+}

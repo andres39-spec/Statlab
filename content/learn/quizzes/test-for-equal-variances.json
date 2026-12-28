@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "When is a difference in spread the thing you care about?", "es": "¿Cuándo lo que te importa es una diferencia de variación?"},
+      "options": [
+        {"text": {"en": "When counting how many bottles are missing a cap", "es": "Al contar cuántas botellas vienen sin tapa"},
+         "why": {"en": "That is a proportion.", "es": "Eso es una proporción."}},
+        {"text": {"en": "When checking whether a label shows the right weight", "es": "Al revisar si una etiqueta muestra el peso correcto"},
+         "why": {"en": "That is about the average.", "es": "Eso es sobre el promedio."}},
+        {"right": true, "text": {"en": "When choosing the machine with the steadier fill", "es": "Al elegir la máquina con llenado más estable"},
+         "why": {"en": "The average can be set with a knob. The spread comes with the machine.", "es": "El promedio se ajusta con una perilla. La variación viene con la máquina."}}
+      ]
+    },
+    {
+      "text": {"en": "Your data lean to one side. Which test should you avoid?", "es": "Tus datos se cargan a un lado. ¿Qué prueba conviene evitar?"},
+      "options": [
+        {"text": {"en": "The multiple comparisons test", "es": "La de comparaciones múltiples"},
+         "why": {"en": "It allows for the shape of the data.", "es": "Toma en cuenta la forma de los datos."}},
+        {"right": true, "text": {"en": "Bartlett's", "es": "La de Bartlett"},
+         "why": {"en": "It takes a long tail for a larger spread. Levene's and the multiple comparisons test stand it much better.", "es": "Confunde una cola larga con mayor variación. La de Levene y la de comparaciones múltiples lo aguantan mucho mejor."}},
+        {"text": {"en": "Levene's", "es": "La de Levene"},
+         "why": {"en": "It was made for cases like this.", "es": "Se hizo para casos así."}}
+      ]
+    },
+    {
+      "text": {"en": "The test shows no difference in spread with 5 parts per machine. Are the spreads equal?", "es": "La prueba no muestra diferencia de variación con 5 piezas por máquina. ¿Las variaciones son iguales?"},
+      "options": [
+        {"text": {"en": "Yes, if the averages of the machines are equal", "es": "Sí, si los promedios de las máquinas son iguales"},
+         "why": {"en": "Average and spread are separate things.", "es": "El promedio y la variación son cosas distintas."}},
+        {"text": {"en": "Yes: the test would have shown a difference", "es": "Sí: la prueba habría mostrado una diferencia"},
+         "why": {"en": "Only a very large one.", "es": "Solo una muy grande."}},
+        {"right": true, "text": {"en": "Unknown: five parts say little about a spread", "es": "No se sabe: cinco piezas dicen poco de una variación"},
+         "why": {"en": "One could be twice the other and often go unnoticed.", "es": "Una podría ser el doble de la otra y a menudo no se notaría."}}
+      ]
+    }
+  ]
+}

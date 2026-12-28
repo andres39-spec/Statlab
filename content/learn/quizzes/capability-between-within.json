@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "Coils differ a little from one another, and within a coil the thickness is very even. Which spread should the capability use?", "es": "Los rollos difieren un poco entre sí, y dentro de un rollo el espesor es muy parejo. ¿Qué variación debe usar la capacidad?"},
+      "options": [
+        {"text": {"en": "The one between the coils only", "es": "Solo la de entre rollos"},
+         "why": {"en": "It leaves out the variation inside each coil.", "es": "Deja fuera la variación dentro de cada rollo."}},
+        {"right": true, "text": {"en": "Both together", "es": "Las dos juntas"},
+         "why": {"en": "The customer receives coils, with all their differences.", "es": "El cliente recibe rollos, con todas sus diferencias."}},
+        {"text": {"en": "The one within a coil only", "es": "Solo la de dentro de un rollo"},
+         "why": {"en": "It leaves out what changes from coil to coil and promises too much.", "es": "Deja fuera lo que cambia de un rollo a otro y promete demasiado."}}
+      ]
+    },
+    {
+      "text": {"en": "The usual Xbar chart of these coils shows nearly every point out of limits. Why?", "es": "La gráfica Xbarra normal de estos rollos muestra casi todos los puntos fuera. ¿Por qué?"},
+      "options": [
+        {"text": {"en": "The thickness gauge needs to be calibrated", "es": "El medidor de espesor necesita calibrarse"},
+         "why": {"en": "A bias moves all the coils alike.", "es": "Un sesgo mueve igual a todos los rollos."}},
+        {"text": {"en": "Nearly every coil had an accident of its own", "es": "Casi todos los rollos tuvieron su propio accidente"},
+         "why": {"en": "If it happens to all, it is how the process works.", "es": "Si les pasa a todos, así trabaja el proceso."}},
+        {"right": true, "text": {"en": "Its limits know only the tiny spread within a coil", "es": "Sus límites solo conocen la mínima variación dentro del rollo"},
+         "why": {"en": "Normal differences between coils then look like alarms. An I-MR-R/S chart allows for them.", "es": "Las diferencias normales entre rollos parecen alarmas. Una gráfica I-MR-R/S las toma en cuenta."}}
+      ]
+    },
+    {
+      "text": {"en": "Between coils σ is 0.3 and within them 0.4. What is the total?", "es": "Entre rollos σ es 0.3 y dentro 0.4. ¿Cuánto es la total?"},
+      "options": [
+        {"text": {"en": "0.35", "es": "0.35"},
+         "why": {"en": "That is their average, less than one of the parts.", "es": "Ese es su promedio, menor que una de las partes."}},
+        {"text": {"en": "0.7", "es": "0.7"},
+         "why": {"en": "Standard deviations don't add up directly.", "es": "Las desviaciones estándar no se suman directamente."}},
+        {"right": true, "text": {"en": "0.5", "es": "0.5"},
+         "why": {"en": "Spreads add as squares: 0.09 + 0.16 = 0.25, whose root is 0.5.", "es": "Las variaciones se suman como cuadrados: 0.09 + 0.16 = 0.25, cuya raíz es 0.5."}}
+      ]
+    }
+  ]
+}

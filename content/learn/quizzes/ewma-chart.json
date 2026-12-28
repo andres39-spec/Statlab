@@ -1,0 +1,34 @@
+{
+  "questions": [
+    {
+      "text": {"en": "What does an EWMA chart see that an I chart misses for a long time?", "es": "¿Qué ve una gráfica EWMA que una gráfica I tarda mucho en ver?"},
+      "options": [
+        {"text": {"en": "A single huge jump", "es": "Un solo salto enorme"},
+         "why": {"en": "The I chart catches that at once; the EWMA softens it.", "es": "Eso lo atrapa de inmediato la gráfica I; la EWMA lo suaviza."}},
+        {"text": {"en": "A gauge that is out of calibration", "es": "Un calibrador descalibrado"},
+         "why": {"en": "No chart can tell a drifting gauge from a drifting process.", "es": "Ninguna gráfica distingue un calibrador que deriva de un proceso que deriva."}},
+        {"right": true, "text": {"en": "A small shift that stays", "es": "Un cambio pequeño que se queda"},
+         "why": {"en": "Each point carries a memory of the earlier ones, so a small push adds up.", "es": "Cada punto guarda memoria de los anteriores, así que un empujón pequeño se acumula."}}
+      ]
+    },
+    {
+      "text": {"en": "You lower the weight λ from 0.4 to 0.1. What changes?", "es": "Bajas el peso λ de 0.4 a 0.1. ¿Qué cambia?"},
+      "options": [
+        {"right": true, "text": {"en": "The line gets smoother and remembers longer", "es": "La línea se suaviza y recuerda más tiempo"},
+         "why": {"en": "That finds smaller shifts and reacts more slowly to large ones.", "es": "Así encuentra cambios más pequeños y reacciona más despacio a los grandes."}},
+        {"text": {"en": "The chart gives more false alarms", "es": "La gráfica da más falsas alarmas"},
+         "why": {"en": "The limits move with λ to keep that about the same.", "es": "Los límites se mueven con λ para dejar eso casi igual."}},
+        {"text": {"en": "The line follows each new value more closely", "es": "La línea sigue más de cerca cada valor nuevo"},
+         "why": {"en": "That is what a larger λ does. At 1 it is the plain I chart.", "es": "Eso hace un λ mayor. En 1 es la simple gráfica I."}}
+      ]
+    },
+    {
+      "text": {"en": "The last EWMA is 10.0 and the new value is 12.0, with λ = 0.2. What is the new EWMA?", "es": "La última EWMA es 10.0 y el valor nuevo es 12.0, con λ = 0.2. ¿Cuál es la nueva EWMA?"},
+      "answer": 10.4, "tolerance": 0.01,
+      "why": {"en": "0.2 × 12.0 + 0.8 × 10.0 = 10.4: a fifth of the way toward the new value.", "es": "0.2 × 12.0 + 0.8 × 10.0 = 10.4: la quinta parte del camino hacia el valor nuevo."},
+      "hint": {"en": "Give the new value a weight of 0.2 and the old line 0.8.", "es": "Dale al valor nuevo un peso de 0.2 y a la línea anterior 0.8."},
+      "traps": [{"value": 11.6, "why": {"en": "The weights are the wrong way round.", "es": "Los pesos están al revés."}},
+        {"value": 11, "why": {"en": "That is the plain average, a λ of 0.5.", "es": "Ese es el promedio simple, un λ de 0.5."}}]
+    }
+  ]
+}

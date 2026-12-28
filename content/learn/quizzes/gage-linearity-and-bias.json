@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "A gauge reads 0.02 mm high on small masters and 0.02 mm low on large ones. Its average bias is 0. Is it fine?", "es": "Un calibrador lee 0.02 mm de más en patrones chicos y 0.02 mm de menos en los grandes. Su sesgo promedio es 0. ¿Está bien?"},
+      "options": [
+        {"text": {"en": "Yes, as long as it repeats well", "es": "Sí, mientras repita bien"},
+         "why": {"en": "It repeats a wrong answer at both ends.", "es": "Repite una respuesta equivocada en los dos extremos."}},
+        {"text": {"en": "Yes: the errors cancel out over the parts", "es": "Sí: los errores se cancelan entre las piezas"},
+         "why": {"en": "No single part gets both errors. Each is judged with its own.", "es": "Ninguna pieza recibe los dos errores. Cada una se juzga con el suyo."}},
+        {"right": true, "text": {"en": "No: its error changes with the size", "es": "No: su error cambia con el tamaño"},
+         "why": {"en": "That is a linearity problem. The average hides it by adding a plus and a minus.", "es": "Ese es un problema de linealidad. El promedio lo esconde sumando un más y un menos."}}
+      ]
+    },
+    {
+      "text": {"en": "The bias is 0.05 mm at every size. What is the simplest fix?", "es": "El sesgo es de 0.05 mm en todos los tamaños. ¿Cuál es el arreglo más simple?"},
+      "options": [
+        {"right": true, "text": {"en": "Reset the zero of the gauge", "es": "Volver a ajustar el cero del calibrador"},
+         "why": {"en": "The same error everywhere is an offset.", "es": "El mismo error en todas partes es una compensación."}},
+        {"text": {"en": "Recalibrate its span", "es": "Recalibrar su alcance"},
+         "why": {"en": "Span matters when the error grows with the size.", "es": "El alcance importa cuando el error crece con el tamaño."}},
+        {"text": {"en": "Replace the gauge", "es": "Cambiar el calibrador"},
+         "why": {"en": "It repeats and is off by a constant. That can be corrected.", "es": "Repite y se desvía por una constante. Eso se puede corregir."}}
+      ]
+    },
+    {
+      "text": {"en": "The slope isn't significant and R² is 3%. How do you read that?", "es": "La pendiente no es significativa y R² es 3%. ¿Cómo lo lees?"},
+      "options": [
+        {"text": {"en": "The study failed and needs more masters", "es": "El estudio falló y necesita más patrones"},
+         "why": {"en": "It answered the question. More masters would only sharpen the answer.", "es": "Contestó la pregunta. Más patrones solo afinarían la respuesta."}},
+        {"text": {"en": "Bad news: the line fits the data very poorly", "es": "Mala noticia: la línea se ajusta muy mal a los datos"},
+         "why": {"en": "R² isn't a grade for the gauge here.", "es": "Aquí R² no es una calificación del calibrador."}},
+        {"right": true, "text": {"en": "Good news: no sign that the bias depends on size", "es": "Buena noticia: no hay señal de que el sesgo dependa del tamaño"},
+         "why": {"en": "A flat line is what you hope for. R² is low because there is nothing to explain.", "es": "Una línea plana es lo que quieres. R² es bajo porque no hay nada que explicar."}}
+      ]
+    }
+  ]
+}

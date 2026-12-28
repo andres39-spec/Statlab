@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "Why do the limits of a P chart sometimes look like stairs?", "es": "¿Por qué a veces los límites de una gráfica P parecen escalones?"},
+      "options": [
+        {"text": {"en": "The process gets better and worse during the month", "es": "El proceso mejora y empeora durante el mes"},
+         "why": {"en": "The limits come from the overall rate and the sizes, not from each day's result.", "es": "Los límites salen de la tasa general y los tamaños, no del resultado de cada día."}},
+        {"right": true, "text": {"en": "The sample size changes from day to day", "es": "El tamaño de la muestra cambia de un día a otro"},
+         "why": {"en": "A proportion from 500 pieces is steadier than one from 50, so its limits are closer.", "es": "Una proporción de 500 piezas es más estable que una de 50, así que sus límites son más cerrados."}},
+        {"text": {"en": "The number of defects in each piece changes", "es": "Cambia el número de defectos en cada pieza"},
+         "why": {"en": "A P chart counts defective pieces, once each.", "es": "Una gráfica P cuenta piezas defectuosas, una vez cada una."}}
+      ]
+    },
+    {
+      "text": {"en": "A line rejects about 1 in 1,000 pieces, and samples of 50 are charted. What will the chart show?", "es": "Una línea rechaza cerca de 1 en 1,000 piezas y se grafican muestras de 50. ¿Qué mostrará la gráfica?"},
+      "options": [
+        {"text": {"en": "A clear picture of each day's quality", "es": "Una imagen clara de la calidad de cada día"},
+         "why": {"en": "Zero after zero can't tell a good day from a bad one.", "es": "Cero tras cero no distingue un día bueno de uno malo."}},
+        {"right": true, "text": {"en": "Almost nothing but zeros", "es": "Casi puros ceros"},
+         "why": {"en": "A sample of 50 meets a bad piece about once in 20 days. Use far larger samples, or chart the pieces between rejects.", "es": "Una muestra de 50 encuentra una mala como una vez cada 20 días. Usa muestras mucho más grandes o grafica las piezas entre rechazos."}},
+        {"text": {"en": "Many points under the lower limit", "es": "Muchos puntos debajo del límite inferior"},
+         "why": {"en": "The lower limit is 0 here, and no point can go below it.", "es": "Aquí el límite inferior es 0, y ningún punto puede bajar de ahí."}}
+      ]
+    },
+    {
+      "text": {"en": "On a P chart with 5,000 pieces a day, nearly every point is out of the limits. What is the likely reason?", "es": "En una gráfica P con 5,000 piezas al día, casi todos los puntos están fuera de los límites. ¿Cuál es la razón probable?"},
+      "options": [
+        {"right": true, "text": {"en": "The rate really varies a little from day to day", "es": "La tasa sí varía un poco de un día a otro"},
+         "why": {"en": "With huge samples the limits get so tight that ordinary differences between days cross them. A Laney P′ chart allows for that.", "es": "Con muestras enormes los límites se cierran tanto que las diferencias normales entre días los cruzan. Una gráfica P′ de Laney lo toma en cuenta."}},
+        {"text": {"en": "The samples are too small for this chart", "es": "Las muestras son muy chicas para esta gráfica"},
+         "why": {"en": "They are very large; that is what makes the limits so tight.", "es": "Son muy grandes; por eso los límites son tan cerrados."}},
+        {"text": {"en": "Every day had its own accident, each to be investigated", "es": "Cada día tuvo su propio accidente, y hay que investigar todos"},
+         "why": {"en": "When everything is special, nothing is.", "es": "Cuando todo es especial, nada lo es."}}
+      ]
+    }
+  ]
+}

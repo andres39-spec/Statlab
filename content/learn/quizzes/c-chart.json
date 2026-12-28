@@ -1,0 +1,33 @@
+{
+  "questions": [
+    {
+      "text": {"en": "Which count belongs on a C chart?", "es": "¿Qué conteo va en una gráfica C?"},
+      "options": [
+        {"text": {"en": "Defects on orders of 10, 50 or 300 frames", "es": "Defectos en pedidos de 10, 50 o 300 bastidores"},
+         "why": {"en": "Larger orders have more defects just by size. Use a U chart.", "es": "Los pedidos grandes tienen más defectos solo por tamaño. Usa una gráfica U."}},
+        {"right": true, "text": {"en": "Weld spatters on each frame, all frames alike", "es": "Salpicaduras en cada bastidor, todos iguales"},
+         "why": {"en": "Defects counted on units with the same chance to have them.", "es": "Defectos contados en unidades con la misma oportunidad de tenerlos."}},
+        {"text": {"en": "Rejected frames in each day's production", "es": "Bastidores rechazados en la producción de cada día"},
+         "why": {"en": "Those are defective units: P or NP.", "es": "Esas son unidades defectuosas: P o NP."}}
+      ]
+    },
+    {
+      "text": {"en": "The average is 9 defects per unit. What is the upper limit of the C chart, c̄ + 3√c̄?", "es": "El promedio es de 9 defectos por unidad. ¿Cuál es el límite superior de la gráfica C, c̄ + 3√c̄?"},
+      "answer": 18, "tolerance": 0.01,
+      "why": {"en": "9 + 3 × 3 = 18.", "es": "9 + 3 × 3 = 18."},
+      "hint": {"en": "The square root of 9 is 3.", "es": "La raíz cuadrada de 9 es 3."},
+      "traps": [{"value": 12, "why": {"en": "One square root was added. The limit is three of them away.", "es": "Se sumó una sola raíz. El límite está a tres de ellas."}}]
+    },
+    {
+      "text": {"en": "Defects come in clusters: a scratched panel usually has a dozen scratches at once. What happens on the C chart?", "es": "Los defectos vienen en grupos: un panel rayado casi siempre tiene una docena de rayones a la vez. ¿Qué pasa en la gráfica C?"},
+      "options": [
+        {"right": true, "text": {"en": "Far more points go past the limits than should", "es": "Muchos más puntos de los debidos pasan los límites"},
+         "why": {"en": "The limits assume that each defect comes on its own. Count scratched panels instead.", "es": "Los límites suponen que cada defecto llega solo. Mejor cuenta paneles rayados."}},
+        {"text": {"en": "Nothing, since a defect is a defect", "es": "Nada, porque un defecto es un defecto"},
+         "why": {"en": "One event with twelve marks isn't twelve events.", "es": "Un evento con doce marcas no son doce eventos."}},
+        {"text": {"en": "The limits grow wide enough to allow for it", "es": "Los límites se ensanchan lo suficiente para cubrirlo"},
+         "why": {"en": "They depend only on the average count, not on how it scatters.", "es": "Dependen solo del conteo promedio, no de cómo se dispersa."}}
+      ]
+    }
+  ]
+}

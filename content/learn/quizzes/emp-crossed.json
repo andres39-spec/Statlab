@@ -1,0 +1,33 @@
+{
+  "questions": [
+    {
+      "text": {"en": "The intraclass correlation is 0.85. In plain terms, what is that?", "es": "La correlación intraclase es 0.85. En términos sencillos, ¿qué es eso?"},
+      "options": [
+        {"right": true, "text": {"en": "85% of the variation in the readings is the parts'", "es": "85% de la variación de las lecturas es de las piezas"},
+         "why": {"en": "The other 15% is the measurement. Most of what you see is the product.", "es": "El otro 15% es la medición. Casi todo lo que ves es el producto."}},
+        {"text": {"en": "The gauge takes 85% of the tolerance", "es": "El calibrador usa 85% de la tolerancia"},
+         "why": {"en": "The tolerance plays no part in it.", "es": "La tolerancia no interviene."}},
+        {"text": {"en": "85% of the readings are correct", "es": "85% de las lecturas son correctas"},
+         "why": {"en": "It splits the variation. It doesn't count right and wrong readings.", "es": "Reparte la variación. No cuenta lecturas buenas y malas."}}
+      ]
+    },
+    {
+      "text": {"en": "A gage R&R of 45% of the study variation got a gauge rejected. Its intraclass correlation is 0.80. Can it follow the process on a chart?", "es": "Un gage R&R de 45% de la variación del estudio hizo rechazar un calibrador. Su correlación intraclase es 0.80. ¿Puede seguir al proceso en una gráfica?"},
+      "options": [
+        {"text": {"en": "Only after a new calibration", "es": "Solo después de una nueva calibración"},
+         "why": {"en": "Calibration changes the bias, not the scatter that both figures describe.", "es": "La calibración cambia el sesgo, no la dispersión que describen las dos cifras."}},
+        {"text": {"en": "No: nearly half of what it shows is error", "es": "No: casi la mitad de lo que muestra es error"},
+         "why": {"en": "45% is a ratio of standard deviations. In variance it is about 20%.", "es": "45% es una razón de desviaciones estándar. En varianza es cerca de 20%."}},
+        {"right": true, "text": {"en": "Yes, quite well", "es": "Sí, bastante bien"},
+         "why": {"en": "0.45² is about 0.20, so only a fifth of the variance is the gauge. Percents of standard deviations don't add up to 100, and sound worse.", "es": "0.45² es cerca de 0.20, así que solo la quinta parte de la varianza es del calibrador. Los porcentajes de desviaciones estándar no suman 100 y suenan peor."}}
+      ]
+    },
+    {
+      "text": {"en": "The probable error is 0.4 g. By the rule from 0.2 to 2 probable errors, what is the largest increment worth recording, in g?", "es": "El error probable es 0.4 g. Con la regla de 0.2 a 2 errores probables, ¿cuál es el mayor incremento que vale la pena registrar, en g?"},
+      "answer": 0.8, "tolerance": 0.001, "unit": {"en": "g", "es": "g"},
+      "why": {"en": "2 × 0.4 = 0.8 g. A scale read to 1 g loses information, and one read to 0.01 g writes down noise.", "es": "2 × 0.4 = 0.8 g. Una báscula leída a 1 g pierde información, y una leída a 0.01 g anota ruido."},
+      "hint": {"en": "Take the upper end of the rule.", "es": "Toma el extremo superior de la regla."},
+      "traps": [{"value": 0.08, "why": {"en": "That is the smallest increment worth recording.", "es": "Ese es el menor incremento que vale la pena registrar."}}]
+    }
+  ]
+}

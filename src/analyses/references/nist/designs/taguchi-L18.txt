@@ -1,0 +1,21 @@
+# L18 - A 2 x 3**(7-5) Fractional Factorial (Mixed-Level) Design: 1 factor at two levels and seven factors at 3 levels (18 runs)
+# NIST/SEMATECH e-Handbook of Statistical Methods, section 5.3.3.10,
+# "Some Useful (Taguchi) Orthogonal L Array Designs": each run's level of X1, X2, ... in order.
+1 1 1 1 1 1 1 1
+1 1 2 2 2 2 2 2
+1 1 3 3 3 3 3 3
+1 2 1 1 2 2 3 3
+1 2 2 2 3 3 1 1
+1 2 3 3 1 1 2 2
+1 3 1 2 1 3 2 3
+1 3 2 3 2 1 3 1
+1 3 3 1 3 2 1 2
+2 1 1 3 3 2 2 1
+2 1 2 1 1 3 3 2
+2 1 3 2 2 1 1 3
+2 2 1 2 3 1 3 2
+2 2 2 3 1 2 1 3
+2 2 3 1 2 3 2 1
+2 3 1 3 2 3 1 2
+2 3 2 1 3 1 2 3
+2 3 3 2 1 2 3 1

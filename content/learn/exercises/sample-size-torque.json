@@ -1,0 +1,63 @@
+{
+  "slug": {"en": "sample-size-torque", "es": "tamano-de-muestra-par"},
+  "title": {"en": "How many screws are enough?", "es": "¿Cuántos tornillos son suficientes?"},
+  "description": {"en": "Practice planning a comparison: estimate the spread from a pilot, find the sample size, and see what 10 pieces would have missed.", "es": "Practica planear una comparación: estima la variación con un piloto, encuentra el tamaño de muestra y ve lo que 10 piezas no habrían visto."},
+  "article": "sample-size-2-sample-t",
+  "story": {"en": "A plant will compare two screwdrivers by the torque they leave. A difference of 1.5 N·m would matter; less would not. A pilot of 25 screws with the present tool gives an idea of the spread. The team leader suggests \"ten of each, as always\".", "es": "Una planta va a comparar dos atornilladores por el par que dejan. Una diferencia de 1.5 N·m importaría; menos no. Un piloto de 25 tornillos con la herramienta actual da una idea de la variación. El líder del equipo sugiere \"diez de cada uno, como siempre\"."},
+  "columns": [
+    {"key": "torque", "name": {"en": "Torque (N·m)", "es": "Par (N·m)"}, "values": [30.3, 30.3, 33.6, 28.3, 32.1, 28.3, 34.4, 32.8, 34.8, 31.5, 33.1, 31.9, 31.1, 32.7, 30.1, 31.8, 33.7, 32.5, 31.7, 36.3, 32.5, 31.3, 32.7, 31.5, 31.7]}
+  ],
+  "task": {"en": "How many screws of each tool give a 90% chance of seeing a difference of 1.5 N·m, if there is one?", "es": "¿Cuántos tornillos de cada herramienta dan 90% de probabilidad de ver una diferencia de 1.5 N·m, si existe?"},
+  "run": [
+    {"en": "Find the standard deviation of the pilot with {menu:stat.basic.descriptive} on **Torque (N·m)**, and round it to 1.8.", "es": "Encuentra la desviación estándar del piloto con {menu:stat.basic.descriptive} en **Par (N·m)**, y redondéala a 1.8."},
+    {"en": "Open {menu:stat.power.two-t}: a difference of 1.5, a power of 0.9 and a standard deviation of 1.8. Leave the sample sizes blank.", "es": "Abre {menu:stat.power.two-t}: una diferencia de 1.5, una potencia de 0.9 y una desviación estándar de 1.8. Deja vacíos los tamaños de muestra."},
+    {"en": "Then leave the power blank and type 10 as the sample size.", "es": "Después deja vacía la potencia y escribe 10 como tamaño de muestra."}
+  ],
+  "steps": [
+    {"command": "stat.basic.descriptive", "settings": {"columns": ["$torque"]}},
+    {"command": "stat.power.two-t", "settings": {"sizes": [], "differences": [1.5], "powers": [0.9], "sigma": 1.8}},
+    {"command": "stat.power.two-t", "settings": {"sizes": [10], "differences": [1.5], "powers": [], "sigma": 1.8}}
+  ],
+  "questions": [
+    {
+      "text": {"en": "How many screws does each tool need?", "es": "¿Cuántos tornillos necesita cada herramienta?"},
+      "answer": 32, "tolerance": 0, "from": "2:/tables/0/rows/0/1",
+      "why": {"en": "32 of each, 64 in all.", "es": "32 de cada una, 64 en total."},
+      "hint": {"en": "The table gives the size of each sample, not the total.", "es": "La tabla da el tamaño de cada muestra, no el total."},
+      "traps": [{"value": 64, "why": {"en": "That is both tools together.", "es": "Esas son las dos herramientas juntas."}},
+        {"value": 31, "why": {"en": "Just short: with 31 the chance stays below 90%.", "es": "Por poco: con 31 la probabilidad queda abajo de 90%."}}]
+    },
+    {
+      "text": {"en": "With 10 of each, what is the chance of seeing the difference, in percent?", "es": "Con 10 de cada una, ¿cuál es la probabilidad de ver la diferencia, en porcentaje?"},
+      "answer": 42, "tolerance": 0.5, "unit": {"en": "%", "es": "%"}, "from": "100*3:/tables/0/rows/0/2",
+      "why": {"en": "Less than a coin toss: more often than not, a real difference would go unseen.", "es": "Menos que un volado: lo más común sería que una diferencia real no se viera."},
+      "hint": {"en": "Type 10 as the sample size, leave the power blank and read the power.", "es": "Escribe 10 como tamaño de muestra, deja vacía la potencia y lee la potencia."},
+      "traps": [{"value": 0.42, "why": {"en": "That is the proportion. In percent it is a hundred times larger.", "es": "Esa es la proporción. En porcentaje es cien veces mayor."}}]
+    },
+    {
+      "text": {"en": "What would \"ten of each\" most likely lead to?", "es": "¿A qué llevaría lo más probable \"diez de cada uno\"?"},
+      "options": [
+        {"right": true, "text": {"en": "Concluding nothing, even if the tools differ", "es": "A no concluir nada, aunque las herramientas difieran"},
+         "why": {"en": "And someone would then read \"not significant\" as \"the same\".", "es": "Y luego alguien leería \"no significativo\" como \"iguales\"."}},
+        {"text": {"en": "Finding differences between the tools that do not exist", "es": "A encontrar diferencias entre herramientas que no existen"},
+         "why": {"en": "That risk is the level of the test, 5%, with any size.", "es": "Ese riesgo es el nivel de la prueba, 5%, con cualquier tamaño."}},
+        {"text": {"en": "The same answer as with 32 of each, a little less exactly", "es": "A la misma respuesta que con 32, un poco menos exacta"},
+         "why": {"en": "A large part of the time it would give the opposite answer.", "es": "Una buena parte de las veces daría la respuesta contraria."}}
+      ]
+    },
+    {
+      "text": {"en": "The plant can test only 15 of each. What is a fair way to make the study better?", "es": "La planta solo puede probar 15 de cada una. ¿Cuál es una manera válida de mejorar el estudio?"},
+      "options": [
+        {"right": true, "text": {"en": "Cut the spread, by testing both on the same plate and lot", "es": "Reducir la variación, probando ambas en la misma placa y lote"},
+         "why": {"en": "Half the spread needs about a quarter of the screws.", "es": "Con la mitad de la variación hace falta como la cuarta parte de los tornillos."}},
+        {"text": {"en": "Test 15, look, and add screws until the result is significant", "es": "Probar 15, ver, y agregar tornillos hasta que sea significativo"},
+         "why": {"en": "Looking and adding until it \"works\" raises the false alarms far above 5%.", "es": "Ver y agregar hasta que \"salga\" sube las falsas alarmas muy por encima de 5%."}},
+        {"text": {"en": "Plan for a larger difference, so that 15 come out as enough", "es": "Planear con una diferencia mayor, para que 15 resulten suficientes"},
+         "why": {"en": "The sum then works out, and the difference that matters stays unseen.", "es": "La cuenta entonces sale, y la diferencia que importa sigue sin verse."}}
+      ]
+    }
+  ],
+  "givens": ["0.05", "1.5", "1.8", "2.0", "5", "14"],
+  "plain": {"en": "Screws driven by the same tool already differ from one another by about 1.8 N·m, so a gap of 1.5 between two tools is hard to see. With ten of each, the study would notice such a gap only about 4 times in 10. With 32 of each, it would notice it about 9 times in 10.\n\nPlan for 32 of each, or find a way to make the screws vary less. Ten of each would cost less and most likely say nothing, and a study that says nothing is the expensive one.", "es": "Los tornillos apretados con la misma herramienta ya difieren entre sí por unos 1.8 N·m, así que una brecha de 1.5 entre dos herramientas es difícil de ver. Con diez de cada una, el estudio notaría esa brecha solo unas 4 veces de cada 10. Con 32 de cada una, la notaría unas 9 veces de cada 10.\n\nPlanea 32 de cada una, o busca cómo hacer que los tornillos varíen menos. Diez de cada una costarían menos y lo más probable es que no dijeran nada, y un estudio que no dice nada es el caro."},
+  "details": {"en": "The pilot's standard deviation is 1.822 N·m from 25 screws. For a two-sided 2-sample t test at α = 0.05 with σ = 1.8 and a difference of 1.5, 32 a group reach a power of 0.906801; 10 a group have 0.422391.\n\nA standard deviation from 25 values is uncertain by about 14% either way, and the size needed grows with its square: with σ = 2.0 the plan would ask for about 38 of each.", "es": "La desviación estándar del piloto es 1.822 N·m con 25 tornillos. Para una prueba t de 2 muestras bilateral con α = 0.05, σ = 1.8 y una diferencia de 1.5, 32 por grupo alcanzan una potencia de 0.906801; 10 por grupo tienen 0.422391.\n\nUna desviación estándar de 25 valores tiene una incertidumbre de cerca de 14% hacia cada lado, y el tamaño crece con su cuadrado: con σ = 2.0 el plan pediría unos 38 de cada una."}
+}

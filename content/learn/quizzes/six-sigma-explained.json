@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "A plant that fills detergent bottles says it \"works at six sigma\" because it runs Six Sigma projects. What would show how well the filling line itself performs?", "es": "Una planta que llena botellas de detergente dice que \"trabaja a seis sigma\" porque hace proyectos Six Sigma. ¿Qué mostraría qué tan bien trabaja la línea de llenado?"},
+      "options": [
+        {"right": true, "text": {"en": "How much its fills vary against the customer's limits", "es": "Cuánto varía su llenado frente a los límites del cliente"},
+         "why": {"en": "The sigma level of a process compares its spread with the room between the limits. Running projects is a way to improve it, not a measure of it.", "es": "El nivel sigma de un proceso compara su variación con el espacio entre los límites. Hacer proyectos es una manera de mejorarlo, no una medida de él."}},
+        {"text": {"en": "How many of its operators and engineers hold a belt", "es": "Cuántos de sus operadores e ingenieros tienen un cinturón"},
+         "why": {"en": "Trained people help, but a line full of belts can still fill bottles short.", "es": "La gente capacitada ayuda, pero una línea llena de cinturones puede seguir llenando botellas de menos."}},
+        {"text": {"en": "How many projects it closed this year", "es": "Cuántos proyectos cerró este año"},
+         "why": {"en": "Closed projects count activity. The bottles say whether the activity worked.", "es": "Los proyectos cerrados cuentan actividad. Las botellas dicen si la actividad sirvió."}}
+      ]
+    },
+    {
+      "text": {"en": "Two lines average exactly 500 mL. Line A's bottles run from 497 to 503 mL and line B's from 488 to 512 mL; the limits are 490 and 510 mL. What does this tell you?", "es": "Dos líneas promedian exactamente 500 mL. Las botellas de la línea A van de 497 a 503 mL y las de la B de 488 a 512 mL; los límites son 490 y 510 mL. ¿Qué te dice esto?"},
+      "options": [
+        {"text": {"en": "Both lines perform the same, because their averages are equal", "es": "Las dos líneas trabajan igual, porque sus promedios son iguales"},
+         "why": {"en": "The customer receives bottles, not averages. Some of B's bottles are outside the limits; none of A's are.", "es": "El cliente recibe botellas, no promedios. Algunas botellas de B están fuera de límites; ninguna de A."}},
+        {"text": {"en": "B should raise its target to avoid short bottles", "es": "B debería subir su objetivo para evitar botellas cortas"},
+         "why": {"en": "That trades short bottles for overfull ones: B already reaches 512 mL, past the upper limit.", "es": "Eso cambia botellas cortas por botellas pasadas: B ya llega a 512 mL, más allá del límite superior."}},
+        {"right": true, "text": {"en": "B varies too much, and moving its average won't help", "es": "B varía demasiado, y mover su promedio no ayuda"},
+         "why": {"en": "B is already centered. It misses at both ends, so any move that helps one end hurts the other: its spread has to shrink.", "es": "B ya está centrada. Falla en los dos extremos, así que moverla para ayudar a uno perjudica al otro: su variación es la que tiene que bajar."}}
+      ]
+    },
+    {
+      "text": {"en": "A supervisor wants a Six Sigma project to fix a loose guard rail that everyone agrees needs a bolt. What do you recommend?", "es": "Un supervisor quiere un proyecto Six Sigma para arreglar una guarda floja que todos coinciden en que necesita un tornillo. ¿Qué recomiendas?"},
+      "options": [
+        {"text": {"en": "Open the project, since every improvement should follow the full method", "es": "Abrir el proyecto, porque toda mejora debe seguir el método completo"},
+         "why": {"en": "Months of method on a known fix wear people out and leave the rail loose meanwhile.", "es": "Meses de método para un arreglo conocido cansan a la gente y dejan la guarda floja mientras tanto."}},
+        {"right": true, "text": {"en": "Put the bolt in today and use no project for it", "es": "Poner el tornillo hoy, sin proyecto"},
+         "why": {"en": "The method earns its time when the cause is unknown and data are needed to find it. Here the cause and the fix are both known.", "es": "El método vale su tiempo cuando la causa es desconocida y hacen falta datos para encontrarla. Aquí ya se conocen la causa y el arreglo."}},
+        {"text": {"en": "Collect 30 days of data on the rail before touching it", "es": "Tomar 30 días de datos de la guarda antes de tocarla"},
+         "why": {"en": "Data answer a question. Here there is no question left, only a safety risk.", "es": "Los datos responden una pregunta. Aquí ya no hay pregunta, solo un riesgo de seguridad."}}
+      ]
+    }
+  ]
+}

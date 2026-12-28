@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "How does this differ from paired comparisons?", "es": "¿En qué se distingue de las comparaciones por pares?"},
+      "options": [
+        {"text": {"en": "It changes the settings to see what happens", "es": "Cambia los ajustes para ver qué pasa"},
+         "why": {"en": "It only reads what the machine recorded. Changing them comes next.", "es": "Solo lee lo que registró la máquina. Cambiarlos viene después."}},
+        {"right": true, "text": {"en": "It compares how the units were made", "es": "Compara cómo se hicieron las unidades"},
+         "why": {"en": "Here you look at pressures, times and temperatures recorded for each unit, not at the unit's dimensions.", "es": "Aquí ves presiones, tiempos y temperaturas registradas para cada unidad, no sus dimensiones."}},
+        {"text": {"en": "It needs no bad units, only the records", "es": "No necesita unidades malas, solo los registros"},
+         "why": {"en": "Without bad units there is nothing to compare with.", "es": "Sin unidades malas no hay con qué comparar."}}
+      ]
+    },
+    {
+      "text": {"en": "What must exist before you can run this search?", "es": "¿Qué debe existir antes de poder hacer esta búsqueda?"},
+      "options": [
+        {"text": {"en": "An average of each parameter for each day", "es": "Un promedio de cada parámetro por día"},
+         "why": {"en": "The day's good and bad units share that average.", "es": "Las unidades buenas y malas del día comparten ese promedio."}},
+        {"text": {"en": "Settings that never change during the shift", "es": "Ajustes que nunca cambien durante el turno"},
+         "why": {"en": "Then nothing would differ. The search lives on the drift.", "es": "Entonces nada diferiría. La búsqueda vive de esa deriva."}},
+        {"right": true, "text": {"en": "A way to match each unit with its own cycle", "es": "Una forma de unir cada unidad con su propio ciclo"},
+         "why": {"en": "If the records can't be tied to a unit, good and bad get mixed.", "es": "Si los registros no se pueden ligar a una unidad, las buenas y las malas se mezclan."}}
+      ]
+    },
+    {
+      "text": {"en": "All 20 logged parameters were compared at 5%, and one came out with a chance of 0.04. How strong is that?", "es": "Se compararon al 5% los 20 parámetros registrados y uno salió con probabilidad de 0.04. ¿Qué tan fuerte es eso?"},
+      "options": [
+        {"right": true, "text": {"en": "Weak: one in 20 does that by luck", "es": "Débil: uno de cada 20 hace eso por suerte"},
+         "why": {"en": "Look for a much larger count, and confirm by changing the parameter.", "es": "Busca un conteo mucho mayor, y confirma cambiando el parámetro."}},
+        {"text": {"en": "Strong: it is below the usual 5% level", "es": "Fuerte: está debajo del 5% habitual"},
+         "why": {"en": "The level holds for one question. Here twenty were asked.", "es": "Ese nivel vale para una pregunta. Aquí se hicieron veinte."}},
+        {"text": {"en": "Strong, if it is the one the team suspected", "es": "Fuerte, si es el que el equipo sospechaba"},
+         "why": {"en": "If one was suspected beforehand, test that one alone with new units.", "es": "Si uno se sospechaba de antes, prueba solo ese con unidades nuevas."}}
+      ]
+    }
+  ]
+}

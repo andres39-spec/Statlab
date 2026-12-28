@@ -1,0 +1,36 @@
+{
+  "order": 7,
+  "slug": {"en": "dominant-cause-search", "es": "busqueda-de-causa-dominante"},
+  "title": {"en": "Dominant-cause search", "es": "Búsqueda de la causa dominante"},
+  "description": {"en": "A path that lets the parts talk: check the measurement, narrow the search with clues, confirm with a few pieces and lock in the fix.", "es": "Una ruta que deja hablar a las piezas: revisar la medición, cerrar la búsqueda con pistas, confirmar con pocas piezas y asegurar el arreglo."},
+  "who": {"en": "For teams with a stubborn problem and a long list of suspects, who can handle good and bad parts.", "es": "Para equipos con un problema terco y una larga lista de sospechosos, que tienen a la mano piezas buenas y malas."},
+  "modules": [
+    {"title": {"en": "The idea and the ruler", "es": "La idea y la regla"},
+     "why": {"en": "One cause usually does most of the damage. Before hunting it, make sure the measurement can tell good from bad.", "es": "Casi siempre una causa hace la mayor parte del daño. Antes de cazarla, asegúrate de que la medición distinga lo bueno de lo malo."},
+     "steps": [{"article": "dominant-cause-search-explained"}, {"article": "measurement-agreement-plot"}]},
+    {"title": {"en": "Narrow the search", "es": "Cerrar la búsqueda"},
+     "why": {"en": "Ask where the problem shows: on the part, in time, or in one component. Each answer rules out most suspects without testing them.", "es": "Pregunta dónde aparece el problema: en la pieza, en el tiempo o en un componente. Cada respuesta descarta a la mayoría de los sospechosos sin probarlos."},
+     "steps": [{"article": "concentration-chart"}, {"article": "multi-vari-chart"}, {"exercise": "multi-vari-film"}, {"article": "components-search"}]},
+    {"title": {"en": "Compare good and bad", "es": "Comparar buenas y malas"},
+     "why": {"en": "When there is nothing to swap, pairs of good and bad units show which characteristic goes with the problem.", "es": "Cuando no hay nada que intercambiar, pares de unidades buenas y malas muestran qué característica acompaña al problema."},
+     "steps": [{"article": "paired-comparisons"}, {"article": "product-process-search"}, {"article": "tukey-end-count-test"}]},
+    {"title": {"en": "Corner the cause and confirm it", "es": "Acorralar la causa y confirmarla"},
+     "why": {"en": "Split the last suspects in halves, then switch the improvement on and off to be sure.", "es": "Divide a los últimos sospechosos en mitades y luego enciende y apaga la mejora para estar seguro."},
+     "steps": [{"article": "variables-search"}, {"article": "b-vs-c-test"}, {"exercise": "b-vs-c-lubricant"}]},
+    {"title": {"en": "Lock it in", "es": "Asegurarlo"},
+     "why": {"en": "Give the cause a tolerance that protects the output, and keep watch with simple rules.", "es": "Dale a la causa una tolerancia que proteja el resultado y vigílala con reglas sencillas."},
+     "steps": [{"article": "realistic-tolerance-parallelogram"}, {"article": "pre-control"}, {"article": "key-settings-lock-plan"}, {"article": "process-certification"}, {"example": "pump-noise"}]}
+  ],
+  "final": [
+    {"quiz": "dominant-cause-search-explained", "question": 1},
+    {"quiz": "concentration-chart", "question": 1},
+    {"quiz": "multi-vari-chart", "question": 1},
+    {"quiz": "components-search", "question": 1},
+    {"quiz": "paired-comparisons", "question": 1},
+    {"quiz": "tukey-end-count-test", "question": 1},
+    {"quiz": "variables-search", "question": 1},
+    {"quiz": "b-vs-c-test", "question": 1},
+    {"quiz": "realistic-tolerance-parallelogram", "question": 1},
+    {"quiz": "pre-control", "question": 1}
+  ]
+}

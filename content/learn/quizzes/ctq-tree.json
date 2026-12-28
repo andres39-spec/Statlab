@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "A customer says \"the doors close badly\". Which branch of the tree ends in something a team can measure?", "es": "Un cliente dice \"las puertas cierran mal\". ¿Qué rama del árbol termina en algo que un equipo puede medir?"},
+      "options": [
+        {"right": true, "text": {"en": "Closing force between 30 and 45 N", "es": "Fuerza de cierre entre 30 y 45 N"},
+         "why": {"en": "It names a quantity, a unit and limits, so two people would judge the same door alike.", "es": "Nombra una cantidad, una unidad y límites, así que dos personas juzgarían igual la misma puerta."}},
+        {"text": {"en": "Doors that feel solid and well made to the customer", "es": "Puertas que el cliente sienta sólidas y bien hechas"},
+         "why": {"en": "That is the need in other words. Ask what makes a door feel solid, and go one level down.", "es": "Eso es la necesidad con otras palabras. Pregunta qué hace que una puerta se sienta sólida y baja un nivel."}},
+        {"text": {"en": "Better hinges from a different supplier", "es": "Mejores bisagras de otro proveedor"},
+         "why": {"en": "That is a solution, chosen before anyone measured the problem.", "es": "Eso es una solución, elegida antes de que alguien midiera el problema."}}
+      ]
+    },
+    {
+      "text": {"en": "A team's tree has 14 measurable characteristics at the bottom. What should happen next?", "es": "El árbol de un equipo tiene 14 características medibles al final. ¿Qué debe pasar después?"},
+      "options": [
+        {"right": true, "text": {"en": "Choose the one or two that hurt customers most", "es": "Elegir la una o dos que más afectan al cliente"},
+         "why": {"en": "A project can move one or two measures. Rank the rest with the customer and leave them for later.", "es": "Un proyecto puede mover una o dos medidas. Ordena las demás con el cliente y déjalas para después."}},
+        {"text": {"en": "Start collecting data on all of them right away", "es": "Empezar de inmediato a juntar datos de todas"},
+         "why": {"en": "Fourteen data collections take months, and most of them answer questions nobody asked.", "es": "Catorce recolecciones toman meses, y la mayoría contesta preguntas que nadie hizo."}},
+        {"text": {"en": "Average the fourteen into a single quality score", "es": "Promediar las catorce en una sola calificación de calidad"},
+         "why": {"en": "An average hides the one that fails.", "es": "Un promedio esconde la que falla."}}
+      ]
+    },
+    {
+      "text": {"en": "Where should the limits of a characteristic on the tree come from?", "es": "¿De dónde deben salir los límites de una característica del árbol?"},
+      "options": [
+        {"text": {"en": "From what the process managed to reach last month", "es": "De lo que el proceso logró el mes pasado"},
+         "why": {"en": "That says what the process does, which is the other half of the comparison.", "es": "Eso dice lo que el proceso hace, que es la otra mitad de la comparación."}},
+        {"text": {"en": "From the control limits of the present chart", "es": "De los límites de control de la gráfica actual"},
+         "why": {"en": "Control limits also come from the process, not from the customer.", "es": "Los límites de control también salen del proceso, no del cliente."}},
+        {"right": true, "text": {"en": "From what customers need or accept", "es": "De lo que el cliente necesita o acepta"},
+         "why": {"en": "Ask them, test it with them, or trace it to a drawing that protects the use of the product.", "es": "Pregúntales, pruébalo con ellos o rastréalo a un plano que protege el uso del producto."}}
+      ]
+    }
+  ]
+}

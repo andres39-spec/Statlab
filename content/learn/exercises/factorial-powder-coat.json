@@ -1,0 +1,68 @@
+{
+  "slug": {"en": "factorial-powder-coat", "es": "factorial-pintura-en-polvo"},
+  "title": {"en": "Two settings that only work together", "es": "Dos ajustes que solo funcionan juntos"},
+  "description": {"en": "Practice a 2³ factorial on powder coat adhesion: find the effects that matter, read an interaction and choose the settings.", "es": "Practica un factorial 2³ con la adherencia de una pintura en polvo: encuentra los efectos que importan, lee una interacción y elige los ajustes."},
+  "article": "factorial-design",
+  "story": {"en": "A coating team wants better adhesion. It changed three settings at once in a planned pattern: the oven at 140 or 160 °C, the time at 25 or 45 minutes, and a fine or a coarse powder. All 8 combinations ran twice, in random order.", "es": "Un equipo de pintura quiere mejor adherencia. Cambió tres ajustes a la vez con un patrón planeado: el horno a 140 o 160 °C, el tiempo a 25 o 45 minutos, y un polvo fino o grueso. Las 8 combinaciones se corrieron dos veces, en orden aleatorio."},
+  "columns": [
+    {"key": "temperature", "name": {"en": "Oven (°C)", "es": "Horno (°C)"}, "values": [140, 160, 140, 160, 160, 140, 140, 140, 160, 160, 160, 160, 140, 140, 160, 140]},
+    {"key": "time", "name": {"en": "Time (min)", "es": "Tiempo (min)"}, "values": [45, 25, 25, 25, 25, 25, 45, 45, 45, 45, 45, 45, 25, 25, 25, 45]},
+    {"key": "powder", "name": {"en": "Powder", "es": "Polvo"}, "values": {"en": ["Fine", "Coarse", "Fine", "Fine", "Fine", "Coarse", "Coarse", "Fine", "Fine", "Coarse", "Fine", "Coarse", "Coarse", "Fine", "Coarse", "Coarse"], "es": ["Fino", "Grueso", "Fino", "Fino", "Fino", "Grueso", "Grueso", "Fino", "Fino", "Grueso", "Fino", "Grueso", "Grueso", "Fino", "Grueso", "Grueso"]}, "text": true},
+    {"key": "adhesion", "name": {"en": "Adhesion (MPa)", "es": "Adherencia (MPa)"}, "values": [23.1, 25.8, 24.9, 24.7, 27.2, 25.0, 24.1, 23.0, 30.3, 30.4, 31.3, 30.7, 25.0, 24.7, 25.6, 23.3]}
+  ],
+  "task": {"en": "Which settings matter, and which combination should the line use?", "es": "¿Qué ajustes importan y qué combinación debe usar la línea?"},
+  "run": [
+    {"en": "Open {menu:stat.doe.factorial.analyze} with **Adhesion (MPa)** as the response and the three settings as factors. Include the interactions up to three factors.", "es": "Abre {menu:stat.doe.factorial.analyze} con **Adherencia (MPa)** como respuesta y los tres ajustes como factores. Incluye las interacciones hasta de tres factores."},
+    {"en": "To see the interaction, draw {menu:stat.anova.interaction} with the oven and the time.", "es": "Para ver la interacción, dibuja {menu:stat.anova.interaction} con el horno y el tiempo."}
+  ],
+  "steps": [
+    {"command": "stat.doe.factorial.analyze", "settings": {"response": "$adhesion", "factors": ["$temperature", "$time", "$powder"], "order": 3}}
+  ],
+  "questions": [
+    {
+      "text": {"en": "What is the effect of the oven's temperature, in MPa?", "es": "¿Cuál es el efecto de la temperatura del horno, en MPa?"},
+      "answer": 4.11, "tolerance": 0.03, "unit": {"en": "MPa", "es": "MPa"}, "from": "1:/tables/2/rows/1/1",
+      "why": {"en": "On average, going from 140 to 160 °C adds 4.1 MPa, the largest effect of all.", "es": "En promedio, pasar de 140 a 160 °C suma 4.1 MPa, el efecto más grande de todos."},
+      "hint": {"en": "Read the column Effect in the row of factor A.", "es": "Lee la columna Efecto en el renglón del factor A."},
+      "traps": [{"value": 2.06, "why": {"en": "That is the coefficient, half the effect: the change from the middle to one level.", "es": "Ese es el coeficiente, la mitad del efecto: el cambio del centro a un nivel."}}]
+    },
+    {
+      "text": {"en": "Which terms stand out from the scatter of the repeated runs?", "es": "¿Qué términos sobresalen de la dispersión de las corridas repetidas?"},
+      "options": [
+        {"text": {"en": "The powder", "es": "El polvo"},
+         "why": {"en": "Its effect is −0.0875 MPa with a p-value of 0.812.", "es": "Su efecto es −0.0875 MPa con un valor p de 0.812."}},
+        {"right": true, "text": {"en": "The time", "es": "El tiempo"},
+         "why": {"en": "Its p-value is 0.002.", "es": "Su valor p es 0.002."}},
+        {"right": true, "text": {"en": "The oven and the time together", "es": "El horno y el tiempo juntos"},
+         "why": {"en": "Their interaction, 3.1875 MPa, is larger than the time's own effect.", "es": "Su interacción, 3.1875 MPa, es mayor que el efecto propio del tiempo."}},
+        {"right": true, "text": {"en": "The oven's temperature", "es": "La temperatura del horno"},
+         "why": {"en": "Its p-value is below 0.001.", "es": "Su valor p es menor que 0.001."}}
+      ]
+    },
+    {
+      "text": {"en": "What does a longer time do?", "es": "¿Qué hace un tiempo más largo?"},
+      "options": [
+        {"text": {"en": "Nothing, since the powder and the heat explain it all", "es": "Nada, porque el polvo y el calor lo explican todo"},
+         "why": {"en": "The powder explains almost nothing, and the time matters through the heat.", "es": "El polvo no explica casi nada, y el tiempo importa por medio del calor."}},
+        {"right": true, "text": {"en": "It helps in the hot oven only", "es": "Ayuda solo en el horno caliente"},
+         "why": {"en": "At 160 °C, 45 minutes give 30.7 MPa instead of 25.8. At 140 °C they give 23.4 instead of 24.9.", "es": "A 160 °C, 45 minutos dan 30.7 MPa en lugar de 25.8. A 140 °C dan 23.4 en lugar de 24.9."}},
+        {"text": {"en": "It adds 1.66 MPa in any oven, by its main effect", "es": "Suma 1.66 MPa en cualquier horno, según su efecto principal"},
+         "why": {"en": "That is the average of a gain at 160 °C and a loss at 140 °C. It happens in neither.", "es": "Ese es el promedio de una ganancia a 160 °C y una pérdida a 140 °C. No ocurre en ninguno."}}
+      ]
+    },
+    {
+      "text": {"en": "Which settings do you choose?", "es": "¿Qué ajustes eliges?"},
+      "options": [
+        {"text": {"en": "160 °C and 25 minutes, to save the oven's time", "es": "160 °C y 25 minutos, para ahorrar tiempo de horno"},
+         "why": {"en": "That loses about 5 MPa of adhesion, the whole gain of the interaction.", "es": "Eso pierde unos 5 MPa de adherencia, toda la ganancia de la interacción."}},
+        {"right": true, "text": {"en": "160 °C, 45 minutes and the cheaper powder", "es": "160 °C, 45 minutos y el polvo más barato"},
+         "why": {"en": "The pair gives the best adhesion, and the powder is free to be chosen by price. Confirm it with a few parts.", "es": "El par da la mejor adherencia, y el polvo queda libre para elegirse por precio. Confírmalo con unas piezas."}},
+        {"text": {"en": "140 °C and 45 minutes, since both matter by themselves", "es": "140 °C y 45 minutos, porque los dos importan por separado"},
+         "why": {"en": "It is the worst of the four pairs.", "es": "Es el peor de los cuatro pares."}}
+      ]
+    }
+  ],
+  "givens": ["0.001", "4.1", "1.66", "24.9", "23.4", "25.8", "30.7", "140", "160"],
+  "plain": {"en": "The powder makes no difference that the data can tell from luck. Heat makes the largest, and time matters in an unusual way: leaving the parts longer helps in the hot oven and does nothing good in the cooler one. The two settings work as a team, so they have to be chosen together.\n\nUse 160 °C for 45 minutes with whichever powder costs less, and coat a few parts that way to confirm it. A team that had tried one setting at a time from 140 °C and 25 minutes would have seen a longer time do harm, and dropped it.", "es": "El polvo no hace una diferencia que los datos distingan de la suerte. El calor hace la mayor, y el tiempo importa de una manera especial: dejar más tiempo las piezas ayuda en el horno caliente y no trae nada bueno en el más frío. Los dos ajustes trabajan en equipo, así que hay que elegirlos juntos.\n\nUsa 160 °C por 45 minutos con el polvo que cueste menos, y pinta unas piezas así para confirmarlo. Un equipo que hubiera probado un ajuste a la vez desde 140 °C y 25 minutos habría visto que más tiempo hacía daño, y lo habría descartado."},
+  "details": {"en": "Effects: temperature 4.1125 MPa (p < 0.001), time 1.6625 (p 0.002), temperature × time 3.1875 (p < 0.001); the powder −0.0875 (p 0.812) and every interaction with it are within the noise. S = 0.710194 on 8 degrees of freedom and R² is 96.75%.\n\nThe four means over both powders are 24.9 and 23.4 MPa at 140 °C (25 and 45 minutes) and 25.8 and 30.7 at 160 °C. The best corner is at the edge of what was tried: a next design around 160 °C and 45 minutes, with center points, would show whether adhesion keeps rising.", "es": "Efectos: temperatura 4.1125 MPa (p < 0.001), tiempo 1.6625 (p 0.002), temperatura × tiempo 3.1875 (p < 0.001); el polvo −0.0875 (p 0.812) y todas sus interacciones quedan dentro del ruido. S = 0.710194 con 8 grados de libertad y R² es 96.75%.\n\nLas cuatro medias con los dos polvos son 24.9 y 23.4 MPa a 140 °C (25 y 45 minutos) y 25.8 y 30.7 a 160 °C. La mejor esquina está en el borde de lo probado: un siguiente diseño alrededor de 160 °C y 45 minutos, con puntos centrales, mostraría si la adherencia sigue subiendo."}
+}

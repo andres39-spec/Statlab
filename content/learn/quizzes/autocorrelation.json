@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "The temperature of a large furnace is read every minute and changes slowly. What does it do to an I chart of the readings?", "es": "La temperatura de un horno grande se lee cada minuto y cambia despacio. ¿Qué le hace eso a una gráfica I de las lecturas?"},
+      "options": [
+        {"right": true, "text": {"en": "It gives many false alarms", "es": "Da muchas falsas alarmas"},
+         "why": {"en": "Neighbors are nearly equal, so the moving ranges are small and the limits too tight.", "es": "Las vecinas son casi iguales, así que los rangos móviles son chicos y los límites muy cerrados."}},
+        {"text": {"en": "Nothing, if the furnace is steady", "es": "Nada, si el horno está estable"},
+         "why": {"en": "A steady furnace with a memory still breaks what the chart assumes.", "es": "Un horno estable con memoria también rompe lo que la gráfica supone."}},
+        {"text": {"en": "It hides all the changes", "es": "Esconde todos los cambios"},
+         "why": {"en": "The limits come out too tight, not too wide.", "es": "Los límites salen demasiado cerrados, no anchos."}}
+      ]
+    },
+    {
+      "text": {"en": "The autocorrelation is high at lags 12 and 24 in monthly data. What does that say?", "es": "La autocorrelación es alta en los desfases 12 y 24 con datos mensuales. ¿Qué dice eso?"},
+      "options": [
+        {"right": true, "text": {"en": "Each month resembles the same month a year before", "es": "Cada mes se parece al mismo mes del año anterior"},
+         "why": {"en": "A yearly season. A forecast should use it.", "es": "Una temporada anual. Un pronóstico debería usarla."}},
+        {"text": {"en": "There are mistakes in months 12 and 24", "es": "Hay errores en los meses 12 y 24"},
+         "why": {"en": "A lag is a distance between months, not a month.", "es": "Un desfase es una distancia entre meses, no un mes."}},
+        {"text": {"en": "The series goes up by 12 units every year", "es": "La serie sube 12 unidades cada año"},
+         "why": {"en": "A trend shows as a slow decay from the first lags.", "es": "Una tendencia se ve como una caída lenta desde los primeros desfases."}}
+      ]
+    },
+    {
+      "text": {"en": "20 lags are drawn with 95% limits, and one bar sticks out slightly at lag 13. What do you make of it?", "es": "Se dibujan 20 desfases con límites de 95% y una barra sale apenas en el 13. ¿Qué piensas?"},
+      "options": [
+        {"text": {"en": "The data must be collected again", "es": "Hay que volver a juntar los datos"},
+         "why": {"en": "There is nothing wrong with them.", "es": "No tienen nada de malo."}},
+        {"text": {"en": "Every 13th value causes the present one", "es": "Cada valor 13 causa el actual"},
+         "why": {"en": "One lone bar at an odd lag seldom means anything.", "es": "Una barra sola en un desfase raro casi nunca significa algo."}},
+        {"right": true, "text": {"en": "Probably luck: one in 20 is expected to", "es": "Probablemente suerte: se espera una de cada 20"},
+         "why": {"en": "Look for bars that make sense: the first ones, or the length of a season.", "es": "Busca barras que tengan sentido: las primeras o la duración de una temporada."}}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "With temperature and pressure in the model, the coefficient of temperature is 0.4. How do you read it?", "es": "Con temperatura y presión en el modelo, el coeficiente de la temperatura es 0.4. ¿Cómo lo lees?"},
+      "options": [
+        {"text": {"en": "One degree more adds 0.4, whatever else changes", "es": "Un grado más suma 0.4, cambie lo que cambie"},
+         "why": {"en": "If the pressure rises with it, its effect comes on top.", "es": "Si la presión sube con ella, su efecto se agrega."}},
+        {"text": {"en": "Temperature explains 40% of the variation", "es": "La temperatura explica 40% de la variación"},
+         "why": {"en": "Shares of the variation are read from R², not from coefficients.", "es": "Las partes de la variación se leen en R², no en los coeficientes."}},
+        {"right": true, "text": {"en": "One degree more adds 0.4, at the same pressure", "es": "Un grado más suma 0.4, con la misma presión"},
+         "why": {"en": "Each coefficient holds the others fixed.", "es": "Cada coeficiente deja fijos a los demás."}}
+      ]
+    },
+    {
+      "text": {"en": "Two predictors have a VIF of 25. What is going on?", "es": "Dos predictores tienen un VIF de 25. ¿Qué pasa?"},
+      "options": [
+        {"right": true, "text": {"en": "They carry nearly the same information", "es": "Traen casi la misma información"},
+         "why": {"en": "The model can't tell which one deserves the credit, so both coefficients are unsure.", "es": "El modelo no sabe a cuál darle el crédito, así que ambos coeficientes son inciertos."}},
+        {"text": {"en": "They both need a squared term", "es": "Los dos necesitan un término al cuadrado"},
+         "why": {"en": "A pattern in the residuals would say that.", "es": "Eso lo diría un patrón en los residuos."}},
+        {"text": {"en": "They are the two most important ones", "es": "Son los dos más importantes"},
+         "why": {"en": "VIF says nothing about importance.", "es": "El VIF no dice nada de importancia."}}
+      ]
+    },
+    {
+      "text": {"en": "A model from old production records finds that slow speeds go with bad parts. Why test it with an experiment?", "es": "Un modelo con registros viejos encuentra que las velocidades bajas van con piezas malas. ¿Por qué probarlo con un experimento?"},
+      "options": [
+        {"text": {"en": "A model needs at least one experiment to have an R²", "es": "Un modelo necesita un experimento para tener R²"},
+         "why": {"en": "R² comes out of any data.", "es": "El R² sale de cualquier conjunto de datos."}},
+        {"right": true, "text": {"en": "Operators may slow down when parts go bad", "es": "Quizá los operadores bajan la velocidad cuando salen malas"},
+         "why": {"en": "Then speed is the effect, not the cause. Records can't tell; changing the speed on purpose can.", "es": "Entonces la velocidad es el efecto, no la causa. Los registros no lo distinguen; cambiar la velocidad a propósito, sí."}},
+        {"text": {"en": "Old records always have errors when they are typed", "es": "Los registros viejos siempre traen errores de captura"},
+         "why": {"en": "Even perfect records have this problem.", "es": "Hasta los registros perfectos tienen este problema."}}
+      ]
+    }
+  ]
+}

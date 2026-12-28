@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "What is the power of a test?", "es": "¿Qué es la potencia de una prueba?"},
+      "options": [
+        {"right": true, "text": {"en": "The chance of noticing a difference that is there", "es": "La probabilidad de notar una diferencia que existe"},
+         "why": {"en": "With a power of 80%, one real difference in five of that size is missed.", "es": "Con una potencia de 80%, se escapa una de cada cinco diferencias reales de ese tamaño."}},
+        {"text": {"en": "The size of the difference that the test found", "es": "El tamaño de la diferencia que encontró la prueba"},
+         "why": {"en": "Power is planned before there are data.", "es": "La potencia se planea antes de tener datos."}},
+        {"text": {"en": "The chance that the conclusion of the test is right", "es": "La probabilidad de que la conclusión sea correcta"},
+         "why": {"en": "It speaks only of the case where there is a difference.", "es": "Habla solo del caso en que sí hay diferencia."}}
+      ]
+    },
+    {
+      "text": {"en": "Which difference do you give to the calculation?", "es": "¿Qué diferencia le das al cálculo?"},
+      "options": [
+        {"right": true, "text": {"en": "The smallest one that would change your decision", "es": "La menor que cambiaría tu decisión"},
+         "why": {"en": "Larger ones will be seen even more easily, and smaller ones don't matter to you.", "es": "Las mayores se verán aún más fácil, y las menores no te importan."}},
+        {"text": {"en": "The one you expect the new method to give", "es": "La que esperas que dé el método nuevo"},
+         "why": {"en": "If you hope for too much, the study is too small to see less.", "es": "Si esperas demasiado, el estudio queda muy chico para ver algo menor."}},
+        {"text": {"en": "The one found in the finished study", "es": "La que se encontró en el estudio terminado"},
+         "why": {"en": "Too late: that says nothing that the p-value didn't.", "es": "Demasiado tarde: eso no dice nada que el valor p no dijera."}}
+      ]
+    },
+    {
+      "text": {"en": "Tests are expensive for the new part and cheap for the old one. Is it worth measuring more of the old?", "es": "Las pruebas son caras en la pieza nueva y baratas en la vieja. ¿Conviene medir más de la vieja?"},
+      "options": [
+        {"right": true, "text": {"en": "Yes, though the gain soon runs out", "es": "Sí, aunque la ganancia pronto se agota"},
+         "why": {"en": "With 20 new parts, going from 20 to 60 old ones helps; from 60 to 600 hardly any.", "es": "Con 20 piezas nuevas, pasar de 20 a 60 viejas ayuda; de 60 a 600, casi nada."}},
+        {"text": {"en": "No: the two samples must be of the same size", "es": "No: las dos muestras deben ser del mismo tamaño"},
+         "why": {"en": "Equal sizes are the best use of a total, not a rule.", "es": "Tamaños iguales es lo que más rinde para un total, no una regla."}},
+        {"text": {"en": "Yes: a thousand old ones make up for few new ones", "es": "Sí: mil viejas compensan tener pocas nuevas"},
+         "why": {"en": "The doubt about the few new ones stays whatever you do with the old.", "es": "La duda sobre las pocas nuevas se queda, hagas lo que hagas con las viejas."}}
+      ]
+    }
+  ]
+}

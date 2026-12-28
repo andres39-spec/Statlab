@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "Readings are written to 0.01 mm, and nearly all the ranges are 0, 0.01 or 0.02. What is the danger?", "es": "Las lecturas se escriben a 0.01 mm y casi todos los rangos son 0, 0.01 o 0.02. ¿Cuál es el peligro?"},
+      "options": [
+        {"right": true, "text": {"en": "The limits come out too tight, with false alarms", "es": "Los límites salen muy cerrados, con falsas alarmas"},
+         "why": {"en": "The rounding hides the small differences, so the average range is too small.", "es": "El redondeo esconde las diferencias pequeñas, así que el rango promedio queda demasiado chico."}},
+        {"text": {"en": "The chart can't be drawn with repeated values", "es": "La gráfica no se puede dibujar con valores repetidos"},
+         "why": {"en": "It draws without complaint, which is why this goes unnoticed.", "es": "Se dibuja sin problema, y por eso pasa desapercibido."}},
+        {"text": {"en": "The average of the parts comes out wrong by 0.01", "es": "El promedio de las piezas sale mal por 0.01"},
+         "why": {"en": "Rounding hardly moves an average.", "es": "El redondeo casi no mueve un promedio."}}
+      ]
+    },
+    {
+      "text": {"en": "What is usually the quickest cure?", "es": "¿Cuál suele ser la cura más rápida?"},
+      "options": [
+        {"text": {"en": "Widen the limits by hand until the alarms stop", "es": "Ensanchar los límites a mano hasta que paren las alarmas"},
+         "why": {"en": "Then nobody knows what a signal means.", "es": "Entonces nadie sabe qué significa una señal."}},
+        {"text": {"en": "Take twice as many parts in each sample", "es": "Tomar el doble de piezas en cada muestra"},
+         "why": {"en": "More rounded readings are still rounded.", "es": "Más lecturas redondeadas siguen redondeadas."}},
+        {"right": true, "text": {"en": "Write down the digits that the gauge already shows", "es": "Anotar las cifras que el calibrador ya muestra"},
+         "why": {"en": "Rounding at the clipboard is the most common source.", "es": "Redondear al anotar es la causa más común."}}
+      ]
+    },
+    {
+      "text": {"en": "The gauge's step is a tenth of the tolerance. Is it fine enough to chart a very capable process?", "es": "El paso del calibrador es la décima parte de la tolerancia. ¿Es bastante fino para graficar un proceso muy capaz?"},
+      "options": [
+        {"text": {"en": "Yes: the better the process, the less the gauge matters", "es": "Sí: entre mejor el proceso, menos importa el calibrador"},
+         "why": {"en": "It is the other way round.", "es": "Es al revés."}},
+        {"text": {"en": "Yes: a tenth of the tolerance is enough for any use", "es": "Sí: la décima parte de la tolerancia basta para todo"},
+         "why": {"en": "For accepting parts, yes. A chart must see much smaller changes.", "es": "Para aceptar piezas, sí. Una gráfica debe ver cambios mucho menores."}},
+        {"right": true, "text": {"en": "Maybe not: compare it with the process's spread", "es": "Tal vez no: compáralo con la variación del proceso"},
+         "why": {"en": "A very capable process uses little of the tolerance, so that step can be as large as its standard deviation.", "es": "Un proceso muy capaz usa poca tolerancia, así que ese paso puede ser tan grande como su desviación estándar."}}
+      ]
+    }
+  ]
+}

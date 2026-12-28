@@ -1,0 +1,1822 @@
+{
+ "cases": [
+  {
+   "label": "Article 2^3, 1 replicate(s), 4 center points",
+   "input": {
+    "replicates": [
+     1
+    ],
+    "effects": [
+     0.5,
+     1,
+     1.5,
+     2,
+     2.5,
+     3
+    ],
+    "powers": [],
+    "centers": 4,
+    "blocks": false,
+    "curvature": true,
+    "sigma": 1,
+    "alpha": 0.05,
+    "corners": 8,
+    "terms": 6
+   },
+   "rows": [
+    {
+     "replicates": 1,
+     "runs": 12,
+     "df": 4,
+     "effect": 0.5,
+     "target": null,
+     "power": 0.08587852883008626
+    },
+    {
+     "replicates": 1,
+     "runs": 12,
+     "df": 4,
+     "effect": 1.0,
+     "target": null,
+     "power": 0.19523194022991644
+    },
+    {
+     "replicates": 1,
+     "runs": 12,
+     "df": 4,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.36917083243849036
+    },
+    {
+     "replicates": 1,
+     "runs": 12,
+     "df": 4,
+     "effect": 2.0,
+     "target": null,
+     "power": 0.5716094577007151
+    },
+    {
+     "replicates": 1,
+     "runs": 12,
+     "df": 4,
+     "effect": 2.5,
+     "target": null,
+     "power": 0.7528386756464984
+    },
+    {
+     "replicates": 1,
+     "runs": 12,
+     "df": 4,
+     "effect": 3.0,
+     "target": null,
+     "power": 0.8802119672433766
+    }
+   ]
+  },
+  {
+   "label": "Article 2^3, 2 replicate(s), 0 center points",
+   "input": {
+    "replicates": [
+     2
+    ],
+    "effects": [
+     0.5,
+     1,
+     1.5,
+     2,
+     2.5,
+     3
+    ],
+    "powers": [],
+    "centers": 0,
+    "blocks": false,
+    "curvature": true,
+    "sigma": 1,
+    "alpha": 0.05,
+    "corners": 8,
+    "terms": 6
+   },
+   "rows": [
+    {
+     "replicates": 2,
+     "runs": 16,
+     "df": 9,
+     "effect": 0.5,
+     "target": null,
+     "power": 0.14594995025317867
+    },
+    {
+     "replicates": 2,
+     "runs": 16,
+     "df": 9,
+     "effect": 1.0,
+     "target": null,
+     "power": 0.4313263147198323
+    },
+    {
+     "replicates": 2,
+     "runs": 16,
+     "df": 9,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.7611566204263244
+    },
+    {
+     "replicates": 2,
+     "runs": 16,
+     "df": 9,
+     "effect": 2.0,
+     "target": null,
+     "power": 0.9437178324456256
+    },
+    {
+     "replicates": 2,
+     "runs": 16,
+     "df": 9,
+     "effect": 2.5,
+     "target": null,
+     "power": 0.9930022976570255
+    },
+    {
+     "replicates": 2,
+     "runs": 16,
+     "df": 9,
+     "effect": 3.0,
+     "target": null,
+     "power": 0.9995535376216462
+    }
+   ]
+  },
+  {
+   "label": "Article 2^3, 3 replicate(s), 0 center points",
+   "input": {
+    "replicates": [
+     3
+    ],
+    "effects": [
+     0.5,
+     1,
+     1.5,
+     2,
+     2.5,
+     3
+    ],
+    "powers": [],
+    "centers": 0,
+    "blocks": false,
+    "curvature": true,
+    "sigma": 1,
+    "alpha": 0.05,
+    "corners": 8,
+    "terms": 6
+   },
+   "rows": [
+    {
+     "replicates": 3,
+     "runs": 24,
+     "df": 17,
+     "effect": 0.5,
+     "target": null,
+     "power": 0.211715008763826
+    },
+    {
+     "replicates": 3,
+     "runs": 24,
+     "df": 17,
+     "effect": 1.0,
+     "target": null,
+     "power": 0.6367137775124468
+    },
+    {
+     "replicates": 3,
+     "runs": 24,
+     "df": 17,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.9331812259010505
+    },
+    {
+     "replicates": 3,
+     "runs": 24,
+     "df": 17,
+     "effect": 2.0,
+     "target": null,
+     "power": 0.9959416381985934
+    },
+    {
+     "replicates": 3,
+     "runs": 24,
+     "df": 17,
+     "effect": 2.5,
+     "target": null,
+     "power": 0.999925140263515
+    },
+    {
+     "replicates": 3,
+     "runs": 24,
+     "df": 17,
+     "effect": 3.0,
+     "target": null,
+     "power": 0.9999995952879871
+    }
+   ]
+  },
+  {
+   "label": "Article 2^3, 4 replicate(s), 0 center points",
+   "input": {
+    "replicates": [
+     4
+    ],
+    "effects": [
+     0.5,
+     1,
+     1.5,
+     2,
+     2.5,
+     3
+    ],
+    "powers": [],
+    "centers": 0,
+    "blocks": false,
+    "curvature": true,
+    "sigma": 1,
+    "alpha": 0.05,
+    "corners": 8,
+    "terms": 6
+   },
+   "rows": [
+    {
+     "replicates": 4,
+     "runs": 32,
+     "df": 25,
+     "effect": 0.5,
+     "target": null,
+     "power": 0.2747616566332132
+    },
+    {
+     "replicates": 4,
+     "runs": 32,
+     "df": 25,
+     "effect": 1.0,
+     "target": null,
+     "power": 0.775897535404322
+    },
+    {
+     "replicates": 4,
+     "runs": 32,
+     "df": 25,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.9827727353355169
+    },
+    {
+     "replicates": 4,
+     "runs": 32,
+     "df": 25,
+     "effect": 2.0,
+     "target": null,
+     "power": 0.999738919737366
+    },
+    {
+     "replicates": 4,
+     "runs": 32,
+     "df": 25,
+     "effect": 2.5,
+     "target": null,
+     "power": 0.9999992881982024
+    },
+    {
+     "replicates": 4,
+     "runs": 32,
+     "df": 25,
+     "effect": 3.0,
+     "target": null,
+     "power": 0.9999999996636871
+    }
+   ]
+  },
+  {
+   "label": "Article 2^3, 1 replicate",
+   "input": {
+    "replicates": [
+     1
+    ],
+    "effects": [
+     1,
+     1.5,
+     2,
+     3
+    ],
+    "powers": [],
+    "centers": 0,
+    "blocks": false,
+    "curvature": true,
+    "sigma": 1,
+    "alpha": 0.05,
+    "corners": 8,
+    "terms": 6
+   },
+   "rows": [
+    {
+     "replicates": 1,
+     "runs": 8,
+     "df": 1,
+     "effect": 1.0,
+     "target": null,
+     "power": 0.09280915505633604
+    },
+    {
+     "replicates": 1,
+     "runs": 8,
+     "df": 1,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.1329521241570273
+    },
+    {
+     "replicates": 1,
+     "runs": 8,
+     "df": 1,
+     "effect": 2.0,
+     "target": null,
+     "power": 0.17570741109776
+    },
+    {
+     "replicates": 1,
+     "runs": 8,
+     "df": 1,
+     "effect": 3.0,
+     "target": null,
+     "power": 0.26077071422910975
+    }
+   ]
+  },
+  {
+   "label": "Article bond strength, 1 replicate(s), 4 center points",
+   "input": {
+    "replicates": [
+     1
+    ],
+    "effects": [
+     6
+    ],
+    "powers": [],
+    "centers": 4,
+    "blocks": false,
+    "curvature": true,
+    "sigma": 4,
+    "alpha": 0.05,
+    "corners": 8,
+    "terms": 6
+   },
+   "rows": [
+    {
+     "replicates": 1,
+     "runs": 12,
+     "df": 4,
+     "effect": 6.0,
+     "target": null,
+     "power": 0.36917083243849036
+    }
+   ]
+  },
+  {
+   "label": "Article bond strength, 2 replicate(s), 0 center points",
+   "input": {
+    "replicates": [
+     2
+    ],
+    "effects": [
+     6
+    ],
+    "powers": [],
+    "centers": 0,
+    "blocks": false,
+    "curvature": true,
+    "sigma": 4,
+    "alpha": 0.05,
+    "corners": 8,
+    "terms": 6
+   },
+   "rows": [
+    {
+     "replicates": 2,
+     "runs": 16,
+     "df": 9,
+     "effect": 6.0,
+     "target": null,
+     "power": 0.7611566204263244
+    }
+   ]
+  },
+  {
+   "label": "Article bond strength, 2 replicate(s), 3 center points",
+   "input": {
+    "replicates": [
+     2
+    ],
+    "effects": [
+     6
+    ],
+    "powers": [],
+    "centers": 3,
+    "blocks": false,
+    "curvature": true,
+    "sigma": 4,
+    "alpha": 0.05,
+    "corners": 8,
+    "terms": 6
+   },
+   "rows": [
+    {
+     "replicates": 2,
+     "runs": 19,
+     "df": 11,
+     "effect": 6.0,
+     "target": null,
+     "power": 0.7795951791525891
+    }
+   ]
+  },
+  {
+   "label": "Article bond strength, 2 replicate(s), 10 center points",
+   "input": {
+    "replicates": [
+     2
+    ],
+    "effects": [
+     6
+    ],
+    "powers": [],
+    "centers": 10,
+    "blocks": false,
+    "curvature": true,
+    "sigma": 4,
+    "alpha": 0.05,
+    "corners": 8,
+    "terms": 6
+   },
+   "rows": [
+    {
+     "replicates": 2,
+     "runs": 26,
+     "df": 18,
+     "effect": 6.0,
+     "target": null,
+     "power": 0.8097069369625773
+    }
+   ]
+  },
+  {
+   "label": "Article bond strength, 3 replicate(s), 0 center points",
+   "input": {
+    "replicates": [
+     3
+    ],
+    "effects": [
+     6
+    ],
+    "powers": [],
+    "centers": 0,
+    "blocks": false,
+    "curvature": true,
+    "sigma": 4,
+    "alpha": 0.05,
+    "corners": 8,
+    "terms": 6
+   },
+   "rows": [
+    {
+     "replicates": 3,
+     "runs": 24,
+     "df": 17,
+     "effect": 6.0,
+     "target": null,
+     "power": 0.9331812259010505
+    }
+   ]
+  },
+  {
+   "label": "Article 2^3, replicates for 80%",
+   "input": {
+    "replicates": [],
+    "effects": [
+     2,
+     1.5,
+     1
+    ],
+    "powers": [
+     0.8
+    ],
+    "centers": 0,
+    "blocks": false,
+    "curvature": true,
+    "sigma": 1,
+    "alpha": 0.05,
+    "corners": 8,
+    "terms": 6
+   },
+   "rows": [
+    {
+     "replicates": 2,
+     "runs": 16,
+     "df": 9,
+     "effect": 2.0,
+     "target": 0.8,
+     "power": 0.9437178324456256
+    },
+    {
+     "replicates": 3,
+     "runs": 24,
+     "df": 17,
+     "effect": 1.5,
+     "target": 0.8,
+     "power": 0.9331812259010505
+    },
+    {
+     "replicates": 5,
+     "runs": 40,
+     "df": 33,
+     "effect": 1.0,
+     "target": 0.8,
+     "power": 0.8662969804704501
+    }
+   ]
+  },
+  {
+   "label": "Article 2^4, 10 terms",
+   "input": {
+    "replicates": [
+     1
+    ],
+    "effects": [
+     1.5
+    ],
+    "powers": [],
+    "centers": 0,
+    "blocks": false,
+    "curvature": true,
+    "sigma": 1,
+    "alpha": 0.05,
+    "corners": 16,
+    "terms": 10
+   },
+   "rows": [
+    {
+     "replicates": 1,
+     "runs": 16,
+     "df": 5,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.6721758814743485
+    }
+   ]
+  },
+  {
+   "label": "Article Plackett-Burman 12 runs, 5 factors, 0 center points",
+   "input": {
+    "replicates": [
+     1
+    ],
+    "effects": [
+     1.5,
+     2,
+     3
+    ],
+    "powers": [],
+    "centers": 0,
+    "blocks": false,
+    "curvature": true,
+    "sigma": 1,
+    "alpha": 0.05,
+    "corners": 12,
+    "terms": 5
+   },
+   "rows": [
+    {
+     "replicates": 1,
+     "runs": 12,
+     "df": 6,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.5853480621680835
+    },
+    {
+     "replicates": 1,
+     "runs": 12,
+     "df": 6,
+     "effect": 2.0,
+     "target": null,
+     "power": 0.8212778783159596
+    },
+    {
+     "replicates": 1,
+     "runs": 12,
+     "df": 6,
+     "effect": 3.0,
+     "target": null,
+     "power": 0.9893610575838838
+    }
+   ]
+  },
+  {
+   "label": "Article Plackett-Burman 12 runs, 7 factors, 0 center points",
+   "input": {
+    "replicates": [
+     1
+    ],
+    "effects": [
+     1.5,
+     2,
+     3
+    ],
+    "powers": [],
+    "centers": 0,
+    "blocks": false,
+    "curvature": true,
+    "sigma": 1,
+    "alpha": 0.05,
+    "corners": 12,
+    "terms": 7
+   },
+   "rows": [
+    {
+     "replicates": 1,
+     "runs": 12,
+     "df": 4,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.5056499902245983
+    },
+    {
+     "replicates": 1,
+     "runs": 12,
+     "df": 4,
+     "effect": 2.0,
+     "target": null,
+     "power": 0.7366765823035495
+    },
+    {
+     "replicates": 1,
+     "runs": 12,
+     "df": 4,
+     "effect": 3.0,
+     "target": null,
+     "power": 0.9660941786799653
+    }
+   ]
+  },
+  {
+   "label": "Article Plackett-Burman 12 runs, 9 factors, 0 center points",
+   "input": {
+    "replicates": [
+     1
+    ],
+    "effects": [
+     1.5,
+     2,
+     3
+    ],
+    "powers": [],
+    "centers": 0,
+    "blocks": false,
+    "curvature": true,
+    "sigma": 1,
+    "alpha": 0.05,
+    "corners": 12,
+    "terms": 9
+   },
+   "rows": [
+    {
+     "replicates": 1,
+     "runs": 12,
+     "df": 2,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.31638186155915043
+    },
+    {
+     "replicates": 1,
+     "runs": 12,
+     "df": 2,
+     "effect": 2.0,
+     "target": null,
+     "power": 0.4707494312784348
+    },
+    {
+     "replicates": 1,
+     "runs": 12,
+     "df": 2,
+     "effect": 3.0,
+     "target": null,
+     "power": 0.7452680070062834
+    }
+   ]
+  },
+  {
+   "label": "Article Plackett-Burman 12 runs, 11 factors, 0 center points",
+   "input": {
+    "replicates": [
+     1
+    ],
+    "effects": [
+     1.5,
+     2,
+     3
+    ],
+    "powers": [],
+    "centers": 0,
+    "blocks": false,
+    "curvature": true,
+    "sigma": 1,
+    "alpha": 0.05,
+    "corners": 12,
+    "terms": 11
+   },
+   "rows": [
+    {
+     "replicates": 1,
+     "runs": 12,
+     "df": 0,
+     "effect": 1.5,
+     "target": null,
+     "power": null
+    },
+    {
+     "replicates": 1,
+     "runs": 12,
+     "df": 0,
+     "effect": 2.0,
+     "target": null,
+     "power": null
+    },
+    {
+     "replicates": 1,
+     "runs": 12,
+     "df": 0,
+     "effect": 3.0,
+     "target": null,
+     "power": null
+    }
+   ]
+  },
+  {
+   "label": "Article Plackett-Burman 12 runs, 11 factors, 4 center points",
+   "input": {
+    "replicates": [
+     1
+    ],
+    "effects": [
+     1.5,
+     2,
+     3
+    ],
+    "powers": [],
+    "centers": 4,
+    "blocks": false,
+    "curvature": true,
+    "sigma": 1,
+    "alpha": 0.05,
+    "corners": 12,
+    "terms": 11
+   },
+   "rows": [
+    {
+     "replicates": 1,
+     "runs": 16,
+     "df": 3,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.43227912038036725
+    },
+    {
+     "replicates": 1,
+     "runs": 16,
+     "df": 3,
+     "effect": 2.0,
+     "target": null,
+     "power": 0.6435432101659208
+    },
+    {
+     "replicates": 1,
+     "runs": 16,
+     "df": 3,
+     "effect": 3.0,
+     "target": null,
+     "power": 0.917086609421291
+    }
+   ]
+  },
+  {
+   "label": "Article coating, 12 runs x 1, 4 center points",
+   "input": {
+    "replicates": [
+     1
+    ],
+    "effects": [
+     4,
+     3
+    ],
+    "powers": [],
+    "centers": 4,
+    "blocks": false,
+    "curvature": true,
+    "sigma": 2,
+    "alpha": 0.05,
+    "corners": 12,
+    "terms": 7
+   },
+   "rows": [
+    {
+     "replicates": 1,
+     "runs": 16,
+     "df": 7,
+     "effect": 4.0,
+     "target": null,
+     "power": 0.842466531045564
+    },
+    {
+     "replicates": 1,
+     "runs": 16,
+     "df": 7,
+     "effect": 3.0,
+     "target": null,
+     "power": 0.6084637524804521
+    }
+   ]
+  },
+  {
+   "label": "Article coating, 20 runs x 1, 0 center points",
+   "input": {
+    "replicates": [
+     1
+    ],
+    "effects": [
+     4,
+     3
+    ],
+    "powers": [],
+    "centers": 0,
+    "blocks": false,
+    "curvature": true,
+    "sigma": 2,
+    "alpha": 0.05,
+    "corners": 20,
+    "terms": 7
+   },
+   "rows": [
+    {
+     "replicates": 1,
+     "runs": 20,
+     "df": 12,
+     "effect": 4.0,
+     "target": null,
+     "power": 0.9834962901577997
+    },
+    {
+     "replicates": 1,
+     "runs": 20,
+     "df": 12,
+     "effect": 3.0,
+     "target": null,
+     "power": 0.8678499358457876
+    }
+   ]
+  },
+  {
+   "label": "Article coating, 12 runs x 2, 0 center points",
+   "input": {
+    "replicates": [
+     2
+    ],
+    "effects": [
+     4,
+     3
+    ],
+    "powers": [],
+    "centers": 0,
+    "blocks": false,
+    "curvature": true,
+    "sigma": 2,
+    "alpha": 0.05,
+    "corners": 12,
+    "terms": 7
+   },
+   "rows": [
+    {
+     "replicates": 2,
+     "runs": 24,
+     "df": 16,
+     "effect": 4.0,
+     "target": null,
+     "power": 0.9957066981289521
+    },
+    {
+     "replicates": 2,
+     "runs": 24,
+     "df": 16,
+     "effect": 3.0,
+     "target": null,
+     "power": 0.9313798274545455
+    }
+   ]
+  },
+  {
+   "label": "Article Plackett-Burman, 7 factors, 12 runs, its curve",
+   "input": {
+    "replicates": [
+     1
+    ],
+    "effects": [
+     0.5,
+     1,
+     1.5,
+     2,
+     2.5,
+     3
+    ],
+    "powers": [],
+    "centers": 0,
+    "blocks": false,
+    "curvature": true,
+    "sigma": 1,
+    "alpha": 0.05,
+    "corners": 12,
+    "terms": 7
+   },
+   "rows": [
+    {
+     "replicates": 1,
+     "runs": 12,
+     "df": 4,
+     "effect": 0.5,
+     "target": null,
+     "power": 0.10402361956694241
+    },
+    {
+     "replicates": 1,
+     "runs": 12,
+     "df": 4,
+     "effect": 1.0,
+     "target": null,
+     "power": 0.26693661206873687
+    },
+    {
+     "replicates": 1,
+     "runs": 12,
+     "df": 4,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.5056499902245983
+    },
+    {
+     "replicates": 1,
+     "runs": 12,
+     "df": 4,
+     "effect": 2.0,
+     "target": null,
+     "power": 0.7366765823035495
+    },
+    {
+     "replicates": 1,
+     "runs": 12,
+     "df": 4,
+     "effect": 2.5,
+     "target": null,
+     "power": 0.8918337781182055
+    },
+    {
+     "replicates": 1,
+     "runs": 12,
+     "df": 4,
+     "effect": 3.0,
+     "target": null,
+     "power": 0.9660941786799653
+    }
+   ]
+  },
+  {
+   "label": "Article Plackett-Burman, 7 factors, 20 runs, its curve",
+   "input": {
+    "replicates": [
+     1
+    ],
+    "effects": [
+     0.5,
+     1,
+     1.5,
+     2,
+     2.5,
+     3
+    ],
+    "powers": [],
+    "centers": 0,
+    "blocks": false,
+    "curvature": true,
+    "sigma": 1,
+    "alpha": 0.05,
+    "corners": 20,
+    "terms": 7
+   },
+   "rows": [
+    {
+     "replicates": 1,
+     "runs": 20,
+     "df": 12,
+     "effect": 0.5,
+     "target": null,
+     "power": 0.17766264483136035
+    },
+    {
+     "replicates": 1,
+     "runs": 20,
+     "df": 12,
+     "effect": 1.0,
+     "target": null,
+     "power": 0.5381883860444567
+    },
+    {
+     "replicates": 1,
+     "runs": 20,
+     "df": 12,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.8678499358457876
+    },
+    {
+     "replicates": 1,
+     "runs": 20,
+     "df": 12,
+     "effect": 2.0,
+     "target": null,
+     "power": 0.9834962901577997
+    },
+    {
+     "replicates": 1,
+     "runs": 20,
+     "df": 12,
+     "effect": 2.5,
+     "target": null,
+     "power": 0.99916420757004
+    },
+    {
+     "replicates": 1,
+     "runs": 20,
+     "df": 12,
+     "effect": 3.0,
+     "target": null,
+     "power": 0.9999833681766757
+    }
+   ]
+  },
+  {
+   "label": "2^5 half fraction, effects",
+   "input": {
+    "replicates": [
+     1,
+     2,
+     4
+    ],
+    "effects": [],
+    "powers": [
+     0.8,
+     0.9,
+     0.99
+    ],
+    "centers": 4,
+    "blocks": false,
+    "curvature": true,
+    "sigma": 2.5,
+    "alpha": 0.05,
+    "corners": 16,
+    "terms": 15
+   },
+   "rows": [
+    {
+     "replicates": 1,
+     "runs": 20,
+     "df": 3,
+     "effect": 5.319873358144503,
+     "target": null,
+     "power": 0.8
+    },
+    {
+     "replicates": 1,
+     "runs": 20,
+     "df": 3,
+     "effect": 6.2672382938085,
+     "target": null,
+     "power": 0.9
+    },
+    {
+     "replicates": 1,
+     "runs": 20,
+     "df": 3,
+     "effect": 8.606238973491973,
+     "target": null,
+     "power": 0.99
+    },
+    {
+     "replicates": 2,
+     "runs": 36,
+     "df": 19,
+     "effect": 2.6106248628237965,
+     "target": null,
+     "power": 0.8
+    },
+    {
+     "replicates": 2,
+     "runs": 36,
+     "df": 19,
+     "effect": 3.021785182744782,
+     "target": null,
+     "power": 0.9
+    },
+    {
+     "replicates": 2,
+     "runs": 36,
+     "df": 19,
+     "effect": 3.999559448033101,
+     "target": null,
+     "power": 0.99
+    },
+    {
+     "replicates": 4,
+     "runs": 68,
+     "df": 51,
+     "effect": 1.7848341074518417,
+     "target": null,
+     "power": 0.8
+    },
+    {
+     "replicates": 4,
+     "runs": 68,
+     "df": 51,
+     "effect": 2.065218805500436,
+     "target": null,
+     "power": 0.9
+    },
+    {
+     "replicates": 4,
+     "runs": 68,
+     "df": 51,
+     "effect": 2.7312255239710965,
+     "target": null,
+     "power": 0.99
+    }
+   ]
+  },
+  {
+   "label": "2^4 full, blocks, power",
+   "input": {
+    "replicates": [
+     2,
+     3
+    ],
+    "effects": [
+     0.5,
+     1,
+     2
+    ],
+    "powers": [],
+    "centers": 2,
+    "blocks": true,
+    "curvature": true,
+    "sigma": 1,
+    "alpha": 0.05,
+    "corners": 16,
+    "terms": 10
+   },
+   "rows": [
+    {
+     "replicates": 2,
+     "runs": 36,
+     "df": 23,
+     "effect": 0.5,
+     "target": null,
+     "power": 0.27321471782324974
+    },
+    {
+     "replicates": 2,
+     "runs": 36,
+     "df": 23,
+     "effect": 1.0,
+     "target": null,
+     "power": 0.7729904717608039
+    },
+    {
+     "replicates": 2,
+     "runs": 36,
+     "df": 23,
+     "effect": 2.0,
+     "target": null,
+     "power": 0.9997180630029577
+    },
+    {
+     "replicates": 3,
+     "runs": 54,
+     "df": 40,
+     "effect": 0.5,
+     "target": null,
+     "power": 0.3939063561800749
+    },
+    {
+     "replicates": 3,
+     "runs": 54,
+     "df": 40,
+     "effect": 1.0,
+     "target": null,
+     "power": 0.922172199051336
+    },
+    {
+     "replicates": 3,
+     "runs": 54,
+     "df": 40,
+     "effect": 2.0,
+     "target": null,
+     "power": 0.9999991868936605
+    }
+   ]
+  },
+  {
+   "label": "2^4 full, blocks, replicates",
+   "input": {
+    "replicates": [],
+    "effects": [
+     0.5,
+     1,
+     2
+    ],
+    "powers": [
+     0.8,
+     0.95
+    ],
+    "centers": 2,
+    "blocks": true,
+    "curvature": true,
+    "sigma": 1,
+    "alpha": 0.05,
+    "corners": 16,
+    "terms": 10
+   },
+   "rows": [
+    {
+     "replicates": 8,
+     "runs": 144,
+     "df": 125,
+     "effect": 0.5,
+     "target": 0.8,
+     "power": 0.8014112090891764
+    },
+    {
+     "replicates": 14,
+     "runs": 252,
+     "df": 227,
+     "effect": 0.5,
+     "target": 0.95,
+     "power": 0.9612867497300572
+    },
+    {
+     "replicates": 3,
+     "runs": 54,
+     "df": 40,
+     "effect": 1.0,
+     "target": 0.8,
+     "power": 0.922172199051336
+    },
+    {
+     "replicates": 4,
+     "runs": 72,
+     "df": 57,
+     "effect": 1.0,
+     "target": 0.95,
+     "power": 0.9756827274869767
+    },
+    {
+     "replicates": 1,
+     "runs": 18,
+     "df": 6,
+     "effect": 2.0,
+     "target": 0.8,
+     "power": 0.9117586463970105
+    },
+    {
+     "replicates": 2,
+     "runs": 36,
+     "df": 23,
+     "effect": 2.0,
+     "target": 0.95,
+     "power": 0.9997180630029577
+    }
+   ]
+  },
+  {
+   "label": "2^3, no center term",
+   "input": {
+    "replicates": [
+     1,
+     2
+    ],
+    "effects": [
+     1.5,
+     3
+    ],
+    "powers": [],
+    "centers": 3,
+    "blocks": false,
+    "curvature": false,
+    "sigma": 1,
+    "alpha": 0.05,
+    "corners": 8,
+    "terms": 6
+   },
+   "rows": [
+    {
+     "replicates": 1,
+     "runs": 11,
+     "df": 4,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.36917083243849036
+    },
+    {
+     "replicates": 1,
+     "runs": 11,
+     "df": 4,
+     "effect": 3.0,
+     "target": null,
+     "power": 0.8802119672433766
+    },
+    {
+     "replicates": 2,
+     "runs": 19,
+     "df": 12,
+     "effect": 1.5,
+     "target": null,
+     "power": 0.7862876836133394
+    },
+    {
+     "replicates": 2,
+     "runs": 19,
+     "df": 12,
+     "effect": 3.0,
+     "target": null,
+     "power": 0.9997781737631427
+    }
+   ]
+  },
+  {
+   "label": "2^3, alpha 0.01 and 0.1",
+   "input": {
+    "replicates": [
+     2,
+     3
+    ],
+    "effects": [
+     1,
+     2
+    ],
+    "powers": [],
+    "centers": 0,
+    "blocks": false,
+    "curvature": true,
+    "sigma": 1,
+    "alpha": 0.01,
+    "corners": 8,
+    "terms": 6
+   },
+   "rows": [
+    {
+     "replicates": 2,
+     "runs": 16,
+     "df": 9,
+     "effect": 1.0,
+     "target": null,
+     "power": 0.17742679965739067
+    },
+    {
+     "replicates": 2,
+     "runs": 16,
+     "df": 9,
+     "effect": 2.0,
+     "target": null,
+     "power": 0.7500255234002657
+    },
+    {
+     "replicates": 3,
+     "runs": 24,
+     "df": 17,
+     "effect": 1.0,
+     "target": null,
+     "power": 0.3585718732355711
+    },
+    {
+     "replicates": 3,
+     "runs": 24,
+     "df": 17,
+     "effect": 2.0,
+     "target": null,
+     "power": 0.9660948030631223
+    }
+   ]
+  },
+  {
+   "label": "2^3, alpha 0.1, effects",
+   "input": {
+    "replicates": [
+     2,
+     5
+    ],
+    "effects": [],
+    "powers": [
+     0.5,
+     0.8
+    ],
+    "centers": 0,
+    "blocks": false,
+    "curvature": true,
+    "sigma": 1,
+    "alpha": 0.1,
+    "corners": 8,
+    "terms": 6
+   },
+   "rows": [
+    {
+     "replicates": 2,
+     "runs": 16,
+     "df": 9,
+     "effect": 0.8894672613133237,
+     "target": null,
+     "power": 0.5
+    },
+    {
+     "replicates": 2,
+     "runs": 16,
+     "df": 9,
+     "effect": 1.3484238334908079,
+     "target": null,
+     "power": 0.8
+    },
+    {
+     "replicates": 5,
+     "runs": 40,
+     "df": 33,
+     "effect": 0.5306698746079744,
+     "target": null,
+     "power": 0.5
+    },
+    {
+     "replicates": 5,
+     "runs": 40,
+     "df": 33,
+     "effect": 0.8029096875311991,
+     "target": null,
+     "power": 0.8
+    }
+   ]
+  },
+  {
+   "label": "Plackett-Burman 20 runs, 15 factors, replicates",
+   "input": {
+    "replicates": [],
+    "effects": [
+     1,
+     1.5,
+     3
+    ],
+    "powers": [
+     0.8,
+     0.9
+    ],
+    "centers": 3,
+    "blocks": false,
+    "curvature": true,
+    "sigma": 1,
+    "alpha": 0.05,
+    "corners": 20,
+    "terms": 15
+   },
+   "rows": [
+    {
+     "replicates": 2,
+     "runs": 43,
+     "df": 26,
+     "effect": 1.0,
+     "target": 0.8,
+     "power": 0.860724272109881
+    },
+    {
+     "replicates": 3,
+     "runs": 63,
+     "df": 46,
+     "effect": 1.0,
+     "target": 0.9,
+     "power": 0.966447168308447
+    },
+    {
+     "replicates": 2,
+     "runs": 43,
+     "df": 26,
+     "effect": 1.5,
+     "target": 0.8,
+     "power": 0.9953661677557828
+    },
+    {
+     "replicates": 2,
+     "runs": 43,
+     "df": 26,
+     "effect": 1.5,
+     "target": 0.9,
+     "power": 0.9953661677557828
+    },
+    {
+     "replicates": 1,
+     "runs": 23,
+     "df": 6,
+     "effect": 3.0,
+     "target": 0.8,
+     "power": 0.9997546047325473
+    },
+    {
+     "replicates": 1,
+     "runs": 23,
+     "df": 6,
+     "effect": 3.0,
+     "target": 0.9,
+     "power": 0.9997546047325473
+    }
+   ]
+  },
+  {
+   "label": "Plackett-Burman 48 runs, 40 factors, blocks",
+   "input": {
+    "replicates": [
+     1,
+     2
+    ],
+    "effects": [
+     0.75,
+     1.25
+    ],
+    "powers": [],
+    "centers": 1,
+    "blocks": true,
+    "curvature": true,
+    "sigma": 1,
+    "alpha": 0.05,
+    "corners": 48,
+    "terms": 40
+   },
+   "rows": [
+    {
+     "replicates": 1,
+     "runs": 49,
+     "df": 7,
+     "effect": 0.75,
+     "target": null,
+     "power": 0.6084637524804521
+    },
+    {
+     "replicates": 1,
+     "runs": 49,
+     "df": 7,
+     "effect": 1.25,
+     "target": null,
+     "power": 0.9578975683581255
+    },
+    {
+     "replicates": 2,
+     "runs": 98,
+     "df": 55,
+     "effect": 0.75,
+     "target": null,
+     "power": 0.950465963309389
+    },
+    {
+     "replicates": 2,
+     "runs": 98,
+     "df": 55,
+     "effect": 1.25,
+     "target": null,
+     "power": 0.9999748359650417
+    }
+   ]
+  },
+  {
+   "label": "2^7 in 128 runs, a small effect",
+   "input": {
+    "replicates": [],
+    "effects": [
+     0.05,
+     0.1
+    ],
+    "powers": [
+     0.9
+    ],
+    "centers": 0,
+    "blocks": false,
+    "curvature": true,
+    "sigma": 1,
+    "alpha": 0.05,
+    "corners": 128,
+    "terms": 28
+   },
+   "rows": [
+    {
+     "replicates": 132,
+     "runs": 16896,
+     "df": 16867,
+     "effect": 0.05,
+     "target": 0.9,
+     "power": 0.9013820903851726
+    },
+    {
+     "replicates": 33,
+     "runs": 4224,
+     "df": 4195,
+     "effect": 0.1,
+     "target": 0.9,
+     "power": 0.9012849457038374
+    }
+   ]
+  },
+  {
+   "label": "A target below alpha, and none left for the error",
+   "input": {
+    "replicates": [
+     1,
+     2
+    ],
+    "effects": [],
+    "powers": [
+     0.03,
+     0.6
+    ],
+    "centers": 0,
+    "blocks": false,
+    "curvature": true,
+    "sigma": 1,
+    "alpha": 0.05,
+    "corners": 8,
+    "terms": 7
+   },
+   "rows": [
+    {
+     "replicates": 1,
+     "runs": 8,
+     "df": 0,
+     "effect": null,
+     "target": null,
+     "power": 0.03
+    },
+    {
+     "replicates": 1,
+     "runs": 8,
+     "df": 0,
+     "effect": null,
+     "target": null,
+     "power": 0.6
+    },
+    {
+     "replicates": 2,
+     "runs": 16,
+     "df": 8,
+     "effect": null,
+     "target": null,
+     "power": 0.03
+    },
+    {
+     "replicates": 2,
+     "runs": 16,
+     "df": 8,
+     "effect": 1.2603041553114762,
+     "target": null,
+     "power": 0.6
+    }
+   ]
+  },
+  {
+   "label": "A huge effect, power near 1",
+   "input": {
+    "replicates": [
+     1,
+     2
+    ],
+    "effects": [
+     20,
+     50
+    ],
+    "powers": [],
+    "centers": 1,
+    "blocks": false,
+    "curvature": true,
+    "sigma": 1,
+    "alpha": 0.05,
+    "corners": 8,
+    "terms": 6
+   },
+   "rows": [
+    {
+     "replicates": 1,
+     "runs": 9,
+     "df": 1,
+     "effect": 20.0,
+     "target": null,
+     "power": 0.9735240461843032
+    },
+    {
+     "replicates": 1,
+     "runs": 9,
+     "df": 1,
+     "effect": 50.0,
+     "target": null,
+     "power": 0.9999999710872012
+    },
+    {
+     "replicates": 2,
+     "runs": 17,
+     "df": 9,
+     "effect": 20.0,
+     "target": null,
+     "power": 1.0
+    },
+    {
+     "replicates": 2,
+     "runs": 17,
+     "df": 9,
+     "effect": 50.0,
+     "target": null,
+     "power": 1.0
+    }
+   ]
+  },
+  {
+   "label": "A large sigma",
+   "input": {
+    "replicates": [
+     3
+    ],
+    "effects": [
+     1000000.0,
+     3000000.0
+    ],
+    "powers": [],
+    "centers": 0,
+    "blocks": false,
+    "curvature": true,
+    "sigma": 1000000.0,
+    "alpha": 0.05,
+    "corners": 8,
+    "terms": 3
+   },
+   "rows": [
+    {
+     "replicates": 3,
+     "runs": 24,
+     "df": 20,
+     "effect": 1000000.0,
+     "target": null,
+     "power": 0.6446049712721191
+    },
+    {
+     "replicates": 3,
+     "runs": 24,
+     "df": 20,
+     "effect": 3000000.0,
+     "target": null,
+     "power": 0.9999997220138191
+    }
+   ]
+  },
+  {
+   "label": "A tiny sigma, effects",
+   "input": {
+    "replicates": [
+     2
+    ],
+    "effects": [],
+    "powers": [
+     0.9
+    ],
+    "centers": 0,
+    "blocks": false,
+    "curvature": true,
+    "sigma": 1e-06,
+    "alpha": 0.05,
+    "corners": 4,
+    "terms": 2
+   },
+   "rows": [
+    {
+     "replicates": 2,
+     "runs": 8,
+     "df": 5,
+     "effect": 2.8932587789994727e-06,
+     "target": null,
+     "power": 0.9
+    }
+   ]
+  }
+ ]
+}

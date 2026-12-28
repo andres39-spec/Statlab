@@ -1,0 +1,59 @@
+{
+  "slug": {"en": "two-sample-t-adhesives", "es": "t-de-2-muestras-adhesivos"},
+  "title": {"en": "Is the new adhesive no better?", "es": "¿El adhesivo nuevo no es mejor?"},
+  "description": {"en": "Practice a 2-sample t-test on 10 bonds of each adhesive and learn what a result that is not significant does and does not say.", "es": "Practica una prueba t de 2 muestras con 10 uniones de cada adhesivo y aprende qué dice y qué no dice un resultado no significativo."},
+  "article": "two-sample-t-test",
+  "story": {"en": "An engineer tested 10 joints bonded with the current adhesive and 10 with a new one, and pulled each until it broke. The new adhesive costs more. A rise of 2 N in the average strength would pay for it.", "es": "Un ingeniero probó 10 uniones pegadas con el adhesivo actual y 10 con uno nuevo, y jaló cada una hasta romperla. El adhesivo nuevo cuesta más. Un aumento de 2 N en la resistencia promedio lo pagaría."},
+  "columns": [
+    {"key": "current", "name": {"en": "Current (N)", "es": "Actual (N)"}, "values": [38.7, 37.7, 43.9, 41.2, 47.4, 44.3, 40.2, 44.6, 42.6, 39.9]},
+    {"key": "new", "name": {"en": "New (N)", "es": "Nuevo (N)"}, "values": [47.6, 42.3, 51.0, 47.6, 43.2, 43.8, 47.4, 39.6, 44.1, 39.6]}
+  ],
+  "task": {"en": "Do the data show that the new adhesive is stronger? Do they show that it is not?", "es": "¿Los datos muestran que el adhesivo nuevo es más resistente? ¿Muestran que no lo es?"},
+  "run": [
+    {"en": "Open {menu:stat.basic.two-t}, with **New (N)** as the first sample and **Current (N)** as the second. Leave equal variances unticked.", "es": "Abre {menu:stat.basic.two-t}, con **Nuevo (N)** como primera muestra y **Actual (N)** como segunda. Deja sin marcar varianzas iguales."}
+  ],
+  "steps": [
+    {"command": "stat.basic.two-t", "settings": {"first": "$new", "second": "$current"}}
+  ],
+  "questions": [
+    {
+      "text": {"en": "How much stronger is the new one on average in these joints, in N?", "es": "¿Cuánto más resistente es el nuevo en promedio en estas uniones, en N?"},
+      "answer": 2.57, "tolerance": 0.02, "unit": {"en": "N", "es": "N"}, "from": "1:/estimates/0/estimate",
+      "why": {"en": "44.62 N against 42.05 N.", "es": "44.62 N contra 42.05 N."},
+      "hint": {"en": "Subtract the mean of the current adhesive from the mean of the new one.", "es": "Resta la media del adhesivo actual de la media del nuevo."},
+      "traps": [{"value": -2.57, "why": {"en": "The samples are the other way round. The size is right.", "es": "Las muestras están al revés. El tamaño es correcto."}}]
+    },
+    {
+      "text": {"en": "What is the p-value?", "es": "¿Cuál es el valor p?"},
+      "answer": 0.109, "tolerance": 0.004, "from": "1:/estimates/0/p",
+      "why": {"en": "With no real difference, chance alone would give a gap this large about 11 times in 100.", "es": "Sin diferencia real, el puro azar daría una brecha así unas 11 veces de cada 100."},
+      "hint": {"en": "Use the two-sided test, without assuming equal variances.", "es": "Usa la prueba bilateral, sin suponer varianzas iguales."},
+      "traps": [{"value": 0.054, "why": {"en": "That is a one-sided test, chosen after seeing which mean was larger.", "es": "Esa es una prueba unilateral, elegida después de ver qué media era mayor."}}]
+    },
+    {
+      "text": {"en": "What do you tell the buyer?", "es": "¿Qué le dices a compras?"},
+      "options": [
+        {"text": {"en": "The two adhesives are equally strong, so keep the cheaper one", "es": "Los dos adhesivos son igual de resistentes, así que conserva el más barato"},
+         "why": {"en": "The test did not show that. Not finding a difference with 10 joints is not finding that there is none.", "es": "La prueba no mostró eso. No encontrar una diferencia con 10 uniones no es encontrar que no la hay."}},
+        {"text": {"en": "The new one is 2.57 N stronger, so change now", "es": "El nuevo es 2.57 N más resistente, así que cambia ya"},
+         "why": {"en": "That is what these 10 joints did. The next 10 could show nothing.", "es": "Eso hicieron estas 10 uniones. Las siguientes 10 podrían no mostrar nada."}},
+        {"right": true, "text": {"en": "We can't tell yet, and it may well be worth it", "es": "Aún no se sabe, y bien podría valer la pena"},
+         "why": {"en": "The interval runs from about 0.6 N weaker to 5.8 N stronger. It holds both \"no difference\" and a gain far above the 2 N that would pay.", "es": "El intervalo va de unos 0.6 N menos a 5.8 N más. Incluye tanto \"no hay diferencia\" como una ganancia muy por encima de los 2 N que lo pagarían."}}
+      ]
+    },
+    {
+      "text": {"en": "What is the best next step?", "es": "¿Cuál es el mejor paso siguiente?"},
+      "options": [
+        {"right": true, "text": {"en": "Work out how many joints would show 2 N, and test them", "es": "Calcular cuántas uniones mostrarían 2 N, y probarlas"},
+         "why": {"en": "A sample size calculation with this spread says how many joints make the test able to see what matters.", "es": "Un cálculo de tamaño de muestra con esta variación dice cuántas uniones hacen falta para que la prueba vea lo que importa."}},
+        {"text": {"en": "Remove the weakest joint of the new adhesive and test again", "es": "Quitar la unión más débil del adhesivo nuevo y probar otra vez"},
+         "why": {"en": "Weak joints are part of what the adhesive does.", "es": "Las uniones débiles son parte de lo que hace el adhesivo."}},
+        {"text": {"en": "Repeat the test with 10 more joints until p falls below 0.05", "es": "Repetir la prueba con 10 uniones más hasta que p baje de 0.05"},
+         "why": {"en": "Testing again and again until it \"works\" finds differences that aren't there.", "es": "Probar una y otra vez hasta que \"salga\" encuentra diferencias que no existen."}}
+      ]
+    }
+  ],
+  "givens": ["0.05", "0.6", "5.8", "2.6", "3.4"],
+  "plain": {"en": "In these joints the new adhesive held about 2.6 N more on average. The joints also differ a good deal among themselves, and with only ten of each, luck alone could give a gap like this about 11 times in 100. So the test can't say yet that the new one is better.\n\nIt can't say that it is no better, either. The true gain could be nothing, or more than twice what the change needs to pay for itself. Work out how many joints a fair test needs, and decide with that.", "es": "En estas uniones el adhesivo nuevo aguantó unos 2.6 N más en promedio. Las uniones también difieren bastante entre sí, y con solo diez de cada una, la pura suerte podría dar una brecha así unas 11 veces de cada 100. Así que la prueba todavía no puede decir que el nuevo es mejor.\n\nTampoco puede decir que no lo es. La ganancia real podría ser nada, o más del doble de lo que el cambio necesita para pagarse. Calcula cuántas uniones necesita una prueba justa, y decide con eso."},
+  "details": {"en": "Welch's test: difference 2.5700 N, t = 1.69 on 17.29 degrees of freedom, p = 0.109, 95% interval from −0.6315 to 5.7715 N. The standard deviations are 3.7258 and 3.0336 N.\n\nWith σ near 3.4 N and 10 joints each, a true difference of 2 N would be found only about a quarter of the time, so the result says more about the size of the test than about the adhesive.", "es": "Prueba de Welch: diferencia 2.5700 N, t = 1.69 con 17.29 grados de libertad, p = 0.109, intervalo de 95% de −0.6315 a 5.7715 N. Las desviaciones estándar son 3.7258 y 3.0336 N.\n\nCon σ cerca de 3.4 N y 10 uniones de cada uno, una diferencia real de 2 N solo se encontraría como la cuarta parte de las veces, así que el resultado dice más del tamaño de la prueba que del adhesivo."}
+}

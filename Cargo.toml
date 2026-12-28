@@ -1,0 +1,51 @@
+# StatLab's Rust code (see "Architecture" in CLAUDE.md). Crates land in the phase that needs them.
+[workspace]
+resolver = "3"
+members = ["crates/statlab-cli", "crates/statlab-core", "crates/statlab-data", "crates/statlab-engine", "crates/statlab-report", "crates/statlab-site", "crates/statlab-web", "xtask"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-only"
+repository = "https://github.com/andres39-spec/Statlab"
+homepage = "https://statlab.cc"
+authors = ["Andres Ledezma"]
+rust-version = "1.97"
+
+[workspace.dependencies]
+# The crates published on crates.io (statlab-core, -engine, -data, -report and -cli) name each other by
+# path here and by version there; `cargo publish --workspace` publishes them in order.
+statlab-cli = { path = "crates/statlab-cli", version = "0.1.0" }
+statlab-core = { path = "crates/statlab-core", version = "0.1.0" }
+statlab-data = { path = "crates/statlab-data", version = "0.1.0" }
+statlab-engine = { path = "crates/statlab-engine", version = "0.1.0" }
+statlab-report = { path = "crates/statlab-report", version = "0.1.0" }
+statlab-site = { path = "crates/statlab-site", version = "0.1.0" }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = { version = "1.0.154", features = ["float_roundtrip"] }
+# erfc, which Rust's standard library lacks (CPython takes it from the C library).
+libm = "0.2.16"
+# Must be exactly the version of the wasm-bindgen CLI that builds the WebAssembly (cargo xtask wasm checks).
+wasm-bindgen = "=0.2.130"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.release]
+lto = true
+codegen-units = 1
+
+# The engine's WebAssembly (`cargo xtask wasm`), optimized for size: 50 KB smaller than at
+# opt-level 3 and a few milliseconds slower on 100,000 values, with the same numbers, since Rust
+# never reorders or fuses floating-point operations. Native builds stay at opt-level 3.
+[profile.wasm]
+inherits = "release"
+opt-level = "z"
+
+# The interface's own code is the build's longest step, minutes on one core of a build machine; in
+# four parts it takes about half as long, for a file 1.2% larger.
+[profile.wasm.package.statlab-web]
+codegen-units = 4

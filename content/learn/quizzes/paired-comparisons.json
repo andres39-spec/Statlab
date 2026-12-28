@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "Eight good and eight bad switches are compared on 12 characteristics. Spring height differs almost completely; the others overlap. What now?", "es": "Ocho interruptores buenos y ocho malos se comparan en 12 características. La altura del resorte difiere casi por completo; las demás se traslapan. ¿Y ahora?"},
+      "options": [
+        {"text": {"en": "Tighten the spring's tolerance today", "es": "Cerrar hoy mismo la tolerancia del resorte"},
+         "why": {"en": "Something else could make both the springs short and the switches fail.", "es": "Otra cosa podría hacer cortos los resortes y fallar a los interruptores."}},
+        {"right": true, "text": {"en": "Change the spring height on purpose and see", "es": "Cambiar a propósito la altura del resorte y ver"},
+         "why": {"en": "A strong link is a strong suspect. Only making the problem come and go proves it.", "es": "Un vínculo fuerte es un sospechoso fuerte. Solo hacer que el problema vaya y venga lo prueba."}},
+        {"text": {"en": "Measure 12 more characteristics to be fair", "es": "Medir otras 12 características para ser justos"},
+         "why": {"en": "There is already a clear lead to follow.", "es": "Ya hay una pista clara que seguir."}}
+      ]
+    },
+    {
+      "text": {"en": "Why take each good unit from near a bad one in time?", "es": "¿Por qué tomar cada unidad buena cerca en el tiempo de una mala?"},
+      "options": [
+        {"right": true, "text": {"en": "They then share the lot, the shift and the settings", "es": "Así comparten el lote, el turno y los ajustes"},
+         "why": {"en": "What still differs between them is more likely to be the cause.", "es": "Lo que aún difiere entre ellas es más probable que sea la causa."}},
+        {"text": {"en": "Because older units may have worn or rusted", "es": "Porque las unidades viejas pueden estar gastadas"},
+         "why": {"en": "That may be one difference among many. Pairing removes them all.", "es": "Esa puede ser una diferencia entre muchas. Aparear las quita todas."}},
+        {"text": {"en": "So that both kinds are produced in equal numbers", "es": "Para que haya la misma cantidad de las dos clases"},
+         "why": {"en": "Equal numbers could come from any week.", "es": "La misma cantidad podría salir de cualquier semana."}}
+      ]
+    },
+    {
+      "text": {"en": "Which units make the best pairs?", "es": "¿Qué unidades hacen los mejores pares?"},
+      "options": [
+        {"text": {"en": "Those just inside and just outside the limit", "es": "Las que están apenas dentro y apenas fuera del límite"},
+         "why": {"en": "They are almost the same unit, so almost nothing differs.", "es": "Son casi la misma unidad, así que casi nada difiere."}},
+        {"text": {"en": "Any that were rejected and any that passed", "es": "Cualquiera rechazada y cualquiera que pasó"},
+         "why": {"en": "It can work, with many more units.", "es": "Puede servir, con muchas más unidades."}},
+        {"right": true, "text": {"en": "The very best and the very worst found", "es": "Las mejores y las peores que se encuentren"},
+         "why": {"en": "Extremes make the cause stand out.", "es": "Los extremos hacen resaltar la causa."}}
+      ]
+    }
+  ]
+}

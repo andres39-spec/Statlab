@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "A customer says: \"Your caps are no good.\" What should the team do first?", "es": "Un cliente dice: \"Sus tapas no sirven\". ¿Qué debe hacer primero el equipo?"},
+      "options": [
+        {"text": {"en": "Reply that the caps meet the drawing", "es": "Contestar que las tapas cumplen el plano"},
+         "why": {"en": "The drawing may miss what the customer needs, which is exactly what this step looks for.", "es": "Al plano le puede faltar lo que el cliente necesita, que es justo lo que este paso busca."}},
+        {"right": true, "text": {"en": "Ask what happens with the cap, when, and how often", "es": "Preguntar qué pasa con la tapa, cuándo y qué tan seguido"},
+         "why": {"en": "\"No good\" could be hard to open, leaking or the wrong color. The team needs the event behind the words before it can measure anything.", "es": "\"No sirven\" puede ser duras de abrir, con fugas o de otro color. El equipo necesita el hecho detrás de las palabras antes de medir algo."}},
+        {"text": {"en": "Measure every dimension of the cap on the drawing", "es": "Medir todas las dimensiones de la tapa que da el plano"},
+         "why": {"en": "You could measure for a week and miss what bothered the customer.", "es": "Podrías medir una semana y no ver lo que le molestó al cliente."}}
+      ]
+    },
+    {
+      "text": {"en": "Only customers who complain answer the plant's survey. What is the risk?", "es": "Solo los clientes que se quejan contestan la encuesta de la planta. ¿Cuál es el riesgo?"},
+      "options": [
+        {"text": {"en": "Getting too many answers to analyze", "es": "Recibir demasiadas respuestas para analizar"},
+         "why": {"en": "Few answers from one kind of customer is the problem here, not too many.", "es": "El problema aquí es que contesta poca gente y de un solo tipo, no que sean demasiadas."}},
+        {"right": true, "text": {"en": "Not hearing from the customers who left without a word", "es": "No escuchar a los clientes que se fueron sin decir nada"},
+         "why": {"en": "Complaints show what upset people enough to write. Visits and calls to those who are quiet, or who left, fill the gap.", "es": "Las quejas muestran lo que molestó tanto como para escribir. Visitar o llamar a los que callan, o a los que se fueron, llena el hueco."}},
+        {"text": {"en": "None, since complaints show what matters most", "es": "Ninguno, porque las quejas muestran lo que más importa"},
+         "why": {"en": "They show what matters to those who complain. Many unhappy customers just buy elsewhere.", "es": "Muestran lo que le importa a quien se queja. Muchos clientes descontentos simplemente compran en otro lado."}}
+      ]
+    },
+    {
+      "text": {"en": "Customers want caps that are \"easy to open\". Which requirement can the plant check?", "es": "Los clientes quieren tapas \"fáciles de abrir\". ¿Qué requisito puede comprobar la planta?"},
+      "options": [
+        {"right": true, "text": {"en": "Opening torque between 1.0 and 1.6 N·m", "es": "Par de apertura entre 1.0 y 1.6 N·m"},
+         "why": {"en": "It turns the wish into something measured with limits, so a cap passes or fails without argument.", "es": "Convierte el deseo en algo que se mide y tiene límites, así que una tapa pasa o no pasa sin discusión."}},
+        {"text": {"en": "Nobody complains about the caps", "es": "Que nadie se queje de las tapas"},
+         "why": {"en": "That can only be known after shipping, when it is too late to stop a bad cap.", "es": "Eso solo se sabe después de embarcar, cuando ya es tarde para detener una tapa mala."}},
+        {"text": {"en": "Caps must open smoothly", "es": "Las tapas deben abrir con suavidad"},
+         "why": {"en": "Two inspectors would disagree on \"smoothly\". It is still the customer's wish, in other words.", "es": "Dos inspectores no se pondrían de acuerdo en \"con suavidad\". Sigue siendo el deseo del cliente, con otras palabras."}}
+      ]
+    }
+  ]
+}

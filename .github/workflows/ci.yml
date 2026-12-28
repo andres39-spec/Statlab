@@ -1,0 +1,87 @@
+# Checks every push and pull request. Deployment is not done here: Cloudflare
+# Workers Builds deploys from its own Git integration (production from main,
+# a preview for every other branch), taking the site site.yml builds. See wrangler.jsonc.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint, test, build
+    runs-on: ubuntu-latest
+    # About 25 minutes with the cache; a runner's speed varies by half.
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The toolchain rust-toolchain.toml names, and wasm-bindgen-cli at the crate's version.
+      - run: sh scripts/rust/cargo.sh --version
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      # The interface (Leptos), the engine's worker, the service worker and the Learn demos build only
+      # for the browser, so their lint runs on that target.
+      - run: cargo clippy -p statlab-web --no-default-features --features ui --target wasm32-unknown-unknown --locked -- -D warnings
+      - run: cargo clippy -p statlab-web --target wasm32-unknown-unknown --locked -- -D warnings
+      - run: cargo clippy -p statlab-web --no-default-features --features sw --target wasm32-unknown-unknown --locked -- -D warnings
+      - run: cargo clippy -p statlab-web --no-default-features --features learn --target wasm32-unknown-unknown --locked -- -D warnings
+      - run: cargo test --workspace --locked
+      # The crates published on crates.io, packaged as `cargo publish` would and built from the package
+      # alone, so none reaches for a file outside its own folder.
+      - run: cargo package -p statlab-core -p statlab-engine -p statlab-data -p statlab-report -p statlab-cli --locked
+
+  browser:
+    # Beside the job above rather than after it: together they passed 45 minutes on a slow runner.
+    name: Site and browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: sh scripts/rust/cargo.sh --version
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      # The whole site into dist/ (cargo xtask build): first each WebAssembly file within its size budget
+      # (cargo xtask wasm), then the site, then the check against Cloudflare's free plan.
+      - run: npm run build
+      # The app in Chromium (the runner's Google Chrome), as a person uses it: cargo xtask e2e.
+      - run: cargo xtask e2e
+      # Install the command line from the tarball the build wrote, as npm would from statlab.cc, and run it.
+      - run: cargo xtask cli-smoke
+
+  referee:
+    # Python as the referee (cargo xtask referee): every command's Show-code Python, run in CPython with
+    # the pinned NumPy and SciPy, must give the Rust engine's numbers to 12 significant digits, and each
+    # script in scripts/references/ must still write its reference file byte for byte (the control
+    # charts' takes about fifteen minutes on a fast machine and nearly forty on GitHub's runner, so this
+    # runs beside the other job and is allowed three hours; the whole referee takes from one hour to
+    # an hour and three quarters there, by the machine it gets). Ubuntu 24.04, not latest: the
+    # reference files were written with its glibc 2.39, and a newer libm's erf, exp and pow can part in
+    # the last bit (on 26.04, d3(2) of numerics.json moved by 2 units in the last place). The referee
+    # also turns NumPy's AVX2 and AVX-512 code off (NPY_DISABLE_CPU_FEATURES): the runners come with and
+    # without AVX-512, and NumPy's exp and log part in the last bit on each.
+    name: Python referee
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: sh scripts/rust/cargo.sh --version
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: scripts/references/requirements.txt
+      - run: pip install -r scripts/references/requirements.txt
+      - run: cargo xtask referee

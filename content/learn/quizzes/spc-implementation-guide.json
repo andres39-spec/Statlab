@@ -1,0 +1,39 @@
+{
+  "questions": [
+    {
+      "text": {"en": "A plant wants SPC. Where should it start?", "es": "Una planta quiere SPC. ¿Por dónde debe empezar?"},
+      "options": [
+        {"text": {"en": "With the software, and then the choice of what to measure", "es": "Con el software, y luego elegir qué medir"},
+         "why": {"en": "The choice of what to measure decides whether any of it is useful.", "es": "Elegir qué medir decide si algo de esto sirve."}},
+        {"text": {"en": "With a chart on every machine, all in the first month", "es": "Con una gráfica en cada máquina, todas en el primer mes"},
+         "why": {"en": "Hundreds of charts that nobody reads are wallpaper.", "es": "Cientos de gráficas que nadie lee son tapiz."}},
+        {"right": true, "text": {"en": "With one characteristic that hurts, and one good chart", "es": "Con una característica que duele y una buena gráfica"},
+         "why": {"en": "One chart that people use and that solves something sells the next ten.", "es": "Una gráfica que la gente usa y que resuelve algo vende las siguientes diez."}}
+      ]
+    },
+    {
+      "text": {"en": "What must be ready before the first chart goes up?", "es": "¿Qué debe estar listo antes de colgar la primera gráfica?"},
+      "options": [
+        {"text": {"en": "A capability study with a Cpk above 1.33", "es": "Un estudio de capacidad con Cpk mayor que 1.33"},
+         "why": {"en": "Capability comes after stability, and the chart is how you see stability.", "es": "La capacidad viene después de la estabilidad, y la gráfica es como se ve la estabilidad."}},
+        {"right": true, "text": {"en": "A gauge good enough for the job", "es": "Un calibrador suficiente para el trabajo"},
+         "why": {"en": "Otherwise the chart follows the gauge.", "es": "Si no, la gráfica sigue al calibrador."}},
+        {"right": true, "text": {"en": "What to do, and who does it, when it signals", "es": "Qué hacer, y quién, cuando dé una señal"},
+         "why": {"en": "Without a reaction plan a signal is just a red dot.", "es": "Sin plan de reacción una señal es solo un punto rojo."}},
+        {"text": {"en": "A process that already meets its specification", "es": "Un proceso que ya cumpla su especificación"},
+         "why": {"en": "The chart helps to get there. It doesn't wait for it.", "es": "La gráfica ayuda a llegar ahí. No lo espera."}}
+      ]
+    },
+    {
+      "text": {"en": "Six months later the chart shows no signals and operators still plot five parts every half hour. What now?", "es": "Seis meses después la gráfica no da señales y los operadores siguen graficando cinco piezas cada media hora. ¿Y ahora?"},
+      "options": [
+        {"text": {"en": "Tighten the limits, so the chart becomes useful again", "es": "Cerrar los límites, para que la gráfica vuelva a servir"},
+         "why": {"en": "That makes alarms, not information.", "es": "Eso hace alarmas, no información."}},
+        {"text": {"en": "Go on in the same way, since it is working well", "es": "Seguir igual, porque está funcionando bien"},
+         "why": {"en": "It works, and costs time that another process may need more.", "es": "Funciona, y cuesta tiempo que otro proceso puede necesitar más."}},
+        {"right": true, "text": {"en": "Sample less often, or chart something that matters more", "es": "Muestrear menos seguido, o graficar algo más importante"},
+         "why": {"en": "The effort should go where it can still teach something.", "es": "El esfuerzo debe ir a donde todavía enseña algo."}}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "The noisy pump is taken apart, put back together and is now quiet. What does that say?", "es": "La bomba ruidosa se desarma, se vuelve a armar y ahora es silenciosa. ¿Qué dice eso?"},
+      "options": [
+        {"right": true, "text": {"en": "Look at the assembly, not at the parts", "es": "Busca en el armado, no en las piezas"},
+         "why": {"en": "The same parts made both results. Torque, alignment or order of assembly changed.", "es": "Las mismas piezas dieron los dos resultados. Cambió el par, la alineación o el orden."}},
+        {"text": {"en": "The problem is solved, so the study can stop", "es": "El problema se resolvió, así que el estudio termina"},
+         "why": {"en": "The next noisy pump will come from the same line.", "es": "La siguiente bomba ruidosa saldrá de la misma línea."}},
+        {"text": {"en": "A part was damaged and must be replaced", "es": "Una pieza se dañó y hay que cambiarla"},
+         "why": {"en": "A damaged part would make it noisier, not quieter.", "es": "Una pieza dañada la haría más ruidosa, no menos."}}
+      ]
+    },
+    {
+      "text": {"en": "After swapping the rotors, both pumps move halfway toward each other. What next?", "es": "Al intercambiar los rotores, las dos bombas se acercan a la mitad del camino. ¿Qué sigue?"},
+      "options": [
+        {"text": {"en": "Clear the rotor, since they didn't trade places", "es": "Descartar el rotor, porque no cambiaron de lugar"},
+         "why": {"en": "A cleared part changes nothing. This one did.", "es": "Una pieza descartada no cambia nada. Esta sí."}},
+        {"right": true, "text": {"en": "Keep the rotor in mind and go on swapping", "es": "Anotar el rotor y seguir intercambiando"},
+         "why": {"en": "It explains part of the difference. Something else explains the rest, or works with it.", "es": "Explica parte de la diferencia. Otra cosa explica el resto, o trabaja con él."}},
+        {"text": {"en": "Stop: the rotor is the dominant cause", "es": "Parar: el rotor es la causa dominante"},
+         "why": {"en": "For that, the pumps would trade places completely.", "es": "Para eso las bombas cambiarían de lugar por completo."}}
+      ]
+    },
+    {
+      "text": {"en": "Why use the best and the worst unit rather than two average ones?", "es": "¿Por qué usar la mejor y la peor unidad y no dos promedio?"},
+      "options": [
+        {"text": {"en": "Average units can't be taken apart so easily", "es": "Las unidades promedio no se desarman tan fácil"},
+         "why": {"en": "They come apart just the same, and say little.", "es": "Se desarman igual, y dicen poco."}},
+        {"right": true, "text": {"en": "The cause must differ most between them", "es": "La causa debe diferir más entre ellas"},
+         "why": {"en": "With a wide gap, each swap gives a clear answer from few measurements.", "es": "Con una brecha grande, cada intercambio da una respuesta clara con pocas mediciones."}},
+        {"text": {"en": "The worst one is going to be scrapped anyway", "es": "La peor se va a tirar de todos modos"},
+         "why": {"en": "Cost isn't the reason.", "es": "El costo no es la razón."}}
+      ]
+    }
+  ]
+}

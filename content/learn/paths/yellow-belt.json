@@ -1,0 +1,36 @@
+{
+  "order": 1,
+  "slug": {"en": "yellow-belt-topics", "es": "temas-yellow-belt"},
+  "title": {"en": "Yellow Belt topics", "es": "Temas de Yellow Belt"},
+  "description": {"en": "The topics of a typical Yellow Belt course in order: how a project runs, how to look at data, how to find causes and how to keep a gain.", "es": "Los temas de un curso típico de Yellow Belt en orden: cómo se lleva un proyecto, cómo ver los datos, cómo buscar causas y cómo conservar la mejora."},
+  "who": {"en": "For anyone who takes part in improvement projects at a plant, a lab or an office: operators, inspectors, supervisors and new engineers. No statistics needed.", "es": "Para quien participa en proyectos de mejora en una planta, un laboratorio o una oficina: operadores, inspectores, supervisores e ingenieros nuevos. No hace falta saber estadística."},
+  "belt": "Yellow Belt",
+  "modules": [
+    {"title": {"en": "How a project runs", "es": "Cómo se lleva un proyecto"},
+     "why": {"en": "Start here: every tool that follows belongs to one of the five phases, and knowing which phase you are in tells you which tool to pick up.", "es": "Empieza aquí: cada herramienta que sigue pertenece a una de las cinco fases, y saber en cuál estás te dice qué herramienta tomar."},
+     "steps": [{"article": "six-sigma-explained"}, {"article": "dmaic-explained"}]},
+    {"title": {"en": "Agree on the problem", "es": "Ponerse de acuerdo en el problema"},
+     "why": {"en": "Most projects that fail were never clear about what they wanted to fix. These three pages settle it before anyone collects data.", "es": "La mayoría de los proyectos que fracasan nunca tuvo claro qué quería arreglar. Estas tres hojas lo definen antes de que alguien junte datos."},
+     "steps": [{"article": "project-charter"}, {"article": "sipoc-diagram"}, {"article": "voice-of-the-customer"}]},
+    {"title": {"en": "Collect and look", "es": "Juntar y mirar"},
+     "why": {"en": "With the problem agreed, get the facts: plan what to measure, then look at it in three ways before drawing any conclusion.", "es": "Con el problema acordado, consigue los hechos: planea qué medir y luego míralo de tres maneras antes de concluir nada."},
+     "steps": [{"article": "data-collection-plan"}, {"article": "descriptive-statistics"}, {"article": "histogram"}, {"article": "pareto-chart"}, {"exercise": "pareto-molding-scrap"}]},
+    {"title": {"en": "Look for causes", "es": "Buscar las causas"},
+     "why": {"en": "The data say where the problem is; these two tools help a team say why, and what to check next.", "es": "Los datos dicen dónde está el problema; estas dos herramientas ayudan a un equipo a decir por qué y qué revisar después."},
+     "steps": [{"article": "five-whys"}, {"article": "cause-and-effect-diagram"}]},
+    {"title": {"en": "Keep the gain", "es": "Conservar la mejora"},
+     "why": {"en": "An improvement fades unless someone watches the process and knows when to act and when to leave it alone.", "es": "Una mejora se pierde si nadie vigila el proceso ni sabe cuándo actuar y cuándo dejarlo en paz."},
+     "steps": [{"article": "common-vs-special-cause-variation"}, {"article": "run-chart"}, {"article": "control-plan"}, {"example": "molding-defects"}]}
+  ],
+  "final": [
+    {"quiz": "six-sigma-explained", "question": 2},
+    {"quiz": "dmaic-explained", "question": 1},
+    {"quiz": "project-charter", "question": 1},
+    {"quiz": "voice-of-the-customer", "question": 1},
+    {"quiz": "descriptive-statistics", "question": 1},
+    {"quiz": "pareto-chart", "question": 1},
+    {"quiz": "five-whys", "question": 1},
+    {"quiz": "common-vs-special-cause-variation", "question": 1},
+    {"quiz": "control-plan", "question": 1}
+  ]
+}

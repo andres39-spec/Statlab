@@ -1,0 +1,23 @@
+{
+  "name": "statlab",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Free, open-source statistics for engineers, in the browser.",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "sh scripts/rust/cargo.sh xtask build && sh scripts/rust/cargo.sh xtask serve",
+    "build": "sh scripts/rust/cargo.sh xtask build",
+    "cli:smoke": "sh scripts/rust/cargo.sh xtask cli-smoke"
+  },
+  "devDependencies": {
+    "binaryen": "132.0.0",
+    "wrangler": "^4.177.0"
+  },
+  "overrides": {
+    "ws": "^8.23.1"
+  }
+}

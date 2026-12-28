@@ -1,0 +1,32 @@
+{
+  "questions": [
+    {
+      "text": {"en": "Weights follow a normal curve with mean 500 g and standard deviation 2 g. About how many of 1,000 bags fall between 496 and 504 g?", "es": "Los pesos siguen una curva normal con media 500 g y desviación estándar 2 g. ¿Cuántas de 1,000 bolsas caen más o menos entre 496 y 504 g?"},
+      "options": [
+        {"right": true, "text": {"en": "About 950", "es": "Unas 950"},
+         "why": {"en": "496 and 504 are two standard deviations away, and about 95% of a normal curve lies there.", "es": "496 y 504 están a dos desviaciones estándar, y ahí está cerca de 95% de una curva normal."}},
+        {"text": {"en": "About 997", "es": "Unas 997"},
+         "why": {"en": "That is three standard deviations each way: 494 to 506 g.", "es": "Eso son tres desviaciones estándar por lado: de 494 a 506 g."}},
+        {"text": {"en": "About 680", "es": "Unas 680"},
+         "why": {"en": "That is one standard deviation each way: 498 to 502 g.", "es": "Eso es una desviación estándar por lado: de 498 a 502 g."}}
+      ]
+    },
+    {
+      "text": {"en": "Which of these is least likely to follow a normal curve?", "es": "¿Cuál de estos es menos probable que siga una curva normal?"},
+      "options": [
+        {"text": {"en": "The mean of 30 parts, taken every hour", "es": "La media de 30 piezas, tomada cada hora"},
+         "why": {"en": "Averages lean toward the normal curve even when single values don't.", "es": "Los promedios se acercan a la curva normal aunque los valores sueltos no lo hagan."}},
+        {"right": true, "text": {"en": "How long customers wait on the phone", "es": "Cuánto esperan los clientes en el teléfono"},
+         "why": {"en": "No wait is shorter than 0, and a few are very long, so the values lean to one side.", "es": "Ninguna espera es menor que 0 y unas pocas son muy largas, así que los valores se cargan a un lado."}},
+        {"text": {"en": "The diameter of shafts from a steady lathe", "es": "El diámetro de flechas de un torno estable"},
+         "why": {"en": "Many small causes add up there, which is what gives a normal curve.", "es": "Ahí se suman muchas causas pequeñas, que es lo que da una curva normal."}}
+      ]
+    },
+    {
+      "text": {"en": "A diameter has mean 20.00 mm and standard deviation 0.02 mm. How many standard deviations above the mean is a shaft of 20.05 mm?", "es": "Un diámetro tiene media 20.00 mm y desviación estándar 0.02 mm. ¿Cuántas desviaciones estándar arriba de la media está una flecha de 20.05 mm?"},
+      "answer": 2.5, "tolerance": 0.01,
+      "why": {"en": "(20.05 − 20.00) / 0.02 = 2.5. On a normal curve only about 6 in 1,000 shafts are larger.", "es": "(20.05 − 20.00) / 0.02 = 2.5. En una curva normal solo unas 6 de cada 1,000 flechas son más grandes."},
+      "hint": {"en": "Subtract the mean, then divide by the standard deviation.", "es": "Resta la media y divide entre la desviación estándar."}
+    }
+  ]
+}

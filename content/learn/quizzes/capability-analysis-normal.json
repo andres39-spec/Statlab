@@ -1,0 +1,39 @@
+{
+  "questions": [
+    {
+      "text": {"en": "The report shows 0 parts out of 50 beyond the limits and an expected 3,000 per million. Which do you give the customer?", "es": "El reporte muestra 0 de 50 piezas fuera de los límites y 3,000 por millón esperadas. ¿Cuál le das al cliente?"},
+      "options": [
+        {"right": true, "text": {"en": "The expected figure, with how it was found", "es": "La esperada, diciendo cómo se obtuvo"},
+         "why": {"en": "Fifty parts can't show a rate of 3 in 1,000. The fitted curve can estimate it, if it fits.", "es": "Cincuenta piezas no pueden mostrar una tasa de 3 en 1,000. La curva ajustada sí la estima, si se ajusta bien."}},
+        {"text": {"en": "Neither, because the two figures contradict each other", "es": "Ninguna, porque las dos cifras se contradicen"},
+         "why": {"en": "They agree: at that rate, 50 parts hold 0.15 bad ones on average.", "es": "Coinciden: con esa tasa, 50 piezas traen en promedio 0.15 malas."}},
+        {"text": {"en": "Zero defects, since that is what was measured", "es": "Cero defectos, porque eso fue lo que se midió"},
+         "why": {"en": "With a true rate of 3 in 1,000, 50 parts show none about 86 times in 100.", "es": "Con una tasa real de 3 en 1,000, 50 piezas no muestran ninguna unas 86 veces de cada 100."}}
+      ]
+    },
+    {
+      "text": {"en": "Before trusting the indices, what should you have checked?", "es": "Antes de confiar en los índices, ¿qué deberías haber revisado?"},
+      "options": [
+        {"right": true, "text": {"en": "The process is in control", "es": "Que el proceso está en control"},
+         "why": {"en": "Without that the indices describe a process that may not be there tomorrow.", "es": "Sin eso los índices describen un proceso que mañana puede no estar."}},
+        {"right": true, "text": {"en": "The values follow the curve closely enough", "es": "Que los valores siguen la curva lo suficiente"},
+         "why": {"en": "The expected defects come from the curve's tails.", "es": "Los defectos esperados salen de las colas de la curva."}},
+        {"right": true, "text": {"en": "The gauge is good enough", "es": "Que el calibrador es suficiente"},
+         "why": {"en": "Its error is counted as spread of the process.", "es": "Su error se cuenta como variación del proceso."}},
+        {"text": {"en": "The mean is exactly on target", "es": "Que la media está justo en el objetivo"},
+         "why": {"en": "The study is there to find that out.", "es": "El estudio sirve justo para averiguar eso."}}
+      ]
+    },
+    {
+      "text": {"en": "Parts are made in subgroups of 5 an hour. Someone sorts the column from smallest to largest before the study. What changes?", "es": "Las piezas se toman en subgrupos de 5 por hora. Alguien ordena la columna de menor a mayor antes del estudio. ¿Qué cambia?"},
+      "options": [
+        {"text": {"en": "Nothing, since the values are the same ones", "es": "Nada, porque los valores son los mismos"},
+         "why": {"en": "The overall figures stay, and those within subgroups depend on the order.", "es": "Las cifras globales no cambian, y las de dentro de subgrupos dependen del orden."}},
+        {"right": true, "text": {"en": "Cp and Cpk become far too large", "es": "Cp y Cpk salen demasiado grandes"},
+         "why": {"en": "Each \"subgroup\" now holds five nearly equal values, so the spread within looks tiny.", "es": "Cada \"subgrupo\" tiene ahora cinco valores casi iguales, así que la variación dentro parece mínima."}},
+        {"text": {"en": "Pp and Ppk become far too large", "es": "Pp y Ppk salen demasiado grandes"},
+         "why": {"en": "Those use all the values together, so the order doesn't matter to them.", "es": "Esos usan todos los valores juntos, así que el orden no les importa."}}
+      ]
+    }
+  ]
+}

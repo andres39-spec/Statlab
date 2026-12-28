@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "What do you hope to see in a gage run chart?", "es": "¿Qué esperas ver en una gráfica de corridas del calibrador?"},
+      "options": [
+        {"right": true, "text": {"en": "Tight clusters, far apart from part to part", "es": "Grupos cerrados, muy separados de una pieza a otra"},
+         "why": {"en": "The readings of a part agree and the parts differ, so the gauge can tell them apart.", "es": "Las lecturas de una pieza coinciden y las piezas difieren, así que el calibrador las distingue."}},
+        {"text": {"en": "All the readings close to the overall mean", "es": "Todas las lecturas cerca de la media general"},
+         "why": {"en": "Then the parts look alike and the study can't show whether the gauge tells them apart.", "es": "Entonces las piezas se ven iguales y el estudio no puede mostrar si el calibrador las distingue."}},
+        {"text": {"en": "A steady rise from the first part to the last", "es": "Una subida constante de la primera pieza a la última"},
+         "why": {"en": "The parts are in no special order, so a rise means nothing, or a gauge that drifts.", "es": "Las piezas no tienen un orden especial, así que una subida no dice nada, o el calibrador deriva."}}
+      ]
+    },
+    {
+      "text": {"en": "One reading of one part by Luis is far from all the others. What first?", "es": "Una lectura de Luis en una pieza está lejos de todas las demás. ¿Qué haces primero?"},
+      "options": [
+        {"text": {"en": "Train Luis again before going on", "es": "Volver a capacitar a Luis antes de seguir"},
+         "why": {"en": "One reading isn't a habit.", "es": "Una lectura no es un hábito."}},
+        {"text": {"en": "Delete it, since it spoils the study", "es": "Borrarla, porque arruina el estudio"},
+         "why": {"en": "It may be how the gauge really behaves one time in sixty.", "es": "Puede ser como se porta el calibrador una vez de cada sesenta."}},
+        {"right": true, "text": {"en": "Ask, and measure that part again", "es": "Preguntar, y volver a medir esa pieza"},
+         "why": {"en": "A dirty part or a typing slip can be put right. Without a cause, the reading stays.", "es": "Una pieza sucia o un error de captura se puede corregir. Sin una causa, la lectura se queda."}}
+      ]
+    },
+    {
+      "text": {"en": "Why look at this chart before the table of percentages?", "es": "¿Por qué ver esta gráfica antes que la tabla de porcentajes?"},
+      "options": [
+        {"text": {"en": "It proves that the operators agree", "es": "Prueba que los operadores coinciden"},
+         "why": {"en": "It gives an impression. The analysis puts numbers on it.", "es": "Da una impresión. El análisis le pone números."}},
+        {"right": true, "text": {"en": "It shows what kind of problem there is", "es": "Muestra qué clase de problema hay"},
+         "why": {"en": "One slip, one person who reads high and a noisy gauge can all give the same percentage.", "es": "Un descuido, alguien que lee alto y un calibrador ruidoso pueden dar el mismo porcentaje."}},
+        {"text": {"en": "It gives the same percentages in a graph", "es": "Da los mismos porcentajes en una gráfica"},
+         "why": {"en": "It gives no percentages at all.", "es": "No da ningún porcentaje."}}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "A test gives p = 0.03. What does that mean?", "es": "Una prueba da p = 0.03. ¿Qué significa?"},
+      "options": [
+        {"text": {"en": "The change improved the process by about 3 percent", "es": "El cambio mejoró el proceso cerca de 3 por ciento"},
+         "why": {"en": "A p-value says nothing about size.", "es": "Un valor p no dice nada del tamaño."}},
+        {"right": true, "text": {"en": "If nothing had changed, data this far off would be rare", "es": "Si nada hubiera cambiado, unos datos así serían raros"},
+         "why": {"en": "About 3 times in 100. That is why we start to doubt that nothing changed.", "es": "Unas 3 veces de cada 100. Por eso empezamos a dudar de que nada haya cambiado."}},
+        {"text": {"en": "There is a 3% chance that the change did nothing at all", "es": "Hay 3% de probabilidad de que el cambio no haya hecho nada"},
+         "why": {"en": "That turns it around. The p-value starts by assuming that nothing changed.", "es": "Eso lo pone al revés. El valor p parte de suponer que nada cambió."}}
+      ]
+    },
+    {
+      "text": {"en": "With 20,000 parts, a tool change shifted the mean by 0.0004 mm with p < 0.001. The tolerance is ±0.05 mm. What do you do?", "es": "Con 20,000 piezas, un cambio de herramienta movió la media 0.0004 mm con p < 0.001. La tolerancia es ±0.05 mm. ¿Qué haces?"},
+      "options": [
+        {"text": {"en": "Take fewer parts, so that it stops being significant", "es": "Tomar menos piezas, para que deje de ser significativo"},
+         "why": {"en": "Look at the size instead. Knowing it precisely is good.", "es": "Mejor mira el tamaño. Conocerlo con precisión es bueno."}},
+        {"text": {"en": "Correct it, since a p-value this small shows a large shift", "es": "Corregirlo, porque un valor p tan chico indica un cambio grande"},
+         "why": {"en": "It shows certainty that there is one, however small.", "es": "Indica certeza de que lo hay, por pequeño que sea."}},
+        {"right": true, "text": {"en": "Nothing: the shift is real and too small to matter", "es": "Nada: el cambio es real y demasiado pequeño para importar"},
+         "why": {"en": "With enough parts, any difference shows. Its size decides whether anyone should care.", "es": "Con suficientes piezas, cualquier diferencia se ve. Su tamaño decide si a alguien le importa."}}
+      ]
+    },
+    {
+      "text": {"en": "An engineer tries 20 settings that do nothing, each tested at 5%. How many \"discoveries\" should she expect?", "es": "Una ingeniera prueba 20 ajustes que no hacen nada, cada uno al 5%. ¿Cuántos \"descubrimientos\" debe esperar?"},
+      "options": [
+        {"right": true, "text": {"en": "About one", "es": "Más o menos uno"},
+         "why": {"en": "20 × 5% = 1. Confirm any single find with new data.", "es": "20 × 5% = 1. Confirma cualquier hallazgo con datos nuevos."}},
+        {"text": {"en": "All twenty, sooner or later", "es": "Los veinte, tarde o temprano"},
+         "why": {"en": "Each has a 5% chance, so most show nothing.", "es": "Cada uno tiene 5% de probabilidad, así que la mayoría no muestra nada."}},
+        {"text": {"en": "None, if she measured well", "es": "Ninguno, si midió bien"},
+         "why": {"en": "False alarms come from chance, even with perfect measurements.", "es": "Las falsas alarmas vienen del azar, aun con mediciones perfectas."}}
+      ]
+    }
+  ]
+}

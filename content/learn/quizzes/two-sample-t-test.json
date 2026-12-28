@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "The standard deviations of two samples look different. What should you do in a 2-sample t-test?", "es": "Las desviaciones estándar de dos muestras se ven distintas. ¿Qué haces en una prueba t de 2 muestras?"},
+      "options": [
+        {"text": {"en": "Drop values from the larger one until they match", "es": "Quitar valores de la más dispersa hasta que se igualen"},
+         "why": {"en": "Throwing data away to fit a method spoils the answer.", "es": "Tirar datos para acomodar un método arruina la respuesta."}},
+        {"text": {"en": "Give up comparing, since they can't be compared", "es": "No compararlas, porque no se pueden comparar"},
+         "why": {"en": "Averages can be compared even when the spreads differ.", "es": "Los promedios se pueden comparar aunque las variaciones difieran."}},
+        {"right": true, "text": {"en": "Leave \"assume equal variances\" unticked", "es": "Dejar sin marcar \"suponer varianzas iguales\""},
+         "why": {"en": "Welch's test, the default, works in both cases and costs almost nothing.", "es": "La prueba de Welch, la predeterminada, sirve en los dos casos y casi no cuesta nada."}}
+      ]
+    },
+    {
+      "text": {"en": "All parts of supplier A were measured on Monday and all of B on Friday. The test finds a difference. What is still unknown?", "es": "Todas las piezas del proveedor A se midieron el lunes y todas las de B el viernes. La prueba encuentra una diferencia. ¿Qué sigue sin saberse?"},
+      "options": [
+        {"right": true, "text": {"en": "Whether it comes from the supplier or the day", "es": "Si viene del proveedor o del día"},
+         "why": {"en": "The test only says that the groups differ. Mix the order of measuring so the day touches both.", "es": "La prueba solo dice que los grupos difieren. Mezcla el orden al medir para que el día toque a ambos."}},
+        {"text": {"en": "Which of the two has the larger average", "es": "Cuál de los dos tiene el promedio mayor"},
+         "why": {"en": "The sign of the difference tells you.", "es": "Eso lo dice el signo de la diferencia."}},
+        {"text": {"en": "Whether the difference is larger than chance would give", "es": "Si la diferencia es mayor que la que daría el azar"},
+         "why": {"en": "That is just what the test did answer.", "es": "Eso es justo lo que la prueba sí contestó."}}
+      ]
+    },
+    {
+      "text": {"en": "Why report the interval and not only the p-value?", "es": "¿Por qué reportar el intervalo y no solo el valor p?"},
+      "options": [
+        {"right": true, "text": {"en": "It says how large the difference may be", "es": "Dice qué tan grande puede ser la diferencia"},
+         "why": {"en": "A decision needs the size: half a newton and five newtons can have the same p-value.", "es": "Una decisión necesita el tamaño: medio newton y cinco newtons pueden tener el mismo valor p."}},
+        {"text": {"en": "It doesn't depend on the sample size", "es": "No depende del tamaño de la muestra"},
+         "why": {"en": "It does: more data make it narrower.", "es": "Sí depende: con más datos se cierra."}},
+        {"text": {"en": "It is always more accurate than the p-value", "es": "Siempre es más exacto que el valor p"},
+         "why": {"en": "Both come from the same calculation. The interval says more.", "es": "Los dos salen del mismo cálculo. El intervalo dice más."}}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "Humidity and scratches have a correlation of 0.7 over a month. What can you conclude?", "es": "La humedad y los rayones tienen una correlación de 0.7 en un mes. ¿Qué puedes concluir?"},
+      "options": [
+        {"text": {"en": "A dehumidifier will remove the scratches", "es": "Un deshumidificador quitará los rayones"},
+         "why": {"en": "Only if humidity is the cause, which is still a guess.", "es": "Solo si la humedad es la causa, y eso aún es una suposición."}},
+        {"text": {"en": "Humidity causes 70% of the scratches", "es": "La humedad causa 70% de los rayones"},
+         "why": {"en": "A correlation is not a percent of anything, and it doesn't show a cause.", "es": "Una correlación no es un porcentaje de nada, y no muestra una causa."}},
+        {"right": true, "text": {"en": "They rise and fall together, for some reason", "es": "Suben y bajan juntos, por alguna razón"},
+         "why": {"en": "Humidity may cause scratches, or both may follow the season or the product mix. Only a trial settles it.", "es": "La humedad puede causar rayones, o ambos pueden seguir la temporada o la mezcla de productos. Solo un ensayo lo resuelve."}}
+      ]
+    },
+    {
+      "text": {"en": "A correlation comes out at 0.02. Can you stop looking at the pair?", "es": "Una correlación sale en 0.02. ¿Puedes dejar de mirar ese par?"},
+      "options": [
+        {"text": {"en": "Yes: near 0 means that the two are unrelated", "es": "Sí: cerca de 0 significa que no tienen relación"},
+         "why": {"en": "It means no straight-line relation. Others are possible.", "es": "Significa que no hay relación en línea recta. Puede haber otras."}},
+        {"right": true, "text": {"en": "Not before drawing the scatterplot", "es": "No sin antes dibujar la gráfica de dispersión"},
+         "why": {"en": "A curve that goes up and then down gives a correlation near 0 and is a strong relation.", "es": "Una curva que sube y luego baja da una correlación cercana a 0 y es una relación fuerte."}},
+        {"text": {"en": "Yes, if there were more than 30 points", "es": "Sí, si había más de 30 puntos"},
+         "why": {"en": "The number of points doesn't turn a curve into a line.", "es": "La cantidad de puntos no convierte una curva en recta."}}
+      ]
+    },
+    {
+      "text": {"en": "One point far from the rest raises the correlation from 0.1 to 0.8. What is the honest thing to do?", "es": "Un punto lejos de los demás sube la correlación de 0.1 a 0.8. ¿Qué es lo honesto?"},
+      "options": [
+        {"text": {"en": "Report 0.8, since it uses all the data", "es": "Informar 0.8, porque usa todos los datos"},
+         "why": {"en": "A reader would picture a cloud that follows a line, and there isn't one.", "es": "El lector imaginaría una nube que sigue una línea, y no la hay."}},
+        {"text": {"en": "Delete the point and report 0.1", "es": "Borrar el punto e informar 0.1"},
+         "why": {"en": "It could be the only reading that shows the relation. Find out first.", "es": "Podría ser la única lectura que muestra la relación. Averígualo primero."}},
+        {"right": true, "text": {"en": "Check that point, and report both figures", "es": "Revisar ese punto e informar las dos cifras"},
+         "why": {"en": "The relation hangs on a single reading. Say so, and look for more data out there.", "es": "La relación depende de una sola lectura. Dilo, y busca más datos en esa zona."}}
+      ]
+    }
+  ]
+}

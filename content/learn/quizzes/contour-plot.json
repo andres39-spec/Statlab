@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "On a contour plot, the lines are very close together on the left. What happens there?", "es": "En una gráfica de contorno, las líneas están muy juntas a la izquierda. ¿Qué pasa ahí?"},
+      "options": [
+        {"text": {"en": "The result is at its highest", "es": "El resultado está en lo más alto"},
+         "why": {"en": "The number on the lines says how high; the spacing says how steep.", "es": "El número de las líneas dice qué tan alto; la separación, qué tan empinado."}},
+        {"text": {"en": "More runs were made in that part", "es": "Se hicieron más corridas en esa parte"},
+         "why": {"en": "The lines come from the values, not from where the runs were.", "es": "Las líneas salen de los valores, no de dónde estuvieron las corridas."}},
+        {"right": true, "text": {"en": "A small change of settings moves the result a lot", "es": "Un cambio pequeño de ajustes mueve mucho el resultado"},
+         "why": {"en": "As on a map, close lines are a steep slope: a bad place to run a process.", "es": "Como en un mapa, líneas juntas son una pendiente fuerte: mal lugar para operar un proceso."}}
+      ]
+    },
+    {
+      "text": {"en": "Two points on the same contour line have different settings. What do they share?", "es": "Dos puntos en la misma línea de contorno tienen ajustes distintos. ¿Qué comparten?"},
+      "options": [
+        {"right": true, "text": {"en": "The same expected result", "es": "El mismo resultado esperado"},
+         "why": {"en": "So you can choose the cheaper or the faster of the two.", "es": "Así que puedes elegir el más barato o el más rápido."}},
+        {"text": {"en": "The same temperature", "es": "La misma temperatura"},
+         "why": {"en": "Then they would lie on a straight line across the plot, not along a contour.", "es": "Entonces estarían en una recta a lo ancho de la gráfica, no en un contorno."}},
+        {"text": {"en": "The same cost", "es": "El mismo costo"},
+         "why": {"en": "The plot knows nothing about cost. That is your part of the choice.", "es": "La gráfica no sabe de costos. Esa parte de la elección es tuya."}}
+      ]
+    },
+    {
+      "text": {"en": "Where would you rather run the process?", "es": "¿Dónde preferirías operar el proceso?"},
+      "options": [
+        {"text": {"en": "On a narrow peak, for the best value of all", "es": "En una cima angosta, por el mejor valor de todos"},
+         "why": {"en": "You would seldom be exactly on it.", "es": "Rara vez estarías justo en ella."}},
+        {"text": {"en": "On the edge of the region that was tried", "es": "En el borde de la región probada"},
+         "why": {"en": "Half of the drift would take you where nobody has looked.", "es": "La mitad de la deriva te llevaría a donde nadie ha visto."}},
+        {"right": true, "text": {"en": "On a wide plateau, a little below the peak", "es": "En una meseta amplia, un poco abajo de la cima"},
+         "why": {"en": "The settings always drift. On a plateau, that hardly shows in the product.", "es": "Los ajustes siempre se mueven. En una meseta, eso casi no se nota en el producto."}}
+      ]
+    }
+  ]
+}

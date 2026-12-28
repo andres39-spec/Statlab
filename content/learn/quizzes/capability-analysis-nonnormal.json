@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "Runout can't be below 0 and has a long right tail. The normal analysis gives a Ppk of 1.1 against an upper limit. What do you suspect?", "es": "El descentrado no puede ser menor que 0 y tiene una cola larga a la derecha. El análisis normal da un Ppk de 1.1 contra un límite superior. ¿Qué sospechas?"},
+      "options": [
+        {"text": {"en": "The true figure is higher", "es": "Que la cifra real es mayor"},
+         "why": {"en": "That would be so with the limit on the short side.", "es": "Sería así con el límite del lado corto."}},
+        {"text": {"en": "It makes no difference which curve is used", "es": "Que da igual qué curva se use"},
+         "why": {"en": "Far out in the tail, the curve is all you have.", "es": "Lejos en la cola, la curva es todo lo que tienes."}},
+        {"right": true, "text": {"en": "The true figure is lower", "es": "Que la cifra real es menor"},
+         "why": {"en": "The limit is on the side of the long tail, where the bell curve promises too little.", "es": "El límite está del lado de la cola larga, donde la campana promete muy poco."}}
+      ]
+    },
+    {
+      "text": {"en": "Three curves fit the data about equally, and their estimates run from 200 to 2,000 parts per million. What do you report?", "es": "Tres curvas se ajustan casi igual y sus estimaciones van de 200 a 2,000 partes por millón. ¿Qué informas?"},
+      "options": [
+        {"right": true, "text": {"en": "That range, and that the tail is uncertain", "es": "Ese rango, y que la cola es incierta"},
+         "why": {"en": "The data hold few values out there. More of them, or the reason for the shape, will narrow it.", "es": "Los datos tienen pocos valores allá. Más datos, o la razón de la forma, lo cerrarán."}},
+        {"text": {"en": "The average of the three estimates", "es": "El promedio de las tres estimaciones"},
+         "why": {"en": "An average of guesses hides how far apart they are.", "es": "Un promedio de suposiciones esconde lo separadas que están."}},
+        {"text": {"en": "The 200, from the curve that treats you best", "es": "Las 200, de la curva que más te favorece"},
+         "why": {"en": "The customer will count the parts.", "es": "El cliente va a contar las piezas."}}
+      ]
+    },
+    {
+      "text": {"en": "What should come before choosing a curve?", "es": "¿Qué debe venir antes de elegir una curva?"},
+      "options": [
+        {"text": {"en": "Rounding the data to fewer digits", "es": "Redondear los datos a menos cifras"},
+         "why": {"en": "That only loses information.", "es": "Eso solo pierde información."}},
+        {"text": {"en": "Removing the values in the long tail", "es": "Quitar los valores de la cola larga"},
+         "why": {"en": "Those are the ones that reach the limit.", "es": "Esos son los que llegan al límite."}},
+        {"right": true, "text": {"en": "Checking that the process is steady", "es": "Revisar que el proceso sea estable"},
+         "why": {"en": "A drift or two mixed machines also look \"not normal\", and no curve cures that.", "es": "Una deriva o dos máquinas mezcladas también se ven \"no normales\", y ninguna curva cura eso."}}
+      ]
+    }
+  ]
+}

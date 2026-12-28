@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "The plan takes 50 parts and accepts the lot with 0 or 1 bad. A lot with 2% bad is accepted about 74% of the time. What does that tell you?", "es": "El plan toma 50 piezas y acepta el lote con 0 o 1 mala. Un lote con 2% de malas se acepta cerca de 74% de las veces. ¿Qué te dice eso?"},
+      "options": [
+        {"text": {"en": "The plan is wrong in 74% of the lots", "es": "El plan se equivoca en 74% de los lotes"},
+         "why": {"en": "It accepts them. Whether that is wrong depends on what you agreed.", "es": "Los acepta. Si eso está mal depende de lo acordado."}},
+        {"right": true, "text": {"en": "Accepting a lot doesn't show that it is below 2%", "es": "Aceptar un lote no muestra que tenga menos de 2%"},
+         "why": {"en": "Read the whole OC curve to know what a plan lets through.", "es": "Lee toda la curva OC para saber qué deja pasar un plan."}},
+        {"text": {"en": "The accepted lots have at most one bad part each", "es": "Los lotes aceptados tienen a lo más una pieza mala"},
+         "why": {"en": "The sample had at most one. The lot may have hundreds.", "es": "La muestra tuvo a lo más una. El lote puede tener cientos."}}
+      ]
+    },
+    {
+      "text": {"en": "The supplier's process is steady at 1% bad. What does sampling its lots do?", "es": "El proceso del proveedor está estable en 1% de malas. ¿Qué hace muestrear sus lotes?"},
+      "options": [
+        {"text": {"en": "It drives the supplier's process below 1%", "es": "Lleva el proceso del proveedor abajo de 1%"},
+         "why": {"en": "Only a change to the process does that.", "es": "Eso solo lo hace un cambio al proceso."}},
+        {"right": true, "text": {"en": "It picks lots almost at random", "es": "Escoge lotes casi al azar"},
+         "why": {"en": "All lots are alike, so the rejected ones are no worse than the accepted.", "es": "Todos los lotes son iguales, así que los rechazados no son peores que los aceptados."}},
+        {"text": {"en": "It lowers the 1% by sorting out the bad lots", "es": "Baja el 1% separando los lotes malos"},
+         "why": {"en": "There are no bad lots to sort out.", "es": "No hay lotes malos que separar."}}
+      ]
+    },
+    {
+      "text": {"en": "Someone wants to use \"10% of every lot\" as the rule. What happens?", "es": "Alguien quiere usar como regla \"10% de cada lote\". ¿Qué pasa?"},
+      "options": [
+        {"text": {"en": "It is the same as a plan with a sample of ten parts", "es": "Es lo mismo que un plan con una muestra de diez piezas"},
+         "why": {"en": "Only for lots of 100.", "es": "Solo en lotes de 100."}},
+        {"right": true, "text": {"en": "Small lots get a weak check and large ones a strict one", "es": "Los lotes chicos se revisan poco y los grandes de más"},
+         "why": {"en": "Protection depends on the number of parts taken, hardly on the share of the lot.", "es": "La protección depende del número de piezas, casi nada de la parte del lote."}},
+        {"text": {"en": "All the lots get the same protection, whatever their size", "es": "Todos los lotes tienen la misma protección, sin importar tamaño"},
+         "why": {"en": "10 parts from 100 and 1,000 from 10,000 are not alike.", "es": "10 piezas de 100 y 1,000 de 10,000 no son lo mismo."}}
+      ]
+    }
+  ]
+}

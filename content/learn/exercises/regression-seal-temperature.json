@@ -1,0 +1,60 @@
+{
+  "slug": {"en": "regression-seal-temperature", "es": "regresion-temperatura-de-sellado"},
+  "title": {"en": "How hot must the sealer be?", "es": "¿Qué tan caliente debe estar la selladora?"},
+  "description": {"en": "Practice a fitted line plot of seal strength against temperature, predict a new seal and find where the line stops being valid.", "es": "Practica una gráfica de línea ajustada de la resistencia del sello contra la temperatura, predice un sello nuevo y ve dónde deja de valer la línea."},
+  "article": "fitted-line-plot",
+  "story": {"en": "A bag sealer ran 20 trials between 210 and 250 °C, in random order, and each seal was pulled apart. The customer asks for seals of at least 6.5 N. The night shift wants to run at 280 °C \"to be safe\".", "es": "Una selladora de bolsas hizo 20 ensayos entre 210 y 250 °C, en orden aleatorio, y cada sello se jaló hasta abrirlo. El cliente pide sellos de al menos 6.5 N. El turno de noche quiere trabajar a 280 °C \"para estar seguros\"."},
+  "columns": [
+    {"key": "temperature", "name": {"en": "Temperature (°C)", "es": "Temperatura (°C)"}, "values": [210, 212, 214, 216, 218, 221, 223, 225, 227, 229, 231, 233, 235, 237, 239, 242, 244, 246, 248, 250]},
+    {"key": "strength", "name": {"en": "Seal strength (N)", "es": "Resistencia del sello (N)"}, "values": [5.2, 5.3, 5.5, 5.5, 6.1, 6.3, 7.0, 6.4, 8.1, 5.9, 7.5, 8.1, 7.8, 7.8, 8.3, 9.0, 9.5, 8.5, 9.5, 9.3]}
+  ],
+  "task": {"en": "How does temperature move the strength? Is 235 °C enough? What about 280 °C?", "es": "¿Cómo mueve la temperatura la resistencia? ¿Bastan 235 °C? ¿Y 280 °C?"},
+  "run": [
+    {"en": "Open {menu:stat.regression.fitted-line} with **Seal strength (N)** as the response and **Temperature (°C)** as the predictor, a straight line.", "es": "Abre {menu:stat.regression.fitted-line} con **Resistencia del sello (N)** como respuesta y **Temperatura (°C)** como predictor, línea recta."},
+    {"en": "Ask for a prediction at 235.", "es": "Pide una predicción en 235."}
+  ],
+  "steps": [
+    {"command": "stat.regression.fitted-line", "settings": {"response": "$strength", "predictor": "$temperature", "model": "linear", "level": 95, "predict": [235]}}
+  ],
+  "questions": [
+    {
+      "text": {"en": "How much does the strength rise for each extra °C, in N?", "es": "¿Cuánto sube la resistencia por cada °C más, en N?"},
+      "answer": 0.111, "tolerance": 0.002, "unit": {"en": "N", "es": "N"}, "from": "1:/tables/0/rows/1/1",
+      "why": {"en": "The slope of the line. Ten degrees more give about 1.1 N.", "es": "La pendiente de la línea. Diez grados más dan cerca de 1.1 N."},
+      "hint": {"en": "Read the coefficient in the row of the temperature.", "es": "Lee el coeficiente en el renglón de la temperatura."},
+      "traps": [{"value": -18.1, "why": {"en": "That is the constant, where the line would cross 0 °C. No sealer runs there, so it means nothing by itself.", "es": "Esa es la constante, donde la línea cruzaría 0 °C. Ninguna selladora trabaja ahí, así que sola no significa nada."}}]
+    },
+    {
+      "text": {"en": "What is the lowest strength to expect of a single new seal at 235 °C (95% prediction interval), in N?", "es": "¿Cuál es la menor resistencia que se espera de un sello nuevo a 235 °C (intervalo de predicción de 95%), en N?"},
+      "answer": 6.79, "tolerance": 0.03, "unit": {"en": "N", "es": "N"}, "from": "1:/tables/3/rows/0/5",
+      "why": {"en": "A new seal at 235 °C should fall between 6.79 and 8.98 N, above the 6.5 N asked for.", "es": "Un sello nuevo a 235 °C debería caer entre 6.79 y 8.98 N, arriba de los 6.5 N que piden."},
+      "hint": {"en": "Read the lower end of the prediction interval (PI), not of the confidence interval (CI).", "es": "Lee el extremo inferior del intervalo de predicción (IP), no el del intervalo de confianza (IC)."},
+      "traps": [{"value": 7.63, "why": {"en": "That is the confidence interval: where the average of many seals lies. The customer receives seals one by one.", "es": "Ese es el intervalo de confianza: dónde está el promedio de muchos sellos. El cliente recibe los sellos uno por uno."}}]
+    },
+    {
+      "text": {"en": "What do you tell the night shift about 280 °C?", "es": "¿Qué le dices al turno de noche sobre 280 °C?"},
+      "options": [
+        {"text": {"en": "They may, as long as the R² of the line stays above 80%", "es": "Pueden, siempre que el R² de la línea siga arriba de 80%"},
+         "why": {"en": "R² describes how well the line follows the 20 trials. It gives no license beyond them.", "es": "El R² describe qué tan bien sigue la línea a los 20 ensayos. No da permiso más allá de ellos."}},
+        {"text": {"en": "The line gives about 12.9 N at 280 °C, so it is the safest choice of all", "es": "La línea da unos 12.9 N a 280 °C, así que es la opción más segura"},
+         "why": {"en": "The arithmetic is right and the conclusion is not: a line fitted from 210 to 250 °C says nothing about 280.", "es": "La cuenta es correcta y la conclusión no: una línea ajustada de 210 a 250 °C no dice nada de 280."}},
+        {"right": true, "text": {"en": "No seal was tried above 250 °C, so nobody knows", "es": "No se probó ningún sello arriba de 250 °C, así que nadie sabe"},
+         "why": {"en": "The line describes 210 to 250 °C. Past that the film may burn and the strength fall.", "es": "La línea describe de 210 a 250 °C. Más allá la película puede quemarse y la resistencia caer."}}
+      ]
+    },
+    {
+      "text": {"en": "Why was the order of the trials random?", "es": "¿Por qué el orden de los ensayos fue aleatorio?"},
+      "options": [
+        {"text": {"en": "So the points come out evenly spread along the line on the graph", "es": "Para que los puntos queden repartidos a lo largo de la línea en la gráfica"},
+         "why": {"en": "The temperatures chosen do that, in any order.", "es": "Eso lo hacen las temperaturas elegidas, en cualquier orden."}},
+        {"right": true, "text": {"en": "So anything that drifts during the day isn't mistaken for heat", "es": "Para no confundir con calor algo que cambia durante el día"},
+         "why": {"en": "With the hot trials last, a sealer warming up or a new roll of film would move with the temperature.", "es": "Con los ensayos calientes al final, una selladora que se calienta o un rollo nuevo se movería junto con la temperatura."}},
+        {"text": {"en": "Because the calculation of the line requires a random order", "es": "Porque el cálculo de la línea exige un orden aleatorio"},
+         "why": {"en": "The calculation gives the same line in any order. The meaning is what changes.", "es": "El cálculo da la misma línea en cualquier orden. Lo que cambia es el significado."}}
+      ]
+    }
+  ],
+  "givens": ["0.001", "1.1", "6.5", "6.8", "12.9", "210", "250", "255", "260", "280", "232", "80"],
+  "plain": {"en": "Hotter seals are stronger, and steadily so: every ten degrees add about 1.1 N between 210 and 250 °C. At 235 °C a new seal should hold between 6.8 and 9 N, so nearly every one passes the 6.5 N that the customer wants.\n\nRun at 235 °C. As for 280 °C, no trial went that far, and film burns at some point. If the shift needs more strength, try 255 and 260 °C with a few bags first, and look at them.", "es": "Los sellos más calientes son más fuertes, y de manera constante: cada diez grados suman cerca de 1.1 N entre 210 y 250 °C. A 235 °C un sello nuevo debería aguantar entre 6.8 y 9 N, así que casi todos pasan los 6.5 N que quiere el cliente.\n\nTrabajen a 235 °C. En cuanto a 280 °C, ningún ensayo llegó hasta ahí, y la película en algún punto se quema. Si el turno necesita más resistencia, que pruebe antes 255 y 260 °C con unas cuantas bolsas, y las revise."},
+  "details": {"en": "Strength = −18.1171 + 0.11064·temperature, with p < 0.001, S = 0.508035 N and R² 88.67% (R²(pred) 86.86%). At 235 °C the fit is 7.8832 N, its 95% confidence interval 7.62523 to 8.14117 and its prediction interval 6.78512 to 8.98127 N.\n\nRows 9 and 10, at 227 and 229 °C, have standardized residuals of 2.23 and −2.66: two in twenty is more than expected, so look at those bags. The lower prediction limit crosses 6.5 N a little above 232 °C.", "es": "Resistencia = −18.1171 + 0.11064·temperatura, con p < 0.001, S = 0.508035 N y R² 88.67% (R²(pred) 86.86%). A 235 °C el ajuste es 7.8832 N, su intervalo de confianza de 95% de 7.62523 a 8.14117 y su intervalo de predicción de 6.78512 a 8.98127 N.\n\nLas filas 9 y 10, a 227 y 229 °C, tienen residuos estandarizados de 2.23 y −2.66: dos de veinte es más de lo esperado, así que revisa esas bolsas. El límite inferior de predicción cruza 6.5 N un poco arriba de 232 °C."}
+}

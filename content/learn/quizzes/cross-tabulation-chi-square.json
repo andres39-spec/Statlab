@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "What does the chi-square test compare in the table?", "es": "¿Qué compara la prueba chi-cuadrada en la tabla?"},
+      "options": [
+        {"right": true, "text": {"en": "The counts found with those of an equal mix", "es": "Los conteos hallados con los de una mezcla igual"},
+         "why": {"en": "The expected count of a cell is its row total times its column total over the grand total.", "es": "El conteo esperado de una celda es el total de su renglón por el de su columna entre el gran total."}},
+        {"text": {"en": "The largest cell in the table with the smallest one", "es": "La celda más grande de la tabla con la más pequeña"},
+         "why": {"en": "All the cells count, each against its own expected count.", "es": "Todas las celdas cuentan, cada una contra su propio conteo esperado."}},
+        {"text": {"en": "The percents of each row with 100%", "es": "Los porcentajes de cada renglón con 100%"},
+         "why": {"en": "It works on counts, never on percents.", "es": "Trabaja con conteos, nunca con porcentajes."}}
+      ]
+    },
+    {
+      "text": {"en": "A colleague runs the test on the percents of the table instead of the counts. What is wrong?", "es": "Un colega corre la prueba con los porcentajes de la tabla y no con los conteos. ¿Qué está mal?"},
+      "options": [
+        {"right": true, "text": {"en": "Percents hide how many cases there were", "es": "Los porcentajes esconden cuántos casos hubo"},
+         "why": {"en": "60% of 5 and 60% of 5,000 are very different evidence.", "es": "60% de 5 y 60% de 5,000 son evidencias muy distintas."}},
+        {"text": {"en": "Percents must be written as decimals first", "es": "Los porcentajes se deben escribir antes como decimales"},
+         "why": {"en": "The answer would be just as wrong.", "es": "La respuesta estaría igual de mal."}},
+        {"text": {"en": "Nothing: the percents carry the same information", "es": "Nada: los porcentajes llevan la misma información"},
+         "why": {"en": "They carry the shape and lose the amount.", "es": "Llevan la forma y pierden la cantidad."}}
+      ]
+    },
+    {
+      "text": {"en": "Several cells have expected counts under 5. What should you do?", "es": "Varias celdas tienen conteos esperados menores que 5. ¿Qué haces?"},
+      "options": [
+        {"text": {"en": "Delete those cells and test the rest of the table", "es": "Borrar esas celdas y probar el resto de la tabla"},
+         "why": {"en": "That changes the question and the totals.", "es": "Eso cambia la pregunta y los totales."}},
+        {"text": {"en": "Multiply all the counts by 10 to get past 5", "es": "Multiplicar todos los conteos por 10 para pasar de 5"},
+         "why": {"en": "That invents evidence.", "es": "Eso inventa evidencia."}},
+        {"right": true, "text": {"en": "Join categories that belong together, or get more data", "es": "Unir categorías afines o juntar más datos"},
+         "why": {"en": "The approximation is poor there. For a 2 × 2 table read Fisher's exact test.", "es": "Ahí la aproximación es mala. En una tabla de 2 × 2 lee la prueba exacta de Fisher."}}
+      ]
+    }
+  ]
+}

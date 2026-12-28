@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "A gauge reads a 10.00 mm master as 10.05 every time, on any day and with any operator. What does it have?", "es": "Un calibrador lee 10.05 en un patrón de 10.00 mm todas las veces, cualquier día y con cualquier operador. ¿Qué tiene?"},
+      "options": [
+        {"text": {"en": "Poor reproducibility between the operators", "es": "Mala reproducibilidad entre los operadores"},
+         "why": {"en": "All operators read the same, so the difference isn't between them.", "es": "Todos los operadores leen lo mismo, así que la diferencia no está entre ellos."}},
+        {"right": true, "text": {"en": "Bias, and good repeatability", "es": "Sesgo, y buena repetibilidad"},
+         "why": {"en": "It is wrong by the same amount every time. Setting its zero may be all it needs.", "es": "Se equivoca siempre por lo mismo. Tal vez baste con ajustar su cero."}},
+        {"text": {"en": "Good accuracy, since it always gives the same number", "es": "Buena exactitud, porque siempre da el mismo número"},
+         "why": {"en": "The same number isn't the right one: it is 0.05 mm off.", "es": "El mismo número no es el correcto: está 0.05 mm desviado."}}
+      ]
+    },
+    {
+      "text": {"en": "Why study the measurement before studying the process?", "es": "¿Por qué estudiar la medición antes que el proceso?"},
+      "options": [
+        {"text": {"en": "Auditors ask for the measurement study first, before anything else", "es": "Los auditores piden primero el estudio de medición, antes que nada"},
+         "why": {"en": "They may, and it would still be the right order without them.", "es": "Tal vez, y aun sin ellos sería el orden correcto."}},
+        {"right": true, "text": {"en": "The data you'll use hold the gauge's errors too", "es": "Los datos que usarás traen también los errores del calibrador"},
+         "why": {"en": "With a poor gauge, half the variation you chase could be the gauge itself.", "es": "Con un mal calibrador, la mitad de la variación que persigues podría ser del propio calibrador."}},
+        {"text": {"en": "A gauge study also shows whether the process is in control", "es": "Un estudio del calibrador también muestra si el proceso está en control"},
+         "why": {"en": "It uses a few chosen parts, so it says little about the process over time.", "es": "Usa unas pocas piezas elegidas, así que dice poco del proceso en el tiempo."}}
+      ]
+    },
+    {
+      "text": {"en": "A calibration sticker says the micrometer passed last week. Does that settle whether it suits your part?", "es": "Una etiqueta de calibración dice que el micrómetro pasó la semana pasada. ¿Eso resuelve si sirve para tu pieza?"},
+      "options": [
+        {"text": {"en": "Yes, if it reads to more decimals than the drawing asks for", "es": "Sí, si lee más decimales de los que pide el plano"},
+         "why": {"en": "Fine digits can still jump from one reading to the next.", "es": "Unas cifras finas pueden igual saltar de una lectura a otra."}},
+        {"right": true, "text": {"en": "No: it was checked on masters, in a lab", "es": "No: se revisó con patrones, en un laboratorio"},
+         "why": {"en": "Your parts, your people and your fixture add variation that calibration never sees.", "es": "Tus piezas, tu gente y tu dispositivo agregan variación que la calibración nunca ve."}},
+        {"text": {"en": "Yes, as long as the date on the sticker hasn't passed", "es": "Sí, mientras no se venza la fecha de la etiqueta"},
+         "why": {"en": "The date tells when to calibrate again, not how it behaves on your part.", "es": "La fecha dice cuándo volver a calibrar, no cómo se comporta en tu pieza."}}
+      ]
+    }
+  ]
+}

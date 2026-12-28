@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "When do you need a nested study instead of a crossed one?", "es": "¿Cuándo necesitas un estudio anidado en lugar de uno cruzado?"},
+      "options": [
+        {"right": true, "text": {"en": "When the test destroys the part", "es": "Cuando el ensayo destruye la pieza"},
+         "why": {"en": "A bar pulled until it breaks can't be passed on to the next operator.", "es": "Una barra jalada hasta romperse no se le puede pasar al siguiente operador."}},
+        {"text": {"en": "When the parts are too heavy to move", "es": "Cuando las piezas son muy pesadas para moverlas"},
+         "why": {"en": "Then the operators can go to the parts.", "es": "Entonces los operadores pueden ir a las piezas."}},
+        {"text": {"en": "When there are more than three operators", "es": "Cuando hay más de tres operadores"},
+         "why": {"en": "A crossed study takes any number of operators.", "es": "Un estudio cruzado acepta cualquier número de operadores."}}
+      ]
+    },
+    {
+      "text": {"en": "Repeatability comes out large in a tensile test. What else could it hold besides the machine's error?", "es": "La repetibilidad sale grande en un ensayo de tensión. ¿Qué más puede traer además del error de la máquina?"},
+      "options": [
+        {"text": {"en": "The differences between the operators", "es": "Las diferencias entre los operadores"},
+         "why": {"en": "Those are in reproducibility.", "es": "Esas están en la reproducibilidad."}},
+        {"text": {"en": "The bias of the machine", "es": "El sesgo de la máquina"},
+         "why": {"en": "A bias moves all the readings alike and no R&R study sees it.", "es": "Un sesgo mueve igual todas las lecturas y ningún estudio R&R lo ve."}},
+        {"right": true, "text": {"en": "Real differences between the specimens of a part", "es": "Diferencias reales entre las probetas de una pieza"},
+         "why": {"en": "No specimen is tested twice, so the two can't be told apart. Cut them side by side.", "es": "Ninguna probeta se prueba dos veces, así que no se pueden separar. Córtalas una junto a otra."}}
+      ]
+    },
+    {
+      "text": {"en": "Why does a nested study have no part × operator interaction?", "es": "¿Por qué un estudio anidado no tiene interacción pieza × operador?"},
+      "options": [
+        {"right": true, "text": {"en": "No two operators ever test the same part", "es": "Nunca dos operadores prueban la misma pieza"},
+         "why": {"en": "To see that Ana and Luis differ only on thin parts, both must measure thin parts, the same ones.", "es": "Para ver que Ana y Luis difieren solo en piezas delgadas, ambos deben medir las mismas piezas delgadas."}},
+        {"text": {"en": "It is left out to keep the report short", "es": "Se omite para que el reporte sea corto"},
+         "why": {"en": "It can't be worked out from these data.", "es": "No se puede calcular con estos datos."}},
+        {"text": {"en": "The interaction is always 0 in destructive tests", "es": "La interacción siempre es 0 en ensayos destructivos"},
+         "why": {"en": "It may be there. This design can't see it.", "es": "Puede existir. Este diseño no la puede ver."}}
+      ]
+    }
+  ]
+}

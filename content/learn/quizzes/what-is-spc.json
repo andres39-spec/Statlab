@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "text": {"en": "A plant inspects every part at the end of the line and scraps the bad ones. What would SPC add?", "es": "Una planta inspecciona todas las piezas al final de la línea y tira las malas. ¿Qué agregaría el SPC?"},
+      "options": [
+        {"right": true, "text": {"en": "A warning while the process starts to change", "es": "Un aviso cuando el proceso empieza a cambiar"},
+         "why": {"en": "Inspection finds the bad part after it was paid for. A chart shows the drift before the parts go bad.", "es": "La inspección encuentra la pieza mala cuando ya se pagó. Una gráfica muestra la deriva antes de que salgan malas."}},
+        {"text": {"en": "A faster way of sorting the good parts from the bad", "es": "Una manera más rápida de separar las buenas de las malas"},
+         "why": {"en": "SPC doesn't sort parts. It watches the process that makes them.", "es": "El SPC no separa piezas. Vigila el proceso que las hace."}},
+        {"text": {"en": "A guarantee that no bad part reaches the customer", "es": "Una garantía de que ninguna pieza mala llega al cliente"},
+         "why": {"en": "It lowers the chance. A steady process can still make bad parts if its spread is too wide.", "es": "Baja la probabilidad. Un proceso estable aún puede hacer piezas malas si varía demasiado."}}
+      ]
+    },
+    {
+      "text": {"en": "The chart has been steady for a month and the supervisor asks for the reason behind every small rise. What do you answer?", "es": "La gráfica lleva un mes estable y el supervisor pide la razón de cada pequeña subida. ¿Qué respondes?"},
+      "options": [
+        {"text": {"en": "Tighten the limits, so that small rises count as signals", "es": "Cerrar los límites, para que las subidas pequeñas cuenten como señal"},
+         "why": {"en": "That creates false alarms by design.", "es": "Eso crea falsas alarmas a propósito."}},
+        {"right": true, "text": {"en": "There isn't one to find: the process moves that much by itself", "es": "No hay una que encontrar: el proceso se mueve así por sí solo"},
+         "why": {"en": "Many small causes add up to that. Hunting each rise wastes time and invites needless adjustments.", "es": "Muchas causas pequeñas suman eso. Perseguir cada subida gasta tiempo e invita a ajustes innecesarios."}},
+        {"text": {"en": "Give a likely reason each time, so the record is complete and tidy", "es": "Dar cada vez una razón probable, para que el registro quede completo"},
+         "why": {"en": "Invented causes lead to invented fixes.", "es": "Las causas inventadas llevan a arreglos inventados."}}
+      ]
+    },
+    {
+      "text": {"en": "Who is best placed to react to a signal on the chart?", "es": "¿Quién está en mejor posición para reaccionar a una señal de la gráfica?"},
+      "options": [
+        {"text": {"en": "The statistician, who understands the limits best", "es": "El estadístico, que entiende mejor los límites"},
+         "why": {"en": "The limits are the easy part. The cause is on the floor.", "es": "Los límites son lo fácil. La causa está en el piso."}},
+        {"text": {"en": "The customer, who receives the parts in the end", "es": "El cliente, que al final recibe las piezas"},
+         "why": {"en": "By then the parts are made.", "es": "Para entonces las piezas ya están hechas."}},
+        {"right": true, "text": {"en": "The person running the process, with a plan to follow", "es": "Quien opera el proceso, con un plan que seguir"},
+         "why": {"en": "They know what just changed. A chart kept in an office is read too late.", "es": "Sabe qué acaba de cambiar. Una gráfica guardada en una oficina se lee demasiado tarde."}}
+      ]
+    }
+  ]
+}

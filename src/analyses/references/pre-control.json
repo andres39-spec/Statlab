@@ -1,0 +1,7245 @@
+{
+ "source": "scripts/references/preControl.py (mpmath at 30 digits, rules traced by hand)",
+ "cases": [
+  {
+   "name": "The Learn article’s shafts",
+   "input": {
+    "lsl": 11.94,
+    "usl": 12.06,
+    "readings": [
+     12.036,
+     12.021,
+     12.008,
+     11.992,
+     12.017,
+     12.004,
+     12.011,
+     11.994,
+     12.019,
+     12.034,
+     12.025,
+     12.016,
+     12.038,
+     12.044,
+     12.002,
+     11.996,
+     12.009,
+     11.989,
+     12.005,
+     11.998,
+     12.007
+    ]
+   },
+   "output": {
+    "sides": "both",
+    "lsl": 11.94,
+    "usl": 12.06,
+    "center": 12.0,
+    "lowerLine": 11.969999999999999,
+    "upperLine": 12.030000000000001,
+    "zones": [
+     "yellowHigh",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "yellowHigh",
+     "green",
+     "green",
+     "yellowHigh",
+     "yellowHigh",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green"
+    ],
+    "steps": [
+     {
+      "phase": "qualification",
+      "readings": [
+       0
+      ],
+      "decision": "restart",
+      "count": 0,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       1
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       2
+      ],
+      "decision": "count",
+      "count": 2,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       3
+      ],
+      "decision": "count",
+      "count": 3,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       4
+      ],
+      "decision": "count",
+      "count": 4,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       5
+      ],
+      "decision": "qualified",
+      "count": 5,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       6,
+       7
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       8,
+       9
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       10,
+       11
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       12,
+       13
+      ],
+      "decision": "adjust",
+      "count": null,
+      "side": "high"
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       14
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       15
+      ],
+      "decision": "count",
+      "count": 2,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       16
+      ],
+      "decision": "count",
+      "count": 3,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       17
+      ],
+      "decision": "count",
+      "count": 4,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       18
+      ],
+      "decision": "qualified",
+      "count": 5,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       19,
+       20
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     }
+    ],
+    "readings": 21,
+    "greens": 17,
+    "yellows": 4,
+    "reds": 0,
+    "pairs": 5,
+    "stretches": [
+     4
+    ],
+    "pairsBetween": 4.0,
+    "running": true,
+    "count": null,
+    "estimate": {
+     "n": 21,
+     "mean": 12.012619047619047,
+     "sd": 0.015907470542094976,
+     "cpk": 0.9928448870521018
+    },
+    "table": [
+     {
+      "pGreen": 0.8663855974622838,
+      "pYellow": 0.13091460647445594,
+      "pRed": 0.002699796063260189,
+      "pContinue": 0.9774690625839012,
+      "pAdjust": 0.008569317094180831,
+      "pStop": 0.013961620321918014,
+      "pQualify": 0.4881531773809222,
+      "pCatch": 0.31798194420630105,
+      "cpk": 1.0,
+      "own": false,
+      "mean": 12.0,
+      "sigma": 0.020000000000000167
+     },
+     {
+      "pGreen": 0.9539571201357033,
+      "pYellow": 0.04597680656903791,
+      "pRed": 6.607329525880483e-05,
+      "pContinue": 0.997753991032876,
+      "pAdjust": 0.0010569333711433638,
+      "pStop": 0.001189075595980627,
+      "pQualify": 0.7900312479356915,
+      "pCatch": 0.2730529576506777,
+      "cpk": 1.33,
+      "own": false,
+      "mean": 12.0,
+      "sigma": 0.01503759398496253
+     },
+     {
+      "pGreen": 0.9877548606615049,
+      "pYellow": 0.012244595038140526,
+      "pRed": 5.443003545711639e-07,
+      "pContinue": 0.9998489812919391,
+      "pAdjust": 7.496505382402779e-05,
+      "pStop": 7.605365423690726e-05,
+      "pQualify": 0.9402554890387395,
+      "pCatch": 0.2561228384870105,
+      "cpk": 1.67,
+      "own": false,
+      "mean": 12.0,
+      "sigma": 0.011976047904191716
+     },
+     {
+      "pGreen": 0.9973002039367398,
+      "pYellow": 0.002699794090084899,
+      "pRed": 1.973175290075396e-09,
+      "pContinue": 0.9999927071655206,
+      "pAdjust": 3.644444064428674e-06,
+      "pStop": 3.648390415004931e-06,
+      "pQualify": 0.9865737121516254,
+      "pCatch": 0.25134989901555416,
+      "cpk": 2.0,
+      "own": false,
+      "mean": 12.0,
+      "sigma": 0.010000000000000083
+     },
+     {
+      "pGreen": 0.8590313959565361,
+      "pYellow": 0.13951795630601088,
+      "pRed": 0.0014506477374530034,
+      "pContinue": 0.9776355487721462,
+      "pAdjust": 0.018463486719210245,
+      "pStop": 0.0039009645086435464,
+      "pQualify": 0.46778380674274894,
+      "pCatch": 0.2797300279021479,
+      "cpk": 0.9928448870521018,
+      "own": true,
+      "mean": 12.012619047619047,
+      "sigma": 0.015907470542094976
+     }
+    ],
+    "qualified": 2,
+    "continues": 4,
+    "adjustments": 1,
+    "stops": 0,
+    "variationStops": 0,
+    "qualificationAdjustments": 0
+   }
+  },
+  {
+   "name": "Every decision, by hand",
+   "input": {
+    "lsl": 6,
+    "usl": 14,
+    "readings": [
+     10,
+     13,
+     12.5,
+     7,
+     10,
+     10.5,
+     9,
+     11,
+     9.5,
+     13,
+     7,
+     15,
+     10,
+     10,
+     10,
+     10,
+     10,
+     12.5,
+     13.5,
+     8,
+     12,
+     6,
+     14,
+     10,
+     5.9,
+     10,
+     10,
+     9
+    ]
+   },
+   "output": {
+    "sides": "both",
+    "lsl": 6,
+    "usl": 14,
+    "center": 10.0,
+    "lowerLine": 8.0,
+    "upperLine": 12.0,
+    "zones": [
+     "green",
+     "yellowHigh",
+     "yellowHigh",
+     "yellowLow",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "yellowHigh",
+     "yellowLow",
+     "redHigh",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "yellowHigh",
+     "yellowHigh",
+     "green",
+     "green",
+     "yellowLow",
+     "yellowHigh",
+     "green",
+     "redLow",
+     "green",
+     "green",
+     "green"
+    ],
+    "steps": [
+     {
+      "phase": "qualification",
+      "readings": [
+       0
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       1
+      ],
+      "decision": "restart",
+      "count": 0,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       2
+      ],
+      "decision": "adjust",
+      "count": 0,
+      "side": "high"
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       3
+      ],
+      "decision": "restart",
+      "count": 0,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       4
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       5
+      ],
+      "decision": "count",
+      "count": 2,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       6
+      ],
+      "decision": "count",
+      "count": 3,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       7
+      ],
+      "decision": "count",
+      "count": 4,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       8
+      ],
+      "decision": "qualified",
+      "count": 5,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       9,
+       10
+      ],
+      "decision": "stopVariation",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       11
+      ],
+      "decision": "adjust",
+      "count": 0,
+      "side": "high"
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       12
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       13
+      ],
+      "decision": "count",
+      "count": 2,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       14
+      ],
+      "decision": "count",
+      "count": 3,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       15
+      ],
+      "decision": "count",
+      "count": 4,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       16
+      ],
+      "decision": "qualified",
+      "count": 5,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       17,
+       18
+      ],
+      "decision": "adjust",
+      "count": null,
+      "side": "high"
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       19
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       20
+      ],
+      "decision": "count",
+      "count": 2,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       21
+      ],
+      "decision": "restart",
+      "count": 0,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       22
+      ],
+      "decision": "adjust",
+      "count": 0,
+      "side": "high"
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       23
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       24
+      ],
+      "decision": "adjust",
+      "count": 0,
+      "side": "low"
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       25
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       26
+      ],
+      "decision": "count",
+      "count": 2,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       27
+      ],
+      "decision": "count",
+      "count": 3,
+      "side": null
+     }
+    ],
+    "readings": 28,
+    "greens": 17,
+    "yellows": 9,
+    "reds": 2,
+    "pairs": 2,
+    "stretches": [
+     1,
+     1
+    ],
+    "pairsBetween": 1.0,
+    "running": false,
+    "count": 3,
+    "estimate": {
+     "n": 28,
+     "mean": 10.3,
+     "sd": 2.30570949954592,
+     "cpk": 0.5349040430185253
+    },
+    "table": [
+     {
+      "pGreen": 0.8663855974622838,
+      "pYellow": 0.13091460647445594,
+      "pRed": 0.002699796063260189,
+      "pContinue": 0.9774690625839012,
+      "pAdjust": 0.008569317094180831,
+      "pStop": 0.013961620321918014,
+      "pQualify": 0.4881531773809222,
+      "pCatch": 0.31798194420630105,
+      "cpk": 1.0,
+      "own": false,
+      "mean": 10.0,
+      "sigma": 1.3333333333333333
+     },
+     {
+      "pGreen": 0.9539571201357033,
+      "pYellow": 0.04597680656903791,
+      "pRed": 6.607329525880483e-05,
+      "pContinue": 0.997753991032876,
+      "pAdjust": 0.0010569333711433638,
+      "pStop": 0.001189075595980627,
+      "pQualify": 0.7900312479356915,
+      "pCatch": 0.2730529576506777,
+      "cpk": 1.33,
+      "own": false,
+      "mean": 10.0,
+      "sigma": 1.0025062656641603
+     },
+     {
+      "pGreen": 0.9877548606615049,
+      "pYellow": 0.012244595038140526,
+      "pRed": 5.443003545711639e-07,
+      "pContinue": 0.9998489812919391,
+      "pAdjust": 7.496505382402779e-05,
+      "pStop": 7.605365423690726e-05,
+      "pQualify": 0.9402554890387395,
+      "pCatch": 0.2561228384870105,
+      "cpk": 1.67,
+      "own": false,
+      "mean": 10.0,
+      "sigma": 0.7984031936127745
+     },
+     {
+      "pGreen": 0.9973002039367398,
+      "pYellow": 0.002699794090084899,
+      "pRed": 1.973175290075396e-09,
+      "pContinue": 0.9999927071655206,
+      "pAdjust": 3.644444064428674e-06,
+      "pStop": 3.648390415004931e-06,
+      "pQualify": 0.9865737121516254,
+      "pCatch": 0.25134989901555416,
+      "cpk": 2.0,
+      "own": false,
+      "mean": 10.0,
+      "sigma": 0.6666666666666666
+     },
+     {
+      "pGreen": 0.6102749104125578,
+      "pYellow": 0.3043512962823177,
+      "pRed": 0.08537379330512446,
+      "pContinue": 0.7439113864243301,
+      "pAdjust": 0.04746836167716693,
+      "pStop": 0.20862025189850303,
+      "pQualify": 0.08465012001296189,
+      "pCatch": 0.4742413060003549,
+      "cpk": 0.5349040430185253,
+      "own": true,
+      "mean": 10.3,
+      "sigma": 2.30570949954592
+     }
+    ],
+    "qualified": 2,
+    "continues": 0,
+    "adjustments": 1,
+    "stops": 0,
+    "variationStops": 1,
+    "qualificationAdjustments": 4
+   }
+  },
+  {
+   "name": "A red while running, a pair left incomplete",
+   "input": {
+    "lsl": 6,
+    "usl": 14,
+    "readings": [
+     10,
+     10,
+     10,
+     10,
+     10,
+     11,
+     9,
+     14.2,
+     10,
+     10,
+     10,
+     10,
+     10,
+     10,
+     11,
+     9,
+     10,
+     9,
+     10.5
+    ]
+   },
+   "output": {
+    "sides": "both",
+    "lsl": 6,
+    "usl": 14,
+    "center": 10.0,
+    "lowerLine": 8.0,
+    "upperLine": 12.0,
+    "zones": [
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "redHigh",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green"
+    ],
+    "steps": [
+     {
+      "phase": "qualification",
+      "readings": [
+       0
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       1
+      ],
+      "decision": "count",
+      "count": 2,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       2
+      ],
+      "decision": "count",
+      "count": 3,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       3
+      ],
+      "decision": "count",
+      "count": 4,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       4
+      ],
+      "decision": "qualified",
+      "count": 5,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       5,
+       6
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       7,
+       8
+      ],
+      "decision": "stop",
+      "count": null,
+      "side": "high"
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       9
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       10
+      ],
+      "decision": "count",
+      "count": 2,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       11
+      ],
+      "decision": "count",
+      "count": 3,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       12
+      ],
+      "decision": "count",
+      "count": 4,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       13
+      ],
+      "decision": "qualified",
+      "count": 5,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       14,
+       15
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       16,
+       17
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       18
+      ],
+      "decision": "incomplete",
+      "count": null,
+      "side": null
+     }
+    ],
+    "readings": 19,
+    "greens": 18,
+    "yellows": 0,
+    "reds": 1,
+    "pairs": 4,
+    "stretches": [
+     2
+    ],
+    "pairsBetween": 2.0,
+    "running": true,
+    "count": null,
+    "estimate": {
+     "n": 19,
+     "mean": 10.194736842105263,
+     "sd": 1.1097916141783486,
+     "cpk": 1.1429362381429367
+    },
+    "table": [
+     {
+      "pGreen": 0.8663855974622838,
+      "pYellow": 0.13091460647445594,
+      "pRed": 0.002699796063260189,
+      "pContinue": 0.9774690625839012,
+      "pAdjust": 0.008569317094180831,
+      "pStop": 0.013961620321918014,
+      "pQualify": 0.4881531773809222,
+      "pCatch": 0.31798194420630105,
+      "cpk": 1.0,
+      "own": false,
+      "mean": 10.0,
+      "sigma": 1.3333333333333333
+     },
+     {
+      "pGreen": 0.9539571201357033,
+      "pYellow": 0.04597680656903791,
+      "pRed": 6.607329525880483e-05,
+      "pContinue": 0.997753991032876,
+      "pAdjust": 0.0010569333711433638,
+      "pStop": 0.001189075595980627,
+      "pQualify": 0.7900312479356915,
+      "pCatch": 0.2730529576506777,
+      "cpk": 1.33,
+      "own": false,
+      "mean": 10.0,
+      "sigma": 1.0025062656641603
+     },
+     {
+      "pGreen": 0.9877548606615049,
+      "pYellow": 0.012244595038140526,
+      "pRed": 5.443003545711639e-07,
+      "pContinue": 0.9998489812919391,
+      "pAdjust": 7.496505382402779e-05,
+      "pStop": 7.605365423690726e-05,
+      "pQualify": 0.9402554890387395,
+      "pCatch": 0.2561228384870105,
+      "cpk": 1.67,
+      "own": false,
+      "mean": 10.0,
+      "sigma": 0.7984031936127745
+     },
+     {
+      "pGreen": 0.9973002039367398,
+      "pYellow": 0.002699794090084899,
+      "pRed": 1.973175290075396e-09,
+      "pContinue": 0.9999927071655206,
+      "pAdjust": 3.644444064428674e-06,
+      "pStop": 3.648390415004931e-06,
+      "pQualify": 0.9865737121516254,
+      "pCatch": 0.25134989901555416,
+      "cpk": 2.0,
+      "own": false,
+      "mean": 10.0,
+      "sigma": 0.6666666666666666
+     },
+     {
+      "pGreen": 0.9241099820383415,
+      "pYellow": 0.07550840725746255,
+      "pRed": 0.00038161070419593556,
+      "pContinue": 0.9935354046517788,
+      "pAdjust": 0.003234207023782547,
+      "pStop": 0.0032303883244385895,
+      "pQualify": 0.6739354587281114,
+      "pCatch": 0.2859070530589082,
+      "cpk": 1.1429362381429367,
+      "own": true,
+      "mean": 10.194736842105263,
+      "sigma": 1.1097916141783486
+     }
+    ],
+    "qualified": 2,
+    "continues": 3,
+    "adjustments": 0,
+    "stops": 1,
+    "variationStops": 0,
+    "qualificationAdjustments": 0
+   }
+  },
+  {
+   "name": "Missing readings",
+   "input": {
+    "lsl": 6,
+    "usl": 14,
+    "readings": [
+     null,
+     10,
+     10,
+     null,
+     10,
+     10,
+     10,
+     null,
+     11.5,
+     12.5,
+     null,
+     10.2,
+     9.1
+    ]
+   },
+   "output": {
+    "sides": "both",
+    "lsl": 6,
+    "usl": 14,
+    "center": 10.0,
+    "lowerLine": 8.0,
+    "upperLine": 12.0,
+    "zones": [
+     null,
+     "green",
+     "green",
+     null,
+     "green",
+     "green",
+     "green",
+     null,
+     "green",
+     "yellowHigh",
+     null,
+     "green",
+     "green"
+    ],
+    "steps": [
+     {
+      "phase": "qualification",
+      "readings": [
+       1
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       2
+      ],
+      "decision": "count",
+      "count": 2,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       4
+      ],
+      "decision": "count",
+      "count": 3,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       5
+      ],
+      "decision": "count",
+      "count": 4,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       6
+      ],
+      "decision": "qualified",
+      "count": 5,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       8,
+       9
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       11,
+       12
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     }
+    ],
+    "readings": 9,
+    "greens": 8,
+    "yellows": 1,
+    "reds": 0,
+    "pairs": 2,
+    "stretches": [],
+    "pairsBetween": null,
+    "running": true,
+    "count": null,
+    "estimate": {
+     "n": 9,
+     "mean": 10.366666666666667,
+     "sd": 1.0087120500916007,
+     "cpk": 1.2006509796340101
+    },
+    "table": [
+     {
+      "pGreen": 0.8663855974622838,
+      "pYellow": 0.13091460647445594,
+      "pRed": 0.002699796063260189,
+      "pContinue": 0.9774690625839012,
+      "pAdjust": 0.008569317094180831,
+      "pStop": 0.013961620321918014,
+      "pQualify": 0.4881531773809222,
+      "pCatch": 0.31798194420630105,
+      "cpk": 1.0,
+      "own": false,
+      "mean": 10.0,
+      "sigma": 1.3333333333333333
+     },
+     {
+      "pGreen": 0.9539571201357033,
+      "pYellow": 0.04597680656903791,
+      "pRed": 6.607329525880483e-05,
+      "pContinue": 0.997753991032876,
+      "pAdjust": 0.0010569333711433638,
+      "pStop": 0.001189075595980627,
+      "pQualify": 0.7900312479356915,
+      "pCatch": 0.2730529576506777,
+      "cpk": 1.33,
+      "own": false,
+      "mean": 10.0,
+      "sigma": 1.0025062656641603
+     },
+     {
+      "pGreen": 0.9877548606615049,
+      "pYellow": 0.012244595038140526,
+      "pRed": 5.443003545711639e-07,
+      "pContinue": 0.9998489812919391,
+      "pAdjust": 7.496505382402779e-05,
+      "pStop": 7.605365423690726e-05,
+      "pQualify": 0.9402554890387395,
+      "pCatch": 0.2561228384870105,
+      "cpk": 1.67,
+      "own": false,
+      "mean": 10.0,
+      "sigma": 0.7984031936127745
+     },
+     {
+      "pGreen": 0.9973002039367398,
+      "pYellow": 0.002699794090084899,
+      "pRed": 1.973175290075396e-09,
+      "pContinue": 0.9999927071655206,
+      "pAdjust": 3.644444064428674e-06,
+      "pStop": 3.648390415004931e-06,
+      "pQualify": 0.9865737121516254,
+      "pCatch": 0.25134989901555416,
+      "cpk": 2.0,
+      "own": false,
+      "mean": 10.0,
+      "sigma": 0.6666666666666666
+     },
+     {
+      "pGreen": 0.9378184399083962,
+      "pYellow": 0.06201615130870484,
+      "pRed": 0.00016540878289893662,
+      "pContinue": 0.9958232067711235,
+      "pAdjust": 0.0028503649674790003,
+      "pStop": 0.0013264282613975858,
+      "pQualify": 0.7254272060937843,
+      "pCatch": 0.2737338951289416,
+      "cpk": 1.2006509796340101,
+      "own": true,
+      "mean": 10.366666666666667,
+      "sigma": 1.0087120500916007
+     }
+    ],
+    "qualified": 1,
+    "continues": 2,
+    "adjustments": 0,
+    "stops": 0,
+    "variationStops": 0,
+    "qualificationAdjustments": 0
+   }
+  },
+  {
+   "name": "An upper limit alone (flatness)",
+   "input": {
+    "usl": 0.1,
+    "readings": [
+     0.021,
+     0.034,
+     0.018,
+     0.027,
+     0.04,
+     0.031,
+     0.044,
+     0.052,
+     0.061,
+     0.012,
+     0.025,
+     0.03,
+     0.019,
+     0.022,
+     0.035,
+     0.105,
+     0.02
+    ]
+   },
+   "output": {
+    "sides": "upper",
+    "lsl": null,
+    "usl": 0.1,
+    "center": 0.0,
+    "lowerLine": null,
+    "upperLine": 0.05,
+    "zones": [
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "yellowHigh",
+     "yellowHigh",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "redHigh",
+     "green"
+    ],
+    "steps": [
+     {
+      "phase": "qualification",
+      "readings": [
+       0
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       1
+      ],
+      "decision": "count",
+      "count": 2,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       2
+      ],
+      "decision": "count",
+      "count": 3,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       3
+      ],
+      "decision": "count",
+      "count": 4,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       4
+      ],
+      "decision": "qualified",
+      "count": 5,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       5,
+       6
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       7,
+       8
+      ],
+      "decision": "adjust",
+      "count": null,
+      "side": "high"
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       9
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       10
+      ],
+      "decision": "count",
+      "count": 2,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       11
+      ],
+      "decision": "count",
+      "count": 3,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       12
+      ],
+      "decision": "count",
+      "count": 4,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       13
+      ],
+      "decision": "qualified",
+      "count": 5,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       14,
+       15
+      ],
+      "decision": "stop",
+      "count": null,
+      "side": "high"
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       16
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     }
+    ],
+    "readings": 17,
+    "greens": 14,
+    "yellows": 2,
+    "reds": 1,
+    "pairs": 3,
+    "stretches": [
+     2,
+     1
+    ],
+    "pairsBetween": 1.5,
+    "running": false,
+    "count": 1,
+    "estimate": {
+     "n": 17,
+     "mean": 0.03505882352941177,
+     "sd": 0.022137272269396963,
+     "cpk": 0.9778557430246169
+    },
+    "table": [
+     {
+      "pGreen": 0.9331927987311419,
+      "pYellow": 0.06545730323722797,
+      "pRed": 0.0013498980316300946,
+      "pContinue": 0.9930173676143452,
+      "pAdjust": 0.004284658547090416,
+      "pStop": 0.0026979738385643904,
+      "pQualify": 0.7077125446876039,
+      "pCatch": 0.3168072012688581,
+      "cpk": 1.0,
+      "own": false,
+      "mean": 0.0,
+      "sigma": 0.03333333333333333
+     },
+     {
+      "pGreen": 0.9769785600678517,
+      "pYellow": 0.022988403284518955,
+      "pRed": 3.303664762940242e-05,
+      "pContinue": 0.9994054611105896,
+      "pAdjust": 0.0005284666855716819,
+      "pStop": 6.607220383871824e-05,
+      "pQualify": 0.8900720546988536,
+      "pCatch": 0.27302143993214834,
+      "cpk": 1.33,
+      "own": false,
+      "mean": 0.0,
+      "sigma": 0.02506265664160401
+     },
+     {
+      "pGreen": 0.9938774303307525,
+      "pYellow": 0.006122297519070263,
+      "pRed": 2.7215017728558194e-07,
+      "pContinue": 0.9999619731728074,
+      "pAdjust": 3.7482526912013896e-05,
+      "pStop": 5.443002805054449e-07,
+      "pQualify": 0.9697597221668,
+      "pCatch": 0.25612256966924757,
+      "cpk": 1.67,
+      "own": false,
+      "mean": 0.0,
+      "sigma": 0.019960079840319365
+     },
+     {
+      "pGreen": 0.9986501019683699,
+      "pYellow": 0.0013498970450424494,
+      "pRed": 9.86587645037698e-10,
+      "pContinue": 0.9999981758047924,
+      "pAdjust": 1.822222032214337e-06,
+      "pStop": 1.973175289102041e-09,
+      "pQualify": 0.9932687075072303,
+      "pCatch": 0.2513498980316301,
+      "cpk": 2.0,
+      "own": false,
+      "mean": 0.0,
+      "sigma": 0.016666666666666666
+     },
+     {
+      "pGreen": 0.7501408460599642,
+      "pYellow": 0.2481836985633194,
+      "pRed": 0.0016754553767164115,
+      "pContinue": 0.935056748164718,
+      "pAdjust": 0.061595148232568585,
+      "pStop": 0.003348103602713455,
+      "pQualify": 0.2375275940739489,
+      "pCatch": 0.26195307463912937,
+      "cpk": 0.9778557430246169,
+      "own": true,
+      "mean": 0.03505882352941177,
+      "sigma": 0.022137272269396963
+     }
+    ],
+    "qualified": 2,
+    "continues": 1,
+    "adjustments": 1,
+    "stops": 1,
+    "variationStops": 0,
+    "qualificationAdjustments": 0
+   }
+  },
+  {
+   "name": "An upper limit with a target",
+   "input": {
+    "usl": 0.1,
+    "target": 0.02,
+    "readings": [
+     0.021,
+     0.034,
+     0.018,
+     0.027,
+     0.04,
+     0.031,
+     0.044,
+     0.052,
+     0.061,
+     0.012,
+     0.025,
+     0.03,
+     0.019,
+     0.022,
+     0.035,
+     0.105,
+     0.02
+    ]
+   },
+   "output": {
+    "sides": "upper",
+    "lsl": null,
+    "usl": 0.1,
+    "center": 0.02,
+    "lowerLine": null,
+    "upperLine": 0.060000000000000005,
+    "zones": [
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "yellowHigh",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "redHigh",
+     "green"
+    ],
+    "steps": [
+     {
+      "phase": "qualification",
+      "readings": [
+       0
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       1
+      ],
+      "decision": "count",
+      "count": 2,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       2
+      ],
+      "decision": "count",
+      "count": 3,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       3
+      ],
+      "decision": "count",
+      "count": 4,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       4
+      ],
+      "decision": "qualified",
+      "count": 5,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       5,
+       6
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       7,
+       8
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       9,
+       10
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       11,
+       12
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       13,
+       14
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       15,
+       16
+      ],
+      "decision": "stop",
+      "count": null,
+      "side": "high"
+     }
+    ],
+    "readings": 17,
+    "greens": 15,
+    "yellows": 1,
+    "reds": 1,
+    "pairs": 6,
+    "stretches": [
+     6
+    ],
+    "pairsBetween": 6.0,
+    "running": false,
+    "count": 0,
+    "estimate": {
+     "n": 17,
+     "mean": 0.03505882352941177,
+     "sd": 0.022137272269396963,
+     "cpk": 0.9778557430246169
+    },
+    "table": [
+     {
+      "pGreen": 0.9331927987311419,
+      "pYellow": 0.06545730323722797,
+      "pRed": 0.0013498980316300946,
+      "pContinue": 0.9930173676143452,
+      "pAdjust": 0.004284658547090416,
+      "pStop": 0.0026979738385643904,
+      "pQualify": 0.7077125446876039,
+      "pCatch": 0.3168072012688581,
+      "cpk": 1.0,
+      "own": false,
+      "mean": 0.02,
+      "sigma": 0.02666666666666667
+     },
+     {
+      "pGreen": 0.9769785600678517,
+      "pYellow": 0.022988403284518955,
+      "pRed": 3.303664762940242e-05,
+      "pContinue": 0.9994054611105896,
+      "pAdjust": 0.0005284666855716819,
+      "pStop": 6.607220383871824e-05,
+      "pQualify": 0.8900720546988536,
+      "pCatch": 0.27302143993214834,
+      "cpk": 1.33,
+      "own": false,
+      "mean": 0.02,
+      "sigma": 0.020050125313283207
+     },
+     {
+      "pGreen": 0.9938774303307525,
+      "pYellow": 0.006122297519070263,
+      "pRed": 2.7215017728558194e-07,
+      "pContinue": 0.9999619731728074,
+      "pAdjust": 3.7482526912013896e-05,
+      "pStop": 5.443002805054449e-07,
+      "pQualify": 0.9697597221668,
+      "pCatch": 0.25612256966924757,
+      "cpk": 1.67,
+      "own": false,
+      "mean": 0.02,
+      "sigma": 0.01596806387225549
+     },
+     {
+      "pGreen": 0.9986501019683699,
+      "pYellow": 0.0013498970450424494,
+      "pRed": 9.86587645037698e-10,
+      "pContinue": 0.9999981758047924,
+      "pAdjust": 1.822222032214337e-06,
+      "pStop": 1.973175289102041e-09,
+      "pQualify": 0.9932687075072303,
+      "pCatch": 0.2513498980316301,
+      "cpk": 2.0,
+      "own": false,
+      "mean": 0.02,
+      "sigma": 0.013333333333333334
+     },
+     {
+      "pGreen": 0.8700568438880507,
+      "pYellow": 0.12826770073523286,
+      "pRed": 0.0016754553767164115,
+      "pContinue": 0.9801992933453832,
+      "pAdjust": 0.016452603051903256,
+      "pStop": 0.003348103602713455,
+      "pQualify": 0.49858377061715786,
+      "pCatch": 0.28538836307611376,
+      "cpk": 0.9778557430246169,
+      "own": true,
+      "mean": 0.03505882352941177,
+      "sigma": 0.022137272269396963
+     }
+    ],
+    "qualified": 1,
+    "continues": 5,
+    "adjustments": 0,
+    "stops": 1,
+    "variationStops": 0,
+    "qualificationAdjustments": 0
+   }
+  },
+  {
+   "name": "A lower limit with a target",
+   "input": {
+    "lsl": 20,
+    "target": 30,
+    "readings": [
+     29.5,
+     31.2,
+     28.8,
+     30.4,
+     27.9,
+     26.1,
+     24.6,
+     24.1,
+     30.2,
+     29.4,
+     31.0,
+     28.7,
+     26.9,
+     30.3,
+     19.4,
+     30.1
+    ]
+   },
+   "output": {
+    "sides": "lower",
+    "lsl": 20,
+    "usl": null,
+    "center": 30.0,
+    "lowerLine": 25.0,
+    "upperLine": null,
+    "zones": [
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "yellowLow",
+     "yellowLow",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "redLow",
+     "green"
+    ],
+    "steps": [
+     {
+      "phase": "qualification",
+      "readings": [
+       0
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       1
+      ],
+      "decision": "count",
+      "count": 2,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       2
+      ],
+      "decision": "count",
+      "count": 3,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       3
+      ],
+      "decision": "count",
+      "count": 4,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       4
+      ],
+      "decision": "qualified",
+      "count": 5,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       5,
+       6
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       7,
+       8
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       9,
+       10
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       11,
+       12
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       13,
+       14
+      ],
+      "decision": "stop",
+      "count": null,
+      "side": "low"
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       15
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     }
+    ],
+    "readings": 16,
+    "greens": 13,
+    "yellows": 2,
+    "reds": 1,
+    "pairs": 5,
+    "stretches": [
+     5
+    ],
+    "pairsBetween": 5.0,
+    "running": false,
+    "count": 1,
+    "estimate": {
+     "n": 16,
+     "mean": 28.0375,
+     "sd": 3.166675438584342,
+     "cpk": 0.8460502879525869
+    },
+    "table": [
+     {
+      "pGreen": 0.9331927987311419,
+      "pYellow": 0.06545730323722797,
+      "pRed": 0.0013498980316300946,
+      "pContinue": 0.9930173676143452,
+      "pAdjust": 0.004284658547090416,
+      "pStop": 0.0026979738385643904,
+      "pQualify": 0.7077125446876039,
+      "pCatch": 0.3168072012688581,
+      "cpk": 1.0,
+      "own": false,
+      "mean": 30.0,
+      "sigma": 3.3333333333333335
+     },
+     {
+      "pGreen": 0.9769785600678517,
+      "pYellow": 0.022988403284518955,
+      "pRed": 3.303664762940242e-05,
+      "pContinue": 0.9994054611105896,
+      "pAdjust": 0.0005284666855716819,
+      "pStop": 6.607220383871824e-05,
+      "pQualify": 0.8900720546988536,
+      "pCatch": 0.27302143993214834,
+      "cpk": 1.33,
+      "own": false,
+      "mean": 30.0,
+      "sigma": 2.506265664160401
+     },
+     {
+      "pGreen": 0.9938774303307525,
+      "pYellow": 0.006122297519070263,
+      "pRed": 2.7215017728558194e-07,
+      "pContinue": 0.9999619731728074,
+      "pAdjust": 3.7482526912013896e-05,
+      "pStop": 5.443002805054449e-07,
+      "pQualify": 0.9697597221668,
+      "pCatch": 0.25612256966924757,
+      "cpk": 1.67,
+      "own": false,
+      "mean": 30.0,
+      "sigma": 1.9960079840319362
+     },
+     {
+      "pGreen": 0.9986501019683699,
+      "pYellow": 0.0013498970450424494,
+      "pRed": 9.86587645037698e-10,
+      "pContinue": 0.9999981758047924,
+      "pAdjust": 1.822222032214337e-06,
+      "pStop": 1.973175289102041e-09,
+      "pQualify": 0.9932687075072303,
+      "pCatch": 0.2513498980316301,
+      "cpk": 2.0,
+      "own": false,
+      "mean": 30.0,
+      "sigma": 1.6666666666666667
+     },
+     {
+      "pGreen": 0.8312729815183301,
+      "pYellow": 0.16315502179795846,
+      "pRed": 0.0055719966837114625,
+      "pContinue": 0.9622674926417281,
+      "pAdjust": 0.0266195611378923,
+      "pStop": 0.011112946220379633,
+      "pQualify": 0.39693402250313387,
+      "pCatch": 0.30717456652697234,
+      "cpk": 0.8460502879525869,
+      "own": true,
+      "mean": 28.0375,
+      "sigma": 3.166675438584342
+     }
+    ],
+    "qualified": 1,
+    "continues": 4,
+    "adjustments": 0,
+    "stops": 1,
+    "variationStops": 0,
+    "qualificationAdjustments": 0
+   }
+  },
+  {
+   "name": "A billion off",
+   "input": {
+    "lsl": 1000000000.006,
+    "usl": 1000000000.014,
+    "readings": [
+     1000000000.01,
+     1000000000.013,
+     1000000000.0125,
+     1000000000.007,
+     1000000000.01,
+     1000000000.0105,
+     1000000000.009,
+     1000000000.011,
+     1000000000.0095,
+     1000000000.013,
+     1000000000.007,
+     1000000000.015,
+     1000000000.01,
+     1000000000.01,
+     1000000000.01,
+     1000000000.01,
+     1000000000.01,
+     1000000000.0125,
+     1000000000.0135,
+     1000000000.00805,
+     1000000000.01195,
+     1000000000.00605,
+     1000000000.01395,
+     1000000000.01,
+     1000000000.0059,
+     1000000000.01,
+     1000000000.01,
+     1000000000.009
+    ]
+   },
+   "output": {
+    "sides": "both",
+    "lsl": 1000000000.006,
+    "usl": 1000000000.014,
+    "center": 1000000000.01,
+    "lowerLine": 1000000000.008,
+    "upperLine": 1000000000.0120001,
+    "zones": [
+     "green",
+     "yellowHigh",
+     "yellowHigh",
+     "yellowLow",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "yellowHigh",
+     "yellowLow",
+     "redHigh",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "yellowHigh",
+     "yellowHigh",
+     "green",
+     "green",
+     "yellowLow",
+     "yellowHigh",
+     "green",
+     "redLow",
+     "green",
+     "green",
+     "green"
+    ],
+    "steps": [
+     {
+      "phase": "qualification",
+      "readings": [
+       0
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       1
+      ],
+      "decision": "restart",
+      "count": 0,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       2
+      ],
+      "decision": "adjust",
+      "count": 0,
+      "side": "high"
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       3
+      ],
+      "decision": "restart",
+      "count": 0,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       4
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       5
+      ],
+      "decision": "count",
+      "count": 2,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       6
+      ],
+      "decision": "count",
+      "count": 3,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       7
+      ],
+      "decision": "count",
+      "count": 4,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       8
+      ],
+      "decision": "qualified",
+      "count": 5,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       9,
+       10
+      ],
+      "decision": "stopVariation",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       11
+      ],
+      "decision": "adjust",
+      "count": 0,
+      "side": "high"
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       12
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       13
+      ],
+      "decision": "count",
+      "count": 2,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       14
+      ],
+      "decision": "count",
+      "count": 3,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       15
+      ],
+      "decision": "count",
+      "count": 4,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       16
+      ],
+      "decision": "qualified",
+      "count": 5,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       17,
+       18
+      ],
+      "decision": "adjust",
+      "count": null,
+      "side": "high"
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       19
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       20
+      ],
+      "decision": "count",
+      "count": 2,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       21
+      ],
+      "decision": "restart",
+      "count": 0,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       22
+      ],
+      "decision": "adjust",
+      "count": 0,
+      "side": "high"
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       23
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       24
+      ],
+      "decision": "adjust",
+      "count": 0,
+      "side": "low"
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       25
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       26
+      ],
+      "decision": "count",
+      "count": 2,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       27
+      ],
+      "decision": "count",
+      "count": 3,
+      "side": null
+     }
+    ],
+    "readings": 28,
+    "greens": 17,
+    "yellows": 9,
+    "reds": 2,
+    "pairs": 2,
+    "stretches": [
+     1,
+     1
+    ],
+    "pairsBetween": 1.0,
+    "running": false,
+    "count": 3,
+    "estimate": {
+     "n": 28,
+     "mean": 1000000000.0103,
+     "sd": 0.0022961399955967105,
+     "cpk": 0.5371427364175861
+    },
+    "table": [
+     {
+      "pGreen": 0.8663855974622838,
+      "pYellow": 0.13091460647445594,
+      "pRed": 0.002699796063260189,
+      "pContinue": 0.9774690625839012,
+      "pAdjust": 0.008569317094180831,
+      "pStop": 0.013961620321918014,
+      "pQualify": 0.4881531773809222,
+      "pCatch": 0.31798194420630105,
+      "cpk": 1.0,
+      "own": false,
+      "mean": 1000000000.01,
+      "sigma": 0.0013333360354105632
+     },
+     {
+      "pGreen": 0.9539571201357033,
+      "pYellow": 0.04597680656903791,
+      "pRed": 6.607329525880483e-05,
+      "pContinue": 0.997753991032876,
+      "pAdjust": 0.0010569333711433638,
+      "pStop": 0.001189075595980627,
+      "pQualify": 0.7900312479356915,
+      "pCatch": 0.2730529576506777,
+      "cpk": 1.33,
+      "own": false,
+      "mean": 1000000000.01,
+      "sigma": 0.0010025082973011753
+     },
+     {
+      "pGreen": 0.9877548606615049,
+      "pYellow": 0.012244595038140526,
+      "pRed": 5.443003545711639e-07,
+      "pContinue": 0.9998489812919391,
+      "pAdjust": 7.496505382402779e-05,
+      "pStop": 7.605365423690726e-05,
+      "pQualify": 0.9402554890387395,
+      "pCatch": 0.2561228384870105,
+      "cpk": 1.67,
+      "own": false,
+      "mean": 1000000000.01,
+      "sigma": 0.0007984048116230917
+     },
+     {
+      "pGreen": 0.9973002039367398,
+      "pYellow": 0.002699794090084899,
+      "pRed": 1.973175290075396e-09,
+      "pContinue": 0.9999927071655206,
+      "pAdjust": 3.644444064428674e-06,
+      "pStop": 3.648390415004931e-06,
+      "pQualify": 0.9865737121516254,
+      "pCatch": 0.25134989901555416,
+      "cpk": 2.0,
+      "own": false,
+      "mean": 1000000000.01,
+      "sigma": 0.0006666680177052816
+     },
+     {
+      "pGreen": 0.6122168062570321,
+      "pYellow": 0.30368417043965423,
+      "pRed": 0.08409902330331366,
+      "pContinue": 0.746650523738323,
+      "pAdjust": 0.04727785876866207,
+      "pStop": 0.20607161749301492,
+      "pQualify": 0.08600550242638341,
+      "pCatch": 0.4727626615741902,
+      "cpk": 0.5371427364175861,
+      "own": true,
+      "mean": 1000000000.0103,
+      "sigma": 0.0022961399955967105
+     }
+    ],
+    "qualified": 2,
+    "continues": 0,
+    "adjustments": 1,
+    "stops": 0,
+    "variationStops": 1,
+    "qualificationAdjustments": 4
+   }
+  },
+  {
+   "name": "Values near 1e-150",
+   "input": {
+    "lsl": 1.194e-149,
+    "usl": 1.206e-149,
+    "readings": [
+     1.2036e-149,
+     1.2021000000000001e-149,
+     1.2007999999999999e-149,
+     1.1992e-149,
+     1.2016999999999999e-149,
+     1.2003999999999999e-149,
+     1.2011e-149,
+     1.1994e-149,
+     1.2019e-149,
+     1.2034000000000002e-149,
+     1.2025e-149,
+     1.2016e-149,
+     1.2038e-149,
+     1.2044e-149,
+     1.2002000000000002e-149,
+     1.1996e-149,
+     1.2009e-149,
+     1.1989000000000002e-149,
+     1.2005e-149,
+     1.1998e-149,
+     1.2007e-149
+    ]
+   },
+   "output": {
+    "sides": "both",
+    "lsl": 1.194e-149,
+    "usl": 1.206e-149,
+    "center": 1.2e-149,
+    "lowerLine": 1.197e-149,
+    "upperLine": 1.203e-149,
+    "zones": [
+     "yellowHigh",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "yellowHigh",
+     "green",
+     "green",
+     "yellowHigh",
+     "yellowHigh",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green"
+    ],
+    "steps": [
+     {
+      "phase": "qualification",
+      "readings": [
+       0
+      ],
+      "decision": "restart",
+      "count": 0,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       1
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       2
+      ],
+      "decision": "count",
+      "count": 2,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       3
+      ],
+      "decision": "count",
+      "count": 3,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       4
+      ],
+      "decision": "count",
+      "count": 4,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       5
+      ],
+      "decision": "qualified",
+      "count": 5,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       6,
+       7
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       8,
+       9
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       10,
+       11
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       12,
+       13
+      ],
+      "decision": "adjust",
+      "count": null,
+      "side": "high"
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       14
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       15
+      ],
+      "decision": "count",
+      "count": 2,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       16
+      ],
+      "decision": "count",
+      "count": 3,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       17
+      ],
+      "decision": "count",
+      "count": 4,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       18
+      ],
+      "decision": "qualified",
+      "count": 5,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       19,
+       20
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     }
+    ],
+    "readings": 21,
+    "greens": 17,
+    "yellows": 4,
+    "reds": 0,
+    "pairs": 5,
+    "stretches": [
+     4
+    ],
+    "pairsBetween": 4.0,
+    "running": true,
+    "count": null,
+    "estimate": {
+     "n": 21,
+     "mean": 1.2012619047619047e-149,
+     "sd": 1.5907470542095069e-152,
+     "cpk": 0.992844887052081
+    },
+    "table": [
+     {
+      "pGreen": 0.8663855974622838,
+      "pYellow": 0.13091460647445594,
+      "pRed": 0.002699796063260189,
+      "pContinue": 0.9774690625839012,
+      "pAdjust": 0.008569317094180831,
+      "pStop": 0.013961620321918014,
+      "pQualify": 0.4881531773809222,
+      "pCatch": 0.31798194420630105,
+      "cpk": 1.0,
+      "own": false,
+      "mean": 1.2e-149,
+      "sigma": 2.0000000000000073e-152
+     },
+     {
+      "pGreen": 0.9539571201357033,
+      "pYellow": 0.04597680656903791,
+      "pRed": 6.607329525880483e-05,
+      "pContinue": 0.997753991032876,
+      "pAdjust": 0.0010569333711433638,
+      "pStop": 0.001189075595980627,
+      "pQualify": 0.7900312479356915,
+      "pCatch": 0.2730529576506777,
+      "cpk": 1.33,
+      "own": false,
+      "mean": 1.2e-149,
+      "sigma": 1.503759398496246e-152
+     },
+     {
+      "pGreen": 0.9877548606615049,
+      "pYellow": 0.012244595038140526,
+      "pRed": 5.443003545711639e-07,
+      "pContinue": 0.9998489812919391,
+      "pAdjust": 7.496505382402779e-05,
+      "pStop": 7.605365423690726e-05,
+      "pQualify": 0.9402554890387395,
+      "pCatch": 0.2561228384870105,
+      "cpk": 1.67,
+      "own": false,
+      "mean": 1.2e-149,
+      "sigma": 1.1976047904191662e-152
+     },
+     {
+      "pGreen": 0.9973002039367398,
+      "pYellow": 0.002699794090084899,
+      "pRed": 1.973175290075396e-09,
+      "pContinue": 0.9999927071655206,
+      "pAdjust": 3.644444064428674e-06,
+      "pStop": 3.648390415004931e-06,
+      "pQualify": 0.9865737121516254,
+      "pCatch": 0.25134989901555416,
+      "cpk": 2.0,
+      "own": false,
+      "mean": 1.2e-149,
+      "sigma": 1.0000000000000037e-152
+     },
+     {
+      "pGreen": 0.8590313959565268,
+      "pYellow": 0.13951795630601993,
+      "pRed": 0.0014506477374532994,
+      "pContinue": 0.9776355487721431,
+      "pAdjust": 0.018463486719212715,
+      "pStop": 0.003900964508644196,
+      "pQualify": 0.46778380674272346,
+      "pCatch": 0.27973002790214924,
+      "cpk": 0.992844887052081,
+      "own": true,
+      "mean": 1.2012619047619047e-149,
+      "sigma": 1.5907470542095069e-152
+     }
+    ],
+    "qualified": 2,
+    "continues": 4,
+    "adjustments": 1,
+    "stops": 0,
+    "variationStops": 0,
+    "qualificationAdjustments": 0
+   }
+  },
+  {
+   "name": "A single reading",
+   "input": {
+    "lsl": 11.94,
+    "usl": 12.06,
+    "readings": [
+     12.0
+    ]
+   },
+   "output": {
+    "sides": "both",
+    "lsl": 11.94,
+    "usl": 12.06,
+    "center": 12.0,
+    "lowerLine": 11.969999999999999,
+    "upperLine": 12.030000000000001,
+    "zones": [
+     "green"
+    ],
+    "steps": [
+     {
+      "phase": "qualification",
+      "readings": [
+       0
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     }
+    ],
+    "readings": 1,
+    "greens": 1,
+    "yellows": 0,
+    "reds": 0,
+    "pairs": 0,
+    "stretches": [],
+    "pairsBetween": null,
+    "running": false,
+    "count": 1,
+    "estimate": null,
+    "table": [
+     {
+      "pGreen": 0.8663855974622838,
+      "pYellow": 0.13091460647445594,
+      "pRed": 0.002699796063260189,
+      "pContinue": 0.9774690625839012,
+      "pAdjust": 0.008569317094180831,
+      "pStop": 0.013961620321918014,
+      "pQualify": 0.4881531773809222,
+      "pCatch": 0.31798194420630105,
+      "cpk": 1.0,
+      "own": false,
+      "mean": 12.0,
+      "sigma": 0.020000000000000167
+     },
+     {
+      "pGreen": 0.9539571201357033,
+      "pYellow": 0.04597680656903791,
+      "pRed": 6.607329525880483e-05,
+      "pContinue": 0.997753991032876,
+      "pAdjust": 0.0010569333711433638,
+      "pStop": 0.001189075595980627,
+      "pQualify": 0.7900312479356915,
+      "pCatch": 0.2730529576506777,
+      "cpk": 1.33,
+      "own": false,
+      "mean": 12.0,
+      "sigma": 0.01503759398496253
+     },
+     {
+      "pGreen": 0.9877548606615049,
+      "pYellow": 0.012244595038140526,
+      "pRed": 5.443003545711639e-07,
+      "pContinue": 0.9998489812919391,
+      "pAdjust": 7.496505382402779e-05,
+      "pStop": 7.605365423690726e-05,
+      "pQualify": 0.9402554890387395,
+      "pCatch": 0.2561228384870105,
+      "cpk": 1.67,
+      "own": false,
+      "mean": 12.0,
+      "sigma": 0.011976047904191716
+     },
+     {
+      "pGreen": 0.9973002039367398,
+      "pYellow": 0.002699794090084899,
+      "pRed": 1.973175290075396e-09,
+      "pContinue": 0.9999927071655206,
+      "pAdjust": 3.644444064428674e-06,
+      "pStop": 3.648390415004931e-06,
+      "pQualify": 0.9865737121516254,
+      "pCatch": 0.25134989901555416,
+      "cpk": 2.0,
+      "own": false,
+      "mean": 12.0,
+      "sigma": 0.010000000000000083
+     }
+    ],
+    "qualified": 0,
+    "continues": 0,
+    "adjustments": 0,
+    "stops": 0,
+    "variationStops": 0,
+    "qualificationAdjustments": 0
+   }
+  },
+  {
+   "name": "Readings all alike",
+   "input": {
+    "lsl": 11.94,
+    "usl": 12.06,
+    "readings": [
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0
+    ]
+   },
+   "output": {
+    "sides": "both",
+    "lsl": 11.94,
+    "usl": 12.06,
+    "center": 12.0,
+    "lowerLine": 11.969999999999999,
+    "upperLine": 12.030000000000001,
+    "zones": [
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green"
+    ],
+    "steps": [
+     {
+      "phase": "qualification",
+      "readings": [
+       0
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       1
+      ],
+      "decision": "count",
+      "count": 2,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       2
+      ],
+      "decision": "count",
+      "count": 3,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       3
+      ],
+      "decision": "count",
+      "count": 4,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       4
+      ],
+      "decision": "qualified",
+      "count": 5,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       5,
+       6
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       7
+      ],
+      "decision": "incomplete",
+      "count": null,
+      "side": null
+     }
+    ],
+    "readings": 8,
+    "greens": 8,
+    "yellows": 0,
+    "reds": 0,
+    "pairs": 1,
+    "stretches": [],
+    "pairsBetween": null,
+    "running": true,
+    "count": null,
+    "estimate": null,
+    "table": [
+     {
+      "pGreen": 0.8663855974622838,
+      "pYellow": 0.13091460647445594,
+      "pRed": 0.002699796063260189,
+      "pContinue": 0.9774690625839012,
+      "pAdjust": 0.008569317094180831,
+      "pStop": 0.013961620321918014,
+      "pQualify": 0.4881531773809222,
+      "pCatch": 0.31798194420630105,
+      "cpk": 1.0,
+      "own": false,
+      "mean": 12.0,
+      "sigma": 0.020000000000000167
+     },
+     {
+      "pGreen": 0.9539571201357033,
+      "pYellow": 0.04597680656903791,
+      "pRed": 6.607329525880483e-05,
+      "pContinue": 0.997753991032876,
+      "pAdjust": 0.0010569333711433638,
+      "pStop": 0.001189075595980627,
+      "pQualify": 0.7900312479356915,
+      "pCatch": 0.2730529576506777,
+      "cpk": 1.33,
+      "own": false,
+      "mean": 12.0,
+      "sigma": 0.01503759398496253
+     },
+     {
+      "pGreen": 0.9877548606615049,
+      "pYellow": 0.012244595038140526,
+      "pRed": 5.443003545711639e-07,
+      "pContinue": 0.9998489812919391,
+      "pAdjust": 7.496505382402779e-05,
+      "pStop": 7.605365423690726e-05,
+      "pQualify": 0.9402554890387395,
+      "pCatch": 0.2561228384870105,
+      "cpk": 1.67,
+      "own": false,
+      "mean": 12.0,
+      "sigma": 0.011976047904191716
+     },
+     {
+      "pGreen": 0.9973002039367398,
+      "pYellow": 0.002699794090084899,
+      "pRed": 1.973175290075396e-09,
+      "pContinue": 0.9999927071655206,
+      "pAdjust": 3.644444064428674e-06,
+      "pStop": 3.648390415004931e-06,
+      "pQualify": 0.9865737121516254,
+      "pCatch": 0.25134989901555416,
+      "cpk": 2.0,
+      "own": false,
+      "mean": 12.0,
+      "sigma": 0.010000000000000083
+     }
+    ],
+    "qualified": 1,
+    "continues": 1,
+    "adjustments": 0,
+    "stops": 0,
+    "variationStops": 0,
+    "qualificationAdjustments": 0
+   }
+  },
+  {
+   "name": "Readings on two-decimal lines",
+   "input": {
+    "lsl": 13.54,
+    "usl": 13.66,
+    "readings": [
+     13.63,
+     13.63,
+     13.6,
+     13.6,
+     13.6,
+     13.6,
+     13.6,
+     13.57,
+     13.57,
+     13.66,
+     13.54,
+     13.6
+    ]
+   },
+   "output": {
+    "sides": "both",
+    "lsl": 13.54,
+    "usl": 13.66,
+    "center": 13.6,
+    "lowerLine": 13.57,
+    "upperLine": 13.629999999999999,
+    "zones": [
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "yellowHigh",
+     "yellowLow",
+     "green"
+    ],
+    "steps": [
+     {
+      "phase": "qualification",
+      "readings": [
+       0
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       1
+      ],
+      "decision": "count",
+      "count": 2,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       2
+      ],
+      "decision": "count",
+      "count": 3,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       3
+      ],
+      "decision": "count",
+      "count": 4,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       4
+      ],
+      "decision": "qualified",
+      "count": 5,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       5,
+       6
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       7,
+       8
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       9,
+       10
+      ],
+      "decision": "stopVariation",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       11
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     }
+    ],
+    "readings": 12,
+    "greens": 10,
+    "yellows": 2,
+    "reds": 0,
+    "pairs": 3,
+    "stretches": [
+     3
+    ],
+    "pairsBetween": 3.0,
+    "running": false,
+    "count": 1,
+    "estimate": {
+     "n": 12,
+     "mean": 13.6,
+     "sd": 0.03133397807202587,
+     "cpk": 0.6382847385042223
+    },
+    "table": [
+     {
+      "pGreen": 0.8663855974622838,
+      "pYellow": 0.13091460647445594,
+      "pRed": 0.002699796063260189,
+      "pContinue": 0.9774690625839012,
+      "pAdjust": 0.008569317094180831,
+      "pStop": 0.013961620321918014,
+      "pQualify": 0.4881531773809222,
+      "pCatch": 0.31798194420630105,
+      "cpk": 1.0,
+      "own": false,
+      "mean": 13.6,
+      "sigma": 0.020000000000000167
+     },
+     {
+      "pGreen": 0.9539571201357033,
+      "pYellow": 0.04597680656903791,
+      "pRed": 6.607329525880483e-05,
+      "pContinue": 0.997753991032876,
+      "pAdjust": 0.0010569333711433638,
+      "pStop": 0.001189075595980627,
+      "pQualify": 0.7900312479356915,
+      "pCatch": 0.2730529576506777,
+      "cpk": 1.33,
+      "own": false,
+      "mean": 13.6,
+      "sigma": 0.01503759398496253
+     },
+     {
+      "pGreen": 0.9877548606615049,
+      "pYellow": 0.012244595038140526,
+      "pRed": 5.443003545711639e-07,
+      "pContinue": 0.9998489812919391,
+      "pAdjust": 7.496505382402779e-05,
+      "pStop": 7.605365423690726e-05,
+      "pQualify": 0.9402554890387395,
+      "pCatch": 0.2561228384870105,
+      "cpk": 1.67,
+      "own": false,
+      "mean": 13.6,
+      "sigma": 0.011976047904191716
+     },
+     {
+      "pGreen": 0.9973002039367398,
+      "pYellow": 0.002699794090084899,
+      "pRed": 1.973175290075396e-09,
+      "pContinue": 0.9999927071655206,
+      "pAdjust": 3.644444064428674e-06,
+      "pStop": 3.648390415004931e-06,
+      "pQualify": 0.9865737121516254,
+      "pCatch": 0.25134989901555416,
+      "cpk": 2.0,
+      "own": false,
+      "mean": 13.6,
+      "sigma": 0.010000000000000083
+     },
+     {
+      "pGreen": 0.6616482784377806,
+      "pYellow": 0.28284062346434824,
+      "pRed": 0.05551109809787108,
+      "pContinue": 0.812060467534588,
+      "pAdjust": 0.039999409140850616,
+      "pStop": 0.14794012332456133,
+      "pQualify": 0.12680487029547657,
+      "pCatch": 0.4402351331591769,
+      "cpk": 0.6382847385042223,
+      "own": true,
+      "mean": 13.6,
+      "sigma": 0.03133397807202587
+     }
+    ],
+    "qualified": 1,
+    "continues": 2,
+    "adjustments": 0,
+    "stops": 0,
+    "variationStops": 1,
+    "qualificationAdjustments": 0
+   }
+  },
+  {
+   "name": "Readings on the lines of 0.1 to 0.7",
+   "input": {
+    "lsl": 0.1,
+    "usl": 0.7,
+    "readings": [
+     0.25,
+     0.55,
+     0.25,
+     0.25,
+     0.55,
+     0.25
+    ]
+   },
+   "output": {
+    "sides": "both",
+    "lsl": 0.1,
+    "usl": 0.7,
+    "center": 0.39999999999999997,
+    "lowerLine": 0.25,
+    "upperLine": 0.5499999999999999,
+    "zones": [
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green"
+    ],
+    "steps": [
+     {
+      "phase": "qualification",
+      "readings": [
+       0
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       1
+      ],
+      "decision": "count",
+      "count": 2,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       2
+      ],
+      "decision": "count",
+      "count": 3,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       3
+      ],
+      "decision": "count",
+      "count": 4,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       4
+      ],
+      "decision": "qualified",
+      "count": 5,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       5
+      ],
+      "decision": "incomplete",
+      "count": null,
+      "side": null
+     }
+    ],
+    "readings": 6,
+    "greens": 6,
+    "yellows": 0,
+    "reds": 0,
+    "pairs": 0,
+    "stretches": [],
+    "pairsBetween": null,
+    "running": true,
+    "count": null,
+    "estimate": {
+     "n": 6,
+     "mean": 0.35000000000000003,
+     "sd": 0.1549193338482967,
+     "cpk": 0.5379143536399189
+    },
+    "table": [
+     {
+      "pGreen": 0.8663855974622838,
+      "pYellow": 0.13091460647445594,
+      "pRed": 0.002699796063260189,
+      "pContinue": 0.9774690625839012,
+      "pAdjust": 0.008569317094180831,
+      "pStop": 0.013961620321918014,
+      "pQualify": 0.4881531773809222,
+      "pCatch": 0.31798194420630105,
+      "cpk": 1.0,
+      "own": false,
+      "mean": 0.39999999999999997,
+      "sigma": 0.09999999999999999
+     },
+     {
+      "pGreen": 0.9539571201357033,
+      "pYellow": 0.04597680656903791,
+      "pRed": 6.607329525880483e-05,
+      "pContinue": 0.997753991032876,
+      "pAdjust": 0.0010569333711433638,
+      "pStop": 0.001189075595980627,
+      "pQualify": 0.7900312479356915,
+      "pCatch": 0.2730529576506777,
+      "cpk": 1.33,
+      "own": false,
+      "mean": 0.39999999999999997,
+      "sigma": 0.07518796992481203
+     },
+     {
+      "pGreen": 0.9877548606615049,
+      "pYellow": 0.012244595038140526,
+      "pRed": 5.443003545711639e-07,
+      "pContinue": 0.9998489812919391,
+      "pAdjust": 7.496505382402779e-05,
+      "pStop": 7.605365423690726e-05,
+      "pQualify": 0.9402554890387395,
+      "pCatch": 0.2561228384870105,
+      "cpk": 1.67,
+      "own": false,
+      "mean": 0.39999999999999997,
+      "sigma": 0.059880239520958084
+     },
+     {
+      "pGreen": 0.9973002039367398,
+      "pYellow": 0.002699794090084899,
+      "pRed": 1.973175290075396e-09,
+      "pContinue": 0.9999927071655206,
+      "pAdjust": 3.644444064428674e-06,
+      "pStop": 3.648390415004931e-06,
+      "pQualify": 0.9865737121516254,
+      "pCatch": 0.25134989901555416,
+      "cpk": 2.0,
+      "own": false,
+      "mean": 0.39999999999999997,
+      "sigma": 0.049999999999999996
+     },
+     {
+      "pGreen": 0.6423446905561637,
+      "pYellow": 0.2924295035741053,
+      "pRed": 0.06522580586973101,
+      "pContinue": 0.7882877794512961,
+      "pAdjust": 0.04990867156586754,
+      "pStop": 0.16180354898283633,
+      "pQualify": 0.10935551585024259,
+      "pCatch": 0.4365120933414702,
+      "cpk": 0.5379143536399189,
+      "own": true,
+      "mean": 0.35000000000000003,
+      "sigma": 0.1549193338482967
+     }
+    ],
+    "qualified": 1,
+    "continues": 0,
+    "adjustments": 0,
+    "stops": 0,
+    "variationStops": 0,
+    "qualificationAdjustments": 0
+   }
+  },
+  {
+   "name": "Readings on the lines of 1.11 to 1.23",
+   "input": {
+    "lsl": 1.11,
+    "usl": 1.23,
+    "readings": [
+     1.14,
+     1.2,
+     1.14,
+     1.14,
+     1.2,
+     1.14
+    ]
+   },
+   "output": {
+    "sides": "both",
+    "lsl": 1.11,
+    "usl": 1.23,
+    "center": 1.17,
+    "lowerLine": 1.1400000000000001,
+    "upperLine": 1.2,
+    "zones": [
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green"
+    ],
+    "steps": [
+     {
+      "phase": "qualification",
+      "readings": [
+       0
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       1
+      ],
+      "decision": "count",
+      "count": 2,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       2
+      ],
+      "decision": "count",
+      "count": 3,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       3
+      ],
+      "decision": "count",
+      "count": 4,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       4
+      ],
+      "decision": "qualified",
+      "count": 5,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       5
+      ],
+      "decision": "incomplete",
+      "count": null,
+      "side": null
+     }
+    ],
+    "readings": 6,
+    "greens": 6,
+    "yellows": 0,
+    "reds": 0,
+    "pairs": 0,
+    "stretches": [],
+    "pairsBetween": null,
+    "running": true,
+    "count": null,
+    "estimate": {
+     "n": 6,
+     "mean": 1.16,
+     "sd": 0.030983866769659363,
+     "cpk": 0.5379143536399166
+    },
+    "table": [
+     {
+      "pGreen": 0.8663855974622838,
+      "pYellow": 0.13091460647445594,
+      "pRed": 0.002699796063260189,
+      "pContinue": 0.9774690625839012,
+      "pAdjust": 0.008569317094180831,
+      "pStop": 0.013961620321918014,
+      "pQualify": 0.4881531773809222,
+      "pCatch": 0.31798194420630105,
+      "cpk": 1.0,
+      "own": false,
+      "mean": 1.17,
+      "sigma": 0.01999999999999998
+     },
+     {
+      "pGreen": 0.9539571201357033,
+      "pYellow": 0.04597680656903791,
+      "pRed": 6.607329525880483e-05,
+      "pContinue": 0.997753991032876,
+      "pAdjust": 0.0010569333711433638,
+      "pStop": 0.001189075595980627,
+      "pQualify": 0.7900312479356915,
+      "pCatch": 0.2730529576506777,
+      "cpk": 1.33,
+      "own": false,
+      "mean": 1.17,
+      "sigma": 0.015037593984962391
+     },
+     {
+      "pGreen": 0.9877548606615049,
+      "pYellow": 0.012244595038140526,
+      "pRed": 5.443003545711639e-07,
+      "pContinue": 0.9998489812919391,
+      "pAdjust": 7.496505382402779e-05,
+      "pStop": 7.605365423690726e-05,
+      "pQualify": 0.9402554890387395,
+      "pCatch": 0.2561228384870105,
+      "cpk": 1.67,
+      "own": false,
+      "mean": 1.17,
+      "sigma": 0.011976047904191605
+     },
+     {
+      "pGreen": 0.9973002039367398,
+      "pYellow": 0.002699794090084899,
+      "pRed": 1.973175290075396e-09,
+      "pContinue": 0.9999927071655206,
+      "pAdjust": 3.644444064428674e-06,
+      "pStop": 3.648390415004931e-06,
+      "pQualify": 0.9865737121516254,
+      "pCatch": 0.25134989901555416,
+      "cpk": 2.0,
+      "own": false,
+      "mean": 1.17,
+      "sigma": 0.00999999999999999
+     },
+     {
+      "pGreen": 0.6423446905561623,
+      "pYellow": 0.29242950357410596,
+      "pRed": 0.06522580586973174,
+      "pContinue": 0.7882877794512944,
+      "pAdjust": 0.04990867156586789,
+      "pStop": 0.16180354898283772,
+      "pQualify": 0.10935551585024143,
+      "pCatch": 0.4365120933414707,
+      "cpk": 0.5379143536399166,
+      "own": true,
+      "mean": 1.16,
+      "sigma": 0.030983866769659363
+     }
+    ],
+    "qualified": 1,
+    "continues": 0,
+    "adjustments": 0,
+    "stops": 0,
+    "variationStops": 0,
+    "qualificationAdjustments": 0
+   }
+  },
+  {
+   "name": "Readings on the lines of 2.3 to 2.9",
+   "input": {
+    "lsl": 2.3,
+    "usl": 2.9,
+    "readings": [
+     2.45,
+     2.75,
+     2.45,
+     2.45,
+     2.75,
+     2.45
+    ]
+   },
+   "output": {
+    "sides": "both",
+    "lsl": 2.3,
+    "usl": 2.9,
+    "center": 2.5999999999999996,
+    "lowerLine": 2.4499999999999997,
+    "upperLine": 2.75,
+    "zones": [
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green"
+    ],
+    "steps": [
+     {
+      "phase": "qualification",
+      "readings": [
+       0
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       1
+      ],
+      "decision": "count",
+      "count": 2,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       2
+      ],
+      "decision": "count",
+      "count": 3,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       3
+      ],
+      "decision": "count",
+      "count": 4,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       4
+      ],
+      "decision": "qualified",
+      "count": 5,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       5
+      ],
+      "decision": "incomplete",
+      "count": null,
+      "side": null
+     }
+    ],
+    "readings": 6,
+    "greens": 6,
+    "yellows": 0,
+    "reds": 0,
+    "pairs": 0,
+    "stretches": [],
+    "pairsBetween": null,
+    "running": true,
+    "count": null,
+    "estimate": {
+     "n": 6,
+     "mean": 2.5500000000000003,
+     "sd": 0.1549193338482966,
+     "cpk": 0.53791435363992
+    },
+    "table": [
+     {
+      "pGreen": 0.8663855974622838,
+      "pYellow": 0.13091460647445594,
+      "pRed": 0.002699796063260189,
+      "pContinue": 0.9774690625839012,
+      "pAdjust": 0.008569317094180831,
+      "pStop": 0.013961620321918014,
+      "pQualify": 0.4881531773809222,
+      "pCatch": 0.31798194420630105,
+      "cpk": 1.0,
+      "own": false,
+      "mean": 2.5999999999999996,
+      "sigma": 0.10000000000000002
+     },
+     {
+      "pGreen": 0.9539571201357033,
+      "pYellow": 0.04597680656903791,
+      "pRed": 6.607329525880483e-05,
+      "pContinue": 0.997753991032876,
+      "pAdjust": 0.0010569333711433638,
+      "pStop": 0.001189075595980627,
+      "pQualify": 0.7900312479356915,
+      "pCatch": 0.2730529576506777,
+      "cpk": 1.33,
+      "own": false,
+      "mean": 2.5999999999999996,
+      "sigma": 0.07518796992481204
+     },
+     {
+      "pGreen": 0.9877548606615049,
+      "pYellow": 0.012244595038140526,
+      "pRed": 5.443003545711639e-07,
+      "pContinue": 0.9998489812919391,
+      "pAdjust": 7.496505382402779e-05,
+      "pStop": 7.605365423690726e-05,
+      "pQualify": 0.9402554890387395,
+      "pCatch": 0.2561228384870105,
+      "cpk": 1.67,
+      "own": false,
+      "mean": 2.5999999999999996,
+      "sigma": 0.0598802395209581
+     },
+     {
+      "pGreen": 0.9973002039367398,
+      "pYellow": 0.002699794090084899,
+      "pRed": 1.973175290075396e-09,
+      "pContinue": 0.9999927071655206,
+      "pAdjust": 3.644444064428674e-06,
+      "pStop": 3.648390415004931e-06,
+      "pQualify": 0.9865737121516254,
+      "pCatch": 0.25134989901555416,
+      "cpk": 2.0,
+      "own": false,
+      "mean": 2.5999999999999996,
+      "sigma": 0.05000000000000001
+     },
+     {
+      "pGreen": 0.6423446905561643,
+      "pYellow": 0.292429503574105,
+      "pRed": 0.06522580586973066,
+      "pContinue": 0.788287779451297,
+      "pAdjust": 0.04990867156586741,
+      "pStop": 0.1618035489828356,
+      "pQualify": 0.10935551585024314,
+      "pCatch": 0.43651209334146984,
+      "cpk": 0.53791435363992,
+      "own": true,
+      "mean": 2.5500000000000003,
+      "sigma": 0.1549193338482966
+     }
+    ],
+    "qualified": 1,
+    "continues": 0,
+    "adjustments": 0,
+    "stops": 0,
+    "variationStops": 0,
+    "qualificationAdjustments": 0
+   }
+  },
+  {
+   "name": "Readings on the lines of 0.03 to 0.15",
+   "input": {
+    "lsl": 0.03,
+    "usl": 0.15,
+    "readings": [
+     0.06,
+     0.12,
+     0.06,
+     0.06,
+     0.12,
+     0.06
+    ]
+   },
+   "output": {
+    "sides": "both",
+    "lsl": 0.03,
+    "usl": 0.15,
+    "center": 0.09,
+    "lowerLine": 0.06,
+    "upperLine": 0.12,
+    "zones": [
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green"
+    ],
+    "steps": [
+     {
+      "phase": "qualification",
+      "readings": [
+       0
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       1
+      ],
+      "decision": "count",
+      "count": 2,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       2
+      ],
+      "decision": "count",
+      "count": 3,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       3
+      ],
+      "decision": "count",
+      "count": 4,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       4
+      ],
+      "decision": "qualified",
+      "count": 5,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       5
+      ],
+      "decision": "incomplete",
+      "count": null,
+      "side": null
+     }
+    ],
+    "readings": 6,
+    "greens": 6,
+    "yellows": 0,
+    "reds": 0,
+    "pairs": 0,
+    "stretches": [],
+    "pairsBetween": null,
+    "running": true,
+    "count": null,
+    "estimate": {
+     "n": 6,
+     "mean": 0.08,
+     "sd": 0.030983866769659335,
+     "cpk": 0.537914353639919
+    },
+    "table": [
+     {
+      "pGreen": 0.8663855974622838,
+      "pYellow": 0.13091460647445594,
+      "pRed": 0.002699796063260189,
+      "pContinue": 0.9774690625839012,
+      "pAdjust": 0.008569317094180831,
+      "pStop": 0.013961620321918014,
+      "pQualify": 0.4881531773809222,
+      "pCatch": 0.31798194420630105,
+      "cpk": 1.0,
+      "own": false,
+      "mean": 0.09,
+      "sigma": 0.02
+     },
+     {
+      "pGreen": 0.9539571201357033,
+      "pYellow": 0.04597680656903791,
+      "pRed": 6.607329525880483e-05,
+      "pContinue": 0.997753991032876,
+      "pAdjust": 0.0010569333711433638,
+      "pStop": 0.001189075595980627,
+      "pQualify": 0.7900312479356915,
+      "pCatch": 0.2730529576506777,
+      "cpk": 1.33,
+      "own": false,
+      "mean": 0.09,
+      "sigma": 0.015037593984962405
+     },
+     {
+      "pGreen": 0.9877548606615049,
+      "pYellow": 0.012244595038140526,
+      "pRed": 5.443003545711639e-07,
+      "pContinue": 0.9998489812919391,
+      "pAdjust": 7.496505382402779e-05,
+      "pStop": 7.605365423690726e-05,
+      "pQualify": 0.9402554890387395,
+      "pCatch": 0.2561228384870105,
+      "cpk": 1.67,
+      "own": false,
+      "mean": 0.09,
+      "sigma": 0.011976047904191617
+     },
+     {
+      "pGreen": 0.9973002039367398,
+      "pYellow": 0.002699794090084899,
+      "pRed": 1.973175290075396e-09,
+      "pContinue": 0.9999927071655206,
+      "pAdjust": 3.644444064428674e-06,
+      "pStop": 3.648390415004931e-06,
+      "pQualify": 0.9865737121516254,
+      "pCatch": 0.25134989901555416,
+      "cpk": 2.0,
+      "own": false,
+      "mean": 0.09,
+      "sigma": 0.01
+     },
+     {
+      "pGreen": 0.6423446905561637,
+      "pYellow": 0.2924295035741053,
+      "pRed": 0.06522580586973097,
+      "pContinue": 0.7882877794512962,
+      "pAdjust": 0.04990867156586755,
+      "pStop": 0.16180354898283622,
+      "pQualify": 0.10935551585024265,
+      "pCatch": 0.43651209334147006,
+      "cpk": 0.537914353639919,
+      "own": true,
+      "mean": 0.08,
+      "sigma": 0.030983866769659335
+     }
+    ],
+    "qualified": 1,
+    "continues": 0,
+    "adjustments": 0,
+    "stops": 0,
+    "variationStops": 0,
+    "qualificationAdjustments": 0
+   }
+  },
+  {
+   "name": "Readings on the lines of 99.97 to 100.09",
+   "input": {
+    "lsl": 99.97,
+    "usl": 100.09,
+    "readings": [
+     100.0,
+     100.06,
+     100.0,
+     100.0,
+     100.06,
+     100.0
+    ]
+   },
+   "output": {
+    "sides": "both",
+    "lsl": 99.97,
+    "usl": 100.09,
+    "center": 100.03,
+    "lowerLine": 100.0,
+    "upperLine": 100.06,
+    "zones": [
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green"
+    ],
+    "steps": [
+     {
+      "phase": "qualification",
+      "readings": [
+       0
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       1
+      ],
+      "decision": "count",
+      "count": 2,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       2
+      ],
+      "decision": "count",
+      "count": 3,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       3
+      ],
+      "decision": "count",
+      "count": 4,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       4
+      ],
+      "decision": "qualified",
+      "count": 5,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       5
+      ],
+      "decision": "incomplete",
+      "count": null,
+      "side": null
+     }
+    ],
+    "readings": 6,
+    "greens": 6,
+    "yellows": 0,
+    "reds": 0,
+    "pairs": 0,
+    "stretches": [],
+    "pairsBetween": null,
+    "running": true,
+    "count": null,
+    "estimate": {
+     "n": 6,
+     "mean": 100.02,
+     "sd": 0.030983866769660508,
+     "cpk": 0.537914353639919
+    },
+    "table": [
+     {
+      "pGreen": 0.8663855974622838,
+      "pYellow": 0.13091460647445594,
+      "pRed": 0.002699796063260189,
+      "pContinue": 0.9774690625839012,
+      "pAdjust": 0.008569317094180831,
+      "pStop": 0.013961620321918014,
+      "pQualify": 0.4881531773809222,
+      "pCatch": 0.31798194420630105,
+      "cpk": 1.0,
+      "own": false,
+      "mean": 100.03,
+      "sigma": 0.020000000000000757
+     },
+     {
+      "pGreen": 0.9539571201357033,
+      "pYellow": 0.04597680656903791,
+      "pRed": 6.607329525880483e-05,
+      "pContinue": 0.997753991032876,
+      "pAdjust": 0.0010569333711433638,
+      "pStop": 0.001189075595980627,
+      "pQualify": 0.7900312479356915,
+      "pCatch": 0.2730529576506777,
+      "cpk": 1.33,
+      "own": false,
+      "mean": 100.03,
+      "sigma": 0.015037593984962976
+     },
+     {
+      "pGreen": 0.9877548606615049,
+      "pYellow": 0.012244595038140526,
+      "pRed": 5.443003545711639e-07,
+      "pContinue": 0.9998489812919391,
+      "pAdjust": 7.496505382402779e-05,
+      "pStop": 7.605365423690726e-05,
+      "pQualify": 0.9402554890387395,
+      "pCatch": 0.2561228384870105,
+      "cpk": 1.67,
+      "own": false,
+      "mean": 100.03,
+      "sigma": 0.01197604790419207
+     },
+     {
+      "pGreen": 0.9973002039367398,
+      "pYellow": 0.002699794090084899,
+      "pRed": 1.973175290075396e-09,
+      "pContinue": 0.9999927071655206,
+      "pAdjust": 3.644444064428674e-06,
+      "pStop": 3.648390415004931e-06,
+      "pQualify": 0.9865737121516254,
+      "pCatch": 0.25134989901555416,
+      "cpk": 2.0,
+      "own": false,
+      "mean": 100.03,
+      "sigma": 0.010000000000000378
+     },
+     {
+      "pGreen": 0.6423446905561637,
+      "pYellow": 0.2924295035741053,
+      "pRed": 0.06522580586973097,
+      "pContinue": 0.7882877794512962,
+      "pAdjust": 0.04990867156586755,
+      "pStop": 0.16180354898283622,
+      "pQualify": 0.10935551585024265,
+      "pCatch": 0.43651209334147006,
+      "cpk": 0.537914353639919,
+      "own": true,
+      "mean": 100.02,
+      "sigma": 0.030983866769660508
+     }
+    ],
+    "qualified": 1,
+    "continues": 0,
+    "adjustments": 0,
+    "stops": 0,
+    "variationStops": 0,
+    "qualificationAdjustments": 0
+   }
+  },
+  {
+   "name": "Readings on the line of an upper limit with a target",
+   "input": {
+    "usl": 0.1,
+    "target": 0.02,
+    "readings": [
+     0.06,
+     0.06,
+     0.05,
+     0.05,
+     0.05,
+     0.06,
+     0.07
+    ]
+   },
+   "output": {
+    "sides": "upper",
+    "lsl": null,
+    "usl": 0.1,
+    "center": 0.02,
+    "lowerLine": null,
+    "upperLine": 0.060000000000000005,
+    "zones": [
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "yellowHigh"
+    ],
+    "steps": [
+     {
+      "phase": "qualification",
+      "readings": [
+       0
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       1
+      ],
+      "decision": "count",
+      "count": 2,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       2
+      ],
+      "decision": "count",
+      "count": 3,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       3
+      ],
+      "decision": "count",
+      "count": 4,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       4
+      ],
+      "decision": "qualified",
+      "count": 5,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       5,
+       6
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     }
+    ],
+    "readings": 7,
+    "greens": 6,
+    "yellows": 1,
+    "reds": 0,
+    "pairs": 1,
+    "stretches": [],
+    "pairsBetween": null,
+    "running": true,
+    "count": null,
+    "estimate": {
+     "n": 7,
+     "mean": 0.05714285714285714,
+     "sd": 0.007559289460184544,
+     "cpk": 1.8898223650461363
+    },
+    "table": [
+     {
+      "pGreen": 0.9331927987311419,
+      "pYellow": 0.06545730323722797,
+      "pRed": 0.0013498980316300946,
+      "pContinue": 0.9930173676143452,
+      "pAdjust": 0.004284658547090416,
+      "pStop": 0.0026979738385643904,
+      "pQualify": 0.7077125446876039,
+      "pCatch": 0.3168072012688581,
+      "cpk": 1.0,
+      "own": false,
+      "mean": 0.02,
+      "sigma": 0.02666666666666667
+     },
+     {
+      "pGreen": 0.9769785600678517,
+      "pYellow": 0.022988403284518955,
+      "pRed": 3.303664762940242e-05,
+      "pContinue": 0.9994054611105896,
+      "pAdjust": 0.0005284666855716819,
+      "pStop": 6.607220383871824e-05,
+      "pQualify": 0.8900720546988536,
+      "pCatch": 0.27302143993214834,
+      "cpk": 1.33,
+      "own": false,
+      "mean": 0.02,
+      "sigma": 0.020050125313283207
+     },
+     {
+      "pGreen": 0.9938774303307525,
+      "pYellow": 0.006122297519070263,
+      "pRed": 2.7215017728558194e-07,
+      "pContinue": 0.9999619731728074,
+      "pAdjust": 3.7482526912013896e-05,
+      "pStop": 5.443002805054449e-07,
+      "pQualify": 0.9697597221668,
+      "pCatch": 0.25612256966924757,
+      "cpk": 1.67,
+      "own": false,
+      "mean": 0.02,
+      "sigma": 0.01596806387225549
+     },
+     {
+      "pGreen": 0.9986501019683699,
+      "pYellow": 0.0013498970450424494,
+      "pRed": 9.86587645037698e-10,
+      "pContinue": 0.9999981758047924,
+      "pAdjust": 1.822222032214337e-06,
+      "pStop": 1.973175289102041e-09,
+      "pQualify": 0.9932687075072303,
+      "pCatch": 0.2513498980316301,
+      "cpk": 2.0,
+      "own": false,
+      "mean": 0.02,
+      "sigma": 0.013333333333333334
+     },
+     {
+      "pGreen": 0.6472715069443634,
+      "pYellow": 0.3527284858935188,
+      "pRed": 7.162117838245662e-09,
+      "pContinue": 0.87558260091503,
+      "pAdjust": 0.12441738476073427,
+      "pStop": 1.432423562519539e-08,
+      "pQualify": 0.11361415647802078,
+      "pCatch": 0.2500000606577254,
+      "cpk": 1.8898223650461363,
+      "own": true,
+      "mean": 0.05714285714285714,
+      "sigma": 0.007559289460184544
+     }
+    ],
+    "qualified": 1,
+    "continues": 1,
+    "adjustments": 0,
+    "stops": 0,
+    "variationStops": 0,
+    "qualificationAdjustments": 0
+   }
+  },
+  {
+   "name": "Readings on the line of a lower limit with a target",
+   "input": {
+    "lsl": 20.0,
+    "target": 20.3,
+    "readings": [
+     20.15,
+     20.15,
+     20.3,
+     20.3,
+     20.3,
+     20.15,
+     20.1
+    ]
+   },
+   "output": {
+    "sides": "lower",
+    "lsl": 20.0,
+    "usl": null,
+    "center": 20.3,
+    "lowerLine": 20.15,
+    "upperLine": null,
+    "zones": [
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "yellowLow"
+    ],
+    "steps": [
+     {
+      "phase": "qualification",
+      "readings": [
+       0
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       1
+      ],
+      "decision": "count",
+      "count": 2,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       2
+      ],
+      "decision": "count",
+      "count": 3,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       3
+      ],
+      "decision": "count",
+      "count": 4,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       4
+      ],
+      "decision": "qualified",
+      "count": 5,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       5,
+       6
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     }
+    ],
+    "readings": 7,
+    "greens": 6,
+    "yellows": 1,
+    "reds": 0,
+    "pairs": 1,
+    "stretches": [],
+    "pairsBetween": null,
+    "running": true,
+    "count": null,
+    "estimate": {
+     "n": 7,
+     "mean": 20.207142857142856,
+     "sd": 0.08864052604279238,
+     "cpk": 0.7789621985578624
+    },
+    "table": [
+     {
+      "pGreen": 0.9331927987311419,
+      "pYellow": 0.06545730323722797,
+      "pRed": 0.0013498980316300946,
+      "pContinue": 0.9930173676143452,
+      "pAdjust": 0.004284658547090416,
+      "pStop": 0.0026979738385643904,
+      "pQualify": 0.7077125446876039,
+      "pCatch": 0.3168072012688581,
+      "cpk": 1.0,
+      "own": false,
+      "mean": 20.3,
+      "sigma": 0.10000000000000024
+     },
+     {
+      "pGreen": 0.9769785600678517,
+      "pYellow": 0.022988403284518955,
+      "pRed": 3.303664762940242e-05,
+      "pContinue": 0.9994054611105896,
+      "pAdjust": 0.0005284666855716819,
+      "pStop": 6.607220383871824e-05,
+      "pQualify": 0.8900720546988536,
+      "pCatch": 0.27302143993214834,
+      "cpk": 1.33,
+      "own": false,
+      "mean": 20.3,
+      "sigma": 0.0751879699248122
+     },
+     {
+      "pGreen": 0.9938774303307525,
+      "pYellow": 0.006122297519070263,
+      "pRed": 2.7215017728558194e-07,
+      "pContinue": 0.9999619731728074,
+      "pAdjust": 3.7482526912013896e-05,
+      "pStop": 5.443002805054449e-07,
+      "pQualify": 0.9697597221668,
+      "pCatch": 0.25612256966924757,
+      "cpk": 1.67,
+      "own": false,
+      "mean": 20.3,
+      "sigma": 0.05988023952095823
+     },
+     {
+      "pGreen": 0.9986501019683699,
+      "pYellow": 0.0013498970450424494,
+      "pRed": 9.86587645037698e-10,
+      "pContinue": 0.9999981758047924,
+      "pAdjust": 1.822222032214337e-06,
+      "pStop": 1.973175289102041e-09,
+      "pQualify": 0.9932687075072303,
+      "pCatch": 0.2513498980316301,
+      "cpk": 2.0,
+      "own": false,
+      "mean": 20.3,
+      "sigma": 0.05000000000000012
+     },
+     {
+      "pGreen": 0.7404257005037937,
+      "pYellow": 0.24985175874179213,
+      "pRed": 0.00972254075441407,
+      "pContinue": 0.9182235449435264,
+      "pAdjust": 0.062425901346366705,
+      "pStop": 0.019350553710106896,
+      "pQualify": 0.2225396621987412,
+      "pCatch": 0.29530123350145615,
+      "cpk": 0.7789621985578624,
+      "own": true,
+      "mean": 20.207142857142856,
+      "sigma": 0.08864052604279238
+     }
+    ],
+    "qualified": 1,
+    "continues": 1,
+    "adjustments": 0,
+    "stops": 0,
+    "variationStops": 0,
+    "qualificationAdjustments": 0
+   }
+  },
+  {
+   "name": "Limits sixty powers of ten apart",
+   "input": {
+    "lsl": 1e-30,
+    "usl": 1e+30,
+    "readings": [
+     2.5e+29,
+     2.5e+29,
+     5e+29,
+     5e+29,
+     5e+29,
+     5e+29,
+     5e+29,
+     7.5e+29,
+     7.5e+29
+    ]
+   },
+   "output": {
+    "sides": "both",
+    "lsl": 1e-30,
+    "usl": 1e+30,
+    "center": 5e+29,
+    "lowerLine": 2.5e+29,
+    "upperLine": 7.500000000000001e+29,
+    "zones": [
+     "yellowLow",
+     "yellowLow",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green"
+    ],
+    "steps": [
+     {
+      "phase": "qualification",
+      "readings": [
+       0
+      ],
+      "decision": "restart",
+      "count": 0,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       1
+      ],
+      "decision": "adjust",
+      "count": 0,
+      "side": "low"
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       2
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       3
+      ],
+      "decision": "count",
+      "count": 2,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       4
+      ],
+      "decision": "count",
+      "count": 3,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       5
+      ],
+      "decision": "count",
+      "count": 4,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       6
+      ],
+      "decision": "qualified",
+      "count": 5,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       7,
+       8
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     }
+    ],
+    "readings": 9,
+    "greens": 7,
+    "yellows": 2,
+    "reds": 0,
+    "pairs": 1,
+    "stretches": [],
+    "pairsBetween": null,
+    "running": true,
+    "count": null,
+    "estimate": {
+     "n": 9,
+     "mean": 5e+29,
+     "sd": 1.7677669529663687e+29,
+     "cpk": 0.9428090415820635
+    },
+    "table": [
+     {
+      "pGreen": 0.8663855974622838,
+      "pYellow": 0.13091460647445594,
+      "pRed": 0.002699796063260189,
+      "pContinue": 0.9774690625839012,
+      "pAdjust": 0.008569317094180831,
+      "pStop": 0.013961620321918014,
+      "pQualify": 0.4881531773809222,
+      "pCatch": 0.31798194420630105,
+      "cpk": 1.0,
+      "own": false,
+      "mean": 5e+29,
+      "sigma": 1.6666666666666666e+29
+     },
+     {
+      "pGreen": 0.9539571201357033,
+      "pYellow": 0.04597680656903791,
+      "pRed": 6.607329525880483e-05,
+      "pContinue": 0.997753991032876,
+      "pAdjust": 0.0010569333711433638,
+      "pStop": 0.001189075595980627,
+      "pQualify": 0.7900312479356915,
+      "pCatch": 0.2730529576506777,
+      "cpk": 1.33,
+      "own": false,
+      "mean": 5e+29,
+      "sigma": 1.2531328320802005e+29
+     },
+     {
+      "pGreen": 0.9877548606615049,
+      "pYellow": 0.012244595038140526,
+      "pRed": 5.443003545711639e-07,
+      "pContinue": 0.9998489812919391,
+      "pAdjust": 7.496505382402779e-05,
+      "pStop": 7.605365423690726e-05,
+      "pQualify": 0.9402554890387395,
+      "pCatch": 0.2561228384870105,
+      "cpk": 1.67,
+      "own": false,
+      "mean": 5e+29,
+      "sigma": 9.98003992015968e+28
+     },
+     {
+      "pGreen": 0.9973002039367398,
+      "pYellow": 0.002699794090084899,
+      "pRed": 1.973175290075396e-09,
+      "pContinue": 0.9999927071655206,
+      "pAdjust": 3.644444064428674e-06,
+      "pStop": 3.648390415004931e-06,
+      "pQualify": 0.9865737121516254,
+      "pCatch": 0.25134989901555416,
+      "cpk": 2.0,
+      "own": false,
+      "mean": 5e+29,
+      "sigma": 8.333333333333333e+28
+     },
+     {
+      "pGreen": 0.8427007929497149,
+      "pYellow": 0.15262147206923782,
+      "pRed": 0.00467773498104726,
+      "pContinue": 0.9673730975058773,
+      "pAdjust": 0.01164665686829057,
+      "pStop": 0.020980245625832176,
+      "pQualify": 0.4249785524285119,
+      "pCatch": 0.3306370328969033,
+      "cpk": 0.9428090415820635,
+      "own": true,
+      "mean": 5e+29,
+      "sigma": 1.7677669529663687e+29
+     }
+    ],
+    "qualified": 1,
+    "continues": 1,
+    "adjustments": 0,
+    "stops": 0,
+    "variationStops": 0,
+    "qualificationAdjustments": 1
+   }
+  },
+  {
+   "name": "A drifting process, seed 1",
+   "input": {
+    "lsl": 46,
+    "usl": 54,
+    "readings": [
+     49.48,
+     51.02,
+     50.49,
+     51.36,
+     50.54,
+     50.8,
+     52.03,
+     50.56,
+     51.15,
+     51.05,
+     51.95,
+     51.27,
+     50.81,
+     51.02,
+     50.21,
+     51.37,
+     51.5,
+     51.88,
+     52.05,
+     51.67,
+     51.62,
+     52.33,
+     52.22,
+     51.54,
+     52.32,
+     51.97,
+     52.0,
+     52.14,
+     52.75,
+     51.57,
+     52.42,
+     52.51,
+     53.08,
+     52.19,
+     51.67,
+     52.62,
+     52.82,
+     52.43,
+     52.45,
+     52.49,
+     52.21,
+     52.69,
+     52.41,
+     53.19,
+     51.76,
+     53.33,
+     52.8,
+     53.0,
+     53.6,
+     51.97,
+     53.3,
+     52.72,
+     52.58,
+     53.91,
+     53.39,
+     53.37,
+     52.93,
+     53.35,
+     53.1,
+     53.52
+    ]
+   },
+   "output": {
+    "sides": "both",
+    "lsl": 46,
+    "usl": 54,
+    "center": 50.0,
+    "lowerLine": 48.0,
+    "upperLine": 52.0,
+    "zones": [
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "yellowHigh",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "yellowHigh",
+     "green",
+     "green",
+     "yellowHigh",
+     "yellowHigh",
+     "green",
+     "yellowHigh",
+     "green",
+     "green",
+     "yellowHigh",
+     "yellowHigh",
+     "green",
+     "yellowHigh",
+     "yellowHigh",
+     "yellowHigh",
+     "yellowHigh",
+     "green",
+     "yellowHigh",
+     "yellowHigh",
+     "yellowHigh",
+     "yellowHigh",
+     "yellowHigh",
+     "yellowHigh",
+     "yellowHigh",
+     "yellowHigh",
+     "yellowHigh",
+     "green",
+     "yellowHigh",
+     "yellowHigh",
+     "yellowHigh",
+     "yellowHigh",
+     "green",
+     "yellowHigh",
+     "yellowHigh",
+     "yellowHigh",
+     "yellowHigh",
+     "yellowHigh",
+     "yellowHigh",
+     "yellowHigh",
+     "yellowHigh",
+     "yellowHigh",
+     "yellowHigh"
+    ],
+    "steps": [
+     {
+      "phase": "qualification",
+      "readings": [
+       0
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       1
+      ],
+      "decision": "count",
+      "count": 2,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       2
+      ],
+      "decision": "count",
+      "count": 3,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       3
+      ],
+      "decision": "count",
+      "count": 4,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       4
+      ],
+      "decision": "qualified",
+      "count": 5,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       5,
+       6
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       7,
+       8
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       9,
+       10
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       11,
+       12
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       13,
+       14
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       15,
+       16
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       17,
+       18
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       19,
+       20
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       21,
+       22
+      ],
+      "decision": "adjust",
+      "count": null,
+      "side": "high"
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       23
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       24
+      ],
+      "decision": "restart",
+      "count": 0,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       25
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       26
+      ],
+      "decision": "count",
+      "count": 2,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       27
+      ],
+      "decision": "restart",
+      "count": 0,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       28
+      ],
+      "decision": "adjust",
+      "count": 0,
+      "side": "high"
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       29
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       30
+      ],
+      "decision": "restart",
+      "count": 0,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       31
+      ],
+      "decision": "adjust",
+      "count": 0,
+      "side": "high"
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       32
+      ],
+      "decision": "restart",
+      "count": 0,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       33
+      ],
+      "decision": "adjust",
+      "count": 0,
+      "side": "high"
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       34
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       35
+      ],
+      "decision": "restart",
+      "count": 0,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       36
+      ],
+      "decision": "adjust",
+      "count": 0,
+      "side": "high"
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       37
+      ],
+      "decision": "restart",
+      "count": 0,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       38
+      ],
+      "decision": "adjust",
+      "count": 0,
+      "side": "high"
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       39
+      ],
+      "decision": "restart",
+      "count": 0,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       40
+      ],
+      "decision": "adjust",
+      "count": 0,
+      "side": "high"
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       41
+      ],
+      "decision": "restart",
+      "count": 0,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       42
+      ],
+      "decision": "adjust",
+      "count": 0,
+      "side": "high"
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       43
+      ],
+      "decision": "restart",
+      "count": 0,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       44
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       45
+      ],
+      "decision": "restart",
+      "count": 0,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       46
+      ],
+      "decision": "adjust",
+      "count": 0,
+      "side": "high"
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       47
+      ],
+      "decision": "restart",
+      "count": 0,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       48
+      ],
+      "decision": "adjust",
+      "count": 0,
+      "side": "high"
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       49
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       50
+      ],
+      "decision": "restart",
+      "count": 0,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       51
+      ],
+      "decision": "adjust",
+      "count": 0,
+      "side": "high"
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       52
+      ],
+      "decision": "restart",
+      "count": 0,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       53
+      ],
+      "decision": "adjust",
+      "count": 0,
+      "side": "high"
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       54
+      ],
+      "decision": "restart",
+      "count": 0,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       55
+      ],
+      "decision": "adjust",
+      "count": 0,
+      "side": "high"
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       56
+      ],
+      "decision": "restart",
+      "count": 0,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       57
+      ],
+      "decision": "adjust",
+      "count": 0,
+      "side": "high"
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       58
+      ],
+      "decision": "restart",
+      "count": 0,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       59
+      ],
+      "decision": "adjust",
+      "count": 0,
+      "side": "high"
+     }
+    ],
+    "readings": 60,
+    "greens": 26,
+    "yellows": 34,
+    "reds": 0,
+    "pairs": 9,
+    "stretches": [
+     9
+    ],
+    "pairsBetween": 9.0,
+    "running": false,
+    "count": 0,
+    "estimate": {
+     "n": 60,
+     "mean": 52.108,
+     "sd": 0.9443656287042459,
+     "cpk": 0.6678204368068731
+    },
+    "table": [
+     {
+      "pGreen": 0.8663855974622838,
+      "pYellow": 0.13091460647445594,
+      "pRed": 0.002699796063260189,
+      "pContinue": 0.9774690625839012,
+      "pAdjust": 0.008569317094180831,
+      "pStop": 0.013961620321918014,
+      "pQualify": 0.4881531773809222,
+      "pCatch": 0.31798194420630105,
+      "cpk": 1.0,
+      "own": false,
+      "mean": 50.0,
+      "sigma": 1.3333333333333333
+     },
+     {
+      "pGreen": 0.9539571201357033,
+      "pYellow": 0.04597680656903791,
+      "pRed": 6.607329525880483e-05,
+      "pContinue": 0.997753991032876,
+      "pAdjust": 0.0010569333711433638,
+      "pStop": 0.001189075595980627,
+      "pQualify": 0.7900312479356915,
+      "pCatch": 0.2730529576506777,
+      "cpk": 1.33,
+      "own": false,
+      "mean": 50.0,
+      "sigma": 1.0025062656641603
+     },
+     {
+      "pGreen": 0.9877548606615049,
+      "pYellow": 0.012244595038140526,
+      "pRed": 5.443003545711639e-07,
+      "pContinue": 0.9998489812919391,
+      "pAdjust": 7.496505382402779e-05,
+      "pStop": 7.605365423690726e-05,
+      "pQualify": 0.9402554890387395,
+      "pCatch": 0.2561228384870105,
+      "cpk": 1.67,
+      "own": false,
+      "mean": 50.0,
+      "sigma": 0.7984031936127745
+     },
+     {
+      "pGreen": 0.9973002039367398,
+      "pYellow": 0.002699794090084899,
+      "pRed": 1.973175290075396e-09,
+      "pContinue": 0.9999927071655206,
+      "pAdjust": 3.644444064428674e-06,
+      "pStop": 3.648390415004931e-06,
+      "pQualify": 0.9865737121516254,
+      "pCatch": 0.25134989901555416,
+      "cpk": 2.0,
+      "own": false,
+      "mean": 50.0,
+      "sigma": 0.6666666666666666
+     },
+     {
+      "pGreen": 0.4544684191906045,
+      "pYellow": 0.5229676825773992,
+      "pRed": 0.022563898231996306,
+      "pContinue": 0.6818861360190559,
+      "pAdjust": 0.2734880779391868,
+      "pStop": 0.04462578604175732,
+      "pQualify": 0.01938735436048123,
+      "pCatch": 0.26710600200092627,
+      "cpk": 0.6678204368068731,
+      "own": true,
+      "mean": 52.108,
+      "sigma": 0.9443656287042459
+     }
+    ],
+    "qualified": 1,
+    "continues": 8,
+    "adjustments": 1,
+    "stops": 0,
+    "variationStops": 0,
+    "qualificationAdjustments": 14
+   }
+  },
+  {
+   "name": "A drifting process, seed 2",
+   "input": {
+    "lsl": 46,
+    "usl": 54,
+    "readings": [
+     50.68,
+     51.63,
+     51.3,
+     49.44,
+     51.55,
+     49.05,
+     50.39,
+     50.58,
+     50.72,
+     51.4,
+     50.51,
+     52.0,
+     52.04,
+     50.4,
+     52.22,
+     51.98,
+     50.5,
+     52.77,
+     52.05,
+     50.42,
+     50.97,
+     50.72,
+     51.24,
+     53.15,
+     51.75,
+     50.48,
+     53.14,
+     50.96,
+     51.57,
+     51.32,
+     52.14,
+     51.68,
+     51.95,
+     52.27,
+     52.47,
+     53.14,
+     51.48,
+     51.78,
+     52.42,
+     53.41,
+     51.77,
+     52.63,
+     52.32,
+     51.46,
+     53.07,
+     52.73,
+     52.19,
+     52.14,
+     51.86,
+     51.87,
+     53.0,
+     51.6,
+     51.93,
+     53.07,
+     52.63,
+     52.56,
+     51.43,
+     52.48,
+     52.77,
+     52.93
+    ]
+   },
+   "output": {
+    "sides": "both",
+    "lsl": 46,
+    "usl": 54,
+    "center": 50.0,
+    "lowerLine": 48.0,
+    "upperLine": 52.0,
+    "zones": [
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "yellowHigh",
+     "green",
+     "yellowHigh",
+     "green",
+     "green",
+     "yellowHigh",
+     "yellowHigh",
+     "green",
+     "green",
+     "green",
+     "green",
+     "yellowHigh",
+     "green",
+     "green",
+     "yellowHigh",
+     "green",
+     "green",
+     "green",
+     "yellowHigh",
+     "green",
+     "green",
+     "yellowHigh",
+     "yellowHigh",
+     "yellowHigh",
+     "green",
+     "green",
+     "yellowHigh",
+     "yellowHigh",
+     "green",
+     "yellowHigh",
+     "yellowHigh",
+     "green",
+     "yellowHigh",
+     "yellowHigh",
+     "yellowHigh",
+     "yellowHigh",
+     "green",
+     "green",
+     "yellowHigh",
+     "green",
+     "green",
+     "yellowHigh",
+     "yellowHigh",
+     "yellowHigh",
+     "green",
+     "yellowHigh",
+     "yellowHigh",
+     "yellowHigh"
+    ],
+    "steps": [
+     {
+      "phase": "qualification",
+      "readings": [
+       0
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       1
+      ],
+      "decision": "count",
+      "count": 2,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       2
+      ],
+      "decision": "count",
+      "count": 3,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       3
+      ],
+      "decision": "count",
+      "count": 4,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       4
+      ],
+      "decision": "qualified",
+      "count": 5,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       5,
+       6
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       7,
+       8
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       9,
+       10
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       11,
+       12
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       13,
+       14
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       15,
+       16
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       17,
+       18
+      ],
+      "decision": "adjust",
+      "count": null,
+      "side": "high"
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       19
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       20
+      ],
+      "decision": "count",
+      "count": 2,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       21
+      ],
+      "decision": "count",
+      "count": 3,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       22
+      ],
+      "decision": "count",
+      "count": 4,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       23
+      ],
+      "decision": "restart",
+      "count": 0,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       24
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       25
+      ],
+      "decision": "count",
+      "count": 2,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       26
+      ],
+      "decision": "restart",
+      "count": 0,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       27
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       28
+      ],
+      "decision": "count",
+      "count": 2,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       29
+      ],
+      "decision": "count",
+      "count": 3,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       30
+      ],
+      "decision": "restart",
+      "count": 0,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       31
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       32
+      ],
+      "decision": "count",
+      "count": 2,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       33
+      ],
+      "decision": "restart",
+      "count": 0,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       34
+      ],
+      "decision": "adjust",
+      "count": 0,
+      "side": "high"
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       35
+      ],
+      "decision": "restart",
+      "count": 0,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       36
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       37
+      ],
+      "decision": "count",
+      "count": 2,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       38
+      ],
+      "decision": "restart",
+      "count": 0,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       39
+      ],
+      "decision": "adjust",
+      "count": 0,
+      "side": "high"
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       40
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       41
+      ],
+      "decision": "restart",
+      "count": 0,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       42
+      ],
+      "decision": "adjust",
+      "count": 0,
+      "side": "high"
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       43
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       44
+      ],
+      "decision": "restart",
+      "count": 0,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       45
+      ],
+      "decision": "adjust",
+      "count": 0,
+      "side": "high"
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       46
+      ],
+      "decision": "restart",
+      "count": 0,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       47
+      ],
+      "decision": "adjust",
+      "count": 0,
+      "side": "high"
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       48
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       49
+      ],
+      "decision": "count",
+      "count": 2,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       50
+      ],
+      "decision": "restart",
+      "count": 0,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       51
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       52
+      ],
+      "decision": "count",
+      "count": 2,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       53
+      ],
+      "decision": "restart",
+      "count": 0,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       54
+      ],
+      "decision": "adjust",
+      "count": 0,
+      "side": "high"
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       55
+      ],
+      "decision": "restart",
+      "count": 0,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       56
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       57
+      ],
+      "decision": "restart",
+      "count": 0,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       58
+      ],
+      "decision": "adjust",
+      "count": 0,
+      "side": "high"
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       59
+      ],
+      "decision": "restart",
+      "count": 0,
+      "side": null
+     }
+    ],
+    "readings": 60,
+    "greens": 35,
+    "yellows": 25,
+    "reds": 0,
+    "pairs": 7,
+    "stretches": [
+     7
+    ],
+    "pairsBetween": 7.0,
+    "running": false,
+    "count": 0,
+    "estimate": {
+     "n": 60,
+     "mean": 51.7685,
+     "sd": 0.94993991781461,
+     "cpk": 0.7830319785324568
+    },
+    "table": [
+     {
+      "pGreen": 0.8663855974622838,
+      "pYellow": 0.13091460647445594,
+      "pRed": 0.002699796063260189,
+      "pContinue": 0.9774690625839012,
+      "pAdjust": 0.008569317094180831,
+      "pStop": 0.013961620321918014,
+      "pQualify": 0.4881531773809222,
+      "pCatch": 0.31798194420630105,
+      "cpk": 1.0,
+      "own": false,
+      "mean": 50.0,
+      "sigma": 1.3333333333333333
+     },
+     {
+      "pGreen": 0.9539571201357033,
+      "pYellow": 0.04597680656903791,
+      "pRed": 6.607329525880483e-05,
+      "pContinue": 0.997753991032876,
+      "pAdjust": 0.0010569333711433638,
+      "pStop": 0.001189075595980627,
+      "pQualify": 0.7900312479356915,
+      "pCatch": 0.2730529576506777,
+      "cpk": 1.33,
+      "own": false,
+      "mean": 50.0,
+      "sigma": 1.0025062656641603
+     },
+     {
+      "pGreen": 0.9877548606615049,
+      "pYellow": 0.012244595038140526,
+      "pRed": 5.443003545711639e-07,
+      "pContinue": 0.9998489812919391,
+      "pAdjust": 7.496505382402779e-05,
+      "pStop": 7.605365423690726e-05,
+      "pQualify": 0.9402554890387395,
+      "pCatch": 0.2561228384870105,
+      "cpk": 1.67,
+      "own": false,
+      "mean": 50.0,
+      "sigma": 0.7984031936127745
+     },
+     {
+      "pGreen": 0.9973002039367398,
+      "pYellow": 0.002699794090084899,
+      "pRed": 1.973175290075396e-09,
+      "pContinue": 0.9999927071655206,
+      "pAdjust": 3.644444064428674e-06,
+      "pStop": 3.648390415004931e-06,
+      "pQualify": 0.9865737121516254,
+      "pCatch": 0.25134989901555416,
+      "cpk": 2.0,
+      "own": false,
+      "mean": 50.0,
+      "sigma": 0.6666666666666666
+     },
+     {
+      "pGreen": 0.5962318900744231,
+      "pYellow": 0.3943585806333416,
+      "pRed": 0.0094095292922352,
+      "pContinue": 0.8257507905378872,
+      "pAdjust": 0.15549000185849085,
+      "pStop": 0.01875920760362193,
+      "pQualify": 0.07534874185398091,
+      "pCatch": 0.2676406877724197,
+      "cpk": 0.7830319785324568,
+      "own": true,
+      "mean": 51.7685,
+      "sigma": 0.94993991781461
+     }
+    ],
+    "qualified": 1,
+    "continues": 6,
+    "adjustments": 1,
+    "stops": 0,
+    "variationStops": 0,
+    "qualificationAdjustments": 7
+   }
+  },
+  {
+   "name": "A drifting process, seed 3",
+   "input": {
+    "lsl": 46,
+    "usl": 54,
+    "readings": [
+     48.41,
+     47.22,
+     49.51,
+     51.12,
+     49.0,
+     49.61,
+     50.66,
+     50.06,
+     51.02,
+     49.06,
+     50.52,
+     49.38,
+     49.96,
+     49.0,
+     48.52,
+     51.61,
+     53.77,
+     49.94,
+     50.19,
+     49.37,
+     48.6,
+     48.37,
+     49.75,
+     51.65,
+     49.07,
+     51.77,
+     50.15,
+     48.01,
+     50.07,
+     50.22,
+     49.98,
+     51.55,
+     52.02,
+     50.83,
+     50.24,
+     48.02,
+     46.6,
+     49.81,
+     48.85,
+     50.44,
+     51.02,
+     48.59,
+     48.72,
+     49.72,
+     50.38,
+     51.1,
+     48.25,
+     51.58,
+     49.1,
+     50.64,
+     51.61,
+     52.06,
+     49.39,
+     51.22,
+     52.13,
+     50.73,
+     49.45,
+     51.05,
+     49.46,
+     50.93
+    ]
+   },
+   "output": {
+    "sides": "both",
+    "lsl": 46,
+    "usl": 54,
+    "center": 50.0,
+    "lowerLine": 48.0,
+    "upperLine": 52.0,
+    "zones": [
+     "green",
+     "yellowLow",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "yellowHigh",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "yellowHigh",
+     "green",
+     "green",
+     "green",
+     "yellowLow",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "yellowHigh",
+     "green",
+     "green",
+     "yellowHigh",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green"
+    ],
+    "steps": [
+     {
+      "phase": "qualification",
+      "readings": [
+       0
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       1
+      ],
+      "decision": "restart",
+      "count": 0,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       2
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       3
+      ],
+      "decision": "count",
+      "count": 2,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       4
+      ],
+      "decision": "count",
+      "count": 3,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       5
+      ],
+      "decision": "count",
+      "count": 4,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       6
+      ],
+      "decision": "qualified",
+      "count": 5,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       7,
+       8
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       9,
+       10
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       11,
+       12
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       13,
+       14
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       15,
+       16
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       17,
+       18
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       19,
+       20
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       21,
+       22
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       23,
+       24
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       25,
+       26
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       27,
+       28
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       29,
+       30
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       31,
+       32
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       33,
+       34
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       35,
+       36
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       37,
+       38
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       39,
+       40
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       41,
+       42
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       43,
+       44
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       45,
+       46
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       47,
+       48
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       49,
+       50
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       51,
+       52
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       53,
+       54
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       55,
+       56
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       57,
+       58
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       59
+      ],
+      "decision": "incomplete",
+      "count": null,
+      "side": null
+     }
+    ],
+    "readings": 60,
+    "greens": 54,
+    "yellows": 6,
+    "reds": 0,
+    "pairs": 26,
+    "stretches": [],
+    "pairsBetween": null,
+    "running": true,
+    "count": null,
+    "estimate": {
+     "n": 60,
+     "mean": 50.01766666666666,
+     "sd": 1.3355610344855673,
+     "cpk": 0.9939227112565101
+    },
+    "table": [
+     {
+      "pGreen": 0.8663855974622838,
+      "pYellow": 0.13091460647445594,
+      "pRed": 0.002699796063260189,
+      "pContinue": 0.9774690625839012,
+      "pAdjust": 0.008569317094180831,
+      "pStop": 0.013961620321918014,
+      "pQualify": 0.4881531773809222,
+      "pCatch": 0.31798194420630105,
+      "cpk": 1.0,
+      "own": false,
+      "mean": 50.0,
+      "sigma": 1.3333333333333333
+     },
+     {
+      "pGreen": 0.9539571201357033,
+      "pYellow": 0.04597680656903791,
+      "pRed": 6.607329525880483e-05,
+      "pContinue": 0.997753991032876,
+      "pAdjust": 0.0010569333711433638,
+      "pStop": 0.001189075595980627,
+      "pQualify": 0.7900312479356915,
+      "pCatch": 0.2730529576506777,
+      "cpk": 1.33,
+      "own": false,
+      "mean": 50.0,
+      "sigma": 1.0025062656641603
+     },
+     {
+      "pGreen": 0.9877548606615049,
+      "pYellow": 0.012244595038140526,
+      "pRed": 5.443003545711639e-07,
+      "pContinue": 0.9998489812919391,
+      "pAdjust": 7.496505382402779e-05,
+      "pStop": 7.605365423690726e-05,
+      "pQualify": 0.9402554890387395,
+      "pCatch": 0.2561228384870105,
+      "cpk": 1.67,
+      "own": false,
+      "mean": 50.0,
+      "sigma": 0.7984031936127745
+     },
+     {
+      "pGreen": 0.9973002039367398,
+      "pYellow": 0.002699794090084899,
+      "pRed": 1.973175290075396e-09,
+      "pContinue": 0.9999927071655206,
+      "pAdjust": 3.644444064428674e-06,
+      "pStop": 3.648390415004931e-06,
+      "pQualify": 0.9865737121516254,
+      "pCatch": 0.25134989901555416,
+      "cpk": 2.0,
+      "own": false,
+      "mean": 50.0,
+      "sigma": 0.6666666666666666
+     },
+     {
+      "pGreen": 0.8657022142944714,
+      "pYellow": 0.13155094375101986,
+      "pRed": 0.002746841954508735,
+      "pContinue": 0.9772082104299216,
+      "pAdjust": 0.008658338066049936,
+      "pStop": 0.014133451504028477,
+      "pQualify": 0.48623099736712455,
+      "pCatch": 0.3183252534752407,
+      "cpk": 0.9939227112565101,
+      "own": true,
+      "mean": 50.01766666666666,
+      "sigma": 1.3355610344855673
+     }
+    ],
+    "qualified": 1,
+    "continues": 26,
+    "adjustments": 0,
+    "stops": 0,
+    "variationStops": 0,
+    "qualificationAdjustments": 0
+   }
+  },
+  {
+   "name": "A drifting process, seed 4",
+   "input": {
+    "lsl": 46,
+    "usl": 54,
+    "readings": [
+     50.19,
+     48.08,
+     49.35,
+     49.72,
+     50.16,
+     50.4,
+     51.32,
+     48.85,
+     50.19,
+     50.15,
+     50.95,
+     49.41,
+     48.94,
+     50.12,
+     49.66,
+     49.95,
+     50.28,
+     50.03,
+     50.04,
+     50.34,
+     50.65,
+     50.39,
+     51.02,
+     51.75,
+     49.35,
+     49.96,
+     50.86,
+     49.56,
+     50.54,
+     50.94,
+     51.1,
+     50.88,
+     51.12,
+     48.74,
+     50.28,
+     50.13,
+     51.09,
+     49.72,
+     49.28,
+     50.76,
+     49.65,
+     51.56,
+     49.9,
+     51.19,
+     50.66,
+     51.3,
+     50.67,
+     49.45,
+     51.35,
+     51.14,
+     51.7,
+     49.28,
+     49.54,
+     49.95,
+     49.23,
+     50.28,
+     50.32,
+     51.01,
+     52.48,
+     49.46
+    ]
+   },
+   "output": {
+    "sides": "both",
+    "lsl": 46,
+    "usl": 54,
+    "center": 50.0,
+    "lowerLine": 48.0,
+    "upperLine": 52.0,
+    "zones": [
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "green",
+     "yellowHigh",
+     "green"
+    ],
+    "steps": [
+     {
+      "phase": "qualification",
+      "readings": [
+       0
+      ],
+      "decision": "count",
+      "count": 1,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       1
+      ],
+      "decision": "count",
+      "count": 2,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       2
+      ],
+      "decision": "count",
+      "count": 3,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       3
+      ],
+      "decision": "count",
+      "count": 4,
+      "side": null
+     },
+     {
+      "phase": "qualification",
+      "readings": [
+       4
+      ],
+      "decision": "qualified",
+      "count": 5,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       5,
+       6
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       7,
+       8
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       9,
+       10
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       11,
+       12
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       13,
+       14
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       15,
+       16
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       17,
+       18
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       19,
+       20
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       21,
+       22
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       23,
+       24
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       25,
+       26
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       27,
+       28
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       29,
+       30
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       31,
+       32
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       33,
+       34
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       35,
+       36
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       37,
+       38
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       39,
+       40
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       41,
+       42
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       43,
+       44
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       45,
+       46
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       47,
+       48
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       49,
+       50
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       51,
+       52
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       53,
+       54
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       55,
+       56
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       57,
+       58
+      ],
+      "decision": "continue",
+      "count": null,
+      "side": null
+     },
+     {
+      "phase": "running",
+      "readings": [
+       59
+      ],
+      "decision": "incomplete",
+      "count": null,
+      "side": null
+     }
+    ],
+    "readings": 60,
+    "greens": 59,
+    "yellows": 1,
+    "reds": 0,
+    "pairs": 27,
+    "stretches": [],
+    "pairsBetween": null,
+    "running": true,
+    "count": null,
+    "estimate": {
+     "n": 60,
+     "mean": 50.27283333333333,
+     "sd": 0.8447566928154504,
+     "cpk": 1.4707061801998733
+    },
+    "table": [
+     {
+      "pGreen": 0.8663855974622838,
+      "pYellow": 0.13091460647445594,
+      "pRed": 0.002699796063260189,
+      "pContinue": 0.9774690625839012,
+      "pAdjust": 0.008569317094180831,
+      "pStop": 0.013961620321918014,
+      "pQualify": 0.4881531773809222,
+      "pCatch": 0.31798194420630105,
+      "cpk": 1.0,
+      "own": false,
+      "mean": 50.0,
+      "sigma": 1.3333333333333333
+     },
+     {
+      "pGreen": 0.9539571201357033,
+      "pYellow": 0.04597680656903791,
+      "pRed": 6.607329525880483e-05,
+      "pContinue": 0.997753991032876,
+      "pAdjust": 0.0010569333711433638,
+      "pStop": 0.001189075595980627,
+      "pQualify": 0.7900312479356915,
+      "pCatch": 0.2730529576506777,
+      "cpk": 1.33,
+      "own": false,
+      "mean": 50.0,
+      "sigma": 1.0025062656641603
+     },
+     {
+      "pGreen": 0.9877548606615049,
+      "pYellow": 0.012244595038140526,
+      "pRed": 5.443003545711639e-07,
+      "pContinue": 0.9998489812919391,
+      "pAdjust": 7.496505382402779e-05,
+      "pStop": 7.605365423690726e-05,
+      "pQualify": 0.9402554890387395,
+      "pCatch": 0.2561228384870105,
+      "cpk": 1.67,
+      "own": false,
+      "mean": 50.0,
+      "sigma": 0.7984031936127745
+     },
+     {
+      "pGreen": 0.9973002039367398,
+      "pYellow": 0.002699794090084899,
+      "pRed": 1.973175290075396e-09,
+      "pContinue": 0.9999927071655206,
+      "pAdjust": 3.644444064428674e-06,
+      "pStop": 3.648390415004931e-06,
+      "pQualify": 0.9865737121516254,
+      "pCatch": 0.25134989901555416,
+      "cpk": 2.0,
+      "own": false,
+      "mean": 50.0,
+      "sigma": 0.6666666666666666
+     },
+     {
+      "pGreen": 0.9759844535246285,
+      "pYellow": 0.024010216506130014,
+      "pRed": 5.3299692414794184e-06,
+      "pContinue": 0.9994128495932544,
+      "pAdjust": 0.00043065384075048987,
+      "pStop": 0.00015649656599513493,
+      "pQualify": 0.8855528787251196,
+      "pCatch": 0.2589543315545731,
+      "cpk": 1.4707061801998733,
+      "own": true,
+      "mean": 50.27283333333333,
+      "sigma": 0.8447566928154504
+     }
+    ],
+    "qualified": 1,
+    "continues": 27,
+    "adjustments": 0,
+    "stops": 0,
+    "variationStops": 0,
+    "qualificationAdjustments": 0
+   }
+  }
+ ]
+}

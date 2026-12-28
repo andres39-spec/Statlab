@@ -1,0 +1,61 @@
+{
+  "slug": {"en": "paired-t-fixture", "es": "t-pareada-dispositivo"},
+  "title": {"en": "The same people, before and after", "es": "Las mismas personas, antes y después"},
+  "description": {"en": "Practice a paired t-test on 12 operators timed with two fixtures, and see why the 2-sample test misses the difference.", "es": "Practica una prueba t pareada con 12 operadores cronometrados con dos dispositivos, y ve por qué la prueba de 2 muestras no ve la diferencia."},
+  "article": "paired-t-test",
+  "story": {"en": "Twelve operators assembled the same unit with the old fixture and with a new one, in random order. Some people work fast and some slowly, whatever the fixture. An analyst ran a 2-sample t-test, got a p-value of 0.561 and wrote: \"The new fixture makes no difference.\"", "es": "Doce operadores ensamblaron la misma unidad con el dispositivo viejo y con uno nuevo, en orden aleatorio. Hay gente rápida y gente lenta, con cualquier dispositivo. Un analista corrió una prueba t de 2 muestras, obtuvo un valor p de 0.561 y escribió: \"El dispositivo nuevo no hace diferencia\"."},
+  "columns": [
+    {"key": "operator", "name": {"en": "Operator", "es": "Operador"}, "values": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]},
+    {"key": "old", "name": {"en": "Old fixture (s)", "es": "Dispositivo viejo (s)"}, "values": [78, 56, 65, 74, 88, 76, 59, 76, 64, 83, 73, 89]},
+    {"key": "new", "name": {"en": "New fixture (s)", "es": "Dispositivo nuevo (s)"}, "values": [77, 56, 64, 69, 85, 71, 55, 72, 62, 81, 69, 89]}
+  ],
+  "task": {"en": "Is the analyst right?", "es": "¿Tiene razón el analista?"},
+  "run": [
+    {"en": "Open {menu:stat.basic.paired-t}, with **Old fixture (s)** as the first sample and **New fixture (s)** as the second.", "es": "Abre {menu:stat.basic.paired-t}, con **Dispositivo viejo (s)** como primera muestra y **Dispositivo nuevo (s)** como segunda."},
+    {"en": "Repeat the analyst's test with {menu:stat.basic.two-t} on the same columns.", "es": "Repite la prueba del analista con {menu:stat.basic.two-t} en las mismas columnas."}
+  ],
+  "steps": [
+    {"command": "stat.basic.paired-t", "settings": {"first": "$old", "second": "$new"}},
+    {"command": "stat.basic.two-t", "settings": {"first": "$old", "second": "$new"}}
+  ],
+  "questions": [
+    {
+      "text": {"en": "How many seconds does the new fixture save on average?", "es": "¿Cuántos segundos ahorra en promedio el dispositivo nuevo?"},
+      "answer": 2.58, "tolerance": 0.03, "unit": {"en": "s", "es": "s"}, "from": "1:/rows/2/mean",
+      "why": {"en": "The mean of the 12 differences. Both tests agree on it.", "es": "La media de las 12 diferencias. Las dos pruebas coinciden en ella."},
+      "hint": {"en": "Read the row Difference in the paired test.", "es": "Lee el renglón Diferencia en la prueba pareada."}
+    },
+    {
+      "text": {"en": "What is the lower end of its 95% confidence interval, in seconds?", "es": "¿Cuál es el extremo inferior de su intervalo de confianza de 95%, en segundos?"},
+      "answer": 1.42, "tolerance": 0.03, "unit": {"en": "s", "es": "s"}, "from": "1:/estimates/0/lower",
+      "why": {"en": "The whole interval, 1.42 to 3.75 s, is above 0.", "es": "Todo el intervalo, de 1.42 a 3.75 s, queda arriba de 0."},
+      "hint": {"en": "Take the interval of the paired test, not of the 2-sample one.", "es": "Toma el intervalo de la prueba pareada, no el de la de 2 muestras."},
+      "traps": [{"value": -6.49, "why": {"en": "That is the 2-sample test, which mixes in the differences between people.", "es": "Ese es el de la prueba de 2 muestras, que mezcla las diferencias entre personas."}}]
+    },
+    {
+      "text": {"en": "Why does the 2-sample test miss it?", "es": "¿Por qué no lo ve la prueba de 2 muestras?"},
+      "options": [
+        {"text": {"en": "Twelve operators are too few for a 2-sample test to work", "es": "Doce operadores son muy pocos para que funcione una prueba de 2 muestras"},
+         "why": {"en": "The same twelve are enough once they are compared with themselves.", "es": "Los mismos doce alcanzan cuando se comparan consigo mismos."}},
+        {"right": true, "text": {"en": "People differ far more than the fixtures do", "es": "Las personas difieren mucho más que los dispositivos"},
+         "why": {"en": "Times vary by about 11 s from one person to another, and a saving of 2.6 s drowns in that. Each person's own difference has no such noise.", "es": "Los tiempos varían unos 11 s de una persona a otra, y un ahorro de 2.6 s se ahoga ahí. La diferencia de cada persona no trae ese ruido."}},
+        {"text": {"en": "It assumes equal variances, and these columns don't have them", "es": "Supone varianzas iguales, y estas columnas no las tienen"},
+         "why": {"en": "The two standard deviations are nearly equal, 10.672 and 10.769 s.", "es": "Las dos desviaciones estándar son casi iguales, 10.672 y 10.769 s."}}
+      ]
+    },
+    {
+      "text": {"en": "Which study should be analyzed in pairs too?", "es": "¿Qué otro estudio se debe analizar por pares?"},
+      "options": [
+        {"right": true, "text": {"en": "Eight tires' wear, each tire measured on two machines", "es": "El desgaste de ocho llantas, cada una medida en dos máquinas"},
+         "why": {"en": "Each tire is its own comparison, as each operator is here.", "es": "Cada llanta es su propia comparación, como aquí cada operador."}},
+        {"text": {"en": "The output of the day shift and of the night shift for a month", "es": "La producción del turno de día y del de noche durante un mes"},
+         "why": {"en": "The people differ, and the columns only share the date. It could be paired by date if the day itself mattered, but nothing here says so.", "es": "Son personas distintas, y las columnas solo comparten la fecha. Podría aparearse por fecha si el día importara, pero nada aquí lo dice."}},
+        {"text": {"en": "Eight tires of brand A and eight of brand B on the same test track", "es": "Ocho llantas de la marca A y ocho de la B en la misma pista"},
+         "why": {"en": "No tire of one brand goes with a particular tire of the other.", "es": "Ninguna llanta de una marca va con una en particular de la otra."}}
+      ]
+    }
+  ],
+  "givens": ["2.6", "0.0005"],
+  "plain": {"en": "Some of these people need a minute and others a minute and a half, with any fixture. Put everyone in two bags and the difference between people hides what the fixture does. Compare each person with themself and it is plain: with the new fixture they are about two and a half seconds faster on average.\n\nLuck alone would give a gap like that about 5 times in ten thousand, so the analyst's conclusion was wrong, and only because of the test chosen. Each unit takes two and a half seconds less: multiply that by the units of a year and set it against the price of the fixtures.", "es": "Algunas de estas personas necesitan un minuto y otras minuto y medio, con cualquier dispositivo. Si juntas a todos en dos bolsas, la diferencia entre personas esconde lo que hace el dispositivo. Compara a cada quien consigo mismo y se ve claro: con el dispositivo nuevo son en promedio unos dos segundos y medio más rápidos.\n\nLa pura suerte daría una brecha así unas 5 veces en diez mil, así que la conclusión del analista estaba mal, y solo por la prueba elegida. Cada unidad toma dos segundos y medio menos: multiplícalo por las unidades de un año y compáralo con el precio de los dispositivos."},
+  "details": {"en": "Paired: mean difference 2.583 s, standard deviation of the differences 1.832 s, t = 4.88 on 11 degrees of freedom, p = 0.0005, interval 1.419 to 3.747 s. The 2-sample test on the same numbers: the same 2.583 s, but its standard error comes from spreads of 10.672 and 10.769 s, so p = 0.561 and the interval runs from −6.494 to 11.660 s.\n\nThe random order of the two fixtures matters: had everyone used the new one second, practice could explain the gain.", "es": "Pareada: diferencia media 2.583 s, desviación estándar de las diferencias 1.832 s, t = 4.88 con 11 grados de libertad, p = 0.0005, intervalo de 1.419 a 3.747 s. La prueba de 2 muestras con los mismos números: los mismos 2.583 s, pero su error estándar sale de variaciones de 10.672 y 10.769 s, así que p = 0.561 y el intervalo va de −6.494 a 11.660 s.\n\nEl orden aleatorio de los dos dispositivos importa: si todos hubieran usado el nuevo al final, la práctica podría explicar la ganancia."}
+}
