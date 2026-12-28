@@ -53,16 +53,24 @@ fn wait_stored(page: &mut Page, text: &str) -> Result<Value> {
 
 /// The session autosave stored, once it holds every one of `texts` at once.
 fn wait_stored_all(page: &mut Page, texts: &[&str]) -> Result<Value> {
+    wait_stored_that(page, &format!("autosave to keep {texts:?}"), |session| {
+        let written = session.to_string();
+        texts.iter().all(|text| written.contains(text))
+    })
+}
+
+/// The session autosave stored, once `done` holds of it: autosave writes a moment after each
+/// change, so what it holds can be from before the last one.
+fn wait_stored_that(page: &mut Page, what: &str, done: impl Fn(&Value) -> bool) -> Result<Value> {
     let mut found = Value::Null;
-    page.wait_for(&format!("autosave to keep {texts:?}"), |page| {
+    page.wait_for(what, |page| {
         let stored = stored_session(page)?;
         let record: Value = serde_json::from_str(&stored).unwrap_or(Value::Null);
         let session = match &record["value"] {
             Value::String(text) => serde_json::from_str(text).unwrap_or(Value::Null),
             value => value.clone(),
         };
-        let written = session.to_string();
-        if texts.iter().all(|text| written.contains(text)) {
+        if done(&session) {
             found = session;
             return Ok(true);
         }
@@ -115,12 +123,14 @@ fn charter(site: &Site) -> Result<()> {
     press_button(&mut page, Some(dialog), "Done")?;
     closed(&mut page, "Project charter")?;
     page.find(Some(pane), "button", Name::Is("Project charter"))?;
-    let session = wait_stored(&mut page, "\"Ana\"")?;
+    let team = |session: &Value| -> Vec<String> {
+        let rows = session["workspace"]["tools"][0]["data"]["team"].as_array().cloned().unwrap_or_default();
+        rows.iter().filter_map(|row| row["name"].as_str().map(str::to_owned)).collect()
+    };
+    let session = wait_stored_that(&mut page, "autosave to keep the team without row 4", |session| team(session) == ["", "Ana", ""])?;
     let tool = &session["workspace"]["tools"][0];
     assert_eq!((tool["kind"].as_str(), tool["phase"].as_str()), (Some("charter"), Some("define")));
     assert_eq!((tool["data"]["baseline"].as_f64(), tool["data"]["goal"].as_f64()), (Some(12.5), Some(10.0)));
-    let names: Vec<&str> = tool["data"]["team"].as_array().into_iter().flatten().filter_map(|row| row["name"].as_str()).collect();
-    assert_eq!(names, ["", "Ana", ""]);
     // Project › Show workspace hides the pane and shows it again.
     page.menu(&["Project", "Show workspace"])?;
     page.wait_for("the pane to close", |page| Ok(page.query(None, "region", Name::Is("Project workspace"))?.is_none()))?;
