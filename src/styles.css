@@ -126,6 +126,14 @@ body,
   height: 100%;
 }
 
+/* Two quick taps edit a cell or press a button twice: they do not magnify the page. Two fingers do.
+   Nor does the iPhone enlarge the words by itself when it is turned on its side. */
+html {
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 body {
   margin: 0;
   background: var(--bg);
@@ -929,6 +937,23 @@ select {
   outline: none;
   user-select: text;
   -webkit-user-select: text;
+}
+
+/* A long entry shows whole: the field grows over the cells beside it (browsers without
+   field-sizing scroll it inside the cell). */
+@supports (field-sizing: content) {
+  .ws__editor {
+    field-sizing: content;
+    right: auto;
+    width: fit-content;
+    min-width: 100%;
+    max-width: min(320px, 55vw);
+  }
+
+  .ws__cell:has(> .ws__editor) {
+    z-index: 2;
+    overflow: visible;
+  }
 }
 
 @media (forced-colors: active) {
@@ -3064,7 +3089,18 @@ html:lang(es) :is(.welcome__text > [lang='en'], .welcome__again [lang='en'], .pa
 .tooled__table textarea,
 .tooled__table select {
   width: 100%;
-  min-width: 7em;
+  min-width: 14em;
+}
+
+/* A number, and a choice as wide as its words. */
+.tooled__table input.tooled__number {
+  min-width: 6.5em;
+}
+
+.tooled__table select {
+  width: max-content;
+  min-width: 100%;
+  max-width: 18em;
 }
 
 .tooled__n {
@@ -3613,12 +3649,25 @@ html:lang(es) :is(.welcome__text > [lang='en'], .welcome__again [lang='en'], .pa
 /* ---- Dialog fields on touch screens (P10) ----------------------------------- */
 
 @media (pointer: coarse) {
-  .field--radios label,
+  .field--radios label:not(.field__label),
   .field--check,
   .field select:not([multiple]),
-  .field input:not([type="checkbox"], [type="radio"]) {
+  .field input:not([type='checkbox'], [type='radio']),
+  .tool__rules input,
+  .tooled__table input:not([type='checkbox']),
+  .tooled__table select,
+  .calcpad__input,
+  .details__form input,
+  .report__paper select {
     min-height: 44px;
   }
+
+  /* What is typed can be read as it is typed; and the iPhone magnifies the page, and leaves it
+     magnified, when a field with smaller words than this takes the focus. */
+  :is(input:not([type='checkbox'], [type='radio'], [type='range']), textarea, select):not(.floor *) {
+    font-size: 16px !important;
+  }
+
 }
 
 /* The order of a parallel coordinates plot's axes: each axis's name, its check box and the buttons
@@ -4417,8 +4466,8 @@ html:lang(es) :is(.welcome__text > [lang='en'], .welcome__again [lang='en'], .pa
   }
 
   .brush__column input,
-  .field--check input,
-  .field--radios input {
+  .field--check input[type='checkbox'],
+  .field--radios input:is([type='checkbox'], [type='radio']) {
     width: 20px;
     height: 20px;
   }
