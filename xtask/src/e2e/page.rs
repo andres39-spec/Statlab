@@ -744,18 +744,23 @@ impl Page {
                 self.click(item)?;
                 break;
             }
-            // A submenu the pointer opens (it rests on it while the menu bar draws) closes again on a
-            // click, whether the pointer opened it before the click or just between the check and the
-            // click (both seen on CI's slower machines), so click until the submenu stays open.
-            for _ in 0..4 {
-                if self.attr(item, "aria-expanded")?.as_deref() == Some("true") {
-                    break;
-                }
-                self.click(item)?;
-                let start = Instant::now();
-                while start.elapsed() < Duration::from_secs(1) && self.attr(item, "aria-expanded")?.as_deref() != Some("true") {
-                    std::thread::sleep(Duration::from_millis(25));
-                }
+            self.open_submenu(item)?;
+        }
+        Ok(())
+    }
+
+    /// Open a menu item's submenu. One the pointer opens (it rests on it while the menu bar draws) closes
+    /// again on a click, whether the pointer opened it before the click or just between the check and the
+    /// click (both seen on CI's slower machines), so click until the submenu stays open.
+    pub fn open_submenu(&mut self, item: El) -> Result<()> {
+        for _ in 0..4 {
+            if self.attr(item, "aria-expanded")?.as_deref() == Some("true") {
+                break;
+            }
+            self.click(item)?;
+            let start = Instant::now();
+            while start.elapsed() < Duration::from_secs(1) && self.attr(item, "aria-expanded")?.as_deref() != Some("true") {
+                std::thread::sleep(Duration::from_millis(25));
             }
         }
         Ok(())
