@@ -126,6 +126,14 @@ body,
   height: 100%;
 }
 
+/* Two quick taps edit a cell or press a button twice: they do not magnify the page. Two fingers do.
+   Nor does the iPhone enlarge the words by itself when it is turned on its side. */
+html {
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 body {
   margin: 0;
   background: var(--bg);

@@ -84,6 +84,8 @@ fn cell(site: &Site) -> Result<()> {
     let mut page = site.open(phone())?;
     page.touch()?;
     let second = super::cell_el(&mut page, 0, 1)?;
+    // Two quick taps start the edit; without this the iPhone magnifies the page as well.
+    assert_eq!(page.eval("getComputedStyle(document.documentElement).touchAction")?, json!("manipulation"));
     page.double_click(second)?;
     let width = "document.querySelector('.ws__editor')?.offsetWidth ?? 0";
     page.wait_for("the cell's field", |page| Ok(page.eval(width)?.as_f64() > Some(0.0)))?;
