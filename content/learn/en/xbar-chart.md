@@ -58,7 +58,7 @@ The limits stay fixed while production goes on. Subgroups 21 to 30 had these mea
 | 1.8575 | 1.8545 | 1.8558 | 1.8600 | 1.8565 | 1.8553 | 1.8590 | 1.8548 | 1.8610 | 1.8460 |
 
 ```chart
-{"type": "control", "title": "Xbar chart of crimp height", "y": [1.8563, 1.8605, 1.847, 1.8508, 1.8522, 1.8465, 1.8438, 1.8543, 1.8465, 1.848, 1.8498, 1.8568, 1.855, 1.851, 1.8565, 1.8407, 1.846, 1.857, 1.8585, 1.839, 1.8575, 1.8545, 1.8558, 1.86, 1.8565, 1.8553, 1.859, 1.8548, 1.861, 1.846], "center": 1.8508, "ucl": 1.8699, "lcl": 1.8317, "xLabel": "Subgroup", "yLabel": "Mean crimp height (mm)"}
+{"type": "control", "title": "Xbar chart of crimp height", "y": [1.8563, 1.8605, 1.847, 1.8508, 1.8522, 1.8465, 1.8438, 1.8543, 1.8465, 1.848, 1.8498, 1.8568, 1.855, 1.851, 1.8565, 1.8407, 1.846, 1.857, 1.8585, 1.839, 1.8575, 1.8545, 1.8558, 1.86, 1.8565, 1.8553, 1.859, 1.8548, 1.861, 1.846], "flags": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "2", null], "center": 1.8508, "ucl": 1.8699, "lcl": 1.8317, "xLabel": "Subgroup", "yLabel": "Mean crimp height (mm)"}
 ```
 
 No point leaves the limits, yet subgroups 21 to 29 are all above the center line. That is nine in a row on one side, so Test 2 signals at subgroup 29. The average of those nine subgroups is 1.8572 mm, about 0.006 mm above x̄̄. The material log shows that a new reel of terminals, from a different supplier lot, was loaded before subgroup 21. A crimp-height shift of that size changes the pull-out force, so the reel is set aside and the press is reset.

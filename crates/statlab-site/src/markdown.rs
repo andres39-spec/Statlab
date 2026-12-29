@@ -212,12 +212,25 @@ fn plain_text(events: &[Event]) -> String {
         .collect()
 }
 
+/// What an orange point on a control chart means, below the chart.
+fn pattern_key(lang: Lang) -> String {
+    format!(
+        "<ul class=\"demo__key\"><li><span class=\"demo__dot demo__dot--pattern\" aria-hidden=\"true\"></span>{}</li></ul>",
+        lang.pick(
+            "Orange: inside the limits, but the point where an unlikely pattern shows. The number is the special-cause test that finds it. Only a point past a limit is red.",
+            "Naranja: dentro de los límites, pero es el punto donde se nota un patrón poco probable. El número es la prueba de causas especiales que lo detecta. Solo un punto fuera de un límite es rojo.",
+        )
+    )
+}
+
 struct Renderer<'a> {
     options: &'a RenderOptions<'a>,
     problems: Vec<String>,
     links: Vec<String>,
     anchors: HashMap<String, usize>,
     charts: usize,
+    /// Whether the article has said what an orange point means.
+    pattern_key: bool,
     demo_blocks: usize,
     demos: usize,
 }
@@ -319,7 +332,16 @@ impl Renderer<'_> {
             Some("chart") => {
                 self.charts += 1;
                 match render_chart(text, lang_, &format!("chart-{}", self.charts)) {
-                    Ok((svg, title)) => format!("<figure class=\"chart\">{svg}<figcaption>{}</figcaption></figure>\n", escape_html(&title)),
+                    Ok((svg, title)) => {
+                        // The first chart with a point flagged inside its limits says what the color means.
+                        let key = if svg.contains("class=\"c-pattern\"") && !self.pattern_key {
+                            self.pattern_key = true;
+                            pattern_key(lang_)
+                        } else {
+                            String::new()
+                        };
+                        format!("<figure class=\"chart\">{svg}{key}<figcaption>{}</figcaption></figure>\n", escape_html(&title))
+                    }
                     Err(ChartError(message)) => {
                         self.problems.push(format!("chart {}: {message}", self.charts));
                         String::new()
@@ -455,8 +477,16 @@ fn blocks(events: &[Event]) -> Vec<Range<usize>> {
 pub fn render_article(markdown: &str, options: &RenderOptions) -> RenderedArticle {
     let parser_options = Options::ENABLE_TABLES | Options::ENABLE_STRIKETHROUGH | Options::ENABLE_TASKLISTS;
     let events: Vec<Event> = Parser::new_ext(markdown, parser_options).collect();
-    let mut renderer =
-        Renderer { options, problems: Vec::new(), links: Vec::new(), anchors: HashMap::new(), charts: 0, demo_blocks: 0, demos: 0 };
+    let mut renderer = Renderer {
+        options,
+        problems: Vec::new(),
+        links: Vec::new(),
+        anchors: HashMap::new(),
+        charts: 0,
+        pattern_key: false,
+        demo_blocks: 0,
+        demos: 0,
+    };
     let html = renderer.render(&events, 0..events.len());
     let faq = extract_faq(&events, &mut renderer);
     let mut problems: Vec<String> = Vec::new();

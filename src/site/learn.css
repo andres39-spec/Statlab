@@ -16,6 +16,7 @@
   --accent-soft: #e3eafa;
   --gold: #b7791f;
   --danger: #b42318;
+  --pattern: #d97706;
   --good: #1a7f4b;
   --badge-bg: #eceef2;
   --badge-text: #4b5360;
@@ -45,6 +46,7 @@
     --accent-soft: #24324f;
     --gold: #f0b54a;
     --danger: #ff8a80;
+    --pattern: #fbbf24;
     --good: #5fd39a;
     --badge-bg: #2a2e35;
     --badge-text: #b6bec8;
@@ -616,6 +618,20 @@ table.constants tbody tr:last-child th {
   stroke-width: 1;
 }
 
+/* Inside the limits, but part of a run a test for special causes flags. */
+.c-pattern {
+  fill: var(--pattern);
+  stroke: var(--surface);
+  stroke-width: 1;
+}
+
+/* A boxplot's value beyond the whiskers: worth a look, not a fault. */
+.c-outlier {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 1.6;
+}
+
 .c-center {
   fill: none;
   stroke: var(--good);
@@ -671,6 +687,10 @@ table.constants tbody tr:last-child th {
   fill: var(--danger);
   font-size: 11px;
   font-weight: 700;
+}
+
+.c-flag--pattern {
+  fill: var(--text);
 }
 
 .c-divider {
@@ -742,6 +762,41 @@ path.c-series {
   margin: 0 4px 8px;
   font-weight: 600;
   line-height: 1.4;
+}
+
+/* What the colors of the points mean. */
+.demo__key {
+  display: grid;
+  gap: 4px;
+  margin: 6px 4px 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.demo__key li {
+  position: relative;
+  margin: 0;
+  padding-left: 18px;
+}
+
+.demo__dot {
+  position: absolute;
+  top: 5px;
+  left: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.demo__dot--out {
+  background: var(--danger);
+}
+
+.demo__dot--pattern {
+  background: var(--pattern);
 }
 
 /* The controls show once the script starts them; without it the chart and summary stand alone. */

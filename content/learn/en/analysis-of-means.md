@@ -62,7 +62,7 @@ UDL = 12.4766 g    LDL = 12.3248 g
 ```
 
 ```chart
-{"type": "control", "title": "Analysis of means for closure weight by cavity, α = 0.05", "y": [12.384, 12.438, 12.52, 12.368, 12.308, 12.386], "center": 12.4007, "ucl": 12.4766, "lcl": 12.3248, "x": ["1", "2", "3", "4", "5", "6"], "xLabel": "Cavity", "yLabel": "Mean weight (g)"}
+{"type": "control", "title": "Analysis of means for closure weight by cavity, α = 0.05", "y": [12.384, 12.438, 12.52, 12.368, 12.308, 12.386], "center": 12.4007, "ucl": 12.4766, "lcl": 12.3248, "x": ["1", "2", "3", "4", "5", "6"], "limitNames": ["UDL", "LDL"], "xLabel": "Cavity", "yLabel": "Mean weight (g)"}
 ```
 
 Cavity 3 (12.520 g) is above the upper decision limit and cavity 5 (12.308 g) is below the lower one. The other four are inside. For comparison, a one-way ANOVA on the same data gives F = 5.99 with 5 and 24 degrees of freedom, p = 0.001: it agrees that the cavities differ but does not say which.

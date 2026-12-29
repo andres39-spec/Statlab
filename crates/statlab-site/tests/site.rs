@@ -182,6 +182,15 @@ fn render_article_renders_formulas_charts_and_scrollable_tables_and_anchors_head
 }
 
 #[test]
+fn render_article_says_once_what_an_orange_point_means() {
+    let chart = "```chart\n{\"type\": \"control\", \"title\": \"T\", \"y\": [1, 2, 3], \"center\": 2, \"ucl\": 9, \"lcl\": 0, \"flags\": [null, null, \"2\"]}\n```\n\n";
+    let html = render(&chart.repeat(2), Lang::Es).html;
+    assert_eq!(count(&html, "class=\"demo__key\""), 1);
+    assert!(html.contains("Naranja: dentro de los límites"));
+    assert!(!render("```chart\n{\"type\": \"run\", \"title\": \"T\", \"y\": [1, 2]}\n```", Lang::En).html.contains("demo__key"));
+}
+
+#[test]
 fn render_article_renders_demos_numbered_on_the_page_and_reports_bad_ones() {
     let block = |spec: Value| format!("```demo\n{spec}\n```");
     let markdown = [
@@ -308,7 +317,9 @@ fn render_chart_draws_every_type() {
         assert!(!out.contains("NaN"), "{spec}");
     }
     assert!(svg(specs[4].clone()).contains("class=\"c-fit\""));
-    assert_eq!(count(&svg(specs[6].clone()), "class=\"c-out\""), 1);
+    // A boxplot's outlier is not a point past a control limit, so it is not red.
+    assert_eq!(count(&svg(specs[6].clone()), "class=\"c-outlier\""), 1);
+    assert_eq!(count(&svg(specs[6].clone()), "class=\"c-out\""), 0);
 }
 
 #[test]
@@ -322,14 +333,69 @@ fn render_chart_draws_exactly_the_bins_an_article_asks_for_equal_from_the_minimu
     assert!((heights[2] / heights[1] - 2.0).abs() < 0.05);
 }
 
+fn height(svg: &str) -> f64 {
+    attributes_where(svg, "svg ", "viewBox")[0].split(' ').nth(3).unwrap().parse().unwrap()
+}
+
 #[test]
 fn render_chart_makes_room_for_long_category_names() {
-    let out = svg(
-        json!({ "type": "pareto", "title": "T", "categories": ["Misaligned label on carton", "Short shot", "Flash"], "counts": [9, 5, 1] }),
+    // Few names go on lines of their own words; many are turned.
+    let few = svg(
+        json!({ "type": "pareto", "title": "T", "categories": ["Misaligned label on carton", "Short shot", "Flash", "Sink mark"], "counts": [9, 5, 1, 1] }),
     );
-    let height: f64 = attributes_where(&out, "svg ", "viewBox")[0].split(' ').nth(3).unwrap().parse().unwrap();
-    assert!((310.0..500.0).contains(&height), "{height}");
-    assert!(out.contains("rotate(-35"));
+    assert!(!few.contains("rotate(-35") && few.contains(">carton</text>"), "{few}");
+    assert_eq!(height(&few), 314.0);
+    let names: Vec<String> = (0..9).map(|i| format!("Gauge calibration {i}")).collect();
+    let many = svg(json!({ "type": "bar", "title": "T", "categories": names, "values": [9, 8, 7, 6, 5, 4, 3, 2, 1] }));
+    assert!((340.0..420.0).contains(&height(&many)), "{}", height(&many));
+    assert!(many.contains("rotate(-35"));
+}
+
+#[test]
+fn render_chart_puts_the_points_of_lines_at_the_numbers_they_are_labelled_with() {
+    let places = |x: Value| -> Vec<f64> {
+        let y: Vec<usize> = (0..x.as_array().unwrap().len()).collect();
+        let out = svg(json!({ "type": "lines", "title": "T", "x": x, "series": [{ "y": y }] }));
+        attributes_where(&out, "c-series-point", "cx").iter().map(|v| v.parse().unwrap()).collect()
+    };
+    let at = places(json!(["10 MPa", "20 MPa", "50 MPa"]));
+    assert!((at[2] - at[0] - 4.0 * (at[1] - at[0])).abs() < 0.5, "{at:?}");
+    // Names, mixed units and numbers in no order stay one step apart.
+    for x in [json!(["Low", "Middle", "High"]), json!(["10 s", "20 min", "50 h"]), json!(["10", "50", "20"])] {
+        let at = places(x);
+        assert!((at[2] - at[0] - 2.0 * (at[1] - at[0])).abs() < 0.3, "{at:?}");
+    }
+}
+
+#[test]
+fn render_chart_draws_the_lines_bars_are_judged_against() {
+    let out = svg(
+        json!({ "type": "bar", "title": "T", "categories": ["A", "B"], "values": [3, 5], "lines": [{ "value": 8, "label": "Takt 8 s" }] }),
+    );
+    assert_eq!(count(&out, "class=\"c-limit\""), 1);
+    assert!(out.contains(">Takt 8 s</text>"));
+    // The axis reaches the line, above every bar.
+    let y: f64 = attributes_where(&out, "class=\"c-limit\"", "y1")[0].parse().unwrap();
+    assert!((16.0..100.0).contains(&y), "{y}");
+    fails(json!({ "type": "bar", "title": "T", "categories": ["A"], "values": [3], "lines": 8 }), "\"lines\" must be a list");
+}
+
+#[test]
+fn render_chart_shows_a_fitted_line_whole_and_names_limits_as_asked() {
+    // The line starts at -1.6, below the lowest point.
+    let out = svg(json!({ "type": "scatter", "title": "T", "x": [0, 1, 2, 3, 10], "y": [0, 0, 0, 0, 10], "fit": true }));
+    let path = &attributes_where(&out, "class=\"c-fit\"", "d")[0];
+    let bottom: f64 = attributes_where(&out, "class=\"c-axis\"", "y1")[0].parse().unwrap();
+    for point in path[1..].split('L') {
+        let y: f64 = point.split(' ').nth(1).unwrap().parse().unwrap();
+        assert!((16.0..=bottom).contains(&y), "{path} against {bottom}");
+    }
+    let out =
+        svg(json!({ "type": "control", "title": "T", "y": [1, 2, 3], "center": 0.1, "ucl": 9, "lcl": 0, "limitNames": ["UDL", "LDL"] }));
+    assert!(out.contains(">UDL=9</text>") && out.contains(">LDL=0</text>") && !out.contains("UCL"));
+    // The center line and the lower limit nearly meet, but not their labels.
+    let labels: Vec<f64> = attributes_where(&out, "class=\"c-limit-label\"", "y").iter().map(|y| y.parse().unwrap()).collect();
+    assert!(labels.windows(2).all(|w| w[1] - w[0] >= 12.9), "{labels:?}");
 }
 
 #[test]
@@ -356,7 +422,9 @@ fn render_chart_labels_flagged_points_on_a_control_chart_and_splits_it_into_phas
         "type": "control", "title": "I chart", "y": [10, 11, 9, 12, 13], "center": 10, "ucl": 14, "lcl": 6,
         "flags": [null, null, null, "2", "2,3"], "divider": 3, "phases": ["Baseline", "New"],
     }));
-    assert_eq!(count(&out, "class=\"c-out\""), 2);
+    // Both flagged points are inside the limits, so neither is red.
+    assert_eq!(count(&out, "class=\"c-out\""), 0);
+    assert_eq!(count(&out, "class=\"c-pattern\""), 2);
     assert_eq!(count(&out, "class=\"c-point\""), 3);
     for part in [">2,3</text>", "class=\"c-divider\"", ">Baseline</text>", ">New</text>"] {
         assert!(out.contains(part), "{part}");

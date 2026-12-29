@@ -58,7 +58,7 @@ An electroplating line measures the brightener additive in its nickel bath every
 The mean is 3.998 g/L and the standard deviation 0.148. For lag 1, the sum of products of neighboring deviations is 0.6714 and the sum of squared deviations is 1.0703, so r₁ = 0.6714 / 1.0703 = 0.627.
 
 ```chart
-{"type": "bar", "title": "Autocorrelation of hourly brightener readings", "categories": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "values": [0.627, 0.343, 0.14, 0.046, 0.015, 0.003, -0.006, 0.041, -0.067, -0.186, -0.292, -0.224], "yLabel": "Autocorrelation"}
+{"type": "bar", "title": "Autocorrelation of hourly brightener readings", "categories": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "values": [0.627, 0.343, 0.14, 0.046, 0.015, 0.003, -0.006, 0.041, -0.067, -0.186, -0.292, -0.224], "lines": [{"value": 0.283, "label": "+0.283"}, {"value": -0.283, "label": "−0.283"}], "yLabel": "Autocorrelation"}
 ```
 
 The simple bound is ±2/√50 = ±0.283, which lags 1 and 2 pass. StatLab's limit at lag 1 is 2.0096/√50 = ±0.284, which r₁ = 0.627 passes clearly; at lag 2 Bartlett's formula widens it to ±0.380, which r₂ = 0.343 does not reach, since much of the likeness two hours apart is carried through the hour between. The ACF dies out gradually (0.627, 0.343, 0.140), the pattern of a first-order autoregressive process. Lag 11, at −0.292, is past ±0.283 but well inside its own limit of ±0.417, so it is consistent with chance. The Ljung–Box test agrees that the series is not random:

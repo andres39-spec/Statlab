@@ -43,7 +43,7 @@ The second effect is the opposite of the first: when the process does change, th
 *Illustration with simulated data.* A turned diameter has a specification of 10.00 ± 0.05 mm. From earlier production, its center line is 10.000 mm and its short-term standard deviation is 0.010 mm, so the [individuals chart](learn:individuals-chart) limits are 9.970 and 10.030 mm. In the simulation, the process mean moves up by 0.018 mm, about 1.8 standard deviations, starting at part 15.
 
 ```chart
-{"type": "control", "title": "Individuals chart of a turned diameter after a shift at part 15", "y": [9.992, 9.987, 9.998, 10.004, 10.011, 10.001, 9.994, 9.992, 10.007, 10.016, 10.003, 9.988, 9.990, 10.016, 10.020, 10.001, 10.017, 10.006, 10.012, 10.013, 10.011, 10.024, 10.017, 10.012, 10.022], "center": 10.0, "ucl": 10.03, "lcl": 9.97, "xLabel": "Part", "yLabel": "Diameter (mm)"}
+{"type": "control", "title": "Individuals chart of a turned diameter after a shift at part 15", "y": [9.992, 9.987, 9.998, 10.004, 10.011, 10.001, 9.994, 9.992, 10.007, 10.016, 10.003, 9.988, 9.990, 10.016, 10.020, 10.001, 10.017, 10.006, 10.012, 10.013, 10.011, 10.024, 10.017, 10.012, 10.022], "flags": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "6", "2", "2", "2", "2"], "center": 10.0, "ucl": 10.03, "lcl": 9.97, "xLabel": "Part", "yLabel": "Diameter (mm)"}
 ```
 
 No point crosses a control limit, and every part is comfortably within the 9.95 to 10.05 mm specification. Inspection would see nothing. The chart still signals:

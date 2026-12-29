@@ -60,7 +60,7 @@ After subgroup 20, maintenance replaced the worn wire straightener rolls. The li
 25.00, 24.97, 25.00, 24.98, 25.01, 25.06, 24.93, 25.05, 24.90, 24.89, 24.99, 25.00 mm (s = 0.0527 mm)
 
 ```chart
-{"type": "control", "title": "S chart of spring free length", "y": [0.0872, 0.0451, 0.0972, 0.0779, 0.096, 0.0893, 0.0678, 0.0609, 0.0853, 0.0949, 0.0538, 0.0728, 0.0789, 0.0743, 0.078, 0.0791, 0.091, 0.0821, 0.1065, 0.1162, 0.0527, 0.0408, 0.0461, 0.0572, 0.0518, 0.0557, 0.0601, 0.0446, 0.0342, 0.0584], "center": 0.0817, "ucl": 0.1345, "lcl": 0.0289, "xLabel": "Subgroup", "yLabel": "Standard deviation (mm)"}
+{"type": "control", "title": "S chart of spring free length", "y": [0.0872, 0.0451, 0.0972, 0.0779, 0.096, 0.0893, 0.0678, 0.0609, 0.0853, 0.0949, 0.0538, 0.0728, 0.0789, 0.0743, 0.078, 0.0791, 0.091, 0.0821, 0.1065, 0.1162, 0.0527, 0.0408, 0.0461, 0.0572, 0.0518, 0.0557, 0.0601, 0.0446, 0.0342, 0.0584], "flags": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "2", "2"], "center": 0.0817, "ucl": 0.1345, "lcl": 0.0289, "xLabel": "Subgroup", "yLabel": "Standard deviation (mm)"}
 ```
 
 Every subgroup from 21 to 30 is below the center line. Test 2 (9 in a row on one side) signals at subgroup 29. No point crossed the lower limit, but the run is strong evidence that the spread dropped: the average s over subgroups 21 to 30 is 0.0502 mm, which puts σ̂ at about 0.0513 mm, close to 40% less than before. Once 20 or more subgroups are available under the new rolls, the team will compute new limits.

@@ -64,7 +64,7 @@ Todos los valores en mg/dL. La media es x̄ = 100.45 mg/dL. Los 19 rangos móvil
 El día 21 se carga un lote nuevo de reactivo. Los cuatro resultados siguientes son 103.4, 103.5, 102.6 y 104.9 mg/dL.
 
 ```chart
-{"type": "control", "title": "Gráfica de individuos del control de glucosa", "y": [100.7, 100.0, 98.9, 95.4, 100.0, 101.9, 102.1, 98.9, 104.5, 103.9, 99.5, 99.7, 101.9, 99.5, 100.4, 102.4, 102.4, 98.9, 99.1, 98.9, 103.4, 103.5, 102.6, 104.9], "center": 100.45, "ucl": 105.69, "lcl": 95.21, "xLabel": "Día", "yLabel": "Glucosa (mg/dL)"}
+{"type": "control", "title": "Gráfica de individuos del control de glucosa", "y": [100.7, 100.0, 98.9, 95.4, 100.0, 101.9, 102.1, 98.9, 104.5, 103.9, 99.5, 99.7, 101.9, 99.5, 100.4, 102.4, 102.4, 98.9, 99.1, 98.9, 103.4, 103.5, 102.6, 104.9], "flags": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "6"], "center": 100.45, "ucl": 105.69, "lcl": 95.21, "xLabel": "Día", "yLabel": "Glucosa (mg/dL)"}
 ```
 
 Ninguno de los cuatro puntos cruza un límite de control, pero los cuatro están arriba de 102.20 mg/dL, más allá de 1σ del mismo lado. La prueba 6 (4 de 5 puntos más allá de 1σ) da una señal el día 24. El promedio de los días 21 a 24 es 103.6 mg/dL, unos 3 mg/dL arriba de la base. El laboratorio recalibra el método con el lote nuevo de reactivo y vuelve a correr las muestras de pacientes de esos días que estaban cerca de un nivel de decisión clínica.

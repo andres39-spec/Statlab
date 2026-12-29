@@ -98,7 +98,7 @@ A team builds the PFMEA for operation 40, which presses a bearing onto the shaft
 | D | No grease on the bearing seat | Noise and early wear | Grease dispenser empty | 7 | 3 | 5 | 105 |
 
 ```chart
-{"type": "bar", "title": "RPN of the four failure chains for operation 40", "categories": ["A: not seated (S 8)", "B: scratch (S 4)", "C: wrong bearing (S 6)", "D: no grease (S 7)"], "values": [96, 144, 126, 105], "yLabel": "RPN"}
+{"type": "bar", "title": "RPN of the four failure chains for operation 40", "categories": ["A: not seated (S 8)", "B: scratch (S 4)", "C: wrong bearing (S 6)", "D: no grease (S 7)"], "values": [96, 144, 126, 105], "yLabel": "RPN"}
 ```
 
 Sorted by RPN, the cosmetic scratch comes first and the loss of function comes last. A team using the rule "act on RPN above 100" would work on B, C and D and leave A alone. Severity-first reasoning, the logic behind action priority, puts row A first: it has the highest severity and a cause that happens now and then. The scratch, with severity 4, comes last. The team still rates each row with the action priority table it is required to use, and records the level next to the ratings.

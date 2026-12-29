@@ -98,7 +98,7 @@ Un equipo construye el AMEF de proceso de la operación 40, que prensa un rodami
 | D | Sin grasa en el asiento del rodamiento | Ruido y desgaste prematuro | Dosificador de grasa vacío | 7 | 3 | 5 | 105 |
 
 ```chart
-{"type": "bar", "title": "NPR de las cuatro cadenas de falla de la operación 40", "categories": ["A: no asentado (S 8)", "B: rayón (S 4)", "C: rodamiento equivocado (S 6)", "D: sin grasa (S 7)"], "values": [96, 144, 126, 105], "yLabel": "NPR"}
+{"type": "bar", "title": "NPR de las cuatro cadenas de falla de la operación 40", "categories": ["A: no asentado (S 8)", "B: rayón (S 4)", "C: rodamiento equivocado (S 6)", "D: sin grasa (S 7)"], "values": [96, 144, 126, 105], "yLabel": "NPR"}
 ```
 
 Ordenados por NPR, el rayón cosmético queda primero y la pérdida de función queda al final. Un equipo que usara la regla "actuar si el NPR pasa de 100" trabajaría en B, C y D y dejaría A sin tocar. Razonar primero por severidad, que es la lógica de la prioridad de acción, pone primero el renglón A: tiene la severidad más alta y una causa que ocurre de vez en cuando. El rayón, con severidad 4, queda al final. De todos modos, el equipo califica cada renglón con la tabla de prioridad de acción que le exigen y anota el nivel junto a las calificaciones.

@@ -57,7 +57,7 @@ Una planta fabrica una familia de soportes de acero soldados. El cliente se llev
 | Empaque | 30 | 1,840 (producto terminado) | 4.0 |
 
 ```chart
-{"type": "bar", "title": "Tiempo de ciclo de cada proceso contra el takt time (117.4 s)", "categories": ["Corte", "Soldadura", "Pintura", "Ensamble", "Empaque"], "values": [40, 105, 60, 125, 30], "yLabel": "Tiempo de ciclo (s)"}
+{"type": "bar", "title": "Tiempo de ciclo de cada proceso contra el takt time (117.4 s)", "categories": ["Corte", "Soldadura", "Pintura", "Ensamble", "Empaque"], "values": [40, 105, 60, 125, 30], "lines": [{"value": 117.4, "label": "Takt 117.4 s"}], "yLabel": "Tiempo de ciclo (s)"}
 ```
 
 En StatLab, con el inventario contado en unidades, el acero en bruto entra como primer renglón con 2,300 piezas (5 días de demanda) y sin tiempo de ciclo, y los 1,840 soportes terminados como producto terminado.

@@ -64,7 +64,7 @@ All values in mg/dL. The mean is x̄ = 100.45 mg/dL. The 19 moving ranges add up
 On day 21, a new reagent lot is loaded. The next four results are 103.4, 103.5, 102.6 and 104.9 mg/dL.
 
 ```chart
-{"type": "control", "title": "Individuals chart of glucose control", "y": [100.7, 100.0, 98.9, 95.4, 100.0, 101.9, 102.1, 98.9, 104.5, 103.9, 99.5, 99.7, 101.9, 99.5, 100.4, 102.4, 102.4, 98.9, 99.1, 98.9, 103.4, 103.5, 102.6, 104.9], "center": 100.45, "ucl": 105.69, "lcl": 95.21, "xLabel": "Day", "yLabel": "Glucose (mg/dL)"}
+{"type": "control", "title": "Individuals chart of glucose control", "y": [100.7, 100.0, 98.9, 95.4, 100.0, 101.9, 102.1, 98.9, 104.5, 103.9, 99.5, 99.7, 101.9, 99.5, 100.4, 102.4, 102.4, 98.9, 99.1, 98.9, 103.4, 103.5, 102.6, 104.9], "flags": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "6"], "center": 100.45, "ucl": 105.69, "lcl": 95.21, "xLabel": "Day", "yLabel": "Glucose (mg/dL)"}
 ```
 
 None of the four points crosses a control limit, but all four are above 102.20 mg/dL, beyond 1σ on the same side. Test 6 (4 of 5 points beyond 1σ) signals on day 24. The average of days 21 to 24 is 103.6 mg/dL, about 3 mg/dL above the baseline. The lab recalibrates the assay with the new reagent lot and reruns the patient samples from the affected days that were close to a clinical decision level.

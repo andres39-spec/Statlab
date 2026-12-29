@@ -65,7 +65,7 @@ Un departamento de cirugía da seguimiento a las infecciones del sitio quirúrgi
 Las nueve infecciones siguientes llegaron tras intervalos de 25, 43, 38, 33, 11, 21, 51, 4 y 30 procedimientos.
 
 ```chart
-{"type": "control", "title": "Gráfica G de procedimientos entre infecciones del sitio quirúrgico", "y": [286, 86, 144, 128, 78, 8, 74, 82, 35, 28, 118, 21, 191, 208, 42, 10, 324, 12, 14, 123, 25, 43, 38, 33, 11, 21, 51, 4, 30], "center": 69.1, "ucl": 667.0, "lcl": 0, "xLabel": "Infección", "yLabel": "Procedimientos desde la infección anterior"}
+{"type": "control", "title": "Gráfica G de procedimientos entre infecciones del sitio quirúrgico", "y": [286, 86, 144, 128, 78, 8, 74, 82, 35, 28, 118, 21, 191, 208, 42, 10, 324, 12, 14, 123, 25, 43, 38, 33, 11, 21, 51, 4, 30], "flags": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "2"], "center": 69.1, "ucl": 667.0, "lcl": 0, "xLabel": "Infección", "yLabel": "Procedimientos desde la infección anterior"}
 ```
 
 Ningún punto queda fuera de los límites, pero las infecciones 21 a 29 son nueve seguidas abajo de la línea central, lo que activa la prueba 2 en la infección 29. Con la tasa de la base, nueve intervalos seguidos abajo de la mediana ocurrirían por azar con una probabilidad de alrededor de 0.002. Los nueve intervalos recientes promedian 28.4 procedimientos, unas 34 infecciones por cada 1,000 procedimientos. Una auditoría encontró que, después de un cambio en el flujo preoperatorio, el antibiótico profiláctico se aplicaba a menudo más de una hora antes de la incisión. El paso se regresó a la lista de verificación del quirófano.

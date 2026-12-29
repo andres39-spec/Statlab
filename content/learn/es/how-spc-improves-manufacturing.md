@@ -43,7 +43,7 @@ El segundo efecto es lo contrario del primero: cuando el proceso sí cambia, la 
 *Ilustración con datos simulados.* Un diámetro torneado tiene una especificación de 10.00 ± 0.05 mm. Según la producción anterior, su línea central es 10.000 mm y su desviación estándar de corto plazo es 0.010 mm, así que los límites de la [gráfica de individuos](learn:individuals-chart) son 9.970 y 10.030 mm. En la simulación, la media del proceso sube 0.018 mm, unas 1.8 desviaciones estándar, a partir de la pieza 15.
 
 ```chart
-{"type": "control", "title": "Gráfica de individuos de un diámetro torneado con un desplazamiento en la pieza 15", "y": [9.992, 9.987, 9.998, 10.004, 10.011, 10.001, 9.994, 9.992, 10.007, 10.016, 10.003, 9.988, 9.990, 10.016, 10.020, 10.001, 10.017, 10.006, 10.012, 10.013, 10.011, 10.024, 10.017, 10.012, 10.022], "center": 10.0, "ucl": 10.03, "lcl": 9.97, "xLabel": "Pieza", "yLabel": "Diámetro (mm)"}
+{"type": "control", "title": "Gráfica de individuos de un diámetro torneado con un desplazamiento en la pieza 15", "y": [9.992, 9.987, 9.998, 10.004, 10.011, 10.001, 9.994, 9.992, 10.007, 10.016, 10.003, 9.988, 9.990, 10.016, 10.020, 10.001, 10.017, 10.006, 10.012, 10.013, 10.011, 10.024, 10.017, 10.012, 10.022], "flags": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "6", "2", "2", "2", "2"], "center": 10.0, "ucl": 10.03, "lcl": 9.97, "xLabel": "Pieza", "yLabel": "Diámetro (mm)"}
 ```
 
 Ningún punto cruza un límite de control, y todas las piezas están holgadamente dentro de la especificación de 9.95 a 10.05 mm. La inspección no vería nada. Aun así, la gráfica da señales:

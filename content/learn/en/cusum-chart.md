@@ -62,7 +62,7 @@ A wire-drawing line makes copper wire with a target diameter of 2.000 mm. A lase
 For sample 1, C⁺ = max(0, 2005 − 2002 + 0) = 3 µm. For sample 3, C⁺ = max(0, 1993 − 2002 + 4) = 0, while C⁻ = max(0, 1998 − 1993 + 0) = 5 µm.
 
 ```chart
-{"type": "control", "title": "Upper CUSUM (C+) of wire diameter", "y": [3, 4, 0, 1, 1, 0, 0, 0, 6, 0, 0, 0, 2, 8, 8, 9, 15, 21], "center": 0, "ucl": 16, "lcl": 0, "xLabel": "Sample", "yLabel": "C+ (µm)"}
+{"type": "control", "title": "Upper CUSUM (C+) of wire diameter", "y": [3, 4, 0, 1, 1, 0, 0, 0, 6, 0, 0, 0, 2, 8, 8, 9, 15, 21], "center": 0, "ucl": 16, "limitNames": ["H", "H"], "xLabel": "Sample", "yLabel": "C+ (µm)"}
 ```
 
 C⁺ exceeds H = 16 µm at sample 18. C⁻ never goes above 5 µm. C⁺ was last zero at sample 12, so N⁺ = 6 and the estimated new mean is 2.000 + 0.002 + 0.021/6 = 2.0055 mm, a shift of about 1.4σ that began around sample 13. On an individuals chart with limits 1.988 to 2.012 mm, the same data show nothing:

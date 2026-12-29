@@ -57,7 +57,7 @@ A contract plant fills liquid detergent on one time-pressure filling line in thr
 Sample 1 becomes z = (1005.6 − 1005.0) / 2.5 = 0.24; sample 7 becomes (252.0 − 252.0) / 1.0 = 0; sample 14 becomes (504.5 − 503.0) / 1.6 = 0.94.
 
 ```chart
-{"type": "control", "title": "Z chart of fill volume, three bottle sizes", "y": [0.24, 0.68, -0.6, -0.92, -2.0, 0.96, 0.0, 0.2, -0.8, 1.2, 0.9, -0.1, -0.6, 0.94, 0.5, 1.31, 0.69, 1.88, 0.94, 0.96, 2.84, 0.56, -0.28, 1.68], "center": 0, "ucl": 3, "lcl": -3, "xLabel": "Sample", "yLabel": "Z (standard deviations)"}
+{"type": "control", "title": "Z chart of fill volume, three bottle sizes", "y": [0.24, 0.68, -0.6, -0.92, -2.0, 0.96, 0.0, 0.2, -0.8, 1.2, 0.9, -0.1, -0.6, 0.94, 0.5, 1.31, 0.69, 1.88, 0.94, 0.96, 2.84, 0.56, -0.28, 1.68], "flags": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "2", null, null], "center": 0, "ucl": 3, "lcl": -3, "xLabel": "Sample", "yLabel": "Z (standard deviations)"}
 ```
 
 ```chart

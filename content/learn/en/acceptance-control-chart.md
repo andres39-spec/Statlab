@@ -74,7 +74,7 @@ Subgroup means after a die change (mm):
 | 9.426, 9.430, 9.425, 9.446, 9.476, 9.476 | 9.455, 9.461, 9.495, 9.500, 9.503, 9.516 | 9.512, 9.538, 9.566, 9.560, 9.575, 9.566 | 9.583, 9.582, 9.609, 9.615, 9.632 |
 
 ```chart
-{"type": "control", "title": "Acceptance control chart of rivet head diameter", "y": [9.426, 9.43, 9.425, 9.446, 9.476, 9.476, 9.455, 9.461, 9.495, 9.5, 9.503, 9.516, 9.512, 9.538, 9.566, 9.56, 9.575, 9.566, 9.583, 9.582, 9.609, 9.615, 9.632], "center": 9.5, "ucl": 9.625, "lcl": 9.375, "xLabel": "Subgroup (hour)", "yLabel": "Mean head diameter (mm)"}
+{"type": "control", "title": "Acceptance control chart of rivet head diameter", "y": [9.426, 9.43, 9.425, 9.446, 9.476, 9.476, 9.455, 9.461, 9.495, 9.5, 9.503, 9.516, 9.512, 9.538, 9.566, 9.56, 9.575, 9.566, 9.583, 9.582, 9.609, 9.615, 9.632], "center": 9.5, "ucl": 9.625, "lcl": 9.375, "limitNames": ["UACL", "LACL"], "xLabel": "Subgroup (hour)", "yLabel": "Mean head diameter (mm)"}
 ```
 
 The mean at hour 23, 9.632 mm, is above the UACL, so the die was changed. Up to that point, the 23 subgroups had a steady spread (average s = 0.030 mm), and the product was well inside the specification: even at hour 23 a mean of 9.632 mm puts about 1.2% of heads above 9.70 mm. An ordinary Xbar chart centered on 9.50 mm, with limits 9.50 ± 3 × 0.01061 = 9.468 to 9.532 mm, would have flagged 16 of the 23 subgroups. Each of those signals is real, because the die is wearing, but acting on all of them would mean adjusting the machine almost every hour for no gain in quality.

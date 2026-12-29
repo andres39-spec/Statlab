@@ -64,7 +64,7 @@ Las temperaturas del tanque de temple del [pronóstico con el mejor ARIMA](learn
 τ = −0.0891 / 0.0452 = −1.97. Queda muy por arriba del valor crítico al 10%, −2.59, así que no se rechaza la raíz unitaria. El valor p aproximado de MacKinnon es 0.300. El resultado no depende de la elección de rezagos:
 
 ```chart
-{"type": "bar", "title": "Tau de la prueba ADF para el nivel de temperatura según los cambios rezagados", "categories": ["k = 0", "k = 1", "k = 2", "k = 3", "k = 4"], "values": [-0.932, -1.97, -1.902, -1.836, -1.544], "yLabel": "tau"}
+{"type": "bar", "title": "Tau de la prueba ADF para el nivel de temperatura según los cambios rezagados", "categories": ["k = 0", "k = 1", "k = 2", "k = 3", "k = 4"], "values": [-0.932, -1.97, -1.902, -1.836, -1.544], "lines": [{"value": -2.59, "label": "10%: −2.59"}], "yLabel": "tau"}
 ```
 
 Con constante y tendencia, τ = −3.13, que tampoco alcanza el valor al 5%, −3.49 con 58 observaciones. (Su valor p, 0.0996, sale de la distribución para muestras grandes, así que queda apenas abajo de 0.10 mientras τ queda apenas arriba del valor al 10%, −3.17. Cuando los dos no coinciden, StatLab sigue el valor crítico, que está hecho para el largo de la serie.)

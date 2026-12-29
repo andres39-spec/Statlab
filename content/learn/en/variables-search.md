@@ -69,7 +69,7 @@ A medical device plant seals sterile pouches. Seal strength (N per 15 mm, higher
 | Capping: all but C and E | 18.0 | 10.1 | C and E explain everything |
 
 ```chart
-{"type": "lines", "title": "Variables search on pouch seal strength", "x": ["None (stage 1)", "A B C D", "E F G H", "A B", "C D", "C", "E F", "E", "All but C, E"], "series": [{"name": "Group at worst, others at best", "y": [18.2, 15.6, 12.1, 18.0, 15.5, 15.7, 12.0, 11.9, 18.0]}, {"name": "Group at best, others at worst", "y": [10.0, 12.0, 15.5, 10.2, 12.1, 11.9, 15.4, 15.7, 10.1]}], "xLabel": "Group swapped", "yLabel": "Seal strength (N/15 mm)"}
+{"type": "lines", "title": "Variables search on pouch seal strength", "x": ["None (stage 1)", "A B C D", "E F G H", "A B", "C D", "C", "E F", "E", "All but C, E"], "series": [{"name": "Group at worst, others at best", "y": [18.2, 15.6, 12.1, 18.0, 15.5, 15.7, 12.0, 11.9, 18.0]}, {"name": "Group at best, others at worst", "y": [10.0, 12.0, 15.5, 10.2, 12.1, 11.9, 15.4, 15.7, 10.1]}], "xLabel": "Group swapped", "yLabel": "Seal strength (N/15 mm)"}
 ```
 
 The whole search took 20 runs. A full factorial in eight variables at two levels would take 256. In StatLab the capping run is one row of stage 3 naming the settings it swaps, `C + E`, with 10.1 on the best side (C and E marginal, the rest best) and 18.0 on the marginal side.

@@ -57,7 +57,7 @@ Una maquiladora llena detergente líquido en una línea de llenado por tiempo y 
 La muestra 1 se vuelve z = (1005.6 − 1005.0) / 2.5 = 0.24; la muestra 7, (252.0 − 252.0) / 1.0 = 0; la muestra 14, (504.5 − 503.0) / 1.6 = 0.94.
 
 ```chart
-{"type": "control", "title": "Gráfica Z del volumen de llenado, tres tamaños de botella", "y": [0.24, 0.68, -0.6, -0.92, -2.0, 0.96, 0.0, 0.2, -0.8, 1.2, 0.9, -0.1, -0.6, 0.94, 0.5, 1.31, 0.69, 1.88, 0.94, 0.96, 2.84, 0.56, -0.28, 1.68], "center": 0, "ucl": 3, "lcl": -3, "xLabel": "Muestra", "yLabel": "Z (desviaciones estándar)"}
+{"type": "control", "title": "Gráfica Z del volumen de llenado, tres tamaños de botella", "y": [0.24, 0.68, -0.6, -0.92, -2.0, 0.96, 0.0, 0.2, -0.8, 1.2, 0.9, -0.1, -0.6, 0.94, 0.5, 1.31, 0.69, 1.88, 0.94, 0.96, 2.84, 0.56, -0.28, 1.68], "flags": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "2", null, null], "center": 0, "ucl": 3, "lcl": -3, "xLabel": "Muestra", "yLabel": "Z (desviaciones estándar)"}
 ```
 
 ```chart

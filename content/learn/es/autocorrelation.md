@@ -58,7 +58,7 @@ Una línea de galvanoplastia mide cada hora el aditivo abrillantador de su baño
 La media es 3.998 g/L y la desviación estándar 0.148. Para el rezago 1, la suma de productos de desviaciones vecinas es 0.6714 y la suma de desviaciones al cuadrado es 1.0703, así que r₁ = 0.6714 / 1.0703 = 0.627.
 
 ```chart
-{"type": "bar", "title": "Autocorrelación de las lecturas horarias de abrillantador", "categories": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "values": [0.627, 0.343, 0.14, 0.046, 0.015, 0.003, -0.006, 0.041, -0.067, -0.186, -0.292, -0.224], "yLabel": "Autocorrelación"}
+{"type": "bar", "title": "Autocorrelación de las lecturas horarias de abrillantador", "categories": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "values": [0.627, 0.343, 0.14, 0.046, 0.015, 0.003, -0.006, 0.041, -0.067, -0.186, -0.292, -0.224], "lines": [{"value": 0.283, "label": "+0.283"}, {"value": -0.283, "label": "−0.283"}], "yLabel": "Autocorrelación"}
 ```
 
 El límite simple es ±2/√50 = ±0.283, que los rezagos 1 y 2 rebasan. El límite de StatLab en el rezago 1 es 2.0096/√50 = ±0.284, que r₁ = 0.627 rebasa con claridad; en el rezago 2 la fórmula de Bartlett lo ensancha a ±0.380, que r₂ = 0.343 no alcanza, porque buena parte del parecido a dos horas pasa por la hora intermedia. La ACF se apaga poco a poco (0.627, 0.343, 0.140), el patrón de un proceso autorregresivo de primer orden. El rezago 11, con −0.292, pasa de ±0.283 pero queda muy dentro de su propio límite de ±0.417, así que es compatible con el azar. La prueba de Ljung–Box confirma que la serie no es aleatoria:

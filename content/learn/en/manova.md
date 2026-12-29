@@ -80,7 +80,7 @@ The matrices are E = [[49.02, 37.58], [37.58, 43.64]] and H = [[12.40, −9.65],
 Roy's largest root is 2.354, and it carries 99.5% of the separation, so one combination of the responses does almost all the work. Scaled to a within-grade standard deviation of 1, that combination is 0.908·strength − 0.953·elongation, close to strength minus elongation.
 
 ```chart
-{"type": "boxplot", "title": "Discriminant score by ABS grade", "groups": [{"name": "A", "values": [-0.74, -1.06, -0.39, 0.08, -0.64, 1.72]}, {"name": "B", "values": [1.14, 1.97, 1.05, 2.09, 2.18, 2.34]}, {"name": "C", "values": [0.18, -0.42, -2.82, -1.34, -2.85, -2.48]}], "yLabel": "Score (0.908·strength − 0.953·elongation, centered)"}
+{"type": "boxplot", "title": "Discriminant score by ABS grade", "groups": [{"name": "A", "values": [-0.74, -1.06, -0.39, 0.08, -0.64, 1.72]}, {"name": "B", "values": [1.14, 1.97, 1.05, 2.09, 2.18, 2.34]}, {"name": "C", "values": [0.18, -0.42, -2.82, -1.34, -2.85, -2.48]}], "yLabel": "Discriminant score"}
 ```
 
 ## How to read the results

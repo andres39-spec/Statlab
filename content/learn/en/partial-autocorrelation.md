@@ -58,7 +58,7 @@ A curing oven runs under a temperature controller. The deviation from setpoint (
 The mean deviation is 0.315 °C. The ACF swings from positive to negative and back: 0.656, 0.191, −0.150, −0.336, −0.294, −0.145, 0.040, 0.178, 0.143, 0.099. That damped wave says the temperature oscillates around setpoint, but not how many lags drive it. The PACF does:
 
 ```chart
-{"type": "bar", "title": "Partial autocorrelation of oven temperature deviation", "categories": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"], "values": [0.656, -0.421, -0.112, -0.15, 0.085, -0.033, 0.091, 0.027, -0.124, 0.15], "yLabel": "Partial autocorrelation"}
+{"type": "bar", "title": "Partial autocorrelation of oven temperature deviation", "categories": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"], "values": [0.656, -0.421, -0.112, -0.15, 0.085, -0.033, 0.091, 0.027, -0.124, 0.15], "lines": [{"value": 0.258, "label": "+0.258"}, {"value": -0.258, "label": "−0.258"}], "yLabel": "Partial autocorrelation"}
 ```
 
 The bounds are ±2/√60 = ±0.258 (StatLab's 2.0010/√60 gives the same three decimals). Lag 1 (0.656) and lag 2 (−0.421) are beyond them; every lag from 3 to 10 is inside. For lag 2, (0.191 − 0.656²) / (1 − 0.656²) = −0.42.
