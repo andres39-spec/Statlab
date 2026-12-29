@@ -102,6 +102,7 @@ mod accel;
 // P11: test plans, warranty analysis and the stability study.
 mod plans;
 // P11: distribution identification, Johnson and automated capability.
+mod fields;
 mod fits;
 
 use std::net::TcpListener;
@@ -346,6 +347,7 @@ fn tests() -> Vec<Test> {
     // P11: test plans, warranty analysis and the stability study.
     tests.extend_from_slice(plans::TESTS);
     // P11: distribution identification, Johnson and automated capability.
+    tests.extend_from_slice(fields::TESTS);
     tests.extend_from_slice(fits::TESTS);
     tests.extend_from_slice(assistant::TESTS);
     tests.extend_from_slice(anom::TESTS);
