@@ -27,8 +27,8 @@ pub const TESTS: &[Test] = &[
 pub(super) const PRELUDE: &str = r#"
 const home = await (await fetch('/')).text();
 const start = await (await fetch(home.match(/src="([^"]+\/start-[^"]+\.js)"/)[1])).text();
-const glue = start.match(/from "([^"]+statlab_interface-[^"]+\.js)"/)[1];
-const wasm = start.match(/module_or_path: "([^"]+)"/)[1];
+const glue = start.match(/"([^"]+statlab_interface-[^"]+\.js)"/)[1];
+const wasm = start.match(/"([^"]+statlab_interface_bg[^"]+)"/)[1];
 const module = await import(glue);
 await module.default({ module_or_path: wasm });
 const { Shell } = module;
@@ -207,10 +207,12 @@ fn site_rules(site: &Site) -> Result<()> {
 fn start_failure(site: &Site) -> Result<()> {
     let mut page = site.open(Setup { path: "/learn/", ..Setup::default() })?;
     let wasm = page.eval(
-        "fetch('/').then((r) => r.text()).then((home) => fetch(home.match(/src=\"([^\"]+\\/start-[^\"]+\\.js)\"/)[1])).then((r) => r.text()).then((start) => start.match(/module_or_path: \"([^\"]+)\"/)[1])",
+        "fetch('/').then((r) => r.text()).then((home) => fetch(home.match(/src=\"([^\"]+\\/start-[^\"]+\\.js)\"/)[1])).then((r) => r.text()).then((start) => start.match(/\"([^\"]+statlab_interface_bg[^\"]+)\"/)[1])",
     )?;
     let wasm = wasm.as_str().ok_or("no interface WebAssembly in the page")?.to_owned();
     page.refuse(&wasm, 404)?;
+    // Nor the first screen, which the app would else be used by meanwhile.
+    page.refuse("statlab_first", 404)?;
     page.goto("/")?;
     page.wait_for("the start failure message", |page| Ok(page.eval("!document.getElementById('start-failure').hidden")? == true))?;
     let alert = page.find(None, "alert", Name::Any)?;

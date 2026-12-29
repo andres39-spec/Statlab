@@ -48,7 +48,8 @@ use crate::{Result, cli_version, root, sha256};
 /// Where the site is built, from the repository's root.
 pub const DIST: &str = "dist";
 /// The comment of index.html that the build replaces with the lines that start the interface.
-const PAGE_SCRIPT: &str = "<!-- statlab:start: cargo xtask build writes the interface's settings and the lines that load it here. -->";
+const PAGE_SCRIPT: &str =
+    "<!-- statlab:start: cargo xtask build writes the app's settings here, and the script that loads it into the head. -->";
 /// Root files the app uses on every visit: its icons and web app manifest (v1's `ROOT_FILES`).
 fn is_root_file(name: &str) -> bool {
     let icon = name.strip_prefix("icon-").and_then(|rest| rest.strip_suffix(".png"));
@@ -513,38 +514,36 @@ fn write_service_worker(site: &mut Site, root: &Path) -> Result<()> {
     site.write("sw.js", script.into_bytes())
 }
 
-/// The lines that load the interface, which show a message if it can't: a file of their own, since
-/// the site's rules (`public/_headers`) run no script written in the page. The page holds one more
-/// script, the settings, which is data and never runs.
-fn start_js(glue: &str, wasm: &str) -> String {
-    format!(
-        "import init from \"/{glue}\";\ninit({{ module_or_path: \"/{wasm}\" }}).catch((error) => {{ console.error(error); document.getElementById(\"welcome-status\")?.remove(); document.getElementById(\"start-failure\").hidden = false; }});\n"
-    )
+/// The page's script, the only JavaScript of the app that is not wasm-bindgen's: a file of its own, since
+/// the site's rules (`public/_headers`) run no script written in the page. In the head, so before
+/// the page is first drawn, it gives the page its language, theme and text size and leaves the welcome
+/// page out when the person turned it off (or the address opens an exercise). Then it loads the first screen
+/// (statlab-web's `first`) and, behind it, the interface, which takes its place; if the interface
+/// can't load, it tries again until it can, and says so where there is no first screen to use meanwhile.
+fn start_js(first: &(String, String), interface: &(String, String)) -> String {
+    include_str!("start.js")
+        .replace("FIRST_GLUE", &format!("/{}", first.0))
+        .replace("FIRST_WASM", &format!("/{}", first.1))
+        .replace("INTERFACE_GLUE", &format!("/{}", interface.0))
+        .replace("INTERFACE_WASM", &format!("/{}", interface.1))
 }
 
 /// The page: index.html with its stylesheet, the settings the interface starts with, the script that
 /// loads it and the message that script shows if it can't.
 fn page_html(template: &str, css: &str, start: &Value, script: &str) -> Result<String> {
-    if !template.contains(PAGE_SCRIPT) {
-        return Err(format!("index.html has no {PAGE_SCRIPT}"));
-    }
-    let start = format!(
-        "<script type=\"application/json\" id=\"statlab-start\">{}</script>\n    \
-         <script type=\"module\" src=\"/{script}\"></script>",
-        script_json(start)
-    );
     let failure = "<p id=\"start-failure\" class=\"start-failure\" role=\"alert\" hidden>StatLab couldn't start. Reload the page; if it still \
          fails, try a recent version of Chrome, Edge, Firefox or Safari. <span lang=\"es\">StatLab no pudo iniciar. Recarga la página; si sigue \
          igual, prueba con una versión reciente de Chrome, Edge, Firefox o Safari.</span></p>";
     let root = "<div id=\"root\"></div>";
-    for needed in [root, "</head>"] {
+    for needed in [PAGE_SCRIPT, root, "</head>"] {
         if !template.contains(needed) {
             return Err(format!("index.html has no {needed}"));
         }
     }
+    let settings = format!("<script type=\"application/json\" id=\"statlab-start\">{}</script>", script_json(start));
     Ok(template
-        .replace("</head>", &format!("  <link rel=\"stylesheet\" href=\"/{css}\">\n  </head>"))
-        .replace(PAGE_SCRIPT, &start)
+        .replace("</head>", &format!("  <link rel=\"stylesheet\" href=\"/{css}\">\n    <script src=\"/{script}\"></script>\n  </head>"))
+        .replace(PAGE_SCRIPT, &settings)
         .replace(root, &format!("{root}\n    {failure}")))
 }
 
@@ -618,6 +617,7 @@ pub fn build(args: &[String]) -> Result<()> {
         Ok((glue, wasm))
     };
     let interface = wasm_pair(&mut site, "src/app/rust", "statlab_interface")?;
+    let first = wasm_pair(&mut site, "src/first/rust", "statlab_first")?;
     let (engine_glue, engine_wasm) = wasm_pair(&mut site, "src/engine/rust", "statlab_engine")?;
     // The engine's worker: requests that come while the WebAssembly loads wait for it.
     let worker = format!(
@@ -680,17 +680,18 @@ pub fn build(args: &[String]) -> Result<()> {
         rust_files.insert(file.clone(), json!(format!("/{path}")));
     }
     let revision = std::env::var("WORKERS_CI_COMMIT_SHA").ok().filter(|sha| !sha.is_empty());
-    let start = json!({
-        "commit": app,
+    // What only the interface reads, over a megabyte with the guides: apart from the page, which so
+    // arrives and shows at once.
+    let more = json!({
         "rustSource": { "revision": revision, "commands": rust.commands, "files": rust_files },
-        "worker": format!("/{worker}"),
-        "serviceWorker": true,
         "guides": { "en": guide("en")?, "es": guide("es")? },
         "learnLinks": learn_links,
         "formulaLinks": formula_links,
         "learnSummaries": learn_summaries,
     });
-    let script = site.asset("start", "js", start_js(&interface.0, &interface.1).into_bytes())?;
+    let more = site.asset("more", "json", more.to_string().into_bytes())?;
+    let start = json!({ "commit": app, "worker": format!("/{worker}"), "serviceWorker": true, "more": format!("/{more}") });
+    let script = site.asset("start", "js", start_js(&first, &interface).into_bytes())?;
     let page = page_html(&read_text(&root.join("index.html"))?, &css, &start, &script)?;
     site.write("index.html", page.into_bytes())?;
 
@@ -789,14 +790,27 @@ mod tests {
     fn puts_the_start_into_the_page() {
         let template = format!("<head>\n  </head><body><div id=\"root\"></div>\n    {PAGE_SCRIPT}</body>");
         let page = page_html(&template, "assets/index-1.css", &json!({ "commit": "dev" }), "assets/start-3.js").unwrap();
-        assert!(page.contains("<link rel=\"stylesheet\" href=\"/assets/index-1.css\">\n  </head>"));
+        assert!(page.contains(
+            "<link rel=\"stylesheet\" href=\"/assets/index-1.css\">\n    <script src=\"/assets/start-3.js\"></script>\n  </head>"
+        ));
         assert!(page.contains(r#"<script type="application/json" id="statlab-start">{"commit":"dev"}</script>"#));
-        assert!(page.contains(r#"<script type="module" src="/assets/start-3.js"></script>"#));
-        assert!(!page.contains("import "), "the site's rules run no script written in the page");
-        let script = start_js("assets/i-1.js", "assets/i_bg-2.wasm");
-        assert!(script.starts_with("import init from \"/assets/i-1.js\";\ninit({ module_or_path: \"/assets/i_bg-2.wasm\" })"));
         assert!(page.contains("<div id=\"root\"></div>\n    <p id=\"start-failure\""));
         assert!(!page.contains("statlab:start"));
         assert!(page_html("<head></head>", "a", &json!({}), "b").is_err());
+    }
+
+    #[test]
+    fn starts_the_first_screen_and_the_interface() {
+        let pair = |name: &str| (format!("assets/{name}-1.js"), format!("assets/{name}_bg-2.wasm"));
+        let script = start_js(&pair("first"), &pair("whole"));
+        for path in ["/assets/first-1.js", "/assets/first_bg-2.wasm", "/assets/whole-1.js", "/assets/whole_bg-2.wasm"] {
+            assert_eq!(script.matches(&format!("\"{path}\"")).count(), 1, "{path}");
+        }
+        assert!(!script.contains("FIRST_") && !script.contains("INTERFACE_"));
+        // The names it reads the browser's storage by are the app's.
+        let preferences = include_str!("../../crates/statlab-web/src/preferences.rs");
+        let bars = include_str!("../../crates/statlab-web/src/ui/bars.rs");
+        assert!(script.contains("\"statlab.preferences\"") && preferences.contains("\"statlab.preferences\""));
+        assert!(script.contains("\"statlab.lang\"") && bars.contains("\"statlab.lang\""));
     }
 }

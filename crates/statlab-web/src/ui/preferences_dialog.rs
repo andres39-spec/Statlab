@@ -7,76 +7,18 @@ use std::rc::Rc;
 use leptos::prelude::*;
 use statlab_data::regional::{DateOrder, Decimal};
 use statlab_report::i18n::{Localized, preferences as pf, strings as ui};
-use wasm_bindgen::{JsCast, JsValue};
 
-use super::app::{App, MAX_AUTHOR, browser_regional, storage};
+use super::app::{App, MAX_AUTHOR, browser_regional};
 use super::control_dialogs::test_text;
 use super::dialog::{Content, show};
 use super::file_dialogs::DATE_LABELS;
 use super::tools::shows;
-use super::{LANGS, lang_of, save_lang, show_lang};
-use crate::preferences::{LEVELS, PAPERS, Preferences, STORAGE_KEY, TEXT_SIZES, THEMES};
-
-/// A page's style sheets' rules for dark mode apply by the system's setting, or always or never
-/// for a theme of one's own. The rules themselves change, so each style has one dark version
-/// whoever wrote it.
-fn show_theme(theme: &str) {
-    let get = |object: &JsValue, key: &str| js_sys::Reflect::get(object, &key.into()).unwrap_or(JsValue::UNDEFINED);
-    let count = |list: &JsValue| get(list, "length").as_f64().unwrap_or(0.0) as u32;
-    let each = |list: &JsValue, i: u32| js_sys::Reflect::get_u32(list, i).unwrap_or(JsValue::UNDEFINED);
-    let page = document();
-    let sheets = get(&page, "styleSheets");
-    let media = match theme {
-        "dark" => "all",
-        "light" => "not all",
-        _ => "(prefers-color-scheme: dark)",
-    };
-    for i in 0..count(&sheets) {
-        // A style sheet from elsewhere (a browser's extension) keeps its rules to itself.
-        let rules = get(&each(&sheets, i), "cssRules");
-        if rules.is_undefined() {
-            continue;
-        }
-        for j in 0..count(&rules) {
-            let rule = each(&rules, j);
-            let list = get(&rule, "media");
-            let text = get(&list, "mediaText").as_string().unwrap_or_default();
-            let marked = get(&rule, "statlabDark").is_truthy();
-            if marked || text.contains("prefers-color-scheme: dark") {
-                _ = js_sys::Reflect::set(&rule, &"statlabDark".into(), &true.into());
-                _ = js_sys::Reflect::set(&list, &"mediaText".into(), &media.into());
-            }
-        }
-    }
-    let Some(root) = page.document_element().and_then(|root| root.dyn_into::<web_sys::HtmlElement>().ok()) else { return };
-    // Form fields and scroll bars follow the color scheme.
-    _ = match theme {
-        "system" => root.style().remove_property("color-scheme").map(|_| ()),
-        theme => root.style().set_property("color-scheme", theme),
-    };
-}
-
-/// The whole interface larger, its text with it.
-fn show_text_size(size: u32) {
-    let Some(root) = document().document_element().and_then(|root| root.dyn_into::<web_sys::HtmlElement>().ok()) else { return };
-    _ = if size == 100 { root.style().remove_property("zoom").map(|_| ()) } else { root.style().set_property("zoom", &format!("{size}%")) };
-}
-
-/// Shows the page as the preferences say.
-pub(crate) fn show_page(preferences: &Preferences) {
-    show_theme(preferences.theme);
-    show_text_size(preferences.text_size);
-}
+use super::{LANGS, lang_of, save_lang, show_lang, show_page};
+use crate::preferences::{LEVELS, PAPERS, Preferences, TEXT_SIZES, THEMES};
 
 /// Keeps these preferences and puts them to work.
 fn keep(app: App, next: Preferences) {
-    if let Some(storage) = storage() {
-        // Not remembering them is harmless.
-        _ = match next.write() {
-            Some(text) => storage.set_item(STORAGE_KEY, &text),
-            None => storage.remove_item(STORAGE_KEY),
-        };
-    }
+    super::store_preferences(&next);
     show_page(&next);
     let regional = next.regional(browser_regional());
     if app.regional.get_untracked() != regional {
@@ -265,6 +207,14 @@ pub(crate) fn open(app: App) {
                     <fieldset class="preferences__group">
                         <legend>{app.t(pf::groupLook)}</legend>
                         <div class="tool__row">{language} {theme} {size}</div>
+                        <label class="field field--check">
+                            <input
+                                type="checkbox"
+                                prop:checked=move || draft.with(|draft| draft.welcome)
+                                on:change=move |event| draft.update(|draft| draft.welcome = event_target_checked(&event))
+                            />
+                            {app.t(pf::welcome)}
+                        </label>
                     </fieldset>
                     <fieldset class="preferences__group">
                         <legend>{app.t(pf::groupWriting)}</legend>

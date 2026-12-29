@@ -10,7 +10,7 @@ use serde_json::{Map, Value, json};
 use statlab_data::regional::{DateOrder, Decimal, Regional};
 
 /// Where the browser keeps them.
-#[cfg(feature = "ui")]
+#[cfg(any(feature = "ui", feature = "first"))]
 pub(crate) const STORAGE_KEY: &str = "statlab.preferences";
 
 /// Follow the system's light or dark mode, or keep to one.
@@ -37,6 +37,9 @@ pub(crate) struct Preferences {
     pub remember: bool,
     /// The paper of a new project's reports.
     pub paper: &'static str,
+    /// Whether the welcome page shows each time StatLab opens (the page's own script reads this one
+    /// too, `start_js` in xtask's `build.rs`, before the page is drawn).
+    pub welcome: bool,
 }
 
 impl Default for Preferences {
@@ -50,6 +53,7 @@ impl Default for Preferences {
             tests: vec![1],
             remember: true,
             paper: "auto",
+            welcome: true,
         }
     }
 }
@@ -83,6 +87,7 @@ impl Preferences {
             tests: tests.unwrap_or(usual.tests),
             remember: get("remember").and_then(Value::as_bool).unwrap_or(usual.remember),
             paper: one_of(get("paper"), &PAPERS, usual.paper),
+            welcome: get("welcome").and_then(Value::as_bool).unwrap_or(usual.welcome),
         }
     }
 
@@ -104,6 +109,7 @@ impl Preferences {
         put("tests", self.tests != usual.tests, json!(self.tests));
         put("remember", self.remember != usual.remember, json!(self.remember));
         put("paper", self.paper != usual.paper, json!(self.paper));
+        put("welcome", self.welcome != usual.welcome, json!(self.welcome));
         (!out.is_empty()).then(|| Value::Object(out).to_string())
     }
 
@@ -134,6 +140,7 @@ mod tests {
             tests: vec![1, 2, 5],
             remember: false,
             paper: "a4",
+            welcome: false,
         };
         assert_eq!(Preferences::read(&chosen.write().unwrap()), chosen);
         assert_eq!(Preferences::default().write(), None);

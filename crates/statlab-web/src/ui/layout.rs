@@ -8,16 +8,10 @@ use std::rc::Rc;
 use js_sys::Function;
 use leptos::html;
 use leptos::prelude::*;
-use statlab_report::i18n::{strings as ui, translate};
 use wasm_bindgen::prelude::*;
 
-use super::app::{App, undo_keys};
-use super::{get, t};
-
-/// Whether a drag carries files (v1's `carriesFiles`).
-fn carries_files(event: &web_sys::DragEvent) -> bool {
-    event.data_transfer().is_some_and(|transfer| transfer.types().iter().any(|kind| kind.as_string().as_deref() == Some("Files")))
-}
+use super::app::App;
+use super::get;
 
 /// Draw the app in `parent`; what keeps it there.
 pub(crate) fn mount(app: App, parent: web_sys::HtmlElement) -> Box<dyn Any> {
@@ -32,10 +26,8 @@ pub(crate) fn mount(app: App, parent: web_sys::HtmlElement) -> Box<dyn Any> {
         Box::leak(format!("shell{}", shell.next_id).into_boxed_str())
     });
     let title_id = format!("{id_base}-worksheet");
-    let dropping = RwSignal::new(false);
     let share = super::splitter::share();
     let commit = app.env.with_value(|env| env.commit.clone());
-    let worksheet_title = title_id.clone();
     let grid_title = title_id.clone();
     let handle = leptos::mount::mount_to(parent, move || {
         // A chosen command runs once the menu bar has given focus back to its menu, so a dialog it
@@ -74,47 +66,9 @@ pub(crate) fn mount(app: App, parent: web_sys::HtmlElement) -> Box<dyn Any> {
                 } style=super::splitter::rows(share)>
                     <div class="shell-part" node_ref=output></div>
                     {super::splitter::view(app, share)}
-                    <section
-                        class=move || if dropping.get() { "pane pane--dropping" } else { "pane" }
-                        aria-labelledby=worksheet_title.clone()
-                        on:dragover=move |event: web_sys::DragEvent| {
-                            if !carries_files(&event) {
-                                return;
-                            }
-                            event.prevent_default();
-                            if let Some(transfer) = event.data_transfer() {
-                                transfer.set_drop_effect("copy");
-                            }
-                            dropping.set(true);
-                        }
-                        on:dragleave=move |event: web_sys::DragEvent| {
-                            let section = event.current_target().and_then(|target| target.dyn_into::<web_sys::Node>().ok());
-                            let related = event.related_target().and_then(|target| target.dyn_into::<web_sys::Node>().ok());
-                            if !section.is_some_and(|section| section.contains(related.as_ref())) {
-                                dropping.set(false);
-                            }
-                        }
-                        on:drop=move |event: web_sys::DragEvent| {
-                            if !carries_files(&event) {
-                                return;
-                            }
-                            event.prevent_default();
-                            dropping.set(false);
-                            if let Some(file) = event.data_transfer().and_then(|transfer| transfer.files()).and_then(|files| files.get(0)) {
-                                super::project::open_file(app, file, JsValue::NULL);
-                            }
-                        }
-                    >
-                        <header class="pane__header">
-                            <h2 id=title_id.clone() class="pane__title">{t(ui::worksheet, lang)}</h2>
-                            <p class="pane__note">{move || translate(&ui::worksheetHint, lang.get(), &[("undo", undo_keys(mac))])}</p>
-                            <p class="pane__notice" role="status">{move || app.notice.get()}</p>
-                        </header>
-                        <div class="pane__body pane__body--grid">
-                            <div class="shell-part" node_ref=grid></div>
-                            {move || dropping.get().then(|| view! { <div class="pane__drop" aria-hidden="true">{t(ui::dropHint, lang)}</div> })}
-                        </div>
-                    </section>
+                    {super::worksheet_pane(lang, mac, title_id, app.notice, grid, move |file| {
+                        super::project::open_file(app, file, JsValue::NULL);
+                    })}
                     <div class="shell-part" node_ref=project></div>
                     <div class="shell-part" node_ref=pad></div>
                     <div class="shell-part" node_ref=sim></div>

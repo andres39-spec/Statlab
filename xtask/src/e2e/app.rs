@@ -149,7 +149,7 @@ fn undo_before_loading_keeps_the_worksheet(site: &Site) -> Result<()> {
 }
 
 /// The session an earlier visit left: one note.
-fn yesterday() -> String {
+pub fn yesterday() -> String {
     serde_json::json!({ "savedAt": 1, "value": {
         "info": { "title": "", "description": "" },
         "output": [{ "id": "e-1", "createdAt": "2026-12-01T10:00:00.000Z", "kind": "note", "text": "From yesterday" }],

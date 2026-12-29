@@ -29,7 +29,7 @@ pub const TESTS: &[Test] = &[
 /// QUIET ms apart, and the page checks every EVERY ms while it stays open.
 const PRELUDE: &str = r#"
 const starter = document.querySelector('script[src*="/start-"]').src;
-const source = (await (await fetch(starter)).text()).match(/from "([^"]+statlab_interface-[^"]+\.js)"/)[1];
+const source = (await (await fetch(starter)).text()).match(/"([^"]+statlab_interface-[^"]+\.js)"/)[1];
 const { registerUpdates } = await import(source);
 class FakeWorker extends EventTarget {
   state = 'installing'; messages = [];

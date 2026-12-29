@@ -50,6 +50,7 @@ pub(crate) fn at_rest(station: &Js) -> Js {
 /// Come back to the entry screen when the page closed with it open.
 pub(crate) fn resume(app: App) {
     if read_station(&app.plant_floor()).is_some_and(|station| station.running) {
+        super::skip_welcome();
         open(app);
     }
 }

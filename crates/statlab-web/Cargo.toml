@@ -32,7 +32,7 @@ leptos = { version = "0.8.23", optional = true, default-features = false, featur
 # Promises for the autosave's IndexedDB (`ui`), where Leptos already builds it in, and the service
 # worker's caches (`sw`).
 wasm-bindgen-futures = { version = "0.4.80", optional = true, default-features = false }
-web-sys = { version = "0.3.107", optional = true, default-features = false, features = ["Blob", "BlobPropertyBag", "Cache", "CacheStorage", "Client", "ClientQueryOptions", "ClientType", "Clients", "Event", "ExtendableEvent", "ExtendableMessageEvent", "FetchEvent", "Request", "RequestCache", "RequestInit", "ServiceWorkerGlobalScope", "WorkerGlobalScope", "WorkerLocation", "CanvasRenderingContext2d", "Clipboard", "console", "CssStyleDeclaration", "DataTransfer", "Document", "DomRect", "DragEvent", "Element", "EventTarget", "File", "FileList", "HtmlAnchorElement", "HtmlCanvasElement", "HtmlDetailsElement", "HtmlDialogElement", "HtmlCollection", "HtmlElement", "HtmlFormElement", "History", "HtmlIFrameElement", "HtmlImageElement", "HtmlInputElement", "HtmlOptionElement", "HtmlProgressElement", "HtmlSelectElement", "HtmlTextAreaElement", "KeyboardEvent", "Location", "MouseEvent", "Navigator", "Node", "NodeList", "PointerEvent", "ResizeObserver", "Response", "Storage", "SubmitEvent", "TouchEvent", "TouchList", "Url", "VisibilityState", "Window", "Worker", "WorkerOptions", "WorkerType", "AudioContext", "AudioDestinationNode", "AudioNode", "AudioParam", "AudioScheduledSourceNode", "BaseAudioContext", "GainNode", "OscillatorNode"] }
+web-sys = { version = "0.3.107", optional = true, default-features = false, features = ["Blob", "BlobPropertyBag", "Cache", "CacheStorage", "Client", "ClientQueryOptions", "ClientType", "Clients", "Event", "ExtendableEvent", "ExtendableMessageEvent", "FetchEvent", "Request", "RequestCache", "RequestInit", "ServiceWorkerGlobalScope", "WorkerGlobalScope", "WorkerLocation", "CanvasRenderingContext2d", "Clipboard", "console", "CssStyleDeclaration", "DataTransfer", "Document", "DomRect", "DragEvent", "Element", "EventTarget", "File", "FileList", "FocusOptions", "HtmlAnchorElement", "HtmlCanvasElement", "HtmlDetailsElement", "HtmlDialogElement", "HtmlCollection", "HtmlElement", "HtmlFormElement", "History", "HtmlIFrameElement", "HtmlImageElement", "HtmlInputElement", "HtmlOptionElement", "HtmlProgressElement", "HtmlSelectElement", "HtmlTextAreaElement", "KeyboardEvent", "Location", "MouseEvent", "Navigator", "Node", "NodeList", "PointerEvent", "ResizeObserver", "Response", "Storage", "SubmitEvent", "TouchEvent", "TouchList", "Url", "VisibilityState", "Window", "Worker", "WorkerOptions", "WorkerType", "AudioContext", "AudioDestinationNode", "AudioNode", "AudioParam", "AudioScheduledSourceNode", "BaseAudioContext", "GainNode", "OscillatorNode"] }
 
 [dev-dependencies]
 # The shell's menu logic (`shell.rs`) is tested natively, with the menus it walks, and the super
@@ -46,9 +46,9 @@ statlab-report.workspace = true
 [lints]
 workspace = true
 
-# Five WebAssembly files from one crate, each with only its own code: the engine for the web
+# Six WebAssembly files from one crate, each with only its own code: the engine for the web
 # worker (`cargo xtask wasm` builds it with the default features), the interface
-# (`--no-default-features --features ui`), the Learn pages' demos (`--features learn`), the
+# (`--no-default-features --features ui`), its first screen (`--features first`), the Learn pages' demos (`--features learn`), the
 # service worker (`--features sw`) and the command line for the npx package, run by Node
 # (`--features cli`).
 [features]
@@ -58,7 +58,8 @@ cli = ["dep:statlab-cli", "dep:statlab-data", "dep:js-sys"]
 sw = ["dep:web-sys", "dep:js-sys", "dep:wasm-bindgen-futures"]
 learn = ["dep:statlab-site", "dep:statlab-data", "dep:web-sys", "dep:js-sys"]
 ui = ["dep:leptos", "dep:wasm-bindgen-futures", "dep:web-sys", "dep:js-sys", "dep:statlab-core", "dep:statlab-report", "dep:statlab-data", "dep:serde_json"]
-# Every file's dependencies at once, which `cargo xtask wasm` turns on for each of the five: Cargo
+first = ["dep:leptos", "dep:wasm-bindgen-futures", "dep:web-sys", "dep:js-sys", "dep:statlab-report", "dep:statlab-data", "dep:serde_json"]
+# Every file's dependencies at once, which `cargo xtask wasm` turns on for each of the six: Cargo
 # then compiles statlab-engine, statlab-data and statlab-report once for all of them, where Leptos's
 # and the others' own choices of features had it compile them again for each. A file links only the
 # crates its code uses, so it holds no more than before.

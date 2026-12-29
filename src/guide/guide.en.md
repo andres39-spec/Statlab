@@ -70,6 +70,8 @@ Each press that writes readings is one step to undo. Your browser keeps each sim
 
 ## The screen {#screen}
 
+Each visit opens on a welcome page with a few words about StatLab and links to its lessons. Choose **OK**, always in sight at the bottom, and start working. To go straight to work from then on, untick **Show this page each time** first; [Preferences](#preferences) brings it back.
+
 From top to bottom:
 
 1. **The app bar.** The StatLab logo, then the menus: **File**, **Data**, **Calc**, **Stat**, **Graph** and **Help**. On the right are the name of the open project (if you saved or opened one) and the language selector.
@@ -108,7 +110,7 @@ StatLab follows your computer's light or dark setting, unless you choose one in 
 
 **File › Preferences…** holds what you like StatLab to do in this browser:
 
-- **Language and appearance:** the interface language, the theme (as your system, light or dark) and the text size (100, 115 or 130%, for the whole app).
+- **Language and appearance:** the interface language, the theme (as your system, light or dark) and the text size (100, 115 or 130%, for the whole app), and whether the welcome page shows each time StatLab opens.
 - **Numbers and dates:** the decimal separator and the order of dates, when you want others than your browser's.
 - **What dialogs offer:** whether each dialog [remembers its last settings](#remember), the confidence level dialogs start with, and the [tests for special causes](#special-causes) ticked in a new control chart.
 - **Reports and notes:** the paper size for reports whose project does not choose its own, and your name, which signs notes and results.

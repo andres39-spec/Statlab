@@ -144,8 +144,10 @@ fn individuals(site: &Site) -> Result<()> {
     // The tablet restarts: the same screen, with everything on it.
     page.wait_for("autosave", |page| Ok(stored_session(page)?.contains("\"running\":true")))?;
     page.wait_for("the worksheet's autosave", |page| Ok(super::stored(page, "worksheet")?.contains("25.002")))?;
-    page.reload()?;
+    // It opens on the station, with no welcome page in its way.
+    page.goto("/")?;
     let floor = page.find(None, "dialog", Name::Is("Diameter (mm)"))?;
+    page.wait_for("the welcome page to give way", |page| Ok(page.css_one(None, "#welcome")?.is_none()))?;
     said(&mut page, "Reading 6")?;
     said(&mut page, "No alarm. Go on.")?;
     enter(&mut page, "24.996")?;

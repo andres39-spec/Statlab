@@ -249,6 +249,9 @@ const CLI_BUDGET: u64 = 17_500 * 1024;
 /// the command history), for its review's fixes; 19,000 KB for P11, under the 20 MiB a file
 /// that the site's check allows.
 const INTERFACE_BUDGET: u64 = 20_000 * 1024;
+/// The first screen (statlab-web's `first`), which a first visit opens with while the interface loads
+/// behind it: as small as it can be, since its size is what people wait for.
+const FIRST_BUDGET: u64 = 1_000 * 1024;
 /// The interactive demos of the Learn pages (R11), which a page loads only when it has one: the six
 /// demos with their charts, numbers and words in both languages, measured at 250.8 KB; 300 KB at
 /// 287.1 KB with P10's quizzes, exercises and learning paths (marking answers, reading numbers with
@@ -440,7 +443,7 @@ struct Build {
 }
 
 /// The large ones first, since each is shrunk while those after it compile.
-const BUILDS: [Build; 5] = [
+const BUILDS: [Build; 6] = [
     Build {
         what: "The engine's WebAssembly",
         features: &["--no-default-features", "--features", "engine,shared"],
@@ -464,6 +467,14 @@ const BUILDS: [Build; 5] = [
         name: "statlab_cli",
         folder: "src/node/rust",
         budget: CLI_BUDGET,
+    },
+    Build {
+        what: "The first screen's WebAssembly",
+        features: &["--no-default-features", "--features", "first,shared"],
+        target: "web",
+        name: "statlab_first",
+        folder: "src/first/rust",
+        budget: FIRST_BUDGET,
     },
     Build {
         what: "The Learn demos' WebAssembly",

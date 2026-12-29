@@ -348,7 +348,7 @@ fn spanish(site: &Site) -> Result<()> {
     page.hover(stat)?;
     page.find(None, "menu", Name::Is("Estadísticas"))?;
     let predictive = item(&mut page, Name::Is("Análisis predictivo"))?;
-    page.click(predictive)?;
+    page.open_submenu(predictive)?;
     item(&mut page, Name::Is("Comparación automática de modelos…"))?;
     // Into the submenu, down past "Árbol", and back to it by typing "a".
     page.press("ArrowRight")?;

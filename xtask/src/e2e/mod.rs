@@ -32,6 +32,7 @@ mod equal_variances;
 mod equivalence;
 mod factor_plots;
 mod files;
+mod first;
 mod gage;
 mod graph_builder;
 mod graphs;
@@ -366,6 +367,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(live::TESTS);
     tests.extend_from_slice(recipes::TESTS);
     tests.extend_from_slice(files::TESTS);
+    tests.extend_from_slice(first::TESTS);
     tests.extend_from_slice(projects::TESTS);
     tests.extend_from_slice(workspace::TESTS);
     tests.extend_from_slice(tools::TESTS);

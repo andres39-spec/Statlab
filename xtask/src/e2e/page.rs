@@ -76,6 +76,9 @@ impl Name<'_> {
     }
 }
 
+/// Whether the whole app is up (`ui/takeover.rs` marks the page).
+pub const READY: &str = "document.documentElement.dataset.statlab === 'ready'";
+
 /// What a page starts with.
 #[derive(Clone, Debug)]
 pub struct Setup {
@@ -134,6 +137,9 @@ pub struct Page {
     /// Requests held by `refuse`, to be answered with an error status.
     paused: Vec<(String, u32)>,
     refused: Vec<(String, u32)>,
+    /// Requests `hold` keeps waiting: what their URLs contain, and the ones waiting now.
+    held: Vec<String>,
+    waiting: Vec<String>,
     clipboard: Option<MutexGuard<'static, ()>>,
 }
 
@@ -169,6 +175,8 @@ impl Page {
             chooser: None,
             paused: Vec::new(),
             refused: Vec::new(),
+            held: Vec::new(),
+            waiting: Vec::new(),
             clipboard: None,
         };
         let origin = base.trim_end_matches('/');
@@ -208,7 +216,7 @@ impl Page {
         }
         page.goto(setup.path)?;
         if setup.path == "/" {
-            page.wait_for("the app", |page| Ok(page.css_one(None, "[role=menubar]")?.is_some()))?;
+            page.welcomed()?;
         }
         Ok(page)
     }
@@ -240,9 +248,48 @@ impl Page {
     /// that has lost the file does.
     pub fn refuse(&mut self, part: &str, status: u32) -> Result<()> {
         self.refused.push((part.to_owned(), status));
-        let patterns: Vec<Value> = self.refused.iter().map(|(part, _)| json!({ "urlPattern": format!("*{part}*") })).collect();
-        self.send("Fetch.enable", json!({ "patterns": patterns }))?;
+        self.intercept()
+    }
+
+    /// Answer what `refuse` refused again.
+    pub fn accept_again(&mut self) -> Result<()> {
+        self.refused.clear();
+        self.intercept()
+    }
+
+    /// Keep requests for URLs that contain `part` waiting until `let_through`, as a slow connection does.
+    pub fn hold(&mut self, part: &str) -> Result<()> {
+        self.held.push(part.to_owned());
+        self.intercept()
+    }
+
+    /// Answer the requests `hold` kept waiting, and those to come.
+    pub fn let_through(&mut self) -> Result<()> {
+        self.held.clear();
+        self.cdp.poll()?;
+        self.take_events();
+        for request in std::mem::take(&mut self.waiting) {
+            self.send("Fetch.continueRequest", json!({ "requestId": request }))?;
+        }
+        self.intercept()
+    }
+
+    fn intercept(&mut self) -> Result<()> {
+        let parts = self.refused.iter().map(|(part, _)| part).chain(&self.held);
+        let patterns: Vec<Value> = parts.map(|part| json!({ "urlPattern": format!("*{part}*") })).collect();
+        // Without a pattern `Fetch.enable` would take every request.
+        if patterns.is_empty() {
+            self.send("Fetch.disable", json!({}))?;
+        } else {
+            self.send("Fetch.enable", json!({ "patterns": patterns }))?;
+        }
         Ok(())
+    }
+
+    /// The page as it looks now, as a PNG in base64.
+    pub fn picture(&mut self) -> Result<String> {
+        let shot = self.send("Page.captureScreenshot", json!({ "format": "png" }))?;
+        Ok(shot["data"].as_str().unwrap_or_default().to_owned())
     }
 
     /// Look through the events read so far.
@@ -280,6 +327,10 @@ impl Page {
                 "Page.fileChooserOpened" => self.chooser = params["backendNodeId"].as_i64(),
                 "Fetch.requestPaused" => {
                     let url = params["request"]["url"].as_str().unwrap_or_default();
+                    if self.held.iter().any(|part| url.contains(part.as_str())) {
+                        self.waiting.push(params["requestId"].as_str().unwrap_or_default().to_owned());
+                        continue;
+                    }
                     let status = self.refused.iter().find(|(part, _)| url.contains(part.as_str())).map_or(404, |(_, status)| *status);
                     self.paused.push((params["requestId"].as_str().unwrap_or_default().to_owned(), status));
                 }
@@ -311,9 +362,14 @@ impl Page {
     pub fn reload(&mut self) -> Result<()> {
         self.send("Page.reload", json!({}))?;
         std::thread::sleep(Duration::from_millis(100));
-        self.wait_for("the app after reloading", |page| {
-            Ok(page.eval("document.readyState")? == "complete" && page.css_one(None, "[role=menubar]")?.is_some())
-        })
+        self.wait_for("the page after reloading", |page| Ok(page.eval("document.readyState")? == "complete"))?;
+        self.welcomed()
+    }
+
+    /// Past the welcome page, if it shows, with the whole app in the place of its first screen.
+    pub fn welcomed(&mut self) -> Result<()> {
+        self.eval("document.getElementById('welcome')?.close()")?;
+        self.wait_for("the app", |page| Ok(page.eval(READY)? == true))
     }
 
     /// The value of a JavaScript expression (awaited if it is a promise).
@@ -688,18 +744,23 @@ impl Page {
                 self.click(item)?;
                 break;
             }
-            // A submenu the pointer opens (it rests on it while the menu bar draws) closes again on a
-            // click, whether the pointer opened it before the click or just between the check and the
-            // click (both seen on CI's slower machines), so click until the submenu stays open.
-            for _ in 0..4 {
-                if self.attr(item, "aria-expanded")?.as_deref() == Some("true") {
-                    break;
-                }
-                self.click(item)?;
-                let start = Instant::now();
-                while start.elapsed() < Duration::from_secs(1) && self.attr(item, "aria-expanded")?.as_deref() != Some("true") {
-                    std::thread::sleep(Duration::from_millis(25));
-                }
+            self.open_submenu(item)?;
+        }
+        Ok(())
+    }
+
+    /// Open a menu item's submenu. One the pointer opens (it rests on it while the menu bar draws) closes
+    /// again on a click, whether the pointer opened it before the click or just between the check and the
+    /// click (both seen on CI's slower machines), so click until the submenu stays open.
+    pub fn open_submenu(&mut self, item: El) -> Result<()> {
+        for _ in 0..4 {
+            if self.attr(item, "aria-expanded")?.as_deref() == Some("true") {
+                break;
+            }
+            self.click(item)?;
+            let start = Instant::now();
+            while start.elapsed() < Duration::from_secs(1) && self.attr(item, "aria-expanded")?.as_deref() != Some("true") {
+                std::thread::sleep(Duration::from_millis(25));
             }
         }
         Ok(())

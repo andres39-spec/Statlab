@@ -227,14 +227,32 @@ fn the_page_tells_search_engines_what_statlab_is() {
     assert_eq!(app["license"], "https://www.gnu.org/licenses/agpl-3.0.html");
     assert!(blocks.iter().any(|block| block["@type"] == "WebSite" && block["name"] == "StatLab SPC"));
 
-    let welcome = page.split("<main id=\"welcome\"").nth(1).and_then(|rest| rest.split("</main>").next()).expect("the first screen");
+    let welcome = page.split("<dialog id=\"welcome\"").nth(1).and_then(|rest| rest.split("</dialog>").next()).expect("the first screen");
     assert_eq!(page.matches("<h1>").count(), 1);
-    let articles: Vec<&str> =
-        welcome.split("href=\"/learn/").skip(1).map(|rest| rest.split('"').next().unwrap()).filter(|slug| !slug.is_empty()).collect();
-    assert!(articles.len() >= 8, "{articles:?}");
-    for slug in articles {
-        let slug = slug.strip_suffix('/').unwrap_or_else(|| panic!("/learn/{slug} has no final slash"));
-        let article = text(&format!("content/learn/en/{slug}.md"));
-        assert!(article.contains(&format!("\nslug: {slug}\n")), "{slug}");
+    // OK closes it in the browser itself, before anything has loaded.
+    assert!(welcome.contains("<form method=\"dialog\"") && welcome.contains(" autofocus>OK</button>"));
+    for lang in ["en", "es"] {
+        let root = if lang == "en" { "/learn/" } else { "/es/aprende/" };
+        let articles = article_links(welcome, root);
+        assert!(articles.len() >= 8, "{articles:?}");
+        for slug in articles {
+            let known = std::fs::read_dir(crate::root().join("content/learn").join(lang))
+                .unwrap()
+                .any(|file| std::fs::read_to_string(file.unwrap().path()).unwrap().contains(&format!("\nslug: {slug}\n")));
+            assert!(known, "{root}{slug}/");
+        }
     }
+}
+
+/// The articles a page links to under `root`, by the last part of their addresses.
+fn article_links<'a>(page: &'a str, root: &str) -> Vec<&'a str> {
+    let start = format!("href=\"{root}");
+    let mut found = Vec::new();
+    for rest in page.split(start.as_str()).skip(1) {
+        let slug = rest.split('"').next().unwrap();
+        if !slug.is_empty() {
+            found.push(slug.strip_suffix('/').unwrap_or_else(|| panic!("{root}{slug} has no final slash")));
+        }
+    }
+    found
 }

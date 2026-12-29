@@ -70,6 +70,8 @@ Cada botón que escribe lecturas es un paso que puedes deshacer. Tu navegador gu
 
 ## La pantalla {#screen}
 
+Cada visita empieza con una página de bienvenida que dice qué es StatLab y enlaza a sus lecciones. Elige **OK**, siempre a la vista en la parte de abajo, y empieza a trabajar. Para entrar directo de ahí en adelante, desmarca antes **Mostrar esta página cada vez**; en [Preferencias](#preferences) puedes volver a mostrarla.
+
 De arriba abajo:
 
 1. **La barra superior.** El logotipo de StatLab y los menús: **Archivo**, **Datos**, **Calc**, **Estadísticas**, **Gráfica** y **Ayuda**. A la derecha, el nombre del proyecto abierto (si guardaste o abriste uno) y el selector de idioma.
@@ -108,7 +110,7 @@ StatLab sigue la configuración de modo claro u oscuro de tu computadora, salvo 
 
 **Archivo › Preferencias…** reúne cómo te gusta que trabaje StatLab en este navegador:
 
-- **Idioma y apariencia:** el idioma de la interfaz, el tema (como el sistema, claro u oscuro) y el tamaño del texto (100, 115 o 130%, en toda la app).
+- **Idioma y apariencia:** el idioma de la interfaz, el tema (como el sistema, claro u oscuro) y el tamaño del texto (100, 115 o 130%, en toda la app), y si la página de bienvenida se muestra cada vez que se abre StatLab.
 - **Números y fechas:** el separador decimal y el orden de las fechas, cuando quieras otros que los de tu navegador.
 - **Lo que ofrecen los diálogos:** si cada diálogo [recuerda sus últimos ajustes](#remember), el nivel de confianza con que empiezan y las [pruebas de causas especiales](#special-causes) marcadas en una gráfica de control nueva.
 - **Reportes y notas:** el tamaño del papel de los reportes cuyo proyecto no elige el suyo, y tu nombre, que firma notas y resultados.

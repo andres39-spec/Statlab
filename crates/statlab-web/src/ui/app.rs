@@ -22,7 +22,6 @@ use statlab_data::operations::{delete_columns, delete_rows, insert_columns, inse
 use statlab_data::plant_floor::checked_station;
 use statlab_data::regional::Regional;
 use statlab_data::report_settings::read_report_settings;
-use statlab_data::storage::{deserialize, serialize};
 use statlab_data::worksheet::{Column, EditResult, Range, Worksheet, row_count, used_column_count};
 use statlab_data::workspace::read_workspace;
 use statlab_report::examples::menus::{MENUS, MenuEntry, Title, command_title, result_title};
@@ -30,12 +29,15 @@ use statlab_report::i18n::{Lang, Localized, plural, strings as ui, translate};
 use statlab_report::scripts::analyses::AnalysisRun;
 use wasm_bindgen::prelude::*;
 
+pub(crate) use super::bars::{storage, undo_keys};
 use super::engine::Engine;
 use super::live::Freshness;
 use super::remember::Remembered;
+pub(crate) use super::stores::browser_regional;
+use super::stores::{Store, js_text, sheet_store, to_js, worksheet_from_js, worksheet_js};
 use super::tools::LogText;
 use super::{Shell, code, get, object};
-use crate::preferences::{self, Preferences};
+use crate::preferences::Preferences;
 use crate::session_history::{Done, SessionHistory, Undone};
 use statlab_data::data_steps::{ChangeProblem, Orders, change, data_step};
 use statlab_report::scripts::data_log::data_log;
@@ -45,15 +47,6 @@ const SAVE_DELAY_MS: u64 = 300;
 pub(crate) const AUTHOR_STORAGE_KEY: &str = "statlab.author";
 pub(crate) const MAX_AUTHOR: usize = 80;
 const FOLLOW_STORAGE_KEY: &str = "statlab.followData";
-
-pub(crate) fn storage() -> Option<web_sys::Storage> {
-    window().local_storage().ok().flatten()
-}
-
-/// The undo shortcut, for help texts (v1's `undoKeys`).
-pub(crate) fn undo_keys(mac: bool) -> &'static str {
-    if mac { "⌘Z" } else { "Ctrl+Z" }
-}
 
 /// Now, as `new Date().toISOString()`.
 pub(crate) fn now_iso() -> String {
@@ -183,49 +176,6 @@ pub(crate) fn info_text(info: &Js, key: &str) -> String {
     json::text(info.get(key)).unwrap_or_default().to_owned()
 }
 
-/// Where something is kept between visits (v1's `RecordStore`): an object with `load()`, `save(value)`
-/// and, optionally, `flush(value)`, in v1's shapes.
-pub(crate) struct Store(JsValue);
-
-impl Store {
-    async fn load(&self) -> Option<JsValue> {
-        let load = get(&self.0, "load").dyn_into::<Function>().ok()?;
-        let promise = load.call0(&self.0).ok()?.dyn_into::<js_sys::Promise>().ok()?;
-        let value = wasm_bindgen_futures::JsFuture::from(promise).await.ok()?;
-        (!value.is_null() && !value.is_undefined()).then_some(value)
-    }
-
-    fn save(&self, value: &JsValue) {
-        if let Ok(save) = get(&self.0, "save").dyn_into::<Function>() {
-            _ = save.call1(&self.0, value);
-        }
-    }
-
-    fn flush(&self, value: &JsValue) {
-        match get(&self.0, "flush").dyn_into::<Function>() {
-            Ok(flush) => _ = flush.call1(&self.0, value),
-            Err(_) => self.save(value),
-        }
-    }
-}
-
-/// A Rust value as the JavaScript `JSON.parse` would give for its JSON.
-fn to_js(text: &str) -> JsValue {
-    js_sys::JSON::parse(text).unwrap_or(JsValue::NULL)
-}
-
-fn js_text(value: &JsValue) -> Option<String> {
-    js_sys::JSON::stringify(value).ok()?.as_string()
-}
-
-fn worksheet_js(worksheet: &Worksheet) -> JsValue {
-    to_js(&serde_json::to_string(&serialize(worksheet)).unwrap_or_default())
-}
-
-fn worksheet_from_js(value: &JsValue) -> Option<Worksheet> {
-    deserialize(&serde_json::from_str(&js_text(value)?).ok()?)
-}
-
 /// A stored session: the details, the entries, the report settings, the workspace and the
 /// plant-floor station.
 type StoredSession = (Js, Vec<Js>, Js, Js, Js);
@@ -320,6 +270,8 @@ pub(crate) struct App {
     pub from_top: RwSignal<u32>,
     /// The rows selected in the graphs (P10).
     pub brush: super::brush::Brushing,
+    /// The grid, for where the person is in it.
+    pub grid: StoredValue<Option<super::grid::GridPlace>, LocalStorage>,
     /// What the worksheet's header says about the last edit (a conversion, a duplicate name).
     pub notice: RwSignal<String>,
     /// The user's preferences (P10), kept in this browser.
@@ -418,6 +370,28 @@ impl App {
         let history = self.history.with_value(|history| history.clone().redo());
         self.set_history(history);
         self.schedule_save();
+    }
+
+    /// The worksheet as the first screen left it (`first`), each of its undo steps made here again, so
+    /// that Undo and autosave go on from there: the states before `now`, and those Redo brings back,
+    /// the next one first.
+    pub fn go_on(self, before: Vec<Worksheet>, now: Worksheet, after: Vec<Worksheet>) {
+        // The kept worksheet, still on its way, must not come back over this one.
+        self.sheet_touched.set_value(true);
+        let undone = after.len();
+        let mut states = before.into_iter().chain([now]).chain(after);
+        // The first state is what the edits started from: the empty worksheet, or, past the most steps
+        // Undo keeps, the oldest it still has.
+        if let Some(first) = states.next() {
+            self.history.set_value(History::new(Snapshot::of(&first, &Snapshot(Vec::new()))));
+            self.sheet.set(Arc::new(first));
+        }
+        for state in states {
+            self.replace_worksheet(state);
+        }
+        for _ in 0..undone {
+            self.undo();
+        }
     }
 
     // ---- The output (useOutput) -------------------------------------------------------
@@ -936,16 +910,7 @@ impl App {
             "help.report" => super::report_problem::open(self),
             "help.examples" => super::examples::open(self),
             "assistant.start" => super::recipe_dialogs::ai(self),
-            // The Learn articles are web pages, so they open beside the app.
-            "help.learn" | "help.paths" => {
-                let path = match (id, self.lang.get_untracked() == Lang::Es) {
-                    ("help.paths", true) => "/es/aprende/rutas/",
-                    ("help.paths", false) => "/learn/paths/",
-                    (_, true) => "/es/aprende/",
-                    (_, false) => "/learn/",
-                };
-                _ = window().open_with_url_and_target_and_features(path, "_blank", "noopener");
-            }
+            _ if super::open_lessons(id, self.lang.get_untracked()) => {}
             _ if id.starts_with("project.") && super::workspace::command(self, id) => {}
             _ => {
                 if !super::tools::open(self, id) {
@@ -1050,18 +1015,7 @@ pub(crate) struct Options {
 
 /// The default stores: autosave in this browser (`autosave.rs`).
 fn browser_stores() -> (JsValue, JsValue) {
-    // The worksheet's record keeps it as `{ savedAt, worksheet }`, the session's as `{ savedAt, value }`.
-    let write_sheet = Closure::<dyn Fn(JsValue, JsValue) -> JsValue>::new(|value: JsValue, saved_at: JsValue| {
-        object(&[("savedAt", saved_at), ("worksheet", value)])
-    });
-    let read_sheet = Closure::<dyn Fn(JsValue) -> JsValue>::new(|data: JsValue| {
-        let read = || -> Option<JsValue> {
-            let text = js_text(&data)?;
-            let saved = statlab_data::storage::read_autosave(&serde_json::from_str(&text).ok()?)?;
-            Some(object(&[("savedAt", saved.saved_at.into()), ("value", worksheet_js(&saved.worksheet))]))
-        };
-        read().unwrap_or(JsValue::NULL)
-    });
+    // The session's record keeps it as `{ savedAt, value }`.
     let write_record = Closure::<dyn Fn(JsValue, JsValue) -> JsValue>::new(|value: JsValue, saved_at: JsValue| {
         object(&[("savedAt", saved_at), ("value", value)])
     });
@@ -1074,55 +1028,17 @@ fn browser_stores() -> (JsValue, JsValue) {
         let session = session_fields(info, output, report, workspace, plant_floor);
         object(&[("savedAt", saved_at), ("value", to_js(&json::stringify(&session)))])
     });
-    let sheet = super::autosave::record_store(
-        "worksheet".to_owned(),
-        "statlab.worksheetBackup".to_owned(),
-        write_sheet.into_js_value().unchecked_into(),
-        read_sheet.into_js_value().unchecked_into(),
-    );
     let session = super::autosave::record_store(
         "session".to_owned(),
         "statlab.sessionBackup".to_owned(),
         write_record.into_js_value().unchecked_into(),
         read_session.into_js_value().unchecked_into(),
     );
-    (sheet.into(), session.into())
-}
-
-/// The browser's number and date conventions (v1's `regionalFor(navigator.language)`).
-pub(crate) fn browser_regional() -> Regional {
-    use statlab_data::regional::{DEFAULT_REGIONAL, DateOrder, Decimal};
-    let locales = js_sys::Array::of1(&JsValue::from_str(&window().navigator().language().unwrap_or_default()));
-    let parts = |formatter: JsValue, value: JsValue| -> Vec<(String, String)> {
-        let Ok(format) = get(&formatter, "formatToParts").dyn_into::<Function>() else { return Vec::new() };
-        let parts = format.call1(&formatter, &value).ok().map(|parts| js_sys::Array::from(&parts)).unwrap_or_default();
-        parts
-            .iter()
-            .map(|part| (get(&part, "type").as_string().unwrap_or_default(), get(&part, "value").as_string().unwrap_or_default()))
-            .collect()
-    };
-    let number = js_sys::Intl::NumberFormat::new(&locales, &js_sys::Object::new());
-    let decimal = parts(number.into(), 1.5.into()).into_iter().find(|(kind, _)| kind == "decimal").map(|(_, value)| value);
-    let options = object(&[("year", "numeric".into()), ("month", "2-digit".into()), ("day", "2-digit".into()), ("timeZone", "UTC".into())]);
-    let dates = js_sys::Intl::DateTimeFormat::new(&locales, &options.unchecked_into());
-    let order: String = parts(dates.into(), js_sys::Date::new(&(js_sys::Date::utc(2026.0, 10.0) + 29.0 * 86_400_000.0).into()).into())
-        .into_iter()
-        .filter(|(kind, _)| kind == "day" || kind == "month" || kind == "year")
-        .filter_map(|(kind, _)| kind.chars().next())
-        .collect();
-    Regional {
-        decimal: if decimal.as_deref() == Some(",") { Decimal::Comma } else { Decimal::Point },
-        date_order: match order.as_str() {
-            "dmy" => DateOrder::Dmy,
-            "mdy" => DateOrder::Mdy,
-            "ymd" => DateOrder::Ymd,
-            _ => DEFAULT_REGIONAL.date_order,
-        },
-    }
+    (sheet_store(), session.into())
 }
 
 /// Start the app in `parent`.
-pub(crate) fn start(shell: Shell, parent: web_sys::HtmlElement, options: Options) -> Box<dyn Any> {
+pub(crate) fn start(shell: Shell, parent: web_sys::HtmlElement, options: Options) -> (App, Box<dyn Any>) {
     let owner = shell.owner.clone();
     let (lang, mac) = (shell.lang, shell.mac);
     let (store, session) = match (options.store, options.session) {
@@ -1141,11 +1057,8 @@ pub(crate) fn start(shell: Shell, parent: web_sys::HtmlElement, options: Options
     let follow = options
         .follow
         .unwrap_or_else(|| storage().and_then(|storage| storage.get_item(FOLLOW_STORAGE_KEY).ok().flatten()).as_deref() != Some("off"));
-    let preferences = storage()
-        .and_then(|storage| storage.get_item(preferences::STORAGE_KEY).ok().flatten())
-        .map(|text| Preferences::read(&text))
-        .unwrap_or_default();
-    super::preferences_dialog::show_page(&preferences);
+    let preferences = super::stored_preferences();
+    super::show_page(&preferences);
     let env = Env {
         shell: Rc::new(RefCell::new(shell)),
         engine: Engine::new(options.make_worker),
@@ -1188,6 +1101,7 @@ pub(crate) fn start(shell: Shell, parent: web_sys::HtmlElement, options: Options
         ws_attach: StoredValue::new(None),
         from_top: RwSignal::new(0),
         brush: super::brush::Brushing::new(),
+        grid: StoredValue::new_local(None),
         notice: RwSignal::new(String::new()),
         preferences: RwSignal::new(preferences),
         remembered: StoredValue::new(HashMap::new()),
@@ -1198,9 +1112,15 @@ pub(crate) fn start(shell: Shell, parent: web_sys::HtmlElement, options: Options
     // Restore the last worksheet and output, unless the user has already started.
     // Then the project the page's address asks for, once both are back, so it asks before replacing them.
     let restoring = Rc::new(std::cell::Cell::new(2));
+    // Whether a session came back, whose station goes on once its columns are back too.
+    let session_back = Rc::new(std::cell::Cell::new(false));
+    let back = Rc::clone(&session_back);
     let restored = move || {
         restoring.set(restoring.get() - 1);
         if restoring.get() == 0 {
+            if back.get() {
+                super::plant_floor::resume(app);
+            }
             super::open_link::open(app);
         }
     };
@@ -1229,12 +1149,12 @@ pub(crate) fn start(shell: Shell, parent: web_sys::HtmlElement, options: Options
                 current.plant_floor = Arc::new(plant_floor);
             });
             app.show_workspace();
-            super::plant_floor::resume(app);
+            session_back.set(true);
         }
         restored();
     });
     let mounted = owner.with(|| super::layout::mount(app, parent));
-    Box::new((mounted, owner, app.env))
+    (app, Box::new((mounted, owner, app.env)))
 }
 
 /// The update status the status bar shows, followed from the page's `updates` (`subscribe`,
