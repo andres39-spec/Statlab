@@ -69,7 +69,7 @@ Una planta de dispositivos médicos sella bolsas estériles. La resistencia del 
 | Confirmación: todas menos C y E | 18.0 | 10.1 | C y E lo explican todo |
 
 ```chart
-{"type": "lines", "title": "Búsqueda de variables en la resistencia del sello de bolsas", "x": ["Ninguno (etapa 1)", "A B C D", "E F G H", "A B", "C D", "C", "E F", "E", "Todas menos C, E"], "series": [{"name": "Grupo en peor, demás en mejor", "y": [18.2, 15.6, 12.1, 18.0, 15.5, 15.7, 12.0, 11.9, 18.0]}, {"name": "Grupo en mejor, demás en peor", "y": [10.0, 12.0, 15.5, 10.2, 12.1, 11.9, 15.4, 15.7, 10.1]}], "xLabel": "Grupo intercambiado", "yLabel": "Resistencia del sello (N/15 mm)"}
+{"type": "lines", "title": "Búsqueda de variables en la resistencia del sello de bolsas", "x": ["Ninguno (etapa 1)", "A B C D", "E F G H", "A B", "C D", "C", "E F", "E", "Todas menos C, E"], "series": [{"name": "Grupo en peor, demás en mejor", "y": [18.2, 15.6, 12.1, 18.0, 15.5, 15.7, 12.0, 11.9, 18.0]}, {"name": "Grupo en mejor, demás en peor", "y": [10.0, 12.0, 15.5, 10.2, 12.1, 11.9, 15.4, 15.7, 10.1]}], "xLabel": "Grupo intercambiado", "yLabel": "Resistencia del sello (N/15 mm)"}
 ```
 
 Toda la búsqueda tomó 20 corridas. Un factorial completo con ocho variables a dos niveles tomaría 256. En StatLab la corrida de confirmación es una fila de la etapa 3 que nombra los ajustes que intercambia, `C + E`, con 10.1 del lado mejor (C y E en marginal, los demás en mejor) y 18.0 del lado marginal.

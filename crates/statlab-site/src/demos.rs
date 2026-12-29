@@ -69,6 +69,36 @@ fn stat(label: impl Into<String>, value: impl Into<String>) -> Stat {
     Stat { label: label.into(), value: value.into() }
 }
 
+/// What the colors of a control chart's points mean, under the chart; nothing for other charts.
+fn key_html(kind: &str, lang: Lang) -> String {
+    let entry = |class: &str, words: &str| format!("<li><span class=\"demo__dot {class}\" aria-hidden=\"true\"></span>{}</li>", esc(words));
+    let entries = match kind {
+        "control-shift" => [
+            entry(
+                "demo__dot--out",
+                lang.pick("Red, marked 1: past a control limit.", "Rojo, con un 1: fuera de un límite de control."),
+            ),
+            entry(
+                "demo__dot--pattern",
+                lang.pick(
+                    "Orange: inside the limits, but part of an unlikely run. Marked 2: 9 or more in a row on one side of the center line. Marked 3: 7 or more in a row, all rising or all falling.",
+                    "Naranja: dentro de los límites, pero en una racha poco probable. Con un 2: 9 o más seguidos del mismo lado de la línea central. Con un 3: 7 o más seguidos, todos subiendo o todos bajando.",
+                ),
+            ),
+        ]
+        .concat(),
+        "xbar-subgroup" => entry(
+            "demo__dot--out",
+            lang.pick(
+                "Red: past a control limit, even if only just. This chart checks only the limits.",
+                "Rojo: fuera de un límite de control, aunque sea por poco. Esta gráfica solo revisa los límites.",
+            ),
+        ),
+        _ => return String::new(),
+    };
+    format!("<ul class=\"demo__key\">{entries}</ul>\n")
+}
+
 fn ui_settings(lang: Lang) -> &'static str {
     lang.pick("Demo settings", "Ajustes de la demostración")
 }
@@ -657,7 +687,16 @@ impl XbarSubgroup {
         let m = model::xbar_subgroups(self.mean, self.sigma, self.shift, self.seed, n);
         let d = decimals_for(self.sigma);
         let shift = format!("{}σ", signed(self.shift, 1));
-        let reach = |k: f64| self.mean + k * self.sigma;
+        // One scale for every subgroup size, no wider than they need: the limits are seen to close
+        // in, and a point just past one is seen to be past it.
+        let (mut low, mut high) = (f64::INFINITY, f64::NEG_INFINITY);
+        for size in 2..=model::XBAR_MAX_N {
+            let m = model::xbar_subgroups(self.mean, self.sigma, self.shift, self.seed, size);
+            for v in m.means.iter().chain([&m.lcl, &m.ucl]) {
+                low = js::min(low, *v);
+                high = js::max(high, *v);
+            }
+        }
         let phases = match lang {
             Lang::En => [String::from("Baseline: sets the limits"), format!("After a {shift} shift")],
             Lang::Es => [String::from("Base: fija los límites"), format!("Tras un cambio de {shift}")],
@@ -677,8 +716,8 @@ impl XbarSubgroup {
                 ("lcl", num(m.lcl)),
                 ("divider", num(model::XBAR_BASELINE as f64)),
                 ("phases", Js::Array(phases.into_iter().map(text).collect())),
-                ("yMin", num(reach(-2.5 + js::min(0.0, self.shift)))),
-                ("yMax", num(reach(2.5 + js::max(0.0, self.shift)))),
+                ("yMin", num(low)),
+                ("yMax", num(high)),
                 ("xLabel", text(or(&self.x_label, lang.pick("Subgroup", "Subgrupo")))),
                 ("yLabel", text(y_label)),
             ]),
@@ -1411,12 +1450,13 @@ pub fn render_demo(json_text: &str, lang: Lang, id: &str) -> Result<(String, Str
         })
         .collect();
     let html = format!(
-        "<figure class=\"demo demo--{kind}\" id=\"{id}\" data-lang=\"{lang}\" data-demo=\"{spec}\">\n<figcaption class=\"demo__title\">{title}</figcaption>\n<div class=\"demo__chart\">{svg}</div>\n<div class=\"demo__controls\" role=\"group\" aria-label=\"{settings}\" hidden>\n{controls}\n<button type=\"button\" class=\"demo__reset\">{reset}</button>\n</div>\n<dl class=\"demo__stats\">{stats}</dl>\n<p class=\"demo__summary\" id=\"{id}-summary\" aria-live=\"polite\">{summary}</p>\n</figure>\n",
+        "<figure class=\"demo demo--{kind}\" id=\"{id}\" data-lang=\"{lang}\" data-demo=\"{spec}\">\n<figcaption class=\"demo__title\">{title}</figcaption>\n<div class=\"demo__chart\">{svg}</div>\n{key}<div class=\"demo__controls\" role=\"group\" aria-label=\"{settings}\" hidden>\n{controls}\n<button type=\"button\" class=\"demo__reset\">{reset}</button>\n</div>\n<dl class=\"demo__stats\">{stats}</dl>\n<p class=\"demo__summary\" id=\"{id}-summary\" aria-live=\"polite\">{summary}</p>\n</figure>\n",
         kind = demo.kind,
         lang = lang.code(),
         spec = esc(&json::stringify(&demo.spec)),
         title = esc(&demo.title),
         svg = view.svg,
+        key = key_html(demo.kind, lang),
         settings = esc(ui_settings(lang)),
         controls = controls.join("\n"),
         reset = esc(ui_reset(lang)),

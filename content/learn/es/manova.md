@@ -80,7 +80,7 @@ Las matrices son E = [[49.02, 37.58], [37.58, 43.64]] y H = [[12.40, −9.65], [
 La raíz más grande de Roy es 2.354 y concentra 99.5% de la separación, así que una sola combinación de las respuestas hace casi todo el trabajo. Escalada a una desviación estándar de 1 dentro de los grados, esa combinación es 0.908·resistencia − 0.953·elongación, cercana a la resistencia menos la elongación.
 
 ```chart
-{"type": "boxplot", "title": "Puntuación discriminante por grado de ABS", "groups": [{"name": "A", "values": [-0.74, -1.06, -0.39, 0.08, -0.64, 1.72]}, {"name": "B", "values": [1.14, 1.97, 1.05, 2.09, 2.18, 2.34]}, {"name": "C", "values": [0.18, -0.42, -2.82, -1.34, -2.85, -2.48]}], "yLabel": "Puntuación (0.908·resistencia − 0.953·elongación, centrada)"}
+{"type": "boxplot", "title": "Puntuación discriminante por grado de ABS", "groups": [{"name": "A", "values": [-0.74, -1.06, -0.39, 0.08, -0.64, 1.72]}, {"name": "B", "values": [1.14, 1.97, 1.05, 2.09, 2.18, 2.34]}, {"name": "C", "values": [0.18, -0.42, -2.82, -1.34, -2.85, -2.48]}], "yLabel": "Puntuación discriminante"}
 ```
 
 ## Cómo interpretar los resultados

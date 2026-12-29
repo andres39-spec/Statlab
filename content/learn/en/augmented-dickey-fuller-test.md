@@ -64,7 +64,7 @@ The quench tank temperatures from [forecast with best ARIMA](learn:forecast-with
 τ = −0.0891 / 0.0452 = −1.97. That is well above the 10% critical value of −2.59, so the unit root is not rejected. MacKinnon's approximate p-value is 0.300. The result does not depend on the lag choice:
 
 ```chart
-{"type": "bar", "title": "ADF tau for the temperature level by number of lagged changes", "categories": ["k = 0", "k = 1", "k = 2", "k = 3", "k = 4"], "values": [-0.932, -1.97, -1.902, -1.836, -1.544], "yLabel": "tau"}
+{"type": "bar", "title": "ADF tau for the temperature level by number of lagged changes", "categories": ["k = 0", "k = 1", "k = 2", "k = 3", "k = 4"], "values": [-0.932, -1.97, -1.902, -1.836, -1.544], "lines": [{"value": -2.59, "label": "10%: −2.59"}], "yLabel": "tau"}
 ```
 
 With a constant and trend, τ = −3.13, also short of the 5% value of −3.49 for 58 observations. (Its p-value, 0.0996, comes from the large-sample distribution, so it sits just below 0.10 while τ is just above the 10% value of −3.17. When the two disagree like this, StatLab follows the critical value, which is made for the length of the series.)

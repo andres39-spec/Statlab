@@ -51,7 +51,7 @@ Las 20 puertas suman 87 defectos: c̄ = 87/20 = 4.35.
 La auditoría sigue con los mismos límites. Las puertas 21 a 30 tienen 7, 6, 6, 5, 6, 6, 7, 7, 5 y 3 defectos.
 
 ```chart
-{"type": "control", "title": "Gráfica C de defectos de pintura por puerta", "y": [2, 5, 2, 4, 3, 1, 7, 5, 1, 2, 8, 9, 2, 6, 9, 4, 5, 3, 4, 5, 7, 6, 6, 5, 6, 6, 7, 7, 5, 3], "center": 4.35, "ucl": 10.61, "lcl": 0, "xLabel": "Puerta", "yLabel": "Defectos"}
+{"type": "control", "title": "Gráfica C de defectos de pintura por puerta", "y": [2, 5, 2, 4, 3, 1, 7, 5, 1, 2, 8, 9, 2, 6, 9, 4, 5, 3, 4, 5, 7, 6, 6, 5, 6, 6, 7, 7, 5, 3], "flags": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "2", "2", null], "center": 4.35, "ucl": 10.61, "lcl": 0, "xLabel": "Puerta", "yLabel": "Defectos"}
 ```
 
 Ninguna puerta pasa de 10 defectos, así que la prueba 1 nunca se activa. Pero de la puerta 20 a la 28, nueve puertas seguidas quedan arriba de la línea central de 4.35, y la prueba 2 da una señal en la puerta 28. Las puertas 21 a 30 promedian 5.8 defectos, un tercio más que la base. La mayoría de los defectos de más eran grumos de polvo. El filtro de entrada de la cabina estaba casi tapado, así que la cabina había perdido la ligera presión positiva que mantiene fuera el polvo. Se cambió el filtro, y el auditor anotó la causa en la gráfica.

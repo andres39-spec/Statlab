@@ -65,7 +65,7 @@ A surgical department tracks surgical-site infections after elective procedures.
 The next nine infections came after gaps of 25, 43, 38, 33, 11, 21, 51, 4 and 30 procedures.
 
 ```chart
-{"type": "control", "title": "G chart of procedures between surgical-site infections", "y": [286, 86, 144, 128, 78, 8, 74, 82, 35, 28, 118, 21, 191, 208, 42, 10, 324, 12, 14, 123, 25, 43, 38, 33, 11, 21, 51, 4, 30], "center": 69.1, "ucl": 667.0, "lcl": 0, "xLabel": "Infection", "yLabel": "Procedures since previous infection"}
+{"type": "control", "title": "G chart of procedures between surgical-site infections", "y": [286, 86, 144, 128, 78, 8, 74, 82, 35, 28, 118, 21, 191, 208, 42, 10, 324, 12, 14, 123, 25, 43, 38, 33, 11, 21, 51, 4, 30], "flags": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "2"], "center": 69.1, "ucl": 667.0, "lcl": 0, "xLabel": "Infection", "yLabel": "Procedures since previous infection"}
 ```
 
 No point is beyond a limit, but infections 21 to 29 are nine in a row below the center line, which triggers Test 2 at infection 29. Under the baseline rate, nine gaps in a row below the median would happen by chance with a probability of about 0.002. The nine recent gaps average 28.4 procedures, roughly 34 infections per 1,000 procedures. An audit found that, after a change in the pre-operative workflow, the prophylactic antibiotic was often given more than an hour before incision. The timing step was moved back into the operating room checklist.

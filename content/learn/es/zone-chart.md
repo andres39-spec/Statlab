@@ -59,7 +59,7 @@ Los últimos ocho subgrupos, con su puntaje:
 ```
 
 ```chart
-{"type": "bar", "title": "Puntaje acumulado por zonas", "categories": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20"], "values": [0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 0, 0, 2, 4, 4, 4, 4, 6, 8], "yLabel": "Puntaje acumulado"}
+{"type": "bar", "title": "Puntaje acumulado por zonas", "categories": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20"], "values": [0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 0, 0, 2, 4, 4, 4, 4, 6, 8], "lines": [{"value": 8, "label": "Señal = 8"}], "yLabel": "Puntaje acumulado"}
 ```
 
 Ninguna media sale de los límites de control, y ninguna de las ocho pruebas habituales se ha activado en el subgrupo 20: el subgrupo 15 es el único punto más allá de 2σ, y solo seis puntos seguidos quedan arriba de la línea central. Sin embargo, el puntaje de zonas llega a 8 en el subgrupo 20. La bitácora de producción muestra que justo antes del subgrupo 15 se empezó a usar un lote nuevo de harina, que absorbe más agua. Las hogazas salían unos 5 g más pesadas que antes; se ajustó la divisora.

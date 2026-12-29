@@ -87,7 +87,7 @@ tiempo de ciclo = 57 s, eficiencia = 210 / (4 × 57) = 92.1%, retraso = 7.9%
 ```
 
 ```chart
-{"type": "bar", "title": "Carga de las estaciones después del rebalanceo, takt time de 60 s", "categories": ["Estación 1", "Estación 2", "Estación 3", "Estación 4"], "values": [57, 54, 50, 49], "yLabel": "Segundos por carcasa"}
+{"type": "bar", "title": "Carga de las estaciones después del rebalanceo, takt time de 60 s", "categories": ["Estación 1", "Estación 2", "Estación 3", "Estación 4"], "values": [57, 54, 50, 49], "lines": [{"value": 60, "label": "Takt 60 s"}], "yLabel": "Segundos por carcasa"}
 ```
 
 ## Cómo interpretar los resultados

@@ -64,7 +64,7 @@ Un secador por aspersión de una planta lechera produce leche descremada en polv
 - Muestra 2: Z₂ = 0.1 × (−0.07, 0.003) + 0.9 × (0, 0.0009) = (−0.0070, 0.00111). El factor de Σ_Z es 0.1/1.9 × (1 − 0.9⁴) = 0.0181, lo que da T²₂ = 1.84.
 
 ```chart
-{"type": "control", "title": "Gráfica MEWMA de humedad y densidad aparente del polvo", "y": [1.08, 1.84, 2.04, 1.03, 0.4, 0.36, 0.32, 2.01, 1.55, 1.68, 0.96, 2.22, 4.66, 7.53, 10.6], "center": 1.39, "ucl": 8.8, "lcl": 0, "xLabel": "Muestra", "yLabel": "T² MEWMA"}
+{"type": "control", "title": "Gráfica MEWMA de humedad y densidad aparente del polvo", "y": [1.08, 1.84, 2.04, 1.03, 0.4, 0.36, 0.32, 2.01, 1.55, 1.68, 0.96, 2.22, 4.66, 7.53, 10.6], "center": 1.39, "ucl": 8.8, "limitNames": ["h", "h"], "xLabel": "Muestra", "yLabel": "T² MEWMA"}
 ```
 
 La MEWMA cruza h en la muestra 15. Ninguna de las 15 muestras es inusual por sí sola: la mayor T² ordinaria es 6.45, muy abajo del límite de 11.83 de la gráfica T² con parámetros conocidos, y las gráficas de individuos de humedad y de densidad no muestran señal en ninguna de las ocho pruebas. Pero las muestras 9 a 15 promedian 3.567 % de humedad y 0.593 g/mL de densidad, más húmedas y más ligeras que el objetivo al mismo tiempo, un corrimiento de alrededor de δ = 1.2. Una limpieza del evaporador antes de la muestra 9 había dejado el concentrado con menos sólidos, así que el secador producía un polvo más húmedo y esponjoso. Se corrigieron los ajustes del evaporador.

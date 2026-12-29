@@ -58,7 +58,7 @@ Los límites se quedan fijos mientras sigue la producción. Los subgrupos 21 a 3
 | 1.8575 | 1.8545 | 1.8558 | 1.8600 | 1.8565 | 1.8553 | 1.8590 | 1.8548 | 1.8610 | 1.8460 |
 
 ```chart
-{"type": "control", "title": "Gráfica Xbarra de la altura de engarce", "y": [1.8563, 1.8605, 1.847, 1.8508, 1.8522, 1.8465, 1.8438, 1.8543, 1.8465, 1.848, 1.8498, 1.8568, 1.855, 1.851, 1.8565, 1.8407, 1.846, 1.857, 1.8585, 1.839, 1.8575, 1.8545, 1.8558, 1.86, 1.8565, 1.8553, 1.859, 1.8548, 1.861, 1.846], "center": 1.8508, "ucl": 1.8699, "lcl": 1.8317, "xLabel": "Subgrupo", "yLabel": "Altura media de engarce (mm)"}
+{"type": "control", "title": "Gráfica Xbarra de la altura de engarce", "y": [1.8563, 1.8605, 1.847, 1.8508, 1.8522, 1.8465, 1.8438, 1.8543, 1.8465, 1.848, 1.8498, 1.8568, 1.855, 1.851, 1.8565, 1.8407, 1.846, 1.857, 1.8585, 1.839, 1.8575, 1.8545, 1.8558, 1.86, 1.8565, 1.8553, 1.859, 1.8548, 1.861, 1.846], "flags": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "2", null], "center": 1.8508, "ucl": 1.8699, "lcl": 1.8317, "xLabel": "Subgrupo", "yLabel": "Altura media de engarce (mm)"}
 ```
 
 Ningún punto sale de los límites, pero los subgrupos 21 a 29 están todos arriba de la línea central. Son nueve seguidos del mismo lado, así que la prueba 2 da una señal en el subgrupo 29. El promedio de esos nueve subgrupos es 1.8572 mm, unos 0.006 mm arriba de x̄̄. El registro de materiales muestra que antes del subgrupo 21 se cargó un carrete nuevo de terminales, de otro lote del proveedor. Un corrimiento así en la altura de engarce cambia la fuerza de extracción, así que se aparta el carrete y se reajusta la prensa.

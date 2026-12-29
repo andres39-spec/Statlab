@@ -310,9 +310,32 @@ struct Frame {
 }
 
 /// The plot area. Room for category names below the axis makes the chart taller, not the plot shorter.
-fn layout(x_label: bool, category_room: f64, right: f64, top: f64) -> Frame {
+fn layout(x_label: bool, category_room: f64, left: f64, right: f64, top: f64) -> Frame {
     let height = BASE_H + category_room;
-    Frame { left: 60.0, right: W - right, top, bottom: height - 30.0 - category_room - if x_label { 18.0 } else { 0.0 }, height }
+    Frame { left, right: W - right, top, bottom: height - 30.0 - category_room - if x_label { 18.0 } else { 0.0 }, height }
+}
+
+/// About how wide a tick's text is in px, at the 12 px the page draws it (the build has no fonts).
+fn text_width(text: &str) -> f64 {
+    text.chars()
+        .map(|c| match c {
+            '.' | ',' | ':' | ';' | '\'' | '|' | '(' | ')' | 'i' | 'j' | 'l' | 'I' | ' ' => 3.8,
+            'm' | 'w' | 'M' | 'W' | '%' | '…' => 10.4,
+            c if c.is_uppercase() => 8.2,
+            _ => 6.9,
+        })
+        .sum()
+}
+
+/// Room left of the plot for an axis: more than usual when long numbers would reach its label.
+fn left_room(a: &Axis) -> f64 {
+    let widest = a.ticks.iter().map(|&t| text_width(&js::to_fixed(t, a.decimals))).fold(0.0, f64::max);
+    js::max(60.0, (widest + 28.0).ceil())
+}
+
+/// Whether every value is a whole number, such as a count, whose axis has no use for ticks at 2.5.
+fn whole(values: &[f64]) -> bool {
+    values.iter().all(|v| v.fract() == 0.0)
 }
 
 fn y_axis(f: Frame, a: &Axis, y: &dyn Fn(f64) -> f64, label: Option<&str>, left: bool, format: Option<&dyn Fn(f64) -> String>) -> String {
@@ -370,29 +393,124 @@ fn x_label_text(f: Frame, label: Option<&str>) -> String {
     }
 }
 
-/// Room below the axis for category names: rotated when they are long or many.
-fn category_room(names: &[String]) -> (f64, bool) {
-    let longest = names.iter().map(|n| js::length(n) as f64).fold(f64::NEG_INFINITY, f64::max);
-    let rotate = longest > 10.0 || names.len() as f64 * js::max(longest, 3.0) * 7.0 > W - 140.0;
-    (if rotate { js::min(110.0, js::round(js::min(longest, 24.0) * 4.6)) } else { 0.0 }, rotate)
+const NAME_LINE: f64 = 14.0;
+
+/// Category names below the axis, placed: on up to three lines each where every word fits its
+/// place, else turned, and cut with an ellipsis only where they would leave the chart.
+struct Names {
+    lines: Vec<Vec<String>>,
+    turned: bool,
+    /// How much taller they make the chart.
+    room: f64,
 }
 
-fn category_labels(f: Frame, names: &[String], centers: &[f64], rotate: bool) -> String {
-    names
-        .iter()
-        .enumerate()
-        .map(|(i, name)| {
-            let text = esc(&if js::length(name) > 24 { format!("{}…", js::slice(name, 0.0, Some(23.0))) } else { name.clone() });
-            let x = num(r1(centers[i]));
-            let y = f.bottom + 16.0;
-            if rotate {
-                let y = num(y - 4.0);
-                format!("<text class=\"c-tick\" x=\"{x}\" y=\"{y}\" text-anchor=\"end\" transform=\"rotate(-35 {x} {y})\">{text}</text>")
-            } else {
-                format!("<text class=\"c-tick\" x=\"{x}\" y=\"{}\" text-anchor=\"middle\">{text}</text>", num(y))
+/// The words of a name (a no-break space keeps two together) on as few lines as `width` allows, or none when a word is wider.
+fn wrapped(name: &str, width: f64) -> Option<Vec<String>> {
+    let mut lines: Vec<String> = Vec::new();
+    for word in name.split(' ').filter(|word| !word.is_empty()) {
+        if text_width(word) > width {
+            return None;
+        }
+        match lines.last_mut() {
+            Some(line) if text_width(line) + 3.8 + text_width(word) <= width => {
+                line.push(' ');
+                line.push_str(word);
             }
+            _ => lines.push(word.to_owned()),
+        }
+    }
+    Some(lines)
+}
+
+/// Places names under their centers, which are `slot` px apart.
+fn place_names(names: &[String], centers: &[f64], slot: f64) -> Names {
+    let fitted: Option<Vec<Vec<String>>> = names.iter().map(|name| wrapped(name, slot - 8.0).filter(|lines| lines.len() <= 3)).collect();
+    if let Some(lines) = fitted {
+        let most = lines.iter().map(Vec::len).max().unwrap_or(1).max(1);
+        return Names { lines, turned: false, room: (most - 1) as f64 * NAME_LINE };
+    }
+    // Turned by 35°, a name ends under its center and starts to its left and below.
+    let (sin, cos) = (0.574, 0.819);
+    let mut deepest = 0.0;
+    let lines = names
+        .iter()
+        .zip(centers)
+        .map(|(name, center)| {
+            let most = js::min((center - 4.0) / cos, 190.0);
+            let mut text = name.clone();
+            while text_width(&text) > most && text.chars().count() > 2 {
+                let mut shorter: Vec<char> = text.trim_end_matches('…').chars().collect();
+                shorter.pop();
+                text = shorter.into_iter().collect::<String>().trim_end().to_owned() + "…";
+            }
+            deepest = js::max(deepest, text_width(&text) * sin);
+            vec![text]
         })
-        .collect()
+        .collect();
+    Names { lines, turned: true, room: js::max(0.0, (deepest - 8.0).ceil()) }
+}
+
+fn category_labels(f: Frame, names: &Names, centers: &[f64]) -> String {
+    let mut out = String::new();
+    for (lines, &center) in names.lines.iter().zip(centers) {
+        for (k, line) in lines.iter().enumerate() {
+            let text = esc(line);
+            if names.turned {
+                let (x, y) = (num(r1(center)), num(f.bottom + 12.0));
+                out += &format!(
+                    "<text class=\"c-tick\" x=\"{x}\" y=\"{y}\" text-anchor=\"end\" transform=\"rotate(-35 {x} {y})\">{text}</text>"
+                );
+            } else {
+                // Kept on the chart: a name wider than the room beside the last center moves in.
+                let half = text_width(line) / 2.0;
+                let x = js::max(half + 2.0, js::min(center, W - 2.0 - half));
+                let y = f.bottom + 16.0 + k as f64 * NAME_LINE;
+                out += &format!("<text class=\"c-tick\" x=\"{}\" y=\"{}\" text-anchor=\"middle\">{text}</text>", num(r1(x)), num(y));
+            }
+        }
+    }
+    out
+}
+
+/// The numbers labels hold, when all are numbers in the same unit ("24 MPa", "5%") that keep
+/// rising or falling: points at them belong at their values, not one step apart.
+fn label_values(labels: &[String]) -> Option<Vec<f64>> {
+    let mut unit: Option<String> = None;
+    let mut values: Vec<f64> = Vec::new();
+    for label in labels {
+        let label = label.replace('−', "-");
+        let end = label.find(|c: char| !(c.is_ascii_digit() || matches!(c, '.' | ',' | '-'))).unwrap_or(label.len());
+        let value: f64 = label[..end].replace(',', "").parse().ok()?;
+        if unit.get_or_insert_with(|| label[end..].to_owned()) != &label[end..] {
+            return None;
+        }
+        values.push(value);
+    }
+    let steady = values.windows(2).all(|w| w[1] > w[0]) || values.windows(2).all(|w| w[1] < w[0]);
+    (values.len() > 1 && steady).then_some(values)
+}
+
+/// The labels of points at their values: the first and the last, and those between that have room.
+fn value_ticks(f: Frame, labels: &[String], places: &[f64]) -> String {
+    let tick = |i: usize| {
+        format!(
+            "<text class=\"c-tick\" x=\"{}\" y=\"{}\" text-anchor=\"middle\">{}</text>",
+            num(r1(places[i])),
+            num(f.bottom + 16.0),
+            esc(&labels[i])
+        )
+    };
+    let half = |i: usize| text_width(&labels[i]) / 2.0;
+    let last = labels.len() - 1;
+    let mut out = tick(0);
+    let mut taken = places[0] + half(0);
+    for i in 1..last {
+        if places[i] - half(i) >= taken + 10.0 && places[i] + half(i) + 10.0 <= places[last] - half(last) {
+            out += &tick(i);
+            taken = places[i] + half(i);
+        }
+    }
+    out + &tick(last)
 }
 
 /// Tick labels for points 1..n (or the given labels), at most about ten of them.
@@ -446,13 +564,14 @@ fn control(spec: &Spec, labels: &Labels) -> Result<String> {
         all.extend(line.iter().flatten());
     }
     all.extend(least_range(spec, "yMin", "yMax")?);
-    let f = layout(x_label.is_some(), 0.0, 78.0, if phases.is_some() { 30.0 } else { 16.0 });
-    let a = axis(&all, AXIS);
+    let limit_names = if field(spec, "limitNames").is_none() { None } else { Some(strings(spec, "limitNames", Some(2))?) };
+    let a = axis(&all, AxisOptions { integer: whole(&y), ..AXIS });
+    let f = layout(x_label.is_some(), 0.0, left_room(&a), 78.0, if phases.is_some() { 30.0 } else { 16.0 });
     let sy = linear(a.min, a.max, f.bottom, f.top);
     let half = (f.right - f.left - 16.0) / js::max(1.0, n as f64 - 1.0) / 2.0;
     let sx = linear(0.0, js::max(1.0, n as f64 - 1.0), f.left + 8.0, f.right - 8.0);
 
-    let line = |values: &[Option<f64>], cls: &str, name: &str| {
+    let line = |values: &[Option<f64>], cls: &str| {
         let mut segments = String::new();
         let mut open = false;
         for (i, v) in values.iter().enumerate() {
@@ -465,31 +584,60 @@ fn control(spec: &Spec, labels: &Labels) -> Result<String> {
             segments += &format!("{}{} {}H{}", if open { "L" } else { "M" }, num(x0), num(r1(sy(*v))), num(x1));
             open = true;
         }
-        let label = match values.iter().rev().flatten().next() {
-            None => String::new(),
-            Some(last) => format!(
+        format!("<path class=\"{cls}\" d=\"{segments}\"/>")
+    };
+    // Each line's name and last value at its end, moved apart where two lines nearly meet.
+    let [upper, lower] = match &limit_names {
+        Some(names) => [names[0].as_str(), names[1].as_str()],
+        None => [labels.ucl, labels.lcl],
+    };
+    let mut ends: Vec<(f64, String)> = [(ucl.as_ref(), upper), (Some(&center), labels.center), (lcl.as_ref(), lower)]
+        .into_iter()
+        .filter_map(|(values, name)| {
+            let last = values?.iter().rev().flatten().next()?;
+            Some((sy(*last), format!("{name}={}", short(*last))))
+        })
+        .collect();
+    for i in 1..ends.len() {
+        let short_by = 13.0 - (ends[i].0 - ends[i - 1].0);
+        if short_by > 0.0 {
+            ends[i - 1].0 -= short_by / 2.0;
+            ends[i].0 += short_by / 2.0;
+        }
+    }
+    let end_labels: String = ends
+        .iter()
+        .map(|(y, text)| {
+            format!(
                 "<text class=\"c-limit-label\" x=\"{}\" y=\"{}\" dominant-baseline=\"middle\">{}</text>",
                 num(f.right + 4.0),
-                num(r1(sy(*last))),
-                esc(&format!("{name}={}", short(*last)))
-            ),
-        };
-        format!("<path class=\"{cls}\" d=\"{segments}\"/>{label}")
-    };
+                num(r1(*y)),
+                esc(text)
+            )
+        })
+        .collect();
 
     let out = |i: usize| {
         let beyond = |line: &Option<Vec<Option<f64>>>, above: bool| {
             line.as_ref().and_then(|line| line[i]).is_some_and(|l| if above { y[i] > l } else { y[i] < l })
         };
-        beyond(&ucl, true) || beyond(&lcl, false) || flags.as_ref().is_some_and(|flags| flags[i].is_some())
+        beyond(&ucl, true) || beyond(&lcl, false)
     };
+    // A flagged point inside the limits has a color of its own: in red it reads as a mistake.
+    let pattern = |i: usize| !out(i) && flags.as_ref().is_some_and(|flags| flags[i].is_some());
     let points: String = y
         .iter()
         .enumerate()
         .map(|(i, v)| {
             format!(
                 "<circle class=\"{}\" cx=\"{}\" cy=\"{}\" r=\"3.2\"/>",
-                if out(i) { "c-out" } else { "c-point" },
+                if out(i) {
+                    "c-out"
+                } else if pattern(i) {
+                    "c-pattern"
+                } else {
+                    "c-point"
+                },
                 num(r1(sx(i as f64))),
                 num(r1(sy(*v)))
             )
@@ -502,9 +650,11 @@ fn control(spec: &Spec, labels: &Labels) -> Result<String> {
         .map(|(i, flag)| match flag {
             None => String::new(),
             Some(flag) => format!(
-                "<text class=\"c-flag\" x=\"{}\" y=\"{}\" text-anchor=\"middle\">{}</text>",
+                "<text class=\"c-flag{}\" x=\"{}\" y=\"{}\" text-anchor=\"middle\">{}</text>",
+                if pattern(i) { " c-flag--pattern" } else { "" },
                 num(r1(sx(i as f64))),
-                num(r1(sy(y[i]) - 7.0)),
+                // Away from the center line, so the number is not on the line between the points.
+                num(r1(sy(y[i]) + if y[i] < center[i].unwrap_or(f64::NEG_INFINITY) { 16.0 } else { -7.0 })),
                 esc(flag)
             ),
         })
@@ -536,9 +686,10 @@ fn control(spec: &Spec, labels: &Labels) -> Result<String> {
         y_axis(f, &a, &sy, optional_string(spec, "yLabel")?.as_deref(), true, None),
         frame_lines(f),
         divider_line,
-        line(&center, "c-center", labels.center),
-        ucl.as_ref().map(|l| line(l, "c-limit", labels.ucl)).unwrap_or_default(),
-        lcl.as_ref().map(|l| line(l, "c-limit", labels.lcl)).unwrap_or_default(),
+        line(&center, "c-center"),
+        ucl.as_ref().map(|l| line(l, "c-limit")).unwrap_or_default(),
+        lcl.as_ref().map(|l| line(l, "c-limit")).unwrap_or_default(),
+        end_labels,
         format!("<path class=\"c-line\" d=\"{}\"/>", path_of(&curve)),
         points,
         flag_text,
@@ -568,10 +719,10 @@ fn run(spec: &Spec, labels: &Labels) -> Result<String> {
     };
     let name = if field(spec, "center").is_none() { labels.median } else { labels.center };
     let x_label = optional_string(spec, "xLabel")?;
-    let f = layout(x_label.is_some(), 0.0, 90.0, 16.0);
     let mut all = y.clone();
     all.push(center_value);
-    let a = axis(&all, AXIS);
+    let a = axis(&all, AxisOptions { integer: whole(&y), ..AXIS });
+    let f = layout(x_label.is_some(), 0.0, left_room(&a), 90.0, 16.0);
     let sy = linear(a.min, a.max, f.bottom, f.top);
     let sx = linear(0.0, y.len() as f64 - 1.0, f.left + 8.0, f.right - 8.0);
     let cy = num(r1(sy(center_value)));
@@ -622,9 +773,9 @@ fn normal_overlay(spec: &Spec, values: &[f64]) -> Result<Option<(f64, f64)>> {
     }
 }
 
-/// Labelled vertical lines: [{ "value": 5, "label": "μ" }].
-fn markers(spec: &Spec) -> Result<Vec<(f64, String)>> {
-    match field(spec, "markers") {
+/// Labelled lines across a chart, listed under `key`: [{ "value": 5, "label": "μ" }].
+fn markers(spec: &Spec, key: &str) -> Result<Vec<(f64, String)>> {
+    match field(spec, key) {
         None | Some(Js::Null) => Ok(Vec::new()),
         Some(Js::Array(items)) => items
             .iter()
@@ -639,7 +790,7 @@ fn markers(spec: &Spec) -> Result<Vec<(f64, String)>> {
                 Ok((v, optional_string(m, "label")?.unwrap_or_default()))
             })
             .collect(),
-        Some(_) => fail("\"markers\" must be a list of { \"value\", \"label\" }"),
+        Some(_) => fail(format!("\"{key}\" must be a list of {{ \"value\", \"label\" }}")),
     }
 }
 
@@ -673,16 +824,14 @@ fn histogram(spec: &Spec, labels: &Labels) -> Result<String> {
         counts[(count - 1).min(if index < 0.0 { 0 } else { index as usize })] += 1.0;
     }
     let normal = normal_overlay(spec, &values)?;
-    let marks = markers(spec)?;
+    let marks = markers(spec, "markers")?;
 
     let x_label = optional_string(spec, "xLabel")?;
-    let f = layout(x_label.is_some(), 0.0, 24.0, 28.0);
     let mut extent = vec![start, start + count as f64 * width];
     extent.extend([lsl, usl, target].into_iter().flatten());
     extent.extend(marks.iter().map(|m| m.0));
     extent.extend(least_range(spec, "xMin", "xMax")?);
     let xa = axis(&extent, AxisOptions { pad: 0.03, ..AXIS });
-    let sx = linear(xa.min, xa.max, f.left, f.right);
     // The normal curve in counts: density × number of values × bin width.
     let curve_points: Vec<(f64, f64)> = match normal {
         Some((mean, sd)) => (0..=120)
@@ -696,6 +845,8 @@ fn histogram(spec: &Spec, labels: &Labels) -> Result<String> {
     let mut heights = counts.clone();
     heights.extend(curve_points.iter().map(|p| p.1));
     let ya = axis(&heights, AxisOptions { include_zero: true, integer: true, pad: 0.08, ..AXIS });
+    let f = layout(x_label.is_some(), 0.0, left_room(&ya), 24.0, 28.0);
+    let sx = linear(xa.min, xa.max, f.left, f.right);
     let sy = linear(ya.min, ya.max, f.bottom, f.top);
     let bars: String = counts
         .iter()
@@ -796,15 +947,15 @@ fn curve(spec: &Spec, labels: &Labels) -> Result<String> {
         return fail("\"from\" must not be more than \"to\"");
     }
     let x_label = optional_string(spec, "xLabel")?;
-    let f = layout(x_label.is_some(), 0.0, 24.0, 28.0);
     let mut xa = axis(&[x_min, x_max], AxisOptions { pad: 0.0, ..AXIS });
     xa.min = x_min;
     xa.max = x_max;
     xa.ticks.retain(|&t| t >= x_min - 1e-9 && t <= x_max + 1e-9);
-    let sx = linear(x_min, x_max, f.left, f.right);
     let density = |x: f64| normal_pdf(x, mean, sd).unwrap_or(0.0);
     let peak_at = js::min(js::max(mean, x_min), x_max);
     let ya = axis(&[0.0, density(peak_at)], AxisOptions { include_zero: true, pad: 0.1, ..AXIS });
+    let f = layout(x_label.is_some(), 0.0, left_room(&ya), 24.0, 28.0);
+    let sx = linear(x_min, x_max, f.left, f.right);
     let sy = linear(ya.min, ya.max, f.bottom, f.top);
     let along = |a: f64, b: f64, steps: usize| (0..=steps).map(move |i| a + ((b - a) * i as f64) / steps as f64);
     let outline: Vec<(f64, f64)> = along(x_min, x_max, 200).map(|x| (sx(x), sy(density(x)))).collect();
@@ -896,7 +1047,13 @@ fn categories(spec: &Spec, values_key: &str) -> Result<(Vec<String>, Vec<f64>)> 
     Ok((names, values))
 }
 
-fn pareto(spec: &Spec, labels: &Labels) -> Result<String> {
+/// Each category's width, and the centers, across a chart `left` and `right` px in from its sides.
+fn bands(n: usize, left: f64, right: f64) -> (f64, Vec<f64>) {
+    let band = (W - right - left) / n as f64;
+    (band, (0..n).map(|i| left + band * (i as f64 + 0.5)).collect())
+}
+
+fn pareto(spec: &Spec, labels: &Labels) -> Result<(String, f64)> {
     let (names, values) = categories(spec, "counts")?;
     if values.iter().any(|v| *v < 0.0) {
         return fail("\"counts\" cannot be negative");
@@ -905,15 +1062,15 @@ fn pareto(spec: &Spec, labels: &Labels) -> Result<String> {
     if sum <= 0.0 {
         return fail("\"counts\" must add up to more than zero");
     }
-    let (room, rotate) = category_room(&names);
-    let f = layout(false, room, 56.0, 16.0);
     let mut ya = axis(&[0.0, sum], AxisOptions { include_zero: true, pad: 0.0, ..AXIS });
     ya.min = 0.0;
     ya.max = sum;
     ya.ticks.retain(|&t| t <= sum);
+    let (left, right) = (left_room(&ya), 56.0);
+    let (band, centers) = bands(names.len(), left, right);
+    let names = place_names(&names, &centers, band);
+    let f = layout(false, names.room, left, right, 16.0);
     let sy = linear(0.0, sum, f.bottom, f.top);
-    let band = (f.right - f.left) / names.len() as f64;
-    let centers: Vec<f64> = (0..names.len()).map(|i| f.left + band * (i as f64 + 0.5)).collect();
     let mut running = 0.0;
     let cumulative: Vec<f64> = values
         .iter()
@@ -938,7 +1095,7 @@ fn pareto(spec: &Spec, labels: &Labels) -> Result<String> {
     let percent = Axis { min: 0.0, max: 100.0, ticks: vec![0.0, 20.0, 40.0, 60.0, 80.0, 100.0], decimals: 0 };
     let y_label = optional_string(spec, "yLabel")?.unwrap_or_else(|| labels.count.to_owned());
     let line: Vec<(f64, f64)> = cumulative.iter().enumerate().map(|(i, c)| (centers[i], sy(*c))).collect();
-    Ok([
+    let body = [
         y_axis(f, &ya, &sy, Some(&y_label), true, None),
         y_axis(f, &percent, &|p| sy((p / 100.0) * sum), Some(labels.cumulative), false, Some(&|p| format!("{}%", num(p)))),
         bars,
@@ -952,19 +1109,24 @@ fn pareto(spec: &Spec, labels: &Labels) -> Result<String> {
                 format!("<circle class=\"c-point c-point--accent\" cx=\"{}\" cy=\"{}\" r=\"3\"/>", num(r1(centers[i])), num(r1(sy(*c))))
             })
             .collect(),
-        category_labels(f, &names, &centers, rotate),
+        category_labels(f, &names, &centers),
     ]
-    .concat())
+    .concat();
+    Ok((body, names.room))
 }
 
-fn bar(spec: &Spec) -> Result<String> {
+fn bar(spec: &Spec) -> Result<(String, f64)> {
     let (names, values) = categories(spec, "values")?;
-    let (room, rotate) = category_room(&names);
-    let f = layout(false, room, 24.0, 16.0);
-    let a = axis(&values, AxisOptions { include_zero: true, pad: 0.08, ..AXIS });
+    // Lines to judge the bars against, such as a limit or a target, labelled at their right end.
+    let against = markers(spec, "lines")?;
+    let all: Vec<f64> = values.iter().copied().chain(against.iter().map(|m| m.0)).collect();
+    let a = axis(&all, AxisOptions { include_zero: true, pad: 0.08, integer: whole(&values), ..AXIS });
+    let label_room = against.iter().map(|m| text_width(&m.1) + 10.0).fold(24.0, f64::max);
+    let (left, right) = (left_room(&a), label_room.ceil());
+    let (band, centers) = bands(names.len(), left, right);
+    let names = place_names(&names, &centers, band);
+    let f = layout(false, names.room, left, right, 16.0);
     let sy = linear(a.min, a.max, f.bottom, f.top);
-    let band = (f.right - f.left) / names.len() as f64;
-    let centers: Vec<f64> = (0..names.len()).map(|i| f.left + band * (i as f64 + 0.5)).collect();
     let zero = sy(0.0);
     let bars: String = values
         .iter()
@@ -980,13 +1142,27 @@ fn bar(spec: &Spec) -> Result<String> {
             )
         })
         .collect();
-    Ok([
+    let body = [
         y_axis(f, &a, &sy, optional_string(spec, "yLabel")?.as_deref(), true, None),
         bars,
         frame_lines(f),
-        category_labels(f, &names, &centers, rotate),
+        against
+            .iter()
+            .map(|(value, label)| {
+                let y = num(r1(sy(*value)));
+                format!(
+                    "<line class=\"c-limit\" x1=\"{}\" x2=\"{}\" y1=\"{y}\" y2=\"{y}\"/><text class=\"c-limit-label\" x=\"{}\" y=\"{y}\" dominant-baseline=\"middle\">{}</text>",
+                    num(f.left),
+                    num(f.right),
+                    num(f.right + 4.0),
+                    esc(label)
+                )
+            })
+            .collect(),
+        category_labels(f, &names, &centers),
     ]
-    .concat())
+    .concat();
+    Ok((body, names.room))
 }
 
 fn scatter(spec: &Spec) -> Result<String> {
@@ -996,12 +1172,7 @@ fn scatter(spec: &Spec) -> Result<String> {
         return fail("\"x\" and \"y\" must have the same length");
     }
     let x_label = optional_string(spec, "xLabel")?;
-    let f = layout(x_label.is_some(), 0.0, 24.0, 16.0);
-    let xa = axis(&x, AXIS);
-    let ya = axis(&y, AXIS);
-    let sx = linear(xa.min, xa.max, f.left, f.right);
-    let sy = linear(ya.min, ya.max, f.bottom, f.top);
-    let mut fit = String::new();
+    let mut fitted: Vec<(f64, f64)> = Vec::new();
     if matches!(field(spec, "fit"), Some(Js::Bool(true))) {
         let mx = total(&x) / x.len() as f64;
         let my = total(&y) / y.len() as f64;
@@ -1011,9 +1182,20 @@ fn scatter(spec: &Spec) -> Result<String> {
             let a0 = my - b * mx;
             let x0 = min_of(&x);
             let x1 = max_of(&x);
-            fit = format!("<path class=\"c-fit\" d=\"{}\"/>", path_of(&[(sx(x0), sy(a0 + b * x0)), (sx(x1), sy(a0 + b * x1))]));
+            fitted = vec![(x0, a0 + b * x0), (x1, a0 + b * x1)];
         }
     }
+    let xa = axis(&x, AxisOptions { integer: whole(&x), ..AXIS });
+    // The whole line shows, even where it ends above or below every point.
+    let ya = axis(&y.iter().copied().chain(fitted.iter().map(|p| p.1)).collect::<Vec<f64>>(), AXIS);
+    let f = layout(x_label.is_some(), 0.0, left_room(&ya), 24.0, 16.0);
+    let sx = linear(xa.min, xa.max, f.left, f.right);
+    let sy = linear(ya.min, ya.max, f.bottom, f.top);
+    let fit = if fitted.is_empty() {
+        String::new()
+    } else {
+        format!("<path class=\"c-fit\" d=\"{}\"/>", path_of(&fitted.iter().map(|(v, w)| (sx(*v), sy(*w))).collect::<Vec<_>>()))
+    };
     let x_ticks: String = xa
         .ticks
         .iter()
@@ -1040,7 +1222,7 @@ fn scatter(spec: &Spec) -> Result<String> {
     .concat())
 }
 
-fn lines(spec: &Spec) -> Result<String> {
+fn lines(spec: &Spec) -> Result<(String, f64)> {
     let series = match field(spec, "series") {
         Some(Js::Array(items)) if (1..=6).contains(&items.len()) => items,
         _ => return fail("\"series\" must be a list of 1 to 6 series"),
@@ -1060,11 +1242,32 @@ fn lines(spec: &Spec) -> Result<String> {
     let x_labels = if field(spec, "x").is_none() { None } else { Some(strings(spec, "x", Some(n))?) };
     let x_label = optional_string(spec, "xLabel")?;
     let legend = parsed.len() > 1;
-    let f = layout(x_label.is_some(), 0.0, 24.0, if legend { 34.0 } else { 16.0 });
     let all: Vec<f64> = parsed.iter().flat_map(|s| s.1.iter().copied()).collect();
-    let a = axis(&all, AXIS);
+    let a = axis(&all, AxisOptions { integer: whole(&all), ..AXIS });
+    let (left, right) = (left_room(&a), 24.0);
+    // Numbers sit at their values; names, and numbers that skip about, one step apart.
+    let values = x_labels.as_deref().and_then(label_values);
+    let positions: Vec<f64> = values.clone().unwrap_or_else(|| (0..n).map(|i| i as f64).collect());
+    let to_x = linear(positions[0], positions[n - 1], left + 12.0, W - right - 12.0);
+    let places: Vec<f64> = positions.iter().map(|&p| to_x(p)).collect();
+    let sx = |i: f64| places[i as usize];
+    let slot = (W - right - left - 24.0) / (n as f64 - 1.0);
+    let uneven = places.windows(2).any(|w| (w[1] - w[0] - slot).abs() > 0.01);
+    let names = x_labels.as_deref().filter(|_| values.is_none() && n <= 10).map(|names| place_names(names, &places, slot));
+    let room = names.as_ref().map_or(0.0, |names| names.room);
+    // The legend's entries side by side, on another row where one would run past the edge.
+    let mut entries: Vec<(f64, f64)> = Vec::new();
+    let (mut lx, mut ly) = (left, 12.0);
+    for (name, _) in &parsed {
+        let width = 24.0 + text_width(name);
+        if lx > left && lx + width > W - 4.0 {
+            (lx, ly) = (left, ly + 18.0);
+        }
+        entries.push((lx, ly));
+        lx += width + 16.0;
+    }
+    let f = layout(x_label.is_some(), room, left, right, if legend { ly + 22.0 } else { 16.0 });
     let sy = linear(a.min, a.max, f.bottom, f.top);
-    let sx = linear(0.0, n as f64 - 1.0, f.left + 12.0, f.right - 12.0);
     let drawn: String = parsed
         .iter()
         .enumerate()
@@ -1085,27 +1288,31 @@ fn lines(spec: &Spec) -> Result<String> {
         .collect();
     let mut legend_text = String::new();
     if legend {
-        let mut lx = f.left;
-        for (k, (name, _)) in parsed.iter().enumerate() {
+        for (k, ((name, _), &(x, y))) in parsed.iter().zip(&entries).enumerate() {
             legend_text += &format!(
-                "<line class=\"c-series c-s{k}\" x1=\"{}\" x2=\"{}\" y1=\"12\" y2=\"12\"/><text class=\"c-tick\" x=\"{}\" y=\"12\" dominant-baseline=\"middle\">{}</text>",
-                num(lx),
-                num(lx + 18.0),
-                num(lx + 24.0),
-                esc(name)
+                "<line class=\"c-series c-s{k}\" x1=\"{}\" x2=\"{}\" y1=\"{y}\" y2=\"{y}\"/><text class=\"c-tick\" x=\"{}\" y=\"{y}\" dominant-baseline=\"middle\">{}</text>",
+                num(x),
+                num(x + 18.0),
+                num(x + 24.0),
+                esc(name),
+                y = num(y)
             );
-            lx += 36.0 + js::length(name) as f64 * 6.5;
         }
     }
-    Ok([
+    let body = [
         y_axis(f, &a, &sy, optional_string(spec, "yLabel")?.as_deref(), true, None),
         frame_lines(f),
         drawn,
         legend_text,
-        index_ticks(f, n, &sx, x_labels.as_deref()),
+        match (&names, &x_labels) {
+            (Some(names), _) => category_labels(f, names, &places),
+            (None, Some(labels)) if uneven => value_ticks(f, labels, &places),
+            (None, labels) => index_ticks(f, n, &sx, labels.as_deref()),
+        },
         x_label_text(f, x_label.as_deref()),
     ]
-    .concat())
+    .concat();
+    Ok((body, room))
 }
 
 /// Quartile at rank (n + 1)p of sorted data, interpolated, kept within the data.
@@ -1121,16 +1328,7 @@ fn quartile(sorted: &[f64], p: f64) -> f64 {
     }
 }
 
-/// A group's name: its "name", or its number from 1.
-fn group_name(group: &Js, i: usize) -> Option<String> {
-    match group.get("name") {
-        Some(Js::String(name)) => Some(name.clone()),
-        _ => None,
-    }
-    .or_else(|| Some((i + 1).to_string()))
-}
-
-fn boxplot(spec: &Spec) -> Result<String> {
+fn boxplot(spec: &Spec) -> Result<(String, f64)> {
     let groups = match field(spec, "groups") {
         Some(Js::Array(items)) if !items.is_empty() => items,
         _ => return fail("\"groups\" must be a list of { \"name\", \"values\" }"),
@@ -1144,13 +1342,13 @@ fn boxplot(spec: &Spec) -> Result<String> {
         parsed.push((name, numbers(g, "values", 3)?));
     }
     let names: Vec<String> = parsed.iter().map(|g| g.0.clone()).collect();
-    let (room, rotate) = category_room(&names);
-    let f = layout(false, room, 24.0, 16.0);
     let all: Vec<f64> = parsed.iter().flat_map(|g| g.1.iter().copied()).collect();
     let a = axis(&all, AXIS);
+    let (left, right) = (left_room(&a), 24.0);
+    let (band, centers) = bands(names.len(), left, right);
+    let names = place_names(&names, &centers, band);
+    let f = layout(false, names.room, left, right, 16.0);
     let sy = linear(a.min, a.max, f.bottom, f.top);
-    let band = (f.right - f.left) / parsed.len() as f64;
-    let centers: Vec<f64> = (0..parsed.len()).map(|i| f.left + band * (i as f64 + 0.5)).collect();
     let boxes: String = parsed
         .iter()
         .enumerate()
@@ -1196,37 +1394,23 @@ fn boxplot(spec: &Spec) -> Result<String> {
                 sorted
                     .iter()
                     .filter(|&&v| v < low_w || v > high_w)
-                    .map(|v| format!("<circle class=\"c-out\" cx=\"{}\" cy=\"{}\" r=\"3\"/>", num(r1(cx)), num(r1(sy(*v)))))
+                    .map(|v| format!("<circle class=\"c-outlier\" cx=\"{}\" cy=\"{}\" r=\"3.4\"/>", num(r1(cx)), num(r1(sy(*v)))))
                     .collect(),
             ]
             .concat()
         })
         .collect();
-    Ok([
+    let body = [
         y_axis(f, &a, &sy, optional_string(spec, "yLabel")?.as_deref(), true, None),
         frame_lines(f),
         boxes,
-        category_labels(f, &names, &centers, rotate),
+        category_labels(f, &names, &centers),
     ]
-    .concat())
+    .concat();
+    Ok((body, names.room))
 }
 
 pub const CHART_TYPES: [&str; 9] = ["control", "run", "histogram", "pareto", "bar", "scatter", "lines", "boxplot", "curve"];
-
-/// The chart's height in px for its spec: taller when category names need room.
-fn height_for(spec: &Spec) -> Result<f64> {
-    let kind = spec.get("type");
-    if matches!(kind, Some(Js::String(t)) if t == "pareto" || t == "bar") {
-        return Ok(BASE_H + category_room(&strings(spec, "categories", None)?).0);
-    }
-    if matches!(kind, Some(Js::String(t)) if t == "boxplot")
-        && let Some(Js::Array(groups)) = spec.get("groups")
-    {
-        let names: Vec<String> = groups.iter().enumerate().filter_map(|(i, g)| group_name(g, i)).collect();
-        return Ok(BASE_H + category_room(&names).0);
-    }
-    Ok(BASE_H)
-}
 
 /// Draws a chart from its description: an object, as in a ```chart block. `id` must be unique on
 /// the page (it labels the SVG); `described_by` is the id of an element that describes the chart,
@@ -1244,23 +1428,23 @@ pub fn draw_chart(spec: &Spec, lang: Lang, id: &str, described_by: Option<&str>)
         _ => return fail("\"title\" is required"),
     };
     let labels = lang.pick(&LABELS_EN, &LABELS_ES);
-    let body = match kind {
-        "control" => control(spec, labels)?,
-        "run" => run(spec, labels)?,
-        "histogram" => histogram(spec, labels)?,
+    // The drawing, and how much taller than usual the names below its axis make it.
+    let (body, room) = match kind {
+        "control" => (control(spec, labels)?, 0.0),
+        "run" => (run(spec, labels)?, 0.0),
+        "histogram" => (histogram(spec, labels)?, 0.0),
         "pareto" => pareto(spec, labels)?,
         "bar" => bar(spec)?,
-        "scatter" => scatter(spec)?,
+        "scatter" => (scatter(spec)?, 0.0),
         "lines" => lines(spec)?,
         "boxplot" => boxplot(spec)?,
-        _ => curve(spec, labels)?,
+        _ => (curve(spec, labels)?, 0.0),
     };
-    let height = height_for(spec)?;
     let described = described_by.map(|d| format!(" aria-describedby=\"{}\"", esc(d))).unwrap_or_default();
     let svg = format!(
         "<svg class=\"chart__svg\" viewBox=\"0 0 {} {}\" role=\"img\" aria-labelledby=\"{id}\"{described}><title id=\"{id}\">{}</title>{body}</svg>",
         num(W),
-        num(height),
+        num(BASE_H + room),
         esc(&title)
     );
     Ok((svg, title))
@@ -1270,4 +1454,135 @@ pub fn draw_chart(spec: &Spec, lang: Lang, id: &str, described_by: Option<&str>)
 pub fn render_chart(json: &str, lang: Lang, id: &str) -> Result<(String, String)> {
     let spec = statlab_data::json::parse(json).map_err(|error| ChartError(format!("not valid JSON ({error})")))?;
     draw_chart(&spec, lang, id, None)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::path::Path;
+
+    /// Every chart of every article: the language, the article, its description and its drawing.
+    fn every_chart() -> Vec<(String, Js, String)> {
+        let mut out = Vec::new();
+        for (code, lang) in [("en", Lang::En), ("es", Lang::Es)] {
+            let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/learn").join(code);
+            let mut files: Vec<_> = std::fs::read_dir(folder).unwrap().map(|f| f.unwrap().path()).collect();
+            files.sort();
+            for file in files.iter().filter(|f| f.extension().is_some_and(|e| e == "md")) {
+                let text = std::fs::read_to_string(file).unwrap();
+                for (k, block) in text.split("```chart\n").skip(1).enumerate() {
+                    let json = block.split("\n```").next().unwrap();
+                    let name = format!("{code}/{} chart {}", file.file_stem().unwrap().to_str().unwrap(), k + 1);
+                    out.push((name, statlab_data::json::parse(json).unwrap(), render_chart(json, lang, "c").unwrap().0));
+                }
+            }
+        }
+        assert!(out.len() > 500, "{}", out.len());
+        out
+    }
+
+    /// Whether point `i` completes special-cause test `test` on a chart with these limits.
+    fn signals(test: usize, y: &[f64], i: usize, center: f64, sigma: f64) -> bool {
+        let (points, needed, beyond) = match test {
+            1 => return (y[i] - center).abs() > 3.0 * sigma,
+            2 => (9, 9, 0.0),
+            3 => (7, 7, 0.0),
+            4 => (15, 15, 0.0),
+            5 => (3, 2, 2.0),
+            6 => (5, 4, 1.0),
+            7 => (15, 15, 1.0),
+            _ => (8, 8, 1.0),
+        };
+        if i + 1 < points {
+            return false;
+        }
+        let window = &y[i + 1 - points..=i];
+        let z: Vec<f64> = window.iter().map(|v| (v - center) / sigma).collect();
+        let steps: Vec<f64> = window.windows(2).map(|w| w[1] - w[0]).collect();
+        match test {
+            3 => steps.iter().all(|s| *s > 0.0) || steps.iter().all(|s| *s < 0.0),
+            4 => steps.windows(2).all(|w| w[0] * w[1] < 0.0),
+            7 => z.iter().all(|z| z.abs() < beyond),
+            8 => z.iter().all(|z| z.abs() > beyond),
+            _ => [1.0, -1.0]
+                .iter()
+                .any(|side| z.iter().filter(|z| *side * **z > beyond + 1e-9).count() >= needed && side * z[points - 1] > beyond + 1e-9),
+        }
+    }
+
+    #[test]
+    fn the_articles_mark_only_the_points_that_signal_and_paint_red_only_those_past_a_limit() {
+        let mut marked = 0;
+        for (name, spec, svg) in
+            every_chart().iter().filter(|(_, spec, _)| matches!(field(spec, "type"), Some(Js::String(t)) if t == "control"))
+        {
+            let y = numbers(spec, "y", 2).unwrap();
+            let at = |key: &str, i: usize| match field(spec, key) {
+                Some(Js::Number(v)) => Some(*v),
+                Some(Js::Array(items)) => match items[i] {
+                    Js::Number(v) => Some(v),
+                    _ => None,
+                },
+                _ => None,
+            };
+            let past = |i: usize| at("ucl", i).is_some_and(|l| y[i] > l) || at("lcl", i).is_some_and(|l| y[i] < l);
+            let red = (0..y.len()).filter(|&i| past(i)).count();
+            assert_eq!(svg.matches("class=\"c-out\"").count(), red, "{name}");
+            let Some(Js::Array(flags)) = field(spec, "flags") else { continue };
+            for (i, flag) in flags.iter().enumerate() {
+                let Js::String(flag) = flag else { continue };
+                // A label that is not a test's number names the point itself, which is past a limit.
+                let center = at("center", i).unwrap();
+                let sigma = (at("ucl", i).unwrap() - center) / 3.0;
+                let holds = match flag.parse::<usize>() {
+                    Ok(test @ 1..=8) => signals(test, &y, i, center, sigma),
+                    _ => past(i),
+                };
+                assert!(holds, "{name}: point {} is marked {flag}", i + 1);
+                marked += 1;
+            }
+        }
+        assert!(marked >= 40, "{marked}");
+    }
+
+    #[test]
+    fn the_articles_chart_words_stay_on_their_chart() {
+        for (name, spec, svg) in &every_chart() {
+            let height: f64 = svg.split("viewBox=\"0 0 640 ").nth(1).unwrap().split('"').next().unwrap().parse().unwrap();
+            for part in svg.split("<text ").skip(1) {
+                let (open, rest) = part.split_once('>').unwrap();
+                let text = rest.split('<').next().unwrap().replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&");
+                let get = |key: &str| {
+                    open.split(&format!(" {key}=\""))
+                        .nth(1)
+                        .or(open.strip_prefix(&format!("{key}=\"")))
+                        .map(|v| v.split('"').next().unwrap())
+                };
+                let x: f64 = get("x").unwrap().parse().unwrap();
+                let width = text_width(&text);
+                if open.contains("rotate(-90") {
+                    assert!(width * 1.08 <= height, "{name}: {text}");
+                    continue;
+                }
+                let turned = if open.contains("rotate(-35") { 0.819 } else { 1.0 };
+                let from = match get("text-anchor") {
+                    Some("end") => x - width * turned,
+                    Some("middle") => x - width / 2.0,
+                    _ => x,
+                };
+                assert!(
+                    from >= -1.0 && (open.contains("\"end\"") || from + width <= W + 6.0),
+                    "{name}: {text} from {from} is {width} wide"
+                );
+            }
+            // The numbers do not reach the label beside them.
+            if field(spec, "yLabel").is_some() {
+                for part in svg.split("text-anchor=\"end\" dominant-baseline=\"middle\">").skip(1) {
+                    let text = part.split('<').next().unwrap();
+                    let edge: f64 = svg.split("class=\"c-axis\" x1=\"").nth(1).unwrap().split('"').next().unwrap().parse().unwrap();
+                    assert!(edge - 6.0 - text_width(text) >= 21.0, "{name}: {text}");
+                }
+            }
+        }
+    }
 }

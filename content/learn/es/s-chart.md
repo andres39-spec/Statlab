@@ -60,7 +60,7 @@ Después del subgrupo 20, mantenimiento cambió los rodillos enderezadores de al
 25.00, 24.97, 25.00, 24.98, 25.01, 25.06, 24.93, 25.05, 24.90, 24.89, 24.99, 25.00 mm (s = 0.0527 mm)
 
 ```chart
-{"type": "control", "title": "Gráfica S de la longitud libre de los resortes", "y": [0.0872, 0.0451, 0.0972, 0.0779, 0.096, 0.0893, 0.0678, 0.0609, 0.0853, 0.0949, 0.0538, 0.0728, 0.0789, 0.0743, 0.078, 0.0791, 0.091, 0.0821, 0.1065, 0.1162, 0.0527, 0.0408, 0.0461, 0.0572, 0.0518, 0.0557, 0.0601, 0.0446, 0.0342, 0.0584], "center": 0.0817, "ucl": 0.1345, "lcl": 0.0289, "xLabel": "Subgrupo", "yLabel": "Desviación estándar (mm)"}
+{"type": "control", "title": "Gráfica S de la longitud libre de los resortes", "y": [0.0872, 0.0451, 0.0972, 0.0779, 0.096, 0.0893, 0.0678, 0.0609, 0.0853, 0.0949, 0.0538, 0.0728, 0.0789, 0.0743, 0.078, 0.0791, 0.091, 0.0821, 0.1065, 0.1162, 0.0527, 0.0408, 0.0461, 0.0572, 0.0518, 0.0557, 0.0601, 0.0446, 0.0342, 0.0584], "flags": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "2", "2"], "center": 0.0817, "ucl": 0.1345, "lcl": 0.0289, "xLabel": "Subgrupo", "yLabel": "Desviación estándar (mm)"}
 ```
 
 Todos los subgrupos del 21 al 30 quedan bajo la línea central. La prueba 2 (9 seguidos de un lado) da una señal en el subgrupo 29. Ningún punto cruzó el límite inferior, pero la racha es una prueba fuerte de que la dispersión bajó: la s promedio de los subgrupos 21 a 30 es 0.0502 mm, lo que pone σ̂ en unos 0.0513 mm, casi 40% menos que antes. Cuando haya 20 subgrupos o más con los rodillos nuevos, el equipo calculará límites nuevos.

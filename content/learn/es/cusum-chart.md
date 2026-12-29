@@ -62,7 +62,7 @@ Una línea de trefilado fabrica alambre de cobre con un diámetro objetivo de 2.
 Para la muestra 1, C⁺ = máx(0, 2005 − 2002 + 0) = 3 µm. Para la muestra 3, C⁺ = máx(0, 1993 − 2002 + 4) = 0, mientras que C⁻ = máx(0, 1998 − 1993 + 0) = 5 µm.
 
 ```chart
-{"type": "control", "title": "CUSUM superior (C+) del diámetro del alambre", "y": [3, 4, 0, 1, 1, 0, 0, 0, 6, 0, 0, 0, 2, 8, 8, 9, 15, 21], "center": 0, "ucl": 16, "lcl": 0, "xLabel": "Muestra", "yLabel": "C+ (µm)"}
+{"type": "control", "title": "CUSUM superior (C+) del diámetro del alambre", "y": [3, 4, 0, 1, 1, 0, 0, 0, 6, 0, 0, 0, 2, 8, 8, 9, 15, 21], "center": 0, "ucl": 16, "limitNames": ["H", "H"], "xLabel": "Muestra", "yLabel": "C+ (µm)"}
 ```
 
 C⁺ supera H = 16 µm en la muestra 18. C⁻ nunca pasa de 5 µm. C⁺ valió cero por última vez en la muestra 12, así que N⁺ = 6 y la nueva media estimada es 2.000 + 0.002 + 0.021/6 = 2.0055 mm, un corrimiento de unas 1.4σ que empezó alrededor de la muestra 13. En una gráfica de individuos con límites de 1.988 a 2.012 mm, los mismos datos no muestran nada:

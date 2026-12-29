@@ -52,7 +52,7 @@ A paint line logs booth relative humidity (%) and the coating weight (g/m²) on 
 The ordinary correlation at lag 0 is 0.015: no visible relationship. The CCF tells a different story:
 
 ```chart
-{"type": "bar", "title": "Cross correlation of humidity with coating weight", "categories": ["-6", "-5", "-4", "-3", "-2", "-1", "0", "1", "2", "3", "4", "5", "6"], "values": [0.107, 0.111, 0.078, -0.394, -0.875, -0.287, 0.015, -0.134, 0.01, 0.01, 0.024, 0.106, 0.245], "yLabel": "Cross correlation"}
+{"type": "bar", "title": "Cross correlation of humidity with coating weight", "categories": ["-6", "-5", "-4", "-3", "-2", "-1", "0", "1", "2", "3", "4", "5", "6"], "values": [0.107, 0.111, 0.078, -0.394, -0.875, -0.287, 0.015, -0.134, 0.01, 0.01, 0.024, 0.106, 0.245], "lines": [{"value": 0.316, "label": "+0.316"}, {"value": -0.316, "label": "−0.316"}], "yLabel": "Cross correlation"}
 ```
 
 The bound is ±2/√40 = ±0.316. The peak is at lag −2, r = −0.875: humidity leads coating weight by two readings (20 minutes), matching the cure time, and higher humidity goes with lower coating weight. Lag −3 (−0.394) is also beyond the bound and lag −1 (−0.287) is close to it.

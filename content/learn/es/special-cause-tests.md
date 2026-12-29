@@ -30,7 +30,7 @@ Todos los ejemplos usan el mismo proceso: una llenadora que pone 250 mL en botel
 La regla básica de Shewhart. Un punto fuera de un límite de control ocurre por azar solo alrededor del 0.27% de las veces en un proceso estable con datos normales.
 
 ```chart
-{"type": "control", "title": "Prueba 1: un punto arriba del límite superior", "y": [250.2, 249.7, 250.4, 249.9, 250.1, 249.4, 250.3, 250.0, 249.8, 251.8, 250.2, 249.6, 250.1, 250.4, 249.9], "center": 250.0, "ucl": 251.5, "lcl": 248.5, "xLabel": "Muestra", "yLabel": "Volumen de llenado (mL)"}
+{"type": "control", "title": "Prueba 1: un punto arriba del límite superior", "y": [250.2, 249.7, 250.4, 249.9, 250.1, 249.4, 250.3, 250.0, 249.8, 251.8, 250.2, 249.6, 250.1, 250.4, 249.9], "flags": [null, null, null, null, null, null, null, null, null, "1", null, null, null, null, null], "center": 250.0, "ucl": 251.5, "lcl": 248.5, "xLabel": "Muestra", "yLabel": "Volumen de llenado (mL)"}
 ```
 
 La botella 10, con 251.8 mL, está arriba del límite superior de 251.5 mL. Causas típicas: un evento repentino y grande, como una boquilla que se trabó, un ajuste equivocado después de un cambio de modelo, otro material o un error de medición o de captura.
@@ -38,7 +38,7 @@ La botella 10, con 251.8 mL, está arriba del límite superior de 251.5 mL. Caus
 ## Prueba 2: nueve puntos seguidos del mismo lado de la línea central
 
 ```chart
-{"type": "control", "title": "Prueba 2: nueve puntos seguidos arriba de la línea central", "y": [249.6, 250.3, 249.8, 249.4, 250.2, 249.7, 250.3, 250.1, 250.4, 250.2, 250.4, 250.6, 250.3, 250.2, 250.4], "center": 250.0, "ucl": 251.5, "lcl": 248.5, "xLabel": "Muestra", "yLabel": "Volumen de llenado (mL)"}
+{"type": "control", "title": "Prueba 2: nueve puntos seguidos arriba de la línea central", "y": [249.6, 250.3, 249.8, 249.4, 250.2, 249.7, 250.3, 250.1, 250.4, 250.2, 250.4, 250.6, 250.3, 250.2, 250.4], "flags": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, "2"], "center": 250.0, "ucl": 251.5, "lcl": 248.5, "xLabel": "Muestra", "yLabel": "Volumen de llenado (mL)"}
 ```
 
 Los puntos 7 a 15 están todos arriba de 250.0 mL, y la prueba se activa en el punto 15. Ninguno está lejos del centro, pero en un proceso estable cada punto tiene 50% de probabilidad de caer de cualquier lado, así que nueve seguidos de un lado dado tienen una probabilidad de 0.5⁹ ≈ 0.2%, o alrededor de 0.4% contando ambos lados. Causas típicas: un desplazamiento sostenido de la media por un lote nuevo de material, un ajuste cambiado, otro operador o un instrumento nuevo.
@@ -46,7 +46,7 @@ Los puntos 7 a 15 están todos arriba de 250.0 mL, y la prueba se activa en el p
 ## Prueba 3: seis puntos seguidos, cada uno subiendo o cada uno bajando
 
 ```chart
-{"type": "control", "title": "Prueba 3: seis subidas seguidas", "y": [250.3, 249.7, 250.1, 249.8, 250.4, 249.9, 249.4, 249.6, 249.9, 250.2, 250.6, 250.9, 251.1, 250.4, 250.1], "center": 250.0, "ucl": 251.5, "lcl": 248.5, "xLabel": "Muestra", "yLabel": "Volumen de llenado (mL)"}
+{"type": "control", "title": "Prueba 3: seis subidas seguidas", "y": [250.3, 249.7, 250.1, 249.8, 250.4, 249.9, 249.4, 249.6, 249.9, 250.2, 250.6, 250.9, 251.1, 250.4, 250.1], "flags": [null, null, null, null, null, null, null, null, null, null, null, null, "3", null, null], "center": 250.0, "ucl": 251.5, "lcl": 248.5, "xLabel": "Muestra", "yLabel": "Volumen de llenado (mL)"}
 ```
 
 Los puntos 7 a 13 suben sin parar de 249.4 a 251.1 mL. Cada uno de los puntos 8 a 13 es más alto que el anterior, seis subidas seguidas, así que la prueba se activa en el punto 13: la racha abarca siete puntos. Causas típicas: una tendencia por desgaste de herramienta, calentamiento, un filtro que se tapa o un baño que pierde concentración. El patrón se refiere a la dirección, no a la posición, así que puede activarse con todos los puntos cerca del centro.
@@ -54,7 +54,7 @@ Los puntos 7 a 13 suben sin parar de 249.4 a 251.1 mL. Cada uno de los puntos 8 
 ## Prueba 4: catorce puntos seguidos alternando arriba y abajo
 
 ```chart
-{"type": "control", "title": "Prueba 4: catorce puntos seguidos alternando", "y": [250.2, 249.6, 250.3, 249.8, 250.4, 249.4, 250.1, 249.7, 250.6, 249.9, 250.3, 249.4, 250.2, 249.8, 250.4, 250.1, 249.7], "center": 250.0, "ucl": 251.5, "lcl": 248.5, "xLabel": "Muestra", "yLabel": "Volumen de llenado (mL)"}
+{"type": "control", "title": "Prueba 4: catorce puntos seguidos alternando", "y": [250.2, 249.6, 250.3, 249.8, 250.4, 249.4, 250.1, 249.7, 250.6, 249.9, 250.3, 249.4, 250.2, 249.8, 250.4, 250.1, 249.7], "flags": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, "4", "4", null], "center": 250.0, "ucl": 251.5, "lcl": 248.5, "xLabel": "Muestra", "yLabel": "Volumen de llenado (mL)"}
 ```
 
 Del punto 1 al 16, cada punto va en sentido contrario al anterior: baja, sube, baja, sube. La prueba se activa en el punto 15, cuyo paso es el decimocuarto alternado seguido, y sigue activa hasta el punto 16; el punto 17 rompe la alternancia. Causas típicas: dos fuentes que se alternan, como dos cabezales de llenado o dos operadores muestreados por turnos, o un operador que ajusta después de cada muestra (sobreajuste).
@@ -62,7 +62,7 @@ Del punto 1 al 16, cada punto va en sentido contrario al anterior: baja, sube, b
 ## Prueba 5: dos de tres puntos a más de 2σ de la línea central, del mismo lado
 
 ```chart
-{"type": "control", "title": "Prueba 5: dos de tres puntos más allá de 2 sigma", "y": [250.1, 249.7, 250.3, 249.9, 249.6, 250.2, 250.0, 251.1, 250.4, 251.2, 250.3, 249.8, 250.1, 249.9, 250.2], "center": 250.0, "ucl": 251.5, "lcl": 248.5, "xLabel": "Muestra", "yLabel": "Volumen de llenado (mL)"}
+{"type": "control", "title": "Prueba 5: dos de tres puntos más allá de 2 sigma", "y": [250.1, 249.7, 250.3, 249.9, 249.6, 250.2, 250.0, 251.1, 250.4, 251.2, 250.3, 249.8, 250.1, 249.9, 250.2], "flags": [null, null, null, null, null, null, null, null, null, "5", null, null, null, null, null], "center": 250.0, "ucl": 251.5, "lcl": 248.5, "xLabel": "Muestra", "yLabel": "Volumen de llenado (mL)"}
 ```
 
 Los puntos 8 (251.1 mL) y 10 (251.2 mL) están ambos arriba de 251.0 mL, la línea de 2σ, dentro de una ventana de tres puntos. La prueba se activa en el punto 10. Ninguno de los dos está fuera de los límites de control. Causas típicas: un desplazamiento moderado de la media, detectado antes de que produzca un punto más allá de 3σ.
@@ -70,7 +70,7 @@ Los puntos 8 (251.1 mL) y 10 (251.2 mL) están ambos arriba de 251.0 mL, la lín
 ## Prueba 6: cuatro de cinco puntos a más de 1σ de la línea central, del mismo lado
 
 ```chart
-{"type": "control", "title": "Prueba 6: cuatro de cinco puntos más allá de 1 sigma", "y": [249.8, 250.2, 249.6, 250.1, 249.9, 250.3, 250.6, 250.8, 250.3, 250.7, 250.9, 250.2, 249.9, 250.1, 249.7], "center": 250.0, "ucl": 251.5, "lcl": 248.5, "xLabel": "Muestra", "yLabel": "Volumen de llenado (mL)"}
+{"type": "control", "title": "Prueba 6: cuatro de cinco puntos más allá de 1 sigma", "y": [249.8, 250.2, 249.6, 250.1, 249.9, 250.3, 250.6, 250.8, 250.3, 250.7, 250.9, 250.2, 249.9, 250.1, 249.7], "flags": [null, null, null, null, null, null, null, null, null, null, "6", null, null, null, null], "center": 250.0, "ucl": 251.5, "lcl": 248.5, "xLabel": "Muestra", "yLabel": "Volumen de llenado (mL)"}
 ```
 
 Los puntos 7, 8, 10 y 11 están arriba de 250.5 mL, la línea de 1σ, dentro de los cinco puntos del 7 al 11. La prueba se activa en el punto 11. Causas típicas: un desplazamiento pequeño de la media, de alrededor de una desviación estándar, que la prueba 1 tardaría muchos más puntos en detectar.
@@ -78,7 +78,7 @@ Los puntos 7, 8, 10 y 11 están arriba de 250.5 mL, la línea de 1σ, dentro de 
 ## Prueba 7: quince puntos seguidos dentro de 1σ de la línea central
 
 ```chart
-{"type": "control", "title": "Prueba 7: quince puntos seguidos dentro de 1 sigma", "y": [250.6, 249.3, 250.8, 249.4, 250.3, 249.9, 250.1, 250.2, 249.8, 250.0, 250.3, 249.7, 250.1, 249.9, 250.2, 250.0, 249.8, 250.3, 250.1, 249.9], "center": 250.0, "ucl": 251.5, "lcl": 248.5, "xLabel": "Muestra", "yLabel": "Volumen de llenado (mL)"}
+{"type": "control", "title": "Prueba 7: quince puntos seguidos dentro de 1 sigma", "y": [250.6, 249.3, 250.8, 249.4, 250.3, 249.9, 250.1, 250.2, 249.8, 250.0, 250.3, 249.7, 250.1, 249.9, 250.2, 250.0, 249.8, 250.3, 250.1, 249.9], "flags": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "7", "7"], "center": 250.0, "ucl": 251.5, "lcl": 248.5, "xLabel": "Muestra", "yLabel": "Volumen de llenado (mL)"}
 ```
 
 Del punto 5 al 19, todos los valores se quedan entre 249.5 y 250.5 mL, y la prueba se activa en el punto 19. Una variación tan pequeña parece buena noticia, pero en un proceso estable alrededor de un punto de cada tres cae fuera de ±1σ, así que quince seguidos dentro es inusual. Causas típicas: **estratificación**, cuando cada subgrupo mezcla varios flujos (cabezales, cavidades, husillos), lo que infla los rangos y deja los límites demasiado anchos; límites calculados con datos viejos, de antes de una mejora; o datos redondeados, editados o que en realidad no se midieron. Si el proceso de verdad mejoró, recalcula los límites.
@@ -86,7 +86,7 @@ Del punto 5 al 19, todos los valores se quedan entre 249.5 y 250.5 mL, y la prue
 ## Prueba 8: ocho puntos seguidos a más de 1σ de la línea central, de cualquier lado
 
 ```chart
-{"type": "control", "title": "Prueba 8: ocho puntos seguidos más allá de 1 sigma", "y": [250.1, 249.8, 250.7, 250.8, 249.2, 249.3, 250.6, 250.9, 249.4, 249.1, 250.2, 249.9, 250.3, 249.7], "center": 250.0, "ucl": 251.5, "lcl": 248.5, "xLabel": "Muestra", "yLabel": "Volumen de llenado (mL)"}
+{"type": "control", "title": "Prueba 8: ocho puntos seguidos más allá de 1 sigma", "y": [250.1, 249.8, 250.7, 250.8, 249.2, 249.3, 250.6, 250.9, 249.4, 249.1, 250.2, 249.9, 250.3, 249.7], "flags": [null, null, null, null, null, null, null, null, null, "8", null, null, null, null], "center": 250.0, "ucl": 251.5, "lcl": 248.5, "xLabel": "Muestra", "yLabel": "Volumen de llenado (mL)"}
 ```
 
 Los puntos 3 a 10 evitan por completo la banda central: cada uno está arriba de 250.5 mL o abajo de 249.5 mL. La prueba se activa en el punto 10. Causas típicas: una **mezcla** de dos distribuciones, como dos cabezales de llenado con medias distintas muestreados por turnos, dos instrumentos, o un proceso que se mueve de un lado a otro por sobreajuste.

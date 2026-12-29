@@ -77,7 +77,7 @@ At the twentieth, the station works out a mean of 8.0007 mm and a standard devia
 | 31, 32 | 8.001, 7.997 | No alarm | |
 
 ```chart
-{"type": "control", "title": "Pin diameter through the shift", "y": [8.002, 7.996, 8.005, 7.999, 8.008, 7.994, 8.001, 8.004, 7.997, 8.0, 8.006, 7.993, 8.003, 7.998, 8.007, 8.001, 7.995, 8.002, 7.999, 8.004, 8.003, 7.999, 8.024, 8.002, 7.998, 8.005, 8.008, 8.01, 8.012, 8.011, 8.001, 7.997], "center": 8.0007, "ucl": 8.0195, "lcl": 7.9819, "xLabel": "Reading", "yLabel": "Diameter (mm)"}
+{"type": "control", "title": "Pin diameter through the shift", "y": [8.002, 7.996, 8.005, 7.999, 8.008, 7.994, 8.001, 8.004, 7.997, 8.0, 8.006, 7.993, 8.003, 7.998, 8.007, 8.001, 7.995, 8.002, 7.999, 8.004, 8.003, 7.999, 8.024, 8.002, 7.998, 8.005, 8.008, 8.01, 8.012, 8.011, 8.001, 7.997], "flags": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "1", null, null, null, null, null, null, "6", null, null], "center": 8.0007, "ucl": 8.0195, "lcl": 7.9819, "xLabel": "Reading", "yLabel": "Diameter (mm)"}
 ```
 
 ## How to read the results

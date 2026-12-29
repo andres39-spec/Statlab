@@ -69,7 +69,7 @@ Los otros dos métodos dan casi lo mismo: los mínimos cuadrados exactos dan φ 
 **Revisar.** Las autocorrelaciones de los residuos en los rezagos 1 a 6 son 0.059, −0.006, −0.085, −0.050, −0.028 y −0.017, todas dentro de ±2/√50 = ±0.283.
 
 ```chart
-{"type": "bar", "title": "Autocorrelación de los residuos del modelo AR(1)", "categories": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "values": [0.059, -0.006, -0.085, -0.05, -0.028, -0.017, -0.046, 0.181, 0.022, -0.103, -0.235, -0.141], "yLabel": "Autocorrelación"}
+{"type": "bar", "title": "Autocorrelación de los residuos del modelo AR(1)", "categories": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "values": [0.059, -0.006, -0.085, -0.05, -0.028, -0.017, -0.046, 0.181, 0.022, -0.103, -0.235, -0.141], "lines": [{"value": 0.283, "label": "+0.283"}, {"value": -0.283, "label": "−0.283"}], "yLabel": "Autocorrelación"}
 ```
 
 | Rezagos | Q | gl | Valor p |

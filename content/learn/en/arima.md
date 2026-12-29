@@ -69,7 +69,7 @@ The other two methods agree closely: exact least squares gives φ = 0.677 (SE 0.
 **Check.** The residual autocorrelations at lags 1 to 6 are 0.059, −0.006, −0.085, −0.050, −0.028 and −0.017, all well within ±2/√50 = ±0.283.
 
 ```chart
-{"type": "bar", "title": "Residual autocorrelation of the AR(1) model", "categories": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "values": [0.059, -0.006, -0.085, -0.05, -0.028, -0.017, -0.046, 0.181, 0.022, -0.103, -0.235, -0.141], "yLabel": "Autocorrelation"}
+{"type": "bar", "title": "Residual autocorrelation of the AR(1) model", "categories": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "values": [0.059, -0.006, -0.085, -0.05, -0.028, -0.017, -0.046, 0.181, 0.022, -0.103, -0.235, -0.141], "lines": [{"value": 0.283, "label": "+0.283"}, {"value": -0.283, "label": "−0.283"}], "yLabel": "Autocorrelation"}
 ```
 
 | Lags | Q | df | p-value |

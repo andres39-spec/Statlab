@@ -64,7 +64,7 @@ A dairy spray dryer makes skim milk powder. Each hour a sample is tested for moi
 - Sample 2: Z₂ = 0.1 × (−0.07, 0.003) + 0.9 × (0, 0.0009) = (−0.0070, 0.00111). The factor for Σ_Z is 0.1/1.9 × (1 − 0.9⁴) = 0.0181, which gives T²₂ = 1.84.
 
 ```chart
-{"type": "control", "title": "MEWMA chart of powder moisture and bulk density", "y": [1.08, 1.84, 2.04, 1.03, 0.4, 0.36, 0.32, 2.01, 1.55, 1.68, 0.96, 2.22, 4.66, 7.53, 10.6], "center": 1.39, "ucl": 8.8, "lcl": 0, "xLabel": "Sample", "yLabel": "MEWMA T²"}
+{"type": "control", "title": "MEWMA chart of powder moisture and bulk density", "y": [1.08, 1.84, 2.04, 1.03, 0.4, 0.36, 0.32, 2.01, 1.55, 1.68, 0.96, 2.22, 4.66, 7.53, 10.6], "center": 1.39, "ucl": 8.8, "limitNames": ["h", "h"], "xLabel": "Sample", "yLabel": "MEWMA T²"}
 ```
 
 The MEWMA crosses h at sample 15. None of the 15 samples is unusual alone: the largest ordinary T² is 6.45, far below the T² chart's limit of 11.83 for known parameters, and individuals charts of moisture and density show no signal on any of the eight tests. But samples 9 to 15 average 3.567 % moisture and 0.593 g/mL density, wetter and lighter than target at the same time, a shift of about δ = 1.2. An evaporator cleaning before sample 9 had left the concentrate with lower solids, so the dryer was making wetter, fluffier powder. The evaporator settings were corrected.

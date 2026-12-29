@@ -87,7 +87,7 @@ cycle time = 57 s, balance efficiency = 210 / (4 × 57) = 92.1%, balance delay =
 ```
 
 ```chart
-{"type": "bar", "title": "Station loads after rebalancing, takt time 60 s", "categories": ["Station 1", "Station 2", "Station 3", "Station 4"], "values": [57, 54, 50, 49], "yLabel": "Seconds per housing"}
+{"type": "bar", "title": "Station loads after rebalancing, takt time 60 s", "categories": ["Station 1", "Station 2", "Station 3", "Station 4"], "values": [57, 54, 50, 49], "lines": [{"value": 60, "label": "Takt 60 s"}], "yLabel": "Seconds per housing"}
 ```
 
 ## How to read the results

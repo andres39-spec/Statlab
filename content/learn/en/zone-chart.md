@@ -59,7 +59,7 @@ The last eight subgroups, scored:
 ```
 
 ```chart
-{"type": "bar", "title": "Cumulative zone score", "categories": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20"], "values": [0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 0, 0, 2, 4, 4, 4, 4, 6, 8], "yLabel": "Cumulative score"}
+{"type": "bar", "title": "Cumulative zone score", "categories": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20"], "values": [0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 0, 0, 2, 4, 4, 4, 4, 6, 8], "lines": [{"value": 8, "label": "Signal = 8"}], "yLabel": "Cumulative score"}
 ```
 
 No mean leaves the control limits, and none of the eight standard tests has fired by subgroup 20: subgroup 15 is the only point beyond 2σ, and only six points in a row sit above the center line. The zone score, however, reaches 8 at subgroup 20. The production log shows that a new flour lot, which absorbs more water, came into use just before subgroup 15. The loaves were running about 5 g heavier than before; the divider setting was adjusted.

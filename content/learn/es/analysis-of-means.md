@@ -62,7 +62,7 @@ LSD = 12.4766 g    LID = 12.3248 g
 ```
 
 ```chart
-{"type": "control", "title": "Análisis de medias del peso de la tapa por cavidad, α = 0.05", "y": [12.384, 12.438, 12.52, 12.368, 12.308, 12.386], "center": 12.4007, "ucl": 12.4766, "lcl": 12.3248, "x": ["1", "2", "3", "4", "5", "6"], "xLabel": "Cavidad", "yLabel": "Peso medio (g)"}
+{"type": "control", "title": "Análisis de medias del peso de la tapa por cavidad, α = 0.05", "y": [12.384, 12.438, 12.52, 12.368, 12.308, 12.386], "center": 12.4007, "ucl": 12.4766, "lcl": 12.3248, "x": ["1", "2", "3", "4", "5", "6"], "limitNames": ["LSD", "LID"], "xLabel": "Cavidad", "yLabel": "Peso medio (g)"}
 ```
 
 La cavidad 3 (12.520 g) queda arriba del límite superior de decisión y la cavidad 5 (12.308 g) abajo del inferior. Las otras cuatro quedan dentro. Para comparar, un ANOVA de un factor con los mismos datos da F = 5.99 con 5 y 24 grados de libertad, p = 0.001: coincide en que las cavidades difieren, pero no dice cuáles.

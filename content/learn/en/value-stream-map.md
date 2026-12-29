@@ -57,7 +57,7 @@ A plant makes a family of welded steel brackets. The customer takes **460 bracke
 | Pack | 30 | 1,840 (finished goods) | 4.0 |
 
 ```chart
-{"type": "bar", "title": "Cycle time of each process against takt time (117.4 s)", "categories": ["Cut", "Weld", "Paint", "Assemble", "Pack"], "values": [40, 105, 60, 125, 30], "yLabel": "Cycle time (s)"}
+{"type": "bar", "title": "Cycle time of each process against takt time (117.4 s)", "categories": ["Cut", "Weld", "Paint", "Assemble", "Pack"], "values": [40, 105, 60, 125, 30], "lines": [{"value": 117.4, "label": "Takt 117.4 s"}], "yLabel": "Cycle time (s)"}
 ```
 
 In StatLab, with inventory counted in units, the raw steel goes in as a first row with 2,300 pieces (5 days of demand) and no cycle time, and the 1,840 finished brackets as the finished goods.

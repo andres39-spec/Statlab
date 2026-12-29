@@ -97,14 +97,14 @@ SVG chart. Give every chart a `title` (read out by screen readers). Types:
 
 | `type` | Fields |
 | --- | --- |
-| `control` | `y` (points), `center`, `ucl`, `lcl` (numbers, or arrays for limits that vary), optional `x` labels, `xLabel`, `yLabel`. Points beyond the limits show in red. Optional `flags`: one entry per point, `null` or a short label such as `"2"` (the special-cause test that point fails), drawn in red with the label above it. Optional `divider`: the last point before a dashed vertical line, with optional `phases`: two labels for the two sides (`["Baseline", "After the change"]`). Optional `yMin`, `yMax`: the least range the y axis shows. |
+| `control` | `y` (points), `center`, `ucl`, `lcl` (numbers, or arrays for limits that vary), optional `x` labels, `xLabel`, `yLabel`. Points beyond the limits show in red. Optional `flags`: one entry per point, `null` or a short label such as `"2"` (the special-cause test that point fails), drawn with the label above it, orange when the point is inside the limits: only a point past a limit is red. The first chart of an article with an orange point gets a line below it that says what orange means. Optional `limitNames`: two names for the limits in place of UCL and LCL. Optional `divider`: the last point before a dashed vertical line, with optional `phases`: two labels for the two sides (`["Baseline", "After the change"]`). Optional `yMin`, `yMax`: the least range the y axis shows. |
 | `run` | `y`, optional `center` (default: the median), `xLabel`, `yLabel`. |
 | `histogram` | `values`, optional `bins`, `lsl`, `usl`, `target`, `xLabel`, `xMin` and `xMax` (the least range the x axis shows), `normal` (`true` for a normal curve fitted to the values, or `{ "mean": 10, "sd": 0.2 }`), `markers` (labelled lines: `[{ "value": 10, "label": "μ" }]`). |
 | `curve` | A normal curve: `mean`, `sd`, optional `from` and `to` (the area between them is shaded and labelled with its probability; leave one out for a tail), `xMin` and `xMax` (default: the mean ± 4 sd), `xLabel`, `yLabel`. |
 | `pareto` | `categories`, `counts` (largest first), optional `yLabel`. |
-| `bar` | `categories`, `values`, optional `yLabel`. |
+| `bar` | `categories`, `values`, optional `yLabel` and `lines` (labelled lines to judge the bars against, such as a limit or a target: `[{ "value": 60, "label": "Takt 60 s" }]`). A no-break space in a category keeps two words on one line. |
 | `scatter` | `x`, `y`, optional `fit: true` for a least-squares line, `xLabel`, `yLabel`. |
-| `lines` | `x` (labels), `series`: `[{ "name": "...", "y": [...] }]`, `xLabel`, `yLabel`. |
+| `lines` | `x` (labels; when they are all numbers in one unit, each point sits at its number), `series`: `[{ "name": "...", "y": [...] }]`, `xLabel`, `yLabel`. |
 | `boxplot` | `groups`: `[{ "name": "...", "values": [...] }]`, `yLabel`. |
 
 ````
@@ -129,7 +129,7 @@ start at the default.
 
 | `type` | Shows | Settings (default) |
 | --- | --- | --- |
-| `control-shift` | An individuals chart: 25 baseline points set the limits (X̄ ± 3·MR̄/1.128), then 25 new points move with the sliders. Points that fail tests 1, 2 or 3 are marked and named. | `mean` (50), `sigma` (2, more than 0), `unit`, `xLabel`, `yLabel`, `seed`; *`shift`* in σ (0, from −3 to 3 in steps of 0.1), *`spread`* as a multiple of σ (1, from 0.5 to 2.5 in steps of 0.1), *`drift`* in σ per point (0, from 0 to 0.2 in steps of 0.01) |
+| `control-shift` | An individuals chart: 25 baseline points set the limits (X̄ ± 3·MR̄/1.128), then 25 new points move with the sliders. Points that fail tests 1, 2 or 3 are marked and named: red past a limit, orange inside the limits. A key under the chart says so. | `mean` (50), `sigma` (2, more than 0), `unit`, `xLabel`, `yLabel`, `seed`; *`shift`* in σ (0, from −3 to 3 in steps of 0.1), *`spread`* as a multiple of σ (1, from 0.5 to 2.5 in steps of 0.1), *`drift`* in σ per point (0, from 0 to 0.2 in steps of 0.01) |
 | `xbar-subgroup` | An Xbar chart of 20 baseline subgroups and 10 after a shift; the slider sets the subgroup size n, and the limits use A₂ and d₂ for that n. | `mean` (10), `sigma` (1, more than 0), `shift` in σ (1, from −3 to 3, not 0), *`n`* (2, whole number from 2 to 10), `unit`, `xLabel`, `yLabel`, `seed` |
 | `capability` | A histogram of 125 parts against the specification, with Cp, Cpk, Pp, Ppk and the expected parts per million out of specification. Sliders: the process mean and σ. | `lsl` (9), `usl` (11), `target` (midway), *`mean`* (the target, between `lsl` and `usl`), *`sigma`* (tolerance/8, from tolerance/24 to tolerance/3), `unit`, `xLabel`, `seed` |
 | `normal-area` | A normal curve with the area between two bounds shaded and its probability. Sliders: mean, σ and the two bounds. | *`mean`* (0), *`sd`* (1), *`lower`* (mean − sd), *`upper`* (mean + sd), `min` and `max` (the axis and slider range; default: mean ± 4 sd), `unit`, `xLabel` |

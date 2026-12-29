@@ -209,6 +209,7 @@ fn control_shift_the_default_process_is_stable_and_a_shift_fires_the_tests_on_th
     assert!(!names_points(summary, "Test 3"), "{summary}");
     assert!(names_points(summary, "Test 2 (9 points in a row on one side of the center line) fires on points "), "{summary}");
     assert!(shifted.svg.contains("class=\"c-flag\""));
+    assert!(shifted.svg.contains("class=\"c-flag c-flag--pattern\""));
     assert!(
         view(spec(), &[("shift", 2.0)], Lang::Es)
             .summary
@@ -226,6 +227,68 @@ fn xbar_subgroup_larger_subgroups_tighten_the_limits_and_catch_the_shift() {
     assert!(ten.summary.contains("56% chance"));
     assert_eq!(stat(&ten, "A₂").as_deref(), Some("0.308"));
     assert!(view(spec(), &[("n", 10.0)], Lang::Es).summary.contains("6 de los 10 subgrupos después del cambio caen fuera de un límite"));
+}
+
+/// The heights of a chart's points of a class, and of its limits, as drawn (down the page).
+fn heights(svg: &str, class: &str) -> Vec<f64> {
+    let circle = format!("<circle class=\"{class}\"");
+    svg.split(&circle).skip(1).map(|rest| rest.split("cy=\"").nth(1).unwrap().split('"').next().unwrap().parse().unwrap()).collect()
+}
+
+fn limits(svg: &str) -> [f64; 2] {
+    let drawn: Vec<f64> = svg
+        .split("<path class=\"c-limit\" d=\"M")
+        .skip(1)
+        .map(|rest| rest.split('H').next().unwrap().split(' ').nth(1).unwrap().parse().unwrap())
+        .collect();
+    drawn.try_into().unwrap()
+}
+
+#[test]
+fn only_points_seen_past_a_limit_are_red_wherever_the_sliders_are() {
+    let past = |y: f64, [ucl, lcl]: [f64; 2]| y < ucl || y > lcl;
+    // The articles' subgroup chart at every size: each red point is drawn past a limit by enough
+    // to see, a third of its own width, and no other point is.
+    let spec = || json!({ "type": "xbar-subgroup", "title": "T", "mean": 25, "sigma": 0.01, "shift": 1, "unit": "mm" });
+    for n in 2..=10 {
+        let svg = view(spec(), &[("n", f64::from(n))], Lang::En).svg;
+        let at = limits(&svg);
+        for y in heights(&svg, "c-out") {
+            assert!(y < at[0] - 1.0 || y > at[1] + 1.0, "n = {n}: {y} against {at:?}");
+        }
+        assert!(heights(&svg, "c-point").iter().all(|y| !past(*y, at)), "n = {n}");
+        assert!(heights(&svg, "c-pattern").is_empty());
+    }
+    let spec = || json!({ "type": "control-shift", "title": "T", "mean": 500, "sigma": 1.2, "unit": "g" });
+    let mut patterns = 0;
+    for shift in -6..=6 {
+        for drift in 0..=4 {
+            let settings = [("shift", f64::from(shift) / 2.0), ("drift", f64::from(drift) / 20.0)];
+            let svg = view(spec(), &settings, Lang::En).svg;
+            let at = limits(&svg);
+            // Drawn heights are rounded to a tenth, so a point may share its limit's.
+            assert!(heights(&svg, "c-out").iter().all(|y| *y <= at[0] || *y >= at[1]), "{settings:?}");
+            assert!(heights(&svg, "c-point").iter().all(|y| !past(*y, at)), "{settings:?}");
+            let inside = heights(&svg, "c-pattern");
+            assert!(inside.iter().all(|y| !past(*y, at)), "{settings:?}");
+            patterns += inside.len();
+        }
+    }
+    assert!(patterns > 100);
+}
+
+#[test]
+fn control_chart_demos_say_what_their_colors_mean() {
+    for (kind, spec) in examples() {
+        for lang in [Lang::En, Lang::Es] {
+            let entries = html(&spec, lang, "d").matches("class=\"demo__dot ").count();
+            assert_eq!(
+                entries,
+                [("control-shift", 2), ("xbar-subgroup", 1)].iter().find(|(k, _)| *k == kind).map_or(0, |(_, n)| *n),
+                "{kind}"
+            );
+        }
+    }
 }
 
 #[test]

@@ -52,7 +52,7 @@ Una línea de pintura registra cada 10 minutos la humedad relativa de la cabina 
 La correlación común en el rezago 0 es 0.015: ninguna relación visible. La CCF cuenta otra historia:
 
 ```chart
-{"type": "bar", "title": "Correlación cruzada de la humedad con el peso del recubrimiento", "categories": ["-6", "-5", "-4", "-3", "-2", "-1", "0", "1", "2", "3", "4", "5", "6"], "values": [0.107, 0.111, 0.078, -0.394, -0.875, -0.287, 0.015, -0.134, 0.01, 0.01, 0.024, 0.106, 0.245], "yLabel": "Correlación cruzada"}
+{"type": "bar", "title": "Correlación cruzada de la humedad con el peso del recubrimiento", "categories": ["-6", "-5", "-4", "-3", "-2", "-1", "0", "1", "2", "3", "4", "5", "6"], "values": [0.107, 0.111, 0.078, -0.394, -0.875, -0.287, 0.015, -0.134, 0.01, 0.01, 0.024, 0.106, 0.245], "lines": [{"value": 0.316, "label": "+0.316"}, {"value": -0.316, "label": "−0.316"}], "yLabel": "Correlación cruzada"}
 ```
 
 El límite es ±2/√40 = ±0.316. El pico está en el rezago −2, r = −0.875: la humedad va dos lecturas (20 minutos) adelante del peso del recubrimiento, lo que coincide con el tiempo de curado, y más humedad va con menos peso de recubrimiento. El rezago −3 (−0.394) también rebasa el límite y el rezago −1 (−0.287) queda cerca.

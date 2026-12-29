@@ -30,7 +30,7 @@ All the examples below use the same process: a filler that puts 250 mL into bott
 The basic Shewhart rule. A point beyond a control limit happens by chance only about 0.27% of the time in a stable process with normal data.
 
 ```chart
-{"type": "control", "title": "Test 1: one point beyond the upper limit", "y": [250.2, 249.7, 250.4, 249.9, 250.1, 249.4, 250.3, 250.0, 249.8, 251.8, 250.2, 249.6, 250.1, 250.4, 249.9], "center": 250.0, "ucl": 251.5, "lcl": 248.5, "xLabel": "Sample", "yLabel": "Fill volume (mL)"}
+{"type": "control", "title": "Test 1: one point beyond the upper limit", "y": [250.2, 249.7, 250.4, 249.9, 250.1, 249.4, 250.3, 250.0, 249.8, 251.8, 250.2, 249.6, 250.1, 250.4, 249.9], "flags": [null, null, null, null, null, null, null, null, null, "1", null, null, null, null, null], "center": 250.0, "ucl": 251.5, "lcl": 248.5, "xLabel": "Sample", "yLabel": "Fill volume (mL)"}
 ```
 
 Bottle 10, at 251.8 mL, is above the upper limit of 251.5 mL. Typical causes: a sudden, large event such as a nozzle that stuck, a wrong setting after a changeover, a different material, or a measurement or recording error.
@@ -38,7 +38,7 @@ Bottle 10, at 251.8 mL, is above the upper limit of 251.5 mL. Typical causes: a 
 ## Test 2: nine points in a row on one side of the center line
 
 ```chart
-{"type": "control", "title": "Test 2: nine points in a row above the center line", "y": [249.6, 250.3, 249.8, 249.4, 250.2, 249.7, 250.3, 250.1, 250.4, 250.2, 250.4, 250.6, 250.3, 250.2, 250.4], "center": 250.0, "ucl": 251.5, "lcl": 248.5, "xLabel": "Sample", "yLabel": "Fill volume (mL)"}
+{"type": "control", "title": "Test 2: nine points in a row above the center line", "y": [249.6, 250.3, 249.8, 249.4, 250.2, 249.7, 250.3, 250.1, 250.4, 250.2, 250.4, 250.6, 250.3, 250.2, 250.4], "flags": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, "2"], "center": 250.0, "ucl": 251.5, "lcl": 248.5, "xLabel": "Sample", "yLabel": "Fill volume (mL)"}
 ```
 
 Points 7 to 15 are all above 250.0 mL, and the test fires at point 15. None is far from the center, but in a stable process each point has a 50% chance of falling on either side, so nine in a row on a given side has a probability of 0.5⁹ ≈ 0.2%, or about 0.4% counting both sides. Typical causes: a sustained shift in the mean from a new material lot, a changed setting, a different operator or a new gage.
@@ -46,7 +46,7 @@ Points 7 to 15 are all above 250.0 mL, and the test fires at point 15. None is f
 ## Test 3: six points in a row, each increasing or each decreasing
 
 ```chart
-{"type": "control", "title": "Test 3: six rises in a row", "y": [250.3, 249.7, 250.1, 249.8, 250.4, 249.9, 249.4, 249.6, 249.9, 250.2, 250.6, 250.9, 251.1, 250.4, 250.1], "center": 250.0, "ucl": 251.5, "lcl": 248.5, "xLabel": "Sample", "yLabel": "Fill volume (mL)"}
+{"type": "control", "title": "Test 3: six rises in a row", "y": [250.3, 249.7, 250.1, 249.8, 250.4, 249.9, 249.4, 249.6, 249.9, 250.2, 250.6, 250.9, 251.1, 250.4, 250.1], "flags": [null, null, null, null, null, null, null, null, null, null, null, null, "3", null, null], "center": 250.0, "ucl": 251.5, "lcl": 248.5, "xLabel": "Sample", "yLabel": "Fill volume (mL)"}
 ```
 
 Points 7 to 13 rise steadily from 249.4 to 251.1 mL. Each of points 8 to 13 is higher than the one before, six rises in a row, so the test fires at point 13: the run spans seven points. Typical causes: a trend from tool wear, warming up, a filter clogging or a bath losing concentration. The pattern is about direction, not position, so it can fire while every point is near the center.
@@ -54,7 +54,7 @@ Points 7 to 13 rise steadily from 249.4 to 251.1 mL. Each of points 8 to 13 is h
 ## Test 4: fourteen points in a row alternating up and down
 
 ```chart
-{"type": "control", "title": "Test 4: fourteen points in a row alternating", "y": [250.2, 249.6, 250.3, 249.8, 250.4, 249.4, 250.1, 249.7, 250.6, 249.9, 250.3, 249.4, 250.2, 249.8, 250.4, 250.1, 249.7], "center": 250.0, "ucl": 251.5, "lcl": 248.5, "xLabel": "Sample", "yLabel": "Fill volume (mL)"}
+{"type": "control", "title": "Test 4: fourteen points in a row alternating", "y": [250.2, 249.6, 250.3, 249.8, 250.4, 249.4, 250.1, 249.7, 250.6, 249.9, 250.3, 249.4, 250.2, 249.8, 250.4, 250.1, 249.7], "flags": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, "4", "4", null], "center": 250.0, "ucl": 251.5, "lcl": 248.5, "xLabel": "Sample", "yLabel": "Fill volume (mL)"}
 ```
 
 From point 1 to point 16, every point goes the opposite way from the one before: down, up, down, up. The test fires at point 15, whose step is the fourteenth alternating one in a row, and stays on through point 16; point 17 breaks the alternation. Typical causes: two alternating sources, such as two filling heads or two operators sampled in turn, or an operator who adjusts after every sample (over-adjustment).
@@ -62,7 +62,7 @@ From point 1 to point 16, every point goes the opposite way from the one before:
 ## Test 5: two out of three points more than 2σ from the center line, same side
 
 ```chart
-{"type": "control", "title": "Test 5: two of three points beyond 2 sigma", "y": [250.1, 249.7, 250.3, 249.9, 249.6, 250.2, 250.0, 251.1, 250.4, 251.2, 250.3, 249.8, 250.1, 249.9, 250.2], "center": 250.0, "ucl": 251.5, "lcl": 248.5, "xLabel": "Sample", "yLabel": "Fill volume (mL)"}
+{"type": "control", "title": "Test 5: two of three points beyond 2 sigma", "y": [250.1, 249.7, 250.3, 249.9, 249.6, 250.2, 250.0, 251.1, 250.4, 251.2, 250.3, 249.8, 250.1, 249.9, 250.2], "flags": [null, null, null, null, null, null, null, null, null, "5", null, null, null, null, null], "center": 250.0, "ucl": 251.5, "lcl": 248.5, "xLabel": "Sample", "yLabel": "Fill volume (mL)"}
 ```
 
 Points 8 (251.1 mL) and 10 (251.2 mL) are both above 251.0 mL, the 2σ line, within a window of three points. The test fires at point 10. Neither point is outside the control limits. Typical causes: a moderate shift in the mean, caught before it produces a point beyond 3σ.
@@ -70,7 +70,7 @@ Points 8 (251.1 mL) and 10 (251.2 mL) are both above 251.0 mL, the 2σ line, wit
 ## Test 6: four out of five points more than 1σ from the center line, same side
 
 ```chart
-{"type": "control", "title": "Test 6: four of five points beyond 1 sigma", "y": [249.8, 250.2, 249.6, 250.1, 249.9, 250.3, 250.6, 250.8, 250.3, 250.7, 250.9, 250.2, 249.9, 250.1, 249.7], "center": 250.0, "ucl": 251.5, "lcl": 248.5, "xLabel": "Sample", "yLabel": "Fill volume (mL)"}
+{"type": "control", "title": "Test 6: four of five points beyond 1 sigma", "y": [249.8, 250.2, 249.6, 250.1, 249.9, 250.3, 250.6, 250.8, 250.3, 250.7, 250.9, 250.2, 249.9, 250.1, 249.7], "flags": [null, null, null, null, null, null, null, null, null, null, "6", null, null, null, null], "center": 250.0, "ucl": 251.5, "lcl": 248.5, "xLabel": "Sample", "yLabel": "Fill volume (mL)"}
 ```
 
 Points 7, 8, 10 and 11 are above 250.5 mL, the 1σ line, within the five points 7 to 11. The test fires at point 11. Typical causes: a small shift in the mean, of about one standard deviation, that Test 1 would need many more points to catch.
@@ -78,7 +78,7 @@ Points 7, 8, 10 and 11 are above 250.5 mL, the 1σ line, within the five points 
 ## Test 7: fifteen points in a row within 1σ of the center line
 
 ```chart
-{"type": "control", "title": "Test 7: fifteen points in a row within 1 sigma", "y": [250.6, 249.3, 250.8, 249.4, 250.3, 249.9, 250.1, 250.2, 249.8, 250.0, 250.3, 249.7, 250.1, 249.9, 250.2, 250.0, 249.8, 250.3, 250.1, 249.9], "center": 250.0, "ucl": 251.5, "lcl": 248.5, "xLabel": "Sample", "yLabel": "Fill volume (mL)"}
+{"type": "control", "title": "Test 7: fifteen points in a row within 1 sigma", "y": [250.6, 249.3, 250.8, 249.4, 250.3, 249.9, 250.1, 250.2, 249.8, 250.0, 250.3, 249.7, 250.1, 249.9, 250.2, 250.0, 249.8, 250.3, 250.1, 249.9], "flags": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "7", "7"], "center": 250.0, "ucl": 251.5, "lcl": 248.5, "xLabel": "Sample", "yLabel": "Fill volume (mL)"}
 ```
 
 From point 5 to point 19, every value stays between 249.5 and 250.5 mL, and the test fires at point 19. Variation this small looks like good news, but in a stable process about one point in three falls outside ±1σ, so fifteen in a row inside is unusual. Typical causes: **stratification**, where each subgroup mixes several streams (heads, cavities, spindles), which inflates the ranges and makes the limits too wide; limits computed from old data before an improvement; or data that were rounded, edited or not actually measured. If the process really did improve, recompute the limits.
@@ -86,7 +86,7 @@ From point 5 to point 19, every value stays between 249.5 and 250.5 mL, and the 
 ## Test 8: eight points in a row more than 1σ from the center line, either side
 
 ```chart
-{"type": "control", "title": "Test 8: eight points in a row beyond 1 sigma", "y": [250.1, 249.8, 250.7, 250.8, 249.2, 249.3, 250.6, 250.9, 249.4, 249.1, 250.2, 249.9, 250.3, 249.7], "center": 250.0, "ucl": 251.5, "lcl": 248.5, "xLabel": "Sample", "yLabel": "Fill volume (mL)"}
+{"type": "control", "title": "Test 8: eight points in a row beyond 1 sigma", "y": [250.1, 249.8, 250.7, 250.8, 249.2, 249.3, 250.6, 250.9, 249.4, 249.1, 250.2, 249.9, 250.3, 249.7], "flags": [null, null, null, null, null, null, null, null, null, "8", null, null, null, null], "center": 250.0, "ucl": 251.5, "lcl": 248.5, "xLabel": "Sample", "yLabel": "Fill volume (mL)"}
 ```
 
 Points 3 to 10 avoid the middle band completely: each is either above 250.5 mL or below 249.5 mL. The test fires at point 10. Typical causes: a **mixture** of two distributions, such as two filling heads with different means sampled in turns, two gages, or a process that is pushed back and forth by over-adjustment.

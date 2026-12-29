@@ -51,7 +51,7 @@ The 20 doors have 87 defects in total: c̄ = 87/20 = 4.35.
 The audit continues with the same limits. Doors 21 to 30 have 7, 6, 6, 5, 6, 6, 7, 7, 5 and 3 defects.
 
 ```chart
-{"type": "control", "title": "C chart of paint blemishes per door", "y": [2, 5, 2, 4, 3, 1, 7, 5, 1, 2, 8, 9, 2, 6, 9, 4, 5, 3, 4, 5, 7, 6, 6, 5, 6, 6, 7, 7, 5, 3], "center": 4.35, "ucl": 10.61, "lcl": 0, "xLabel": "Door", "yLabel": "Blemishes"}
+{"type": "control", "title": "C chart of paint blemishes per door", "y": [2, 5, 2, 4, 3, 1, 7, 5, 1, 2, 8, 9, 2, 6, 9, 4, 5, 3, 4, 5, 7, 6, 6, 5, 6, 6, 7, 7, 5, 3], "flags": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "2", "2", null], "center": 4.35, "ucl": 10.61, "lcl": 0, "xLabel": "Door", "yLabel": "Blemishes"}
 ```
 
 No door exceeds 10 defects, so Test 1 never fires. But from door 20 to door 28, nine doors in a row are above the center line of 4.35, and Test 2 signals at door 28. Doors 21 to 30 average 5.8 defects, a third more than the baseline. Most of the extra defects were dust nibs. The booth's intake filter was close to clogged, so the booth had lost the slight positive pressure that keeps dust out. The filter was changed, and the auditor recorded the cause on the chart.

@@ -58,7 +58,7 @@ Un horno de curado trabaja con un controlador de temperatura. La desviación res
 La desviación media es 0.315 °C. La ACF pasa de positiva a negativa y de regreso: 0.656, 0.191, −0.150, −0.336, −0.294, −0.145, 0.040, 0.178, 0.143, 0.099. Esa onda amortiguada dice que la temperatura oscila alrededor del punto de ajuste, pero no cuántos rezagos la provocan. La PACF sí lo dice:
 
 ```chart
-{"type": "bar", "title": "Autocorrelación parcial de la desviación de temperatura del horno", "categories": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"], "values": [0.656, -0.421, -0.112, -0.15, 0.085, -0.033, 0.091, 0.027, -0.124, 0.15], "yLabel": "Autocorrelación parcial"}
+{"type": "bar", "title": "Autocorrelación parcial de la desviación de temperatura del horno", "categories": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"], "values": [0.656, -0.421, -0.112, -0.15, 0.085, -0.033, 0.091, 0.027, -0.124, 0.15], "lines": [{"value": 0.258, "label": "+0.258"}, {"value": -0.258, "label": "−0.258"}], "yLabel": "Autocorrelación parcial"}
 ```
 
 Los límites son ±2/√60 = ±0.258 (el 2.0010/√60 de StatLab da los mismos tres decimales). El rezago 1 (0.656) y el rezago 2 (−0.421) los rebasan; todos los rezagos del 3 al 10 quedan dentro. Para el rezago 2, (0.191 − 0.656²) / (1 − 0.656²) = −0.42.
